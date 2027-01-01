@@ -1,5 +1,154 @@
 # Module 5 : Supply chain : SBOM, VEX, provenance et signature
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+La **chaîne d'approvisionnement logicielle** regroupe tout ce qui produit et distribue un artefact : code source, dépendances, outils de build, images de base, CI, registre et déploiement. La question qui structure le chapitre n'est plus « avons-nous un SBOM ? » mais : « cette image déployée chez un client contient-elle le composant X, en quelle version, construite par quel pipeline, et cette vulnérabilité l'affecte-t-elle vraiment ? ». Répondre en moins d'une heure à cette question exige des preuves reliées entre elles, pas une collection de fichiers JSON.
+
+## 2. L'intuition
+
+> **À retenir**
+> - SBOM, provenance, signature, attestation et VEX répondent à des questions différentes ; aucun ne remplace les autres.
+> - Générez le SBOM depuis le digest livré, conservez-le avec l'historique des versions et reliez-le aux déploiements.
+> - Un VEX est une déclaration signée, justifiée et datée, pas une suppression de CVE.
+> - SLSA L2 garantit la signature de la provenance, pas un build sain ; L3 ajoute l'isolation.
+> - Signez et vérifiez par digest avec une identité précise ; une signature jamais vérifiée à l'usage ne protège rien.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : Supply chain : SBOM, VEX, provenance et signature](assets/parcours/04-supply-chain.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Quatre questions et une carte des preuves**
+- **SBOM et CBOM : décrire ce qui est réellement livré**
+- **VEX et SLSA : exploitabilité et garanties de build**
+- **Signer et vérifier avec Sigstore**
+- **Politique de confiance de bout en bout**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:supply-chain-sbom -->
+
+### Quatre questions et une carte des preuves
+
+Trois familles de compromission se distinguent et appellent des contrôles différents. La **dépendance malveillante** change de mainteneur ou de version et exécute du code à l'installation ou à l'import ; le **build compromis** détourne un workflow, une action, un cache ou un jeton ; la **distribution altérée** modifie un registre, un CDN ou un tag après publication. Le SBOM et la curation aident contre la première, l'isolation et la provenance contre la deuxième, la signature et la vérification par digest contre la troisième. Un programme qui n'achète que des scanners laisse ouvert le bâtiment compromis ; un programme qui ne fait que signer laisse passer une dépendance piégée installée avant la signature.
+
+Quatre questions structurent toute politique de confiance. De quoi l'artefact est-il composé ? Qui l'a produit, à partir de quel code et avec quel builder ? Qui l'a signé ou approuvé ? Est-il réellement vulnérable dans notre contexte ? Chaque réponse a une preuve associée (SBOM, provenance, signature, VEX) et une limite. Un SBOM dépend de la qualité du générateur et de l'exhaustivité des couches. Une provenance ne garantit pas que le code ou le workflow était sain. Une signature valide d'une mauvaise identité ne vaut rien. Un VEX fondé sur une analyse fausse crée une fausse assurance.
+
+Le scénario des soixante minutes sert de test de maturité. Une CVE critique tombe à 9 h ; l'astreinte interroge l'inventaire et obtient les digests concernés avec leurs environnements et propriétaires. Pour chacun, elle vérifie si l'image est encore déployée, si le composant est chargé et si la fonction vulnérable est atteignable. Selon la politique de SLA, elle corrige, atténue réseau ou configuration, ou produit un VEX signé avec justification et date de révision. À 10 h, elle doit pouvoir dire quels services sont réellement exposés, quels tickets existent et quelles décisions sont documentées. Ce résultat suppose que l'inventaire soit à jour, corrélé aux déploiements, et que les SBOM aient été générés à partir des artefacts livrés et non des dépôts.
+
+| Artefact | Question | Exemple |
+|---|---|---|
+| SBOM | De quoi est fait l'artefact ? | Composants, versions et relations en CycloneDX ou SPDX |
+| Provenance | Qui l'a construit, depuis quel commit, avec quel builder ? | Attestation in-toto SLSA |
+| Signature | Qui a émis ou approuvé cet artefact ? | `cosign` keyless via Fulcio et Rekor |
+| Attestation | Quelle propriété signée est déclarée ? | SBOM attesté, provenance, VEX, résultat de scan |
+| VEX | La vulnérabilité affecte-t-elle ce produit ? | `not_affected`, `affected`, `fixed`, `under_investigation` |
+| SLSA | Quel niveau de garantie sur la source et le build ? | Build L0-L3, Source L1-L4 |
+
+### SBOM et CBOM : décrire ce qui est réellement livré
+
+Un **SBOM** (*Software Bill of Materials*) est l'inventaire machine des composants d'un artefact, avec versions, licences et relations. Deux formats dominent. **CycloneDX**, porté par l'OWASP et normalisé ECMA-424, est stable en 1.7 depuis octobre 2025 ; la version 2.0 est en finalisation à la fin 2026, avec des profils de menace, de confidentialité et de suivi post-quantique. **SPDX**, porté par la Linux Foundation, est stable en 3.0.1 et normalisé ISO/IEC 5962:2026 ; attention, de nombreux outils écrivent encore du SPDX 2.3, non rétrocompatible. Le CRA européen n'impose pas de format nommé mais exige un format lisible par machine couvrant au moins les dépendances de premier niveau ; un contrat client peut être plus strict. Choisissez un format principal, documentez la version et testez la conversion avant de la promettre.
+
+La source de génération compte plus que l'outil. Scanner un répertoire détecte manifestes et lockfiles mais rate les paquets de l'image de base et ceux ajoutés pendant le build. Le SBOM utile est généré dans le pipeline à partir du **digest** de l'image livrée, ou de l'archive exportée, avec une version d'outil épinglée. Syft, Trivy et Grype peuvent produire ou consommer ces inventaires ; un scan de vulnérabilités peut ensuite s'appuyer sur le SBOM sans relire l'image. Documentez l'outil, sa version, la source scannée et l'horodatage : deux SBOM du même digest peuvent sembler contradictoires alors qu'ils ne couvrent pas le même périmètre.
+
+Les règles de qualité sont simples à énoncer et souvent négligées. Le périmètre décrit l'artefact livré, pas le dépôt ; les composants portent un identifiant stable comme le `purl`, un nom et une version exacts, et un `CPE` si pertinent ; le graphe de dépendances est présent, pas seulement une liste à plat ; les empreintes, licences et métadonnées d'outil sont renseignées ; le SBOM est signé ou attaché comme attestation au digest ; il est conservé aussi longtemps que les versions supportées ; enfin, il est généré de façon reproductible. Un SBOM stocké sans table de correspondance digest vers environnement et vers client devient un cimetière de fichiers inutilisable en incident.
+
+L'exploitation réelle enchaîne quatre gestes : retrouver le composant par identifiant et plage de versions, prioriser selon l'exposition et l'atteignabilité, décider (corriger, atténuer ou documenter un VEX), puis prouver en conservant SBOM, VEX signé, ticket et preuve de remédiation. Conservez aussi l'historique des SBOM par digest : la question réglementaire porte souvent sur la période d'exposition et sur les versions livrées dans le passé, pas seulement sur l'état du jour. Un **CBOM** applique la même logique à la cryptographie (algorithmes, clés, certificats, protocoles) pour répondre notamment à l'ordre exécutif américain EO 14412, qui fixe une échéance en mars 2027. Commencez par les usages à fort impact : terminaisons TLS, signatures de code, autorités internes, données chiffrées au repos et échanges de machines.
+
+### VEX et SLSA : exploitabilité et garanties de build
+
+Un **VEX** (*Vulnerability Exploitability eXchange*) exprime le statut d'une vulnérabilité pour un produit précis : `not_affected`, `affected`, `fixed` ou `under_investigation`, avec une justification normalisée comme « code vulnérable non présent » ou « fonction non appelée ». Ce n'est pas une suppression silencieuse de CVE : c'est une déclaration de responsabilité, spécifique à un produit et à un digest, signée et traçable jusqu'à l'analyse qui la fonde. Un VEX sans digest, sans auteur ni date n'est pas exploitable par un client ou un scanner. Si l'analyse est incertaine, préférez `under_investigation` à un `not_affected` optimiste. Un VEX se révise à chaque changement de configuration, de code ou de version, et s'invalide au plus tard à la release suivante. Couplé au SBOM, il réduit le bruit des scanners et concentre les SLA sur ce qui est réellement exploitable ; encore faut-il que le VEX soit signé, sinon un attaquant peut masquer une vulnérabilité réelle.
+
+**SLSA** (*Supply-chain Levels for Software Artifacts*) gradue les garanties sur la source et le build. Le **Build Track** va de L0, sans garantie, à L3 : L1 atteste qu'une provenance existe ; L2 exige une provenance signée par une plateforme de build hébergée, ce qui protège contre l'altération après le build ; L3 ajoute une plateforme durcie, une isolation forte entre builds et une clé de signature inaccessible aux étapes de build, ce qui protège contre l'altération pendant le build. Les attestations GitHub sans configuration supplémentaire correspondent à L2 ; un reusable workflow centralisé et isolé permet d'approcher L3. Le **Source Track** va de L1, système de contrôle de version moderne, à L4, revue par deux personnes sur les branches protégées avec contrôles appliqués en continu. Source L4 est un objectif de gouvernance, pas un interrupteur.
+
+Une attestation de provenance relie un **sujet** : l'artefact par digest : à un **prédicat** décrivant le build : dépôt, commit, workflow, builder, entrées, identifiant d'exécution. Elle est signée dans une enveloppe DSSE, ce qui protège la représentation canonique contre les attaques de re-sérialisation. Le consommateur ne lit pas seulement le JSON : il vérifie la signature, l'identité du signataire, le sujet et les champs de politique (dépôt, branche ou tag, builder attendu) avec `gh attestation verify` ou `cosign verify-attestation`. Trois questions sont indépendantes : la signature est-elle valide et émise par la bonne clé ? Le sujet correspond-il au digest réellement déployé ? Le prédicat respecte-t-il la politique ? Une réponse positive ne dit rien de la propreté du code exécuté pendant le build. TanStack, AsyncAPI et LiteLLM l'ont rappelé : un artifact peut porter une provenance parfaitement valide tout en étant malveillant si le workflow de release a été détourné ou si une charge utile est téléchargée à l'exécution.
+
+### Signer et vérifier avec Sigstore
+
+Une signature relie un artefact à une identité et à un contenu. **Sigstore** et son client **cosign** permettent une signature *keyless* sans clé de longue durée. Le client génère une paire de clés éphémère, s'authentifie auprès d'un fournisseur OIDC et obtient de **Fulcio**, autorité de certification, un certificat X.509 de quelques minutes lié à son identité : par exemple l'URL du workflow GitHub, du dépôt et de la référence. Il signe ensuite le digest, enregistre la signature dans **Rekor**, journal de transparence, et la signature est publiée dans le registre OCI. Le vérificateur n'a besoin que de l'identité attendue, de l'émetteur OIDC et du trust root Sigstore. Une clé gérée dans KMS ou HSM reste possible pour un usage privé ou hors ligne.
+
+Le **digest** est le pivot de tout le dispositif. Un tag comme `v1.4.2` est une étiquette mobile : il peut être déplacé vers un autre contenu après signature. Toute promotion, tout inventaire et toute vérification doivent référencer `image@sha256:...`. La vérification ne se contente jamais de « une signature existe » : elle contrôle l'identité exacte du certificat, l'émetteur OIDC, la chaîne de certification, l'entrée de transparence et la cohérence avec l'artefact. Utiliser `--certificate-identity-regexp '.*'` ou omettre l'identité et l'émetteur revient à accepter la signature de n'importe quel projet Sigstore public. Écrivez la politique comme un test, faites-la relire, et prévoyez le cas d'une identité qui change après un renommage de workflow ou un passage de branche à tag.
+
+Une politique complète vérifie cinq éléments : l'identité du signataire, l'artefact par digest, la provenance (dépôt, workflow, builder autorisés), le contenu (SBOM présent, vulnérabilités critiques couvertes par un VEX valide) et l'application effective au déploiement. La vérification doit être imposée à l'admission Kubernetes, au contrôleur de politique de registre ou avant un `helm install`, pas seulement affichée dans un tableau de bord. La consommatrice qui ne télécharge que le manifeste sans inspecter les artefacts associés de signature passe à côté du contrôle. Pour les mises à jour, pensez aussi à **TUF** (*The Update Framework*) afin de résister à la substitution de clés et au rollback, et documentez la révocation : sans procédure de retrait, un artefact compromis resterait accepté.
+
+### Politique de confiance de bout en bout
+
+La confiance dans la chaîne se décide explicitement : quels registres sont autorisés, quelles identités peuvent signer, quels workflows sont acceptés, quelles images sont admises, comment un artefact est révoqué. Un registre interne doit être authentifié, immuable sur les tags publiés et protégé contre les miroirs non maîtrisés qui réintroduiraient un artefact piégé. Une politique qui vérifie la signature mais pas la provenance accepte une image correctement signée par un autre pipeline ; une politique qui vérifie la provenance mais accepte un tag mobile laisse une fenêtre de substitution ; une politique qui ingère un VEX non signé peut être manipulée.
+
+La boucle complète (inventaire, détection, priorisation, décision, remédiation, preuve) est ce qui transforme des fichiers en capacité de réponse. Sans elle, le SBOM reste un fichier JSON de plus, la signature un rituel et la provenance une case cochée. La maturité consiste à savoir ce que chaque preuve garantit, ce qu'elle ne garantit pas, et à vérifier celle qui compte au moment où l'artefact est réellement exécuté.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Choisir un format et une stratégie SBOM adaptés (CycloneDX 1.7, SPDX 3.0.1) et produire des SBOM de qualité, reliés aux artefacts réellement livrés.
+- Distinguer SBOM, VEX, provenance, signature, attestation et niveaux SLSA, et savoir ce que chacun prouve, ou ne prouve pas.
+- Exploiter un SBOM en cas de nouvelle CVE : inventaire, priorisation, décision, preuve.
+- Comprendre SLSA v1.2 (Build Track et Source Track) et produire des attestations vérifiables.
+- Mettre en œuvre Sigstore/cosign en keyless et avec clé, avec des politiques de vérification strictes côté consommateur.
+- Rédiger et signer des VEX défendables, et les intégrer à la politique d'admission.
+
+**Mise en pratique guidée**
+
+- **5.6 TP 5 : De l'image au consommateur qui vérifie** — produire une chaîne complète SBOM → signature → attestation → vérification → décision, et constater l'échec d'une vérification en cas de substitution.
+  - Étapes : Étape 1 : Construire et pousser une image (15 min) · Étape 2 : SBOM et scan à partir du SBOM (20 min) · Étape 3 : Signer et attester par digest (20 min) · Étape 4 : Rédiger, signer et tester un VEX (20 min)
+
+## 6. La vérification
+
+1. Quelles sont les différences entre SBOM, provenance, signature, attestation et VEX ?
+2. Pourquoi un SBOM d'image est-il plus utile qu'un SBOM de dépôt pour répondre à une alerte CVE ?
+3. Que signifie `not_affected` dans un VEX, et quelles preuves faut-il pour l'utiliser ?
+4. Quelle est la différence entre SLSA Build L2 et Build L3 ? Que ne garantit pas L3 ?
+5. Pourquoi une attestation de provenance valide peut-elle accompagner un paquet malveillant ? Donnez deux mécanismes.
+6. Pourquoi `cosign verify` sans contrainte d'identité est-il dangereux ? Quelle est la bonne pratique ?
+7. Pourquoi vérifier une image par tag est-il insuffisant, et que doit-on utiliser à la place ?
+8. Que demande l'EO 14412 sur le CBOM, et pourquoi un inventaire crypto partiel mais vivant vaut-il mieux qu'un projet parfait ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le SBOM décrit la composition :
+    - La provenance décrit l'origine et le processus de construction
+    - La signature prouve l'émission/approbation par une identité
+    - L'attestation est une déclaration signée qui peut contenir provenance, SBOM, VEX ou scan
+    - Le VEX exprime le statut d'exploitabilité d'une vulnérabilité pour un produit.
+
+2. Parce que l'image livrée contient les paquets OS, les dépendances installées, les fichiers ajoutés par les couches et l'image de base, alors qu'un SBOM de dépôt ne voit que les manifestes et peut rater des composants réellement exposés.
+
+3. Que la vulnérabilité n'affecte pas le produit.
+    - Preuves : composant absent, code vulnérable non compilé, fonction non appelée (atteignabilité), configuration non exploitable, test reproductible
+    - Il faut lier le VEX au digest, documenter la méthode et le maintenir.
+
+4. L2 : provenance signée par une plateforme hébergée, protège contre l'altération après le build.
+    - L3 : plateforme durcie, isolation entre builds, clé de signature inaccessible au build.
+    - L3 ne garantit pas que le code source est sain, que les dépendances sont propres, ni que le workflow n'exécute pas du code non fiable.
+
+5. Parce que l'attestation prouve le processus, pas la propreté du code.
+    - Mécanismes : exécution de code de PR dans un workflow privilégié (pwn request), cache empoisonné
+    - Aussi jeton volé, dépendance malveillante, charge utile téléchargée à l'exécution (IPFS).
+
+6. Parce que n'importe quelle identité Sigstore publique pourrait signer une image et être acceptée.
+    - Il faut fixer `--certificate-identity` (ou une regex précise) et `--certificate-oidc-issuer`, ou vérifier une clé publique explicitement approuvée.
+
+7. Parce qu'un tag est mutable : il peut pointer vers un autre digest, non signé.
+    - On vérifie et déploie par digest (`image@sha256:...`), ce qui lie la vérification et l'exécution au même artefact.
+
+8. L'EO 14412 demande une visibilité sur les algorithmes et actifs cryptographiques (CBOM) pour mars 2027.
+    - Un inventaire partiel mais à jour permet déjà de prioriser la migration post-quantique et de détecter les usages non conformes
+    - Attendre l'exhaustivité repousse la réduction du risque et laisse des actifs inconnus.
+
+
+> **À retenir**
+> - **SBOM = inventaire** ; **VEX = décision d'exploitabilité** ; **provenance = origine et processus** ; **signature = authenticité** ; **SLSA = niveau de garantie vérifiable**.
+> - Signez et vérifiez **par digest**, avec une politique d'identité stricte, et **imposez la vérification** à l'admission.
+> - Une provenance valide ne prouve pas un build sain : la sécurité du workflow et l'isolation du build restent la priorité.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Choisir un format et une stratégie SBOM adaptés (CycloneDX 1.7, SPDX 3.0.1) et produire des SBOM de qualité, reliés aux artefacts réellement livrés.
@@ -568,3 +717,4 @@ Testez : un pod avec l'image signée passe, un pod avec l'image non signée est 
 > - **SBOM = inventaire** ; **VEX = décision d'exploitabilité** ; **provenance = origine et processus** ; **signature = authenticité** ; **SLSA = niveau de garantie vérifiable**.
 > - Signez et vérifiez **par digest**, avec une politique d'identité stricte, et **imposez la vérification** à l'admission.
 > - Une provenance valide ne prouve pas un build sain : la sécurité du workflow et l'isolation du build restent la priorité.
+<!-- DETAIL:FIN -->

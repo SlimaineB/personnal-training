@@ -1,5 +1,132 @@
 # Module 1 : Ownership, borrowing, lifetimes
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Ce module est le cœur de Rust. Il faut cesser de raisonner en termes de « copie ou référence » pour penser en **responsabilités** : qui possède la ressource, qui la prête, combien de temps le prêt reste valide. Le compilateur transforme ces questions en erreurs concrètes, et la plupart des conflits révèlent une API ou une responsabilité mal placée.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Chaque valeur a un propriétaire unique ; move et drop en découlent.
+> - Soit plusieurs `&T`, soit un seul `&mut T`, jamais les deux simultanément.
+> - Les lifetimes expriment des relations de durée, pas des durées mesurées.
+> - Choisir qui possède est une décision de conception ; `clone`, `Rc<RefCell<_>>` et lifetimes ne sont pas des rustines par défaut.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 1 : Ownership, borrowing, lifetimes](assets/parcours/01-ownership.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Propriété, move et drop**
+- **Emprunts, règles d'aliasing et slices**
+- **Lifetimes sans mystère**
+- **Concevoir avec le borrow checker**
+
+## 4. Le mécanisme réel
+
+### Propriété, move et drop
+
+**Définitions.** Une **valeur** est une donnée vivante ; son **propriétaire** est la variable ou le champ responsable de sa destruction. Un **move** transfère cette propriété : l'ancienne variable devient inutilisable, même si aucun octet n'a été copié. `Copy` autorise une copie implicite bit à bit pour les types simples (entiers, booléens, références partagées, tuples de tels types) ; `Clone` exige une copie explicite, éventuellement coûteuse. **RAII** (Resource Acquisition Is Initialization) désigne la libération automatique par le destructeur `Drop` à la fin de la portée : fichiers, sockets, verrous et buffers sont libérés de façon déterministe.
+
+**Analogie.** Un livre de bibliothèque a un propriétaire unique qui doit le rendre. Le prêter à plusieurs lecteurs correspond à `&T` ; le confier à un seul annotateur correspond à `&mut T` ; une **lifetime** est la date de retour inscrite sur le bon de prêt. Un livre déplacé change de porteur : l'ancien n'a plus le droit de le référencer.
+
+**Chiffres et layout.** Un `String` occupe 24 octets sur une pile 64 bits (pointeur, longueur, capacité) et son buffer vit sur le tas ; `Option<String>` occupe aussi 24 octets grâce à la **niche** du pointeur non nul, tandis que `Option<u32>` en occupe 8 (valeur plus discriminant). Un `Vec<T>` est également un triplet de 3 mots machine. Ces détails comptent quand on stocke des millions de valeurs.
+
+**Drop et move partiel.** Un type qui implémente `Drop` ne peut pas être démonté champ par champ sans précaution : le compilateur interdit de déplacer un champ hors d'un tout qui a un destructeur, sauf via `mem::take` ou `ManuallyDrop`. Un move partiel laisse le reste utilisable si le type n'a pas de `Drop`, mais rend le tout inutilisable.
+
+**Pièges.** `clone()` sur un grand buffer coûte une allocation et une copie ; `Copy` ne doit pas masquer une ressource (ne rendez jamais `Copy` un type qui possède un handle). Retenez que `let y = x;` déplace un `String` mais copie un `i32`, et que passer une valeur à une fonction est aussi un move.
+
+### Emprunts, règles d'aliasing et slices
+
+Un **emprunt partagé** `&T` permet la lecture sans transfert de propriété ; plusieurs `&T` peuvent coexister. Un **emprunt mutable** `&mut T` est exclusif : pendant sa durée, personne d'autre ne peut lire ni écrire la valeur, pas même son propriétaire. Ces deux règles d'**aliasing** (soit plusieurs lecteurs, soit un seul écrivain) sont vérifiées à la compilation par le **borrow checker**. Depuis les **NLL** (non-lexical lifetimes), un emprunt se termine à sa dernière utilisation réelle, pas à la fin du bloc.
+
+**Définitions.** Une **slice** `&[T]` ou `&str` est un **pointeur épais** : adresse plus longueur. Elle emprunte une séquence sans la posséder, ce qui permet de passer des vues sur un buffer sans allouer. La **variance** décrit la manière dont les lifetimes se propagent : `&'a T` est covariant en `'a` (une référence à vie longue se raccourcit), tandis que `&'a mut T` est invariant en `T`, ce qui empêche de glisser un type à vie courte dans un emplacement mutable.
+
+**Exemple chiffré.** Un parseur reçoit un fichier de 10 Mo. S'il découpe chaque ligne en `String`, il recopie potentiellement 10 Mo ; s'il produit des `&str` pointant dans le buffer d'entrée, il ne fait que stocker des couples (adresse, longueur), soit 16 octets par vue sur 64 bits, et zéro allocation. La contrepartie est que ces vues ne peuvent pas survivre au buffer : la lifetime l'exprime.
+
+**Règles pratiques.** Pour lire, préférez `&str` et `&[T]` ; pour posséder, `String` et `Vec<T>` ; pour posséder seulement si nécessaire, `Cow<'a, str>`. Dans une struct, stocker une référence impose un paramètre de lifetime explicite ; stocker la donnée possédée simplifie souvent l'API. Un emprunt mutable ne peut pas coexister avec un autre accès, même en lecture, ce qui interdit de muter une collection pendant qu'on l'itère par référence.
+
+**Pièges.** Le motif « je parcours `Vec` et j'y ajoute un élément » ne compile pas : l'itérateur emprunte le vecteur. Collectez les indices ou les données nécessaires, puis modifiez, ou utilisez `retain`, `drain` ou un index explicite. De même, renvoyer une référence vers une variable locale est refusé : elle mourrait avant l'appelant.
+
+### Lifetimes sans mystère
+
+Une **lifetime** (`'a`) est une contrainte de relation entre références, pas une durée mesurée à l'exécution. Elle dit par exemple « la référence retournée vit au plus aussi longtemps que l'entrée ». Le plus souvent, l'**élision** les rend implicites : une fonction à un seul paramètre référence retourne une référence de même lifetime. Dans une struct emprunteuse, il faut nommer le paramètre : `struct Vue<'a> { texte: &'a str }`.
+
+**Pourquoi `'static`.** `'static` désigne une donnée valable pour toute l'exécution : littéraux, variables globales immuables, allocations fuitées volontairement (`Box::leak`). Une `&'static str` peut se raccourcir en `&'a str` par covariance, l'inverse est faux. Attention : `T: 'static` ne signifie pas que `T` vit éternellement, mais qu'il ne contient aucune référence de durée plus courte que le programme ; un `String` possédé est `'static`.
+
+**Analogie.** La lifetime est le **bon de prêt** qui relie la fiche (la référence) au livre (la donnée). Le compilateur ne chronomètre pas la lecture ; il vérifie que le livre reste sur l'étagère tant qu'une fiche circule. Deux fiches sur le même livre sont permises pour lire, mais une fiche « annotation » exclut toutes les autres.
+
+**Cas concrets.** `fn premier<'a>(s: &'a str) -> &'a str` renvoie une vue liée à l'entrée. Si une fonction prend `(&'a str, &'a str) -> &'a str`, elle doit choisir une donnée qui vit au moins aussi longtemps que les deux : souvent on écrit `fn choisir<'a>(a: &'a str, b: &'a str) -> &'a str` et le compilateur impose que `'a` soit l'intersection de vivacité. Les lifetimes dans les types génériques (`Iter<'a, T>`) documentent les emprunts internes ; les macros et les dérives (`#[derive(Clone)]`) gèrent la plupart des cas.
+
+**Pièges.** Ajouter des lifetimes partout ne résout rien si la responsabilité est mauvaise. Une struct qui emprunte un buffer d'entrée complique les tests et le stockage ; si la donnée doit survivre, possédez-la ou utilisez `Arc<str>`. Ne cherchez pas à « allonger » une référence locale : c'est impossible par construction.
+
+### Concevoir avec le borrow checker
+
+Le borrow checker n'est pas un obstacle arbitraire : chaque diagnostic pointe un endroit où deux responsabilités se chevauchent. Lisez la **note** et la suggestion : « value borrowed here after move », « cannot borrow as mutable because it is also borrowed as immutable », « returns a value referencing data owned by the current function ». Ces trois messages couvrent une grande partie des débuts.
+
+**Stratégies de refactor.** Pour un conflit d'emprunt, demandez-vous qui devrait posséder : passer un `&mut` au lieu d'un `&`, déplacer la mutation dans une méthode, scinder un gros `struct` en deux (souvent la solution : deux champs distincts peuvent être empruntés mutuellement), ou retourner une valeur au lieu d'écrire dans un paramètre. Pour un graphe, préférez des **indices** (`Vec<Noeud>` + `Vec<usize>`) ou une **arena** plutôt qu'une forêt de `Rc<RefCell<...>>`. Pour des données partagées en lecture, `Arc<T>` suffit tant qu'il n'y a pas de mutation ; `RefCell` et `Mutex` ne sont à introduire qu'après avoir vérifié que le partage est réel.
+
+**Définitions.** `Rc<T>` partage la propriété sur un seul thread ; `Arc<T>` est sa version atomique pour plusieurs threads. `RefCell<T>` déplace les vérifications d'emprunt à l'exécution et peut paniquer en cas de conflit ; `Cell<T>` copie des valeurs simples sans référence. `Cow<'a, T>` emprunte ou possède selon la modification.
+
+**TP et mesure.** Un parseur de tokens **zéro-copie** stocke typiquement `enum Token<'a> { Mot(&'a str), Nombre(u64), Ponct(char) }` et parcourt le buffer avec un index. On évite ainsi une allocation par token ; sur 1 million de tokens, cela économise potentiellement des dizaines de mégaoctets et des millions d'appels à l'allocateur. Le prix est une lifetime liée au buffer, ce qui est acceptable tant que le parseur et la consommation restent dans la même portée.
+
+**Pièges.** `Rc<RefCell<T>>` pour tout est un anti-pattern : il déplace les erreurs à l'exécution, crée des cycles de références (`Rc` fuit si le graphe est cyclique, d'où `Weak`), et masque une architecture floue. De même, `clone()` pour « satisfaire le compilateur » masque souvent un partage ou une propriété mal définis ; mesurez avant de céder.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Expliquer move, copy, drop, emprunts partagés/mutables et les règles d'aliasing sans réciter par cœur.
+- Choisir entre posséder (`T`), emprunter (`&T`, `&mut T`), cloner, partager (`Rc<T>`, `Arc<T>`) ou utiliser des indices.
+- Écrire des lifetimes explicites quand elles clarifient une API, et comprendre l'élision et les structs emprunteuses.
+- Concevoir des API qui évitent les conflits du borrow checker au lieu de les contourner par `clone()`/`RefCell`.
+- Réaliser le TP 1 : un parseur de tokens zéro-copie qui emprunte le buffer d'entrée.
+
+**Mise en pratique guidée**
+
+- **1.4 TP 1 : Parseur de tokens zéro-copie** — écrire un lexer simple qui produit des tokens empruntant le buffer d'entrée, sans allouer de `String` par token, et l'utiliser pour parser une ligne de commande ou une requête.
+
+## 6. La vérification
+
+1. Pourquoi Rust interdit-il d'utiliser `s1` après `let s2 = s1` pour un `String`, et pourquoi un entier est-il autorisé ?
+2. Que signifie « plusieurs lecteurs ou un seul écrivain » et comment le compilateur l'applique-t-il ?
+3. Quand une lifetime explicite est-elle nécessaire ? Que signifie `'static` pour une référence et pour un type `T: 'static` ?
+4. Pourquoi `RefCell`/`Rc<RefCell<T>>` peut-il poser problème, et quelles alternatives privilégier ?
+5. Pourquoi une struct emprunteuse ne peut-elle pas être stockée arbitrairement dans une collection possédée ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que `String` possède un buffer alloué : le move transfère la propriété pour éviter une double libération :
+    - Un entier est `Copy`, la copie est bon marché et ne possède pas de ressource, donc l'original reste valide.
+
+2. Un `&T` peut être dupliqué tant que la donnée n'est pas modifiée :
+    - Un `&mut T` est exclusif, aucun autre emprunt ni usage du propriétaire n'est permis pendant sa durée de vie.
+    - Le compilateur (borrow checker) l'applique statiquement.
+
+3. Quand plusieurs entrées pourraient être à l'origine de la sortie ou que la relation n'est pas unique :
+    - `'static` pour une référence : valable toute la durée du programme
+    - Pour un type `T: 'static` : le type ne contient pas de références empruntées de durée plus courte (il peut contenir des données possédées ou des références `'static`).
+
+4. Parce que les vérifications d'emprunt se font à l'exécution (panique possible), que les cycles de `Rc` fuient, et que cela complique la concurrence et le raisonnement.
+    - Préférer des indices/arena, des phases de construction/emprunt, des canaux, des types possédés ou `Arc` sans `RefCell` si mutable partagé nécessaire.
+
+5. Parce que la struct emprunte un buffer dont la durée de vie doit dépasser celle de la collection :
+    - Si la collection possède des valeurs qui empruntent un buffer local, le compilateur ne peut pas garantir la validité après la fin de vie du buffer.
+
+
+> **À retenir**
+> - **Propriété unique, emprunts aliasés suivis par le compilateur** : move, `Copy`, drop sont vos outils de base.
+> - **Choisir la propriété est une décision de conception** : `&str` pour lire, `String` pour posséder, `Cow` pour les deux, indices/arena pour les graphes.
+> - **Lifetimes = relations de durée de vie** ; l'élision suffit souvent, explicitez quand la relation est ambiguë ou dans les structs emprunteuses.
+> - **`RefCell`/`clone()` ne sont pas des solutions par défaut** : préférez la restructuration.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Expliquer move, copy, drop, emprunts partagés/mutables et les règles d'aliasing sans réciter par cœur.
@@ -340,3 +467,4 @@ enum Token<'a> {
 > - **Choisir la propriété est une décision de conception** : `&str` pour lire, `String` pour posséder, `Cow` pour les deux, indices/arena pour les graphes.
 > - **Lifetimes = relations de durée de vie** ; l'élision suffit souvent, explicitez quand la relation est ambiguë ou dans les structs emprunteuses.
 > - **`RefCell`/`clone()` ne sont pas des solutions par défaut** : préférez la restructuration.
+<!-- DETAIL:FIN -->

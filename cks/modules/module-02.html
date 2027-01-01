@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : Cluster Hardening | CKS : Kubernetes Security Specialist</title>
-<meta name="description" content="Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Durée : 5 h · Objectif : maîtriser RBAC, les ServiceAccounts, les accès à l&#x27;API et le…">
+<meta name="description" content="Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cks/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : Cluster Hardening | CKS : Kubernetes Security Specialist">
-<meta property="og:description" content="Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Durée : 5 h · Objectif : maîtriser RBAC, les ServiceAccounts, les accès à l&#x27;API et le…">
+<meta property="og:description" content="Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cks/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : Cluster Hardening | CKS : Kubernetes Security Specialist">
-<meta name="twitter:description" content="Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Durée : 5 h · Objectif : maîtriser RBAC, les ServiceAccounts, les accès à l&#x27;API et le…">
+<meta name="twitter:description" content="Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Cluster Hardening", "description": "Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Durée : 5 h · Objectif : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le…", "url": "https://slimaineb.github.io/personnal-training/cks/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Cluster Hardening", "description": "Module 2 : Cluster Hardening (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?", "url": "https://slimaineb.github.io/personnal-training/cks/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : Cluster Hardening", "item": "https://slimaineb.github.io/personnal-training/cks/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,161 +46,233 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : CKS, mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
-<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
-<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Cluster Setup</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
-<li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
-<li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
-<li><a href="module-01.html#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
-<li><a href="module-01.html#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
-<li><a href="module-01.html#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
-<li><a href="module-01.html#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
-<li><a href="module-01.html#18-tp-1-socle-securise">1.8 TP 1 : Socle sécurisé</a></li>
-<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : Cluster Hardening</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
-<li><a href="#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
-<li><a href="#23-serviceaccounts">2.3 ServiceAccounts</a></li>
-<li><a href="#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
-<li><a href="#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
-<li><a href="#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 : Durcir les identités et l&#x27;API</a></li>
-<li><a href="#27-quiz">2.7 Quiz</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : System Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
-<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
-<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
-<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
-<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
-<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 : Durcir les nœuds et les Pods</a></li>
-<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
-<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
-<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
-<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
-<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
-<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 : Charges compromises et isolation</a></li>
-<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
-<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
-<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
-<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
-<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
-<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 : Chaîne logistique de bout en bout</a></li>
-<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
-<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
-<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
-<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
-<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 : Détecter et répondre</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKS</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 : Questions courtes (20 points, 2 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 : Exercices pratiques (60 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 : Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
-<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle : Namespace et Pod durcis</a></li>
-<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle : RBAC minimal</a></li>
-<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle : NetworkPolicy deny par défaut et DNS</a></li>
-<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle : Politique d&#x27;audit</a></li>
-<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle : Kyverno : digest, registre, signature</a></li>
-<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle : Falco : règle personnalisée</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-securite">Kubernetes : sécurité</a></li>
-<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
-<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
-<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
-<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
-<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
-<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
-<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
-<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
-<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
-<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
-<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 : Socle sécurisé</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 : Identités et API</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</a></li>
-<li><a href="annexe-e.html#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 : Détecter et répondre</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Cluster Hardening</span></p>
-<h1 id="module-2-cluster-hardening">Module 2 : Cluster Hardening</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
-<li><a href="#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
-<li><a href="#23-serviceaccounts">2.3 ServiceAccounts</a></li>
-<li><a href="#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
-<li><a href="#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
-<li><a href="#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 : Durcir les identités et l&#x27;API</a></li>
-<li><a href="#27-quiz">2.7 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Cluster Hardening</span></p>
+    <h1>Module 2 : Cluster Hardening</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le module 2 se résume en trois réflexes. Distinguez AuthN (<code>401</code>), AuthZ (<code>403</code>) et admission pour corriger au bon endroit. Traitez RBAC comme un système additif : cherchez tous les chemins, y compris <code>create pods</code>, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code>, et testez avec <code>auth can-i --as</code>. Enfin, désactivez l'automount inutile, donnez des jetons courts et dédiés, et fermez l'apiserver comme le kubelet (anonyme, <code>AlwaysAllow</code>, port 10255).</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-cluster-hardening.svg" alt="Carte du chapitre : Module 2 : Cluster Hardening" loading="lazy"><figcaption>Carte du chapitre : Module 2 : Cluster Hardening</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 Les trois portes d'une requête API</strong></li>
+<li><strong>2.2 RBAC : additif, portée et chemins d'escalade</strong></li>
+<li><strong>2.3 ServiceAccounts et jetons : l'identité des Pods</strong></li>
+<li><strong>2.4 Durcir l'apiserver et le kubelet</strong></li>
+<li><strong>2.5 Mises à niveau et réponse aux vulnérabilités</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--21-les-trois-portes-dune-requête-api">2.1 Les trois portes d'une requête API</h3>
+<p>Chaque requête adressée au kube-apiserver franchit trois contrôles successifs, et chacun échoue avec un code différent. L'<strong>authentification</strong> (AuthN) répond à « qui parle ? » : certificat client X.509, jeton de ServiceAccount, jeton <strong>OIDC</strong> (OpenID Connect), jeton statique ou webhook. Un échec renvoie <code>401 Unauthorized</code> : l'identité n'a pas été acceptée. L'<strong>autorisation</strong> (AuthZ) répond à « cette identité a-t-elle le droit de faire ce verbe sur cette ressource dans ce périmètre ? ». Un échec renvoie <code>403 Forbidden</code>, même si l'identité est valide. L'<strong>admission</strong> intervient en dernier : la requête est déjà authentifiée et autorisée, mais un contrôleur peut la rejeter parce qu'elle viole Pod Security, une politique Kyverno ou un webhook de validation.</p>
+<p>Cette séparation évite de chercher la panne au mauvais endroit. Un <code>Forbidden</code> ne se corrige pas en réémettant un certificat : il faut ajuster un binding ou le rôle. Un Pod refusé par PSA échoue avec un message de validation alors que le compte possède bien <code>create pods</code>, et modifier le Role n'y changera rien. Symétriquement, un échec d'admission ne prouve pas que l'identité est puissante ou faible : c'est une couche indépendante.</p>
+<p>Côté technique, l'apiserver construit un <code>user.Info</code> à partir de la requête : un nom, un UID, des groupes et parfois des champs <code>extra</code>. Un utilisateur humain n'est pas un objet Kubernetes ; il vit dans un certificat ou dans un fournisseur d'identité, et ses groupes viennent des claims du certificat (<code>O=...</code>) ou du jeton OIDC. Un <strong>ServiceAccount</strong> (SA), lui, est un objet namespacé ; son nom d'utilisateur est toujours <code>system:serviceaccount:&lt;namespace&gt;:&lt;nom&gt;</code>, et il appartient notamment aux groupes <code>system:serviceaccounts</code> et <code>system:serviceaccounts:&lt;namespace&gt;</code>. Relier un ClusterRole à ce dernier groupe donne donc des droits à tous les ServiceAccounts du namespace, ce qui est rarement voulu. Les groupes <code>system:authenticated</code>, <code>system:unauthenticated</code> et surtout <code>system:masters</code> sont également sensibles ; <code>system:masters</code> contourne RBAC et ne doit jamais être accordé à une application.</p>
+<p>L'autorisation combine des modules configurables par <code>--authorization-mode</code>. En pratique, <code>Node,RBAC</code> est la base : le module <code>Node</code> traite les identités de kubelet (<code>system:node:...</code>) et limite chaque kubelet à ses propres Pods, tandis que <code>RBAC</code> traite le reste. <code>AlwaysAllow</code> est inacceptable en production. L'admission s'exécute ensuite : d'abord les contrôleurs <strong>mutating</strong>, qui peuvent modifier l'objet (injecter un sidecar, appliquer des valeurs par défaut), puis les contrôleurs <strong>validating</strong>, qui acceptent ou refusent. Un webhook mutating peut donc réintroduire un champ que vous croyiez absent, par exemple un jeton monté ou un <code>securityContext</code> permissif.</p>
+<p>Une requête d'exemple aide à fixer les idées. Une application monte un fichier de configuration dans un volume partagé, un attaquant y dépose un script, puis lance <code>kubectl exec</code>. L'<code>exec</code> passe par l'API : authentification par jeton du ServiceAccount, autorisation par RBAC sur <code>pods/exec</code>, admission par le webhook éventuel. Si le Pod a <code>automountServiceAccountToken: false</code> et que le RBAC n'accorde rien, l'attaquant peut rester dans le conteneur mais ne peut pas appeler l'API avec cette identité. Si le SA dispose de <code>get secrets</code>, il peut lire les identifiants du namespace ; si le token est projeté avec une audience et une durée courtes, la fenêtre d'exploitation se réduit, sans disparaître pour autant.</p>
+<p>L'outil <code>kubectl auth can-i</code> interroge les API <code>SelfSubjectAccessReview</code> ou <code>SubjectAccessReview</code>. Il évalue donc l'autorisation RBAC, pas l'authentification réelle d'un tiers, pas l'admission, et pas ce qu'un webhook fera de la requête. Avec <code>--as=system:serviceaccount:app:app</code>, vous simulez un ServiceAccount à condition d'avoir vous-même le droit <code>impersonate</code>. <code>kubectl auth can-i --list</code> montre les règles effectives pour le contexte courant, ce qui est plus fiable que la lecture rapide de dix bindings, mais ne détecte pas les chemins indirects : créer un Pod qui monte un Secret, créer un RoleBinding vers un rôle plus puissant, ou utiliser <code>pods/exec</code> pour entrer dans un Pod qui détient un jeton.</p>
+<h3 id="module-02--22-rbac--additif-portée-et-chemins-descalade">2.2 RBAC : additif, portée et chemins d'escalade</h3>
+<p>Le <strong>RBAC</strong> (Role-Based Access Control) associe des règles (<code>apiGroups</code>, <code>resources</code>, <code>verbs</code>, éventuellement <code>resourceNames</code>) à des rôles, puis relie ces rôles à des sujets par des bindings. Un <code>Role</code> vit dans un namespace ; un <code>ClusterRole</code> est global ou sert de modèle réutilisable. Un <code>RoleBinding</code> projette les règles dans son namespace, même s'il référence un ClusterRole ; un <code>ClusterRoleBinding</code> accorde les droits dans tout le cluster, y compris sur les ressources namespacées de chaque namespace. Pour les ressources cluster-scoped (<code>nodes</code>, <code>persistentvolumes</code>, <code>customresourcedefinitions</code>, <code>storageclasses</code>), seul un ClusterRoleBinding peut accorder l'accès.</p>
+<p>RBAC est <strong>exclusivement additif</strong> : il n'existe pas de règle <code>deny</code>. Les droits sont l'union de tous les bindings applicables, et supprimer un RoleBinding ne révoque rien si un autre binding ou une agrégation continue d'accorder le même droit. Cherchez donc les droits par sujet et par ressource, puis remontez chaque binding qui y contribue. Les rôles agrégés (<code>aggregationRule</code>) combinent automatiquement les règles d'autres ClusterRoles ; ils rendent les droits effectifs difficiles à lire sans inspecter les rôles sources. Lors d'un audit, ne vous arrêtez pas au fichier que vous venez de supprimer.</p>
+<p>Les erreurs les plus fréquentes tiennent à la portée et aux verbes. <code>get secrets</code> dans un namespace permet de lire tous les Secrets de ce namespace, et <code>list secrets</code> permet d'en découvrir les noms. <code>create pods</code> n'est jamais anodin : un Pod peut monter n'importe quel Secret, utiliser un ServiceAccount plus privilégié, ou exposer un volume <code>hostPath</code> si l'admission le permet. <code>create pods/exec</code>, <code>create pods/portforward</code>, <code>create serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code> sont des chemins d'escalade indirects. <code>resourceNames</code> restreint <code>get</code>, <code>update</code>, <code>patch</code> et <code>delete</code> à des noms précis, mais ne peut pas restreindre <code>list</code>, <code>watch</code> ou <code>create</code>, car ces opérations ne portent pas sur un objet nommé existant. Une règle <code>verbs: ["get","list"]</code> avec <code>resourceNames: ["mon-secret"]</code> autorise donc <code>list</code> sur tous les Secrets.</p>
+<p>Un rôle de lecture minimal dans un namespace illustre la bonne granularité :</p>
+<pre><code class="language-yaml">rules:
+- apiGroups: [&quot;&quot;]
+  resources: [&quot;pods&quot;, &quot;pods/log&quot;]
+  verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+</code></pre>
+<p>Le sujet du binding doit être précis. Pour un ServiceAccount, indiquez toujours <code>kind: ServiceAccount</code>, le <code>name</code> et le <code>namespace</code> ; un binding qui omet le namespace vise le namespace du binding, ce qui crée parfois une identité inattendue. Les noms de ressources sont au pluriel (<code>pods</code>, <code>secrets</code>, <code>networkpolicies</code>) et les sous-ressources s'écrivent <code>pods/log</code>, <code>pods/exec</code>, <code>deployments/scale</code>. Évitez <code>*</code> dans <code>verbs</code>, <code>resources</code> ou <code>apiGroups</code>, qui élargit généralement beaucoup trop.</p>
+<p>Méthode d'audit : listez d'abord les <code>cluster-admin</code>, puis les ClusterRoleBindings qui donnent <code>*</code> ou des droits d'écriture sur <code>nodes</code>, <code>secrets</code>, <code>pods/exec</code> ou <code>serviceaccounts/token</code>. Vérifiez ensuite les bindings applicatifs namespace par namespace. Pour chaque ServiceAccount, demandez quels verbes sont réellement nécessaires à l'application : souvent <code>get</code> sur un ConfigMap nommé ou aucun droit du tout. Enfin, testez avec <code>kubectl auth can-i --as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt; &lt;verbe&gt; &lt;ressource&gt; -n &lt;ns&gt;</code> et lisez le résultat. Un audit qui se limite à grep <code>cluster-admin</code> rate les escalades indirectes et les rôles agrégés.</p>
+<p>Deux commandes utiles pour retrouver les sujets sensibles :</p>
+<pre><code class="language-bash">kubectl get clusterrolebindings -o json | jq -r '.items[] | select(.roleRef.name==&quot;cluster-admin&quot;) | .subjects[]? | [.kind,.namespace,.name] | @tsv'
+kubectl auth can-i create pods/exec -n app --as=system:serviceaccount:app:app
+</code></pre>
+<h3 id="module-02--23-serviceaccounts-et-jetons--lidentité-des-pods">2.3 ServiceAccounts et jetons : l'identité des Pods</h3>
+<p>Un <strong>ServiceAccount</strong> donne une identité aux Pods qui appellent l'API ou un service externe. Chaque namespace possède un SA <code>default</code>, et tout Pod qui ne déclare pas <code>serviceAccountName</code> l'utilise. Le jeton est un <strong>JWT</strong> (JSON Web Token) signé par l'apiserver, dont les claims portent le namespace, le nom du SA, l'audience et l'expiration. Dans les versions modernes, le kubelet projette un jeton à durée limitée via le volume <code>serviceAccountToken</code> et l'API <code>TokenRequest</code>, puis le renouvelle ; l'ancien jeton stocké dans un Secret <code>type: kubernetes.io/service-account-token</code> n'est plus monté par défaut et ne doit pas être recréé pour contourner le mécanisme.</p>
+<p>La règle de précédence de l'automount mérite d'être mémorisée : si le Pod définit explicitement <code>automountServiceAccountToken</code>, sa valeur l'emporte dans les deux sens ; sinon, la valeur du ServiceAccount s'applique ; si ni l'un ni l'autre n'est défini, le contrôleur d'admission monte le jeton. Attention aux contrôleurs : dans un Deployment, le champ doit être dans le <code>podTemplate</code>, pas seulement au niveau du Deployment, et un webhook mutating peut le réintroduire. Vérifiez toujours le Pod effectivement créé. Une application qui n'appelle pas l'API doit avoir <code>automountServiceAccountToken: false</code> ; si elle a besoin de l'API, donnez-lui un SA dédié avec un RBAC minimal et un jeton projeté à audience et durée courtes.</p>
+<p>Un jeton monté reste un <strong>bearer token</strong> : quiconque lit <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code> dans le Pod peut appeler l'API avec cette identité jusqu'à expiration. Un <code>exec</code>, une lecture de volume partagé, une application qui logue son environnement ou une page de diagnostic suffisent à le récupérer. Le jeton projeté réduit la fenêtre mais ne change pas la nature du risque. Ne partagez jamais un SA entre applications de privilèges différents : compromettre l'une donne les droits de l'autre, et faire tourner le jeton de l'une casse l'autre. Ne donnez aucun rôle au SA <code>default</code> ; si une application n'a besoin de rien, laissez-le sans droits et désactivez l'automount.</p>
+<p>Pour inspecter l'existant :</p>
+<pre><code class="language-bash">kubectl -n app get sa
+kubectl -n app get pod web -o jsonpath='{.spec.serviceAccountName} {.spec.automountServiceAccountToken}{&quot;\n&quot;}'
+kubectl -n app get rolebindings,clusterrolebindings -o json | jq -r '.items[] | select(.subjects[]? | .kind==&quot;ServiceAccount&quot;) | .metadata.name'
+</code></pre>
+<p>La deuxième commande révèle la valeur effective sur le Pod, pas sur le template ; la troisième liste les bindings qui mentionnent un ServiceAccount. Complétez par <code>kubectl auth can-i --list --as=system:serviceaccount:app:web -n app</code> pour voir les droits réels. En examen, vérifiez systématiquement que le Pod créé après correction a bien le champ attendu et que les droits ont disparu, sans casser l'accès légitime.</p>
+<h3 id="module-02--24-durcir-lapiserver-et-le-kubelet">2.4 Durcir l'apiserver et le kubelet</h3>
+<p>L'apiserver est la porte d'entrée principale du cluster ; son fichier de manifeste statique (sur kubeadm, <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code>) et ses drapeaux doivent être connus. Les réglages de base : <code>--anonymous-auth=false</code> pour ne pas créer d'identité <code>system:anonymous</code> ; <code>--authorization-mode=Node,RBAC</code> pour combiner la limitation des kubelets et RBAC ; <code>--tls-min-version=VersionTLS12</code> au minimum ; <code>--client-ca-file</code> pour valider les certificats clients ; <code>--service-account-issuer</code> et les clés associées pour les jetons de SA ; <code>--audit-policy-file</code> et <code>--audit-log-path</code> pour la traçabilité ; <code>--enable-admission-plugins=NodeRestriction</code> pour limiter ce qu'un kubelet peut modifier. Vérifiez aussi que les anciens ports non sécurisés n'écoutent plus et que l'API n'est pas exposée directement à Internet sans pare-feu ni liste d'autorisations.</p>
+<p>Chaque drapeau ferme une porte précise. <code>--anonymous-auth=false</code> empêche qu'une requête sans identifiants obtienne l'identité anonyme et, si un binding trop généreux existe, lise des informations ou déclenche une action. <code>Node</code> dans le mode d'autorisation limite chaque kubelet à ses propres Pods et aux objets nécessaires ; il ne remplace pas RBAC pour les humains et les applications. <code>--client-ca-file</code> doit contenir la CA qui a signé les certificats clients, pas une liste de certificats feuilles. Changer l'issuer des jetons de ServiceAccount casse les jetons existants et les projections OIDC : planifiez la rotation. Les flags varient selon les versions et les distributions : lisez la commande réelle et les logs du composant avant de conclure.</p>
+<p>Le kubelet possède sa propre chaîne d'authentification et d'autorisation, indépendante de celle de l'apiserver. Son serveur HTTPS sur 10250 accepte les certificats clients signés par <code>authentication.x509.clientCAFile</code>, les jetons de ServiceAccount validés par webhook, et éventuellement l'anonyme si <code>anonymous.enabled</code> est vrai. Côté autorisation, <code>authorization.mode: Webhook</code> délègue les décisions à l'apiserver ; <code>AlwaysAllow</code> ouvre l'API du nœud à toute identité authentifiée et est inacceptable. <code>readOnlyPort: 0</code> supprime le port HTTP 10255 qui exposait Pods, logs et métriques sans authentification. Comme le kubelet écoute sur l'interface du nœud, protégez 10250 par pare-feu ou groupe de sécurité : une NetworkPolicy ne filtre pas les ports de l'hôte et ne protège pas un Pod en <code>hostNetwork</code>.</p>
+<p>Les <strong>kubeconfigs</strong> sont des portes d'entrée négligées. Un <code>admin.conf</code> contient un certificat client dans le groupe <code>system:masters</code>, qui contourne RBAC ; le copier sur un poste, dans une image ou dans un dépôt revient à donner les clés du cluster. Utilisez des identités nominatives via OIDC ou des certificats par personne, des contextes séparés par cluster, et <code>--kubeconfig</code> explicite dans les scripts pour éviter de dépendre du contexte courant. Vérifiez régulièrement les permissions des fichiers sensibles (<code>/etc/kubernetes/pki</code>, kubeconfigs, configuration de chiffrement, journaux d'audit) : <code>600</code> ou <code>700</code> selon le cas, propriétaire dédié.</p>
+<p>Quelques vérifications rapides :</p>
+<pre><code class="language-bash">sudo grep -n -- '--' /etc/kubernetes/manifests/kube-apiserver.yaml | head -40
+sudo ss -lntp | grep -E '6443|8080|10250|2379|2380'
+curl -sk https://127.0.0.1:6443/api
+curl -sk https://127.0.0.1:6443/api -H &quot;Authorization: Bearer &lt;token&gt;&quot;
+</code></pre>
+<p>La première commande montre les drapeaux effectifs ; la deuxième vérifie qu'aucun port oublié n'écoute ; les deux dernières comparent un accès anonyme (qui doit échouer) et un accès authentifié. Sur un kubelet, testez <code>curl -k https://&lt;node&gt;:10250/pods</code> et l'ancien <code>http://&lt;node&gt;:10255/pods</code> : le second doit être refusé. Si vous devez modifier un manifeste statique, le kubelet redémarre le composant : faites-le de façon contrôlée et vérifiez la reprise des Pods système, des webhooks et des charges critiques.</p>
+<h3 id="module-02--25-mises-à-niveau-et-réponse-aux-vulnérabilités">2.5 Mises à niveau et réponse aux vulnérabilités</h3>
+<p>Une mise à niveau Kubernetes est une opération distribuée : l'apiserver, etcd, les contrôleurs, le scheduler, le kubelet, kube-proxy et le runtime évoluent ensemble, avec une fenêtre pendant laquelle les versions diffèrent. La règle de <strong>skew de version</strong> encadre cette fenêtre : le kubelet ne doit jamais être plus récent que l'apiserver, et l'écart maximal entre composants est documenté par version. En pratique, on monte d'abord le plan de contrôle, puis les nœuds de travail un par un, puis les composants additionnels (CNI, CoreDNS, Ingress, opérateurs) qui ont leurs propres matrices de compatibilité. Sauter un minor n'est pas supporté par kubeadm : passez de <code>1.36</code> à <code>1.37</code>, puis à <code>1.38</code>, avec une vérification à chaque étape.</p>
+<p>Avant toute montée, sauvegardez etcd avec <code>etcdctl snapshot save</code> sur un support hors du nœud, notez les versions et les drapeaux actuels, lisez les notes de version et les dépréciations (pluto, kubent, <code>kubectl api-resources</code>), et vérifiez que les manifestes statiques ne contiennent pas de flag supprimé. Le drain d'un nœud évince les Pods, sauf les DaemonSets ; assurez-vous que les charges ont une réplication suffisante ou un <code>PodDisruptionBudget</code>. <code>--delete-emptydir-data</code> supprime les données éphémères : utilisez-le en connaissance de cause. Après la montée, contrôlez <code>kubectl get nodes</code>, les Pods système, les certificats, les webhooks, le DNS et les charges critiques. Un retour arrière n'est pas une simple remise à la version précédente : etcd et les API peuvent avoir été migrés. La vraie protection reste la sauvegarde et un test en préproduction.</p>
+<p>La gestion des vulnérabilités fait partie du durcissement. Surveillez les avis Kubernetes et CNCF, les CVE des composants (CNI, Ingress, runtime, images), utilisez des versions supportées et supprimez les fonctionnalités dangereuses inutiles. Scannez les images et les configurations, priorisez les vulnérabilités exploitables et les privilèges. En cas de compromission, isolez (cordon, drain, NetworkPolicy de quarantaine), révoquez les identités (jetons, certificats, Secrets), conservez les preuves, puis remédiez et reconstruisez. Un cluster durci n'est pas seulement bien configuré le jour de l'installation : il est maintenu, observé et capable de dire qui a fait quoi.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>réduire les droits et vérifier les accès.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.6 TP 2 : Durcir les identités et l'API</strong> — réduire les droits et vérifier les accès.</li>
+<li>Étapes : Préparation · Étape 1 : Vérifier les droits avec <code>auth can-i</code> · Étape 2 : Prouver l'accès réel à un Secret, puis le retirer · Étape 3 : Automount des jetons et précédence</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>create pods</code> est-il un droit dangereux, même sans accès aux Secrets ?</li>
+<li>Quelle différence entre <code>RoleBinding</code> vers un <code>ClusterRole</code> et <code>ClusterRoleBinding</code> ?</li>
+<li>Comment simuler les droits d'un ServiceAccount avec <code>kubectl</code> ?</li>
+<li>Pourquoi le SA <code>default</code> ne doit-il pas avoir de rôles ?</li>
+<li>Quels flags de l'apiserver empêchent l'accès anonyme et l'autorisation trop permissive ?</li>
+<li>Pourquoi le kubelet en mode <code>AlwaysAllow</code> est-il critique ?</li>
+<li>Que faut-il vérifier avant et après une montée de version Kubernetes ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Un Pod peut monter des volumes, utiliser un ServiceAccount, <code>hostPath</code>, <code>hostNetwork</code>, ou exécuter une image qui appelle l'API avec le jeton monté ; selon les admissions, cela peut mener à l'évasion ou à l'élévation de privilèges. Un droit <code>create pods</code> doit être traité comme sensible.</li>
+<li>Un <code>RoleBinding</code> vers un <code>ClusterRole</code> accorde les rules du ClusterRole <strong>dans le namespace</strong> du binding. Un <code>ClusterRoleBinding</code> accorde les règles au niveau du cluster à tous les namespaces et aux ressources cluster-scoped.</li>
+<li><code>kubectl auth can-i &lt;verbe&gt; &lt;ressource&gt; -n &lt;ns&gt; --as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt;</code> ; <code>--list</code> pour la liste.</li>
+<li>Le SA <code>default</code> est monté par défaut dans de nombreux Pods ; lui donner des droits élargit la surface à toutes les charges qui ne spécifient pas de SA. Utilisez des SA dédiés et sans droits par défaut.</li>
+<li><code>--anonymous-auth=false</code> et <code>--authorization-mode=Node,RBAC</code> (ou mieux, sans <code>AlwaysAllow</code>) ; <code>--insecure-port</code> doit être absent/désactivé.</li>
+<li>Le kubelet peut exécuter des Pods, lire des Secrets montés, exposer des logs ; <code>AlwaysAllow</code> permet à quiconque atteint le port 10250 (ou 10255) d'agir sans authentification. Utilisez <code>Webhook</code> + TLS, et <code>readOnlyPort: 0</code>.</li>
+<li>Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
 <strong>Prérequis</strong> : module 1, notions d'authentification et d'autorisation, TLS.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut déjà maîtriser</strong> : module 1, API Kubernetes (<code>kubectl get/describe</code>, verbes HTTP, ressources et sous-ressources) et notions de TLS. Savoir lire un <code>Role</code>, un <code>RoleBinding</code> et un manifeste YAML avec <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, <code>spec</code>.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -269,14 +342,14 @@
 <td>Planifier version N→N+1, tester les dépréciations et vérifier les images</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : l'apiserver est un guichet. L'AuthN vérifie votre pièce d'identité, l'AuthZ consulte la liste des guichets que vous pouvez utiliser, l'admission est le contrôle qualité qui refuse un dossier mal rempli même si vous avez le bon badge. Le ServiceAccount est le badge du robot, pas celui de l'employé.</p>
 <p><strong>Lecture pas à pas d'un RBAC</strong> : 1) qui est le sujet (utilisateur, groupe, ServiceAccount + namespace) ? 2) le binding est-il dans le namespace ou global ? 3) quels verbes, ressources et sous-ressources ? 4) quelles ressources sensibles (secrets, exec, token, escalate) ? 5) tester avec <code>kubectl auth can-i</code> depuis l'identité réelle, puis auditer les logs API.</p>
 </blockquote>
 <p>Toute requête vers l'API Kubernetes traverse trois questions distinctes : <strong>authentification</strong> (qui parle ?), <strong>autorisation</strong> (cette identité a-t-elle le droit ?) et <strong>admission</strong> (la requête est-elle valide et conforme aux politiques ?). Un <code>401</code> signifie que l'identité n'a pas été acceptée ; un <code>403</code> qu'elle est valide mais n'a pas le droit ; un refus d'admission intervient après, alors que l'identité était autorisée. Comprendre cette séparation évite de corriger un problème au mauvais endroit.</p>
 <p><strong>RBAC</strong> est exclusivement additif : il n'existe pas de règle <code>deny</code>, seulement l'union des droits accordés par les bindings. Un <code>RoleBinding</code> limite les règles à un namespace, même s'il référence un <code>ClusterRole</code> ; un <code>ClusterRoleBinding</code> accorde les droits dans tout le cluster. Les <strong>ServiceAccounts</strong> sont des identités namespacées, avec des noms comme <code>system:serviceaccount:&lt;ns&gt;:&lt;nom&gt;</code> ; les jetons montés dans les Pods doivent être désactivés ou limités quand ils ne servent pas. Les chemins d'escalade sont souvent indirects : <code>create pods</code> peut permettre de monter un secret ou un volume, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code> sont des droits sensibles. <code>resourceNames</code> ne restreint pas <code>list</code>, <code>watch</code> ou <code>create</code>.</p>
 <p>Enfin, la mise à niveau fait partie du durcissement : versions, CVE, composants retirés, certificats et journaux d'audit. Un cluster sûr n'est pas seulement bien configuré le jour de l'installation, il est maintenu, observé et capable de prouver qui a fait quoi. Le module montre comment auditer les droits effectifs plutôt que les intentions.</p>
-<h2 id="21-le-modele-dacces-a-lapi">2.1 Le modèle d'accès à l'API</h2>
+<h3 id="module-02--detail--21-le-modèle-daccès-à-lapi">2.1 Le modèle d'accès à l'API</h3>
 <p>Toute requête vers le kube-apiserver suit trois étapes :</p>
 <ol>
 <li><strong>Authentification</strong> : qui est l'appelant ? Certificat client X.509, jeton de ServiceAccount, OIDC, jeton static, webhook.</li>
@@ -293,12 +366,12 @@ kubectl auth can-i --list
 kubectl auth can-i --list --as=system:serviceaccount:app:default -n app
 kubectl get clusterroles,roles -A | head
 </code></pre>
-<h2 id="22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</h2>
+<h3 id="module-02--detail--22-rbac--principes-et-pièges">2.2 RBAC : principes et pièges</h3>
 <p>RBAC associe des <strong>règles</strong> (<code>apiGroups</code>, <code>resources</code>, <code>verbs</code>, <code>resourceNames</code>) à des <strong>rôles</strong> (<code>Role</code> limité au namespace, <code>ClusterRole</code> global/pour ressources cluster) via des <strong>bindings</strong> (<code>RoleBinding</code>, <code>ClusterRoleBinding</code>).</p>
 <p>RBAC est un système <strong>exclusivement additif</strong> : il n'existe pas de règle <code>deny</code> qui retirerait un droit accordé par un autre binding. Si un utilisateur obtient <code>get secrets</code> par un ClusterRoleBinding et que vous voulez le lui retirer, il faut trouver et modifier ou supprimer le binding qui l'accorde (ou changer le rôle référencé, ce qui affecte tous ses utilisateurs). Les bindings ne s'additionnent pas en « dernier écrit gagne » : l'union de toutes les règles applicables forme l'ensemble des droits. C'est une source fréquente d'erreur lors d'un audit : on supprime un RoleBinding et on croit avoir révoqué l'accès, alors qu'un ClusterRoleBinding ou une agrégation continue de l'accorder. Cherchez donc toujours les droits par sujet et par ressource, puis remontez tous les bindings qui y contribuent.</p>
 <p>La portée d'un binding est déterminée par son <strong>type</strong>, pas par le type du rôle référencé. Un <code>RoleBinding</code> placé dans le namespace <code>app</code> peut référencer un <code>ClusterRole</code> : les règles du ClusterRole sont alors projetées dans <code>app</code> uniquement. C'est le mécanisme recommandé pour réutiliser un rôle commun (par exemple <code>view</code> ou un rôle applicatif) dans plusieurs namespaces sans dupliquer les règles. À l'inverse, un <code>ClusterRoleBinding</code> référence toujours un ClusterRole et accorde les droits dans tout le cluster, y compris sur les ressources namespacées de tous les namespaces. Le sujet <code>ServiceAccount</code> d'un RoleBinding doit spécifier son namespace, car un même nom de SA existe dans chaque namespace ; un binding qui omet ce namespace vise le namespace du binding, ce qui peut créer une identité inattendue. Pour les ressources cluster-scoped (<code>nodes</code>, <code>persistentvolumes</code>, <code>customresourcedefinitions</code>, <code>clusterroles</code>), seuls les ClusterRoleBindings peuvent accorder des droits : un RoleBinding dans un namespace ne les rend pas accessibles.</p>
 <p>La colonne <code>resourceNames</code> mérite une attention particulière : elle restreint une règle à des objets nommés, mais elle ne s'applique pas de la même façon à tous les verbes. Elle fonctionne pour <code>get</code>, <code>update</code>, <code>patch</code>, <code>delete</code> sur des ressources nommées, mais <strong>ne peut pas restreindre</strong> <code>list</code>, <code>watch</code> ou <code>create</code>, car ces opérations ne portent pas sur un nom précis (pour <code>list</code>, le nom est vide ; pour <code>create</code>, l'objet n'existe pas encore). Une règle <code>verbs: ["get","list"]</code>, <code>resourceNames: ["mon-secret"]</code> autorise donc <code>list</code> sur tous les Secrets du namespace si le verbe n'est pas retiré. De même, <code>create pods</code> n'est pas limité par <code>resourceNames</code> : le droit de créer un Pod permet de choisir n'importe quelle image, n'importe quel volume et n'importe quel ServiceAccount du namespace. C'est pour cette raison que <code>create pods</code> est souvent équivalent à un accès beaucoup plus large qu'il n'y paraît : un Pod peut monter un Secret, un volume <code>hostPath</code> (si le profil de sécurité le permet), ou utiliser un ServiceAccount plus privilégié. Le chemin d'escalade passe aussi par les sous-ressources : <code>create pods/exec</code> permet d'exécuter des commandes dans les Pods, <code>create pods/portforward</code> d'accéder à leurs ports, <code>create serviceaccounts/token</code> de fabriquer un jeton pour un autre SA, <code>impersonate</code> d'agir comme un autre utilisateur, <code>escalate</code> de modifier un rôle au-delà de ses propres droits, et <code>bind</code> de créer un binding vers un rôle qu'on ne possède pas. Un audit RBAC doit donc rechercher ces droits autant que <code>secrets</code> et <code>*</code>.</p>
-<h3 id="moindre-privilege">Moindre privilège</h3>
+<h4 id="module-02--detail--moindre-privilège">Moindre privilège</h4>
 <pre><code class="language-yaml">apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -335,7 +408,7 @@ roleRef:
 <li>Les groupes <code>system:authenticated</code>, <code>system:unauthenticated</code>, <code>system:serviceaccounts</code>, <code>system:masters</code> sont sensibles. Ne donnez jamais <code>system:masters</code> à une charge ou à un utilisateur applicatif.</li>
 <li><code>kubectl auth can-i</code> sans <code>--as</code> teste l'identité courante ; avec <code>--as</code> et <code>--as-group</code>, il simule un utilisateur. Pour un ServiceAccount, utilisez <code>--as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt;</code>.</li>
 </ul>
-<h3 id="tester-et-auditer-rbac">Tester et auditer RBAC</h3>
+<h4 id="module-02--detail--tester-et-auditer-rbac">Tester et auditer RBAC</h4>
 <pre><code class="language-bash"># Tester des droits précis
 kubectl auth can-i get secrets -n app --as=system:serviceaccount:app:app
 kubectl auth can-i create pods/exec -n app --as=system:serviceaccount:app:app
@@ -352,7 +425,7 @@ kubectl explain role.rules
 <p><strong>À l'examen</strong>
 Une tâche type : « le ServiceAccount X peut lire les secrets du namespace Y ; retirez-lui ce droit tout en lui laissant lire les Pods ». Modifiez le Role/RoleBinding, ne supprimez pas le ServiceAccount. Vérifiez avec <code>kubectl auth can-i --as=system:serviceaccount:...</code> et lisez les erreurs.</p>
 </blockquote>
-<h2 id="23-serviceaccounts">2.3 ServiceAccounts</h2>
+<h3 id="module-02--detail--23-serviceaccounts">2.3 ServiceAccounts</h3>
 <p>Un ServiceAccount (SA) donne une identité aux Pods. Par défaut, le SA <code>default</code> existe dans chaque namespace et le jeton est monté automatiquement dans les Pods qui ne spécifient pas <code>serviceAccountName</code>.</p>
 <p>Il faut comprendre la différence entre l'objet ServiceAccount et le <strong>jeton</strong> qui prouve cette identité. L'objet est un enregistrement dans un namespace ; le jeton est un JWT signé par l'apiserver, dont les claims indiquent le namespace, le nom du SA, l'audience et la date d'expiration. Dans les versions modernes, kubelet projette un jeton à durée limitée via le volume <code>serviceAccountToken</code> (API <code>TokenRequest</code>) et le renouvelle périodiquement ; l'ancien jeton stocké dans un Secret <code>type: kubernetes.io/service-account-token</code> n'est plus monté par défaut et ne doit pas être recréé pour contourner le mécanisme. Le jeton projeté est lié à une audience (<code>audience</code>) et à une durée (<code>expirationSeconds</code>), ce qui limite sa fenêtre d'utilisation s'il est volé, mais il reste un bearer token : quiconque lit <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code> dans le Pod peut appeler l'API avec l'identité du SA jusqu'à expiration. Un attaquant qui obtient <code>exec</code> dans le Pod, qui lit un volume partagé ou qui exploite une application qui logue ses variables d'environnement peut donc récupérer ce jeton. C'est pourquoi le RBAC du SA doit être minimal et pourquoi <code>automountServiceAccountToken: false</code> est la bonne valeur par défaut pour une application qui n'a pas besoin de l'API.</p>
 <p>La règle de précédence de l'automount est simple mais souvent mal retenue : le champ <code>automountServiceAccountToken</code> peut être défini sur le ServiceAccount et sur le Pod. Si le Pod le définit explicitement, sa valeur l'emporte dans les deux sens ; sinon, la valeur du ServiceAccount s'applique ; si aucun des deux n'est défini, le comportement par défaut du contrôleur d'admission monte le jeton. Attention aux contrôleurs qui créent des Pods (Deployment, Job, CronJob, ReplicaSet) : le champ doit être présent dans le <code>podTemplate</code>, pas seulement sur le Deployment, et un webhook mutating peut le réintroduire après coup. Vérifiez toujours le Pod effectivement créé (<code>kubectl get pod -o jsonpath=...</code>) et non le template. Dans les namespaces où des workloads non fiables tournent, un profil d'admission qui exige <code>automountServiceAccountToken: false</code> ou un SA dédié est plus fiable qu'une convention documentée. Enfin, ne partagez jamais un SA entre applications de privilèges différents : le jeton d'une application compromise donnerait immédiatement les droits de l'autre, et la rotation d'un jeton pour l'une casserait l'autre.</p>
@@ -393,8 +466,8 @@ kubectl -n app get rolebindings,clusterrolebindings -o json | jq -r '.items[] | 
 <p><strong>Piège</strong>
 <code>automountServiceAccountToken: true</code> au niveau du Pod écrase <code>false</code> au niveau du SA. <code>automountServiceAccountToken: false</code> au niveau du Pod l'emporte sur le SA. Vérifiez les deux. Le jeton monté peut être utilisé pour appeler l'API si le RBAC ou le réseau le permet.</p>
 </blockquote>
-<h2 id="24-restreindre-lacces-a-lapi">2.4 Restreindre l'accès à l'API</h2>
-<h3 id="flags-de-lapiserver">Flags de l'apiserver</h3>
+<h3 id="module-02--detail--24-restreindre-laccès-à-lapi">2.4 Restreindre l'accès à l'API</h3>
+<h4 id="module-02--detail--flags-de-lapiserver">Flags de l'apiserver</h4>
 <p>Dans <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code> (kubeadm) ou le manifeste de votre distribution :</p>
 <pre><code class="language-text">--authorization-mode=Node,RBAC
 --anonymous-auth=false
@@ -418,7 +491,7 @@ sudo ss -lntp | grep -E '6443|8080|10250|2379|2380'
 curl -sk https://127.0.0.1:6443/api
 curl -sk https://127.0.0.1:6443/api -H &quot;Authorization: Bearer &lt;token&gt;&quot;
 </code></pre>
-<h3 id="kubelet-et-controle-de-reseau">Kubelet et contrôle de réseau</h3>
+<h4 id="module-02--detail--kubelet-et-contrôle-de-réseau">Kubelet et contrôle de réseau</h4>
 <p>Le kubelet expose l'API sur 10250 (HTTPS) et éventuellement 10255 (HTTP read-only obsolète). Assurez :</p>
 <ul>
 <li><code>authentication.x509.clientCAFile</code> configuré et <code>anonymous.enabled: false</code> ;</li>
@@ -437,18 +510,18 @@ authorization:
 readOnlyPort: 0
 </code></pre>
 <p>Vérifiez aussi que l'apiserver n'est pas exposé à Internet : load balancer ou IP publique uniquement avec pare-feu, listes d'autorisation et authentification forte. Un accès direct au port 6443 depuis l'extérieur est un risque majeur.</p>
-<h3 id="kubeconfigs-et-identites-humaines">Kubeconfigs et identités humaines</h3>
+<h4 id="module-02--detail--kubeconfigs-et-identités-humaines">Kubeconfigs et identités humaines</h4>
 <ul>
 <li>Ne partagez pas <code>admin.conf</code> ; utilisez des utilisateurs nominatifs via OIDC ou des certificats par personne.</li>
 <li>Les groupes dans les certificats (<code>O=...</code>) déterminent les droits : ne mettez pas un utilisateur dans <code>system:masters</code> par facilité.</li>
 <li>Utilisez <code>--kubeconfig</code> explicite ou des contextes séparés ; vérifiez <code>kubectl config current-context</code>.</li>
 <li>Les webhooks d'authentification et d'admission doivent être hautement disponibles ; un webhook en panne peut bloquer l'API ou les créations de Pods (selon <code>failurePolicy</code>). Sécurisez-les avec TLS et des timeouts adaptés.</li>
 </ul>
-<h2 id="25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</h2>
+<h3 id="module-02--detail--25-mises-à-niveau-et-vulnérabilités">2.5 Mises à niveau et vulnérabilités</h3>
 <p>Le CKS attend que vous sachiez planifier et exécuter une mise à niveau sans casser le cluster.</p>
 <p>Une mise à niveau Kubernetes est une opération distribuée, pas un simple <code>apt upgrade</code>. Chaque nœud exécute plusieurs binaires (kube-apiserver, kube-controller-manager, kube-scheduler, etcd, kubelet, kube-proxy, runtime) et le cluster doit rester cohérent pendant que les versions diffèrent temporairement. La règle de <strong>skew</strong> encadre cette fenêtre : kubelet ne doit jamais être plus récent que kube-apiserver, et l'écart maximal entre composants est documenté par version (par exemple apiserver en <code>1.37</code> peut parler à des kubelets en <code>1.36</code>/<code>1.35</code> selon la politique du moment). En pratique, on monte d'abord le plan de contrôle (apiserver, contrôleurs, scheduler, etcd selon la procédure), puis les nœuds de travail un par un, puis les workloads et les composants additionnels (CNI, CoreDNS, ingress, opérateurs) qui ont leurs propres matrices de compatibilité. Sauter un minor (passer de <code>1.35</code> à <code>1.37</code>) n'est pas supporté par kubeadm et peut laisser des objets ou des API dans un état intermédiaire non testé.</p>
 <p>Avant toute montée, sauvegardez etcd avec <code>etcdctl snapshot save</code> sur un support hors du nœud, notez les versions et les flags actuels, lisez les notes de version et les dépréciations (<code>kubectl api-resources</code>, <code>pluto</code>/<code>kubent</code>), et vérifiez que les manifestes statiques ne contiennent pas de flag supprimé. Le drain d'un nœud de travail évince les Pods (sauf DaemonSets) ; il faut donc un <code>PodDisruptionBudget</code> ou une réplication suffisante pour que les charges survivent, et <code>--delete-emptydir-data</code> doit être utilisé en connaissance de cause car il supprime les données éphémères. Après la montée, contrôlez non seulement <code>kubectl get nodes</code>, mais aussi les Pods système, les certificats, les webhooks, le CNI, le DNS, les journaux d'audit et les charges critiques. Un plan de retour arrière n'est jamais une simple remise à la version précédente : etcd et les API peuvent avoir été migrés, et redescendre un minor n'est généralement pas supporté. La vraie protection est de tester la montée sur un cluster de préproduction représentatif et de conserver la sauvegarde etcd.</p>
-<h3 id="regles-de-version">Règles de version</h3>
+<h4 id="module-02--detail--règles-de-version">Règles de version</h4>
 <ul>
 <li>kubelet ne doit pas être plus récent que kube-apiserver ; les composants suivent une fenêtre de version (skew) documentée.</li>
 <li>Mettez à jour <strong>un minor à la fois</strong> : apiserver/contrôleurs d'abord, puis kubelet et kube-proxy sur les nœuds, puis les charges.</li>
@@ -471,7 +544,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart kubelet
 kubectl uncordon node1
 </code></pre>
 <p>Les commandes de paquets varient selon la distribution ; ne recopiez pas une version sans vérifier la disponibilité. Sauvegardez etcd avant toute montée (<code>etcdctl snapshot save</code>), testez la restauration sur un lab.</p>
-<h3 id="vulnerabilites-et-reponse">Vulnérabilités et réponse</h3>
+<h4 id="module-02--detail--vulnérabilités-et-réponse">Vulnérabilités et réponse</h4>
 <ul>
 <li>Surveillez les avis de sécurité Kubernetes/CNCF et les CVE des composants (CNI, ingress, runtime, images).</li>
 <li>Utilisez des versions supportées, appliquez les correctifs, retirez les fonctionnalités dépréciées.</li>
@@ -479,10 +552,10 @@ kubectl uncordon node1
 <li>Désactivez les fonctionnalités dangereuses inutiles : API dépréciées, <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code>, <code>privileged</code>, admission controllers non nécessaires, anonymous auth.</li>
 <li>En cas de compromission : isolez le nœud/Pod (cordon, drain, NetworkPolicy, quarantine), révoquez les identités (jetons, certificats, secrets), conservez les preuves (logs, audit, images, processus), puis remédiez et reconstruisez.</li>
 </ul>
-<h2 id="26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 : Durcir les identités et l'API</h2>
+<h3 id="module-02--detail--26-tp-2--durcir-les-identités-et-lapi">2.6 TP 2 : Durcir les identités et l'API</h3>
 <p><strong>Objectif</strong> : réduire les droits et vérifier les accès.
 <strong>Durée</strong> : 2 h. <strong>Lab</strong> : cluster kind/k3s avec accès admin, <code>kubectl</code>, <code>jq</code>, <code>curl</code>, <code>openssl</code>, <code>docker</code> (pour les nœuds kind). Réutilisez le cluster du TP 1 ou créez-en un nouveau avec Calico.</p>
-<h3 id="preparation">Préparation</h3>
+<h4 id="module-02--detail--préparation">Préparation</h4>
 <p>Vérifiez le contexte et créez le namespace de travail :</p>
 <pre><code class="language-bash">kubectl config current-context
 kubectl get nodes -o wide
@@ -520,7 +593,7 @@ roleRef:
 EOF
 kubectl -n rbac-lab get sa,role,rolebinding
 </code></pre>
-<h3 id="etape-1-verifier-les-droits-avec-auth-can-i">Étape 1 : Vérifier les droits avec <code>auth can-i</code></h3>
+<h4 id="module-02--detail--étape-1--vérifier-les-droits-avec-auth-can-i">Étape 1 : Vérifier les droits avec <code>auth can-i</code></h4>
 <p>Testez les permissions autorisées, les permissions refusées et l'absence de portée hors namespace :</p>
 <pre><code class="language-bash">AS=system:serviceaccount:rbac-lab:reader
 for verb_res in \
@@ -541,7 +614,7 @@ kubectl auth can-i list pods --all-namespaces --as=&quot;$AS&quot;
 <p>Attendu : <code>yes</code> pour <code>list/get pods</code> et <code>get pods/log</code>, <code>no</code> pour les autres, et <code>no</code> hors de <code>rbac-lab</code> (sauf réponse spécifique liée aux droits cluster-scoped). Vérifiez aussi que le SA n'a aucun droit par défaut hors du namespace :</p>
 <pre><code class="language-bash">kubectl auth can-i --list -n rbac-lab --as=&quot;$AS&quot;
 </code></pre>
-<h3 id="etape-2-prouver-lacces-reel-a-un-secret-puis-le-retirer">Étape 2 : Prouver l'accès réel à un Secret, puis le retirer</h3>
+<h4 id="module-02--detail--étape-2--prouver-laccès-réel-à-un-secret-puis-le-retirer">Étape 2 : Prouver l'accès réel à un Secret, puis le retirer</h4>
 <p>Créez un Secret et un Pod client qui utilise <code>serviceAccountName: reader</code> et son jeton monté :</p>
 <pre><code class="language-bash">kubectl -n rbac-lab create secret generic db --from-literal=password='lab-only-password'
 kubectl apply -f - &lt;&lt;'EOF'
@@ -585,7 +658,7 @@ kubectl auth can-i get secret/db -n rbac-lab --as=&quot;$AS&quot;
 kubectl -n rbac-lab exec api-client -- sh -c &quot;$API_TEST&quot;
 </code></pre>
 <p>Attendu : <code>no</code> et <code>HTTP 403</code> immédiatement, sans recréer le jeton : RBAC est évalué à chaque requête. Expliquez pourquoi <code>list secrets</code> est plus dangereux que <code>get</code> sur un nom précis : lister renvoie tous les Secrets du namespace (donc tous leurs contenus), et <code>resourceNames</code> ne restreint pas <code>list</code>/<code>watch</code> de la même manière.</p>
-<h3 id="etape-3-automount-des-jetons-et-precedence">Étape 3 : Automount des jetons et précédence</h3>
+<h4 id="module-02--detail--étape-3--automount-des-jetons-et-précédence">Étape 3 : Automount des jetons et précédence</h4>
 <p>Créez un Pod avec <code>automountServiceAccountToken: false</code> :</p>
 <pre><code class="language-bash">cat &gt; /tmp/no-token.yaml &lt;&lt;'EOF'
 apiVersion: v1
@@ -644,7 +717,7 @@ done
 <p>Attendu : <code>NO_TOKEN</code> pour <code>auto-from-sa</code> (le SA désactive), <code>TOKEN_PRESENT</code> pour <code>override-pod</code> (le Pod active explicitement, sa valeur est prioritaire). Rétablissez le SA à la fin de l'étape :</p>
 <pre><code class="language-bash">kubectl -n rbac-lab patch sa reader --type=json -p='[{&quot;op&quot;:&quot;remove&quot;,&quot;path&quot;:&quot;/automountServiceAccountToken&quot;}]'
 </code></pre>
-<h3 id="etape-4-inventorier-les-cluster-admin">Étape 4 : Inventorier les <code>cluster-admin</code></h3>
+<h4 id="module-02--detail--étape-4--inventorier-les-cluster-admin">Étape 4 : Inventorier les <code>cluster-admin</code></h4>
 <p>Recherchez toutes les liaisons <code>cluster-admin</code>, puis isolez celles qui ne concernent pas les composants système :</p>
 <pre><code class="language-bash">kubectl get clusterrolebindings -o json | jq -r '
   .items[] | select(.roleRef.name==&quot;cluster-admin&quot;) |
@@ -673,7 +746,7 @@ rules:
 EOF
 </code></pre>
 <p>Ne supprimez pas les liaisons système tant que vous n'avez pas identifié leur rôle (elles peuvent maintenir le cluster opérationnel). Ne modifiez jamais la liaison <code>cluster-admin</code> du compte avec lequel vous travaillez sans avoir un compte de secours.</p>
-<h3 id="etape-5-flags-de-lapiserver-kubelet-et-acces-anonyme">Étape 5 : Flags de l'apiserver, kubelet et accès anonyme</h3>
+<h4 id="module-02--detail--étape-5--flags-de-lapiserver-kubelet-et-accès-anonyme">Étape 5 : Flags de l'apiserver, kubelet et accès anonyme</h4>
 <p>Inspectez les flags de l'apiserver (cluster kind ; sur kubeadm, remplacez <code>docker exec</code> par <code>sudo</code> sur le nœud) :</p>
 <pre><code class="language-bash">NODE_CP=cks-control-plane
 docker exec &quot;$NODE_CP&quot; grep -nE 'anonymous-auth|authorization-mode|profiling|secure-port' \
@@ -726,7 +799,7 @@ authorization:
   mode: Webhook
 </code></pre>
 <p>Après redémarrage, refaites les tests <code>curl</code> ci-dessus. Si l'apiserver ne revient pas, restaurez le manifeste depuis <code>/root/kube-apiserver.yaml.bak</code> ; si le nœud ne revient pas <code>Ready</code>, inspectez <code>docker exec "$NODE" journalctl -u kubelet --no-pager | tail -80</code>.</p>
-<h3 id="etape-6-simulation-de-montee-de-version-et-sauvegarde-etcd">Étape 6 : Simulation de montée de version et sauvegarde etcd</h3>
+<h4 id="module-02--detail--étape-6--simulation-de-montée-de-version-et-sauvegarde-etcd">Étape 6 : Simulation de montée de version et sauvegarde etcd</h4>
 <p>Sauvegardez etcd avant toute manipulation. Localisez le Pod etcd, puis exécutez le snapshot dans le conteneur etcd :</p>
 <pre><code class="language-bash">ETCD_POD=$(kubectl -n kube-system get pods -l component=etcd -o jsonpath='{.items[0].metadata.name}')
 echo &quot;$ETCD_POD&quot;
@@ -757,11 +830,11 @@ kubectl uncordon &quot;$NODE&quot;
 kubectl get nodes
 </code></pre>
 <p>Sur un cluster kubeadm réel, l'ordre est : sauvegarde etcd et manifestes, <code>kubeadm upgrade plan</code>, mise à jour du plan de contrôle (<code>kubeadm upgrade apply v1.37.x</code>), mise à jour des paquets <code>kubelet</code>/<code>kubectl</code> et redémarrage du kubelet sur le plan de contrôle, puis pour chaque worker : <code>drain</code>, <code>kubeadm upgrade node</code>, mise à jour des paquets kubelet, redémarrage du kubelet, <code>uncordon</code>. Vérifiez les versions avec <code>kubectl version --short</code> (ou <code>kubectl version</code>) et <code>kubeadm version</code> à chaque étape. N'exécutez pas ces commandes de mise à niveau sur kind ou sur un cluster managé.</p>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-02--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash">kubectl delete ns rbac-lab --ignore-not-found
 kubectl delete job kube-bench -n default --ignore-not-found
 </code></pre>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-02--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] Les droits sont testés avec <code>kubectl auth can-i --as=...</code>.</li>
 <li>[ ] Un Secret n'est plus lisible après retrait du droit.</li>
@@ -769,7 +842,7 @@ kubectl delete job kube-bench -n default --ignore-not-found
 <li>[ ] Les flags dangereux de l'API/kubelet sont identifiés et testés.</li>
 <li>[ ] Vous savez ordonner une montée de version et sauvegarder etcd.</li>
 </ul>
-<h2 id="27-quiz">2.7 Quiz</h2>
+<h3 id="module-02--detail--27-quiz">2.7 Quiz</h3>
 <ol>
 <li>Pourquoi <code>create pods</code> est-il un droit dangereux, même sans accès aux Secrets ?</li>
 <li>Quelle différence entre <code>RoleBinding</code> vers un <code>ClusterRole</code> et <code>ClusterRoleBinding</code> ?</li>
@@ -779,18 +852,18 @@ kubectl delete job kube-bench -n default --ignore-not-found
 <li>Pourquoi le kubelet en mode <code>AlwaysAllow</code> est-il critique ?</li>
 <li>Que faut-il vérifier avant et après une montée de version Kubernetes ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Un Pod peut monter des volumes, utiliser un ServiceAccount, `hostPath`, `hostNetwork`, ou exécuter une image qui appelle l'API avec le jeton monté ; selon les admissions, cela peut mener à l'évasion ou à l'élévation de privilèges. Un droit `create pods` doit être traité comme sensible.
-2. Un `RoleBinding` vers un `ClusterRole` accorde les rules du ClusterRole **dans le namespace** du binding. Un `ClusterRoleBinding` accorde les règles au niveau du cluster à tous les namespaces et aux ressources cluster-scoped.
-3. `kubectl auth can-i <verbe> <ressource> -n <ns> --as=system:serviceaccount:<ns>:<sa>` ; `--list` pour la liste.
-4. Le SA `default` est monté par défaut dans de nombreux Pods ; lui donner des droits élargit la surface à toutes les charges qui ne spécifient pas de SA. Utilisez des SA dédiés et sans droits par défaut.
-5. `--anonymous-auth=false` et `--authorization-mode=Node,RBAC` (ou mieux, sans `AlwaysAllow`) ; `--insecure-port` doit être absent/désactivé.
-6. Le kubelet peut exécuter des Pods, lire des Secrets montés, exposer des logs ; `AlwaysAllow` permet à quiconque atteint le port 10250 (ou 10255) d'agir sans authentification. Utilisez `Webhook` + TLS, et `readOnlyPort: 0`.
-7. Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Cluster Setup</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : System Hardening →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Un Pod peut monter des volumes, utiliser un ServiceAccount, <code>hostPath</code>, <code>hostNetwork</code>, ou exécuter une image qui appelle l'API avec le jeton monté ; selon les admissions, cela peut mener à l'évasion ou à l'élévation de privilèges. Un droit <code>create pods</code> doit être traité comme sensible.</li>
+<li>Un <code>RoleBinding</code> vers un <code>ClusterRole</code> accorde les rules du ClusterRole <strong>dans le namespace</strong> du binding. Un <code>ClusterRoleBinding</code> accorde les règles au niveau du cluster à tous les namespaces et aux ressources cluster-scoped.</li>
+<li><code>kubectl auth can-i &lt;verbe&gt; &lt;ressource&gt; -n &lt;ns&gt; --as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt;</code> ; <code>--list</code> pour la liste.</li>
+<li>Le SA <code>default</code> est monté par défaut dans de nombreux Pods ; lui donner des droits élargit la surface à toutes les charges qui ne spécifient pas de SA. Utilisez des SA dédiés et sans droits par défaut.</li>
+<li><code>--anonymous-auth=false</code> et <code>--authorization-mode=Node,RBAC</code> (ou mieux, sans <code>AlwaysAllow</code>) ; <code>--insecure-port</code> doit être absent/désactivé.</li>
+<li>Le kubelet peut exécuter des Pods, lire des Secrets montés, exposer des logs ; <code>AlwaysAllow</code> permet à quiconque atteint le port 10250 (ou 10255) d'agir sans authentification. Utilisez <code>Webhook</code> + TLS, et <code>readOnlyPort: 0</code>.</li>
+<li>Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Cluster Setup</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : System Hardening →</a></nav>
   </main>
   <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

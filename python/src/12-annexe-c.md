@@ -1,5 +1,34 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les versions, les API et les bonnes pratiques évoluent : vérifiez toujours la documentation de la version utilisée par votre projet. - Python, documentation officielle : <https://docs.python.org/3/>
+- Python, *The Python Tutorial* : <https://docs.python.org/3/tutorial/>
+- PEP 8, *Style Guide for Python Code* : <https://peps.python.org/pep-0008/>
+- PEP 257, *Docstring Conventions* : <https://peps.python.org/pep-0257/>
+- PEP 484, *Type Hints* : <https://peps.python.org/pep-0484/>
+- PEP 544, *Protocols: Structural subtyping* : <https://peps.python.org/pep-0544/>
+- PEP 557, *Data Classes* : <https://peps.python.org/pep-0557/>
+- PEP 604, *Allow writing union types as X | Y* : <https://peps.python.org/pep-0604/>
+- PEP 612, *Parameter Specification Variables* : <https://peps.python.org/pep-0612/>
+- Python, *Typing specification* : <https://typing.readthedocs.io/en/latest/spec/>
+- Luciano Ramalho, *Fluent Python* (2e édition, O'Reilly)
+- Brett Slatkin, *Effective Python* (3e édition, Addison-Wesley)
+
+## Parcours du chapitre
+
+- C.1 Langage Python et typage
+- C.2 Packaging, uv et reproductibilité
+- C.3 Pydantic et configuration
+- C.4 Données, formats et qualité
+- C.5 Tests, qualité et CI/CD
+- C.6 Concurrence et réseau
+- C.7 Sécurité et supply chain
+- C.8 Performance, architecture et exploitation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les versions, les API et les bonnes pratiques évoluent : vérifiez toujours la documentation de la version utilisée par votre projet.
 
 ## C.1 Langage Python et typage
@@ -100,3 +129,4 @@ Les sources ci-dessous sont les documentations officielles et ouvrages de réfé
 - Google, *Site Reliability Engineering* : <https://sre.google/sre-book/table-of-contents/>
 - Google, *The Site Reliability Workbook* : <https://sre.google/workbook/table-of-contents/>
 - Michael Nygard, *Release It!* (2e édition, Pragmatic Bookshelf)
+<!-- DETAIL:FIN -->

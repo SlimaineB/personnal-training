@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 8 : Sécurité, isolation et durcissement | Low-Latency Networking &amp; Kernel Bypass</title>
-<meta name="description" content="Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 7, bases sécurité Linux ·…">
+<meta name="description" content="Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-08.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 8 : Sécurité, isolation et durcissement | Low-Latency Networking &amp; Kernel Bypass">
-<meta property="og:description" content="Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 7, bases sécurité Linux ·…">
+<meta property="og:description" content="Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-08.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 8 : Sécurité, isolation et durcissement | Low-Latency Networking &amp; Kernel Bypass">
-<meta name="twitter:description" content="Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 7, bases sécurité Linux ·…">
+<meta name="twitter:description" content="Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Sécurité, isolation et durcissement", "description": "Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking & Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 7, bases sécurité Linux ·…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Sécurité, isolation et durcissement", "description": "Module 8 : Sécurité, isolation et durcissement (Low-Latency Networking & Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Low-Latency Networking & Kernel Bypass", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/"}, {"@type": "ListItem", "position": 3, "name": "Module 8 : Sécurité, isolation et durcissement", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-08.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Low-Latency Networking &amp; Kernel Bypass <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,185 +46,392 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--avant-de-commencer--les-idées-simples-qui-portent-tout-le-cours">Avant de commencer : les idées simples qui portent tout le cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations et budget de latence</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
-<li><a href="module-01.html#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
-<li><a href="module-01.html#13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</a></li>
-<li><a href="module-01.html#14-quiz">1.4 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : NIC, PCIe, DMA, queues et interruptions</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</a></li>
-<li><a href="module-02.html#22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 : Audit RSS, IRQ et équilibrage</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : TCP/UDP et tuning socket</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-options-et-pieges">3.1 Options et pièges</a></li>
-<li><a href="module-03.html#32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 : Dimensionner le BDP et les buffers</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Kernel bypass et frameworks</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-capacite-et-dimensionnement">4.1 Capacité et dimensionnement</a></li>
-<li><a href="module-04.html#42-tp-4-comparer-des-profils-de-capacite">4.2 TP 4 : Comparer des profils de capacité</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Horodatage, PTP et synchronisation</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
-<li><a href="module-05.html#52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</a></li>
-<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Capture, observabilité et diagnostic</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-du-symptome-a-la-mesure">6.1 Du symptôme à la mesure</a></li>
-<li><a href="module-06.html#62-atelier-analyser-une-trace-synthetique">6.2 Atelier : Analyser une trace synthétique</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Architecture du chemin critique</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-modele-de-conception">7.1 Modèle de conception</a></li>
-<li><a href="module-07.html#72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 8 : Sécurité, isolation et durcissement</a>
 <ul class="toc-sub">
-<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
-<li><a href="#82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</a></li>
-<li><a href="#83-quiz">8.3 Quiz</a></li>
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Capacité, benchmarks et validation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
-<li><a href="module-09.html#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
-<li><a href="module-10.html#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier : Valider un dossier et un runbook</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Low-Latency Networking &amp; Kernel Bypass</a>
 <ul class="toc-sub">
-<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
-<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
-<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
-<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
-<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
-<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
-<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
-<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
-<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documents-techniques">Documents techniques</a></li>
-<li><a href="annexe-c.html#livres">Livres</a></li>
-<li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
-<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes et code</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-inventaire-reseau">D.1 Inventaire réseau</a></li>
-<li><a href="annexe-d.html#d2-diagnostic-et-performance">D.2 Diagnostic et performance</a></li>
-<li><a href="annexe-d.html#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
-<li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
-<li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
-<li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
-<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
-<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
-<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
-<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
-<li><a href="annexe-d.html#d11-tuning-linux-reseau-lire-regler-verifier">D.11 Tuning Linux réseau : lire, régler, vérifier</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-budget-et-percentiles">E.1 TP 1 : Budget et percentiles</a></li>
-<li><a href="annexe-e.html#e2-tp-2-audit-rss-irq">E.2 TP 2 : Audit RSS, IRQ</a></li>
-<li><a href="annexe-e.html#e3-tp-3-bdp-et-buffers">E.3 TP 3 : BDP et buffers</a></li>
-<li><a href="annexe-e.html#e4-tp-4-capacite-poll-mode">E.4 TP 4 : Capacité poll-mode</a></li>
-<li><a href="annexe-e.html#e5-tp-5-offsets-et-derive">E.5 TP 5 : Offsets et dérive</a></li>
-<li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
-<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : low-latency-network</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Sécurité, isolation et durcissement</span></p>
-<h1 id="module-8-securite-isolation-et-durcissement">Module 8 : Sécurité, isolation et durcissement</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
-<li><a href="#82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</a></li>
-<li><a href="#83-quiz">8.3 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Sécurité, isolation et durcissement</span></p>
+    <h1>Module 8 : Sécurité, isolation et durcissement</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--2-lintuition">2. L'intuition</h2>
+<p>La sécurité d'un système de trading est un château fort : des zones (réseau public, DMZ, zone d'exécution, management), des portes contrôlées et une règle, <strong>le moindre privilège</strong>. Le kernel bypass augmente le risque, car une application qui pilote la NIC contourne les garde-fous du noyau.</p>
+<ul>
+<li><strong>Qui peut approcher les actifs</strong> (ordres, clés, positions, journaux) et par où : réseau, fichier, mémoire, périphérique, humain ?</li>
+<li><strong>Quels contrôles</strong> : mTLS, filtrage VLAN, IOMMU, seccomp, LSM, secrets dans un coffre, kill switch indépendant.</li>
+<li><strong>Que se passe-t-il si un contrôle tombe ?</strong> Refus (<em>fail-closed</em>) pour les ordres, mode dégradé documenté pour le reste.</li>
+</ul>
+<figure class="illus"><img src="../assets/11-securite.svg" alt="Zones, frontières et contrôles : extérieur, DMZ, zone d'exécution et plan de management séparé" loading="lazy"><figcaption>Zones, frontières et contrôles : extérieur, DMZ, zone d'exécution et plan de management séparé</figcaption></figure>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/securite.svg" alt="Zones, frontières et contrôles de sécurité" loading="lazy"><figcaption>Zones, frontières et contrôles de sécurité</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>8.1 Modèle de menace et frontières de confiance</strong></li>
+<li><strong>8.2 Isolation en profondeur : du matériel à l'application</strong></li>
+<li><strong>8.3 Segmentation réseau, secrets et journalisation</strong></li>
+<li><strong>8.4 Chaîne d'approvisionnement, DDoS, kill switch et audit</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-08--81-modèle-de-menace-et-frontières-de-confiance">8.1 Modèle de menace et frontières de confiance</h3>
+<p>La sécurité d'un système de trading ne se résume pas à un pare-feu. Le modèle de menace inclut l'accès physique à la baie, le vol de secrets, l'altération du code, l'injection d'ordres, la fuite de market data, le déni de service, l'erreur de configuration et l'insider. Un modèle utile part des <strong>actifs</strong> et des <strong>flux</strong>, pas des outils. Les actifs sont l'intégrité des ordres et des positions, les limites de risque, les données de marché, les credentials et clés de session, le code et la configuration, les journaux d'audit, la disponibilité du service et la réputation réglementaire. Les acteurs sont l'attaquant externe, l'insider malveillant ou négligent, la chaîne d'approvisionnement et les défaillances de processus. Le risque se lit comme probabilité × impact, avec une tolérance explicite par actif. L'objectif est de réduire le risque <strong>sans créer un chemin critique plus lent ou plus fragile</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Actif</th>
+<th>Menace principale</th>
+<th>Impact</th>
+<th>Contrôle prioritaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordres et positions</td>
+<td>Injection, altération, rejeu</td>
+<td>Perte financière, conformité</td>
+<td>Authentification, intégrité, limites, kill switch</td>
+</tr>
+<tr>
+<td>Market data</td>
+<td>Écoute, altération, spam, perte</td>
+<td>Décision erronée, arrêt</td>
+<td>Réseau dédié ou mTLS, validation, gaps, débit</td>
+</tr>
+<tr>
+<td>Credentials et clés</td>
+<td>Vol, fuite dans logs ou dépôt</td>
+<td>Compromission de session</td>
+<td>Coffre, rotation, portée minimale, hors environnement</td>
+</tr>
+<tr>
+<td>Code et configuration</td>
+<td>Altération de build, dépendance piégée</td>
+<td>Exécution arbitraire</td>
+<td>Build reproductible, signatures, revue, SBOM</td>
+</tr>
+<tr>
+<td>Journal d'audit</td>
+<td>Effacement, altération, fuite</td>
+<td>Non-conformité, perte de preuve</td>
+<td>Append-only, horodatage, accès restreint</td>
+</tr>
+<tr>
+<td>Disponibilité</td>
+<td>DDoS, saturation, boucle</td>
+<td>Perte d'opportunité, incident</td>
+<td>Bornes, backpressure, mode dégradé, redondance</td>
+</tr>
+</tbody>
+</table>
+<p>Les <strong>frontières de confiance</strong> doivent apparaître sur le schéma : Internet ou réseau de l'exchange vers la bordure, bordure vers le réseau de données, réseau de données vers le serveur, serveur vers la NIC ou le périphérique virtualisé, serveur vers le plan de management, et pipeline de build vers la production. Chaque franchissement doit avoir un contrôle identifié : filtrage, authentification, chiffrement, journalisation, ou absence physique de route. La méthode <strong>STRIDE</strong> (<em>Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege</em>, usurpation, altération, répudiation, divulgation, déni de service, élévation de privilèges) aide à couvrir les catégories, mais elle ne remplace pas l'analyse des chemins réels et des modes de défaillance. Un actif sans menace identifiée est souvent un actif oublié.</p>
+<h3 id="module-08--82-isolation-en-profondeur--du-matériel-à-lapplication">8.2 Isolation en profondeur : du matériel à l'application</h3>
+<p>L'isolation commence au matériel et descend jusqu'au processus. Au niveau <strong>physique</strong>, baie fermée, accès journalisé, réseau de management séparé et équipements sans Internet non maîtrisé réduisent la surface. Au niveau <strong>CPU et mémoire</strong>, isolation des cœurs (<code>isolcpus</code>, <code>nohz_full</code>), cohérence NUMA, hugepages et <code>mlock</code> protègent la performance et limitent les fuites de pages, sans remplacer une isolation de sécurité. L'<strong>IOMMU</strong> (<em>Input-Output Memory Management Unit</em>) protège la mémoire des accès DMA d'un périphérique compromis ou mal configuré ; sans lui, un pilote ou un périphérique VFIO peut lire et écrire la mémoire de l'hôte. Le <strong>VFIO</strong> (<em>Virtual Function I/O</em>) expose un périphérique à l'espace utilisateur ou à une VM avec cette traduction ; groupes IOMMU et ACS conditionnent la granularité.</p>
+<table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Mécanismes</th>
+<th>Ce qui est protégé</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physique</td>
+<td>Baie, accès, alimentation, console</td>
+<td>Vol, coupure, altération</td>
+<td>Console partagée sans traçabilité</td>
+</tr>
+<tr>
+<td>CPU / mémoire</td>
+<td>Isolation, NUMA, <code>mlock</code>, hugepages</td>
+<td>Bruit, fuite de pages, performance</td>
+<td>SMT non maîtrisé, pages non verrouillées</td>
+</tr>
+<tr>
+<td>Périphérique</td>
+<td>IOMMU, VFIO, groupes, ACS</td>
+<td>DMA arbitraire, accès NIC</td>
+<td>IOMMU désactivé pour gagner des µs</td>
+</tr>
+<tr>
+<td>Noyau</td>
+<td>Namespaces, cgroups v2, capabilities, seccomp, LSM</td>
+<td>Élévation, accès aux ressources</td>
+<td>Profil trop large ou non testé</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>Netns, VRF, VLAN, ACL, eBPF cgroup</td>
+<td>Mouvement latéral, fuite</td>
+<td>Management sur le même VLAN</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Utilisateur dédié, allowlist, validation, limites</td>
+<td>Injection, crash, abus</td>
+<td>Secrets en variable d'environnement</td>
+</tr>
+</tbody>
+</table>
+<p>Pour un composant en <strong>kernel bypass</strong>, l'isolation doit être repensée. DPDK accède souvent aux périphériques via VFIO, aux hugepages et à des opérations privilégiées ; AF_XDP charge des programmes eBPF et ouvre des sockets spécifiques. Un processus <strong>root</strong> qui contourne la pile noyau contourne aussi une partie des contrôles réseau traditionnels (netfilter, iptables, certaines ACL locales). Compensez par un filtrage au niveau du switch ou du VF, un network namespace dédié, des <strong>capabilities</strong> minimales (<code>CAP_NET_RAW</code>, <code>CAP_BPF</code>, parfois <code>CAP_SYS_ADMIN</code> seulement si indispensable), un profil <strong>seccomp</strong> autorisant uniquement les appels système nécessaires et un <strong>LSM</strong> (<em>Linux Security Module</em> : AppArmor ou SELinux). Si le fournisseur ou le pilote impose root, isolez le composant sur une machine ou une VM dédiée et documentez l'exception comme risque résiduel.</p>
+<p>Le <strong>moindre privilège</strong> se vérifie par les capacités effectives et les appels système, pas par le fichier de service. Un service systemd se durcit avec <code>User=</code>, <code>NoNewPrivileges=yes</code>, <code>PrivateTmp=yes</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome=yes</code>, <code>RestrictAddressFamilies=</code>, <code>SystemCallFilter=</code>, <code>MemoryDenyWriteExecute=</code> et <code>CapabilityBoundingSet=</code>. Testez ensuite démarrage, pilotes, hugepages, timestamping et latence : une politique qui casse le chemin chaud ne sera pas maintenue. Pour les conteneurs, évitez <code>--privileged</code>, <code>hostPID</code>, <code>hostNetwork</code> non nécessaires et les montages sensibles. Vérifiez l'état réel avec <code>getpcaps</code>, <code>systemd-analyze security</code>, <code>ss -lntp</code> ou <code>dmesg | grep -i iommu</code> plutôt que le fichier de déploiement.</p>
+<h3 id="module-08--83-segmentation-réseau-secrets-et-journalisation">8.3 Segmentation réseau, secrets et journalisation</h3>
+<p>Le plan de <strong>données</strong> (market data, ordres, PTP) et le plan de <strong>management</strong> (SSH, métriques, journaux, déploiement) doivent être séparés physiquement ou par VLAN/VRF avec filtrage. Le management ne doit pas être joignable depuis le plan de données, sauf flux explicitement autorisés et journalisés. Le plan de données applique un <strong>deny par défaut</strong> : seuls les couples source/destination/port nécessaires sont ouverts, et le trafic sortant est filtré lui aussi pour qu'un serveur compromis ne puisse pas exfiltrer vers Internet. Pour les flux critiques, préférez des ACL stateless sur switch ou des filtres matériels aux règles dynamiques d'un hôte qui pourraient être modifiées par une compromission locale. La segmentation ne doit pas créer de dépendance critique : un annuaire ou un contrôleur d'accès placé sur le chemin de données est à la fois un point de panne et une cible. Vérifiez aussi la <strong>fuite de métadonnées</strong> : DNS, NTP, mises à jour automatiques, télémétrie ou journaux de connexion peuvent révéler l'activité.</p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Contenu</th>
+<th>Accès autorisé</th>
+<th>Contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Management</td>
+<td>SSH, Ansible, collecte, sauvegardes</td>
+<td>Bastion, comptes nominatifs</td>
+<td>MFA, journalisation, VLAN dédié</td>
+</tr>
+<tr>
+<td>Ingestion marché</td>
+<td>Multicast ou unicast exchange</td>
+<td>Flux exchange uniquement</td>
+<td>ACL, IGMP/SSM, débit, capture déclenchée</td>
+</tr>
+<tr>
+<td>Sortie ordres</td>
+<td>Sessions FIX/TCP vers exchange</td>
+<td>Destinations et ports précis</td>
+<td>mTLS ou lien dédié, limites, kill switch</td>
+</tr>
+<tr>
+<td>Temps</td>
+<td>Grandmaster et switches PTP</td>
+<td>Équipements PTP</td>
+<td>Domaine PTP, ACL, surveillance offset</td>
+</tr>
+<tr>
+<td>Build / artefacts</td>
+<td>Registry, dépôt, CI</td>
+<td>Production en pull-only</td>
+<td>Signature, scan, RBAC</td>
+</tr>
+<tr>
+<td>Hors bande</td>
+<td>Console, alimentation</td>
+<td>Astreinte</td>
+<td>Accès physique et journal</td>
+</tr>
+</tbody>
+</table>
+<p>Les <strong>secrets</strong> (clés privées, mots de passe de session, jetons d'API) doivent être générés par un générateur cryptographique, stockés dans un coffre ou un KMS, distribués avec une portée minimale et une durée courte, puis lus au démarrage ou à la rotation. Jamais dans un dépôt, une image de conteneur, une variable d'environnement lisible par tous, un fichier en clair ou un argument de ligne de commande visible dans <code>ps</code>. Le processus garde le secret en mémoire verrouillée (<code>mlock</code>), désactive les core dumps et l'efface après usage. La rotation doit être testée : un secret expiré doit produire une alerte claire et une procédure de renouvellement, pas une panne silencieuse. Les sessions <strong>FIX/TCP</strong> doivent être authentifiées, protégées contre le rejeu et, si le réseau n'est pas physiquement dédié, chiffrées. <strong>mTLS</strong> (<em>mutual TLS</em>, TLS mutuel) apporte authentification mutuelle et intégrité, mais ajoute un handshake, de la CPU et une gestion de certificats : mesurez son coût et réutilisez les sessions. Un <strong>rejeu</strong> se prévient par des numéros de séquence ou des identifiants uniques et une fenêtre de validité.</p>
+<p>Les <strong>journaux d'audit</strong> doivent être <strong>asynchrones</strong> sur le chemin critique : l'application écrit dans un buffer borné ou un ring buffer local, un collecteur fiable exporte vers un stockage append-only ou WORM (<em>Write Once Read Many</em>). Si le buffer est plein, choisissez explicitement entre bloquer (sécurité forte, latence impactée) et abandonner l'événement (latence préservée, preuve incomplète) ; cette décision doit être documentée par type d'événement. Un journal d'audit contient l'horodatage synchronisé, l'identité, l'action, la cible, le résultat et un identifiant de corrélation, et il est protégé en lecture comme en écriture. Les journaux peuvent contenir des ordres et des données sensibles : chiffrez-les au repos, limitez les rôles autorisés, fixez la rétention et journalisez les accès.</p>
+<h3 id="module-08--84-chaîne-dapprovisionnement-ddos-kill-switch-et-audit">8.4 Chaîne d'approvisionnement, DDoS, kill switch et audit</h3>
+<p>La <strong>chaîne d'approvisionnement</strong> inclut dépendances logicielles, images de conteneurs, pilotes, firmwares NIC/BIOS, switches et outils de build. Épinglez versions et empreintes, générez un <strong>SBOM</strong> (<em>Software Bill of Materials</em>, inventaire des composants), scannez les vulnérabilités, signez les artefacts et vérifiez les signatures avant déploiement, construisez de façon reproductible et isolez le CI pour qu'une proposition non revue n'accède pas aux secrets de production. Un pilote ou firmware ancien est un risque de sécurité ; un firmware récent mais non testé est un risque de régression. Combinez veille, tests en préproduction, fenêtre de déploiement et rollback. Le <strong>DDoS</strong> peut viser le débit, les ressources (connexions, CPU, mémoire) ou l'application (messages malformés, boucles d'ordres, market data corrompue) : défendez par le filtrage amont, les limites de débit et de rafale, la validation stricte des longueurs et des champs, les files bornées avec backpressure, les timeouts, les quotas et la dégradation contrôlée. Un flux de market data saturé ne doit pas affamer le flux d'ordres : séparez queues, cœurs et budgets.</p>
+<p>Le <strong>kill switch</strong> doit pouvoir être déclenché par une personne autorisée ou automatiquement sur seuil, être indépendant du composant en cause, être testé régulièrement, et son déclenchement être journalisé et réversible selon une procédure claire. La réponse à incident suit un cycle : détecter, qualifier (sévérité, périmètre, impact), contenir (kill switch, isolation, révocation de secret), préserver les preuves, éradiquer, rétablir, puis tirer les leçons dans un post-mortem sans blâme. Une procédure qui dépend d'un outil indisponible pendant l'incident doit être doublée d'un plan hors bande. Les exercices de tabletop et les simulations de perte de secret ou de compromission valent mieux qu'une politique non testée.</p>
+<p>L'atelier du module 8 audite une configuration fictive : application en root, IOMMU désactivé, seccomp absent, réseau dédié mais mTLS désactivé, secrets en variable d'environnement, journal d'audit activé mais synchrone, dépendances non épinglées et kill switch jamais testé. Le script produit sept constats triés par sévérité, les plus graves étant root, IOMMU, secrets et kill switch. Un contrôle sans test ni preuve est une déclaration d'intention : pour chacun, définissez le mécanisme, la menace couverte, le coût en latence, la méthode de test et la preuve conservée. Les pièges transverses sont de durcir sans mesurer (un profil seccomp peut provoquer un repli silencieux ou un crash différé), de donner root par facilité, de désactiver IOMMU sans analyse, de confondre isolation et performance (épingler IRQ et application sur le même cœur crée une famine), de trop journaliser sur le chemin chaud, et de croire le fichier de déploiement plutôt que l'état effectif. Chaque contrôle doit avoir un propriétaire et une revue périodique, sinon une exception temporaire devient permanente.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : La sécurité à faible latence est une isolation par couches avec un chemin de contrôle testé. Moindre privilège, sessions authentifiées, secrets dans un coffre et tournants, journalisation asynchrone et kill switch indépendant sont des exigences, pas des options. Le kernel bypass ne dispense ni d'IOMMU, ni de segmentation, ni de preuves : mesurez le coût de chaque contrôle et gardez l'exploitation hors du chemin critique.</p>
+</blockquote>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Construire un modèle de menace pour un chemin de trading à faible latence.</li>
+<li>Isoler les composants sans ajouter de sauts inutiles : namespaces, capabilities, seccomp, IOMMU, réseaux dédiés.</li>
+<li>Protéger les sessions, les secrets, les journaux et la chaîne de build.</li>
+<li>Réaliser l'atelier : auditer une configuration et produire un plan de remédiation.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>8.2 Atelier : Auditer une configuration</strong> — détecter les écarts majeurs et proposer une remédiation priorisée.</li>
+<li>Étapes : Plan de remédiation en trois vagues · Vérification après durcissement</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un bypass kernel peut-il affaiblir la sécurité ?</li>
+<li>Quels contrôles remplacent un firewall stateful sur le chemin critique ?</li>
+<li>Comment protéger les secrets sans les mettre dans l'environnement ?</li>
+<li>Pourquoi le kill switch doit-il être testé et indépendant ?</li>
+<li>Quels risques crée une dépendance non épinglée ?</li>
+<li>Quelles frontières de confiance devez-vous identifier sur un schéma de trading ?</li>
+<li>Pourquoi un processus DPDK root contourne-t-il une partie des contrôles réseau et comment compensez-vous ?</li>
+<li>Comment concilier audit asynchrone et preuve d'intégrité en cas de crash ?</li>
+<li>Quels tests prouvent qu'un kill switch est réellement indépendant de l'application ?</li>
+<li>Quels éléments d'un SBOM et d'un build reproductible réduisent le risque de chaîne d'approvisionnement ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+La sécurité à faible latence est une <strong>isolation par couches</strong> avec un chemin de contrôle testé. Moindre privilège, sessions authentifiées, secrets protégés, journalisation asynchrone et kill switch sont des exigences, pas des options.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Construire un modèle de menace pour un chemin de trading à faible latence.</li>
@@ -233,8 +441,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 7, bases sécurité Linux · <strong>Atelier associé</strong> : durcissement.</p>
-<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
-<div class="clair"><h3 id="vue-densemble">Vue d'ensemble</h3>
+<h3 id="module-08--detail--80-comprendre-les-concepts">8.0 Comprendre les concepts</h3>
+<div class="clair"><h4 id="module-08--detail--vue-densemble">Vue d'ensemble</h4>
 <p>La sécurité d'un système de trading se pense comme un <strong>château fort</strong> : des zones (le réseau public, la DMZ, la zone d'exécution, le management), des portes contrôlées, et surtout une règle : <strong>personne ne doit pouvoir faire plus que ce que son rôle exige</strong>. Le kernel bypass renforce ce besoin, parce qu'une application qui pilote une carte réseau en espace utilisateur contourne précisément les garde-fous du noyau.</p>
 <pre><code class="language-text">  extérieur / bourse
         │  mTLS, filtres, rate limit
@@ -256,9 +464,9 @@
 <li><strong>Quel contrôle s'applique à cette frontière ?</strong> (authentification, autorisation, audit)</li>
 <li><strong>Que se passe-t-il si le contrôle tombe ?</strong> (<em>fail-closed</em> pour les ordres, mode dégradé documenté pour le reste)</li>
 </ol>
-</div><h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+</div><h4 id="module-08--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 7, bases Linux (utilisateurs, droits, processus, réseau), et savoir ce qu'est un certificat TLS ; les mécanismes de durcissement sont expliqués ci-dessous.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -338,8 +546,8 @@
 <td>Pour les ordres, le mode par défaut d'un contrôle de risque est le refus</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-zones-actifs-et-controles">Schéma : zones, actifs et contrôles</h3>
+</table>
+<h4 id="module-08--detail--schéma--zones-actifs-et-contrôles">Schéma : zones, actifs et contrôles</h4>
 <pre><code class="language-text">Internet / exchange
    |  mTLS, filtres, rate limit
    v
@@ -362,9 +570,9 @@ zone management (accès restreint, bastion, coffre de secrets)
 <p>Les <strong>sessions</strong> FIX/TCP doivent être authentifiées, chiffrées si le réseau n'est pas physiquement dédié, et protégées contre le rejeu. Utilisez des identifiants par session, des secrets stockés dans un coffre (Vault, KMS, secret manager), une rotation, et des journaux d'audit. Ne mettez jamais de credentials dans un dépôt, une image ou une variable d'environnement lisible par tous. Les logs peuvent contenir des ordres et des données sensibles : chiffrez, contrôlez l'accès, fixez la rétention.</p>
 <p>La <strong>chaîne d'approvisionnement</strong> est une cible : dépendances, images de conteneurs, firmwares, pilotes, binaires DPDK. Épinglez les versions, vérifiez les signatures, scannez les vulnérabilités, construisez de façon reproductible et testez les mises à jour hors production. Un bypass performant avec un pilote non patché est une dette de sécurité.</p>
 <p>Le <strong>déni de service</strong> peut venir d'une rafale de market data, d'un flux malformé, d'une boucle de retransmission ou d'un composant saturé. Prévoyez des limites de débit, des tailles maximales de message, des timeouts, des files bornées et un <strong>kill switch</strong> applicatif. Le kill switch doit être testé et ne doit pas dépendre du composant défaillant.</p>
-<h3 id="modele-de-menace-et-frontieres-de-confiance">Modèle de menace et frontières de confiance</h3>
+<h4 id="module-08--detail--modèle-de-menace-et-frontières-de-confiance">Modèle de menace et frontières de confiance</h4>
 <p>Un modèle de menace utile part des <strong>actifs</strong> et des <strong>flux</strong>, pas des outils. Les actifs sont les ordres et leur intégrité, les positions et limites de risque, les données de marché, les credentials de session et les clés, le code et la configuration, les journaux d'audit, la disponibilité du service et la réputation réglementaire. Les acteurs incluent l'attaquant externe (Internet, réseau de l'exchange, fournisseur), l'insider malveillant ou négligent, la chaîne d'approvisionnement (dépendance, firmware, image, prestataire), et les défaillances de configuration ou de processus. Le risque se lit comme probabilité × impact, avec une tolérance explicite pour chaque actif.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Actif</th>
@@ -411,11 +619,11 @@ zone management (accès restreint, bastion, coffre de secrets)
 <td>Bornes, backpressure, mode dégradé, redondance</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Les <strong>frontières de confiance</strong> doivent être dessinées sur le schéma : Internet ou réseau de l'exchange vers la bordure, bordure vers le réseau de données, réseau de données vers le serveur, serveur vers la NIC/VF, serveur vers le réseau de management, et pipeline de build vers la production. Chaque franchissement doit avoir un contrôle identifié : filtrage, authentification, chiffrement, journalisation, ou absence physique de route. La méthode STRIDE aide à couvrir les catégories (usurpation, altération, répudiation, divulgation, déni de service, élévation de privilèges) ; elle ne remplace pas une analyse des chemins réels et des modes de défaillance.</p>
-<h3 id="isolation-en-profondeur-du-materiel-a-lapplication">Isolation en profondeur : du matériel à l'application</h3>
+<h4 id="module-08--detail--isolation-en-profondeur--du-matériel-à-lapplication">Isolation en profondeur : du matériel à l'application</h4>
 <p>L'isolation commence au matériel et descend jusqu'au processus. Au niveau physique, une baie fermée, un accès contrôlé et journalisé, un réseau de management séparé et des équipements sans accès Internet non maîtrisé réduisent la surface. Au niveau CPU et mémoire, l'isolation des cœurs (<code>isolcpus</code>, <code>nohz_full</code>), la cohérence NUMA, les hugepages et <code>mlock</code> protègent la performance mais ne remplacent pas une isolation de sécurité ; l'IOMMU protège la mémoire des accès DMA d'un périphérique compromis ou mal configuré. Sans IOMMU, un pilote ou un périphérique en VFIO peut lire et écrire la mémoire de l'hôte : c'est un risque majeur, pas un simple réglage de performance.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Niveau</th>
@@ -462,12 +670,12 @@ zone management (accès restreint, bastion, coffre de secrets)
 <td>Secrets en variable d'environnement</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Pour un composant <strong>kernel bypass</strong>, l'isolation doit être repensée : DPDK accède souvent à des périphériques via VFIO, des hugepages et des opérations privilégiées ; AF_XDP charge des programmes eBPF et ouvre des sockets spécifiques. Un processus root qui contourne la pile kernel contourne aussi une partie des contrôles réseau traditionnels (netfilter, iptables, certaines ACL locales). Compensez par un filtrage au niveau du switch ou du VF, un network namespace dédié, des capabilities minimales, un profil seccomp autorisant uniquement les appels nécessaires, et une surveillance externe du trafic. Si le fournisseur ou le pilote impose root, isolez le composant sur une machine ou une VM dédiée et documentez l'exception comme risque résiduel.</p>
 <p>Le <strong>moindre privilège</strong> se vérifie par les capacités effectives et les appels système, pas par le fichier de service. Un service <code>systemd</code> peut être durci avec <code>User=</code>, <code>Group=</code>, <code>NoNewPrivileges=yes</code>, <code>PrivateTmp=yes</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome=yes</code>, <code>RestrictAddressFamilies=</code>, <code>SystemCallFilter=</code>, <code>MemoryDenyWriteExecute=</code>, <code>LockPersonality=</code>, <code>CapabilityBoundingSet=</code>. Testez le démarrage, le chargement des pilotes, les hugepages, le timestamping et la latence après durcissement : une politique qui casse le chemin chaud ne sera pas maintenue. Pour les conteneurs, évitez <code>--privileged</code>, <code>hostPID</code>, <code>hostNetwork</code> non nécessaires et les montages importants ; un conteneur de trading n'a pas besoin de voir toute l'API Docker ni les secrets des autres services.</p>
-<h3 id="segmentation-reseau-et-plan-de-management">Segmentation réseau et plan de management</h3>
+<h4 id="module-08--detail--segmentation-réseau-et-plan-de-management">Segmentation réseau et plan de management</h4>
 <p>Le plan de données (market data, ordres, PTP) et le plan de management (SSH, métriques, journaux, déploiement) doivent être séparés physiquement ou par VLAN/VRF avec filtrage. Le plan de management ne doit pas être joignable depuis le plan de données, sauf pour des flux explicitement autorisés et journalisés. Le plan de données doit être en <strong>deny par défaut</strong> : seuls les couples source/destination/port nécessaires sont ouverts, et le trafic sortant est filtré lui aussi (un serveur compromis ne doit pas pouvoir exfiltrer vers Internet). Pour les flux critiques, préférez des ACL stateless sur switch ou des filtres matériels aux règles dynamiques d'un hôte qui pourraient être modifiées par une compromission locale.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Zone</th>
@@ -514,11 +722,11 @@ zone management (accès restreint, bastion, coffre de secrets)
 <td>Accès physique + journal</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>La segmentation ne doit pas créer de dépendance critique : un annuaire ou un contrôleur d'accès sur le chemin de données est un point de panne et une cible. Préférez des ACL statiques, des certificats à durée longue mais renouvelables hors ligne, et des caches locaux bornés. Vérifiez enfin la <strong>fuite de métadonnées</strong> : journaux de connexion, DNS, NTP, mises à jour automatiques ou télémétrie peuvent révéler l'activité ou créer du trafic non désiré. Désactivez ou cloisonnez ce qui n'est pas nécessaire.</p>
-<h3 id="secrets-sessions-et-journalisation">Secrets, sessions et journalisation</h3>
+<h4 id="module-08--detail--secrets-sessions-et-journalisation">Secrets, sessions et journalisation</h4>
 <p>Les secrets (clés privées, mots de passe de session, jetons d'API) doivent être stockés dans un coffre ou un KMS, distribués avec une portée minimale et une durée de vie courte, et jamais dans un dépôt, une image de conteneur, une variable d'environnement lisible par tous, un fichier de configuration en clair ou un argument de ligne de commande (visible dans <code>ps</code>). Le processus doit lire le secret au démarrage ou à la rotation, le garder en mémoire verrouillée (<code>mlock</code>), éviter les core dumps, et l'effacer après usage. La rotation doit être testée : un secret expiré doit produire une alerte claire et une procédure de renouvellement, pas une panne silencieuse.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Étape du secret</th>
@@ -558,14 +766,14 @@ zone management (accès restreint, bastion, coffre de secrets)
 <td>Ancien secret encore valide</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Les sessions FIX/TCP doivent être authentifiées, protégées contre le rejeu et, si le réseau n'est pas physiquement dédié, chiffrées. mTLS apporte l'authentification mutuelle et l'intégrité, mais ajoute un handshake, de la CPU et une gestion de certificats ; mesurez son coût et réutilisez les sessions. Les journaux d'audit doivent être <strong>asynchrones</strong> sur le chemin critique : l'application écrit dans un buffer borné ou un ring buffer local, un collecteur fiable exporte vers un stockage append-only ou WORM. Si le buffer est plein, choisissez explicitement entre bloquer (sécurité forte, latence impactée) et abandonner l'événement (latence préservée, preuve incomplète) ; cette décision doit être documentée par type d'événement. Un journal d'audit doit inclure l'horodatage synchronisé, l'identité, l'action, la cible, le résultat et un identifiant de corrélation, et être protégé en lecture comme en écriture.</p>
-<h3 id="chaine-dapprovisionnement-ddos-et-reponse-a-incident">Chaîne d'approvisionnement, DDoS et réponse à incident</h3>
+<h4 id="module-08--detail--chaîne-dapprovisionnement-ddos-et-réponse-à-incident">Chaîne d'approvisionnement, DDoS et réponse à incident</h4>
 <p>La <strong>chaîne d'approvisionnement</strong> inclut les dépendances logicielles, les images de conteneurs, les pilotes, les firmwares NIC/BIOS, les switches et les outils de build. Épinglez les versions et les empreintes, générez un SBOM, scannez les vulnérabilités, signez les artefacts et vérifiez les signatures avant déploiement, construisez de façon reproductible et isolez le CI (pas de secret de production accessible à une PR non revue). Un pilote ou un firmware à jour mais non testé sur la plateforme de référence est un risque de régression ; un firmware ancien est un risque de sécurité. Le bon processus combine veille, tests en préproduction, fenêtre de déploiement et rollback.</p>
 <p>Le <strong>DDoS</strong> peut viser le débit (volumétrique), les ressources (connexions, CPU, mémoire), ou l'application (messages malformés, ordres en boucle, market data corrompue). Les défenses sont graduées : filtrage amont et capacité, limites de débit et de rafale par source et par session, validation stricte des longueurs et des champs, files bornées avec backpressure, timeouts, quotas par client, et dégradation contrôlée (conflation, réduction de fonctionnalités). Un flux de market data saturé ne doit pas affamer le flux d'ordres : séparez les queues, les cœurs et les budgets. Le <strong>kill switch</strong> doit être actionnable par une personne autorisée ou automatiquement sur seuil, indépendant du composant en cause, testé régulièrement, et son déclenchement doit être journalisé et réversible selon une procédure claire.</p>
 <p>La <strong>réponse à incident</strong> suit un cycle : détecter (alerte, métrique, utilisateur), qualifier (sévérité, périmètre, impact), contenir (kill switch, isolation réseau, révocation de secret), préserver les preuves (logs, mémoire, images, compteurs), éradiquer (correction, mise à jour, rotation), rétablir (retour contrôlé, vérification), et tirer les leçons (post-mortem sans blâme, actions datées). Les exercices de tabletop et les simulations de compromission ou de perte de secret valent plus qu'un document de politique non testé. Une réponse à incident qui dépend d'un accès Internet ou d'un outil indisponible pendant l'incident doit être doublée d'une procédure hors bande.</p>
-<h2 id="81-principes-de-durcissement">8.1 Principes de durcissement</h2>
-<div class="table-wrap"><table>
+<h3 id="module-08--detail--81-principes-de-durcissement">8.1 Principes de durcissement</h3>
+<table>
 <thead>
 <tr>
 <th>Contrôle</th>
@@ -620,11 +828,11 @@ zone management (accès restreint, bastion, coffre de secrets)
 <td>Files trop petites = pertes</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le <strong>moindre privilège</strong> s'applique aussi aux outils d'observation : une capture réseau peut lire des données sensibles ; un accès <code>perf</code> peut exposer la mémoire. Accordez ces droits à des comptes dédiés, avec justification et expiration.</p>
-<h3 id="matrice-de-controle-et-preuves">Matrice de contrôle et preuves</h3>
+<h4 id="module-08--detail--matrice-de-contrôle-et-preuves">Matrice de contrôle et preuves</h4>
 <p>Un contrôle de sécurité sans test ni preuve est une déclaration d'intention. Pour chaque contrôle, définissez le mécanisme, la menace couverte, le coût en latence, la méthode de test et la preuve conservée. Cette matrice sert de base à la revue de sécurité et au dossier d'acceptation.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Contrôle</th>
@@ -695,11 +903,11 @@ zone management (accès restreint, bastion, coffre de secrets)
 <td>Comparaison d'empreintes, signature</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="pieges-transverses-du-durcissement">Pièges transverses du durcissement</h3>
+</table>
+<h4 id="module-08--detail--pièges-transverses-du-durcissement">Pièges transverses du durcissement</h4>
 <p>Le premier piège est de <strong>durcir sans mesurer</strong> : un profil seccomp qui bloque un syscall utilisé par le pilote peut provoquer un repli silencieux, une latence dégradée ou un crash au bout de plusieurs heures. Testez toujours avec la charge réelle et une durée suffisante, et surveillez les refus (<code>journalctl -k</code>, audit). Le deuxième est de <strong>donner root pour éviter les capabilities</strong> : c'est plus simple à court terme et beaucoup plus dangereux ; identifiez précisément les capacités et les fichiers nécessaires, et isolez le composant si le besoin est irréductible. Le troisième est de <strong>désactiver IOMMU</strong> pour gratter quelques microsecondes sans analyse : mesurez le gain, évaluez le risque DMA, et envisagez une machine dédiée ou un pilote sans VFIO si l'IOMMU est impossible.</p>
 <p>Le quatrième est de <strong>confondre isolation et performance</strong> : épingler l'application et les IRQ sur le même cœur peut améliorer un test court et créer une famine en charge réelle ; l'isolation CPU doit laisser des cœurs pour les IRQ, les timers et la supervision. Le cinquième est de <strong>journaliser trop</strong> : un log par message sur le chemin critique ajoute des copies, des verrous et du disque ; préférez des compteurs agrégés et un échantillonnage. Le sixième est de <strong>faire confiance à la configuration</strong> : vérifiez l'état effectif (<code>/proc</code>, <code>ss</code>, <code>ethtool</code>, <code>getpcaps</code>, <code>sysctl</code>) et non le fichier de déploiement. Enfin, un contrôle de sécurité doit avoir un <strong>propriétaire</strong> et une revue périodique : sans cela, une exception temporaire devient permanente.</p>
-<h2 id="82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</h2>
+<h3 id="module-08--detail--82-atelier--auditer-une-configuration">8.2 Atelier : Auditer une configuration</h3>
 <p><strong>Objectif</strong> : détecter les écarts majeurs et proposer une remédiation priorisée.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -746,7 +954,7 @@ print(f&quot;total={len(findings)}&quot;)
 <li>Classez les constats par risque et effort. Quel plan en trois vagues proposez-vous ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : sept constats triés par sévérité, dont root, IOMMU, secrets et kill switch en haute. Le script est un point de départ : adaptez les contrôles à votre modèle de menace et à vos obligations réglementaires.</p>
-<h3 id="plan-de-remediation-en-trois-vagues">Plan de remédiation en trois vagues</h3>
+<h4 id="module-08--detail--plan-de-remédiation-en-trois-vagues">Plan de remédiation en trois vagues</h4>
 <p>La remédiation se planifie par vagues pour ne pas tout casser en même temps. La <strong>vague 1</strong> traite les constats à impact élevé et effort faible ou moyen : sortir du root avec un compte dédié et des capabilities minimales, tester le kill switch hors production, déplacer les secrets vers un coffre, vérifier ou activer l'IOMMU après mesure. La <strong>vague 2</strong> traite les contrôles structurels : profil seccomp/AppArmor testé sous charge, dépendances épinglées et SBOM, journal d'audit asynchrone borné, rotation des secrets. La <strong>vague 3</strong> consolide : exercices d'incident, revue des exceptions, automatisation des preuves, tests de restauration et de révocation. Chaque vague se termine par une vérification mesurée et un rollback documenté.</p>
 <p>Le scoring ci-dessous illustre une priorisation simple : probabilité (1 à 5) × impact (1 à 5), puis réduction attendue par vague. Les facteurs de réduction sont des hypothèses à valider par les tests, pas des garanties.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -786,10 +994,10 @@ risque_initial=98 residuel_estime=27.7
 reduction_pct=71.7 constats_haut=4
 </code></pre>
 <p>Le chiffre <code>residuel_estime=27.7</code> n'est pas une mesure de sécurité : il sert à comparer des scénarios et à justifier l'ordre des travaux. Un constat « haute » ne doit pas être accepté sans compensation documentée et date de réexamen. Le kill switch, en particulier, doit être testé avec des ordres simulés, des limites bloquantes et une observation du délai entre déclenchement, arrêt effectif et confirmation ; un kill switch qui dépend de la même application défaillante n'en est pas un.</p>
-<h3 id="verification-apres-durcissement">Vérification après durcissement</h3>
+<h4 id="module-08--detail--vérification-après-durcissement">Vérification après durcissement</h4>
 <p>Après chaque vague, rejouez le TP de latence et le test de charge : vérifiez que le p99 n'a pas dérivé, que les drops sont restés nuls, que le timestamping fonctionne, que les sessions se rétablissent et que les journaux arrivent. Contrôlez aussi que les contrôles sont réellement actifs : <code>getpcaps</code> sur le processus, <code>systemd-analyze security</code>, lecture des politiques seccomp/AppArmor, <code>ls</code> des secrets absents de l'environnement (<code>/proc/&lt;pid&gt;/environ</code>), test de connexion interdite entre zones, vérification de l'IOMMU et des groupes VFIO. Conservez les preuves avec la version du binaire et de la configuration.</p>
-<h3 id="lecture-pas-a-pas-de-latelier-8">Lecture pas à pas de l'atelier 8</h3>
-<div class="table-wrap"><table>
+<h4 id="module-08--detail--lecture-pas-à-pas-de-latelier-8">Lecture pas à pas de l'atelier 8</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / contrôle</th>
@@ -848,15 +1056,15 @@ reduction_pct=71.7 constats_haut=4
 <td>Le script est un point de départ, pas une certification</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Après l'atelier, transformez chaque constat en action : responsable, échéance, test de vérification et impact sur le budget de latence. Un durcissement qui ajoute un saut doit être mesuré ; un contrôle qui ne peut pas être testé en panne ne peut pas être considéré comme acquis.</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-08--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong>Application qui ne démarre plus après durcissement</strong> : vérifiez les capabilities, les chemins autorisés par seccomp/AppArmor et les accès réseau.</li>
 <li><strong>Latence dégradée par le chiffrement</strong> : mesurez le handshake, réutilisez les sessions, vérifiez l'accélération matérielle.</li>
 <li><strong>Audit incomplet</strong> : les logs asynchrones peuvent perdre des événements en cas de crash ; compensez par un journal local borné et une collecte fiable.</li>
 </ul>
-<h2 id="83-quiz">8.3 Quiz</h2>
+<h3 id="module-08--detail--83-quiz">8.3 Quiz</h3>
 <ol>
 <li>Pourquoi un bypass kernel peut-il affaiblir la sécurité ?</li>
 <li>Quels contrôles remplacent un firewall stateful sur le chemin critique ?</li>
@@ -872,8 +1080,8 @@ reduction_pct=71.7 constats_haut=4
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 La sécurité à faible latence est une <strong>isolation par couches</strong> avec un chemin de contrôle testé. Moindre privilège, sessions authentifiées, secrets protégés, journalisation asynchrone et kill switch sont des exigences, pas des options.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Architecture du chemin critique</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Capacité, benchmarks et validation →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Architecture du chemin critique</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Capacité, benchmarks et validation →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

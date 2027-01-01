@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : ckne | Kubernetes Networking : préparation CKNE</title>
+<meta name="description" content="Parcours de révision : ckne (Kubernetes Networking : préparation CKNE) : Comment consolider tout le cours en une lecture active, sans relire chaque page…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/ckne/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : ckne | Kubernetes Networking : préparation CKNE">
+<meta property="og:description" content="Parcours de révision : ckne (Kubernetes Networking : préparation CKNE) : Comment consolider tout le cours en une lecture active, sans relire chaque page…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/ckne/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : ckne | Kubernetes Networking : préparation CKNE">
+<meta name="twitter:description" content="Parcours de révision : ckne (Kubernetes Networking : préparation CKNE) : Comment consolider tout le cours en une lecture active, sans relire chaque page…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : ckne", "description": "Parcours de révision : ckne (Kubernetes Networking : préparation CKNE) : Comment consolider tout le cours en une lecture active, sans relire chaque page…", "url": "https://slimaineb.github.io/personnal-training/ckne/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ckne/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Kubernetes Networking : préparation CKNE", "url": "https://slimaineb.github.io/personnal-training/ckne/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Kubernetes Networking : préparation CKNE", "item": "https://slimaineb.github.io/personnal-training/ckne/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : ckne", "item": "https://slimaineb.github.io/personnal-training/ckne/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Kubernetes Networking &amp; CKNE <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Cœur réseau, CNI et IPAM</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Service Networking, DNS et Gateway API</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Gestion avancée du trafic</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Sécurité réseau et politiques</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Observabilité réseau</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Simulation CKNE</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : ckne</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : ckne</span></p>
+    <h1>Parcours de révision : ckne</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>Le réseau Kubernetes est du Linux.</strong> Namespaces, paires veth, bridges, routes, règles, conntrack et MTU sont les preuves de base ; <code>nsenter</code> et <code>tcpdump</code> montrent le chemin réel.</li>
+<li><strong>Trois plans d'adresses ne doivent jamais se chevaucher</strong> : Pod CIDR, Service CIDR et réseau des nœuds, sans oublier les réseaux que les Pods doivent joindre.</li>
+<li><strong>Le CNI est un contrat, pas un produit.</strong> Le kubelet appelle <code>ADD</code> et <code>DEL</code> ; un Pod en <code>ContainerCreating</code> accuse souvent l'IPAM, la sandbox ou la configuration CNI.</li>
+<li><strong>Un Service est une adresse virtuelle et des règles.</strong> Aucun processus n'écoute sur la ClusterIP ; les EndpointSlices avec <code>ready</code> et <code>serving</code> sont la source de vérité des backends.</li>
+<li><strong>Testez toujours dans l'ordre nom, ClusterIP, Pod backend.</strong> Un échec au nom seul pointe le DNS ou le cache ; un échec à la ClusterIP alors que le Pod répond pointe EndpointSlice, port ou datapath.</li>
+<li><strong>Le DNS est un suspect majeur.</strong> <code>ndots:5</code>, les suffixes <code>search</code>, un <code>forward</code> cassé, un <code>kube-dns</code> sans endpoints ou un Egress qui oublie UDP et TCP 53 expliquent beaucoup de « Services tombés ».</li>
+<li><strong>Gateway API sépare infrastructure et application.</strong> Lisez <code>Programmed</code> côté Gateway, <code>Accepted</code> et <code>ResolvedRefs</code> côté route, vérifiez le <code>Host</code>, le SNI, les SAN, le certificat et le <code>ReferenceGrant</code>.</li>
+<li><strong>En BGP et en egress, vérifiez le retour et l'IP source réelle.</strong> Une session établie ne garantit pas qu'un préfixe est accepté ; une annonce acceptée ne garantit pas la route de retour ; un NAT ne fixe pas l'IP source sans politique appliquée.</li>
+<li><strong>NetworkPolicy est additive et directionnelle.</strong> Deny par défaut, OU entre éléments d'une liste, ET entre sélecteurs d'un même élément, DNS explicite, et vérification que le CNI applique réellement l'objet.</li>
+<li><strong>Chiffrer, authentifier et autoriser sont trois contrôles distincts.</strong> WireGuard ou IPsec protègent le transport, mTLS et SPIFFE authentifient la charge, les politiques L7 et le RBAC autorisent ; aucun ne remplace les autres. Et un bon diagnostic finit toujours par un postmortem et un test de non-régression.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Pour une session de <strong>2 heures</strong>, consacrez environ 25 minutes au cœur CNI et IPAM, 30 minutes aux Services, DNS et Gateway API, 20 minutes à la gestion avancée du trafic, 25 minutes à la sécurité et 20 minutes à l'observabilité. Lisez chaque chapitre, récitez le bloc « À retenir », puis vérifiez que vous savez expliquer sans notes : la différence entre Pod CIDR, Service CIDR et Node CIDR ; pourquoi une ClusterIP n'est pas un serveur ; comment <code>ndots:5</code> multiplie les requêtes ; la différence entre ET et OU dans une NetworkPolicy ; et pourquoi une session BGP établie ne garantit pas un service joignable.</p>
+<p>Pour une session de <strong>4 heures</strong>, ajoutez des exercices sur un cluster de laboratoire. Première heure : créez un Pod, entrez dans son namespace avec <code>nsenter</code>, inspectez <code>ip addr</code>, <code>ip route</code> et <code>ip neigh</code>, puis capturez sur le veth. Deuxième heure : déployez un Service à plusieurs réplicas, cassez le selector puis le <code>targetPort</code>, lisez les EndpointSlices, testez le DNS avec <code>dig</code> et <code>ndots</code>. Troisième heure : appliquez un default-deny, ajoutez l'Egress DNS et l'Ingress applicatif, testez un flux autorisé et un flux refusé, puis vérifiez un TLS Gateway avec <code>openssl s_client</code>. Quatrième heure : testez une politique d'egress ou une annonce BGP avec un client hors cluster, puis simulez un « 503 après déploiement » et rédigez un postmortem court.</p>
+<p>Une fiche utile tient sur une page. Commandes réflexes : <code>kubectl get pod -o wide</code>, <code>describe pod</code>, <code>get events --sort-by=.lastTimestamp</code>, <code>get endpointslices</code>, <code>exec ... -- ip route</code>, <code>exec ... -- cat /etc/resolv.conf</code>, <code>exec ... -- getent hosts</code>, <code>exec ... -- curl -v</code>, <code>sudo conntrack -L</code>, <code>sudo tcpdump -ni any</code>, <code>kubectl get gateway,httproute -o yaml</code>, <code>kubectl get networkpolicies -A</code>, <code>openssl s_client</code>, <code>hubble observe</code> et <code>kubectl auth can-i</code>. Les cinq pièges coûteux : croire qu'un <code>ping</code> sur une ClusterIP prouve quelque chose ; oublier le DNS en UDP et TCP 53 ; confondre ET et OU ; conclure depuis <code>Accepted</code> sans vérifier <code>Programmed</code>, <code>ResolvedRefs</code>, SAN et ReferenceGrant ; diagnostiquer sans lire DNS, EndpointSlices, datapath, routes et capture dans le bon namespace.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Le réseau Kubernetes est du Linux.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Trois plans d'adresses ne doivent jamais se chevaucher</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le CNI est un contrat, pas un produit.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un Service est une adresse virtuelle et des règles.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Testez toujours dans l'ordre nom, ClusterIP, Pod backend.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le DNS est un suspect majeur.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Gateway API sépare infrastructure et application.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>En BGP et en egress, vérifiez le retour et l'IP source réelle.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>NetworkPolicy est additive et directionnelle.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Chiffrer, authentifier et autoriser sont trois contrôles distincts.</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP et de l&#x27;examen blanc</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Kubernetes Networking : préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

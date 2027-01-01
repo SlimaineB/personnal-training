@@ -1,5 +1,129 @@
 # Module 6 : Temps et latence de bout en bout
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Tick-to-trade, tick-to-ack, round-trip et ingestion mesurent des choses différentes : nommez les points de capture et ne mélangez jamais deux domaines d'horloge sans borne d'offset. Mesurez en charge ouverte, corrigez le coordinated omission, conservez les queues par histogrammes et publiez toujours `n`, la charge et le protocole. Un SLO se rattache à une décision métier via son budget d'erreur ; la loi de Little et les tests par paliers dimensionnent files et marge. Une latence faible sur des données fausses n'a aucune valeur.
+
+## 3. La construction mentale
+
+![Latence de bout en bout et horloges](assets/diagrams/latence-horloges.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 Quatre métriques qu'on ne confond pas**
+- **6.2 Horloges, domaines et incertitude**
+- **6.3 Charge ouverte, coordinated omission et histogrammes**
+- **6.4 Définir SLI, SLO, budget d'erreur et capacité**
+- **6.5 Protocole de test et pièges de benchmark**
+- **Pièges fréquents de la mesure de latence**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:latence-percentiles -->
+
+### 6.1 Quatre métriques qu'on ne confond pas
+
+La **latence** est une durée entre deux instants nommés. En trading, le vocabulaire courant mélange quatre mesures qui n'ont ni la même définition ni la même utilité. Le **tick-to-trade** est le temps entre la réception d'un tick de marché et l'envoi de l'ordre : il mesure le chemin de décision complet (réception, décodage, mise à jour du carnet, stratégie, contrôles pré-trade, sérialisation, écriture socket). Le **tick-to-ack** court jusqu'à l'accusé de la venue : il ajoute le transport aller-retour, la file d'entrée et le temps de traitement de la plateforme. Le **round-trip** part de l'envoi de l'ordre et s'arrête à l'accusé ou à l'exécution : il caractérise la session d'ordres, pas la décision. Enfin l'**ingestion** mesure le temps entre l'arrivée réseau et la disponibilité de l'événement dans le système, là où se logent le noyau, la copie mémoire, le réveil applicatif et le décodage.
+
+Confondre ces métriques conduit à des promesses fausses. Un tick-to-trade de 50 µs avec un round-trip de 2 ms ne veut pas dire qu'un ordre est exécuté en 50 µs : l'ordre part vite, mais la venue répond dans un autre ordre de grandeur. De même, comparer le tick-to-trade d'une machine au tick-to-ack d'une autre revient à comparer deux grandeurs sans rapport. Fixez donc une convention de mesure écrite : où commence chaque chronomètre, où il s'arrête, quel composant l'émet et dans quel domaine d'horloge vivent les timestamps. Ajoutez des métriques sœurs souvent plus critiques que l'envoi : `cancel-to-ack` et `replace-to-ack`, car une annulation qui traîne expose une position que l'on croyait fermée.
+
+Décomposez la chaîne en points de capture nommés : `t_venue` (horodatage de la venue), `t_nic` (horodatage matériel à la réception, si la carte le permet), `t_rx` (réception applicative), `t_decoded` (message validé et décodé), `t_book` (carnet mis à jour), `t_decision` (signal prêt), `t_risk` (contrôles terminés), `t_sent` (écriture socket) et `t_ack` (accusé). La latence de chaque étage est la différence entre points adjacents ; la latence de bout en bout est la différence entre un point de départ et un point d'arrivée choisis explicitement.
+
+| Segment | Formule | Contenu | Piège fréquent |
+| --- | --- | --- | --- |
+| Ingestion | `t_rx - t_nic` | démultiplication, copie, réveil | horodatage noyau désactivé |
+| Décodage | `t_decoded - t_rx` | parsing, validation, allocation | allocations et GC dans le chemin chaud |
+| Carnet | `t_book - t_decoded` | recherche, application, tri | copie complète du carnet ou verrou global |
+| Décision | `t_decision - t_book` | calcul du signal, référentiels | rechargement de configuration à chaud |
+| Pré-trade | `t_risk - t_decision` | limites, position projetée, débit | appel réseau synchrone, cache froid |
+| Sortie | `t_sent - t_risk` | sérialisation, file, socket | batching, Nagle, contrôle de congestion |
+| Aller venue | `t_ack - t_sent` | propagation, moteur, file venue | comparer un ack FIX et un ack multicast |
+| Exécution | `t_fill - t_ack` | appariement, publication | confondre accusé et exécution |
+
+Un piège mathématique mérite d'être répété : **on ne somme jamais des percentiles**. `p99(A+B)` n'est pas `p99(A) + p99(B)`. Les queues peuvent être corrélées (un pic de charge ralentit plusieurs étages en même temps) ou décorrélées (un tampon en aval absorbe la queue d'un étage). Pour annoncer une latence de bout en bout, mesurez la distribution complète sur le même échantillon, ou conservez des histogrammes par étage et recomposez la distribution à partir d'événements corrélés par identifiant. Présentez toujours `(médiane, p99)` au minimum, avec le nombre d'événements et le régime de charge : une moyenne de 60 µs avec un p99.9 de 3 ms n'a pas la même valeur qu'une moyenne de 90 µs avec un p99.9 de 150 µs.
+
+### 6.2 Horloges, domaines et incertitude
+
+Trois horloges coexistent sur une machine. L'horloge **murale** (`CLOCK_REALTIME`, UTC) sert à dater les événements visibles de l'extérieur, mais elle peut sauter lors d'une synchronisation NTP ou d'une seconde intercalaire. L'horloge **monotone** (`CLOCK_MONOTONIC`) ne recule jamais et convient parfaitement aux durées mesurées sur une même machine. L'horloge **matérielle** de la carte réseau (PHC, souvent pilotée par PTP) horodate les paquets à l'arrivée et au départ, avant les files du système d'exploitation.
+
+Un timestamp de venue et un timestamp local appartiennent à deux **domaines d'horloge** distincts. La différence `t_local - t_venue` vaut `latence_vraie + (C_local - C_venue)` : sans borne sur l'offset `C_local - C_venue`, elle n'est pas interprétable. **NTP** (Network Time Protocol) donne typiquement une précision de l'ordre de la milliseconde à quelques dizaines de millisecondes sur un réseau général. **PTP** (Precision Time Protocol, IEEE 1588) atteint la submicroseconde sur un réseau local dédié, avec un **grandmaster**, des messages `Sync`/`Follow_Up` et `Delay_Req`/`Delay_Resp`, et des commutateurs compatibles (transparent ou boundary clock) qui compensent le temps de traversée. Avec PTP, l'offset résiduel typique se situe entre quelques centaines de nanosecondes et quelques microsecondes selon le réseau, les commutateurs et la charge. Si votre SLO est de 100 µs, un offset non borné de 2 ms rend la mesure inutile.
+
+L'incertitude doit être écrite, pas espérée. Si `|offset| <= e` et `|skew| <= s`, la latence vraie appartient à `[mesure - e - s, mesure + e + s]`. La dérive compte : 10 ppm (parties par million) donnent 36 ms par heure ; 100 ppb (parties par milliard) donnent 0,36 ms par heure. En cas de perte du grandmaster, une horloge entre en **holdover** et dérive selon son oscillateur : surveillez offset et fréquence et alertez avant que l'incertitude ne dépasse le budget. Stockez avec chaque timestamp son domaine, sa source et l'offset mesuré, et marquez invalides les échantillons hors seuil plutôt que de les moyenner.
+
+Autrement dit, pour mesurer l'ingestion sans mélanger les domaines, calculez `t_rx - t_nic` localement (même domaine), puis traitez la relation `t_venue -> t_nic` comme un segment séparé tant que vous n'avez pas une borne d'offset. Un timestamp sans domaine est une dette de mesure, comme un prix sans devise.
+
+### 6.3 Charge ouverte, coordinated omission et histogrammes
+
+La façon de générer la charge change la mesure. Un générateur en **charge fermée** attend la fin d'une requête avant d'envoyer la suivante ; si le système ralentit, le générateur ralentit aussi et le nombre d'événements en attente diminue. La latence mesurée exclut alors l'effet d'accumulation et sous-estime la dégradation réelle. Un générateur en **charge ouverte** émet selon un calendrier indépendant des réponses, comme le marché réel qui ne ralentit pas parce que votre application rame. Pour un événement, la latence correcte est `t_completion - t_scheduled`, et non `t_completion - t_actual_start`.
+
+Le **coordinated omission** (omission coordonnée) désigne précisément l'oubli des événements qui auraient dû être émis pendant une pause. Exemple chiffré : un flux planifié toutes les 1 ms subit une pause de 100 ms. Pendant cette pause, 100 événements étaient dus. Un générateur naïf qui mesure seulement ses envois effectifs n'en enregistre qu'un ou aucun, et son p99 reste minuscule alors que le marché a attendu 100 ms. Les remèdes sont mécaniques : horloge de planification, file d'événements dus triés par timestamp, correction explicite par `t_scheduled`, charge ouverte contrôlée et histogrammes qui conservent la queue. Pour un générateur fermé, on peut appliquer une correction théorique : remplacer la latence observée par la latence étendue `latence + (t_start - t_scheduled)`, mais mieux vaut concevoir le générateur en charge ouverte dès le départ.
+
+Les **histogrammes** évitent de résumer une distribution par une moyenne. Utilisez des buckets fixes ou logarithmiques (HdrHistogram, t-digest) qui permettent de fusionner des fenêtres et des hôtes sans moyenner des percentiles, avec un maximum enregistré et un compteur de dépassements. Choisissez la finesse selon le SLO : des buckets de 1 µs sous 1 ms, puis logarithmiques au-delà. Ne tronquez pas la queue par un échantillonnage aléatoire : un réservoir de 1 000 événements perd précisément les rares pauses de 200 ms qui intéressent le trading. Pour de petits volumes, triez exactement ; pour de gros volumes, exportez des histogrammes versionnés et fusionnez-les. Indiquez toujours `n` : un p99 sur 200 événements n'a pas la précision d'un p99 sur 2 millions.
+
+### 6.4 Définir SLI, SLO, budget d'erreur et capacité
+
+Un **SLI** (indicator de niveau de service) est une mesure quantitative définie sur des événements valides : proportion de ticks traités sous `T` à la charge `L`, proportion d'accusés reçus sous `T`, fraîcheur maximale du carnet, taux de gaps non récupérés, taux de rejets techniques. Un **SLO** (objectif de niveau de service) fixe une cible et une fenêtre sur ce SLI. Le **budget d'erreur** est son complément : un SLO de 99 % sur 30 jours autorise environ 7 h 12 min de non-conformité cumulée ; un SLO de 99,9 % autorise environ 43 min. Ce budget transforme la latence en décision d'exploitation : quand il est consommé, on gèle les déploiements à risque, on renforce la capacité ou on réduit le périmètre tradé.
+
+| SLI | Définition | Cible exemple | Fenêtre | Signal d'alerte |
+| --- | --- | --- | --- | --- |
+| Tick-to-trade | % de ticks décidés et envoyés < 100 µs | 99 % | 30 j | p99 glissant + profondeur de file |
+| Tick-to-ack | % d'accusés reçus < 5 ms | 99 % | 30 j | timeouts, RTT venue |
+| Fraîcheur | âge du dernier tick < 250 ms en séance | 99,9 % | 1 j | staleness, horloge |
+| Intégrité carnet | % de séquences sans gap non résolu | 100 % | session | gap détecté, resync |
+| Rejets techniques | % d'ordres rejetés pour raison technique | < 0,01 % | 1 j | pic par code de rejet |
+| Incertitude horloge | offset PTP absolu < 1 µs | 99,9 % | 1 j | offset, dérive, holdover |
+
+Préférez des alertes à **burn rate** (vitesse de consommation du budget) multi-fenêtres plutôt qu'un seuil unique sur le p99 : une fenêtre courte qui signale une consommation 14 fois plus rapide que prévu réveille l'astreinte, une fenêtre longue à 2 fois la normale ouvre un ticket. Complétez avec des indicateurs avancés : profondeur de file en événements et en microsecondes, temps d'attente avant décodage, drops NIC, utilisation CPU par cœur, pauses de GC, offset PTP, débit comparé au nominal, nombre de symboles actifs. Un p99 stable avec une file qui croît monotone annonce une dégradation imminente. Liez aussi le SLO de latence à un SLO de **correction** : une latence faible sur un carnet faux n'a aucune valeur. Un carnet incomplet ne doit pas produire de décision, même si le processus est techniquement vivant.
+
+La **loi de Little** relie le nombre moyen d'éléments dans le système `L`, le débit `λ` et le temps de séjour moyen `W` : `L = λ × W`. Si une passerelle traite 20 000 messages/s avec une latence moyenne tolérée de 200 µs, il y a `20 000 × 0,0002 = 4` messages en vol ; une file de 10 000 messages implique 500 ms d'attente, incompatible avec un SLO de 100 µs. Dimensionnez les files par la latence maximale acceptable, pas par la mémoire. Testez la capacité par paliers (25 % à 150 % de la cible) pour trouver le **genou** où la latence décolle, puis choisissez explicitement la politique : backpressure, drop marqué, conflation ou réduction du périmètre. Visez 30 à 50 % de marge au-dessus du pic prévu, rafales, redémarrages et perte d'un nœud compris.
+
+### 6.5 Protocole de test et pièges de benchmark
+
+Un résultat de latence n'a de sens qu'accompagné de son protocole. Séparez le **warm-up** en trois fenêtres : démarrage (ouverture des connexions, chargement des bibliothèques, fautes de page, compilation JIT éventuelle), montée en charge, puis régime stable. Publiez les métriques de démarrage et de montée en charge pour détecter les régressions, mais excluez-les du SLO de régime stable avec une justification écrite. Un système qui met 40 secondes à rattraper un carnet après redémarrage n'est pas prêt à trader à la première milliseconde. Documentez aussi le matériel et le système : version du noyau, gouvernance CPU (frequency scaling, C-states, turbo), affinité IRQ, isolation NUMA, huge pages, présence d'un noyau temps réel ou d'un bypass réseau, et coût de l'outil de mesure lui-même. Une instrumentation qui ajoute 20 µs de journalisation ne mesure pas le système non instrumenté.
+
+Répétez chaque essai au moins cinq fois et donnez la variabilité (étendue ou intervalle de confiance des p99). Comparez les versions à matériel, charge et graine égaux : un gain de 5 µs sur un bruit de ±15 µs n'est pas démontré. Stratifiez par régime, car un p99 mélangeant ouvertures, clôtures et pics ne représente rien. Une file non bornée lors d'un pic de volatilité peut faire passer le p99 de 120 µs à 4 ms et envoyer des ordres sur des prix périmés : la mesure relie une distribution à une perte réelle.
+
+### Pièges fréquents de la mesure de latence
+
+- **Soustraire un timestamp de venue d'un timestamp local** sans borne d'offset : on mesure l'écart d'horloge.
+- **Ne regarder que la moyenne** : la queue p99 et p99.9 est ce qui coûte de l'argent en trading.
+- **Mesurer en charge fermée** ou avec un générateur qui ignore les événements dus : coordinated omission.
+- **Sommer des percentiles** par étage pour fabriquer un chiffre de bout en bout.
+- **Inclure le démarrage dans le SLO** ou, à l'inverse, le masquer sans le mesurer séparément.
+- **Oublier le coût de l'instrumentation** et comparer des essais avec des outils différents.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décomposer une latence tick-to-trade et round-trip avec des timestamps cohérents.
+- Éviter les pièges de mesure : horloges différentes, coordinated omission, warm-up, queue.
+- Définir des SLI/SLO de latence et des alertes utiles pour le trading.
+- Réaliser le TP 6 : calculer les latences par étage et les percentiles.
+
+**Mise en pratique guidée**
+
+- **6.2 TP 6 : Latence tick-to-trade** — calculer les latences par étage et les percentiles à partir d'événements synthétiques.
+  - Étapes : Extension du TP : horodatage matériel et correction de queue · Pièges de benchmark · Incident type : dégradation de latence en pic de volatilité
+
+## 6. La vérification
+
+1. Quelle différence entre tick-to-trade, tick-to-ack et round-trip ?
+2. Pourquoi les horloges doivent-elles être synchronisées ?
+3. Qu'est-ce que le coordinated omission ?
+4. Pourquoi le warm-up doit-il être mesuré séparément ?
+5. Quels SLI accompagner votre SLO de latence ?
+
+> **À retenir**
+> La latence est une **distribution par étage** mesurée avec des horloges cohérentes. Séparez tick-to-trade, tick-to-ack et round-trip, incluez les files, évitez le biais de charge fermée et liez les SLO à la charge et à la fraîcheur.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décomposer une latence tick-to-trade et round-trip avec des timestamps cohérents.
@@ -330,3 +454,4 @@ Dans le TP 6, présentez toujours les latences sous forme de distribution par fl
 
 > **À retenir**
 > La latence est une **distribution par étage** mesurée avec des horloges cohérentes. Séparez tick-to-trade, tick-to-ack et round-trip, incluez les files, évitez le biais de charge fermée et liez les SLO à la charge et à la fraîcheur.
+<!-- DETAIL:FIN -->

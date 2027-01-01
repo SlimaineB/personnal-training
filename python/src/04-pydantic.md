@@ -1,5 +1,96 @@
 # Module 4 : Pydantic v2 aux frontières
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pydantic v2 est le guichet de douane du projet : il reçoit des données non fiables (JSON, CSV, variables d'environnement), vérifie types et contraintes, normalise ce qui doit l'être, puis refuse ou remet un objet validé. Le cœur de validation est écrit en Rust et les API ont changé par rapport à la v1 (`model_validate`, `model_dump`, `field_validator`, `ConfigDict`). Ce chapitre condense le module 4 : modèles, coercition, validateurs, erreurs exploitables, secrets et configuration.
+
+## 2. L'intuition
+
+> **À retenir** : Pydantic valide et normalise les données non maîtrisées à la frontière ; `extra="forbid"` et le mode strict évitent les pertes silencieuses et les conversions douteuses ; les validateurs `before`/`after` et les unions discriminées produisent des erreurs localisées ; pilotez sur `type` et `loc`, jamais sur `msg` ni sur `input` ; séparez modèles d'entrée et de réponse ; `SecretStr` masque l'affichage mais ne protège pas un secret divulgué ; la configuration se charge et se valide au démarrage.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Pydantic v2 aux frontières](assets/parcours/04-pydantic.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 Modèles, champs et configuration**
+- **5.2 Coercition, validateurs et unions discriminées**
+- **5.3 Erreurs exploitables, sérialisation et secrets**
+
+## 4. Le mécanisme réel
+
+### 5.1 Modèles, champs et configuration
+
+Un **modèle** Pydantic est une classe héritant de `BaseModel` qui déclare des champs annotés et des contraintes. `model_validate(data)` construit une instance depuis un dictionnaire ou un objet, `model_validate_json(text)` depuis une chaîne JSON ; en cas d'échec, une **`ValidationError`** est levée. Une **frontière de confiance** est le point où la donnée entre (HTTP, fichier, ligne CSV, message, environnement) : le type annoncé n'est une garantie qu'après validation. Le **schéma JSON** généré par `model_json_schema()` documente le contrat pour une API ou un client, mais ne remplace pas la validation runtime.
+
+`Field` porte les contraintes et métadonnées : `gt`, `ge`, `lt`, `le`, `min_length`, `max_length`, `pattern`, `description`, `alias`, `exclude`. Les contraintes peuvent aussi s'exprimer avec `Annotated` et des types réutilisables : `Sku = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]`. Cette forme est pratique pour un type métier partagé et documente le nettoyage avant contrôle de longueur. `ConfigDict` remplace la classe `Config` de v1 : `extra="forbid"` refuse les champs inconnus, `extra="ignore"` les tolère (utile pour un flux évolutif, dangereux pour un contrat strict), `str_strip_whitespace=True` nettoie les chaînes, `strict=True` désactive la coercition, `frozen=True` rend l'instance immuable, `from_attributes=True` permet de construire depuis un objet, `validate_assignment=True` valide aussi les mutations et `populate_by_name=True` accepte noms et alias.
+
+Un modèle imbriqué se valide en profondeur : une erreur dans `items[0].quantity` est localisée par `loc = ("items", 0, "quantity")`. Attention : `extra="forbid"` sur le parent ne rend pas les enfants stricts automatiquement ; déclarez-le aussi sur le modèle enfant. Une `@property` de calcul dérivé n'est pas sérialisée par défaut ; utilisez `@computed_field` pour l'inclure au schéma et au dump, en gardant à l'esprit qu'un champ calculé n'est pas accepté en entrée. Pour un champ qui n'est qu'une vue dérivée, la propriété simple est souvent suffisante.
+
+Les **alias** permettent de mapper un contrat externe (`orderId`) vers un nom Python (`order_id`) sans polluer le domaine ; `validation_alias` et `serialization_alias` séparent les deux sens si nécessaire. Pour les types spéciaux, Pydantic fournit `EmailStr`, `AnyUrl`, `IPvAnyAddress`, `SecretStr`, `HttpUrl`, `PaymentCardNumber`, etc. ; certains exigent des dépendances optionnelles comme `email-validator`, donc vérifiez votre environnement et évitez les validations qui feraient des appels réseau.
+
+### 5.2 Coercition, validateurs et unions discriminées
+
+La **coercition** est la conversion automatique d'une valeur vers le type attendu. En mode laxiste Python, `"2"` devient `2`, `2.5` vers `int` échoue (`int_from_float`), `True` alimente un `int` avec `1` (car `bool` est une sous-classe de `int`), et `"true"` devient `True`. En mode strict, `"2"` vers `int`, `2.0` vers `int`, `True` vers `int` et `"true"` vers `bool` sont refusés. En JSON, `"2026-12-24"` est accepté pour une `date` même en strict, car JSON n'a pas de type date natif ; en mode Python strict, la même chaîne est refusée. Testez donc les deux chemins `model_validate` et `model_validate_json` avant de choisir.
+
+| Type déclaré | Entrée | Laxiste Python | Strict Python |
+|---|---|---|---|
+| `int` | `"2"` | `2` | erreur `int_type` |
+| `int` | `2.0` | `2` | erreur `int_type` |
+| `int` | `True` | `1` | erreur `int_type` |
+| `bool` | `"true"` | `True` | erreur `bool_type` |
+| `str` | `2` | erreur `string_type` | erreur `string_type` |
+| `date` | `"2026-12-24"` | `date(2026, 12, 24)` | erreur `date_type` |
+
+Les **validateurs de champ** s'exécutent avant (`mode="before"`, valeur brute) ou après (`mode="after"`, valeur convertie) le type et les contraintes. Les **validateurs de modèle** s'exécutent sur l'ensemble des champs : `mode="after"` vérifie les invariants croisés (total, cohérence de dates) une fois tous les champs valides, `mode="before"` reçoit le dictionnaire brut. Pour un champ, l'ordre est : validateurs `before` dans l'ordre de déclaration, puis type et contraintes, puis validateurs `after` ; si un champ échoue, les validateurs `after` et le validateur de modèle sont sautés. Un validateur doit être déterministe, rapide, sans réseau ni base, et lever `ValueError` ou `PydanticCustomError` plutôt qu'une exception inattendue. Il ne doit pas modifier l'objet reçu en place.
+
+Les **unions discriminées** sont indispensables dès qu'un champ `kind` ou `type` distingue des variantes. Déclarez un `Literal["payment"]` dans `Payment` et `Literal["refund"]` dans `Refund`, puis annotez l'union avec `Field(discriminator="kind")`. Pydantic choisit la variante à partir du discriminant, valide directement la bonne forme et produit des erreurs précises au lieu d'essayer toutes les combinaisons. Un **`TypeAdapter`** valide un type sans créer de classe autour (`TypeAdapter(list[Item])`, une union, un `Annotated`) ; `RootModel` sert quand le modèle est une liste ou un scalaire à la racine. Pour les données hétérogènes sans discriminant naturel, testez les cas ambigus et documentez l'ordre des variantes.
+
+**Pièges** : laisser `extra="ignore"` sur un événement externe, accepter la coercition laxiste sans le vouloir, mettre un appel réseau dans un validateur, ou oublier que `model_validate` et `model_validate_json` ne se comportent pas toujours pareil. Choisissez `strict=True` sur les contrats financiers et les API critiques ; gardez le mode laxiste pour les formulaires ou les CSV où la conversion est explicitement souhaitée.
+
+### 5.3 Erreurs exploitables, sérialisation et secrets
+
+`ValidationError.errors()` renvoie une liste d'entrées avec `type` (code stable), `loc` (emplacement), `msg` (message lisible mais variable selon la version), `input` (valeur reçue) et parfois `ctx`. Pour une API, pilotez la logique sur `type` et `loc`, jamais sur le texte de `msg` qui peut changer entre versions. Transformez ces erreurs en réponse structurée (champ, code, message générique) sans recopier `input` : il peut contenir un mot de passe, un jeton ou des données personnelles. Pour un fichier de données, produisez un rapport par ligne avec le numéro de ligne et poursuivez le traitement si le métier l'exige ; pour une requête unique, renvoyez une erreur 400 ou 422 avec les champs fautifs.
+
+La sérialisation distingue `model_dump()` (dictionnaire Python) et `model_dump_json()` (chaîne JSON). `model_dump(mode="json")` convertit les types riches (`date`, `Decimal`, `UUID`) en valeurs JSON ; `exclude`, `exclude_none`, `exclude_unset`, `by_alias` contrôlent le résultat. Définissez un **modèle de réponse** distinct du modèle d'entrée : ne renvoyez jamais directement un modèle interne qui contient des champs privés ou des secrets. `model_fields_set` indique les champs réellement fournis ; c'est la base de `model_dump(exclude_unset=True)` pour un PATCH, où `{"note": null}` (remettre à `null`) doit se distinguer de « ne pas toucher au champ », ce que `exclude_none=True` ne fait pas.
+
+Deux méthodes contournent volontairement la validation : `model_copy(update={...})` copie superficiellement et remplace des champs sans revalider, et `model_construct(...)` construit sans validation ni coercition. Réservez-les aux clones de données déjà validées ou à une reconstruction depuis une base de confiance ; pour une mise à jour venue de l'extérieur, repassez par `model_validate({**model.model_dump(), "champ": nouvelle_valeur})` ou rendez le modèle `frozen=True`. Attention aussi : `model_copy` ne copie pas profondément les listes et dictionnaires imbriqués ; modifier `copie.items.append(...)` peut changer l'original.
+
+Un **secret** comme un mot de passe ou un jeton ne doit apparaître ni dans le code, ni dans un log, ni dans une réponse HTTP. `SecretStr` masque la valeur dans `repr`, `str` et la sérialisation par défaut, mais ce n'est pas un coffre : l'objet contient le secret en clair et `get_secret_value()` le rend à l'appelant. Ne l'interpolez pas dans une f-string, ne le mettez pas dans un `model_dump()` journalisé, et n'appelez `get_secret_value()` qu'au point d'utilisation. Autre fuite moins évidente : `ValidationError.errors()` inclut l'entrée refusée dans `input` ; extrayez seulement `type`, `loc` et un message générique avant de journaliser ou de répondre. Séparer modèle d'entrée et modèle de réponse reste la meilleure défense : un champ ajouté plus tard ne sera pas exposé par défaut.
+
+Pour la **configuration**, `pydantic-settings` étend Pydantic avec `BaseSettings` et `SettingsConfigDict` : variables d'environnement, fichier `.env`, préfixe (`env_prefix="APP_"`), séparateur imbriqué `__`, validation au démarrage. La précédence est déterministe : arguments d'instanciation, puis variables d'environnement, puis `.env`, puis secrets montés en fichiers, puis valeurs par défaut. Instanciez les settings dans `main()` ou au démarrage du service, pas à l'import d'un utilitaire, et faites échouer le démarrage si la configuration est invalide. En production, préférez les variables d'environnement ou un gestionnaire de secrets et gardez `.env` pour le développement local ; un fichier `.env` commité ou un secret dans un message d'erreur reste une fuite.
+
+**Pièges** : recopier `error["input"]` dans une réponse ; utiliser `model_construct` sur une entrée externe ; croire que `SecretStr` protège un secret compromis ; oublier `validate_assignment` et muter un modèle validé ; confondre `exclude_none` et `exclude_unset` ; exposer le modèle d'entrée comme réponse. Documentez le contrat de vos modèles et versionnez le schéma si des consommateurs en dépendent.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Valider, normaliser et sérialiser des données externes avec Pydantic v2.
+- Utiliser `Field`, `ConfigDict`, `field_validator`, `model_validator`, `Annotated` et les types contraints.
+- Modéliser des unions discriminées, des objets imbriqués et des erreurs de validation exploitables.
+- Configurer les applications avec `pydantic-settings` et protéger les secrets.
+- Réaliser le TP 4 : valider des événements JSON de commande et rapporter précisément les erreurs.
+
+**Mise en pratique guidée**
+
+- **4.4 TP 4 : Valider des événements JSON** — définir un contrat de commande, normaliser une devise, refuser les champs inconnus, produire des erreurs exploitables et valider une union discriminée.
+
+## 6. La vérification
+
+1. Quelles sont les quatre responsabilités d'un modèle Pydantic à la frontière ?
+2. Quelle différence entre `field_validator(mode="before")` et `mode="after"` ?
+3. Pourquoi une union discriminée est-elle préférable à une union simple ?
+4. Pourquoi ne pas mettre un appel HTTP dans un validateur Pydantic ?
+5. Quels risques y a-t-il à sérialiser directement le modèle d'entrée dans la réponse d'une API ?
+
+> **À retenir**
+> Pydantic v2 est la **porte d'entrée validante** du programme : il transforme des données incertaines en modèles fiables, avec des erreurs localisées et un schéma. Gardez les validateurs purs et rapides, utilisez les unions discriminées, séparez les modèles d'entrée et de sortie, et laissez le domaine aux dataclasses et aux objets métier.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Valider, normaliser et sérialiser des données externes avec Pydantic v2.
@@ -491,3 +582,4 @@ print(f"json_schema_champs={len(OrderCreated.model_json_schema()['properties'])}
 
 > **À retenir**
 > Pydantic v2 est la **porte d'entrée validante** du programme : il transforme des données incertaines en modèles fiables, avec des erreurs localisées et un schéma. Gardez les validateurs purs et rapides, utilisez les unions discriminées, séparez les modèles d'entrée et de sortie, et laissez le domaine aux dataclasses et aux objets métier.
+<!-- DETAIL:FIN -->

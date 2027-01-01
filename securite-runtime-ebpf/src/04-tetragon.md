@@ -1,5 +1,103 @@
 # Module 4 : Tetragon : traçage, politiques et enforcement
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Tetragon déclare des politiques dans Kubernetes mais les exécute dans le noyau. `Post` observe, `Sigkill` et `Signal` tuent ou signalent sans annuler ce qui a commencé, `Override` remplace un retour seulement sur les hooks compatibles. Commencez toujours par observer, ciblez étroitement, testez les cas positif, négatif et voisin, et préparez la désactivation avant d'activer.
+
+## 3. La construction mentale
+
+![Cycle Tetragon : observer, filtrer, agir](assets/diagrams/cycle-tetragon.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Architecture : des politiques Kubernetes exécutées près du hook**
+- **4.2 Écrire une TracingPolicy : hooks, arguments, sélecteurs**
+- **4.3 Actions : observer, tuer, signaler, remplacer**
+- **4.4 Kubernetes, coût, limites et complémentarité avec Falco**
+
+## 4. Le mécanisme réel
+
+### 4.1 Architecture : des politiques Kubernetes exécutées près du hook
+
+Tetragon est un agent eBPF de l'écosystème Cilium dédié à l'observabilité et à l'enforcement runtime. Contrairement à Falco, dont la logique de règles s'évalue surtout en espace utilisateur, Tetragon déclare ses contrôles dans des objets Kubernetes appelés `TracingPolicy`, et une partie de la décision s'exécute dans le noyau au moment du hook. L'agent tourne en DaemonSet privilégié, charge les programmes correspondant aux politiques, collecte les événements enrichis et les expose via gRPC, journaux et métriques. Il peut aussi appliquer des actions comme tuer un processus, envoyer un signal ou remplacer une valeur de retour. Cette capacité d'action est sa différence majeure avec un détecteur passif, et son principal risque opérationnel.
+
+Les politiques sont des objets `cilium.io/v1alpha1`. Une `TracingPolicy` est généralement cluster-scoped ; une `TracingPolicyNamespaced` limite son application aux workloads d'un namespace donné, sans descente automatique jusqu'à un pod précis sans sélecteur adapté. L'agent surveille ces objets, réconcilie leur état, compile ou charge les programmes et les détache quand la politique disparaît. Comme la politique est un objet Kubernetes, elle est versionnable, soumise au RBAC et intégrable dans un dépôt GitOps. Mais la portée réelle dépend du sélecteur et du hook : une politique globale peut voir tous les processus de l'hôte, y compris ceux de `kube-system` ou hors Kubernetes. La bonne pratique consiste à traiter chaque politique comme un changement à haut risque, revu et déployé par étapes.
+
+Les hooks disponibles couvrent les kprobes et kretprobes sur des fonctions noyau, les tracepoints, les hooks LSM, les uprobes sur des fonctions utilisateur et d'autres points selon les versions. Les hooks LSM sont particulièrement intéressants pour l'enforcement : ils se situent au point de décision de sécurité et peuvent refuser une opération, à condition que le noyau soit compilé avec le support BPF LSM et que le paramètre de démarrage active `bpf` dans la liste des modules de sécurité. Tous les hooks ne se prêtent pas au remplacement de retour, et la sémantique de retour varie selon le hook. Un kprobe sur une fonction chaude coûte plus cher qu'un hook ciblé, et un nom de symbole peut changer entre versions ou architectures.
+
+L'analogie est celle d'un poste de contrôle avec des serrures installées à l'intérieur des portes. Chaque politique affiche une consigne : prévenir si un binaire précis est exécuté, tuer le processus si un fichier sensible est lu, renvoyer une erreur si un shell tente de créer un dossier. Le gardien n'est plus seulement témoin : il peut fermer la porte au moment de l'ouverture. Mais la consigne s'exécute dans le noyau de chaque nœud, et une erreur de ciblage ne produit pas seulement un faux positif : elle peut tuer un processus de production, interrompre un job de règlement ou perturber un moteur de marché. La discipline attendue est donc celle du changement en production : observation d'abord, ciblage étroit, test sur noyau et runtime identiques, plan de retour arrière.
+
+Les événements sont structurés et enrichis. On distingue les événements de cycle de vie comme `process_exec` et `process_exit`, et les événements de politique comme `process_kprobe`, `process_lsm` ou `process_tracepoint`. Un événement de politique n'est pas une alerte : il faut lire la fonction visée, les arguments, l'action et le contexte pour l'interpréter. L'enrichissement associe le PID, le binaire, les arguments, le parent, un identifiant d'exécution, le conteneur, et si disponibles le pod, le namespace et les labels. Le conteneur `export-stdout` écrit les événements en JSON pour la collecte ; la CLI `tetra` lit le flux du démon local mais n'est pas une base de données historique. Pour investiguer, il faut donc un pipeline de collecte et de stockage, pas seulement une commande interactive.
+
+### 4.2 Écrire une TracingPolicy : hooks, arguments, sélecteurs
+
+Une politique déclare un ou plusieurs hooks, les arguments à extraire, puis des sélecteurs qui filtrent et des actions à appliquer. Pour un kprobe, on indique le nom de la fonction et, si l'appel système est visé, une option qui laisse Tetragon gérer la convention d'appel de l'architecture. On déclare ensuite les arguments par index et par type : chaîne, entier, descripteur de fichier, socket, structure de chemin ou autre type supporté. Un mauvais index ou un mauvais type peut donner un filtre qui ne correspond jamais ou un échec de chargement. Il faut donc vérifier la signature réelle sur le noyau cible et commencer par observer sans filtre trop astucieux.
+
+Les **sélecteurs** combinent plusieurs filtres. La règle logique est importante : plusieurs sélecteurs attachés à un même hook sont évalués comme un OR court-circuité, tandis que les filtres à l'intérieur d'un même sélecteur sont des AND. Un sélecteur sans aucun filtre correspond à tout. Les filtres disponibles couvrent les arguments (`matchArgs`), le binaire appelant (`matchBinaries`), le parent (`matchParentBinaries`), les PID (`matchPIDs`), les namespaces Linux (`matchNamespaces`), les capacités (`matchCapabilities`) et les workloads Kubernetes (`matchWorkloads`). Des sélecteurs de plus haut niveau, comme `podSelector`, `hostSelector` ou `containerSelector`, limitent toute la politique à un ensemble de cibles. Les opérateurs d'argument incluent l'égalité, la différence, le préfixe, le suffixe, le masque et le type de fichier.
+
+Un exemple de politique d'observation cible l'exécution d'un binaire de test par un chemin précis. On attache un kprobe à l'appel système d'exécution, on extrait l'argument chaîne, on filtre les arguments égaux à ce chemin, et on applique l'action `Post` pour émettre un événement sans modifier l'opération. Sans sélecteur, le hook correspondrait à toutes les exécutions de processus, ce qui produirait un volume considérable et un coût inutile. Le filtre s'applique dans le noyau, donc il réduit le transport et le bruit, mais il ne supprime pas le coût du hook lui-même : le programme s'exécute à chaque appel avant de décider. C'est une distinction essentielle pour dimensionner et pour mesurer.
+
+Pour un contrôle de fichier ou de réseau, on adapte le hook et les arguments. Un hook LSM sur la vérification d'exécution peut recevoir une structure de binaire et permettre de refuser l'exécution selon un suffixe de chemin. Un kprobe sur une fonction de connexion peut observer une socket et une adresse de destination. Un filtre sur les capacités permet de repérer un processus qui acquiert un privilège élevé. Un filtre sur les namespaces repère un accès depuis le namespace hôte. Le choix du hook détermine ce qui est visible et ce qui est modifiable : observer une fonction ne donne pas forcément le droit de refuser l'opération, et un hook LSM ne remplace pas un kprobe pour inspecter un argument interne.
+
+Les pièges de rédaction sont proches de ceux de Falco, avec une conséquence plus grave. Un sélecteur trop large sur une politique d'enforcement peut correspondre à des processus de plateforme ou à d'autres namespaces. Un filtre qui repose sur un nom de processus peut être contourné en renommant le binaire ; un filtre sur un chemin ou un préfixe est plus robuste, mais reste sensible aux liens durs et aux montages. Un test avec un pod jetable et un chemin unique, comme un binaire temporaire dédié, permet de vérifier le comportement sans risque. Une politique doit être relue comme du code : nom explicite, commentaire ou documentation de l'intention, propriétaire, portée, tests associés et procédure de suppression.
+
+### 4.3 Actions : observer, tuer, signaler, remplacer
+
+Les actions déterminent l'effet d'une politique. `Post` émet un événement au collecteur sans modifier l'opération : c'est le mode d'observation, celui par lequel toute politique devrait commencer. `NoPost` n'émet pas d'événement, ce qui peut servir à un filtre d'exclusion ou à une combinaison d'actions, mais ne bloque rien. `Sigkill` envoie un signal fatal au processus courant de manière synchrone ; `Signal` envoie un signal choisi, par exemple 15 pour une terminaison polie ou 9 pour un arrêt forcé. `Override` remplace la valeur de retour de la fonction ou du hook, avec un paramètre d'erreur, et permet de refuser une opération lorsque le hook et le noyau le supportent.
+
+Ces actions n'ont pas les mêmes garanties. `Post` n'arrête rien et coûte le transport des événements. `Sigkill` termine le processus, mais n'annule pas nécessairement ce qui a déjà commencé : une écriture peut avoir écrit une partie des octets, un appel réseau peut avoir envoyé le paquet, une opération peut avoir modifié un état avant que le processus ne soit tué. Pour empêcher une opération, il faut viser un hook qui décide avant l'effet, comme un hook LSM ou un hook compatible avec le remplacement d'erreur. `Signal` avec 15 laisse une chance d'arrêt propre, mais peut être intercepté ou ignoré ; avec 9, il devient radical. `Override` est chirurgical mais dépend de la fonction et de la configuration du noyau ; sur un hook de sécurité, la valeur de retour doit respecter la sémantique du hook, sinon le refus peut ne pas se produire ou produire un effet de bord.
+
+Le triptyque de validation est le même que pour Falco, avec une exigence supplémentaire sur l'effet. On vérifie d'abord en `Post` que la politique voit le bon événement, avec les bons arguments et le bon pod. On vérifie ensuite le cas positif d'enforcement sur un processus de test : le processus est bien tué ou l'opération bien refusée. On vérifie le cas négatif : un processus voisin légitime n'est pas affecté. On vérifie enfin un test de non-régression sur une charge ou un processus représentatif de la production, et l'on mesure le coût et les pertes. Un enforcement activé sans preuve de désactivation est une bombe à retardement : la procédure de retour en arrière doit être connue, testée et chronométrée.
+
+L'ordre recommandé est donc progressif. On commence par une politique d'observation limitée à un namespace ou à un pod canari, on collecte le volume et les faux positifs, on ajuste les sélecteurs, puis on active une action sur un périmètre étroit. On garde une trace de l'action, soit par un événement exporté, soit par une politique d'observation complémentaire. On documente la portée : cluster ou namespace, binaires concernés, chemins, parents, exclusions. On prévoit un plan de désactivation immédiat et un retour en mode observation. Cette lenteur apparente est en réalité le prix de la vitesse : un contrôle qui tue le mauvais processus au mauvais moment coûte plus cher en incident qu'un contrôle qui a attendu une heure de validation.
+
+### 4.4 Kubernetes, coût, limites et complémentarité avec Falco
+
+La conscience Kubernetes de Tetragon repose sur le cgroup et le runtime conteneur. Elle permet de rattacher un événement à un pod, un namespace, un conteneur et des labels, et de limiter une politique par sélecteur de pod ou de workload. C'est ce qui transforme « PID 4821 a lu un fichier » en « le processus `curl` du pod `payments-api` dans le namespace `prod` a tenté de lire un fichier sensible ». Les limites doivent être connues : un processus de l'hôte n'a pas de pod, un pod recréé change d'identité, les labels reflètent l'état au moment de l'événement, et une politique globale voit aussi les processus système. Les métadonnées dépendent du runtime et de la visibilité cgroup ; un événement sans pod n'est pas nécessairement un bug, c'est parfois un processus hors Kubernetes.
+
+Le coût suit la même logique que partout : chaque hook s'exécute à chaque occurrence, même si le sélecteur rejette ensuite. Le filtrage noyau réduit le transport, pas le coût du hook. À titre d'ordre de grandeur, une politique sur une fonction exécutée 20 000 fois par seconde et coûtant 1 microseconde ajoute 20 millisecondes de CPU par seconde, soit 2 % d'un cœur. Les événements de cycle de vie de processus sont nombreux sur un cluster actif ; il faut les exporter et les filtrer sans les conserver indéfiniment. Les politiques multiples sur le même hook multiplient programmes et événements. Le ring buffer est fini, et `Sigkill`/`Signal` s'exécutent dans le noyau mais l'agent doit rester disponible pour charger les politiques et exporter les événements : une action activée ne garantit pas la piste d'audit si les journaux sont perdus. Il faut donc surveiller le volume, les pertes, le CPU de l'agent et le nombre de programmes chargés.
+
+Falco et Tetragon ne sont pas concurrents mais complémentaires. Falco apporte un ruleset large prêt à l'emploi, des macros et des exceptions lisibles, et une intégration SIEM mature ; il excelle comme filet de détection comportementale. Tetragon apporte des politiques déclaratives, des hooks précis, une conscience Kubernetes native et des actions dans le noyau ; il excelle pour les contrôles ciblés à forte valeur et l'enforcement gradué. Utiliser les deux sur le même hook sans coordination cumule les coûts et les événements ; il faut arbitrer les sources, éviter les doublons et mesurer. Pour chaque contrôle, exiger un test positif, un test négatif, un test de non-régression et une procédure de désactivation testée.
+
+Le TP du module résume la démarche : installer Tetragon sur un cluster de laboratoire, observer des exécutions, des accès fichiers et des connexions avec des politiques en `Post`, puis appliquer un `Sigkill` ou un `Override` sur un processus de test, prouver le cas positif et le cas négatif, vérifier le nettoyage. L'intérêt du TP n'est pas d'accumuler des politiques, mais de vivre le cycle complet : écrire, observer, mesurer, cibler, agir, prouver, revenir en arrière. C'est ce cycle qui distingue un contrôle de sécurité maîtrisé d'une collection de règles dangereuses.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- installer Tetragon sur kind, observer des événements `exec`, fichier et réseau via des `TracingPolicy`, appliquer un enforcement `Sigkill` sur un processus de test, prouver les cas positifs/négatifs et nettoyer.
+
+**Mise en pratique guidée**
+
+- **4.5 TP 4 : Politiques exec, fichier, réseau et enforcement sur un processus de test** — installer Tetragon sur kind, observer des événements `exec`, fichier et réseau via des `TracingPolicy`, appliquer un enforcement `Sigkill` sur un processus de test, prouver les cas positifs/négatifs et nettoyer.
+  - Étapes : Étape 1 : Cluster et installation de Tetragon · Étape 2 : Observer les exécutions de processus · Étape 3 : Observer les accès fichier · Étape 4 : Observer les connexions réseau
+
+## 6. La vérification
+
+1. Quelle différence entre `TracingPolicy` et `TracingPolicyNamespaced`, et pourquoi cela ne suffit-il pas toujours à cibler un pod ?
+2. Pourquoi un `Sigkill` sur `write` ne garantit-il pas qu'aucune donnée n'a été écrite ? Quelle action ou quel hook choisir pour empêcher l'opération ?
+3. Expliquez `Post`, `Sigkill`, `Signal` avec `argSig: 15` et `Override` avec `argError: -1` ; laquelle modifie la valeur de retour ?
+4. Pourquoi une politique sans `podSelector` peut-elle affecter les processus de `kube-system` ou de l'hôte ?
+5. Comment prouvez-vous qu'une politique d'enforcement est sûre avant de l'activer en production ?
+
+<details><summary>Réponses</summary>
+
+1. `TracingPolicy` est cluster-scoped et s'applique à tous les processus visibles par l'agent ; `TracingPolicyNamespaced` limite la politique aux workloads d'un namespace Kubernetes. Elle ne cible pas un pod unique sans sélecteur `podSelector`/`matchWorkloads`, et elle ne couvre pas les processus hôte hors namespace ; un pod peut aussi changer de nom/identifiant à la recréation.
+2. Parce que `Sigkill` intervient lorsque le hook est atteint : une partie de l'opération peut déjà être engagée (copie partielle en cours, verrou pris, page sale) et le signal ne défait pas les effets. Pour empêcher l'opération, il faut un hook de décision (LSM avec `Override` en `fmod_ret`) ou un `Override` sur une fonction compatible avec l'injection d'erreur, et vérifier la sémantique de ce hook. Combiner `Sigkill` et `Override` peut être nécessaire.
+3. `Post` émet un événement sans modifier l'opération. `Sigkill` termine le processus par SIGKILL. `Signal` envoie le signal `argSig` (15 = SIGTERM, 9 = SIGKILL). `Override` avec `argError: -1` force la valeur de retour de la fonction/hook à -1 ; c'est la seule action parmi ces quatre qui modifie le retour de l'opération. Sur LSM `fmod_ret`, `argError` doit être non nul pour refuser.
+4. Parce que les politiques cluster-scoped s'attachent aux hooks pour tous les processus de l'hôte et du cluster ; sans `podSelector`, `matchWorkloads`, `matchNamespaces` ou sélecteur de processus, un hook comme `tcp_connect` ou `sys_execve` voit et peut tuer aussi les composants `kube-system`, le runtime et les processus hôte. Les objets `TracingPolicyNamespaced` réduisent la portée, mais l'agent reste privilégié.
+5. D'abord en `Post` sur un pod canari/namespace avec une répartition des événements et des métriques de pertes ; vérifier les faux positifs, les processus voisins et le coût sur une charge représentative ; écrire des tests positifs, négatifs et de non-régression ; faire revoir la politique (RBAC, sélecteurs étroits, plan de rollback) ; activer l'enforcement progressivement (un pod, un namespace, un nœud canari), avec surveillance et possibilité de suppression rapide de la politique. Tester le rollback lui-même.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 4.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -403,3 +501,4 @@ Critères de réussite : Tetragon installé avec CRD présentes ; événement `e
 5. D'abord en `Post` sur un pod canari/namespace avec une répartition des événements et des métriques de pertes ; vérifier les faux positifs, les processus voisins et le coût sur une charge représentative ; écrire des tests positifs, négatifs et de non-régression ; faire revoir la politique (RBAC, sélecteurs étroits, plan de rollback) ; activer l'enforcement progressivement (un pod, un namespace, un nœud canari), avec surveillance et possibilité de suppression rapide de la politique. Tester le rollback lui-même.
 
 </details>
+<!-- DETAIL:FIN -->

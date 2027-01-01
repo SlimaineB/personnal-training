@@ -1,5 +1,90 @@
 # Lire du code C/C++ : méthode et syntaxe
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Dans un moteur HFT, on passe plus de temps à lire qu'à écrire : code d'un collègue, sortie de générateur, extrait de bibliothèque, diff de production. Ce chapitre donne une méthode reproductible pour aborder un fichier inconnu sans sauter de ligne, et les repères syntaxiques qui font gagner du temps. L'objectif n'est pas de réécrire le langage, mais de savoir répondre à sept questions sur n'importe quel bloc.
+
+## 2. L'intuition
+
+> **À retenir** : sept questions (entrée, types, propriétaire, flux, invariants, erreurs, tests) donnent une lecture fiable de n'importe quel bloc. Pour chaque vue ou pointeur, sachez qui possède la cible et jusqu'à quand. Et ne spéculez jamais sur un comportement : reproduisez-le avec le compilateur, les sanitizers et le débogueur.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Lire du code C/C++ : méthode et syntaxe](assets/parcours/00-lire-code.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **La grille de lecture en sept étapes**
+- **Durée de vie, portée et catégories de stockage**
+- **Tableaux, pointeurs, vues et syntaxe des déclarations**
+- **Vérifier une hypothèse : compilateur et débogueur**
+
+## 4. Le mécanisme réel
+
+### La grille de lecture en sept étapes
+
+Face à un extrait, déroulez toujours la même séquence, même mentalement :
+
+1. **Point d'entrée** : où commence l'exécution ? `main`, un test, un callback enregistré, le corps d'un thread ou un constructeur de thread ? Quelles fonctions sont appelées en premier ?
+2. **Types** : quels types dominent (entiers de largeur fixe, pointeurs, références, classes, `std::span`, `std::atomic`) ? Quelles tailles et quelles plages ? Y a-t-il des conversions implicites ?
+3. **Propriétaire** : qui possède chaque ressource, objet de pile, `unique_ptr`, `vector`, arène, descripteur de fichier, socket ? Qui la libère, et quand ?
+4. **Flux de données** : d'où viennent les octets ou les valeurs, par quelles transformations passent-ils, où sont-ils écrits ? Repérez copies, vues et buffers.
+5. **Invariants** : que doit toujours vérifier l'état, quantité positive, séquence croissante, prix non nul, taille suffisante, alignement ? Où sont-ils vérifiés, et que se passe-t-il s'ils sont violés ?
+6. **Erreurs** : comment le code signale-t-il une entrée invalide, un échec d'allocation, une erreur système ? Les erreurs sont-elles propagées ou avalées silencieusement ?
+7. **Tests** : quels cas limites sont couverts, vide, nul, négatif, trop grand, tronqué, doublon, concurrence ? Le composant est-il testable isolément ?
+
+Appliquée à une fonction qui somme le notionnel d'une liste de transactions, la grille révèle vite ce qui manque : si `qty` est un `uint32_t` et le prix un `int64_t`, la multiplication doit convertir la quantité en 64 bits **avant** de multiplier. La grille signale aussi que rien ne vérifie un prix négatif ni un débordement, que le vecteur est emprunté par référence const et donc non copié, et que les cas utiles de test sont le vecteur vide, la quantité nulle et le produit proche de la limite. Une lecture qui répond aux sept questions prend quelques minutes et évite trois heures de débogage.
+
+### Durée de vie, portée et catégories de stockage
+
+Les objets se répartissent selon leur **durée de vie** et leur **catégorie de stockage**. Un objet automatique vit jusqu'à la fin de son bloc : il est créé sur la pile à l'entrée de la portée et détruit à la sortie, dans l'ordre inverse de construction. Un objet statique (variable globale, variable `static` locale ou de fichier) vit jusqu'à la fin du programme ; une variable `static` locale à une fonction est initialisée une seule fois, au premier passage. Un objet dynamique vit dans le tas jusqu'à `delete` ou à la destruction de son propriétaire intelligent. Un paramètre passé par valeur est un objet local de la fonction ; un paramètre par référence désigne un objet d'une autre durée de vie.
+
+La portée détermine *où* un nom est visible ; la durée de vie détermine *quand* l'objet existe. Les deux se recoupent souvent mais pas toujours : une variable `static` locale n'est visible que dans la fonction, mais survit à l'appel ; un pointeur copié hors d'un bloc survit à la portée de la variable pointée et devient pendant. En C++, un `static` de fonction est initialisé de manière thread-safe (depuis C++11), mais l'ordre d'initialisation des variables globales réparties entre fichiers reste un piège : ne faites pas dépendre l'initialisation d'un global d'un autre global d'une autre unité. Préférez des fonctions de fabrique ou des `constexpr`.
+
+Un cas concret : une fonction renvoyant `const std::string&` vers une variable locale compile sans avertissement mais rend une référence pendante ; tout accès ultérieur est indéfini. De même, `std::span` construit sur un `std::vector` local puis retourné pointe sur une mémoire libérée. La règle de lecture est simple : pour chaque pointeur, référence ou vue, tracez la ligne qui garantit que la cible vit plus longtemps que l'utilisateur.
+
+### Tableaux, pointeurs, vues et syntaxe des déclarations
+
+En C et C++, un tableau local `int t[10];` est un bloc contigu de 10 entiers ; l'expression `t` se convertit en `int*` vers son premier élément, et `sizeof(t)` ne fonctionne que dans la portée où le tableau est déclaré. Dans une fonction, `int t[]` dans un paramètre est en réalité un pointeur : la taille est perdue. C'est pourquoi les API modernes transmettent une **vue** (`std::span<const T>`) qui porte pointeur et taille ensemble, interdit les dépassements involontaires et documente le contrat. `std::span` ne possède rien : sa validité est liée à celle du buffer sous-jacent.
+
+Les déclarations C++ se lisent en respectant la priorité : `const T&` est une référence vers un `T` constant ; `T const*` et `const T*` sont équivalents (pointeur modifiable vers `T` constant) ; `T* const` est un pointeur constant vers `T` modifiable ; `int (*f)(int)` est un pointeur de fonction. Le C++ ajoute `::` pour la résolution de portée et les namespaces (`std::uint64_t`, `hft::Book::apply`), `.` pour un objet, `->` pour un pointeur, `&` et `*` pour l'adresse et le déréférencement, `[]` pour l'indexation. Un `reinterpret_cast<const std::uint64_t*>(buf + 4)` se lit : « prendre l'adresse de l'octet 4 du buffer, la réinterpréter comme un pointeur vers un entier 64 bits non signé constant, puis lire les 8 octets à cette adresse », opération à ne faire que si l'alignement et l'aliasing sont garantis, ce qui n'est presque jamais le cas sur un buffer réseau.
+
+| Écriture | Lecture |
+|---|---|
+| `const T& r = x;` | alias lecture seule, aucune copie |
+| `T* p = &x;` | p contient l'adresse de x |
+| `const T* const p = &x;` | pointeur constant vers donnée constante |
+| `std::span<const T> s{ptr, n};` | vue sur n éléments, ne possède pas |
+| `std::string_view sv = "AAPL";` | vue sur des caractères, ne possède pas |
+| `std::uint64_t* p = reinterpret_cast<...>(buf + 4);` | réinterprétation, à justifier |
+
+Les **templates** se lisent comme des fonctions ou des classes paramétrées : `std::vector<std::int64_t>` est un vecteur d'entiers 64 bits, `std::array<T, N>` un tableau de taille fixe connue à la compilation. Les **lambdas** se lisent en trois blocs : captures, paramètres, corps. Les **itérateurs** se lisent comme des pointeurs vers un élément, avec un `end()` qui désigne la position après le dernier. Les **surcharges** d'opérateurs (`operator[]`, `operator==`) peuvent cacher un coût ou une allocation : vérifiez l'implémentation avant de conclure qu'une ligne est gratuite.
+
+Quelques pièges de syntaxe reviennent souvent en lecture. Le **most vexing parse** transforme `T x(U());` en déclaration de fonction plutôt qu'en variable ; utilisez `T x{U()};`. Les **narrowing conversions** interdisent un `double` vers `int` dans une initialisation par accolades, ce qui attrape des pertes de précision à la compilation. `auto` avec une référence ne déduit pas ce que l'on croit : `auto&` pour modifier, `const auto&` pour lire, `auto` pour copier. Un `=` dans une condition (`if (x = 0)`) compile et affecte au lieu de comparer : activez `-Wparentheses`. Une macro mal parenthésée se comporte comme du texte : préférez `constexpr` et les fonctions `inline`. Enfin, l'ordre d'évaluation des arguments d'une fonction n'est pas spécifié et un accès non séquencé (`a[i] = i++`) est un comportement indéfini : ne mélangez pas lecture et écriture dans la même expression.
+
+### Vérifier une hypothèse : compilateur et débogueur
+
+Ne devinez pas le comportement d'un code : faites-le parler. Le compilateur offre d'abord sa chaîne d'étapes : `-E` montre le texte après préprocesseur, `-S` l'assembleur, `-c` l'objet. Les avertissements maximaux (`-Wall -Wextra -Wpedantic`) et les sanitizers en test (`-fsanitize=address,undefined`) révèlent ce que la lecture ne voit pas. Pour observer une valeur intermédiaire, un `static_assert` ou un petit programme de reproduction vaut souvent mieux qu'une longue discussion.
+
+Le débogueur `gdb` (ou `lldb`) complète la lecture statique. Compilez avec `-g -O0` pour conserver les symboles et désactiver les optimisations qui rendent le suivi confus. Les commandes de base : `break main` ou `break fichier.cpp:12` pose un point d'arrêt ; `run` démarre ; `next` avance d'une ligne sans entrer dans les appels ; `step` entre dans l'appel ; `print x` affiche une variable ; `print *p` affiche l'objet pointé ; `ptype x` donne le type ; `backtrace` affiche la pile d'appels ; `info locals` liste les locales ; `continue` reprend ; `quit` sort. La boucle de travail : formuler une hypothèse précise (« à cet instant, `total` vaut la somme de 1 à `i` »), poser un point d'arrêt au bon endroit, exécuter pas à pas et comparer l'observé au prédit.
+
+Les erreurs de compilation les plus fréquentes ont des signatures reconnaissables. `undefined reference to ...` signale un symbole déclaré mais jamais défini ou une bibliothèque non liée ; `multiple definition` un symbole global défini dans deux unités ou dans un en-tête sans `inline` ; `was not declared in this scope` un en-tête manquant ou un nom hors portée ; `invalid conversion from const T* to T*` une tentative de retirer `const` ; `no matching function` une signature ou un type de paramètre incompatible. Lire l'erreur de haut en bas et à la ligne citée dans votre code, pas dans les en-têtes système, règle la majorité des cas.
+
+Un exemple utile : la fonction récursive ou itérative qui calcule la somme de 1 à n. L'hypothèse « après la boucle, `total` vaut 15 pour n = 5 » se vérifie avec un point d'arrêt sur la ligne de retour et `print total`. Si le débogueur affiche 15, le code est correct pour ce cas ; il faut ensuite tester n = 0, n = 1 et un grand n pour vérifier les bornes et l'absence de débordement. La même démarche s'applique à un parseur : injecter un buffer tronqué, observer le retour d'erreur et vérifier qu'aucune lecture hors bornes n'a eu lieu sous ASan.
+
+## 5. L'application
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Reformulez le problème traité par ce chapitre en trois phrases.
+2. Donnez un exemple chiffré qui montre le mécanisme principal.
+3. Citez deux pièges ou limites et la manière de les vérifier.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce chapitre préliminaire répond à une difficulté fréquente : on reconnaît un `if`, une boucle ou une fonction, mais on ne sait pas lire une ligne comme `const std::uint64_t* p = reinterpret_cast<const std::uint64_t*>(buf + 4);` ni deviner ce qu'elle fait dans un moteur HFT. L'objectif n'est pas de réécrire le langage en entier, mais de donner une **méthode de lecture** et le **vocabulaire syntaxique minimal** pour aborder les chapitres suivants sans sauter de ligne.
 
 Chaque construction est expliquée avant d'être utilisée. Les exemples sont autonomes et compilables avec :
@@ -696,3 +781,4 @@ $3 = 1
 Lecture de la session : `break somme` arrête l'exécution à l'entrée de la fonction ; `print n` confirme le paramètre `5` ; après une itération, `i` vaut 2 et `total` vaut 1 (la somme de 1 à 1). `continue` laisse le programme finir et afficher `15`. Ce type de vérification est indispensable pour les pointeurs, les tailles de structures, les indices de boucle et les états d'objets.
 
 Pour vérifier un layout ou une taille sans exécuter, utilisez `static_assert(sizeof(Order) == 24);` dans le code, ou compilez un petit programme qui affiche `sizeof` et `offsetof`. Pour vérifier qu'un comportement indéfini n'est pas masqué, compilez avec `-fsanitize=address,undefined` et exécutez les tests ; pour la concurrence, utilisez `-fsanitize=thread`. Enfin, pour vérifier une hypothèse sur un algorithme, écrivez un test minimal avec assertions (`assert` ou vérification manuelle et code de retour non nul) plutôt que de regarder seulement la sortie à l'œil.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,31 @@
 # Annexe E : Corrigés des TP, ateliers et examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Le dimensionnement doit inclure un facteur de pic, les réplicas, les index, les snapshots et la compression.
+- Le tick-to-trade n'inclut ni la latence venue, ni l'exécution, ni l'accusé.
+- Pour rejouer une décision, stockez les ticks, les données de référence, la version du code et de la configuration, ainsi que les timestamps de venue et de réception. Le checksum dépend du séparateur et de l'encodage
+- Il doit être calculé sur le message complet jusqu'au champ `10`.
+- Un champ ajouté change la longueur et le checksum.
+- Une séquence inattendue doit déclencher une demande de resend ou une reconnexion selon la politique, avec journalisation des deux côtés.
+- FIX est lisible et interopérable
+- SBE est compact mais impose un schéma strict et versionné.
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Modèle de flux et budget
+- E.2 TP 2 : Message FIX
+- E.3 TP 3 : Carnet
+- E.4 TP 4 : Contrôles pré-trade
+- E.5 TP 5 : Ticks Parquet
+- E.6 TP 6 : Latence tick-to-trade
+- E.7 Ateliers
+- E.8 Corrigé de l'examen
+- E.9 Cas supplémentaires : corrigés détaillés
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## E.1 TP 1 : Modèle de flux et budget
 
 ```text
@@ -293,3 +319,4 @@ Ces cas peuvent être utilisés en entraînement, en examen blanc ou en exercice
 Chaque cas est noté sur 20 points avec la même logique que l'examen : 40 % pour le diagnostic et la qualification, 35 % pour la décision et les actions immédiates, 25 % pour les preuves et la prévention.
 - Un cas supplémentaire réussi exige au moins un mécanisme correct, une action ordonnée, une preuve conservée et une mesure préventive testable.
 - Une réponse qui propose de désactiver le risk, le kill switch ou les annulations sans analyse de risque documentée perd les points de sécurité et de décision.
+<!-- DETAIL:FIN -->

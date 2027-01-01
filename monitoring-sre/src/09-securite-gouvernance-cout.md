@@ -1,5 +1,99 @@
 # Module 9 : Sécurité, gouvernance et coût de l'observabilité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Une plateforme d'observabilité est à la fois un actif critique et un centre de coûts. Protégez les données et les accès dès la conception (authentification, RBAC, mTLS, isolation, redaction, audit), documentez propriété et rétention dans un catalogue vivant, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 9 : Sécurité, gouvernance et coût de l'observabilité](assets/parcours/09-securite-gouvernance-cout.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **9.1 Menaces, actifs et chaîne de confiance**
+- **9.2 Sécuriser le pipeline en profondeur**
+- **9.3 Gouvernance, catalogue et cycle de vie**
+- **9.4 FinOps de l'observabilité**
+
+## 4. Le mécanisme réel
+
+### 9.1 Menaces, actifs et chaîne de confiance
+
+Une plateforme d'observabilité cumule deux pouvoirs : elle **lit** une grande partie du système (logs, traces, topologie, identités, parfois secrets) et elle **écrit** dans le système de décision (métriques, règles, routage, silences). Un jeton de collecteur volé permet d'injecter des métriques falsifiées, de saturer la plateforme par cardinalité ou d'ajouter des logs sensibles. Un accès à l'interface de visualisation expose les données de plusieurs équipes ; un accès à Alertmanager permet de créer un silence pour masquer une attaque, et un accès en écriture aux règles permet de supprimer l'alerte qui l'aurait détectée. La plateforme doit figurer dans le modèle de menaces et le plan de réponse à incident.
+
+Les **actifs** à protéger sont les données brutes (messages de logs, attributs de traces, profils), les secrets et jetons, les configurations de règles et de routage, les silences, les identités et rôles, les journaux d'audit et la topologie. Les **menaces** combinent des acteurs externes (interface ou API exposée, vulnérabilité d'un composant, SSRF via une fonction de récupération d'URL), des acteurs internes (accès trop large, comptes partagés, exports non contrôlés), des charges compromises (application avec jeton de push), la chaîne d'approvisionnement (plugins de tableau de bord, collecteurs, exportateurs) et des erreurs ordinaires (log de debug contenant un jeton, attribut `Authorization` dans une trace, bucket de stockage public).
+
+La **chaîne de confiance** va du SDK dans l'application au stockage et aux utilisateurs. Chaque maillon doit authentifier, limiter et journaliser : un seul maillon sans contrôle suffit à exposer tout le pipeline. Séparez les identités humaines (SSO/OIDC, rôles) des identités machines (mTLS, jetons courts, identités de charge de travail). Un jeton de collecteur ne doit pas donner accès aux tableaux de bord ni aux logs d'autres équipes. Les flux de télémétrie et les flux d'administration doivent avoir des permissions minimales et des chemins réseau distincts.
+
+La classification des données guide les contrôles : logs opérationnels, traces, profils, audit et secrets n'ont ni la même sensibilité, ni la même durée de vie, ni les mêmes lecteurs. Une donnée « restreinte » ne doit pas partager l'index des logs de debug de tous les tenants. Classez à la source, documentez la règle et testez qu'un flux restreint ne fuit pas vers un stockage partagé. Pour un acteur de marché, les logs de trading et les traces de décision peuvent révéler des positions ou des stratégies : isolez production et recherche.
+
+### 9.2 Sécuriser le pipeline en profondeur
+
+La sécurité se conçoit dans le pipeline, pas ajoutée après l'incident. L'**authentification** prouve l'identité ; l'**autorisation** décide de ce qu'elle peut faire. Le **RBAC** (*Role-Based Access Control*, contrôle d'accès par rôles) sépare la lecture des tableaux de bord, l'écriture des règles, l'administration de la plateforme et l'accès aux logs sensibles. Le **mTLS** (TLS mutuel) protège les échanges entre collecteurs et backend et limite l'usurpation de service. Les humains passent par un fournisseur d'identité avec MFA et des rôles distincts ; les machines utilisent des jetons courts ou des identités de charge de travail, jamais des comptes partagés ni des secrets versionnés dans un fichier YAML ou un ConfigMap.
+
+En environnement **multi-tenant**, l'isolation se joue sur les en-têtes et les requêtes. Dans Loki ou Mimir, l'en-tête de tenant (`X-Scope-OrgID` ou équivalent) doit être imposé par un proxy authentifié et jamais accepté tel quel depuis le client, sinon un utilisateur choisit le tenant qu'il veut lire. Prometheus mono-instance n'offre pas de multi-tenant natif : des équipes qui partagent la même instance lisent toutes les séries, et les règles d'une équipe peuvent viser les séries d'une autre. Séparez les instances, utilisez un backend multi-tenant authentifié ou isolez au moins les environnements. Les quotas par tenant ne sont pas seulement une question de coût : ils protègent les voisins d'une explosion de cardinalité et bornent l'impact d'un jeton compromis. Testez l'isolation avec deux comptes de deux équipes : une requête de l'un ne doit pas voir les données de l'autre, même en connaissant l'URL ou un nom de service.
+
+La **redaction** et la **DLP** (*Data Loss Prevention*) échouent souvent par expression régulière : un filtre qui masque `password=...` rate le JSON, les valeurs encodées en URL ou en base64, les cookies, les en-têtes `Authorization` et les requêtes SQL complètes. La bonne approche est structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs, masquez ou hachez les identifiants, tronquez les chaînes longues et appliquez la redaction dans le SDK, le collecteur et le backend. Testez avec de faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les tableaux de bord. Côté RUM, expurgez les URL avant l'envoi.
+
+Le **journal d'audit** doit être séparé, protégé, difficile à altérer et testé : il enregistre qui a modifié une règle, un rôle, un silence ou une configuration. Un journal stocké avec les logs applicatifs, conservé sept jours et accessible aux administrateurs ne prouve rien. Restreignez aussi l'interface de visualisation (accès anonyme, mode développement, plugins non maîtrisés) et le réseau des collecteurs : une route vers le point de terminaison de métadonnées cloud suffit à créer un rebond. Tenez un inventaire des composants et vulnérabilités (SBOM, CVE).
+
+Une fuite de jeton de collecteur se traite comme un incident de sécurité : révoquer et faire tourner le jeton, identifier la fenêtre d'exposition, chercher les anomalies d'ingestion, vérifier les accès et exports, conserver les preuves. Pour les silences, exigez auteur, motif et expiration ; pour les règles et tableaux de bord, versionnez et relisez comme du code. Testez périodiquement la révocation et l'isolation entre équipes.
+
+### 9.3 Gouvernance, catalogue et cycle de vie
+
+La **gouvernance** répond à des questions concrètes : qui possède chaque signal, quelle est sa classification, combien de temps le conserver, qui peut le consulter, comment les changements sont approuvés et comment les accès sont revus. Le **catalogue de signaux** documente pour chaque métrique, log, trace ou profil : propriétaire, description, classification, source, pipeline, rétention, consommateurs et SLO associés. Ce n'est pas un inventaire exhaustif figé, mais un contrat vivant. Il permet de répondre en quelques minutes à « qui reçoit ces données ? », « que puis-je supprimer sans casser une alerte ? » et « où sont-elles stockées ? ». Les labels d'ownership (`team`, `service`, `env`, éventuellement `cost_center`) doivent rester cohérents sans créer une cardinalité inutile.
+
+La **politique de rétention** découle des obligations légales, des besoins d'investigation et du coût. On distingue les données opérationnelles (souvent quatorze à trente jours pour les logs), les données d'audit (longues, immuables, à accès restreint), les données de sécurité et les agrégats de capacité (longue durée). Les traces se conservent typiquement sept à quatorze jours, les profils quelques jours à quelques semaines, les métriques agrégées environ treize mois. Ce sont des ordres de grandeur d'ingénierie, pas des décisions juridiques : le RGPD et les régimes sectoriels imposent base légale, minimisation, finalité et information des personnes. Les droits d'accès et d'effacement peuvent concerner des identifiants dans les logs, les traces, les sauvegardes et chez les sous-traitants : prévoyez une procédure de recherche, ou mieux, minimisez les identifiants à la source.
+
+La conformité se **prouve** par des traces durables : revues d'accès datées, journal des changements de règles et de silences, preuve que la rétention s'applique (une requête ancienne ne renvoie plus rien), tests de restauration, gestion des exceptions et gel légal. Vérifiez aussi sous-traitance, localisation des données, transferts hors zone et clauses de sortie. Les **revues d'accès** périodiques, la séparation des environnements, la revue des règles et des silences, et la gestion des secrets font partie du contrôle interne. Incluez les silences prolongés, les règles désactivées et les comptes de secours. Prévoyez un processus de réponse à incident de sécurité pour la plateforme : jeton qui fuit, tableau de bord qui expose des données, exportateur compromis, stockage public.
+
+### 9.4 FinOps de l'observabilité
+
+Le **FinOps de l'observabilité** applique quatre principes : visibilité, allocation, optimisation, prévision. On mesure le coût par service, équipe, tenant et type de signal ; on le compare à la valeur (MTTR réduit, incidents évités, conformité) ; on optimise par la conception (cardinalité, rétention, échantillonnage, paliers de stockage) ; on prévoit les pics et les lancements. Les postes principaux sont l'ingestion, le stockage, les requêtes, les licences et le temps d'exploitation. Les leviers techniques sont la réduction de cardinalité, la rétention, l'échantillonnage, les paliers chaud/froid, la compression et la suppression des données jamais lues ; les leviers organisationnels sont le showback ou chargeback, les budgets par équipe, la revue mensuelle et les critères d'acceptation des nouveaux signaux.
+
+Un modèle de coût lisible sépare les postes. Prenons une facture mensuelle de 12 000 USD répartie en ingestion 6 600, stockage 1 440, traces 2 160, licences 1 200 et exploitation 600, pour 20 millions de transactions par mois. Le coût par transaction vaut `12 000 / 20 000 000 = 0,0006` USD, soit 0,60 USD pour 1 000 transactions. Si le trafic augmente de 30 % et la facture de 60 %, le coût par transaction devient `0,0006 × 1,60 / 1,30 = 0,000738` USD, soit environ +23 % : la hausse ne vient pas seulement du volume, mais aussi d'une dérive de cardinalité, de rétention ou de configuration. De même, des logs à 500 Go par mois qui croissent de 15 % par mois atteignent `500 × 1,15^6 ≈ 1 157` Go au sixième mois, plus du double. Une prévision à trois mois doit intégrer cette pente, pas seulement le mois courant.
+
+L'**allocation** utilise des labels stables (`team`, `service`, `env`) et une règle documentée pour les coûts partagés, par exemple la plateforme centrale répartie au prorata de l'ingestion ou des séries actives. Le **showback** informe les équipes sans les punir ; le **chargeback** impute réellement le coût et peut créer une incitation perverse à couper la télémétrie utile ou à cacher des données dans un autre compte. Quel que soit le mode, mesurez la part non attribuée : au-delà de 5 ou 10 %, les décisions d'optimisation deviennent difficiles. Rendez visible, pour chaque équipe, son top 5 des métriques par séries, des services par Go de logs et des traces par volume, avec propriétaire et dernière utilisation. Les budgets prévisionnels sont des garde-fous : alertes à 50 %, 80 % et 100 %, quotas pour les environnements de test souvent oubliés, expiration des données de debug et processus d'approbation pour les nouveaux signaux à forte cardinalité.
+
+Les leviers peuvent avoir des effets inattendus. Diminuer la rétention des logs ne réduit pas la facture d'ingestion, seulement le stockage. Déplacer vers le froid rallonge les requêtes pendant un incident. Réduire uniformément l'échantillonnage des traces peut supprimer les traces d'erreur : préférez l'échantillonnage en queue. Couper les logs d'audit ou les traces d'incident transfère le coût vers le risque et la conformité. Un double agent, un tableau de bord qui interroge trente jours toutes les dix secondes ou des index jamais lus coûtent sans créer de valeur.
+
+Les indicateurs combinent coût et valeur : coût par service, par transaction, par utilisateur, par Go ingéré, par série active, part du budget, prévision à trois mois, mais aussi MTTR, couverture des alertes et incidents évités. Un coût qui augmente avec le trafic peut être sain si le coût unitaire diminue ; s'il croît plus vite que le trafic, il signale une dérive. Chaque action, supprimer `user_id`, échantillonner les succès, raccourcir la rétention du debug, migrer vers le froid, renégocier, a un gain estimé, un effort, un risque et un plan de vérification.
+
+> **Piège : couper uniformément pour tenir un budget.** Réduire la rétention, l'échantillonnage ou les logs sans regarder ce qui disparaît peut augmenter le MTTR ou violer une obligation. Supprimez d'abord les signaux jamais consultés et la cardinalité inutile ; échantillonnez les succès, jamais les erreurs ; mesurez l'effet sur la fiabilité et la conformité. Un budget qui dégrade la sécurité n'est pas une économie.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Identifier les menaces propres aux pipelines d'observabilité et appliquer les contrôles adaptés.
+- Concevoir l'authentification, l'autorisation, l'isolation multi-tenant et la protection des données sensibles.
+- Mettre en place une gouvernance des données, des accès et des changements conforme aux exigences légales.
+- Piloter le coût de l'observabilité avec des indicateurs d'unit economics, du showback/chargeback et des budgets.
+- Réaliser l'atelier : sécuriser un pipeline et construire un tableau de bord de coût par équipe.
+
+**Mise en pratique guidée**
+
+- **9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts** — Identifier les menaces propres aux pipelines d'observabilité et appliquer les contrôles adaptés.
+
+## 6. La vérification
+
+1. Pourquoi un collecteur d'observabilité doit-il être traité comme un composant de sécurité critique ?
+2. Quelle différence entre authentification et autorisation dans une plateforme multi-équipe ?
+3. Quelles données ne doivent jamais apparaître dans des logs ou des traces, et comment les protéger en profondeur ?
+4. Quels indicateurs de coût utilisez-vous pour piloter l'observabilité ?
+5. Pourquoi une réduction de coût peut-elle augmenter le risque opérationnel ou de conformité ?
+
+> **À retenir**
+> Une plateforme d'observabilité est à la fois un **actif critique** et un **centre de coûts**. Protégez les données et les accès dès la conception, documentez la propriété et la rétention, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Identifier les menaces propres aux pipelines d'observabilité et appliquer les contrôles adaptés.
@@ -167,3 +261,4 @@ Attention aux leviers qui ne réduisent pas ce qu'on croit. Diminuer la rétenti
 
 > **À retenir**
 > Une plateforme d'observabilité est à la fois un **actif critique** et un **centre de coûts**. Protégez les données et les accès dès la conception, documentez la propriété et la rétention, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.
+<!-- DETAIL:FIN -->

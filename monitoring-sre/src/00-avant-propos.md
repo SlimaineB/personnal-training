@@ -1,5 +1,18 @@
 # Avant-propos : mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours s'adresse aux **SRE, DevOps, platform engineers, ingénieurs production et responsables d'astreinte** qui veulent construire une plateforme de monitoring et d'observabilité utile, fiable et économiquement tenable. Il ne se limite pas à installer Prometheus et Grafana : il explique les concepts SRE (SLI, SLO, budget d'erreur, temps de détection, temps de rétablissement, toil), compare les outils du marché, détaille le tuning des collecteurs et du stockage, et propose des pratiques d'alerte, d'astreinte et de gestion d'incident réellement applicables en production. Le fil rouge est simple : **un monitoring n'existe que s'il aide à prendre une décision**. Une métrique qui n'est jamais consultée, une alerte que personne ne traite, un tableau de bord que personne ne comprend ou une facture d'observabilité qui dépasse le budget ne sont pas des signaux de maturité. À chaque étape, on se demandera : quelle question opérationnelle cette donnée permet-elle de trancher, qui doit agir, à partir de quel seuil, avec quelle preuve et pour quel coût ?
+
+## Parcours du chapitre
+
+- Parcours et travaux pratiques
+- Les principes directeurs
+- Outils et périmètre
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours s'adresse aux **SRE, DevOps, platform engineers, ingénieurs production et responsables d'astreinte** qui veulent construire une plateforme de monitoring et d'observabilité utile, fiable et économiquement tenable. Il ne se limite pas à installer Prometheus et Grafana : il explique les concepts SRE (SLI, SLO, budget d'erreur, temps de détection, temps de rétablissement, toil), compare les outils du marché, détaille le tuning des collecteurs et du stockage, et propose des pratiques d'alerte, d'astreinte et de gestion d'incident réellement applicables en production.
 
 Le fil rouge est simple : **un monitoring n'existe que s'il aide à prendre une décision**. Une métrique qui n'est jamais consultée, une alerte que personne ne traite, un tableau de bord que personne ne comprend ou une facture d'observabilité qui dépasse le budget ne sont pas des signaux de maturité. À chaque étape, on se demandera : quelle question opérationnelle cette donnée permet-elle de trancher, qui doit agir, à partir de quel seuil, avec quelle preuve et pour quel coût ?
@@ -44,3 +57,4 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 Le cours est **indépendant d'un éditeur** : il utilise Prometheus, Grafana, Alertmanager, OpenTelemetry, Loki, Tempo/Jaeger et des outils courants pour les exercices, puis compare les offres SaaS et cloud (Datadog, Dynatrace, New Relic, Splunk, Elastic, AWS CloudWatch, Azure Monitor, Google Cloud Monitoring) et les solutions open source ou commerciales (VictoriaMetrics, Grafana Mimir, Thanos, Zabbix, Checkmk, Nagios/Icinga, Netdata, Uptime Kuma, Honeycomb, etc.). Les prix et fonctionnalités évoluent : les ordres de grandeur servent à raisonner, pas à contracter.
 
 Ce cours ne remplace pas la documentation officielle de chaque outil ni une formation certifiante. Il fournit les modèles mentaux, les critères de choix, les configurations de référence et les méthodes d'exploitation pour construire une plateforme crédible, la tuner et la défendre en revue de production.
+<!-- DETAIL:FIN -->

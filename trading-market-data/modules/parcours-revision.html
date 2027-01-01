@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : trading-market-data | Trading &amp; Market Data Infrastructure</title>
+<meta name="description" content="Parcours de révision : trading-market-data (Trading &amp; Market Data Infrastructure) : Comment consolider tout le cours en une lecture active, sans relire…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/trading-market-data/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : trading-market-data | Trading &amp; Market Data Infrastructure">
+<meta property="og:description" content="Parcours de révision : trading-market-data (Trading &amp; Market Data Infrastructure) : Comment consolider tout le cours en une lecture active, sans relire…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/trading-market-data/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : trading-market-data | Trading &amp; Market Data Infrastructure">
+<meta name="twitter:description" content="Parcours de révision : trading-market-data (Trading &amp; Market Data Infrastructure) : Comment consolider tout le cours en une lecture active, sans relire…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : trading-market-data", "description": "Parcours de révision : trading-market-data (Trading & Market Data Infrastructure) : Comment consolider tout le cours en une lecture active, sans relire…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : trading-market-data", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Trading &amp; Market Data Infrastructure <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Panorama du trading et de l&#x27;infrastructure</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : FIX, FIXT, SBE, ITCH et OUCH</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Market data, multicast et carnets d&#x27;ordres</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Order entry, gateways et contrôles de risque</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Stockage et traitement des ticks</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Temps et latence de bout en bout</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Déploiement et exploitation</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Résilience, incident et conformité</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 : Sécurité des systèmes de trading</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Trading &amp; Market Data Infrastructure</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire messages et commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : trading-market-data</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : trading-market-data</span></p>
+    <h1>Parcours de révision : trading-market-data</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>Deux chemins aux propriétés opposées.</strong> Le market data est un flux descendant, souvent multicast, récupérable par snapshot ; l'order entry est une session point à point, authentifiée et séquencée, où chaque message a une conséquence financière. On ne traite pas leurs pannes avec le même mécanisme.</li>
+<li><strong>Un ordre est un contrat identifié.</strong> <code>ClOrdID</code> stable généré et persisté avant l'envoi, état local explicite, timeout = état inconnu. On interroge et on réconcilie, on ne réémet jamais à l'aveugle avec un nouvel identifiant.</li>
+<li><strong>Le carnet se reconstruit par snapshot puis incréments.</strong> Séquences, tampon pendant la récupération, détection de gaps et marquage « incomplet » : une décision sur un carnet faux est pire qu'une absence de décision.</li>
+<li><strong>Le risque et le kill switch sont des actifs de sécurité indépendants.</strong> Contrôles pré-trade déterministes sur la position projetée, refus en cas de doute, kill switch hors du processus de trading, laissant passer annulations et réconciliation.</li>
+<li><strong>Les données ont un contrat versionné.</strong> Tick avec <code>event_id</code>, unités entières, horodatages événement/réception explicites, schéma versionné, Parquet immutable et partitionné avec mesure, Kafka configuré et dédupliqué de bout en bout.</li>
+<li><strong>La reproductibilité est une preuve.</strong> Un VWAP exige une définition écrite (événements, fenêtre, timestamp, corrections) ; un rejeu exige un journal brut, des versions figées, un environnement isolé et des contrôles de cohérence.</li>
+<li><strong>La latence se mesure en distribution et sans mélanger les horloges.</strong> Tick-to-trade, tick-to-ack, round-trip et ingestion sont distincts ; charge ouverte, correction du coordinated omission, histogrammes, <code>n</code> et protocole publiés. On ne somme pas des percentiles.</li>
+<li><strong>SLI, SLO et budget d'erreur transforment la mesure en décision.</strong> Un SLO de 99 % sur 30 jours laisse environ 7 h 12 de marge ; la loi de Little et les tests par paliers dimensionnent files et marge, avec au moins 30 à 50 % de headroom.</li>
+<li><strong>Déployer, c'est changer sous contrôle.</strong> Artefact construit une fois et promu par digest, configuration versionnée et validée, secrets dans un coffre avec rotation, ombre puis canary borné, readiness métier, fenêtres gelées et rollback testé avec RTO/RPO.</li>
+<li><strong>En incident, contenir puis prouver.</strong> Chaque panne a détecteur, réponse bornée et décision humaine ; le split-brain se prévient par quorum et fencing. Un timeout est inconnu, un écart se réconcilie avec trace, une correction financière se valide par un humain, les preuves se conservent en ajout seul et le post-mortem produit des actions vérifiables.</li>
+</ol>
+<p>Relisez ces dix points avant les TP et les ateliers : ils constituent la grille de lecture commune du panorama, des protocoles, du market data, de l'order entry, du stockage, de la latence, du déploiement, de la résilience, de la sécurité et du projet final.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Ce parcours relit le condensé en quatre temps, du vocabulaire vers la preuve opérationnelle. Il ne remplace pas les TP ni les ateliers du cours complet, mais il permet de vérifier qu'aucune notion n'est laissée de côté.</p>
+<ol>
+<li><strong>Jour 1 : flux et protocoles (chapitres 1 à 4).</strong> Redessinez de mémoire le schéma market data / order entry en annotant chaque flèche (protocole, séquence, horodatage, propriétaire, mode de panne). Révisez FIX, SBE, ITCH et OUCH, séquences et gaps, reconstruction du carnet (snapshot + incréments) et cycle de vie d'un ordre avec <code>ClOrdID</code> stable. Terminez par les contrôles pré-trade : lequel refuse plutôt que de laisser passer dans le doute ?</li>
+<li><strong>Jour 2 : données et temps (chapitres 5 et 6).</strong> Écrivez un schéma de tick minimal avec unités et version ; expliquez pourquoi Parquet est colonnaire et immutable, comment Kafka garantit la durabilité, pourquoi un rejeu exige des versions figées. Refaites un VWAP à trois trades. Décomposez un tick-to-trade par étage, nommez les domaines d'horloge, expliquez le coordinated omission, un budget d'erreur (99 % sur 30 jours) et la loi de Little.</li>
+<li><strong>Jour 3 : exploitation, résilience, sécurité (chapitres 7 à 9).</strong> Récitez la chaîne de promotion (artefact signé, configuration, secrets, ombre, canary, readiness, ouverture) et les conditions d'un rollback testé. Pour cinq pannes (session perdue, gap, timeout, position divergente, risk indisponible), donnez détecteur, réponse bornée et décision humaine. Construisez un modèle de menace et associez chaque menace à un contrôle et à une détection ; rappelez fencing, coffre, moindre privilège et kill switch indépendant.</li>
+<li><strong>Jour 4 : projet et preuves (chapitre 10) + oral.</strong> Remplissez la matrice exigence → test → preuve → version sur un scénario de bout en bout. Expliquez comment vous prouvez latence, intégrité du carnet, reconnexion sans doublon, réconciliation et rollback. Terminez par les dix idées ci-dessous sans regarder le texte.</li>
+</ol>
+<p>Le réflexe transversal à conserver : pour chaque affirmation technique, demandez « quelle preuve, quelle version, quel mode de panne et quelle conséquence financière ? ». Cette question unique relie les dix modules.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Deux chemins aux propriétés opposées.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un ordre est un contrat identifié.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le carnet se reconstruit par snapshot puis incréments.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le risque et le kill switch sont des actifs de sécurité indépendants.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Les données ont un contrat versionné.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La reproductibilité est une preuve.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La latence se mesure en distribution et sans mélanger les horloges.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>SLI, SLO et budget d'erreur transforment la mesure en décision.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Déployer, c'est changer sous contrôle.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>En incident, contenir puis prouver.</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP, ateliers et examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

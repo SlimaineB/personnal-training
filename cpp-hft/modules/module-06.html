@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 6 : Réseau, sockets et I/O faible latence | C/C++ pour le HFT</title>
-<meta name="description" content="Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 et bases réseau Linux.">
+<meta name="description" content="Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Le moteur HFT reçoit le marché par le réseau et y envoie ses ordres. Le chemin d&#x27;un…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-06.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 6 : Réseau, sockets et I/O faible latence | C/C++ pour le HFT">
-<meta property="og:description" content="Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 et bases réseau Linux.">
+<meta property="og:description" content="Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Le moteur HFT reçoit le marché par le réseau et y envoie ses ordres. Le chemin d&#x27;un…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-06.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 6 : Réseau, sockets et I/O faible latence | C/C++ pour le HFT">
-<meta name="twitter:description" content="Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 et bases réseau Linux.">
+<meta name="twitter:description" content="Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Le moteur HFT reçoit le marché par le réseau et y envoie ses ordres. Le chemin d&#x27;un…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Réseau, sockets et I/O faible latence", "description": "Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 et bases réseau Linux.", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Réseau, sockets et I/O faible latence", "description": "Module 6 : Réseau, sockets et I/O faible latence (C/C++ pour le HFT) : Le moteur HFT reçoit le marché par le réseau et y envoie ses ordres. Le chemin d'un…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Module 6 : Réseau, sockets et I/O faible latence", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-06.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,256 +46,350 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-c-premiers-pas.html">Les bases de C : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
 <ul class="toc-sub">
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&gt;, ::, &amp;, *, [], casts, auto, namespaces</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
-<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
-<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
-<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
-<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
-<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
-<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
-<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
-<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
-<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
-<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 : Structures compactes et arène d&#x27;ordres</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Optimisation, compilateur et microarchitecture</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Mémoire, caches, TLB et NUMA</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
-<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
-<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
-<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
-<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 : File SPSC sans verrou et test de stress</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 6 : Réseau, sockets et I/O faible latence</a>
 <ul class="toc-sub">
-<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Décodage binaire, carnet et risque</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Mesure, benchmark et performance en CI</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
-<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
-<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
-<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
-<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
-<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
-<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
-<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
-<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
-<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
-<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 : Questions courtes (5 questions, 4 points chacune)</a></li>
-<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 : Décodage et validation (20 points)</a></li>
-<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 : Risque et concurrence (20 points)</a></li>
-<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 : DevOps, build et diagnostic (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
-<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
-<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
-<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
-<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
-<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
-<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
-<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
-<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
-<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
-<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
-<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
-<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
-<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
-<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
-<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
-<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
-<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
-<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 : Décodage et validation</a></li>
-<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 : Risque et concurrence</a></li>
-<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 : DevOps, build et diagnostic</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Réseau, sockets et I/O faible latence</span></p>
-<h1 id="module-6-reseau-sockets-et-io-faible-latence">Module 6 : Réseau, sockets et I/O faible latence</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Réseau, sockets et I/O faible latence</span></p>
+    <h1>Module 6 : Réseau, sockets et I/O faible latence</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--1-le-problème">1. Le problème</h2>
+<p>Le moteur HFT reçoit le marché par le réseau et y envoie ses ordres. Le chemin d'un paquet, les options de socket et le mode d'attente des données décident d'une partie majeure de la latence de bout en bout. Ce chapitre relie le socket POSIX au flux d'événements et montre comment choisir entre pile noyau classique, <code>epoll</code>, <code>io_uring</code>, busy polling et contournement du noyau.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : le réseau apporte coût, variance et pertes. UDP multicast pour le marché, TCP ou protocole séquencé pour l'ordre, buffers dimensionnés, vérification de taille avant lecture, détection des gaps et des doublons, politique bornée de réordonnancement. Choisissez l'interface d'I/O en fonction du budget de latence mesuré, pas de la mode ; horodatez au plus tôt avec une horloge monotone.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/06-reseau-sockets-io-faible-latence.svg" alt="Carte du chapitre : Module 6 : Réseau, sockets et I/O faible latence" loading="lazy"><figcaption>Carte du chapitre : Module 6 : Réseau, sockets et I/O faible latence</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Du paquet à l'application : le pipeline réseau</strong></li>
+<li><strong>Sockets POSIX, UDP/TCP et options</strong></li>
+<li><strong>Multicast, séquencement et perte</strong></li>
+<li><strong>epoll, io_uring, busy polling, kernel bypass et horodatage</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-06--du-paquet-à-lapplication--le-pipeline-réseau">Du paquet à l'application : le pipeline réseau</h3>
+<p>Un paquet traverse une chaîne : PHY, NIC, écriture en mémoire par <strong>DMA</strong> (<em>Direct Memory Access</em>), notification au pilote, file de réception, traitement des <em>softirqs</em>, puis remise à l'application via un buffer ou un appel système. Chaque étape a un coût et une variance : coalescence des interruptions, réveil du thread, copie mémoire, appel système, planificateur, cache froid. La différence entre un traitement moyen et un traitement déterministe se joue souvent dans les rares paquets qui attendent une interruption ou un réveil.</p>
+<p>Le transport typique du market data est <strong>UDP multicast</strong> : un émetteur vers un groupe d'abonnés, sans connexion, sans ordre ni livraison garantis. L'order entry utilise souvent TCP (flux ordonné et fiable, avec réassemblage et contrôle de congestion), parfois un protocole binaire sur UDP avec séquencement applicatif, ou des liaisons spécialisées. Le code doit donc gérer des <strong>datagrammes</strong> (un paquet UDP et ses limites), le <em>framing</em> applicatif, la perte, les gaps de séquence, la duplication, le tri et la reconnexion. Un datagramme peut être tronqué si le buffer de réception est trop petit : <code>recvfrom</code> rend alors la taille tronquée sans erreur, d'où l'importance de connaître la taille maximale du protocole et la MTU (<em>Maximum Transmission Unit</em>, souvent 1 500 octets sur Ethernet, jusqu'à 9 000 en jumbo).</p>
+<p>Les sources de latence se classent en trois familles : le <strong>coût</strong> (copies, appels système, calcul), la <strong>variance</strong> (réveils, migrations, interruptions, planification) et les <strong>pertes</strong> (buffer plein, drops NIC, gaps). Le choix de l'interface d'I/O agit sur les trois. <code>recvfrom</code> bloquant est simple mais paie le réveil ; <code>epoll</code> gère beaucoup de flux mais ajoute un appel système ; le busy polling réduit le réveil mais consomme un cœur ; AF_XDP ou DPDK contourne la pile noyau mais exige matériel, pilotes et ingénierie. Commencez par mesurer la pile classique et ne complexifiez que si le budget l'exige.</p>
+<h3 id="module-06--sockets-posix-udptcp-et-options">Sockets POSIX, UDP/TCP et options</h3>
+<p>Un socket est une extrémité de communication représentée par un <strong>descripteur</strong> (<code>int</code>), à fermer avec <code>close</code> sur tous les chemins, y compris d'erreur. Un socket UDP se crée avec <code>socket(AF_INET, SOCK_DGRAM, 0)</code> ; on associe une adresse et un port avec <code>bind</code>, on reçoit avec <code>recvfrom</code> et on émet avec <code>sendto</code>. Un socket TCP utilise <code>SOCK_STREAM</code>, puis <code>connect</code> côté client ou <code>bind</code>/<code>listen</code>/<code>accept</code> côté serveur. Le socket peut être créé non bloquant avec <code>SOCK_NONBLOCK</code> ou <code>O_NONBLOCK</code> : les opérations rendent alors <code>EAGAIN</code>/<code>EWOULDBLOCK</code> au lieu d'attendre. Vérifiez chaque appel et distinguez <code>EINTR</code> (interruption, à réessayer) d'une vraie erreur.</p>
+<pre><code class="language-cpp">// Motif minimal, sans gestion d'erreur complète :
+// fd = socket(AF_INET, SOCK_DGRAM, 0);
+// bind(fd, (sockaddr*)&amp;addr, sizeof(addr)); // DNS: htons(port), htonl(adresse)
+// n = recvfrom(fd, buf, sizeof(buf), MSG_DONTWAIT, &amp;from, &amp;from_len);
+// n &lt; 0 &amp;&amp; errno == EAGAIN -&gt; aucun datagramme disponible
+// close(fd);
+</code></pre>
+<p>Les conversions d'adresse et de port passent par l'<strong>endianness réseau</strong> (big-endian) : <code>htons</code> pour le port, <code>htonl</code> pour l'adresse IPv4, <code>inet_pton</code> pour convertir une chaîne. La structure <code>sockaddr_in</code> se remplit après zéro-initialisation (<code>{}</code>), et <code>bind</code> reçoit un <code>reinterpret_cast&lt;sockaddr*&gt;</code> vers la vue générique : ce cast est l'un des rares légitimes car les types sont conçus pour l'aliasing. Un <code>std::unique_ptr</code> avec deleter <code>close</code> évite d'oublier la fermeture.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+<th>Précaution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SO_REUSEADDR</code> / <code>SO_REUSEPORT</code></td>
+<td>réutiliser un port, répartir des flux</td>
+<td>attention aux doubles abonnements multicast</td>
+</tr>
+<tr>
+<td><code>TCP_NODELAY</code></td>
+<td>désactive Nagle pour les petits messages TCP</td>
+<td>plus de paquets, mais latence réduite</td>
+</tr>
+<tr>
+<td><code>SO_RCVBUF</code> / <code>SO_SNDBUF</code></td>
+<td>tailles de buffers noyau</td>
+<td>dimensionner selon débit et rafales, mesurer</td>
+</tr>
+<tr>
+<td><code>SO_BUSY_POLL</code></td>
+<td>polling actif côté noyau</td>
+<td>consomme du CPU, dépend du pilote</td>
+</tr>
+<tr>
+<td><code>SO_TIMESTAMPING</code> / <code>SO_TIMESTAMPNS</code></td>
+<td>horodatage noyau ou matériel</td>
+<td>vérifier source et précision</td>
+</tr>
+<tr>
+<td><code>IP_ADD_MEMBERSHIP</code></td>
+<td>rejoindre un groupe multicast</td>
+<td>préciser l'interface et le filtre</td>
+</tr>
+</tbody>
+</table>
+<p>Deux pièges classiques : confondre <code>recv</code> sur UDP avec un flux TCP (un datagramme est une unité indivisible, pas un octet-stream), et croire qu'un <code>recvfrom</code> qui rend <code>n</code> garantit la taille maximale du protocole. En UDP, un buffer de 2 048 octets tronque silencieusement un datagramme de 9 000. En TCP, <code>recv</code> peut rendre moins d'octets que demandé : le framing applicatif doit accumuler jusqu'à une longueur complète, sinon le parseur lit un message incomplet. Enfin, une socket non bloquante dont on ignore <code>EAGAIN</code> boucle ou plante ; une socket bloquante dans le hot path fait pire encore.</p>
+<h3 id="module-06--multicast-séquencement-et-perte">Multicast, séquencement et perte</h3>
+<p>Un flux <strong>multicast</strong> est identifié par un groupe et un port ; l'application rejoint le groupe et reçoit les datagrammes émis par la source, tandis que les switches et NIC dupliquent le flux. UDP ne garantit ni ordre ni livraison : les protocoles de marché ajoutent un numéro de <strong>séquence</strong>, des messages de <em>heartbeat</em>, des <em>snapshots</em> et des fins de session. Le récepteur doit appliquer une discipline stricte, dans cet ordre :</p>
+<ol>
+<li>Vérifier la taille minimale du datagramme et le type de message avant toute lecture de champ.</li>
+<li>Lire la séquence et détecter gaps, doublons et messages hors ordre.</li>
+<li>Appliquer une politique bornée : buffer de réordonnancement de taille fixe, demande de retransmission, chargement d'un snapshot, ou déclaration d'instrument <strong>incomplet</strong>.</li>
+<li>Ne jamais allouer par message : buffers pré-alloués, parseur dans une arène.</li>
+<li>Horodater à l'arrivée, si possible au niveau NIC, avant tout traitement coûteux.</li>
+</ol>
+<p>Le nombre de séquences manquantes se calcule par différence : si la séquence attendue est 1 000 et que le message reçu porte 1 003, il manque 1 001 et 1 002. Un buffer de réordonnancement doit avoir une taille maximale et une politique claire quand il est plein : rejeter le plus ancien, marquer l'instrument incomplet ou déclencher une resynchronisation. Un flux externe ne doit jamais faire grandir une structure sans borne. Un <strong>snapshot</strong> est un état complet à un instant, échangé sur un canal séparé ou encapsulé ; il permet de repartir d'un carnet cohérent quand le gap est trop ancien ou le buffer insuffisant.</p>
+<p>Les pièges de robustesse : un doublon doit être ignoré sans réappliquer son effet (sinon une quantité est décrémentée deux fois) ; un message hors ordre (séquence inférieure mais nouvelle) est souvent ignoré ou bufferisé selon le protocole ; un saut de session réinitialise les séquences et impose un snapshot ; une perte prolongée ne doit jamais bloquer indéfiniment le moteur, mais mener à un mode dégradé et à une alerte. Ces règles seront codées au chapitre 10 et testées par fuzzing et scénarios synthétiques.</p>
+<h3 id="module-06--epoll-io_uring-busy-polling-kernel-bypass-et-horodatage">epoll, io_uring, busy polling, kernel bypass et horodatage</h3>
+<p><code>epoll</code> surveille plusieurs descripteurs et rend ceux qui sont prêts. On crée l'instance avec <code>epoll_create1(0)</code>, on ajoute un descripteur avec <code>epoll_ctl(..., EPOLL_CTL_ADD, fd, &amp;ev)</code> où <code>ev.events = EPOLLIN</code> et <code>ev.data.fd = fd</code>, puis on appelle <code>epoll_wait(ep, events, max, timeout)</code> qui rend le nombre d'événements prêts (0 si timeout, -1 en erreur). Une boucle réelle parcourt les <code>events[i]</code>, lit chaque socket non bloquante jusqu'à <code>EAGAIN</code>, et traite <code>EPOLLERR</code>/<code>EPOLLHUP</code> par une fermeture ou une reconnexion. <code>EPOLLIN</code> n'est qu'une indication de lisibilité, pas une garantie qu'un datagramme complet est disponible ; l'ordre des événements n'est pas garanti.</p>
+<pre><code class="language-text">epoll_create1(0) -&gt; ep
+epoll_ctl(ep, EPOLL_CTL_ADD, fd, {EPOLLIN, fd})
+n = epoll_wait(ep, events, 8, timeout_ms)
+</code></pre>
+<p><code>epoll</code> est adapté à de nombreuses connexions ou à des flux hétérogènes (réseau, timers, signaux) ; pour un flux unique critique, une boucle de <code>recvfrom</code> non bloquante peut être plus simple et plus déterministe. <strong><code>io_uring</code></strong> soumet des opérations asynchrones (lecture, écriture, <code>recv</code>, <code>send</code>, timeouts) via des anneaux partagés et réduit les appels système ; il est utile pour des charges mixtes mais n'est pas automatiquement plus rapide qu'<code>epoll</code> ou le busy polling sur un flux unique. Vérifiez la version du noyau, les restrictions de sécurité (<code>io_uring_disabled</code>) et les politiques de l'entreprise.</p>
+<p>Le <strong>busy polling</strong> consiste à interroger activement plutôt qu'à attendre une interruption :</p>
+<table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Principe</th>
+<th>Avantage</th>
+<th>Coût / risque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pile noyau + IRQ</td>
+<td>interruption à l'arrivée</td>
+<td>simple, économe</td>
+<td>réveil, softirq, ordonnanceur, variance</td>
+</tr>
+<tr>
+<td>Busy polling noyau (<code>SO_BUSY_POLL</code>)</td>
+<td>le noyau poll la NIC pendant <code>recv</code></td>
+<td>moins de réveils</td>
+<td>CPU consommé, support pilote</td>
+</tr>
+<tr>
+<td>AF_XDP / DPDK</td>
+<td>accès direct aux files NIC depuis l'espace utilisateur</td>
+<td>latence et débit élevés</td>
+<td>matériel, pilotes, huge pages, isolation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AF_XDP</strong> associe un socket XDP à une UMEM et à des anneaux (RX/TX/FILL/COMPLETION) ; <strong>DPDK</strong> prend en charge les files et le polling dans une application dédiée. Dans les deux cas, l'application devient responsable de la configuration des queues, du DMA, de la mémoire et de la supervision : ce n'est pas un flag de compilation mais un sous-système à part entière, à intégrer avec l'horodatage, la sécurité et le runbook.</p>
+<p>Pour l'<strong>horodatage</strong>, la référence du <em>tick-to-trade</em> est souvent l'horodatage matériel de la NIC ou du switch, synchronisé par PTP. Côté C++, <code>clock_gettime(CLOCK_MONOTONIC_RAW)</code> via vDSO coûte quelques dizaines de nanosecondes et ne recule pas ; <code>CLOCK_REALTIME</code> sert à corréler avec les logs, à condition d'accepter les ajustements d'heure. <code>SO_TIMESTAMPING</code> peut fournir un horodatage matériel associé au paquet ; lisez la documentation de votre NIC et de votre noyau. N'utilisez pas <code>gettimeofday</code> pour des durées (il peut reculer), ne comparez pas des horloges non synchronisées sans documenter l'incertitude, et n'instrumentez jamais chaque paquet avec une écriture disque ou un log synchrone : compteurs par cœur, histogrammes en mémoire et thread de télémétrie hors du chemin critique.</p>
+<p>Les pièges de sécurité et de robustesse ferment le chapitre : ne jamais interpréter un datagramme sans vérifier taille, bornes et valeurs ; rejeter explicitement un message trop grand plutôt que de le tronquer ; traiter <code>EINTR</code> ; fermer les descripteurs par RAII ; ne pas désactiver les protections du compilateur ou de la pile pour « gagner quelques nanosecondes » sans analyse de risque et mesure. Un parseur réseau est une surface hostile : le chapitre 10 en fait un principe de conception.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre le chemin d'un paquet de la NIC à l'application et les sources de latence.</li>
+<li>Écrire un récepteur/émetteur POSIX UDP efficace, non bloquant et sans allocations.</li>
+<li>Choisir entre pile noyau classique, <code>epoll</code>, <code>io_uring</code>, busy polling et kernel bypass.</li>
+<li>Configurer les options sockets utiles et comprendre leurs pièges.</li>
+<li>Horodater et mesurer un flux sans casser le déterminisme.</li>
+</ul>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un buffer de réception UDP trop petit peut-il produire un bug silencieux ?</li>
+<li>Quelle option réduit le délai d'envoi de petits messages TCP, et quel est son inconvénient ?</li>
+<li>Pourquoi <code>SO_BUSY_POLL</code> n'est-il pas gratuit ?</li>
+<li>Quand <code>epoll</code> est-il préférable à une boucle de polling sur un socket unique ?</li>
+<li>Pourquoi un log synchrone dans le callback de réception ruine-t-il la latence de queue ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le datagramme est tronqué à la taille du buffer et l'application peut interpréter un message incomplet comme valide si elle ne vérifie pas la taille et les champs de longueur.</li>
+<li><code>TCP_NODELAY</code> désactive Nagle et envoie immédiatement ; il augmente le nombre de petits paquets et la charge réseau/CPU.</li>
+<li>Le thread ou le noyau consomme des cycles à poller en continu ; cela réduit la disponibilité des cœurs, chauffe le CPU et peut déclencher throttling.</li>
+<li>Quand il faut surveiller plusieurs flux ou gérer des connexions nombreuses et hétérogènes ; pour un flux unique très critique, une boucle non bloquante dédiée peut être plus déterministe.</li>
+<li>L'écriture disque, le formatage, les verrous et les allocations ajoutent une latence et une variance imprévisibles sur chaque message, et peuvent bloquer le thread producteur/consommateur.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre le chemin d'un paquet de la NIC à l'application et les sources de latence.</li>
@@ -305,12 +400,12 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : modules 1 à 5 et bases réseau Linux.</p>
-<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="module-06--detail--60-comprendre-les-concepts">6.0 Comprendre les concepts</h3>
 <p><strong>Prérequis et vocabulaire.</strong> Il faut être à l'aise avec les appels système (<code>open</code>/<code>read</code>/<code>write</code>/<code>close</code>), les descripteurs de fichier, <code>errno</code> et les types de largeur fixe (modules C.8 et 2). Vocabulaire réseau : <em>socket</em> (extrémité d'une communication, représentée par un descripteur), <em>descripteur</em> (<code>int</code> rendu par <code>socket</code>, à fermer avec <code>close</code>), <em>UDP</em> (datagrammes sans connexion, sans ordre ni livraison garantis), <em>TCP</em> (flux ordonné et fiable, avec réassemblage et contrôle de congestion), <em>multicast</em> (un émetteur vers un groupe d'abonnés), <em>datagramme</em> (un paquet UDP et ses limites), <em>MTU</em> (taille maximale d'une unité de transmission), <em>port</em> (identifiant de service), <em>endianness réseau</em> (big-endian, conversions <code>htons</code>/<code>htonl</code>), <em>socket non bloquant</em> (<code>SOCK_NONBLOCK</code>/<code>O_NONBLOCK</code>, rend <code>EAGAIN</code> au lieu d'attendre), <em><code>epoll</code></em> (multiplication de descripteurs surveillés), <em>busy polling</em> (interroger activement au lieu d'attendre une interruption), <em>kernel bypass</em> (AF_XDP/DPDK, contourner la pile noyau) et <em>variance de queue</em> (pics de latence p99/p99.9). Le module 5 a fourni les files sans verrou ; ce module branche le moteur sur le <strong>réseau</strong>.</p>
 <p>Le chemin réseau d'un serveur HFT est un pipeline : le paquet arrive au PHY, traverse la NIC, est écrit en mémoire par DMA, notifié au pilote, puis remis à l'application via une file ou un buffer. Chaque étape a un coût et une variance : coalescence des interruptions, traitement des softirqs, copies mémoire, appels système, planification du thread, cache froid. La différence entre un traitement « moyen » et un traitement déterministe se joue souvent dans les rares paquets qui attendent une interruption ou un réveil.</p>
 <p>Pour le market data, le transport typique est <strong>UDP multicast</strong> (un flux par canal, plusieurs abonnés) ; pour l'order entry, on trouve TCP, des protocoles binaires sur UDP avec séquencement applicatif, ou des liaisons spécialisées. Le code C/C++ doit donc gérer des datagrammes, le framing applicatif, la perte, les gaps de séquence, la duplication, le tri et la reconnexion. Les protocoles et les ordres exacts sont détaillés dans le module 7 et dans le cours <em>Trading &amp; Market Data Infrastructure</em>.</p>
 <p>Le choix de l'interface d'I/O est un arbitrage : <code>recvfrom</code> bloquant est simple mais paie le réveil ; <code>epoll</code> gère beaucoup de flux mais ajoute un appel système ; busy polling sur un socket UDP réduit le réveil mais consomme un cœur ; AF_XDP/DPDK contourne la pile noyau mais exige du matériel, des pilotes et une ingénierie lourde. Commencez par mesurer la pile classique et ne complexifiez que si le budget l'exige.</p>
-<h2 id="61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</h2>
+<h3 id="module-06--detail--61-sockets-posix--udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</h3>
 <p>Un socket UDP se crée avec <code>socket(AF_INET, SOCK_DGRAM, 0)</code>. Pour recevoir, <code>bind</code> associe une adresse et un port ; <code>recvfrom</code> remplit un buffer et l'adresse source. Pour émettre, <code>sendto</code> cible une adresse. Un socket TCP se crée avec <code>SOCK_STREAM</code>, puis <code>connect</code> (client) ou <code>bind</code>/<code>listen</code>/<code>accept</code> (serveur). Vérifiez chaque appel et gérez <code>EINTR</code> sur les opérations bloquantes.</p>
 <pre><code class="language-cpp">#include &lt;arpa/inet.h&gt;
 #include &lt;cerrno&gt;
@@ -370,7 +465,7 @@ int main() {
 <li><code>IP_ADD_MEMBERSHIP</code> : rejoindre un groupe multicast ; sur plusieurs interfaces, précisez l'interface et le filtre.</li>
 </ul>
 <p><strong>Erreur classique</strong> : confondre <code>recv</code> sur UDP et flux TCP. Un datagramme UDP peut être tronqué si le buffer est trop petit ; <code>recvfrom</code> retourne alors la taille tronquée sans erreur. Prévoyez la taille maximale (par exemple 1500/9000 octets ou plus selon le MTU) et vérifiez le protocole.</p>
-<h2 id="62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</h2>
+<h3 id="module-06--detail--62-multicast-séquencement-et-perte">6.2 Multicast, séquencement et perte</h3>
 <p>Un flux multicast est identifié par un groupe et un port ; l'application rejoint le groupe et reçoit les datagrammes émis par la source. Les switches et NIC dupliquent le flux, mais UDP ne garantit ni ordre ni livraison. Les protocoles de marché ajoutent un numéro de séquence, des messages de heartbeat, de snapshot et de fin de session.</p>
 <p>Le récepteur doit :</p>
 <ol>
@@ -380,7 +475,7 @@ int main() {
 <li>Ne jamais allouer par message : buffers pré-alloués, parser dans une arène.</li>
 <li>Horodater à l'arrivée (et si possible au niveau NIC) avant tout traitement coûteux.</li>
 </ol>
-<h2 id="63-epoll-io_uring-et-boucles-devenements">6.3 <code>epoll</code>, <code>io_uring</code> et boucles d'événements</h2>
+<h3 id="module-06--detail--63-epoll-io_uring-et-boucles-dévénements">6.3 <code>epoll</code>, <code>io_uring</code> et boucles d'événements</h3>
 <p><code>epoll</code> surveille plusieurs descripteurs et retourne ceux qui sont prêts. Il est adapté à un serveur gérant de nombreuses connexions ou à des flux hétérogènes (réseau, timers, signaux). Pour un flux unique à très faible latence, le busy polling sur un socket non bloquant peut être plus simple et plus déterministe.</p>
 <pre><code class="language-cpp">#include &lt;cerrno&gt;
 #include &lt;iostream&gt;
@@ -414,9 +509,9 @@ int main() {
 <p><strong>Lecture guidée.</strong> <code>::epoll_create1(0)</code> crée un descripteur <code>ep</code> qui représente une instance <code>epoll</code> (un ensemble de descripteurs surveillés) ; en cas d'échec il rend <code>-1</code>, et on sort sans rien fermer. <code>::socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK, 0)</code> crée un socket UDP <strong>non bloquant</strong> dès la création : les lectures suivantes rendraient <code>EAGAIN</code> au lieu de dormir. <code>epoll_event ev{};</code> zéro-initialise l'événement ; <code>ev.events = EPOLLIN;</code> demande à être notifié quand le descripteur est lisible ; <code>ev.data.fd = fd;</code> attache le descripteur à l'événement pour le retrouver dans <code>events[i].data.fd</code>. <code>::epoll_ctl(ep, EPOLL_CTL_ADD, fd, &amp;ev)</code> ajoute <code>fd</code> à l'ensemble ; les autres opérations sont <code>EPOLL_CTL_MOD</code> et <code>EPOLL_CTL_DEL</code>. <code>epoll_event events[8];</code> est un tableau de réception des événements prêts. <code>::epoll_wait(ep, events, 8, 0)</code> attend au plus <code>8</code> événements avec un timeout de <code>0</code> milliseconde (retour immédiat) : il rend le nombre d'événements prêts, <code>0</code> si aucun, <code>-1</code> en cas d'erreur ou d'interruption (<code>errno</code>). Ici personne n'a envoyé de paquet, donc <code>n</code> vaut <code>0</code> et le programme affiche <code>prets=0</code>. N'affichez pas <code>errno</code> sans erreur : la valeur n'est significative que si l'appel a rendu <code>-1</code>. <code>::close(fd)</code> puis <code>::close(ep)</code> libèrent les deux descripteurs.</p>
 <p>En boucle réelle, on utilise un timeout (ou <code>-1</code> pour attendre indéfiniment), on parcourt <code>for (int i = 0; i &lt; n; ++i) { int fd = events[i].data.fd; ... }</code>, et chaque lecture non bloquante boucle jusqu'à <code>EAGAIN</code> pour vider la file du socket. Un événement <code>EPOLLERR</code> ou <code>EPOLLHUP</code> doit déclencher la fermeture ou la reconnexion ; <code>EPOLLIN</code> n'est qu'une indication de lisibilité, pas une garantie qu'un datagramme complet est disponible. Pour un unique flux critique, une boucle de <code>recvfrom</code> non bloquant peut être plus simple qu'<code>epoll</code> ; pour plusieurs sockets, timers ou signaux, <code>epoll</code> évite de parcourir tous les descripteurs. <code>epoll_wait</code> retourne les descripteurs prêts dans un ordre non garanti et n'est pas un mécanisme de temps réel dur.</p>
 <p><code>io_uring</code> permet de soumettre des opérations asynchrones (lecture, écriture, <code>recv</code>, <code>send</code>, timeouts) via des anneaux partagés et de réduire les appels système. Il est utile pour des charges mixtes, mais sa latence et sa complexité ne le rendent pas automatiquement supérieur à <code>epoll</code> ou au busy polling pour un flux unique. Vérifiez la version du noyau, les restrictions de sécurité (<code>io_uring_disabled</code>) et les politiques de l'entreprise.</p>
-<h2 id="64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</h2>
+<h3 id="module-06--detail--64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</h3>
 <p>Trois niveaux d'optimisation :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Niveau</th>
@@ -445,12 +540,12 @@ int main() {
 <td>Matériel, pilotes, huge pages, isolation, complexité</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>AF_XDP associe un socket XDP à une UMEM et à des anneaux (RX/TX/FILL/COMPLETION) ; DPDK prend en charge les files et le polling dans une application dédiée. Dans les deux cas, l'application devient responsable de la configuration des queues, des filtres, du DMA, de la mémoire et de la supervision. Ce n'est pas un « flag de compilation » : c'est un sous-système à part entière, à tester et à intégrer avec l'horodatage, la sécurité et le runbook.</p>
-<h2 id="65-horodatage-et-mesure">6.5 Horodatage et mesure</h2>
+<h3 id="module-06--detail--65-horodatage-et-mesure">6.5 Horodatage et mesure</h3>
 <p>Pour le tick-to-trade, l'horloge de référence est souvent l'horodatage matériel de la NIC ou du switch, synchronisé par PTP. Côté C++, vous pouvez lire <code>clock_gettime(CLOCK_MONOTONIC_RAW)</code> via vDSO (coût de quelques dizaines de nanosecondes) ou <code>clock_gettime(CLOCK_REALTIME)</code> pour corréler avec des logs, mais la précision et la dérive dépendent de la configuration. Pour les sockets, <code>SO_TIMESTAMPING</code> peut fournir un timestamp matériel associé au paquet ; lisez la documentation de votre NIC et de votre noyau.</p>
 <p>Ne prenez pas un timestamp avec <code>gettimeofday</code> pour des durées ; il peut reculer. Ne comparez pas des horloges non synchronisées entre deux machines sans documenter l'incertitude. Enfin, instrumenter chaque paquet avec une écriture disque ou un log synchrone détruit la latence : utilisez des compteurs par cœur, des histogrammes en mémoire et un thread de télémétrie hors du chemin critique.</p>
-<h2 id="66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</h2>
+<h3 id="module-06--detail--66-pièges-de-sécurité-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</h3>
 <ul>
 <li>Un datagramme externe ne doit jamais être interprété sans vérifier sa taille, ses bornes et ses valeurs.</li>
 <li>Un buffer de réception trop petit tronque silencieusement un message ; préférez une taille maximale documentée et un rejet explicite.</li>
@@ -458,7 +553,7 @@ int main() {
 <li>Les descripteurs et sockets doivent être fermés sur tous les chemins, y compris les erreurs : RAII (<code>std::unique_ptr</code> avec destructeur custom) aide à éviter les fuites.</li>
 <li>Ne désactivez pas les protections du compilateur ou de la pile pour « gagner quelques nanosecondes » sans analyse de risque et mesure.</li>
 </ul>
-<h2 id="67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</h2>
+<h3 id="module-06--detail--67-vérifiez-votre-compréhension">6.7 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi un buffer de réception UDP trop petit peut-il produire un bug silencieux ?</li>
 <li>Quelle option réduit le délai d'envoi de petits messages TCP, et quel est son inconvénient ?</li>
@@ -473,8 +568,8 @@ int main() {
 <li>Le thread ou le noyau consomme des cycles à poller en continu ; cela réduit la disponibilité des cœurs, chauffe le CPU et peut déclencher throttling.</li>
 <li>Quand il faut surveiller plusieurs flux ou gérer des connexions nombreuses et hétérogènes ; pour un flux unique très critique, une boucle non bloquante dédiée peut être plus déterministe.</li>
 <li>L'écriture disque, le formatage, les verrous et les allocations ajoutent une latence et une variance imprévisibles sur chaque message, et peuvent bloquer le thread producteur/consommateur.</li>
-</ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Concurrence, atomics et lock-free</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Décodage binaire, carnet et risque →</a></nav>
+</ol></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Concurrence, atomics et lock-free</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Décodage binaire, carnet et risque →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

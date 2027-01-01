@@ -1,5 +1,121 @@
 # Module 10 : Gouvernance, gestion des risques et conformité des systèmes d'IA
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un système d'IA peut être techniquement solide et mal gouverné : sans propriétaire, sans inventaire, sans preuve d'évaluation ni procédure d'incident, il devient un risque difficile à défendre. Ce chapitre montre comment transformer la gouvernance en rôles, portes et preuves utiles au quotidien.
+
+## 2. L'intuition
+
+> **À retenir** : tenez un inventaire vivant, classez le risque par impact réel et proportionnalité, transformez les contrôles en portes et en preuves testées, acceptez explicitement les risques résiduels avec propriétaire et échéance, et entraînez-vous régulièrement à l'incident.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 10 : Gouvernance, gestion des risques et conformité des systèmes d'IA](assets/parcours/10-gouvernance-risque-conformite.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **10.1 Gouvernance : des rôles et des portes, pas un classeur**
+- **10.2 Classer le risque et déclencher les revues**
+- **10.3 Scorer, contrôler et accepter le risque**
+- **10.4 Registre, preuves et réponse à incident**
+- **10.5 Audit, dossier de risque et exercice d'incident**
+
+## 4. Le mécanisme réel
+
+### 10.1 Gouvernance : des rôles et des portes, pas un classeur
+
+La **gouvernance** d'un système d'IA est un ensemble de rôles, de décisions et de preuves qui rendent le système responsable et contrôlable tout au long de son cycle de vie. Elle commence par un **inventaire des systèmes IA** : usage, propriétaire métier et technique, finalité, utilisateurs, données traitées, fournisseurs, dépendances, versions et classification de risque. Sans inventaire, on ne peut ni prioriser les contrôles, ni répondre à un audit, ni retirer un système devenu dangereux.
+
+Le modèle des **trois lignes** clarifie les responsabilités : la première ligne (l'équipe qui construit et exploite) possède et gère le risque ; la deuxième (fonction indépendante) challenge et définit les contrôles ; la troisième (audit interne) vérifie avec indépendance. Ce n'est pas une bureaucratie si les rôles se traduisent par des **portes de décision** concrètes : au cadrage, on exige une fiche de cas d'usage et une classification ; avant le déploiement, une évaluation, un dossier de risque et un plan de rollback ; lors d'un changement majeur, une revue proportionnée ; au retrait, une purge des données et des accès.
+
+Les **exceptions** sont un mécanisme normal à condition d'être encadré : dérogation explicite, limitée dans le temps, avec compensations, propriétaire et date d'expiration. Une exception sans échéance est un risque oublié. La **dette de gouvernance** : revues en retard, exceptions expirées, systèmes orphelins, preuves manquantes : se pilote comme un risque, avec âge, propriétaire et plan de remboursement. Le **shadow AI**, c'est-à-dire l'usage d'outils d'IA hors inventaire et hors processus d'approbation, se détecte en comparant l'inventaire déclaré aux usages observés (journaux, dépenses, appels réseau).
+
+La gouvernance n'est pas un document rédigé une fois pour un audit : c'est un système d'exploitation qui doit précéder et suivre chaque changement. Un propriétaire nommé, une porte qui exige une preuve et une revue qui peut refuser valent mieux qu'un classeur de politiques jamais appliquées.
+
+### 10.2 Classer le risque et déclencher les revues
+
+La **classification du risque** oriente l'effort et doit reposer sur des questions concrètes : le système traite-t-il des données personnelles, sensibles, de santé, financières ou concernant des mineurs ? Produit-il ou influence-t-il une décision sur une personne (recrutement, crédit, assurance, éducation, service public) ? Intervient-il dans un système critique (énergie, transport, santé, industrie) ou dans une action d'exploitation (redémarrage, changement réseau, accès aux données) ? Un humain peut-il comprendre et contester la décision ? Le système est-il exposé à des utilisateurs externes ou à du contenu non fiable ? Dépend-il d'un fournisseur tiers ? Existe-t-il un usage interdit ou disproportionné ?
+
+Les réponses distinguent un usage interne à faible impact, comme un assistant de résumé sur de la documentation publique, d'un usage exigeant une revue approfondie, comme un assistant qui propose une action sur une infrastructure critique ou un outil de tri de candidatures. Le **AI Act** européen établit des pratiques interdites, des systèmes à haut risque et des obligations de transparence ; le calendrier et les qualifications évoluent, et l'**AI Omnibus** ainsi que les actes d'exécution ont ajusté certains points. Le **RGPD** impose notamment une **AIPD/DPIA** lorsque le traitement présente un risque élevé pour les droits et libertés. Le **NIST AI RMF** (GOVERN, MAP, MEASURE, MANAGE) et **ISO/IEC 42001** aident à structurer le management, sans remplacer l'analyse juridique ni l'évaluation technique.
+
+Selon le secteur, d'autres obligations se cumulent : **DORA** pour les entités financières (risque TIC, tiers critiques, continuité, notification des incidents majeurs) et **NIS2** pour les entités essentielles et importantes (risque cyber, chaîne d'approvisionnement, notification). Un fournisseur de LLM, une plateforme vectorielle ou un prestataire d'AIOps peut être un tiers critique : documentez la dépendance, les clauses de sortie, les tests de continuité et les responsabilités. Les obligations exactes dépendent de votre entité et de votre pays ; faites valider la qualification.
+
+La **supervision humaine** doit être effective, pas décorative. L'humain doit voir les preuves, les limites et l'incertitude, avoir le temps et l'autorité de refuser, et ne pas se contenter de cliquer « oui » sur un résumé rédigé par le modèle. Pour une action sensible, affichez un plan ou un diff vérifiable, exigez une approbation nominative et journalisez la décision. Mesurez le taux d'approbation automatique (*rubber stamping*), le temps de revue et les écarts entre ce que l'humain croit avoir validé et ce qui a été exécuté. Une revue qui ne peut pas refuser n'est pas une supervision.
+
+### 10.3 Scorer, contrôler et accepter le risque
+
+Une **matrice de risque** simple suffit si elle est utilisée avec rigueur : probabilité de 1 à 5, gravité de 1 à 5 pour les personnes, la sécurité, la continuité, les finances et la réputation, score `P × G`, puis risque **résiduel** après contrôles. Exemple : conserver des prompts contenant des données clients dans les journaux d'un fournisseur pendant un an peut être coté `P=4, G=3 → 12` (élevé). La minimisation, la pseudonymisation, la rétention nulle et une clause contractuelle font baisser la probabilité à 2 et la gravité à 3, soit un résidu de 6 (moyen), accepté avec propriétaire et revue semestrielle. À l'inverse, un agent qui peut redémarrer un service critique sans approbation est coté `P=3, G=5 → 15` ; ajouter une approbation humaine et un *dry run* réduit la probabilité, mais si l'humain approuve sans lire, le contrôle est inefficace. Évaluez l'efficacité réelle, pas la présence déclarée.
+
+Pour chaque contrôle, demandez quel test échoue quand il manque, quel est son mode de défaillance et quelle est la preuve de son fonctionnement. Distinguez les contrôles **préventifs** (empêchent l'événement) des contrôles **détectifs** (le découvrent et permettent d'agir) : les deux sont nécessaires, et un contrôle détectif sans alerte ni procédure ne sert à rien. Le risque **inhérent** (avant contrôles) et le risque **résiduel** (après contrôles, en tenant compte de leur fiabilité réelle) doivent être acceptés explicitement : propriétaire, justification, échéance de revue, plan de réduction si nécessaire. Un risque accepté sans date ni propriétaire est un risque oublié.
+
+Agrégez aussi à l'échelle du portefeuille. Plusieurs usages qui partagent le même fournisseur, le même index ou la même équipe créent un risque corrélé : une panne du fournisseur peut toucher dix systèmes en même temps, une clé compromise peut ouvrir plusieurs environnements. Cartographiez les dépendances communes et testez la continuité au niveau du fournisseur. Pour les risques rares et catastrophiques, l'espérance mathématique est trompeuse : raisonnez en scénarios, en seuils de tolérance (« zéro action non autorisée ») et en contrôles qui échouent fermé. Le **principe de proportionnalité** doit être documenté : un assistant de documentation publique n'a pas besoin du même appareil qu'un tri de candidatures ou une décision de crédit.
+
+### 10.4 Registre, preuves et réponse à incident
+
+Les **preuves** sont ce qui permet de démontrer qu'un contrôle fonctionne : résultats d'évaluation, journaux d'audit, décisions d'approbation, analyses de risque, tests d'injection, rapports d'incident, versions déployées, manifestes de release. Une preuve utile est reproductible, datée, attribuée et liée à une version précise. Un document non testé ne prouve pas qu'un contrôle fonctionne ; un tableau de bord sans historique ne permet pas de reconstituer une décision. Les preuves doivent être conservées et accessibles, mais aussi protégées : elles peuvent contenir des informations sensibles.
+
+Le **registre des risques** tient à jour, pour chaque risque : description, cause, impact, scénario, probabilité, gravité, contrôles associés, efficacité mesurée, risque résiduel, propriétaire, échéance de revue et preuve. Le **dossier de système** (*system card*) documente la finalité, les limites, les données, les évaluations, les contrôles, les SLO et les fournisseurs. Il sert à l'audit, à la reprise par une autre équipe et à la réponse à incident. Un système sans dossier de système oblige chaque nouvel intervenant à redécouvrir ses limites, souvent en production.
+
+La **réponse à incident IA** adapte la démarche classique. On détecte (alerte, signalement, audit), on **contient** en désactivant le modèle ou l'agent, en bloquant un outil, en retirant ou en épinglant un index sain, en révoquant des jetons, en isolant un tenant. On corrige, on informe selon les obligations légales et contractuelles, puis on apprend : analyse de cause racine, mise à jour du modèle de menace, nouveau cas de test, action de prévention. Les incidents de données imposent de traiter la fuite comme un incident de sécurité (isolation, rotation des secrets, notification selon la procédure). Chaque exercice ou incident réel doit produire des enseignements suivis, pas seulement un compte rendu.
+
+### 10.5 Audit, dossier de risque et exercice d'incident
+
+Le TP 6 entraîne à conduire un audit et un exercice d'incident. On part d'un système décrit dans l'inventaire, on vérifie sa classification, on identifie les actifs et les frontières de confiance, on construit une matrice de risque avec les contrôles existants, puis on cherche les preuves. L'audit ne consiste pas à cocher des cases : il vérifie que le contrôle est appliqué, testé et lié à une version, et que son mode de défaillance est connu. Un contrôle déclaré mais jamais testé est traité comme inexistant ou à efficacité non démontrée.
+
+L'exercice d'incident se déroule sous forme de scénario : par exemple, un document piégé dans l'index d'un assistant interne provoque une tentative d'envoi de données vers l'extérieur, ou un agent mal configuré boucle et consomme massivement des tokens. L'équipe doit détecter, contenir, corriger, informer et tirer les leçons, en nommant les responsables et les délais. On mesure le temps de réaction, la clarté des rôles, la disponibilité des preuves et la capacité effective à couper l'outil ou le modèle. Un kill switch jamais testé n'est pas une garantie.
+
+| Artefact | Contenu attendu | Propriétaire | Fréquence |
+|---|---|---|---|
+| Inventaire | Usage, données, versions, dépendances | Propriétaire métier | À chaque changement |
+| Dossier de système | Finalité, limites, évaluations, SLO | Équipe produit | À chaque release majeure |
+| Registre des risques | Risques, contrôles, preuves, échéances | Risque / conformité | Revue trimestrielle |
+| Suite de non-régression | Cas, seuils, résultats versionnés | Équipe technique | Chaque release |
+| Plan d'incident | Contacts, modes de confinement, exercices | Astreinte / sécurité | Test annuel minimum |
+
+Les pièges de gouvernance sont connus : un classeur rempli une fois et jamais mis à jour, des exceptions expirées, un shadow AI non détecté, des preuves non versionnées, un fournisseur critique absent de la cartographie, ou une supervision humaine fictive. La bonne gouvernance est proportionnée, traçable et vivante : elle réduit le risque réel sans étouffer les équipes, et elle fournit des preuves prêtes le jour où un auditeur, un client ou un régulateur les demande.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Organiser la gouvernance d'un portefeuille d'usages IA : rôles, inventaire, comité, cycle de vie et documentation.
+- Classer les usages par niveau de vigilance et identifier les déclencheurs de revue juridique, de DPIA et de supervision humaine.
+- Tenir un registre des risques : menace, impact, probabilité, contrôles, risque résiduel, propriétaire et échéance.
+- Préparer et auditer un dossier de système IA : modèle, données, évaluations, sécurité, exploitation, fournisseurs et incidents.
+- Conduire un exercice d'incident et produire un dossier de risque exploitable avec un TP outillé.
+
+**Mise en pratique guidée**
+
+- **10.4 TP 6 : Audit d'un système IA, dossier de risque et exercice d'incident** — outiller un inventaire, produire un rapport préliminaire de vigilance, compléter un dossier de risque et animer un exercice d'incident de 60 minutes.
+
+## 6. La vérification
+
+1. Pourquoi un inventaire des systèmes IA est-il un prérequis de la gouvernance ?
+2. Qu'est-ce qu'une supervision humaine effective ? Donnez un contre-exemple.
+3. Pourquoi un contrôle « documenté » n'est-il pas forcément un contrôle « efficace » ?
+4. Quels événements déclenchent une revue juridique ou une DPIA dans un projet IA ?
+5. Pourquoi la suppression d'un système IA doit-elle inclure index, caches, accès et journaux ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'on ne peut pas protéger, évaluer, réviser ni retirer ce qu'on ne connaît pas ; l'inventaire identifie les propriétaires, les données, les fournisseurs, les risques et les échéances de revue.
+2. Une supervision où l'humain comprend les preuves et les limites, a le temps et l'autorité de refuser, et voit un plan/diff vérifiable avant d'approuver. Contre-exemple : un bouton « approuver tout » sur un résumé généré par le modèle, sans accès aux sources.
+3. Parce qu'un document peut exister sans être appliqué ou testé : une ACL écrite mais contournée, un rollback jamais essayé, un journal non consulté. L'efficacité se prouve par des tests et des incidents simulés.
+4. Les données personnelles à risque élevé, les décisions automatisées ou à effet juridique, les publics vulnérables, les usages de santé/biométrie, les systèmes de sécurité ou d'infrastructure critique, les usages interdits ou ambigus, les transferts hors UE et les fournisseurs tiers.
+5. Parce que des copies subsistent dans les index vectoriels, snapshots, caches sémantiques, journaux, jeux d'évaluation, sauvegardes et accès fournisseurs ; il faut révoquer les accès, supprimer ou archiver selon la politique, et vérifier de bout en bout.
+
+</details>
+
+> **À retenir**
+>
+> - **Gouvernance = rôles + portes + preuves** : un propriétaire par usage, un inventaire vivant, des revues déclenchées par le risque.
+> - **Le registre des risques se prouve** : contrôles testés, risque résiduel accepté avec propriétaire et échéance, dossier auditable.
+> - **La conformité ne se délègue pas à un script** : classification, DPIA, AI Act et supervision humaine exigent une analyse humaine et juridique.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Organiser la gouvernance d'un portefeuille d'usages IA : rôles, inventaire, comité, cycle de vie et documentation.
@@ -224,3 +340,4 @@ print(report)
 > - **Gouvernance = rôles + portes + preuves** : un propriétaire par usage, un inventaire vivant, des revues déclenchées par le risque.
 > - **Le registre des risques se prouve** : contrôles testés, risque résiduel accepté avec propriétaire et échéance, dossier auditable.
 > - **La conformité ne se délègue pas à un script** : classification, DPIA, AI Act et supervision humaine exigent une analyse humaine et juridique.
+<!-- DETAIL:FIN -->

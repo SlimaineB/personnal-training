@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : Traits, généricité, abstraction zéro coût et erreurs | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.">
+<meta name="description" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Un trait est un contrat de comportements ; un générique…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.">
+<meta property="og:description" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Un trait est un contrat de comportements ; un générique…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.">
+<meta name="twitter:description" content="Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Un trait est un contrat de comportements ; un générique…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Traits, généricité, abstraction zéro coût et erreurs", "description": "Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Traits, généricité, abstraction zéro coût et erreurs", "description": "Module 2 : Traits, généricité, abstraction zéro coût et erreurs (Rust pour ingénieurs systèmes) : Un trait est un contrat de comportements ; un générique…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : Traits, généricité, abstraction zéro coût et erreurs", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,170 +46,261 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Traits, généricité, abstraction zéro coût et erreurs</span></p>
-<h1 id="module-2-traits-genericite-abstraction-zero-cout-et-erreurs">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Traits, généricité, abstraction zéro coût et erreurs</span></p>
+    <h1>Module 2 : Traits, généricité, abstraction zéro coût et erreurs</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Un trait est un contrat de comportements ; un générique est la promesse que le code fonctionnera pour tout type respectant ce contrat ; un <code>enum</code> est un ensemble fermé de cas. Ce module apprend à choisir entre ces trois outils d'abstraction sans perdre en performance ni en clarté, puis à placer l'échec dans le système de types avec <code>Result</code>, <code>Option</code> et <code>?</code>.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Un trait est un contrat ; la cohérence vous empêche d'implémenter pour les autres.
+- Génériques = spécialisation et performance ; <code>dyn Trait</code> = flexibilité ; <code>enum</code> = exhaustivité.
+- Erreurs typées et stables dans les bibliothèques, contexte enrichi aux frontières.
+- <code>?</code> propage et convertit ; <code>panic!</code> signale un bug et ne traverse pas une frontière.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-traits-erreurs.svg" alt="Carte du chapitre : Module 2 : Traits, généricité, abstraction zéro coût et erreurs" loading="lazy"><figcaption>Carte du chapitre : Module 2 : Traits, généricité, abstraction zéro coût et erreurs</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Traits, cohérence et types associés</strong></li>
+<li><strong>Généricité, monomorphisation et dispatch</strong></li>
+<li><strong>Erreurs : Result, typage et contexte</strong></li>
+<li><strong>Machine à états typée et CLI</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--traits-cohérence-et-types-associés">Traits, cohérence et types associés</h3>
+<p><strong>Définitions.</strong> Un <strong>trait</strong> est un ensemble de méthodes qu'un type peut implémenter ; il décrit ce que le type sait faire, pas comment il est représenté. Une <strong>implémentation par défaut</strong> fournit un comportement réutilisable que le type peut surcharger. La <strong>règle de l'orphelin</strong> (ou cohérence) impose qu'une implémentation soit permise seulement si le trait ou le type est local à la crate : cela garantit qu'aucune dépendance ne peut ajouter une implémentation conflictuelle sur votre type. Un <strong>newtype</strong> (<code>struct Metres(u64)</code>) est un type local qui enveloppe un type étranger ; il permet de contourner proprement la règle et d'ajouter des invariants.</p>
+<p><strong>Analogie.</strong> Un trait est le <strong>menu d'un restaurant</strong> : il liste les plats qu'un fournisseur sait préparer, pas sa recette interne. La cohérence est la règle de la carte : vous ne pouvez pas ajouter un plat au menu d'un autre restaurant. Le newtype est une enseigne que vous créez pour votre propre établissement autour d'un produit acheté ailleurs.</p>
+<p><strong>Type associé ou paramètre générique.</strong> Un <strong>type associé</strong> (<code>trait Iterateur { type Item; }</code>) est unique pour chaque implémentation : un type ne peut avoir qu'un seul <code>Item</code>. Un paramètre générique (<code>From&lt;T&gt;</code>) autorise plusieurs implémentations pour un même type cible. Le choix guide l'API : <code>Iterator</code> utilise <code>Item</code> car un itérateur a un seul type d'élément, tandis que <code>From</code> doit accepter plusieurs sources. Les bornes se combinent (<code>T: Clone + Send + 'static</code>), et les <strong>supertraits</strong> (<code>trait MonTrait: Debug</code>) exigent que l'implémenteur satisfasse aussi le contrat parent.</p>
+<p><strong>Pièges.</strong> Implémenter <code>Display</code> sur un nouveau type plutôt que sur un tuple brut évite les conflits et clarifie les messages. Ne mettez pas un trait sur tout : une fonction qui prend un <code>Vec&lt;String&gt;</code> concret est souvent plus lisible qu'une cascade de génériques. Et rappelez-vous qu'un trait peut avoir des méthodes génériques ou renvoyer <code>Self</code>, ce qui le rend non <strong>object-safe</strong> (incompatible avec <code>dyn Trait</code>).</p>
+<h3 id="module-02--généricité-monomorphisation-et-dispatch">Généricité, monomorphisation et dispatch</h3>
+<p>Un <strong>générique</strong> (<code>fn afficher&lt;T: Display&gt;(x: T)</code>) est résolu à la compilation : pour chaque type concret utilisé, le compilateur génère une version spécialisée du code, c'est la <strong>monomorphisation</strong>. Le <strong>dispatch statique</strong> en résulte : appel direct, inlining possible, aucune indirection, mais un binaire qui grossit avec le nombre de types et des temps de compilation plus longs. Le <strong>dispatch dynamique</strong> (<code>&amp;dyn Trait</code>, <code>Box&lt;dyn Trait&gt;</code>) utilise une <strong>vtable</strong> (table de pointeurs de fonctions) et un pointeur de données : un seul code est partagé entre des types hétérogènes, au prix d'un appel indirect et d'inlining limité.</p>
+<p><strong>Analogie.</strong> Le dispatch statique est un cuisinier prévu à l'avance pour un plat précis : on peut préparer le poste de travail avant le service. Le dispatch dynamique est un traiteur appelé par téléphone via son numéro (la vtable) : on accepte n'importe quel traiteur, mais chaque appel compose un numéro. Un <code>enum</code> est un menu fermé : toutes les commandes sont connues, et le <code>match</code> vérifie qu'aucune n'est oubliée.</p>
+<p><strong>Object safety.</strong> Un trait peut être utilisé derrière <code>dyn Trait</code> si ses méthodes ne sont pas génériques, ne renvoient pas <code>Self</code> par valeur, ne prennent pas <code>self</code> par valeur sans précaution, et ne font pas référence à <code>Self</code> dans des positions incompatibles. Les méthodes <code>where Self: Sized</code> permettent d'exclure une méthode de l'interface dynamique.</p>
+<p><strong>Chiffres et arbitrage.</strong> Dans une boucle de 10 millions d'itérations, une indirection de vtable a un coût modeste par appel, mais elle empêche l'inlining et la vectorisation ; l'écart observé va souvent de quelques pour cent à un facteur deux selon la partie critique. À l'inverse, un générique instancié pour 200 types peut produire un binaire beaucoup plus volumineux. La bonne question n'est pas « statique ou dynamique ? » mais « ai-je besoin d'hétérogénéité à l'exécution ? ». Pour un protocole réseau fermé, un <code>enum</code> est souvent le meilleur choix : exhaustivité, pas de vtable, données localisées ; pour un point d'extension ouvert (plugins, backends), <code>dyn Trait</code> est naturel.</p>
+<p><strong>Pièges.</strong> <code>Box&lt;dyn Trait&gt;</code> alloue sur le tas : dans une collection de milliers d'éléments, préférez un <code>enum</code> ou une slice de références. Ne vous battez pas pour éviter toute vtable avant d'avoir mesuré ; ne l'ajoutez pas non plus par confort dans un chemin critique.</p>
+<h3 id="module-02--erreurs--result-typage-et-contexte">Erreurs : Result, typage et contexte</h3>
+<p><strong>Définitions.</strong> <code>Result&lt;T, E&gt;</code> représente un succès <code>Ok(T)</code> ou un échec <code>Err(E)</code> ; <code>Option&lt;T&gt;</code> représente une présence <code>Some(T)</code> ou une absence <code>None</code>. L'opérateur <code>?</code> remonte l'erreur et effectue une conversion via le trait <code>From</code>. <code>thiserror</code> génère des types d'erreur et des implémentations pour les bibliothèques ; <code>anyhow</code> fournit une erreur effacée avec contexte pour les binaires. <code>Error::source()</code> conserve la cause technique sous forme de chaîne, indispensable au diagnostic.</p>
+<p><strong>Analogie.</strong> Une erreur typée est un <strong>formulaire administratif</strong> avec des cases précises : le service appelant sait si le problème vient de la connexion, de la validation ou d'un conflit. <code>anyhow</code> est un <strong>dossier de synthèse</strong> annoté de notes : pratique pour un humain, mais peu exploitable par du code qui doit réagir différemment selon la cause. Les bibliothèques exposent des formulaires stables ; les applications assemblent un dossier lisible.</p>
+<p><strong>Stratégie recommandée.</strong> Dans une bibliothèque, définissez un <code>enum</code> d'erreurs par domaine, implémentez <code>Display</code>, <code>Error</code> et <code>From</code> pour les erreurs de bas niveau ; documentez la stabilité. Dans un binaire, <code>anyhow::Context</code> permet d'ajouter « lors de la lecture de config.toml » sans multiplier les types. À la frontière HTTP ou CLI, traduisez les catégories internes en messages externes sûrs sans divulguer de chemins ou de détails sensibles.</p>
+<p><strong>Règles.</strong> Réservez <code>unwrap()</code> aux tests et aux invariants manifestement impossibles (par exemple, un littéral constant analysé avec succès), jamais aux entrées utilisateur, aux fichiers ou au réseau. Un <code>panic!</code> ne doit pas traverser une frontière <code>extern "C"</code> ni un worker critique ; utilisez <code>catch_unwind</code> avec parcimonie et conversion en erreur. <code>Option</code> n'est pas un « mini-Result » sans information : si l'absence doit être journalisée, donnez-lui une raison (un type d'erreur ou un message).</p>
+<p><strong>Pièges.</strong> <code>?</code> exige que l'erreur se convertisse ; si <code>From</code> n'existe pas, écrivez <code>.map_err(...)</code> ou créez la variante. Ne perdez pas la cause : <code>map_err(|_| MonErreur)</code> efface le diagnostic. Un <code>match</code> imbriqué sur des <code>Result</code> se simplifie souvent par <code>?</code>, <code>ok_or</code>, <code>transpose</code> ou <code>collect::&lt;Result&lt;Vec&lt;_&gt;, _&gt;&gt;()</code>.</p>
+<h3 id="module-02--machine-à-états-typée-et-cli">Machine à états typée et CLI</h3>
+<p>Le <strong>typestate</strong> encode une phase dans un paramètre de type : <code>Client&lt;NonConnecte&gt;</code> et <code>Client&lt;Connecte&gt;</code> sont deux types distincts, et seules les méthodes pertinentes existent sur chacun. Des marqueurs zéro taille (<code>PhantomData&lt;NonConnecte&gt;</code>) permettent de porter l'état sans coût mémoire. Une transition invalide, comme envoyer une requête avant la connexion, devient une erreur de compilation et non un <code>if</code> oublié à l'exécution.</p>
+<p><strong>Exemple.</strong> Un tunnel de paiement peut passer par <code>Brouillon</code>, <code>Valide</code> et <code>Paye</code>. La validation renvoie <code>Paiement&lt;Valide&gt;</code> seulement après contrôle des champs ; impossible d'appeler la fonction de remboursement sur un <code>Brouillon</code>. Le compilateur garantit le séquencement sans base de données ni booléen fuyant. Attention : les transitions qui échouent renvoient un <code>Result</code>, ce qui préserve l'invariant.</p>
+<p><strong>CLI.</strong> <code>clap</code> (ou un parseur manuel) sépare l'analyse des arguments de la logique. Définissez une structure de <strong>configuration</strong> validée, puis une fonction <code>run(config) -&gt; Result&lt;()&gt;</code> testable sans ligne de commande. Les erreurs d'usage sortent avec un code non nul et un message sur stderr ; les erreurs internes sont journalisées avec contexte. Un binaire bien structuré sépare <code>main</code> (plomberie, code de sortie) du reste (bibliothèque testable).</p>
+<p><strong>Pièges.</strong> Le typestate ne remplace pas la validation d'entrées externes : un message réseau ne porte pas de type Rust. Il excite aussi les types si on multiplie les phases : gardez les états réellement porteurs d'invariants. Pour un CLI, ne mettez pas de <code>println!</code> dans le cœur métier : cela complique les tests et mélange stdout (données) et stderr (diagnostic).</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre monomorphisation, dispatch statique vs dynamique, et leurs impacts sur la taille du binaire et la performance.</li>
+<li>Concevoir des traits cohérents (méthodes, types associés, génériques) et éviter les pièges de cohérence et d'objet-safety.</li>
+<li>Choisir les bonnes abstractions : génériques, <code>impl Trait</code>, <code>dyn Trait</code>, enums, fonctions ; comprendre <code>enum</code> fermé vs trait ouvert.</li>
+<li>Concevoir une gestion d'erreurs claire : <code>Result</code>/<code>Option</code>, erreurs typées, <code>From</code>, <code>thiserror</code>/<code>anyhow</code>, contexte, <code>?</code>.</li>
+<li>Réaliser le TP 2 : une machine à états typée et un CLI robuste avec erreurs et tests.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.4 TP 2 : Machine à états typée et CLI</strong> — modéliser un petit protocole (par exemple une session de commande : connexion, authentification, prêt, fermeture) avec des types qui interdisent les transitions invalides, et construire un CLI robuste.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi les génériques augmentent-ils la taille du binaire, et quand préférer <code>dyn Trait</code> ?</li>
+<li>Quelle différence entre <code>thiserror</code> et <code>anyhow</code>, et où utiliser chacun ?</li>
+<li>Pourquoi est-il déconseillé de paniquer sur une entrée utilisateur invalide ?</li>
+<li>Quand utiliser <code>TryFrom</code> plutôt que <code>From</code> ?</li>
+<li>Pourquoi un <code>enum</code> est-il parfois préférable à un trait pour modéliser un protocole ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que la monomorphisation génère une version du code par type concret :</p>
+<ul>
+<li><code>dyn Trait</code> donne un seul code avec vtable, utile pour des types hétérogènes ou réduire la taille, au prix d'une indirection et d'optimisations moindres.</li>
+</ul>
+</li>
+<li>
+<p><code>thiserror</code> génère des implémentations d'erreurs typées pour bibliothèques/domaines :</p>
+<ul>
+<li><code>anyhow</code> fournit une erreur effacée avec contexte pour applications/tests.</li>
+<li>Utilisez <code>thiserror</code> dans les API publiques pour permettre aux appelants de réagir, <code>anyhow</code> aux frontières applicatives où le typage détaillé n'est pas nécessaire.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'une entrée invalide est un cas prévu et récupérable : la fonction doit retourner une erreur typée pour que l'appelant ou le CLI l'affiche et continue, sans faire tomber le processus ni révéler de détails internes.</p>
+</li>
+<li>
+<p>Quand la conversion peut échouer (plage, validation, format) :</p>
+<ul>
+<li><code>From</code> doit être infaillible et totale, sinon <code>TryFrom</code>/<code>TryInto</code> avec un type d'erreur.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'ensemble des cas est fermé, le <code>match</code> exhaustif garantit qu'aucun cas n'est oublié et le compilateur optimise le discriminant :</p>
+<ul>
+<li>Un trait est ouvert et adapté à l'extensibilité par des types extérieurs, mais ne donne pas cette exhaustivité.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Génériques = performance et types forts ; <code>dyn</code> = flexibilité et code plus petit</strong> : choisissez selon l'usage et mesurez.
+- <strong>Enums pour les protocoles fermés, traits pour les comportements ouverts</strong> ; les deux se combinent.
+- <strong>Erreurs typées dans les bibliothèques, contexte aux frontières</strong> ; <code>?</code> + <code>From</code>/<code>Error::source</code> ; pas de <code>unwrap</code> pour les cas prévus.
+- <strong>Les newtypes validés</strong> rendent les invariants explicites.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre monomorphisation, dispatch statique vs dynamique, et leurs impacts sur la taille du binaire et la performance.</li>
@@ -219,8 +311,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
+<h4 id="module-02--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : savoir écrire une fonction générique simple, un <code>enum</code>, un <code>match</code> et manipuler <code>Option</code>/<code>Result</code> avec <code>?</code>. Les notions d'objet, d'héritage et de compilation séparée ne sont pas nécessaires ; elles servent seulement de point de comparaison.</p>
 <p>Avant d'écrire un trait, fixez ces mots :</p>
 <ul>
@@ -243,7 +335,7 @@ enum fermé          ──compilation──▶  discriminant + variantes ──
 <p>Un <strong>trait</strong> est un contrat : il décrit des comportements qu'un type peut fournir, sans imposer sa représentation interne. Le <strong>dispatch statique</strong> (génériques, <code>impl Trait</code>) fait choisir l'implémentation à la compilation : le compilateur génère une version spécialisée du code (<strong>monomorphisation</strong>), ce qui permet l'inlining et des abstractions sans surcoût, au prix d'un code plus volumineux et de temps de compilation. Le <strong>dispatch dynamique</strong> (<code>dyn Trait</code>, pointeur de fonction) garde un seul code générique et accepte des types hétérogènes, mais ajoute un indirection et empêche certains inlinings. Les enums sont un troisième outil : quand l'ensemble des variantes est fermé, ils rendent les cas explicites et permettent au compilateur de vérifier l'exhaustivité.</p>
 <p><code>Result&lt;T, E&gt;</code> et <code>Option&lt;T&gt;</code> expriment des états attendus dans le type : une absence ou une erreur n'est pas une exception cachée, elle est visible dans la signature et doit être traitée. <code>panic!</code> est réservé aux invariants cassés et aux bugs, pas aux erreurs prévisibles d'un service. À la frontière entre modules, il faut choisir une politique d'erreur cohérente : erreurs typées et stables pour les bibliothèques, contexte enrichi pour les applications (<code>thiserror</code>, <code>anyhow</code>), conversion via <code>From</code> pour éviter les correspondances répétitives.</p>
 <p>Le module relie ainsi trois choix : <strong>abstraction</strong> (générique, dynamique ou enum), <strong>coût</strong> (taille du binaire, temps de compilation, indirection) et <strong>contrat d'erreur</strong> (ce que l'appelant doit savoir). Un bon design rend les cas d'erreur explicites et garde les frontières nettes entre logique métier, I/O et présentation.</p>
-<h2 id="21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</h2>
+<h3 id="module-02--detail--21-généricité-et-monomorphisation">2.1 Généricité et monomorphisation</h3>
 <p>Les génériques en Rust sont compilés par <strong>monomorphisation</strong> : chaque utilisation concrète (<code>Vec&lt;u32&gt;</code>, <code>Vec&lt;String&gt;</code>, <code>foo::&lt;MyType&gt;</code>) génère une version spécialisée du code. Avantages : pas de coût d'indirection, inlining et optimisations inter-types possibles. Inconvénients : augmentation de la taille du binaire (code bloat), compilation plus lente, et impossibilité de stocker des types différents dans une même collection sans <code>enum</code> ou <code>dyn Trait</code>.</p>
 <p>Concrètement, si vous écrivez <code>fn affiche&lt;T: Display&gt;(x: T) { println!("{x}"); }</code> et l'appelez avec <code>u32</code> puis <code>String</code>, le compilateur produit deux fonctions distinctes dans le binaire, chacune spécialisée pour son type. Il n'y a pas de dispatch à l'exécution : l'appel est direct, et le compilateur peut même intégrer (<code>inline</code>) le corps de la fonction dans l'appelant. C'est ce qui donne l'abstraction « zéro coût » : le code générique s'exécute comme du code écrit à la main pour chaque type. En contrepartie, un générique utilisé avec vingt types produit vingt versions, ce qui peut faire grossir le binaire et allonger la compilation ; les bibliothèques très génériques (comme <code>serde</code> ou <code>iterator</code>) sont particulièrement concernées. Le <code>dyn Trait</code> évite cette duplication en compilant une seule fois le code qui manipule un trait objet, au prix d'un appel indirect via une vtable et d'une perte d'inlining. Le choix n'est donc pas « statique = mieux » : pour un hot path avec un type connu, le générique est souvent préférable ; pour une collection hétérogène ou une frontière de plugin, <code>Box&lt;dyn Trait&gt;</code> est plus adapté. Un <code>enum</code> est une troisième option lorsqu'on connaît à l'avance l'ensemble des variantes : il évite à la fois la duplication et l'indirection, mais ferme l'extension à de nouveaux types.</p>
 <p>Une autre différence avec les templates C++ est que Rust vérifie le corps d'une fonction générique <strong>à sa définition</strong>, pas seulement à l'instanciation : si le corps utilise une méthode absente de la borne, le compilateur le signale immédiatement, ce qui améliore les messages d'erreur et évite les erreurs cryptiques découvertes tard. Rust n'a pas de spécialisation complète stable comme les templates C++ ; on obtient des comportements spécialisés avec des traits, des types marqueurs ou des fonctions distinctes. Enfin, les génériques interagissent avec les lifetimes : <code>fn first&lt;T&gt;(items: &amp;[T]) -&gt; &amp;T</code> retourne une référence liée à l'entrée par élision, tandis que <code>fn first&lt;'a, T&gt;(items: &amp;'a [T]) -&gt; Option&lt;&amp;'a T&gt;</code> rend la relation explicite. Comprendre ce mécanisme évite de croire que les génériques sont « gratuits » partout : ils déplacent le coût vers la compilation et la taille du binaire, pas vers l'exécution, mais seulement quand le compilateur peut réellement spécialiser et inliner.</p>
@@ -253,15 +345,15 @@ fn print_all&lt;T: std::fmt::Display&gt;(items: &amp;[T]) {
 }
 </code></pre>
 <p><strong>Lecture pas à pas du bloc.</strong> <code>max&lt;T: Ord&gt;</code> impose à l'appelant un type totalement ordonné ; le corps utilise <code>&gt;=</code>, qui vient du trait <code>Ord</code>, donc le compilateur vérifie le corps dès la définition. <code>print_all&lt;T: Display&gt;</code> accepte toute slice dont les éléments savent s'afficher ; <code>for x in items</code> itère sur des <code>&amp;T</code> et <code>println!("{x}")</code> emprunte chaque élément. Pour <code>Vec&lt;u32&gt;</code>, le binaire contient une version de <code>max</code> et une version de <code>print_all</code> pour <code>u32</code> ; pour <code>Vec&lt;String&gt;</code>, une seconde version est générée. C'est visible avec <code>cargo bloat</code> ou <code>nm -C target/release/mon_binaire | grep max</code> : la spécialisation est réelle, pas seulement une abstraction de source.</p>
-<h3 id="211-coherence-regle-de-lorphelin-et-implementations-generiques">2.1.1 Cohérence, règle de l'orphelin et implémentations génériques</h3>
+<h4 id="module-02--detail--211-cohérence-règle-de-lorphelin-et-implémentations-génériques">2.1.1 Cohérence, règle de l'orphelin et implémentations génériques</h4>
 <p>Rust garantit qu'à un type et un trait donnés il existe <strong>au plus une implémentation</strong> dans tout le graphe de dépendances ; sinon deux crates pourraient définir des comportements incompatibles et le résultat dépendrait de l'ordre de liaison. La <strong>règle de l'orphelin</strong> n'autorise <code>impl Trait for Type</code> que si le trait est local à la crate ou si le type est local (au moins l'un des deux, en tenant compte des paramètres génériques). On ne peut donc pas écrire <code>impl Display for Vec&lt;String&gt;</code> : <code>Display</code> et <code>Vec</code> viennent tous deux de la bibliothèque standard. La solution idiomatique est un <strong>newtype</strong> local, <code>struct Liste(Vec&lt;String&gt;)</code>, qui peut implémenter <code>Display</code> et <code>From&lt;Vec&lt;String&gt;&gt;</code> ; avec <code>#[repr(transparent)]</code> le coût à l'exécution est nul et le type gagne un nom métier et des invariants.</p>
 <p>Les <strong>implémentations génériques</strong> (<code>impl&lt;T: Display&gt; MonTrait for T</code>) sont globales : elles s'appliquent à tout type satisfaisant la borne, y compris les types futurs, et entrent en conflit avec toute implémentation spécifique ultérieure (<code>impl MonTrait for MonType</code> est refusé si <code>MonType: Display</code>). Les bibliothèques prudentes préfèrent donc des implémentations pour des types concrets ou utilisent le motif du <strong>trait scellé</strong> : un trait public qui hérite d'un trait privé non implémentable à l'extérieur, ce qui réserve l'ajout de variantes à la crate qui le définit.</p>
 <p><code>impl Trait</code> en position d'argument est un sucre pour un paramètre générique (<code>fn f(x: impl Display)</code> = <code>fn f&lt;T: Display&gt;(x: T)</code>). En position de retour, <code>-&gt; impl Iterator&lt;Item = u32&gt; + '_</code> cache le type concret tout en restant statique (pas de boxage), et la lifetime <code>'_</code> peut être nécessaire si l'itérateur emprunte. <code>impl Trait</code> en retour ne permet pas à l'appelant de choisir un type différent selon une condition ; pour cela, il faut un <code>enum</code> ou <code>dyn Trait</code>.</p>
-<h3 id="212-parametre-generique-ou-type-associe">2.1.2 Paramètre générique ou type associé</h3>
+<h4 id="module-02--detail--212-paramètre-générique-ou-type-associé">2.1.2 Paramètre générique ou type associé</h4>
 <p>Un trait peut placer un type soit en <strong>paramètre générique</strong> (<code>trait Convertir&lt;T&gt;</code>), soit en <strong>type associé</strong> (<code>trait Iterateur { type Item; }</code>). Le choix change la signature et la façon dont le compilateur résout les implémentations. Un type associé est unique pour une implémentation donnée : <code>Iterator::Item</code> dit « pour ce type, la séquence produite a un seul type d'élément », ce qui permet d'écrire <code>fn somme&lt;I: Iterator&lt;Item = u32&gt;&gt;(it: I)</code> sans ambiguïté et laisse le compilateur inférer <code>Item</code> depuis l'implémentation. Un paramètre générique signifie « ce type peut implémenter l'opération pour plusieurs types cibles » : <code>Add&lt;Rhs&gt;</code> peut s'implémenter pour plusieurs <code>Rhs</code>, et l'appelant doit alors préciser lequel (<code>a + b</code> infère <code>Rhs = B</code>, mais une méthode comme <code>from</code> de <code>From&lt;T&gt;</code> peut avoir plusieurs implémentations pour un même type cible). <code>From&lt;T&gt;</code> utilise justement un paramètre générique parce que <code>String</code> implémente <code>From&lt;&amp;str&gt;</code>, <code>From&lt;&amp;mut str&gt;</code>, <code>From&lt;Box&lt;str&gt;&gt;</code>, etc., alors qu'un type associé aurait interdit ces implémentations multiples.</p>
 <p>Le critère de choix est donc : type associé si la relation est fonctionnelle (un seul type de sortie par implémentation), paramètre générique si une implémentation doit piloter plusieurs types ou si l'appelant doit choisir. Un type associé fixé dans le trait objet (<code>dyn Iterator&lt;Item = u32&gt;</code>) facilite aussi l'object safety et l'inférence.</p>
 <p><strong>Traits dérivables</strong> : <code>Debug</code>, <code>Display</code> (manuel), <code>Clone</code>, <code>Copy</code>, <code>PartialEq</code>/<code>Eq</code>, <code>PartialOrd</code>/<code>Ord</code>, <code>Hash</code>, <code>Default</code>, <code>Serialize</code>/<code>Deserialize</code> (serde). Attention à la sémantique de <code>Hash</code>/<code>Eq</code>/<code>Ord</code> (cohérence, clés mutables, NaN pour les floats, ordre total). Pour un type métier, implémentez les traits qui ont un sens et documentez les invariants (<code>new</code> validant, champs privés, <code>TryFrom</code> plutôt que <code>From</code> pour les conversions faillibles).</p>
-<h2 id="22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</h2>
+<h3 id="module-02--detail--22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</h3>
 <p><strong>Dispatch statique</strong> (générique, <code>impl Trait</code>) : le compilateur connaît le type concret, inline et optimise ; coût zéro d'indirection. <strong>Dispatch dynamique</strong> (<code>&amp;dyn Trait</code>, <code>Box&lt;dyn Trait&gt;</code>, <code>Arc&lt;dyn Trait&gt;</code>) : vtable, indirection, utile pour des collections hétérogènes, des plugins, des configurations où le type n'est pas connu à la compilation. Les types <code>!Sized</code> (<code>str</code>, <code>[T]</code>, <code>dyn Trait</code>) nécessitent une indirection (référence, <code>Box</code>, <code>Arc</code>, <code>Vec</code>) ; les traits ne sont pas toujours <strong>object-safe</strong> (méthodes génériques, <code>Self</code> par valeur, <code>where Self: Sized</code> nécessaire pour certaines méthodes, méthodes retournant <code>Self</code>).</p>
 <pre><code class="language-rust">trait Shape { fn area(&amp;self) -&gt; f64; }
 struct Circle { r: f64 }
@@ -295,12 +387,12 @@ fn sauver(store: &amp;mut dyn Stockage) -&gt; std::io::Result&lt;()&gt; {
 }
 </code></pre>
 <p>Ici <code>Stockage</code> est object-safe : les méthodes prennent <code>&amp;self</code>/<code>&amp;mut self</code>, ne sont pas génériques et ne retournent pas <code>Self</code>. <code>sauver</code> peut recevoir n'importe quelle implémentation sans être générique, ce qui limite la duplication de code. À l'inverse, une méthode <code>fn charger&lt;T: From&lt;Vec&lt;u8&gt;&gt;&gt;(&amp;self) -&gt; T</code> rendrait le trait non object-safe ; il faudrait soit rendre la méthode générique hors du trait, soit utiliser un type concret ou un <code>enum</code>. Enfin, <code>dyn Trait</code> ajoute une indirection : <code>Box&lt;dyn Stockage&gt;</code> alloue le trait objet sur le tas et chaque appel passe par la vtable ; pour un petit nombre d'implémentations connues à la compilation, un <code>enum</code> ou un générique est souvent plus efficace. Mesurez avant de choisir, mais conceivez d'abord l'API en fonction de qui doit pouvoir l'étendre : une bibliothèque ouvre ses traits, une application ferme souvent ses variantes dans un <code>enum</code>.</p>
-<h3 id="221-ce-que-contient-un-trait-objet">2.2.1 Ce que contient un trait objet</h3>
+<h4 id="module-02--detail--221-ce-que-contient-un-trait-objet">2.2.1 Ce que contient un trait objet</h4>
 <p>Une référence <code>&amp;dyn Stockage</code> ou un <code>Box&lt;dyn Stockage&gt;</code> est un <strong>pointeur épais</strong> de deux mots sur 64 bits : pointeur vers les données et pointeur vers la <strong>vtable</strong> du type concret. La vtable est une table statique qui contient le destructeur, la taille et l'alignement du type (nécessaires pour <code>Box</code>/<code>drop</code>), puis un pointeur de fonction par méthode. Un appel <code>store.ecrire(...)</code> charge le pointeur de méthode et saute à l'adresse, là où un appel générique monomorphisé peut être inliné. Le coût est de quelques nanosecondes par appel plus la perte d'optimisations inter-procédurales, pas un ordre de grandeur en soi ; dans une boucle de millions d'appels, l'écart devient visible et le prédicteur de branche indirect souffre si les types alternent. Le second coût est l'allocation : <code>Box&lt;dyn Trait&gt;</code> place la valeur sur le tas, alors qu'un générique ou un <code>enum</code> la garde souvent dans la pile.</p>
 <p>Cette représentation explique l'object safety : la vtable a une taille fixe pour un trait donné, donc elle ne peut pas contenir une entrée par type <code>T</code> pour une méthode générique, ni une méthode qui retourne <code>Self</code> par valeur (l'appelant ne connaît pas la taille de la valeur de retour). Une méthode <code>where Self: Sized</code> reste hors de la vtable et n'est appelable que sur un type concret ; <code>Iterator</code> s'en sert pour <code>map</code> ou <code>collect</code>, tandis que <code>next</code> reste appelable sur <code>dyn Iterator</code>. Mesurez d'abord le nombre d'appels dynamiques par requête : un routeur avec dix handlers appelés une fois chacun supporte très bien <code>Box&lt;dyn Trait&gt;</code> ; un parseur qui appelle une méthode virtuelle par octet préférera un <code>enum</code> ou un générique.</p>
 <p><strong>Pièges</strong> : les génériques excessifs compliquent les signatures et augmentent le temps de compilation ; <code>Box&lt;dyn Trait&gt;</code> dans un hot path ajoute une indirection et empêche l'inlining ; <code>impl Trait</code> en retour peut masquer un type coûteux ; les traits avec beaucoup de méthodes par défaut deviennent difficiles à implémenter/mocker. Préférez des traits petits et composables (<code>Read</code>, <code>Write</code>, <code>Iterator</code>, <code>AsRef</code>, <code>Borrow</code>), et séparez les responsabilités.</p>
 <p><strong>Traits standards utiles</strong> : <code>AsRef&lt;T&gt;</code>/<code>Borrow&lt;T&gt;</code> pour accepter plusieurs formes (<code>&amp;str</code>, <code>String</code>, <code>&amp;Path</code>, <code>PathBuf</code>), <code>Deref</code> (à utiliser avec parcimonie, il peut surprendre), <code>From</code>/<code>Into</code>, <code>TryFrom</code>/<code>TryInto</code>, <code>Iterator</code> (adaptateurs paresseux, <code>collect</code>), <code>ExactSizeIterator</code>, <code>DoubleEndedIterator</code>, <code>Extend</code>, <code>Display</code>/<code>Debug</code>, <code>Error</code>, <code>Send</code>/<code>Sync</code>, <code>Unpin</code>, <code>Future</code>. N'implémentez pas <code>Deref</code> pour simuler l'héritage ; préférez la composition et les traits explicites.</p>
-<h2 id="23-erreurs-result-typage-et-contexte">2.3 Erreurs : <code>Result</code>, typage et contexte</h2>
+<h3 id="module-02--detail--23-erreurs--result-typage-et-contexte">2.3 Erreurs : <code>Result</code>, typage et contexte</h3>
 <p>Rust distingue :</p>
 <ul>
 <li><strong>Erreurs récupérables</strong> : <code>Result&lt;T, E&gt;</code> ; l'appelant peut décider (réessayer, corriger, signaler). Les fonctions qui peuvent échouer retournent <code>Result</code>, pas de panique pour un cas prévu.</li>
@@ -390,7 +482,7 @@ fn main() {
 <blockquote class="pro">
 <p><strong>En production / DevOps</strong> : dans une bibliothèque partagée, un <code>enum</code> d'erreurs documenté et stable vaut mieux qu'une <code>String</code> : les appelants peuvent distinguer <code>NotFound</code> d'<code>Invalid</code> et décider d'un retry ou d'un code HTTP. Dans un binaire, <code>anyhow::Context</code> ajoute le numéro de requête et l'étape concernée avant de journaliser la chaîne complète ; à la sortie HTTP/CLI, projetez vers un message générique et un code stable sans fuiter de secret ni de chemin interne. Les traits publics sont des contrats : ajouter une méthode sans valeur par défaut casse les implémentations externes.</p>
 </blockquote>
-<h2 id="24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</h2>
+<h3 id="module-02--detail--24-tp-2--machine-à-états-typée-et-cli">2.4 TP 2 : Machine à états typée et CLI</h3>
 <p><strong>Objectif</strong> : modéliser un petit protocole (par exemple une session de commande : connexion, authentification, prêt, fermeture) avec des types qui interdisent les transitions invalides, et construire un CLI robuste.</p>
 <p><strong>Étape 1</strong>. Choisissez un <code>enum</code> d'états et un type qui porte les données valides pour chaque état (approche « typestate » ou enum avec champs par variante). Par exemple :</p>
 <pre><code class="language-rust">#[derive(Debug)]
@@ -410,8 +502,8 @@ enum Session {
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi un générique peut accélérer un hot path mais grossir le binaire, pourquoi <code>Box&lt;dyn Trait&gt;</code> ne peut pas contenir une méthode générique, et pourquoi une bibliothèque doit exposer des erreurs typées plutôt qu'<code>anyhow</code>.</p>
 </blockquote>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-02--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -446,8 +538,8 @@ enum Session {
 <td>Utiliser <code>thiserror</code>/<code>Error::source</code>, ajouter du contexte</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-02--detail--25-vérifiez-votre-compréhension">2.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi les génériques augmentent-ils la taille du binaire, et quand préférer <code>dyn Trait</code> ?</li>
 <li>Quelle différence entre <code>thiserror</code> et <code>anyhow</code>, et où utiliser chacun ?</li>
@@ -492,8 +584,8 @@ enum Session {
 - <strong>Enums pour les protocoles fermés, traits pour les comportements ouverts</strong> ; les deux se combinent.
 - <strong>Erreurs typées dans les bibliothèques, contexte aux frontières</strong> ; <code>?</code> + <code>From</code>/<code>Error::source</code> ; pas de <code>unwrap</code> pour les cas prévus.
 - <strong>Les newtypes validés</strong> rendent les invariants explicites.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Ownership, borrowing, lifetimes</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Concurrence : threads, canaux, verrous et atomiques →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Ownership, borrowing, lifetimes</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Concurrence : threads, canaux, verrous et atomiques →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

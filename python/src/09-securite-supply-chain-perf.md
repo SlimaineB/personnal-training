@@ -1,5 +1,99 @@
 # Module 9 : Sécurité, supply chain et performance
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+La sécurité applicative ne consiste pas à filtrer quelques chaînes interdites, mais à associer chaque frontière de confiance à une API sûre et à limiter les privilèges. La supply chain inclut les dépendances directes et transitives, les outils de build, les actions CI et les images ; un lockfile prouve la reproductibilité, pas l'innocuité. La performance, enfin, se mesure avant d'être optimisée et se pilote par des objectifs de latence, de débit et de mémoire. Ce chapitre condense le module 9.
+
+## 2. L'intuition
+
+> **À retenir** : chaque frontière de confiance a une API sûre (requête paramétrée, argv, `safe_load`, JSON validé, `ast.literal_eval`, chemins résolus sous la racine) ; `pickle` sur une source non fiable donne l'exécution de code ; une URL se valide sur la résolution DNS, les redirections et les plages d'adresses, pas sur son texte ; un lockfile et une signature ne garantissent pas l'innocuité ; un secret divulgué se révoque ; la performance se définit, se mesure et s'attaque d'abord par l'algorithme, les I/O et les structures.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 9 : Sécurité, supply chain et performance](assets/parcours/09-securite-supply-chain-perf.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **10.1 Frontières de confiance, injection et API sûres**
+- **10.2 Désérialisation dangereuse, SSRF et secrets**
+- **10.3 Supply chain et CI sécurisée**
+- **10.4 Performance : mesurer avant d'optimiser**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:supply-chain-sbom -->
+
+### 10.1 Frontières de confiance, injection et API sûres
+
+Une **frontière de confiance** est un point où une donnée extérieure entre dans le système : requête HTTP, fichier importé, variable d'environnement, message, archive, dépendance. Une donnée n'est fiable qu'après validation ou parce qu'elle vient d'une source maîtrisée. Une **injection** se produit quand une donnée non fiable est interprétée comme du code ou une commande par un interpréteur (SQL, shell, template, expression, parseur). La défense fiable consiste à passer la donnée comme valeur ou paramètre plutôt qu'à la concaténer dans le code de l'interpréteur. L'analogie du bâtiment à portes contrôlées est utile : chaque porte (SQL, shell, fichier, réseau, désérialisation) a son protocole et son videur ; on ne demande pas au visiteur de promettre qu'il est gentil.
+
+Pour **SQL**, utilisez systématiquement une requête paramétrée (`cursor.execute("SELECT ... WHERE id = %s", (identifiant,))`) et jamais une f-string qui insère la valeur dans la requête. Pour les **sous-processus**, passez une liste d'arguments et laissez `shell=False` (valeur par défaut) : `subprocess.run(["git", "status"], check=True, capture_output=True, text=True)`. Même avec une liste, fixez l'exécutable de départ et utilisez `--` lorsque le programme cible le supporte, sinon une valeur commençant par `-` peut être interprétée comme une option. Pour les **templates**, utilisez un moteur à échappement automatique et ne marquez `safe` que des contenus de confiance. Pour les **expressions**, bannissez `eval` et `exec` sur des entrées utilisateur ; `ast.literal_eval` accepte uniquement les littéraux (chaînes, nombres, booléens, `None`, tuples, listes, dictionnaires) et rejette les appels et noms arbitraires, mais limitez la taille et la profondeur de l'entrée pour éviter une consommation excessive. Pour **YAML**, utilisez `yaml.safe_load` et jamais un chargeur permissif ; pour **XML**, désactivez les entités externes (XXE).
+
+| Frontière | Menace typique | API ou patron sûr | Erreur à éviter |
+|---|---|---|---|
+| SQL | Injection par concaténation | Requête paramétrée | `f"SELECT ... {user}"` |
+| Shell | Injection de commande | Liste d'arguments, `shell=False` | `shell=True` avec chaîne |
+| YAML | Objet arbitraire | `yaml.safe_load` | `yaml.load` sans loader sûr |
+| Désérialisation | Exécution via `pickle` | JSON + validation Pydantic | `pickle.loads` non fiable |
+| Chemin | Traversée, lien symbolique | `resolve()` + contrôle de racine | `open(base + user_path)` |
+| Expression | Exécution arbitraire | `ast.literal_eval`, parseur dédié | `eval` / `exec` |
+| Archive | Zip slip, bombe | Vérifier chaque membre et tailles | `extractall` sans limites |
+
+Pour les **chemins**, normalisez avec `Path.resolve()` et vérifiez que le candidat reste sous la racine autorisée (`candidate.is_relative_to(root)` ou `root in candidate.parents`), pas avec un simple `startswith` sur une chaîne qui accepterait `/srv/data-other` pour la racine `/srv/data`. Refusez les liens symboliques si nécessaire. Pour les archives ZIP ou TAR, appliquez le même contrôle à chaque membre, limitez le nombre de fichiers et la taille décompressée, et écrivez les fichiers temporaires sensibles avec des permissions restrictives. Attention à la fenêtre **TOCTOU** (time check / time of use) : entre la vérification du chemin et son ouverture, un attaquant peut remplacer un composant par un lien symbolique ; dans un contexte critique, ouvrez avec `os.open` et `O_NOFOLLOW` ou travaillez dans un répertoire contrôlé.
+
+### 10.2 Désérialisation dangereuse, SSRF et secrets
+
+`pickle`, `marshal`, `shelve` et certains chargeurs YAML ou XML ne sont pas des formats de données passifs : `pickle` est un langage d'instructions pour la machine virtuelle Python. Une classe qui définit `__reduce__` contrôle la paire `(callable, args)` exécutée au chargement ; un flux `pickle.loads` venu d'un client ou d'un stockage non maîtrisé suffit donc à provoquer un appel arbitraire. Le format n'a pas de mode sûr : filtrer les imports est fragile et ne protège pas des bombes de décompression ou de récursion. Utilisez JSON, MessagePack, Avro ou Protobuf avec schéma, ou une signature HMAC **et** un format validé pour des objets internes ; la signature protège l'intégrité, pas un émetteur compromis. Même `json.loads` peut consommer trop de mémoire sur une structure très profonde ou un nombre énorme : limitez la taille lue, la profondeur et le nombre d'éléments avant de valider avec Pydantic.
+
+Une **SSRF** (Server-Side Request Forgery) consiste à faire appeler par le serveur une URL interne ou sensible : boucle locale (`127.0.0.1`, `::1`), réseau privé (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), lien-local (`169.254.0.0/16`, dont l'adresse de métadonnées cloud `169.254.169.254`) ou service interne non authentifié. Une validation naïve du texte de l'URL ne suffit pas : un nom résout vers plusieurs adresses, les redirections HTTP peuvent basculer vers une IP interne, les schémas `file:`, `ftp:`, `gopher:` ou `data:` contournent les attentes, et une requête DNS peut changer entre la vérification et la connexion (*rebinding*). La bibliothèque `ipaddress` distingue les adresses globales des adresses privées ou boucle locale ; combinez une liste blanche de schémas et d'hôtes quand le cas d'usage le permet, une résolution DNS contrôlée, un rejet des adresses non globales, une connexion épinglée sur l'adresse validée, des redirections vérifiées à chaque saut ou désactivées, et une politique réseau sortante qui bloque le réseau privé et les métadonnées. La validation applicative ne remplace pas le pare-feu réseau.
+
+Un **secret** (mot de passe, jeton, clé privée, chaîne de connexion) ne doit apparaître ni dans le code, ni dans un log, ni dans un message d'erreur, ni dans les arguments d'une commande visibles dans `ps`. Utilisez des variables d'environnement ou un gestionnaire de secrets, `SecretStr` pour masquer l'affichage, des permissions de fichier minimales (`chmod 600`), et ne passez pas de secret en argument de commande : préférez un fichier restreint, une variable lue au démarrage ou un descripteur hérité. Un secret commité doit être considéré comme compromis : révoquez-le et faites-le tourner, même après suppression du commit. Ajoutez une détection de secrets en pre-commit et en CI. Vérifiez TLS par défaut, ne désactivez jamais `verify=False` en production et exécutez les services avec un utilisateur non root, un système de fichiers en lecture seule si possible et des limites de ressources (CPU, mémoire, timeouts). Un conteneur n'est pas une sandbox parfaite : la défense en profondeur reste nécessaire.
+
+### 10.3 Supply chain et CI sécurisée
+
+La **supply chain** couvre les dépendances directes et transitives, les outils de build, les actions CI et les images. Les risques sont nombreux : paquet malveillant ou typosquatting (nom proche d'un paquet populaire), dépendance compromise, version non verrouillée, script post-installation arbitraire, action GitHub non épinglée, secret exposé dans un log de build. Avant d'ajouter une dépendance, regardez son mainteneur, son activité, ses licences, ses dépendances transitives et sa surface : une bibliothèque de 2 000 lignes avec 40 dépendances pour parser une date est un mauvais compromis. Dix dépendances directes avec cinq dépendances moyennes chacune représentent environ 50 paquets, souvent mis à jour sans revue détaillée. Un **lockfile** avec hashes garantit que deux machines installent les mêmes artefacts, pas qu'ils sont sûrs : si l'index ou le compte du mainteneur est compromis, le hash verrouillé correspondra à l'artefact malveillant. La **provenance** (attestations de build, signatures, publication depuis une CI épinglée) indique qui a construit quoi depuis quel commit ; c'est un signal supplémentaire, pas une preuve absolue, car un mainteneur compromis peut signer un artefact malveillant.
+
+Un script d'installation ou un backend de build peut exécuter du code dans l'environnement de build : installer depuis un sdist n'est pas « plus sûr » par défaut. Préférez des wheels quand c'est possible, un index de confiance, des versions épinglées par le lock et des hashes ; pour les environnements sensibles, limitez les paquets autorisés par une politique (allowlist ou registre privé). Lancez régulièrement `pip-audit` (ou `uv x pip-audit`) pour comparer les dépendances aux bases de vulnérabilités, et générez un **SBOM** (Software Bill of Materials, inventaire des composants et versions) conservé comme artefact : il permet de répondre en quelques minutes à une alerte « telle version est compromise » au lieu de chercher pendant des jours. Les mises à jour régulières et testées (Renovate, Dependabot) sont utiles, mais la CI et la revue restent la barrière.
+
+En CI, appliquez le **principe du moindre privilège** : `permissions: contents: read` par défaut, secrets uniquement dans les jobs qui en ont besoin, aucun secret exposé aux pull requests de forks, actions tierces épinglées par SHA plutôt que par tag mutable, et aucun script téléchargé exécuté sans vérification. Séparez les workflows de test, de publication et de déploiement ; la publication doit être déclenchée par un tag ou une protection d'environnement. Avant de publier, inspectez le contenu de la wheel (pas de `*.pyc`, de `.env` ni de secret), testez-la dans un environnement neuf et vérifiez que le sdist se reconstruit proprement. Un secret publié par erreur ne se répare pas par une nouvelle version : il faut le révoquer.
+
+### 10.4 Performance : mesurer avant d'optimiser
+
+La **performance** est une exigence comme une autre : elle se définit par des objectifs (« traiter 100 000 lignes en moins de 10 s avec moins de 512 Mo », « p95 de la CLI sous 2 s »), se mesure et se vérifie. Optimiser sans mesurer conduit à complexifier le code sans gain. Utilisez `time.perf_counter` pour un chronométrage grossier, `timeit` pour les micro-benchmarks, `cProfile` et `pstats` pour le CPU, `tracemalloc` ou `memray` pour la mémoire, `py-spy` pour un processus en production. Dans un profil CPU, `tottime` est le temps propre d'une fonction et `cumtime` inclut le temps des appels qu'elle déclenche : les deux se lisent ensemble. Pour un service, regardez p50, p95 et p99 ainsi que le débit, pas seulement la moyenne, qui masque les queues. Un benchmark reproductible utilise les mêmes données, la même machine, un échauffement, plusieurs répétitions et une médiane ou un intervalle, sans processus lourd en parallèle.
+
+Le premier levier est **algorithmique**. Chercher une cible dans une liste de `n` éléments coûte `O(n)` par recherche ; faire `m` recherches coûte `O(n × m)`. Pour `n = 10 000` et `m = 2 000`, cela représente environ 20 millions de comparaisons, typiquement des dizaines de millisecondes en Python ; avec un `set` ou un `dict`, chaque recherche est en moyenne `O(1)` et le coût tombe à quelques dixièmes de milliseconde, au prix d'une table de hachage plus gourmande en mémoire et sans ordre. Vérifiez toujours que les deux méthodes donnent le même résultat métier avant de comparer les temps, et répétez la mesure : une seule exécution peut être bruitée par le cache CPU, le ramasse-miettes ou un autre processus. Pour la **mémoire**, distinguez les structures compactes des conteneurs Python qui surallouent : une liste de 10 millions d'entiers Python occupe plusieurs centaines de mégaoctets, alors qu'un `array('q')` ou un tableau NumPy occupe environ 80 Mo. Un générateur a une empreinte `O(1)` en taille de lot mais ne se consomme qu'une fois.
+
+Les leviers se classent par rendement décroissant : d'abord l'algorithme et la complexité (bonne structure, tri, index, évitement des boucles imbriquées) ; ensuite les I/O et le réseau (réduire les appels, regrouper, paginer, streamer, mettre en cache avec une invalidation claire) ; puis les structures et la mémoire (générateurs, `array`/NumPy, `__slots__`, éviter les copies) ; puis la vectorisation (pandas, NumPy, Polars au lieu de boucles Python) ; puis la concurrence et le parallélisme (asyncio ou threads pour les I/O, processus pour le CPU, avec limites et mesures) ; enfin les micro-optimisations (variables locales, compréhensions, fonctions natives), seulement après profil. Les **caches** comme `functools.lru_cache` sont puissants mais dangereux : la clé doit inclure toutes les dimensions qui influencent le résultat, les données personnelles ne se mettent pas en cache sans contrôle d'accès et durée de vie, et un cache peut servir des données périmées.
+
+**Pièges** : concaténer une entrée dans une requête SQL ou une commande shell ; appeler `eval` ou `pickle.loads` sur une source non maîtrisée ; valider une URL SSRF uniquement sur son texte ; utiliser `subprocess` avec `shell=True` alors qu'un argv suffit ; croire qu'un lockfile ou une signature prouve l'innocuité ; lancer `pip-audit` une fois puis oublier les mises à jour ; optimiser une fonction sans profil ni objectif ; confondre moyenne et p99 ; ajouter des threads à un calcul Python pur. Le réflexe : API sûre par frontière, validation et limites de taille, moindre privilège, SBOM et audit, mesure avant optimisation, algorithme avant micro-optimisation.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Appliquer les défenses essentielles contre l'injection, le path traversal, la désérialisation dangereuse et les secrets exposés.
+- Sécuriser la chaîne d'approvisionnement : lockfile, dépendances, index, audit, SBOM et permissions CI.
+- Mesurer la performance avant d'optimiser et choisir le bon levier : algorithme, structures, mémoire, I/O, vectorisation, concurrence.
+- Réaliser l'atelier : durcir les entrées et le lancement de commandes, puis profiler un pipeline.
+
+**Mise en pratique guidée**
+
+- **9.4 Atelier : Durcir les entrées et profiler un pipeline** — écrire des fonctions de sécurité élémentaires, lancer une commande sans shell, masquer un secret, agréger un jeu de données et profiler l'agrégation.
+
+## 6. La vérification
+
+1. Pourquoi `pickle` est-il dangereux pour des données non fiables ?
+2. Quelles sont les trois contre-mesures principales contre l'injection de commande ?
+3. Que garantit un lockfile, et que ne garantit-il pas ?
+4. Pourquoi un cache peut-il introduire un bug de sécurité ou de correction ?
+5. Quels indicateurs mesurer pour la performance d'un service, au-delà de la moyenne ?
+
+> **À retenir**
+> La sécurité repose sur la **validation aux frontières**, des **API sûres** (paramètres SQL, listes d'arguments, `yaml.safe_load`), la **protection des secrets** et une **supply chain verrouillée et auditée**. La performance se traite par la **mesure**, en priorisant algorithmes, I/O et structures avant les micro-optimisations.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Appliquer les défenses essentielles contre l'injection, le path traversal, la désérialisation dangereuse et les secrets exposés.
@@ -374,3 +468,4 @@ print(f"profile_ok={profile_ok}")
 
 > **À retenir**
 > La sécurité repose sur la **validation aux frontières**, des **API sûres** (paramètres SQL, listes d'arguments, `yaml.safe_load`), la **protection des secrets** et une **supply chain verrouillée et auditée**. La performance se traite par la **mesure**, en priorisant algorithmes, I/O et structures avant les micro-optimisations.
+<!-- DETAIL:FIN -->

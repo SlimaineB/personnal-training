@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : rust | Rust pour ingénieurs systèmes</title>
+<meta name="description" content="Parcours de révision : rust (Rust pour ingénieurs systèmes) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : rust | Rust pour ingénieurs systèmes">
+<meta property="og:description" content="Parcours de révision : rust (Rust pour ingénieurs systèmes) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : rust | Rust pour ingénieurs systèmes">
+<meta name="twitter:description" content="Parcours de révision : rust (Rust pour ingénieurs systèmes) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : rust", "description": "Parcours de révision : rust (Rust pour ingénieurs systèmes) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : rust", "item": "https://slimaineb.github.io/personnal-training/rust/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Rust</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : rust</span></p>
+    <h1>Parcours de révision : rust</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>Chaque valeur a un propriétaire unique</strong> ; le move transfère la responsabilité et <code>Drop</code> libère à la sortie de portée. <code>Copy</code> copie les types simples, <code>Clone</code> rend la copie explicite.</li>
+<li><strong>Soit plusieurs <code>&amp;T</code>, soit un seul <code>&amp;mut T</code></strong> : le borrow checker vérifie l'aliasing à la compilation, et les lifetimes expriment des relations de durée.</li>
+<li><strong>La propriété est un choix de conception</strong> : <code>&amp;str</code> pour lire, <code>String</code> pour posséder, <code>Cow</code> pour les deux, indices ou arena pour les graphes. <code>clone()</code> n'est pas une solution par défaut.</li>
+<li><strong>Génériques pour la performance, <code>dyn Trait</code> pour l'hétérogénéité, <code>enum</code> pour les protocoles fermés</strong> : choisissez selon le besoin réel et mesurez.</li>
+<li><strong><code>Result</code> et <code>Option</code> placent l'absence et l'échec dans le type</strong> ; <code>?</code> propage et convertit, les bibliothèques exposent des erreurs typées, <code>panic!</code> signale un bug et ne traverse jamais une FFI.</li>
+<li><strong><code>Send</code> et <code>Sync</code> rendent les data races impossibles en code sûr</strong>, mais les races logiques restent votre responsabilité : files bornées, verrous courts, ordre de verrouillage fixe, contention mesurée.</li>
+<li><strong>Un <code>Future</code> ne progresse que pollé par un runtime</strong> : jamais de blocage dans un worker, <code>spawn_blocking</code> pour le travail bloquant, annulation coopérative et opérations idempotentes.</li>
+<li><strong>Mesurez avant d'optimiser</strong> : layout, allocations, zéro-copie, buffers réutilisés et profils reproductibles guident des gains réels ; <code>unsafe</code> n'est pas une optimisation.</li>
+<li><strong><code>unsafe</code> est un contrat local</strong> : invariants documentés par <code>SAFETY</code>, API sûre, <code>Pin</code> pour l'auto-référence, FFI avec ABI claire, propriété sans ambiguïté et callbacks sans panique, vérifiés par Miri, sanitizers et fuzzing.</li>
+<li><strong>La sûreté mémoire ne suffit pas</strong> : auditez et verrouillez les dépendances (<code>--locked</code>, <code>audit</code>, <code>deny</code>, revue des <code>build.rs</code>), validez toute entrée, protégez les secrets, livrez des builds reproductibles, observables et réversibles.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Cette section propose un plan de révision actif de 2 à 4 heures, à adapter selon vos lacunes. L'objectif n'est pas de relire passivement mais de <strong>produire</strong> : expliquer, coder de mémoire, diagnostiquer des erreurs, refaire les exercices clés.</p>
+<table>
+<thead>
+<tr>
+<th>Créneau</th>
+<th>Contenu</th>
+<th>Production attendue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 min</td>
+<td>Chapitres 1 et 2 : propriété, emprunts, lifetimes</td>
+<td>expliquer move/Copy/drop et les règles d'aliasing sans notes</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td>Chapitre 3 : traits, dispatch, erreurs</td>
+<td>choisir générique/dyn/enum pour trois cas concrets</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td>Chapitre 4 : concurrence</td>
+<td>dessiner un pool de workers avec file bornée et arrêt</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td>Chapitre 5 : async</td>
+<td>expliquer poll/waker, annulation, timeout et backpressure</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td>Chapitre 6 : performance</td>
+<td>citer trois coûts cachés et la démarche de mesure</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td>Chapitres 7 et 8 : unsafe/FFI et supply chain</td>
+<td>rédiger un <code>SAFETY</code> et une checklist d'audit</td>
+</tr>
+<tr>
+<td>30 min</td>
+<td>Chapitre 9 : conception</td>
+<td>esquisse d'architecture en couches et choix de limites</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td>Relecture des pièges et auto-évaluation</td>
+<td>dix questions ci-dessous traitées à l'écrit</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions d'auto-évaluation.</strong> 1) Pourquoi <code>let b = a;</code> invalide-t-il <code>a</code> pour un <code>String</code> mais pas pour un <code>i32</code> ? 2) Pourquoi <code>&amp;mut T</code> est-il invariant en <code>T</code> et qu'est-ce que cela empêche ? 3) Quand préférer un <code>enum</code> à <code>dyn Trait</code> ? 4) Que garantit <code>?</code> et comment préserver la cause d'une erreur ? 5) Quelle est la différence entre data race et race condition ? Que vérifient <code>Send</code> et <code>Sync</code> ? 6) Pourquoi un canal non borné n'est-il jamais une backpressure ? 7) Que se passe-t-il quand on drop un futur en attente ? Pourquoi l'idempotence est-elle nécessaire ? 8) Comment un <code>Vec</code> grandit-il, et comment éviter les réallocations quand la taille est connue ? 9) Quelles opérations <code>unsafe</code> connaissez-vous et que doit contenir un commentaire <code>SAFETY</code> ? 10) Quelles protections appliquez-vous aux dépendances et à la CI ?</p>
+<p><strong>Exercices express.</strong> Écrire un parseur de tokens zéro-copie sur une ligne ; transformer une fonction qui clone en fonction qui emprunte ; remplacer une <code>Vec&lt;String&gt;</code> par des <code>&amp;str</code> dans un parseur ; corriger un <code>Mutex</code> tenu à travers un <code>.await</code> ; ajouter une limite de taille à un <code>read_to_string</code> ; écrire un <code>extern "C"</code> avec <code>catch_unwind</code> ; rédiger un <code>deny.toml</code> minimal ; ajouter un test de propriété sur un parseur. Faites-les avec le compilateur, pas seulement sur papier : les messages d'erreur sont une partie de la compétence.</p>
+<p><strong>Méthode de diagnostic.</strong> Face à une erreur de borrow checker : lire la note, identifier qui possède, qui emprunte, où l'emprunt commence et se termine ; essayer <code>&amp;</code> puis <code>&amp;mut</code>, envisager de séparer les champs ou de retourner une valeur. Face à une erreur d'async : vérifier <code>Send</code>, <code>'static</code>, les verrous tenus à travers <code>.await</code> et les types bloquants. Face à un plantage en production : réduire l'entrée, vérifier les bornes, regarder les logs corrélés, reproduire en test avant de corriger.</p>
+<p><strong>Rituel de fin de révision.</strong> Expliquez à voix haute les dix idées ci-dessous sans relire, puis vérifiez la liste. Rejouez un exercice de chaque module. Notez les notions que vous avez dû vérifier : ce sont vos prochaines lectures. Après cette révision, le cours complet et l'examen final permettent de valider les détails et les études de cas.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Chaque valeur a un propriétaire unique</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Soit plusieurs <code>&amp;T</code>, soit un seul <code>&amp;mut T</code></strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La propriété est un choix de conception</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Génériques pour la performance, <code>dyn Trait</code> pour l'hétérogénéité, <code>enum</code> pour les protocoles fermés</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong><code>Result</code> et <code>Option</code> placent l'absence et l'échec dans le type</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong><code>Send</code> et <code>Sync</code> rendent les data races impossibles en code sûr</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un <code>Future</code> ne progresse que pollé par un runtime</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Mesurez avant d'optimiser</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong><code>unsafe</code> est un contrat local</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La sûreté mémoire ne suffit pas</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP et de l&#x27;examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

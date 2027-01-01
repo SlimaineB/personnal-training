@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition opérationnelle |
 |---|---|
 | **AF_XDP** | Socket Linux exposant des rings de paquets à l'espace utilisateur via un pilote compatible, avec un compromis performance/intégration. |
@@ -70,3 +81,4 @@
 | **SR-IOV** | Virtualisation matérielle d'une NIC en fonctions virtuelles ; réduit le coût de l'hyperviseur mais complexifie l'isolation et le filtrage. |
 | **TSN** | *Time-Sensitive Networking* : ensemble de normes Ethernet pour le déterminisme temporel, la priorisation et la synchronisation. |
 | **VRF** | *Virtual Routing and Forwarding* : tables de routage isolées sur un même équipement, utiles pour séparer data et management. |
+<!-- DETAIL:FIN -->

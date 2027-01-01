@@ -1,7 +1,30 @@
-<!-- TOC -->
-
 # Avant-propos : mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cette formation s'adresse à des **ingénieures et ingénieurs DevOps, SRE, platform et sécurité de niveau senior** qui connaissent déjà Git, la CI/CD, les conteneurs, Linux et le cloud, et qui veulent passer de « on lance des scanners dans la pipeline » à une **chaîne de valeur logicielle démontrablement sécurisée** : identités éphémères, builds isolés, artefacts signés et vérifiés, politiques exécutées à l'admission, détection à l'exécution, preuves pour l'audit et capacité de réponse à incident. Le fil rouge est volontairement **la chaîne d'approvisionnement logicielle** (*software supply chain*) : c'est la surface d'attaque qui a dominé les incidents 2025-2026, et c'est aussi le point de convergence des réglementations européennes, des référentiels techniques et des attentes des clients.
+
+## Parcours du chapitre
+
+- Comment utiliser ce support
+- Le paysage a bougé : ce qui est nouveau et ce que cela change
+- Parcours proposé sur six jours
+- Les dix principes directeurs
+- Préparer son environnement de TP
+- 1.0 Comprendre les concepts
+- 1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons
+- 1.2 Pourquoi DevSecOps échoue souvent
+- 1.3 Anatomie d'une chaîne de valeur logicielle
+- 1.4 Atelier de threat modeling : STRIDE
+- 1.5 Référentiels : choisir, pas empiler
+- 1.6 Prioriser les vulnérabilités : au-delà du CVSS
+- 1.7 Le modèle opératoire : plateforme, champions, preuves
+- 1.8 TP 1 : Modèle de menace d'une plateforme CI/CD
+- 1.9 Vérifiez votre compréhension
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cette formation s'adresse à des **ingénieures et ingénieurs DevOps, SRE, platform et sécurité de niveau senior** qui connaissent déjà Git, la CI/CD, les conteneurs, Linux et le cloud, et qui veulent passer de « on lance des scanners dans la pipeline » à une **chaîne de valeur logicielle démontrablement sécurisée** : identités éphémères, builds isolés, artefacts signés et vérifiés, politiques exécutées à l'admission, détection à l'exécution, preuves pour l'audit et capacité de réponse à incident.
 
 Le fil rouge est volontairement **la chaîne d'approvisionnement logicielle** (*software supply chain*) : c'est la surface d'attaque qui a dominé les incidents 2025-2026, et c'est aussi le point de convergence des réglementations européennes, des référentiels techniques et des attentes des clients.
@@ -535,3 +558,4 @@ Répondez à l'oral :
 > - Un modèle de menace sert à **décider** et à **tracer** des arbitrages, pas à produire un document décoratif.
 > - Priorisez avec **KEV, EPSS, exposition et atteignabilité**, pas avec le seul CVSS.
 > - La sécurité à l'échelle est un **produit interne** : chemin par défaut, champions, politiques et preuves.
+<!-- DETAIL:FIN -->

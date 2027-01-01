@@ -1,5 +1,29 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- [ ] Finalité, utilisateurs, décisions assistées et limites documentées ; ce que le système ne doit jamais faire est explicite.
+- [ ] Propriétaire produit, propriétaire modèle/système, propriétaire des données, sponsor et point de contact identifiés.
+- [ ] Données utilisées : catégories, sensibilité, source, base légale, rétention, localisation, flux vers les fournisseurs.
+- [ ] Déclencheurs de revue examinés : données personnelles, décision à effet juridique, publics vulnérables, santé, biométrie, sécurité, infrastructure critique, usage interdit ou disproportionné.
+- [ ] DPIA/AIPD et qualification AI Act évaluées avec les fonctions juridiques/DPO ; conclusions et preuves archivées.
+- [ ] Fournisseurs, modèles, sous-traitants, conditions de rétention/entraînement et stratégie de sortie évalués.
+- [ ] Estimation du bénéfice, du coût unitaire, des risques et des alternatives (règle déterministe, achat, modèle plus petit) documentée.
+- [ ] Décision de poursuite/arrêt et conditions de revue à date fixée. **Données et accès**
+
+## Parcours du chapitre
+
+- B.1 Cadrage et qualification d'un usage IA
+- B.2 Sécurisation d'un RAG et d'un agent
+- B.3 Évaluation et porte de non-régression
+- B.4 Release, canary et rollback
+- B.5 Réponse à incident IA : modèle
+- B.6 System card et registre des risques : modèle
+- B.7 Tableau de bord AIOps et FinOps
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Cadrage et qualification d'un usage IA
 
 - [ ] Finalité, utilisateurs, décisions assistées et limites documentées ; ce que le système ne doit jamais faire est explicite.
@@ -95,3 +119,4 @@ REGISTRE DES RISQUES
 - [ ] Dérive : distribution des requêtes, questions sans réponse, documents obsolètes, qualité par tranche, version de modèle/prompt.
 - [ ] Sécurité : actions refusées, tentatives hors ACL, documents hors périmètre, pics de coût, erreurs de politique.
 - [ ] Chaque alerte a un propriétaire, un runbook, un canal et une action ; les panneaux sans décision associée sont supprimés.
+<!-- DETAIL:FIN -->

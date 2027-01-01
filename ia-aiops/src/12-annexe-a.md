@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition opérationnelle |
 |---|---|
 | **AIOps** | Usage de l'IA pour améliorer l'exploitation (détection, corrélation, diagnostic, prévision, triage) et/ou exploitation des systèmes d'IA eux-mêmes. Le modèle assiste la décision ; les actions critiques restent bornées et gouvernées. |
@@ -47,3 +58,4 @@
 | **Thermomètre de risque / registre** | Tableau des risques d'un système : scénario, impact, probabilité, contrôles, efficacité testée, risque résiduel, propriétaire, échéance et preuve. |
 | **Tool calling** | Capacité d'un modèle à produire un nom d'outil et des arguments structurés que le système valide et exécute. Le modèle propose ; le code décide et exécute. |
 | **Tranche (slice)** | Sous-population d'évaluation (tenant, région, langue, version, niveau de risque). Les moyennes globales peuvent masquer une dégradation sur une tranche critique. |
+<!-- DETAIL:FIN -->

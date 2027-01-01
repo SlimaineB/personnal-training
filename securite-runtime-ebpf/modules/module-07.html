@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 7 : Performance, faible latence et exploitation en production | Sécurité runtime &amp; observabilité eBPF</title>
-<meta name="description" content="Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime &amp; observabilité eBPF) : Analogie. Instrumenter un moteur de trading…">
+<meta name="description" content="Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime &amp; observabilité eBPF) : Pourquoi ce sujet est-il important, et quel…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 7 : Performance, faible latence et exploitation en production | Sécurité runtime &amp; observabilité eBPF">
-<meta property="og:description" content="Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime &amp; observabilité eBPF) : Analogie. Instrumenter un moteur de trading…">
+<meta property="og:description" content="Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime &amp; observabilité eBPF) : Pourquoi ce sujet est-il important, et quel…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 7 : Performance, faible latence et exploitation en production | Sécurité runtime &amp; observabilité eBPF">
-<meta name="twitter:description" content="Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime &amp; observabilité eBPF) : Analogie. Instrumenter un moteur de trading…">
+<meta name="twitter:description" content="Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime &amp; observabilité eBPF) : Pourquoi ce sujet est-il important, et quel…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Performance, faible latence et exploitation en production", "description": "Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime & observabilité eBPF) : Analogie. Instrumenter un moteur de trading…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Performance, faible latence et exploitation en production", "description": "Module 7 : Performance, faible latence et exploitation en production (Sécurité runtime & observabilité eBPF) : Pourquoi ce sujet est-il important, et quel…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Module 7 : Performance, faible latence et exploitation en production", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-07.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Sécurité runtime &amp; observabilité eBPF <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,203 +46,210 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : Sécurité runtime &amp; observabilité eBPF</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#avertissement-lab-noyau-privileges-et-donnees">Avertissement lab : noyau, privilèges et données</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-pourquoi-ebpf-pour-la-securite-et-lobservabilite">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
-<li><a href="module-01.html#12-architecture-noyau-espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
-<li><a href="module-01.html#13-hooks-ou-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
-<li><a href="module-01.html#14-maps-et-communication-noyau-utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
-<li><a href="module-01.html#15-btf-et-co-re-portabilite-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
-<li><a href="module-01.html#16-verifier-privileges-et-limites">1.6 Verifier, privilèges et limites</a></li>
-<li><a href="module-01.html#17-tp-1-btf-bpftool-bpftrace-mesure-de-cout-et-nettoyage">1.7 TP 1 : BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
-<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Observabilité runtime sans agent lourd</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
-<li><a href="module-02.html#22-outils-bpftrace-bcc-et-au-dela">2.2 Outils : bpftrace, BCC et au-delà</a></li>
-<li><a href="module-02.html#23-hubble-et-cilium-la-visibilite-reseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
-<li><a href="module-02.html#24-cout-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</a></li>
-<li><a href="module-02.html#25-correlation-relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</a></li>
-<li><a href="module-02.html#26-tp-2-observabilite-latence-appels-systeme-et-flux-reseau">2.6 TP 2 : Observabilité latence, appels système et flux réseau</a></li>
-<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Détection comportementale avec Falco</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-architecture-de-falco">3.1 Architecture de Falco</a></li>
-<li><a href="module-03.html#32-regles-macros-listes-priorites-et-exceptions">3.2 Règles, macros, listes, priorités et exceptions</a></li>
-<li><a href="module-03.html#33-tuning-faux-positifs-et-integration-des-alertes">3.3 Tuning, faux positifs et intégration des alertes</a></li>
-<li><a href="module-03.html#34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">3.4 TP 3 : Falco sur kind, shell dans un conteneur, règle et exception</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Tetragon : traçage, politiques et enforcement</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-architecture-de-tetragon">4.1 Architecture de Tetragon</a></li>
-<li><a href="module-04.html#42-ecrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
-<li><a href="module-04.html#43-actions-observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
-<li><a href="module-04.html#44-kubernetes-awareness-limites-et-cout">4.4 Kubernetes awareness, limites et coût</a></li>
-<li><a href="module-04.html#45-tp-4-politiques-exec-fichier-reseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 : Politiques exec, fichier, réseau et enforcement sur un processus de test</a></li>
-<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Cilium : réseau, politiques et visibilité eBPF</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
-<li><a href="module-05.html#52-identites-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
-<li><a href="module-05.html#53-l7-dns-et-sorties-maitrisees">5.3 L7, DNS et sorties maîtrisées</a></li>
-<li><a href="module-05.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
-<li><a href="module-05.html#55-hubble-voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
-<li><a href="module-05.html#56-limites-et-pieges">5.6 Limites et pièges</a></li>
-<li><a href="module-05.html#57-tp-5-cilium-sur-kind-l3l4-l7dns-refus-prouve-chiffrement">5.7 TP 5 : Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
-<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Détection, investigation et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-mitre-attck-pour-conteneurs">6.1 MITRE ATT&amp;CK pour conteneurs</a></li>
-<li><a href="module-06.html#62-scenarios-et-compositions-de-detection">6.2 Scénarios et compositions de détection</a></li>
-<li><a href="module-06.html#63-correlation-multi-sources">6.3 Corrélation multi-sources</a></li>
-<li><a href="module-06.html#64-preuves-faux-positifs-et-pieges">6.4 Preuves, faux positifs et pièges</a></li>
-<li><a href="module-06.html#65-confinement-kill-switch-chronologie-et-runbooks">6.5 Confinement, kill switch, chronologie et runbooks</a></li>
-<li><a href="module-06.html#66-tp-6-chaine-dattaque-simulee-detection-croisee-confinement-et-rapport">6.6 TP 6 : Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
-<li><a href="module-06.html#67-quiz">6.7 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 : Performance, faible latence et exploitation en production</a>
 <ul class="toc-sub">
-<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-ou-part-le-cout-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
-<li><a href="#72-ring-buffer-pertes-devenements-et-dimensionnement">7.2 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
-<li><a href="#73-cpu-par-cur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</a></li>
-<li><a href="#74-tuning-des-hooks-des-filtres-et-des-regles">7.4 Tuning des hooks, des filtres et des règles</a></li>
-<li><a href="#75-deploiement-progressif-slo-et-cout">7.5 Déploiement progressif, SLO et coût</a></li>
-<li><a href="#76-quiz">7.6 Quiz</a></li>
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Projet : plateforme de détection et réponse</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-multi-tenant-cilium-tetragon-falco-hubble-siem-et-opentelemetry">8.1 Architecture multi-tenant : Cilium, Tetragon, Falco, Hubble, SIEM et OpenTelemetry</a></li>
-<li><a href="module-08.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
-<li><a href="module-08.html#83-pipeline-de-collecte-normalisation-et-correlation-dalertes">8.3 Pipeline de collecte, normalisation et corrélation d&#x27;alertes</a></li>
-<li><a href="module-08.html#84-retention-couts-et-conformite">8.4 Rétention, coûts et conformité</a></li>
-<li><a href="module-08.html#85-slo-metriques-et-exploitation">8.5 SLO, métriques et exploitation</a></li>
-<li><a href="module-08.html#86-ha-dr-et-montee-de-version">8.6 HA, DR et montée de version</a></li>
-<li><a href="module-08.html#87-menaces-angles-morts-et-limites">8.7 Menaces, angles morts et limites</a></li>
-<li><a href="module-08.html#88-preuves-daudit-pour-un-hedge-fund">8.8 Preuves d&#x27;audit pour un hedge fund</a></li>
-<li><a href="module-08.html#89-plan-de-deploiement-rollout-et-rollback">8.9 Plan de déploiement, rollout et rollback</a></li>
-<li><a href="module-08.html#810-enonce-du-projet-final-plateforme-de-detection-et-reponse">8.10 Énoncé du projet final : Plateforme de détection et réponse</a></li>
-<li><a href="module-08.html#811-quiz">8.11 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Sécurité runtime &amp; observabilité eBPF</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-20-points">Partie 1 : Questions courtes (20 points)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-sur-clusterlab-60-points">Partie 2 : Exercices pratiques sur cluster/lab (60 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-20-points">Partie 3 : Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-fondations-ebpf-et-noyau">A.1 Fondations eBPF et noyau</a></li>
-<li><a href="annexe-a.html#a2-hooks-sondes-et-outils-dobservation">A.2 Hooks, sondes et outils d&#x27;observation</a></li>
-<li><a href="annexe-a.html#a3-falco">A.3 Falco</a></li>
-<li><a href="annexe-a.html#a4-tetragon-et-enforcement">A.4 Tetragon et enforcement</a></li>
-<li><a href="annexe-a.html#a5-cilium-hubble-et-reseau">A.5 Cilium, Hubble et réseau</a></li>
-<li><a href="annexe-a.html#a6-conteneurs-kubernetes-et-identite">A.6 Conteneurs, Kubernetes et identité</a></li>
-<li><a href="annexe-a.html#a7-detection-preuve-incident-et-exploitation">A.7 Détection, preuve, incident et exploitation</a></li>
-<li><a href="annexe-a.html#a8-index-alphabetique">A.8 Index alphabétique</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-prerequis-ebpf">B.1 Checklist de prérequis eBPF</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement-falco">B.2 Checklist de déploiement Falco</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-deploiement-tetragon">B.3 Checklist de déploiement Tetragon</a></li>
-<li><a href="annexe-b.html#b4-checklist-de-deploiement-cilium-et-hubble">B.4 Checklist de déploiement Cilium et Hubble</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-durcissement-des-sondes">B.5 Checklist de durcissement des sondes</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-detection-et-de-reponse">B.6 Checklist de détection et de réponse</a></li>
-<li><a href="annexe-b.html#b7-checklist-de-preuves-daudit">B.7 Checklist de preuves d&#x27;audit</a></li>
-<li><a href="annexe-b.html#b8-modeles-yaml">B.8 Modèles YAML</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-ebpf-noyau-linux-et-outils-bas-niveau">C.1 eBPF, noyau Linux et outils bas niveau</a></li>
-<li><a href="annexe-c.html#c2-cilium-tetragon-et-hubble">C.2 Cilium, Tetragon et Hubble</a></li>
-<li><a href="annexe-c.html#c3-falco-et-reponse">C.3 Falco et réponse</a></li>
-<li><a href="annexe-c.html#c4-kubernetes-conteneurs-et-securite-de-la-plateforme">C.4 Kubernetes, conteneurs et sécurité de la plateforme</a></li>
-<li><a href="annexe-c.html#c5-menaces-conformite-et-referentiels">C.5 Menaces, conformité et référentiels</a></li>
-<li><a href="annexe-c.html#c6-sources-complementaires-utiles">C.6 Sources complémentaires utiles</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-diagnostic-du-noyau-btf-et-des-capacites">D.1 Diagnostic du noyau, BTF et des capacités</a></li>
-<li><a href="annexe-d.html#d2-bpftool">D.2 bpftool</a></li>
-<li><a href="annexe-d.html#d3-bpftrace">D.3 bpftrace</a></li>
-<li><a href="annexe-d.html#d4-kubectl">D.4 kubectl</a></li>
-<li><a href="annexe-d.html#d5-resolution-pid-cgroup-conteneur-pod">D.5 Résolution PID / cgroup / conteneur / pod</a></li>
-<li><a href="annexe-d.html#d6-cilium-et-hubble">D.6 Cilium et Hubble</a></li>
-<li><a href="annexe-d.html#d7-falco">D.7 Falco</a></li>
-<li><a href="annexe-d.html#d8-tetragon">D.8 Tetragon</a></li>
-<li><a href="annexe-d.html#d9-collecte-de-preuves">D.9 Collecte de preuves</a></li>
-<li><a href="annexe-d.html#d10-verification-des-evenements">D.10 Vérification des événements</a></li>
-<li><a href="annexe-d.html#d11-depannage-ebpf-btf-et-agents">D.11 Dépannage eBPF, BTF et agents</a></li>
-<li><a href="annexe-d.html#d12-nettoyage-et-verification-de-sortie">D.12 Nettoyage et vérification de sortie</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-conventions-de-correction-et-bareme">E.1 Conventions de correction et barème</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-1-btf-bpftool-bpftrace-cout-et-nettoyage">E.2 Corrigé du TP 1 : BTF, bpftool, bpftrace, coût et nettoyage</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-2-observabilite-appels-systeme-cgroup-et-reseau">E.3 Corrigé du TP 2 : Observabilité, appels système, cgroup et réseau</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-3-falco-regle-exception-et-non-blocage">E.4 Corrigé du TP 3 : Falco, règle, exception et non-blocage</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-4-tetragon-observation-et-enforcement">E.5 Corrigé du TP 4 : Tetragon : observation et enforcement</a></li>
-<li><a href="annexe-e.html#e6-corrige-du-tp-5-cilium-hubble-l3l4-l7dns-et-wireguard">E.6 Corrigé du TP 5 : Cilium, Hubble, L3/L4, L7/DNS et WireGuard</a></li>
-<li><a href="annexe-e.html#e7-corrige-du-tp-6-chaine-dattaque-detection-croisee-confinement-et-rapport">E.7 Corrigé du TP 6 : Chaîne d&#x27;attaque, détection croisée, confinement et rapport</a></li>
-<li><a href="annexe-e.html#e8-examen-partie-1-corrige-des-questions-courtes">E.8 Examen : Partie 1 : corrigé des questions courtes</a></li>
-<li><a href="annexe-e.html#e9-examen-partie-2-corriges-des-exercices-pratiques">E.9 Examen : Partie 2 : corrigés des exercices pratiques</a></li>
-<li><a href="annexe-e.html#e10-examen-partie-3-corrige-du-cas-dincident-20-points">E.10 Examen : Partie 3 : corrigé du cas d&#x27;incident (20 points)</a></li>
-<li><a href="annexe-e.html#e11-bareme-synthetique-et-pieges-de-notation">E.11 Barème synthétique et pièges de notation</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : securite-runtime-ebpf</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Performance, faible latence et exploitation en production</span></p>
-<h1 id="module-7-performance-faible-latence-et-exploitation-en-production">Module 7 : Performance, faible latence et exploitation en production</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-ou-part-le-cout-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
-<li><a href="#72-ring-buffer-pertes-devenements-et-dimensionnement">7.2 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
-<li><a href="#73-cpu-par-cur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</a></li>
-<li><a href="#74-tuning-des-hooks-des-filtres-et-des-regles">7.4 Tuning des hooks, des filtres et des règles</a></li>
-<li><a href="#75-deploiement-progressif-slo-et-cout">7.5 Déploiement progressif, SLO et coût</a></li>
-<li><a href="#76-quiz">7.6 Quiz</a></li></ul></details>
-<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Performance, faible latence et exploitation en production</span></p>
+    <h1>Module 7 : Performance, faible latence et exploitation en production</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Le coût d'eBPF dépend d'abord du hook et de la fréquence, puis du transport et de l'agent. Un ring buffer plein perd des événements sans le dire : mesurez les pertes, dimensionnez la rafale et alertez sur les sources critiques. Isolez les cœurs, surveillez IRQ et hyperthreads, et déployez par paliers avec des critères de sortie et un retour arrière testé.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/cout-performance.svg" alt="Coût et performances des sondes eBPF" loading="lazy"><figcaption>Coût et performances des sondes eBPF</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>7.1 Où part le coût d'une instrumentation eBPF</strong></li>
+<li><strong>7.2 Ring buffer, pertes d'événements et dimensionnement</strong></li>
+<li><strong>7.3 CPU, pinning, isolation et stabilité du chemin critique</strong></li>
+<li><strong>7.4 Tuning, déploiement progressif, SLO et coût</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-07--71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d'une instrumentation eBPF</h3>
+<p>Le coût d'une instrumentation eBPF n'est pas une propriété du langage : c'est une chaîne de coûts cumulatifs. Le <strong>hook</strong> s'exécute à chaque occurrence, avec un coût unitaire qui dépend de sa nature et de la fréquence de l'événement. Le <strong>programme</strong> ajoute des instructions, des accès mémoire, des opérations sur les maps et des branches. La <strong>map</strong> ou l'agrégation introduit de la mémoire, de la contention et parfois des évictions. Le <strong>ring buffer</strong> ou le buffer perf transporte les événements vers l'espace utilisateur, avec des copies, des réveils et des pertes possibles. L'<strong>agent</strong> parse, enrichit avec Kubernetes, sérialise et exporte. Le <strong>SIEM</strong> ou le stockage ajoute le réseau, l'ingestion, l'indexation et la rétention. Chaque étage peut devenir le goulot d'étranglement ; mesurer un seul étage ne suffit pas.</p>
+<p>Les ordres de grandeur aident à raisonner sans remplacer la mesure. Un tracepoint ou un hook fentry coûte souvent quelques centaines de nanosecondes à environ une microseconde ; un kprobe peut coûter quelques microsecondes. Un événement rare comme <code>execve</code> est négligeable à faible volume, tandis qu'un appel chaud comme <code>openat</code> ou <code>read</code> transforme le même coût unitaire en pourcentage de CPU. Un programme qui produit 20 000 événements par seconde de 250 octets représente 5 Mo/s ; un buffer de 64 Mo offre environ douze secondes de marge à débit constant, mais une rafale dix fois plus forte consomme cette marge en un peu plus d'une seconde. Ces calculs ne remplacent pas une campagne de mesure, ils permettent de savoir où regarder.</p>
+<p>La méthode de mesure minimale compare une charge de référence avec et sans instrumentation, sur le même noyau, la même machine et les mêmes réglages de CPU. On utilise un générateur proche du profil de production, on répète les essais et on compare la médiane, le p99 et le p99.9, pas seulement la moyenne. Une moyenne stable peut cacher une queue de latence qui explose, et sur un moteur d'ordres c'est la queue qui se paie en slippage. On vérifie aussi le nombre d'événements émis et reçus, les compteurs de pertes et l'occupation du buffer. Enfin, on mesure le CPU et la mémoire de l'agent par processus et par thread, car une contention sur un cœur partagé avec la charge applicative peut créer du jitter même si le CPU global reste bas.</p>
+<p>L'analogie de l'avion en vol est utile : instrumenter un moteur de trading avec eBPF revient à poser des capteurs légers, bien placés, sans saturer la boîte noire ni gêner la combustion. Un capteur bavard transforme l'observation en panne. Sur un hedge fund, la latence se paie en slippage et la variance en risque opérationnel ; une politique qui ajoute 100 microsecondes au p99 des ordres peut coûter plus que l'incident évité, et une sonde qui perd 20 % des événements donne une fausse assurance. Il faut donc chiffrer le compromis : surcoût mesuré, pertes mesurées, portée limitée, preuve et retour arrière.</p>
+<h3 id="module-07--72-ring-buffer-pertes-dévénements-et-dimensionnement">7.2 Ring buffer, pertes d'événements et dimensionnement</h3>
+<p>Le ring buffer est une file circulaire partagée entre le noyau et l'agent. Si le producteur écrit plus vite que le consommateur ne lit, des événements sont abandonnés et ne sont jamais rejoués. Le dimensionnement de base part du débit : événements par seconde multipliés par la taille moyenne d'un événement. Pour 20 000 événements de 250 octets, on obtient 5 Mo/s ; pour 5 000 événements de 800 octets, 4 Mo/s. On ajoute ensuite la marge de rafale, le nombre de consommateurs, la latence de parsing et d'enrichissement, et le temps de réveil de l'agent. Un buffer géant ne remplace pas un bon filtrage : la mémoire noyau est limitée et coûteuse, et un producteur trop rapide finira par la remplir.</p>
+<p>Les symptômes orientent le diagnostic. Des compteurs de pertes non nuls signalent un agent trop lent, un buffer trop petit ou une rafale : il faut filtrer au hook, optimiser l'agent, augmenter le buffer avec mesure ou paralléliser la consommation. Un CPU agent élevé avec des pertes nulles indique plutôt des filtres trop larges ou des hooks trop chauds : on réduit la portée, on échantillonne ou on supprime les doublons. Une latence applicative en dents de scie évoque une contention d'ordonnanceur, d'IRQ ou de cache : on vérifie le p99, les IRQ et l'affinité. Une mémoire noyau qui monte signale des maps non bornées ou des clés uniques : on passe à des maps LRU, on agrège et on borne les clés. Un enrichissement lent pointe vers l'API Kubernetes ou un cache inefficace : on ajoute un cache local, une file de secours et une limitation de débit.</p>
+<p>La preuve de perte ne se contente pas d'un tableau de bord au vert. On injecte une rafale contrôlée, on compare le nombre d'événements émis par un compteur de référence et le nombre reçu par l'agent, alors que l'agent est chargé. On documente le taux de perte et la latence d'export. En production, toute perte non nulle sur une source critique (lecture de jeton, exécution, refus réseau) doit alerter ; pour les sources volumineuses, l'échantillonnage est acceptable s'il est explicite, décidé et documenté. Une perte silencieuse est plus dangereuse qu'une panne visible, car elle laisse croire que le contrôle fonctionne. C'est pourquoi un SLO de perte complète un SLO de disponibilité : un agent peut être « disponible » et perdre la moitié des événements.</p>
+<p>Un calcul simple montre l'importance des rafales. Si un buffer de 64 Mo absorbe 5 Mo/s, il tient environ 12,8 secondes à débit constant. Une rafale à 50 Mo/s le remplit en 1,3 seconde. Si l'agent met plusieurs secondes à se réveiller, à parser ou à joindre le SIEM, la perte est inévitable. La bonne réponse combine donc plusieurs leviers : filtrer dans le noyau, agréger avant transport, réduire la taille des événements, dimensionner le buffer selon la rafale et non la moyenne, surveiller les drops et prévoir une file locale de secours pour l'export. Aucun de ces leviers ne dispense de mesurer après changement.</p>
+<h3 id="module-07--73-cpu-pinning-isolation-et-stabilité-du-chemin-critique">7.3 CPU, pinning, isolation et stabilité du chemin critique</h3>
+<p>La latence d'un moteur de trading dépend de la stabilité du cœur qui exécute le thread critique. Les interruptions réseau, les threads de noyau, les migrations, les voisins hyperthreads et les agents de sécurité peuvent créer du jitter. Un programme eBPF s'exécute dans le contexte du processus ou du noyau au moment du hook : sur un chemin chaud, il s'ajoute directement au thread critique. Les agents de collecte, eux, tournent sur des cœurs choisis ; s'ils partagent un cœur avec la stratégie, la contention revient. Le <strong>CPU pinning</strong> ou l'assignation à des cœurs dédiés, les <strong>cpusets</strong>, l'affinité des IRQ et l'isolation des cœurs sont donc des sujets de performance de première classe, pas des détails de tuning.</p>
+<p>L'analogie est celle d'une salle de marché : on ne place pas l'équipe de maintenance au milieu des traders. On réserve des cœurs de « housekeeping » pour le système, les IRQ et les agents, on isole les cœurs applicatifs avec les mécanismes supportés par la distribution, on place les DaemonSets de sécurité sur une plage dédiée et on vérifie que les IRQ des cartes réseau n'atterrissent pas sur les cœurs critiques. L'hyperthreading mérite une attention particulière : un cœur logique « libre » peut partager un cœur physique avec la stratégie. Le NUMA compte aussi : un agent éloigné de la mémoire de son nœud subit des accès distants. Enfin, il ne faut pas donner une priorité temps réel à un agent de collecte sur un cœur critique : une boucle mal bornée peut affamer le moteur.</p>
+<p>Les commandes d'inspection permettent de vérifier ces hypothèses. On regarde l'affinité des agents, les cœurs autorisés et le nœud NUMA, puis on croise les processus les plus gourmands avec les cœurs isolés. Un agent déplacé reste inefficace si ses threads de collecte ou ses IRQ restent sur les cœurs critiques. On vérifie aussi le throttling des cgroups et les quotas Kubernetes : un pod <code>Guaranteed</code> sans contrôle du CPU peut malgré tout subir des temps d'attente. On mesure le jitter avec les percentiles et on compare avant et après déplacement. L'objectif n'est pas de réserver le plus de cœurs possible, mais de rendre le chemin critique prévisible et de documenter le budget de chaque composant.</p>
+<p>L'isolation ne protège pas seulement la performance : elle protège aussi la qualité de la détection. Un agent en manque de CPU ou en contention de disque retarde le traitement, remplit les buffers et perd des événements. Un collecteur qui écrit sur le disque de la base de données ou qui interroge l'API Kubernetes sans cache peut créer des pics visibles par les traders. Séparer les rôles, mesurer les percentiles et surveiller les pertes sont donc les deux faces de la même exigence. Sur les nœuds de trading, l'instrumentation doit être invisible dans le budget de latence convenu ; sur les nœuds de gestion, on peut accepter un budget plus large, mais la perte d'événements critiques reste une anomalie à traiter.</p>
+<h3 id="module-07--74-tuning-déploiement-progressif-slo-et-coût">7.4 Tuning, déploiement progressif, SLO et coût</h3>
+<p>Le meilleur événement est celui qui n'est jamais produit. Le tuning suit un ordre : supprimer la règle inutile, filtrer dans le noyau, agréger avant transport, exporter seulement ce qui est nécessaire, puis mesurer le résidu. Les mauvais réflexes sont connus : hook universel sur l'entrée des appels système, règle sur tous les namespaces, tout en L7, plusieurs agents sur le même hook, événements un par un vers le SIEM, buffer énorme pour « ne rien perdre ». Chacun de ces choix augmente le coût sans garantir la couverture. À l'inverse, supprimer une règle qui ne produit jamais d'action ou une politique redondante réduit le bruit et libère de la capacité pour les contrôles utiles.</p>
+<p>Le déploiement se fait par paliers réversibles : validation en laboratoire sur les noyaux et runtimes cibles, canari sur un nœud ou un namespace en observation seule, élargissement progressif avec comparaison à la ligne de base, puis enforcement uniquement après des critères de sortie mesurés. Les critères typiques sont une dérive p99 dans le seuil convenu avec le trading, un CPU agent sous budget, zéro perte sur les sources critiques, des faux positifs maîtrisés et un retour arrière testé. Le suivi inclut le CPU et la mémoire par agent, les événements par seconde, les pertes, l'occupation du buffer, la latence d'export, le retard de collecte, les erreurs de chargement BPF et l'âge de la dernière politique appliquée.</p>
+<p>Le coût ne s'arrête pas au CPU : il faut estimer le débit SIEM, le stockage chaud et froid, la bande passante et le temps d'investigation. À 1 Ko par événement et 1 000 événements par seconde, on dépasse 86 Go par jour avant indexation et réplication ; à 5 000 événements par seconde de 800 octets, on approche 345 Go par jour. La bonne réponse n'est pas seulement d'acheter du disque : il faut filtrer au bon endroit, agréger, séparer les classes de rétention et archiver compressé. Une règle qui produit cinquante alertes par jour pour aucun vrai positif coûte plus cher qu'elle ne protège, surtout si elle consomme l'attention de l'astreinte. À l'inverse, couper la collecte des sources critiques pour tenir un budget est un risque, pas une économie.</p>
+<p>Les exigences de conformité comme DORA et NIS2 rejoignent l'exploitation : maîtrise des changements, journalisation, preuve de surveillance, gestion des incidents et des tiers. Il faut documenter la rétention validée par la conformité, l'usage de l'UTC et de NTP, les accès, l'intégrité et les tests de restauration. Un budget de performance par charge, signé par la plateforme, la sécurité et le trading, est un outil de gouvernance : toute règle qui le dépasse passe en revue ou est désactivée, et un tableau de bord unique montre coût, pertes, couverture et SLO. C'est ce contrat explicite qui permet de dire non à l'accumulation d'instruments sans valeur.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--5-lapplication">5. L'application</h2>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un programme eBPF sur <code>openat</code> coûte-t-il beaucoup plus qu'un programme sur <code>execve</code>, même avec un code identique ?</li>
+<li>Un dashboard affiche un CPU agent à 2 % et pourtant des événements manquent. Quelles causes et quels indicateurs vérifiez-vous ?</li>
+<li>Pourquoi la moyenne de latence ne suffit-elle pas pour un moteur de trading, et quels percentiles et réglages système regardez-vous ?</li>
+<li>Décrivez trois leviers pour réduire le coût d'une détection sans perdre la couverture, et leurs limites.</li>
+<li>Quels critères de sortie et quelles métriques conditionnent le passage d'un canari à l'enforcement en production ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le coût dépend d'abord de la fréquence : <code>openat</code> est appelé des milliers à millions de fois par seconde, <code>execve</code> beaucoup moins. Chaque appel paie l'entrée du hook, le filtre et les accès aux maps ; le transport s'ajoute si l'événement passe. On mesure en appels/s × cycles par appel.</li>
+<li>Un CPU bas peut cacher un buffer saturé, un agent bloqué sur l'export, une rafale, un throttle cgroup ou une perte noyau silencieuse. Vérifiez drops Falco/Tetragon/Hubble, occupation buffer, latence d'export, backlog, throttles cgroup, charge de l'API/cache K8s et événements/s avant/après filtre. Un CPU moyen bas n'exclut pas une queue p99 élevée.</li>
+<li>La moyenne masque la queue : quelques requêtes lentes sont noyées dans beaucoup de requêtes rapides. Regardez p99/p99.9 et le jitter sur le chemin des ordres ; côté système, CPU, IRQ affinity, hyperthreads, migrations, NUMA, throttles et réseau. Comparez avec et sans instrumentation sur la même charge.</li>
+<li>Filtrer dans le noyau et supprimer les règles inutiles réduit le transport, pas le coût du hook ; agréger/échantillonner ou limiter L7 réduit le débit mais crée des angles morts à documenter ; déplacer agent et IRQ sur des cœurs housekeeping et supprimer les doublons réduit la contention mais exige un plan capacité et un contrôle des hyperthreads. Chaque levier est validé par tests positif/négatif et mesure p99.</li>
+<li>Critères : p99/p99.9 dans le budget convenu avec le trading, CPU/mémoire agents sous budget, pertes nulles sur les sources critiques, faux positifs maîtrisés, tests positifs/négatifs/non-régression réussis, rollback testé. Métriques : latence et jitter, CPU par nœud, événements/s, drops, buffer, latence d'export, erreurs de chargement, SLO et coût SIEM.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><h3 id="module-07--detail--70-comprendre-les-concepts">7.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong>
 Modules 1 à 4 lus (hooks, maps, ring buffer, coût, Falco/Tetragon) ; lire <code>top</code>/<code>pidstat</code>, <code>perf</code>, percentiles, Kubernetes. Pas de TP ; prévoir une VM de test.</p>
 </blockquote>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -296,10 +304,10 @@ Modules 1 à 4 lus (hooks, maps, ring buffer, coût, Falco/Tetragon) ; lire <cod
 <td>Sans fenêtre, mesure ni propriétaire, ce n'est pas un SLO.</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie.</strong> Instrumenter un moteur de trading avec eBPF revient à <strong>poser des capteurs sur un avion en vol</strong> : légers, bien placés, sans saturer la boîte noire ni gêner la combustion. Un capteur bavard transforme l'observation en panne. On mesure la surchauffe avant d'ajouter le suivant.</p>
 <p><strong>Enjeu hedge fund.</strong> La latence se paie en slippage, la variance en risque opérationnel. Une politique qui ajoute 100 µs p99 sur les ordres peut coûter plus que l'incident évité ; une sonde qui perd 20 % des événements donne une fausse assurance. Il faut <strong>chiffrer le compromis</strong> : surcoût mesuré, pertes mesurées, portée limitée, preuve et rollback.</p>
-<h2 id="71-ou-part-le-cout-dune-instrumentation-ebpf">7.1 Où part le coût d'une instrumentation eBPF</h2>
+<h3 id="module-07--detail--71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d'une instrumentation eBPF</h3>
 <pre><code class="language-text">événement noyau
    -&gt; hook (tracepoint/kprobe/LSM/cgroup/tc)   coût d'entrée + fréquence
    -&gt; programme eBPF (filtre, map lookups)     complexité, instructions, verifier
@@ -308,7 +316,7 @@ Modules 1 à 4 lus (hooks, maps, ring buffer, coût, Falco/Tetragon) ; lire <cod
    -&gt; agent (Falco/Tetragon/Cilium)            parsing, enrichissement, export
    -&gt; SIEM / stockage                          réseau, ingestion, rétention
 </code></pre>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Élément</th>
@@ -355,7 +363,7 @@ Modules 1 à 4 lus (hooks, maps, ring buffer, coût, Falco/Tetragon) ; lire <cod
 <td>latence d'export, backlog</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Mesurer, pas supposer.</strong> Comparez une charge de référence avec et sans instrumentation, sur le même noyau, la même charge, les mêmes réglages CPU. Utilisez un générateur de charge synthétique proche du profil de trading (rafales, faible latence, multicœur), puis <code>pidstat -w -u -t</code>, <code>perf stat</code>, <code>bpftrace</code> et vos métriques applicatives p50/p99/p99.9. Un écart de moyenne peut être faible alors que la queue p99 explose.</p>
 <pre><code class="language-bash">lscpu | grep -E 'CPU\(s\)|Thread|Core|NUMA|Model name'
 pidstat -w -u -t -p &quot;$(pgrep -f falco | head -1)&quot; 1 10
@@ -366,10 +374,10 @@ bpftool prog show | head
 <p><strong>Erreur de débutant</strong>
 Activer toutes les politiques Tetragon, toutes les règles Falco et la visibilité L7 Hubble « pour voir », puis conclure que eBPF est lent. Le coût vient rarement d'eBPF seul : il vient du cumul de hooks chauds, de règles redondantes, d'un buffer saturé et d'un export qui bloque. Mesurez chaque couche séparément avant de blâmer le noyau.</p>
 </blockquote>
-<h2 id="72-ring-buffer-pertes-devenements-et-dimensionnement">7.2 Ring buffer, pertes d'événements et dimensionnement</h2>
+<h3 id="module-07--detail--72-ring-buffer-pertes-dévénements-et-dimensionnement">7.2 Ring buffer, pertes d'événements et dimensionnement</h3>
 <p>Un ring buffer est une file circulaire partagée entre programmes noyau et agent utilisateur. Si le producteur écrit plus vite que le consommateur ne lit, des événements sont abandonnés. Le classeur n'est pas une garantie : les événements perdus ne sont pas rejoués.</p>
 <p><strong>Dimensionnement de base</strong> : débit = événements/s × taille moyenne d'événement. Si une sonde produit 20 000 événements/s de 250 octets, cela fait 5 Mo/s ; un buffer de 64 Mo offre environ 12 secondes de marge à débit constant. Mais une rafale x10 consomme la marge en ~1,2 s. Ajoutez le nombre de consommateurs, la latence de parsing/enrichissement et le temps de réveil de l'agent. Préférez <strong>filtre noyau + agrégation</strong> plutôt qu'un buffer géant : la mémoire eBPF est limitée et coûteuse.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -410,9 +418,9 @@ Activer toutes les politiques Tetragon, toutes les règles Falco et la visibilit
 <td>maps LRU, agrégation, clés bornées</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Preuve de perte</strong> : ne vous contentez pas d'un dashboard « OK ». Injectez une rafale contrôlée, comparez le nombre d'événements émis par un compteur de référence et le nombre reçu côté agent, alors que l'agent est chargé. Documentez le taux de perte et la latence d'export. En production, alertez sur toute perte non nulle pour les sources de sécurité critiques (Lecture de jeton, exec, refus réseau) et acceptez un échantillonnage explicite pour les sources de volume.</p>
-<h2 id="73-cpu-par-cur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</h2>
+<h3 id="module-07--detail--73-cpu-par-cœur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</h3>
 <p>La latence d'un moteur de trading dépend de la <strong>stabilité</strong> du cœur qui exécute le thread critique : interruptions réseau, ksoftirqd, migrations, hyperthreads voisins et agents de sécurité peuvent créer du jitter. eBPF s'exécute dans le contexte du processus ou du noyau au moment du hook : si le hook est sur un chemin chaud, il s'ajoute directement à ce thread. Les programmes de collecte et les agents, eux, tournent sur des cœurs choisis ; s'ils partagent un cœur avec la stratégie, la contention revient.</p>
 <ul>
 <li><strong>Séparer les rôles</strong> : réservez des cœurs « housekeeping » pour le système, les IRQ, les agents de sécurité et la collecte ; isolez les cœurs applicatifs avec <code>isolcpus</code>/<code>nohz_full</code>/<code>rcu_nocbs</code> ou des cpusets, selon votre distribution et votre plateforme.</li>
@@ -426,9 +434,9 @@ cat /proc/$(pgrep -f tetragon | head -1)/status | grep -E 'Cpus_allowed_list|Mem
 ps -eo pid,psr,pcpu,comm --sort=-pcpu | head
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>taskset -pc</code> montre l'affinité actuelle ; vérifiez qu'elle ne chevauche pas les cœurs de votre charge de marché. <code>Cpus_allowed_list</code> et <code>Mems_allowed_list</code> confirment le cpuset et le nœud NUMA. <code>ps -eo ... psr</code> indique sur quel cœur tournent les processus les plus gourmands ; un croisement avec les cœurs isolés est un signal d'alerte. Piège : déplacer un agent est inefficace si ses IRQ ou ses threads de collecte restent sur les cœurs critiques ; vérifiez aussi le throttling cgroup et les quotas Kubernetes.</p>
-<h2 id="74-tuning-des-hooks-des-filtres-et-des-regles">7.4 Tuning des hooks, des filtres et des règles</h2>
+<h3 id="module-07--detail--74-tuning-des-hooks-des-filtres-et-des-règles">7.4 Tuning des hooks, des filtres et des règles</h3>
 <p>Le meilleur événement est celui qui n'est jamais produit. Tunez dans cet ordre : <strong>supprimer</strong> la règle inutile, <strong>filtrer</strong> dans le noyau, <strong>agréger</strong> avant transport, <strong>exporter</strong> seulement ce qui est nécessaire, puis <strong>mesurer</strong> le résidu.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Mauvais réflexe</th>
@@ -468,9 +476,9 @@ ps -eo pid,psr,pcpu,comm --sort=-pcpu | head
 <td>la mémoire ne remplace pas la capacité de traitement</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Surveillez aussi la compatibilité noyau/CO-RE, le nombre de programmes par hook, <code>memlock</code>, les map lookups par événement et la fréquence de <code>bpf_trace_printk</code> (à proscrire en production). En cas de doute, mesurez l'impact d'une seule règle sur une charge synthétique avant de l'ajouter au ruleset.</p>
-<h2 id="75-deploiement-progressif-slo-et-cout">7.5 Déploiement progressif, SLO et coût</h2>
+<h3 id="module-07--detail--75-déploiement-progressif-slo-et-coût">7.5 Déploiement progressif, SLO et coût</h3>
 <p>Un rollout eBPF/sécurité se conduit comme un changement de production :</p>
 <ol>
 <li><strong>Laboratoire</strong> : validation fonctionnelle, tests positifs/négatifs, noyau et runtime cibles.</li>
@@ -495,7 +503,7 @@ Définissez un budget de performance par charge : par exemple « sur les nœuds 
 <p><strong>À savoir expliquer</strong>
 Pourquoi le coût d'eBPF dépend du hook et de la fréquence plus que du langage ; comment un ring buffer plein provoque des pertes silencieuses ; pourquoi la moyenne de latence est trompeuse ; et pourquoi pinning, IRQ et hyperthreads comptent autant que le nombre de cœurs.</p>
 </blockquote>
-<h2 id="76-quiz">7.6 Quiz</h2>
+<h3 id="module-07--detail--76-quiz">7.6 Quiz</h3>
 <ol>
 <li>Pourquoi un programme eBPF sur <code>openat</code> coûte-t-il beaucoup plus qu'un programme sur <code>execve</code>, même avec un code identique ?</li>
 <li>Un dashboard affiche un CPU agent à 2 % et pourtant des événements manquent. Quelles causes et quels indicateurs vérifiez-vous ?</li>
@@ -503,16 +511,16 @@ Pourquoi le coût d'eBPF dépend du hook et de la fréquence plus que du langage
 <li>Décrivez trois leviers pour réduire le coût d'une détection sans perdre la couverture, et leurs limites.</li>
 <li>Quels critères de sortie et quelles métriques conditionnent le passage d'un canari à l'enforcement en production ?</li>
 </ol>
-<details><summary>Réponses</summary>
-
-1. Le coût dépend d'abord de la fréquence : `openat` est appelé des milliers à millions de fois par seconde, `execve` beaucoup moins. Chaque appel paie l'entrée du hook, le filtre et les accès aux maps ; le transport s'ajoute si l'événement passe. On mesure en appels/s × cycles par appel.
-2. Un CPU bas peut cacher un buffer saturé, un agent bloqué sur l'export, une rafale, un throttle cgroup ou une perte noyau silencieuse. Vérifiez drops Falco/Tetragon/Hubble, occupation buffer, latence d'export, backlog, throttles cgroup, charge de l'API/cache K8s et événements/s avant/après filtre. Un CPU moyen bas n'exclut pas une queue p99 élevée.
-3. La moyenne masque la queue : quelques requêtes lentes sont noyées dans beaucoup de requêtes rapides. Regardez p99/p99.9 et le jitter sur le chemin des ordres ; côté système, CPU, IRQ affinity, hyperthreads, migrations, NUMA, throttles et réseau. Comparez avec et sans instrumentation sur la même charge.
-4. Filtrer dans le noyau et supprimer les règles inutiles réduit le transport, pas le coût du hook ; agréger/échantillonner ou limiter L7 réduit le débit mais crée des angles morts à documenter ; déplacer agent et IRQ sur des cœurs housekeeping et supprimer les doublons réduit la contention mais exige un plan capacité et un contrôle des hyperthreads. Chaque levier est validé par tests positif/négatif et mesure p99.
-5. Critères : p99/p99.9 dans le budget convenu avec le trading, CPU/mémoire agents sous budget, pertes nulles sur les sources critiques, faux positifs maîtrisés, tests positifs/négatifs/non-régression réussis, rollback testé. Métriques : latence et jitter, CPU par nœud, événements/s, drops, buffer, latence d'export, erreurs de chargement, SLO et coût SIEM.
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Détection, investigation et réponse à incident</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Projet : plateforme de détection et réponse →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le coût dépend d'abord de la fréquence : <code>openat</code> est appelé des milliers à millions de fois par seconde, <code>execve</code> beaucoup moins. Chaque appel paie l'entrée du hook, le filtre et les accès aux maps ; le transport s'ajoute si l'événement passe. On mesure en appels/s × cycles par appel.</li>
+<li>Un CPU bas peut cacher un buffer saturé, un agent bloqué sur l'export, une rafale, un throttle cgroup ou une perte noyau silencieuse. Vérifiez drops Falco/Tetragon/Hubble, occupation buffer, latence d'export, backlog, throttles cgroup, charge de l'API/cache K8s et événements/s avant/après filtre. Un CPU moyen bas n'exclut pas une queue p99 élevée.</li>
+<li>La moyenne masque la queue : quelques requêtes lentes sont noyées dans beaucoup de requêtes rapides. Regardez p99/p99.9 et le jitter sur le chemin des ordres ; côté système, CPU, IRQ affinity, hyperthreads, migrations, NUMA, throttles et réseau. Comparez avec et sans instrumentation sur la même charge.</li>
+<li>Filtrer dans le noyau et supprimer les règles inutiles réduit le transport, pas le coût du hook ; agréger/échantillonner ou limiter L7 réduit le débit mais crée des angles morts à documenter ; déplacer agent et IRQ sur des cœurs housekeeping et supprimer les doublons réduit la contention mais exige un plan capacité et un contrôle des hyperthreads. Chaque levier est validé par tests positif/négatif et mesure p99.</li>
+<li>Critères : p99/p99.9 dans le budget convenu avec le trading, CPU/mémoire agents sous budget, pertes nulles sur les sources critiques, faux positifs maîtrisés, tests positifs/négatifs/non-régression réussis, rollback testé. Métriques : latence et jitter, CPU par nœud, événements/s, drops, buffer, latence d'export, erreurs de chargement, SLO et coût SIEM.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Détection, investigation et réponse à incident</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Projet : plateforme de détection et réponse →</a></nav>
   </main>
   <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

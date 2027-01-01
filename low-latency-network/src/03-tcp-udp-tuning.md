@@ -1,5 +1,116 @@
 # Module 3 : TCP/UDP et tuning socket
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+TCP et UDP sont deux contrats de livraison :
+
+- **TCP** = recommandé avec accusé de réception : fiable et ordonné, mais une perte bloque les messages suivants (*head-of-line blocking*).
+- **UDP** = carte postale : pas de garantie, mais pas d'attente ; l'application gère les trous de séquence. C'est la norme du market data multicast.
+
+Deux mécanismes expliquent la plupart des lenteurs « inexpliquées » :
+
+- **Nagle + ACK différé** peuvent ajouter jusqu'à ~40 ms à un petit message → activez `TCP_NODELAY` sur un flux d'ordres.
+- **BDP = débit × RTT** : la quantité d'octets à garder « en vol ». Sur 10 Gbit/s avec 80 µs de RTT, il faut 100 000 octets de fenêtre ; en dessous, le débit plafonne même si le lien est rapide.
+
+![BDP : le débit multiplié par le RTT donne la quantité de données à garder en vol](assets/09-bdp.svg)
+
+## 3. La construction mentale
+
+![TCP, UDP, fenêtre et BDP](assets/diagrams/tcp-udp.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Deux contrats différents : fiabilité contre fraîcheur**
+- **3.2 BDP, fenêtres et contrôle de congestion**
+- **3.3 Options socket : Nagle, ACK, pacing, TSQ et zerocopy**
+- **3.4 Agrégation, segmentation et MTU : ce qui retarde les petits paquets**
+- **3.5 Diagnostic et pièges fréquents**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:tcp-congestion -->
+
+### 3.1 Deux contrats différents : fiabilité contre fraîcheur
+
+**TCP** (Transmission Control Protocol) garantit un flux fiable et ordonné : établissement en trois messages (`SYN`, `SYN-ACK`, `ACK`), numéros de séquence, accusés de réception cumulatifs, retransmission en cas de perte, contrôle de congestion et de flux. Ce confort a un prix : une perte déclenche une retransmission après un délai qui se compte en millisecondes, et tant que le segment manquant n'est pas reçu, les suivants restent bloqués dans les buffers de réception même s'ils sont arrivés. C'est le **head-of-line blocking** (blocage en tête de file). Pour un flux d'ordres, ce comportement est généralement souhaitable : un ordre doit arriver, être acquitté et rester idempotent. **UDP** (User Datagram Protocol) supprime la connexion, les accusés et le contrôle de congestion : chaque datagramme est indépendant. Pour le market data multicast, c'est la norme, car la fraîcheur prime sur la complétude : mieux vaut détecter un **gap** (trou de séquence) et récupérer par snapshot ou rejeu que bloquer tout le flux derrière un paquet perdu.
+
+Le choix dépend donc du **contrat** applicatif, pas d'une préférence technique. Un flux de prix peut accepter une perte visible mais bornée, à condition que l'application gère numéros de séquence, détection de trou, duplication et récupération. Un flux d'ordres préfère la fiabilité, mais celle-ci ne dispense pas de concevoir des messages idempotents et de prévoir les doublons en cas de retransmission applicative. Un transport fiable ne garantit pas non plus la **fraîcheur** : un message livré fidèlement peut arriver trop tard pour être exploitable.
+
+La machine à états TCP a des conséquences directes sur la latence. Le handshake coûte un aller-retour, ce qui est inacceptable au moment critique : on maintient donc un **pool de connexions** déjà établies, dont on teste la santé en continu. `TCP_FASTOPEN` permet d'envoyer des données dans le `SYN`, mais le support des équipements intermédiaires est incertain. À la fermeture, `TIME_WAIT` dure traditionnellement `2 × MSL` (Maximum Segment Lifetime, durée de vie maximale d'un segment), souvent 60 secondes sous Linux, pour éviter qu'un ancien segment contamine une nouvelle connexion. Multiplier les connexions courtes épuise les ports et remplit les tables ; pour un flux de trading, la persistance est la bonne réponse.
+
+Les files d'écoute méritent aussi un contrôle. `ss -lnt` affiche `Recv-Q` (demandes en attente d'acceptation) et `Send-Q` (taille maximale). Un `Recv-Q` proche de `Send-Q` signifie que l'application n'accepte pas assez vite, et les `SYN` suivants peuvent être perdus ; les compteurs `ListenOverflows` et `ListenDrops` de `nstat -az` le confirment. Réglez `net.core.somaxconn` et `net.ipv4.tcp_max_syn_backlog` de façon cohérente, mais surtout acceptez vite. Sur les sockets établies, `ss -tin` donne `cwnd`, `ssthresh`, `rtt`, `rttvar`, `minrtt`, `bytes_retrans`, `unacked` et `rwnd` ; ces chiffres permettent de distinguer une perte, un récepteur saturé et un délai réseau.
+
+### 3.2 BDP, fenêtres et contrôle de congestion
+
+Le **BDP** (Bandwidth-Delay Product, produit bande passante × délai) est la quantité de données qu'il faut avoir « en vol » pour remplir un lien : `BDP = débit × RTT`. Le **RTT** (Round-Trip Time, temps d'aller-retour) est mesuré par TCP et visible dans `ss -ti`. Le débit utile d'une connexion est borné par `min(cwnd, rwnd) / RTT`, où `cwnd` est la fenêtre de congestion gérée par l'émetteur et `rwnd` la fenêtre de réception annoncée par le destinataire. La capacité du lien plafonne le tout. Sur un lien 10 Gbit/s avec 80 µs de RTT, le BDP vaut 100 000 octets, soit environ 70 segments de 1 448 octets (la taille MSS, Maximum Segment Size, usuelle avec Ethernet). Sans **window scaling** (RFC 7323), la fenêtre TCP maximale est de 65 535 octets, ce qui plafonne le débit à `65 535 × 8 / 80 µs ≈ 6,5 Gbit/s` même avec un lien 10 Gbit/s.
+
+Le piège se multiplie sur les longues distances. Pour un WAN à 1 Gbit/s et 25 ms de RTT, le BDP est de 3 125 000 octets, soit environ 2 160 segments de 1 448 octets. Si `tcp_rmem` laisse la fenêtre à 128 Ko, le débit plafonne à `128 000 × 8 / 25 ms ≈ 41 Mbit/s`. Le réflexe « le lien est rapide mais le débit est bas » commence donc par la vérification de `rwnd` et `cwnd`, pas par le CPU. Un buffer trop petit limite le débit ; un buffer trop grand ajoute de la latence de file et masque la congestion. Les réglages doivent être cohérents à tous les niveaux : rings NIC, `net.core.rmem_max`, `net.core.wmem_max`, `net.ipv4.tcp_rmem`, `net.ipv4.tcp_wmem`, `net.ipv4.tcp_mem`, et par socket `SO_RCVBUF`/`SO_SNDBUF`. Attention, le noyau double la valeur demandée par socket et impose un minimum, et positionner `SO_RCVBUF` désactive l'autotuning pour cette socket.
+
+Les algorithmes de congestion changent le comportement sous charge. Les algorithmes **loss-based** comme CUBIC, défaut de nombreux systèmes Linux, augmentent `cwnd` jusqu'à une perte puis la réduisent : simples et éprouvés, ils remplissent les buffers pour sonder la capacité et ajoutent donc de la latence sur un réseau local sans perte. **BBR** (Bottleneck Bandwidth and Round-trip propagation time) estime le débit et le RTT minimal pour viser la bande passante sans maintenir de file ; il suppose un `minrtt` propre et peut se montrer agressif face à d'autres flux. **ECN** (Explicit Congestion Notification) et **DCTCP** (Data Center TCP) réagissent à un marquage plutôt qu'à une perte, mais exigent un support de bout en bout et des équipements compatibles. Enfin, on peut choisir l'algorithme par socket avec `TCP_CONGESTION` et limiter les octets non envoyés avec `TCP_NOTSENT_LOWAT` ; toute modification se valide sous charge réelle en regardant `rtt`, `retrans` et le p99, pas seulement le débit.
+
+### 3.3 Options socket : Nagle, ACK, pacing, TSQ et zerocopy
+
+L'algorithme de **Nagle** regroupe les petits envois tant qu'un accusé de réception n'est pas revenu ; le **delayed ACK** retarde l'accusé de réception de l'autre côté. Leur combinaison peut ajouter jusqu'à environ 40 ms à un petit message : c'est le piège classique du trader qui envoie un ordre minuscule et attend. `TCP_NODELAY` désactive Nagle : les petits messages partent immédiatement, au prix d'un plus grand nombre de paquets. C'est généralement le bon réglage pour un flux d'ordres et un acquittement, mais pas nécessairement pour un flux en gros volume où Nagle améliore l'efficacité. `TCP_QUICKACK` réduit l'attente d'acquittement, mais son effet est transitoire et doit être réarmé. `TCP_USER_TIMEOUT` borne le temps avant d'abandonner une connexion bloquée, retransmissions comprises, tandis que `SO_KEEPALIVE` détecte une connexion morte avec des délais par défaut de l'ordre de plusieurs heures et ne remplace pas un heartbeat applicatif.
+
+Le **pacing** consiste à espacer les envois pour ne pas déverser d'un coup une fenêtre entière. Une rafale remplit le qdisc (file d'attente de discipline de sortie), le ring d'émission et les buffers des switches, créant une file pour son propre flux et pour les autres. Linux propose le pacing via BBR, les qdisc `fq` et `fq_codel`, ou `SO_TXTIME` avec un qdisc de type ETF ou taprio (Time-Sensitive Networking). Le piège est symétrique : un pacing trop lent ajoute de la latence, un pacing mal aligné sur le débit du lien crée des micro-rafales. Mesurez le p99 et la gigue, pas seulement le débit moyen.
+
+**TSQ** (TCP Small Queues) limite les octets d'un socket en attente dans le qdisc et le pilote, via `net.ipv4.tcp_limit_output_bytes` (typiquement 1 Mo, valeurs plus basses sur un chemin de latence). Le noyau n'empile plus des mégaoctets au nom d'un seul flux : la contre-pression revient à l'application et la latence d'émission reste bornée. Pour un flux d'ordres, quelques dizaines de Ko sont souvent pertinents. Conséquence pratique : `send()` peut bloquer plus tôt, ce qui impose un mode non bloquant, `epoll` et un tampon applicatif dimensionné. `TCP_NOTSENT_LOWAT` applique la même idée au niveau socket en limitant les octets non encore envoyés.
+
+Le **zerocopy** évite certaines copies entre espace utilisateur et espace noyau : `MSG_ZEROCOPY`, `sendfile` ou `splice` selon les cas. C'est utile pour de gros volumes, mais la gestion des buffers et des complétions est coûteuse et le gain est souvent nul ou négatif pour un ordre de 200 octets. De même, l'horodatage par `SO_TIMESTAMPING` permet de dater les paquets au plus près de la NIC (mode matériel) ou du noyau (mode logiciel). Sans lui, la mesure inclut le réveil, l'ordonnanceur et les copies, et on ne peut pas distinguer le réseau de l'application.
+
+### 3.4 Agrégation, segmentation et MTU : ce qui retarde les petits paquets
+
+**TSO** (TCP Segmentation Offload), **GSO** (Generic Segmentation Offload) et **GRO** (Generic Receive Offload) regroupent ou découpent des segments pour réduire le coût par paquet. **LRO** (Large Receive Offload) fait la même agrégation au niveau matériel. Le bénéfice est réel pour le débit CPU, mais l'effet secondaire est important sur un chemin de trading : un petit paquet peut être retardé par l'agrégation, et une capture peut montrer des paquets fusionnés qui ne ressemblent plus à ce qui circule sur le fil. Mesurez avec et sans, et désactivez sélectivement si le profil est composé de petits messages ou si l'horodatage matériel est utilisé.
+
+Les **jumbo frames** (trames de plus grande taille, MTU 9 000 au lieu de 1 500) réduisent le nombre de paquets et le coût par octet. Elles exigent un MTU cohérent de bout en bout, y compris sur les switches, les VLAN et les overlays. Un MTU mal aligné provoque de la fragmentation, des paquets jetés ou des pertes silencieuses, notamment lorsqu'un en-tête d'encapsulation s'ajoute. Choisissez le MTU en fonction du plus petit paquet critique et de l'infrastructure réellement traversée, pas de la valeur maximale supportée par la NIC.
+
+Enfin, les buffers de socket et les ring NIC ne sont pas indépendants. Un `rwnd` généreux sur un ring étroit, ou un ring large avec un `rwnd` fermé, déplace le goulot sans le supprimer. Dimensionnez l'ensemble à partir du BDP et du profil de trafic, puis vérifiez par la mesure : occupation des files, `unacked`, `rtt`, retransmissions et p99. Les valeurs par défaut sont un point de départ, pas une configuration.
+
+### 3.5 Diagnostic et pièges fréquents
+
+Les outils de diagnostic TCP se lisent par session et par delta. `ss -tin` montre l'état d'une socket : fenêtres, RTT, retransmissions et files. `nstat -az` expose les compteurs agrégés comme `TcpRetransSegs`, `TcpExtTCPTimeouts`, `TcpExtListenOverflows` ou `TcpExtTCPAbortOnTimeout`. `ss -tan` donne les états de la machine à états, utile pour repérer une accumulation de `TIME_WAIT` ou de `CLOSE_WAIT`. Un `cwnd` qui ne croît pas, des `unacked` persistants ou un `rwnd` proche de zéro orientent immédiatement le diagnostic. Attention : `ss` est un instantané, il ne remplace pas une série temporelle.
+
+```bash
+ss -tin
+nstat -az | grep -E 'TcpRetrans|Listen|Abort'
+sysctl net.ipv4.tcp_rmem net.ipv4.tcp_wmem net.core.rmem_max
+```
+
+Les pièges les plus fréquents : augmenter tous les buffers « pour la latence » et créer du bufferbloat ; oublier le window scaling ou laisser un `rwnd` trop petit sur un lien rapide et long ; croire que `TCP_NODELAY` remplace le dimensionnement du BDP ; activer `tcp_tw_reuse` comme solution à un flux de trading alors que la persistance des connexions est la vraie réponse ; confondre débit et fraîcheur ; ou mesurer sans vérifier que les rings NIC et les buffers de socket sont cohérents. Un dernier piège est de régler un paramètre noyau sans redémarrer l'application ou sans vérifier que la socket a bien hérité du réglage.
+
+> **À retenir** : TCP échange fiabilité et ordre contre retransmission et blocage en tête de file ; UDP échange garantie contre fraîcheur et récupération applicative. Le BDP fixe les octets en vol et donc les fenêtres et buffers, tandis que `TCP_NODELAY`, le pacing, TSQ et l'horodatage matériel agissent sur des coûts différents. Dimensionnez avec le BDP, lisez `ss -tin` et `nstat`, et validez chaque réglage sous charge réelle.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre les coûts du stack TCP/UDP et les options qui influencent la latence.
+- Dimensionner les buffers avec le produit bande passante × délai (BDP) et éviter les pièges de l'autotuning.
+- Utiliser `TCP_NODELAY`, `SO_BUSY_POLL`, l'horodatage, le pacing et le zerocopy à bon escient.
+- Réaliser le TP 3 : calculer le BDP et les buffers recommandés pour plusieurs chemins.
+
+**Mise en pratique guidée**
+
+- **3.2 TP 3 : Dimensionner le BDP et les buffers** — calculer le BDP, le buffer socket recommandé et le nombre de paquets en vol pour deux chemins.
+
+## 6. La vérification
+
+1. Pourquoi `TCP_NODELAY` est-il souvent activé pour les ordres ?
+2. Qu'est-ce que le BDP, et comment dimensionne-t-il un buffer ?
+3. Quel est le compromis du busy polling ?
+4. Pourquoi le zerocopy n'est-il pas toujours plus rapide ?
+5. Comment vérifier que l'horodatage matériel est réellement utilisé ?
+
+> **À retenir**
+> Le tuning socket est un compromis entre **latence, débit, mémoire et CPU**. Partez du BDP et du profil de messages, activez les options par socket, et validez chaque changement avec des mesures de queue et de tail latency.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre les coûts du stack TCP/UDP et les options qui influencent la latence.
@@ -267,3 +378,4 @@ En incident réel : un « lien rapide mais débit faible » se diagnostique d'ab
 
 > **À retenir**
 > Le tuning socket est un compromis entre **latence, débit, mémoire et CPU**. Partez du BDP et du profil de messages, activez les options par socket, et validez chaque changement avec des mesures de queue et de tail latency.
+<!-- DETAIL:FIN -->

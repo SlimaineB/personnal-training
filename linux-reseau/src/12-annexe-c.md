@@ -1,5 +1,25 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les sources primaires (documentation du noyau, manuels, RFC, publications des éditeurs) priment sur les tutoriels et articles de blog, souvent datés ou simplifiés. Vérifiez la version et la date de chaque source. - **Documentation du noyau Linux** (`kernel.org/doc/html/latest/`) : `admin-guide/`, `networking/`, `filesystems/`, `cgroup-v2.rst`, `mm/`, `trace/`, `bpf/`. En particulier `networking/nf_conntrack-sysctl.rst`, `networking/ip-sysctl.rst`, `networking/nftables.rst` et `admin-guide/cgroup-v2`.
+- **Pages de manuel Linux** (`man7.org/linux/man-pages/`) : `ip(8)`, `ss(8)`, `ip-netns(8)`, `bridge(8)`, `tc(8)`, `nft(8)`, `iptables(8)`, `auditctl(8)`, `ausearch(8)`, `journalctl(1)`, `systemd.exec(5)`, `systemd.resource-control(5)`, `systemd.mount(5)`, `capabilities(7)`, `namespaces(7)`, `cgroups(7)`, `seccomp(2)`, `fsync(2)`, `write(2)`, `socket(7)`, `tcp(7)`, `proc(5)`.
+- **LWN.net** et **Linux Weekly News** pour les changements noyau (cgroups, netfilter, io_uring, scheduling) ; toujours vérifier la version concernée.
+- **nftables** : site `nftables.org`, wiki `wiki.nftables.org`, exemples de la distribution (`/usr/share/doc/nftables/examples/`), manuel `nft(8)`.
+- **systemd** : manuels `systemd.exec`, `systemd.service`, `systemd-networkd`, `systemd-resolved`, `journald.conf`, `systemd-analyze` (`freedesktop.org/software/systemd/man/`).
+- **auditd** : documentation `linux-audit.com` (projet), manuels `audit.rules(7)`, `augenrules(8)`, `aureport(8)`.
+
+## Parcours du chapitre
+
+- Noyau Linux et système
+- Réseau et protocoles
+- Stockage, systèmes de fichiers et I/O
+- Sécurité, audit et réponse à incident
+- Outils à connaître
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les sources primaires (documentation du noyau, manuels, RFC, publications des éditeurs) priment sur les tutoriels et articles de blog, souvent datés ou simplifiés. Vérifiez la version et la date de chaque source.
 
 ## Noyau Linux et système
@@ -43,3 +63,4 @@ Les sources primaires (documentation du noyau, manuels, RFC, publications des é
 - **Conteneurs/CI** : `containerd`/`crictl`, `runc`, `docker`/`podman`, `kubectl`, `kind`/`k3s` pour les labs ; outils de scan d'images et de configuration selon la chaîne d'outils de l'organisation.
 
 > **Conseil de lecture** : pour chaque outil, lisez la documentation de la version installée (`--help`, changelog) et testez sur une VM jetable avant d'appliquer en production. Les commandes et options évoluent plus vite que les principes.
+<!-- DETAIL:FIN -->

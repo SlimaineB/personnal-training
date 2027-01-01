@@ -1,5 +1,105 @@
 # Module 1 : Projet Python moderne et uv
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un script isolé fonctionne tant que les dépendances et la version de Python sont installées sur votre machine. Dès que deux personnes ou une machine de CI doivent obtenir le même comportement, il faut séparer l'intention, les versions exactes et l'environnement d'exécution. Ce chapitre condense le module 1 : `pyproject.toml`, `uv.lock`, `.venv`, les commandes `uv` quotidiennes et l'outillage qui rend un dépôt lisible.
+
+## 2. L'intuition
+
+> **À retenir** : `pyproject.toml` déclare l'intention, `uv.lock` fige les versions et les hashes, `.venv` exécute ; `uv sync --locked` est la règle en CI (ou `--frozen` après `uv lock --check`) ; un build ne vaut que si la wheel est testée dans un environnement neuf ; l'outillage local et la CI doivent lancer exactement les mêmes commandes.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 1 : Projet Python moderne et uv](assets/parcours/01-projet-moderne-uv.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Le trio pyproject, lock et environnement**
+- **2.2 Résolution, synchronisation et dépannage**
+- **2.3 Reproductibilité : wheels, hashes et artefact réel**
+- **2.4 Outillage intégré et conventions de dépôt**
+
+## 4. Le mécanisme réel
+
+### 2.1 Le trio pyproject, lock et environnement
+
+Le **projet** Python moderne est décrit par `pyproject.toml` : nom, version, version de Python requise, dépendances, points d'entrée, configuration des outils et backend de construction. Ce fichier exprime des **contraintes** et une intention, par exemple `pydantic>=2.8,<3`. Le **fichier de verrouillage** `uv.lock` enregistre le résultat exact de la **résolution** : versions précises de chaque paquet direct et transitif, provenance, hashes et marqueurs de plateforme. Le dossier `.venv` est l'**environnement virtuel** qui contient effectivement les paquets installés pour ce projet ; il ne décrit pas les dépendances et ne doit jamais être versionné.
+
+On peut résumer ce trio par une analogie de cuisine : `pyproject.toml` est la recette avec les tolérances sur les ingrédients ; `uv.lock` est le bon de livraison figé avec les lots et leurs empreintes ; `.venv` est la cuisine préparée ; `uv run` consiste à cuisiner et servir dans cette cuisine précise. Une **dépendance directe** est un paquet que votre code déclare ou importe (`pydantic`) ; une **transitive** est un paquet dont dépend une dépendance directe (`pydantic-core`, `annotated-types`). Vous ne les écrivez pas dans `pyproject.toml`, mais elles apparaissent dans le lock.
+
+`uv` est un gestionnaire de projets, d'environnements, d'outils et de versions de Python écrit en Rust. Il remplace confortablement une combinaison `pip` + `venv` + `pip-tools` + `pyenv` pour la plupart des flux, tout en restant compatible avec les standards (`pyproject.toml`, index PyPI, wheels, sdist). L'**environnement virtuel** isole un projet des paquets système et des autres projets ; sans lui, deux applications qui exigent des versions incompatibles de la même bibliothèque finissent par casser l'une ou l'autre. Le **layout `src/`** place le paquet dans `src/<nom_paquet>/` pour que les tests importent le paquet installé et non un dossier local homonyme.
+
+Les commandes de création et de vie quotidienne sont peu nombreuses. `uv init --package --python 3.12 order-pipeline` crée `pyproject.toml`, `README.md`, `src/order_pipeline/__init__.py`, `.python-version`, `[project.scripts]`, `[build-system]` et éventuellement un dépôt Git ; `uv init --app` crée une application non empaquetée (`main.py` à la racine, sans `[build-system]`). `uv add pydantic pandas pyarrow` résout, ajoute la dépendance, met à jour `uv.lock` et synchronise `.venv`. `uv add --dev pytest ruff pyright` place les outils dans un groupe de développement. `uv remove` retire une dépendance et met le lock à jour. `uv sync` recrée l'environnement depuis le lock ; `uv run` exécute une commande dans l'environnement du projet en synchronisant si nécessaire ; `uv build` produit une wheel et une archive source dans `dist/`.
+
+### 2.2 Résolution, synchronisation et dépannage
+
+Il faut séparer mentalement deux phases que `uv` enchaîne souvent. La **résolution** part des contraintes de `pyproject.toml`, interroge les métadonnées de l'index, choisit une version pour chaque paquet et écrit le résultat dans `uv.lock`. Si deux contraintes sont incompatibles, par exemple votre projet exige `pydantic>=2.8,<3` et une bibliothèque exige `pydantic<2.7`, la résolution échoue **avant** toute installation avec un graphe expliquant le conflit. La **synchronisation** lit le lock et rend `.venv` conforme : elle installe les wheels, retire les paquets absents du lock et vérifie les hashes.
+
+Le comportement des options compte en CI. `uv sync --locked` échoue si `pyproject.toml` a changé sans que le lock ait été régénéré ; `--frozen` utilise le lock tel quel sans le vérifier ; `uv run` synchronise implicitement par défaut, ce qui peut modifier l'environnement si le lock n'est pas à jour. En CI, préférez `uv sync --locked` pour détecter une dérive au lieu de la corriger silencieusement ; `--frozen` n'est adapté qu'après une vérification explicite du lock (`uv lock --check`). `uv lock --check` ne résout rien : il renvoie un code non nul si le lock ne correspond plus aux contraintes, ce qui en fait un excellent garde-fou avant le build.
+
+| Commande | Rôle | Piège associé |
+|---|---|---|
+| `uv tree` | Affiche le graphe résolu | Version attendue absente du lock |
+| `uv lock --check` | Vérifie la cohérence lock/pyproject | Lock modifié à la main ou oublié |
+| `uv sync --frozen` | Synchronise sans changer le lock | Lock périmé mais accepté |
+| `uv sync --locked` | Refuse un lock incohérent | À privilégier en CI |
+| `uv run pytest` | Exécute dans `.venv` | Synchronisation implicite |
+| `uv build` | Produit wheel et sdist | Tester la wheel dans un venv neuf |
+
+Pour diagnostiquer, vérifiez d'abord l'interpréteur réellement utilisé : `uv run python -c "import sys; print(sys.executable, sys.prefix)"`. Si `sys.prefix` ne pointe pas vers le `.venv` du projet, la commande n'a pas été lancée depuis la racine ou avec le bon `pyproject.toml`. Ensuite `uv tree` montre l'origine des versions, `uv lock --check` la cohérence, et `uv sync -v` détaille résolution et synchronisation. Ne supprimez jamais `uv.lock` pour « que ça passe » : vous perdez la reproductibilité et masquez un conflit qu'il faudra résoudre tôt ou tard.
+
+Les **workspaces** uv regroupent plusieurs paquets dans un même lock (`members = ["packages/*"]`, puis `uv sync --all-packages`). Ils réduisent les versions divergentes dans un monorepo, mais ajoutent de la complexité ; adoptez-les seulement quand plusieurs paquets partagent réellement des dépendances et un cycle de livraison. Pour un script jetable, `uv init --script` et les dépendances déclarées en en-tête permettent un fichier autonome sans projet complet.
+
+### 2.3 Reproductibilité : wheels, hashes et artefact réel
+
+Un lock ne fixe pas seulement des numéros de version : il fixe la provenance et l'intégrité des artefacts. Une **wheel** (`*.whl`) est une archive précompilée dont le nom encode l'implémentation Python, la version, l'ABI et la plateforme ; son installation est rapide et ne demande pas de compilateur. Un **sdist** (`*.tar.gz`) contient les sources et exige un backend de build pour produire une wheel. Si aucune wheel compatible n'existe, `uv` télécharge le sdist et tente une compilation locale, ce qui peut échouer dans une image Docker minimale faute de compilateur ou d'en-têtes. C'est une cause classique de « ça marche sur mon poste mais pas en CI ».
+
+Les **hashes** détectent une archive modifiée ou une réponse d'index inattendue ; ils ne prouvent ni l'absence de vulnérabilité ni la qualité du paquet. Pour une application déployée, `uv.lock` est la référence ; pour une bibliothèque publiée, déclarez dans `pyproject.toml` des bornes larges mais testées (`pydantic>=2.8,<3`) afin de ne pas bloquer les utilisateurs, et laissez le lock fixer les versions exactes de votre propre CI. Distinguez les **extras** (`[project.optional-dependencies]`, fonctionnalités optionnelles proposées aux utilisateurs) des **groupes de dépendances** (`[dependency-groups]`, outils de développement non installés chez les consommateurs).
+
+`uv build` crée un environnement de build isolé, installe le backend déclaré (`hatchling`, par exemple) puis produit la wheel et le sdist. La wheel contient les modules, les métadonnées, les dépendances, les hashes et les points d'entrée générés depuis `[project.scripts]`. Un backend qui oublie un dossier de données produit une wheel qui passe les tests depuis le dépôt mais échoue une fois installée. Testez donc toujours l'artefact réel dans un environnement neuf : `uv build`, puis installation de `dist/*.whl` dans un `.venv` temporaire et exécution de la commande ou des tests de fumée. Un build vert ne prouve pas que le paquet livré fonctionne.
+
+En CI et en Docker, une séquence robuste consiste à copier d'abord `pyproject.toml` et `uv.lock`, exécuter `uv sync --locked --no-install-project`, copier le code, puis `uv sync --locked`. Cette séparation exploite le cache de couches Docker et garantit que les dépendances ne changent pas entre deux builds. Pour une image de conteneur, utilisez un utilisateur non root et retirez les outils de développement inutiles. Ne committez jamais de secret dans `pyproject.toml`, les tests ou les caches ; un fichier `.env` local reste hors du dépôt.
+
+### 2.4 Outillage intégré et conventions de dépôt
+
+Un dépôt sain contient au minimum `pyproject.toml`, `uv.lock`, `.python-version`, `README.md`, un `.gitignore` excluant `.venv/`, `__pycache__/`, les caches d'outils et `dist/`, un dossier `src/<paquet>/`, un dossier `tests/` et une configuration de hooks. Les noms suivent des conventions stables : `snake_case` pour modules, fonctions et variables, `PascalCase` pour les classes, `MAJUSCULES` pour les constantes. Évitez les modules fourre-tout comme `utils.py`, les imports circulaires et les effets de bord à l'import.
+
+**ruff** remplace flake8, isort, pyupgrade et une partie de pylint : il fait le lint et le formatage très vite. **pyright** ou **mypy** vérifient les types ; commencez en mode standard sur `src/`, puis durcissez les modules critiques avec `strict`. **pre-commit** exécute lint, formatage, détection de secrets et tests rapides avant chaque commit ; la CI rejoue les mêmes commandes pour ne pas dépendre de la discipline locale. **pytest** reste le standard de test ; `unittest` de la bibliothèque standard suffit pour de petits scripts sans dépendance.
+
+Un **point d'entrée** déclaré dans `[project.scripts]` crée une commande installable qui appelle une fonction `main()`. Gardez `main()` mince : analyser les arguments, charger et valider la configuration, appeler la logique métier, traduire les erreurs en code de sortie. Le module `cli.py` orchestre, il ne contient pas le calcul ; cette séparation permet de tester la logique sans CLI et de la réutiliser depuis un job ou une API.
+
+Comprendre l'**import** aide à diagnostiquer les conflits : Python cherche d'abord le nom dans `sys.modules`, puis parcourt `sys.path` dans l'ordre, exécute le module une fois et l'inscrit dans le cache. Un module aux effets de bord au niveau supérieur ne les exécute qu'une fois par processus, mais rend les tests dépendants de l'ordre. Le layout `src/` protège de la collision entre le dossier courant et le paquet installé. Pour savoir quel fichier est réellement chargé, `python -c "import module; print(module.__file__)"` et l'affichage de `sys.path` répondent immédiatement.
+
+**Pièges** : lancer `pip install` dans un `.venv` géré par uv sans mettre à jour le lock ; modifier `pyproject.toml` à la main puis oublier `uv lock` ; committer `.venv/` ; utiliser `--no-sync` en CI et tester avec d'autres versions ; dépendre d'un index privé sans le déclarer ; accepter une dépendance transitive sans regarder sa licence ou sa provenance. Relisez toujours le diff de `uv.lock` lors d'une mise à jour de dépendances, et faites tourner les tests sur la wheel construite.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Créer un projet Python reproductible avec `pyproject.toml`, un environnement virtuel et un fichier de verrouillage.
+- Utiliser `uv` au quotidien : `init`, `add`, `remove`, `sync`, `lock`, `run`, `build`, groupes de dépendances et outils.
+- Structurer un dépôt avec le layout `src/`, des modules clairs et des points d'entrée déclarés.
+- Configurer ruff, mypy/pyright, pre-commit et une CI qui exécute les mêmes commandes que le poste de développement.
+- Réaliser le TP 1 : initialiser un projet uv et une CLI minimale typée.
+
+**Mise en pratique guidée**
+
+- **1.4 TP 1 : Initialiser un projet uv et une CLI minimale** — créer un projet `task-cli`, ajouter une commande, comprendre le lock et exécuter un premier script typé.
+
+## 6. La vérification
+
+1. Quelle différence entre `pyproject.toml` et `uv.lock` ?
+2. Pourquoi `uv sync --locked` est-il préférable en CI ?
+3. À quoi servent les groupes de dépendances par rapport aux extras ?
+4. Pourquoi éviter `pip install` dans un projet géré par uv ?
+5. Que doit contenir une fonction `main()` de CLI et que ne doit-elle pas contenir ?
+
+> **À retenir**
+> Un projet Python moderne est **déclaré** (`pyproject.toml`), **verrouillé** (`uv.lock`), **isolé** (`.venv`) et **outillé** (ruff, typage, tests, CI). `uv` rend ces étapes rapides et cohérentes ; la discipline consiste à ne jamais contourner le lock ni mélanger les environnements.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Créer un projet Python reproductible avec `pyproject.toml`, un environnement virtuel et un fichier de verrouillage.
@@ -340,3 +440,4 @@ uv run task-cli "verifier le lock" --priority 2
 
 > **À retenir**
 > Un projet Python moderne est **déclaré** (`pyproject.toml`), **verrouillé** (`uv.lock`), **isolé** (`.venv`) et **outillé** (ruff, typage, tests, CI). `uv` rend ces étapes rapides et cohérentes ; la discipline consiste à ne jamais contourner le lock ni mélanger les environnements.
+<!-- DETAIL:FIN -->

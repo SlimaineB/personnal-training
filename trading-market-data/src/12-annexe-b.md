@@ -1,5 +1,42 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- [ ] Venues, sessions, symboles, horaires et règles de marché documentés.
+- [ ] Schémas de messages, versions, champs obligatoires et séquences.
+- [ ] Flux market data : snapshot, incréments, gaps, récupération, fraîcheur.
+- [ ] Flux ordres : envoi, accusé, exécution, annulation, amendement, rejet.
+- [ ] Idempotence, identifiants, cache, réconciliation et rejeu.
+- [ ] Contrôles pré-trade : quantité, notionnel, position, prix, débit, compte.
+- [ ] Kill switch, limites de secours, séparation des rôles.
+- [ ] Stockage : schéma, partitionnement, compression, rétention, rejeu.
+- [ ] Latence : budget par étage, horloges, mesure, SLO.
+- [ ] Sécurité : identités, secrets, chiffrement, segmentation, build signé.
+- [ ] Exploitation : supervision, alertes, runbook, basculement, rollback.
+- [ ] Conformité : journaux, rétention, accès, preuves, reporting. - [ ] Sessions connectées et authentifiées, séquences cohérentes.
+- [ ] Market data frais, carnet complet, gaps récupérés.
+- [ ] Horloge synchronisée, offset sous seuil.
+- [ ] Limites de risque chargées et vérifiées.
+- [ ] Kill switch testé et accessible.
+- [ ] Positions et ordres ouverts réconciliés.
+- [ ] Stockage et files disponibles, supervision verte.
+- [ ] Fenêtre approuvée, communication et rollback prêts.
+
+## Parcours du chapitre
+
+- B.1 Checklist de conception d'une plateforme
+- B.2 Checklist avant ouverture
+- B.3 Runbook d'incident « ordre inconnu »
+- B.4 Modèle de rapport d'incident
+- B.5 Checklist de mise en production
+- B.6 Checklist de sécurité avant session
+- B.7 Checklist de réconciliation de fin de session
+- B.8 Modèle de preuve d'acceptation
+- B.9 Modèle de fiche de changement
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Checklist de conception d'une plateforme
 
 - [ ] Venues, sessions, symboles, horaires et règles de marché documentés.
@@ -126,3 +163,4 @@ Approbateurs :
 Résultat observé et preuves :
 Suivi des actions :
 ```
+<!-- DETAIL:FIN -->

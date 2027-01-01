@@ -1,5 +1,146 @@
 # Module 10 : Gouvernance, conformité et résilience
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+La gouvernance de la sécurité n'est pas un classeur rangé dans un placard. C'est l'ensemble des décisions traçables qui rendent un risque visible : qui possède quoi, quelle règle s'applique, qui peut déroger, comment on vérifie et comment on rend compte. Une politique sans contrôle reste un vœu ; un contrôle sans preuve reste une affirmation. L'objectif d'un ingénieur DevSecOps n'est donc pas de produire des documents pour un audit, mais de faire en sorte que le fonctionnement normal de la chaîne (revue, CI, scans, SBOM, identités, journaux) fabrique directement les preuves dont l'organisation a besoin. La conformité devient alors un sous-produit de l'ingénierie, pas un second programme parallèle.
+
+## 2. L'intuition
+
+> **À retenir**
+> - La conformité durable est un sous-produit du fonctionnement normal : contrôles, preuves natives, mapping vers plusieurs cadres.
+> - Le CRA exige sécurité dès la conception, SBOM, gestion des vulnérabilités, support annoncé et signalement 24 h/72 h ; le dossier de release doit sortir du pipeline.
+> - NIS2 engage la direction et la chaîne d'approvisionnement ; DORA impose registre des tiers, résilience et notification en 4 h après classification, plafonnée à 24 h après connaissance.
+> - Une politique de vulnérabilités vit par ses SLA mesurés, ses exceptions expirantes, son canal CVD testé et ses preuves conservées.
+> - Une sauvegarde non testée n'est pas une capacité de restauration : mesures RPO/RTO par exercice et restauration hors production.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 10 : Gouvernance, conformité et résilience](assets/parcours/09-gouvernance.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **La conformité comme conséquence de l'ingénierie**
+- **CRA : ce que « produit avec éléments numériques » implique**
+- **NIS2 et DORA : gouvernance, tiers et résilience**
+- **Politique de vulnérabilités, divulgation coordonnée et preuves audit-ready**
+- **Résilience et gestion de crise**
+
+## 4. Le mécanisme réel
+
+### La conformité comme conséquence de l'ingénierie
+
+Le piège classique est le **programme conformité parallèle** : des tableurs remplis à la main, des captures d'écran, des preuves reconstituées la veille de l'audit. Ce dispositif double le travail, vieillit mal et s'écroule le jour d'un incident. La bonne démarche part de ce que vous savez déjà opérer, identifie la preuve native de chaque contrôle, l'exporte avec un identifiant, une date, un propriétaire et une durée de rétention, puis la relie à plusieurs exigences. Une même preuve (un SBOM signé, un journal de refus d'admission, une attestation de provenance) sert le CRA, NIS2, ISO 27001, SOC 2 et les questionnaires clients. Cette mutualisation est ce qui rend le dispositif soutenable.
+
+Le **registre des risques** relie actifs, menaces, vulnérabilités, impacts et contrôles, avec un propriétaire et une échéance. Les **exceptions** sont des décisions explicites : justification, risque résiduel, contrôle compensatoire, approbateur nommé, date d'expiration et réexamen. Une dérogation sans date devient une dette invisible et un contrôle supprimé. Pour chaque contrôle, distinguez trois preuves : la preuve de **conception** (la règle, la politique, la configuration), la preuve d'**opération** (le journal d'un run, la trace d'approbation, le délai constaté) et la preuve de **remédiation** (le ticket, le correctif, la nouvelle version). Un auditeur sérieux échantillonne des opérations sur une période ; si vous ne montrez que la configuration actuelle, il demandera l'historique. Désignez un propriétaire de la matrice de correspondance et une revue périodique, sinon elle devient un document décoratif.
+
+Quel que soit le cadre, les mêmes capacités reviennent : inventaire des produits, composants, tiers, données et systèmes d'IA ; gestion des vulnérabilités ; preuves ; notification ; résilience ; gouvernance. Les référentiels volontaires : ISO/IEC 27001, NIST CSF 2.0, SSDF, SOC 2, fournissent un vocabulaire et des attentes, mais c'est votre analyse de risque qui fixe la priorité et la profondeur des contrôles. Un tableur de correspondance suffit pour commencer, à condition qu'il pointe vers des preuves réelles, datées et accessibles.
+
+### CRA : ce que « produit avec éléments numériques » implique
+
+Le **CRA** (*Cyber Resilience Act*, Règlement (UE) 2024/2847) s'applique aux produits matériels et logiciels mis sur le marché européen et connectés directement ou indirectement à un réseau, y compris les composants vendus séparément. Le texte distingue le fabricant (qui met le produit sur le marché sous son nom) de l'importateur, du distributeur et du « steward » de logiciel libre ; une modification substantielle peut faire basculer un produit dans le champ ou changer les obligations. Les dates structurantes sont le 10 décembre 2024 pour l'entrée en vigueur, le **11 septembre 2026** pour les obligations de signalement, et le **11 décembre 2027** pour l'application complète.
+
+Les obligations des fabricants sont concrètes : évaluation documentée des risques sur tout le cycle de vie ; sécurité dès la conception et par défaut (surface minimale, pas de mot de passe par défaut faible ou unique, confidentialité, intégrité, disponibilité, journalisation, mises à jour sécurisées) ; gestion des vulnérabilités pendant une période de support annoncée ; SBOM lisible par machine couvrant au moins les dépendances de premier niveau ; politique de divulgation coordonnée ; documentation technique et marquage CE. Le signalement des vulnérabilités activement exploitées et des incidents graves passe par la plateforme d'ENISA : alerte précoce sous **24 heures**, notification sous **72 heures**, rapport final sous **14 jours** après mise à disposition d'un correctif ou d'une atténuation pour une vulnérabilité exploitée, ou sous **1 mois** pour un incident grave. Une vulnérabilité connue mais non exploitée ne déclenche pas le même circuit : préparez un arbre de décision et entraînez-vous à blanc.
+
+| Élément du dossier de release | Source | Exemple attendu |
+|---|---|---|
+| SBOM signé | Syft ou Trivy au build | `sbom.cdx.json` attaché au digest |
+| Provenance | SLSA ou in-toto, cosign | Lien vers le workflow, le commit et le builder |
+| Scans et tests | CI | SARIF, rapports, exceptions documentées |
+| VEX | PSIRT | `not_affected` justifié par l'atteignabilité |
+| Support et politique | Fiche produit, site | Dates de support, `security.txt`, CVD |
+| Journal de release | Gestion du changement | Approbations, changelog, correctifs |
+
+Ce dossier n'est pas fabriqué pour l'audit : il est produit par le pipeline, et l'audit se contente de le lire. C'est la différence entre une démonstration honnête et une reconstitution de dernière minute.
+
+### NIS2 et DORA : gouvernance, tiers et résilience
+
+**NIS2** renforce quatre dimensions. La **responsabilité de la direction** exige approbation et supervision des mesures, formation et décisions tracées : indicateurs de risque au comité, arbitrages sur les exceptions et les tiers critiques, comptes rendus d'exercices. La **gestion des risques** couvre analyse, sécurité de la chaîne d'approvisionnement, incidents, continuité, MFA, communications chiffrées, vulnérabilités et identités, de manière proportionnée. Le **signalement** prévoit une alerte sous 24 heures, une notification sous 72 heures et un rapport final sous 1 mois pour les incidents significatifs, avec des modalités nationales à vérifier. Les **sanctions** peuvent atteindre 10 millions d'euros ou 2 % du chiffre d'affaires mondial pour les entités essentielles, et 7 millions ou 1,4 % pour les entités importantes.
+
+**DORA** ajoute une discipline propre au secteur financier. Le **registre des informations** sur les contrats TIC doit être exact, complet et à jour, avec la hiérarchie des fonctions critiques ou importantes ; c'est un artefact de supervision, pas une formalité. La gestion du **risque tiers** repose sur une due diligence, des clauses d'accès, d'audit, de réversibilité et de sortie, une surveillance des fournisseurs critiques et l'analyse de la concentration. Les **incidents TIC majeurs** se notifient dans les 4 heures suivant la classification et au plus tard 24 heures après la connaissance, puis rapport intermédiaire à 72 heures et rapport final sous 1 mois. Les tests de résilience annuels et les TLPT pour les entités désignées complètent le dispositif.
+
+La contribution d'un DevOps senior est très concrète : fournir au registre des tiers les faits techniques (localisation des données, sous-traitants, accès, réversibilité, preuves de sécurité), documenter les dépendances critiques (CI, registre, DNS, fournisseur d'identité, cloud) et tester la sortie d'un fournisseur : exporter les données, reconstruire les builds sans lui, restaurer les artefacts. Un questionnaire fournisseur rempli une fois par an par l'équipe sécurité ne suit pas les changements ; un flux automatisé de SBOM, d'attestations et de rapports de scans le fait beaucoup mieux.
+
+### Politique de vulnérabilités, divulgation coordonnée et preuves audit-ready
+
+Une politique de gestion des vulnérabilités tient en une à trois pages : périmètre et versions supportées, rôles, sources de détection (scanners, SBOM, KEV, EPSS, chercheurs, clients, fournisseurs), critères de qualification et de priorisation, remédiation et atténuation, exceptions, divulgation coordonnée, communication, métriques et revue. Les SLA doivent être réalistes et mesurés : par exemple 24 à 72 heures pour une vulnérabilité critique exploitée ou exposée sur Internet, 7 à 14 jours pour un niveau élevé, 30 jours pour un niveau moyen et 90 jours ou la prochaine version majeure pour un niveau faible. Adaptez ces seuils à vos obligations et à votre exposition réelle.
+
+Le détail opérationnel qui fait la différence est le **déclencheur de l'horloge**. Le délai court-il de la publication de la CVE, de la détection par le scanner, de la confirmation d'exploitabilité ou de la création du ticket ? Écrivez-le. Le choix le plus défendable est de mesurer à partir de la confirmation du risque par le propriétaire, tout en suivant séparément le délai de triage : une vulnérabilité critique dans KEV ne doit pas dormir trois semaines dans une file. Précisez les jours ouvrés ou calendaires et le cas des correctifs amont indisponibles : l'échéance porte alors sur une mitigation ou une décision documentée, pas sur une attente passive. Les exceptions ne remplacent pas les SLA : ce sont des décisions de risque tracées, avec approbateur nommé, justification, mitigation, expiration et réexamen. Un **VEX** documente une décision d'exploitabilité ; il ne dispense pas d'une exception organisationnelle si le risque résiduel dépasse le seuil.
+
+La **divulgation coordonnée** (CVD) repose sur un canal crédible : fichier `/.well-known/security.txt` conforme à la RFC 9116, adresse réellement surveillée, politique publiée, clé PGP et canal de repli, accusé de réception sous deux jours ouvrés, numéro de suivi, délai de correction négocié et transparent, coordination de la publication, crédit au chercheur, avis structuré avec versions affectées, corrigées et mitigation. Annoncez une fenêtre réaliste (souvent 90 jours pour une vulnérabilité courante, plus courte si elle est exploitée), précisez ce que vous ne voulez pas recevoir (tests destructifs, accès aux données de tiers, ingénierie sociale) et, si votre organisation le permet, offrez une clause de non-poursuite pour les recherches de bonne foi. Testez le canal une fois par an et renouvelez la date `Expires` avant échéance : un fichier expiré signale une politique abandonnée.
+
+Les **preuves** doivent être produites au moment du contrôle et conservées dans un système à accès restreint, avec horodatage, journal des accès et, si possible, objet immuable ou hash ancré. Une matrice contrôle → preuve relie chaque exigence à un contrôle, une source, une fréquence, un propriétaire et un niveau de maturité. L'auditeur échantillonne : « montrez-moi une release du mois dernier et toutes ses preuves », « montrez-moi un accès accordé puis révoqué », « montrez-moi une vulnérabilité critique traitée dans le délai ». Préparez un entrepôt indexé par contrôle, release, vulnérabilité et date, avec une chaîne lisible du ticket au commit, au pipeline, au scan, à la décision, à la release et au déploiement. Un correctif publié mais non déployé n'est pas une remédiation fermée pour un client exposé, et un ticket clôturé sans vérification terrain sera relevé. Les standards comme OSCAL formalisent cette automatisation, mais l'essentiel reste : un identifiant, une source, une fréquence, un propriétaire.
+
+### Résilience et gestion de crise
+
+La résilience commence par des sauvegardes **chiffrées, immuables ou isolées**, avec une clé de récupération protégée et une **restauration testée** au moins une fois par trimestre. Testez aussi la restauration de l'état Terraform, des secrets, des images, des dépôts Git et des bases. Le **RPO** fixe la perte de données acceptable et le **RTO** la durée maximale d'interruption ; ces valeurs se déduisent du test, pas du discours. Si la sauvegarde a un RPO de quinze minutes mais que la restauration prend six heures alors que le RTO promis est de deux heures, le plan est faux. La restauration suit un ordre : dépendances de confiance (annuaire, DNS, PKI, secrets, dépôts d'artefacts), données, services, puis vérification d'intégrité et de sécurité avant réouverture. Placez la clé de récupération sous double contrôle et testez une restauration sans l'infrastructure de production.
+
+Un **plan de continuité** documente les dépendances critiques et les procédures manuelles de secours. Un exercice utile : « le fournisseur SCM/CI est compromis ou indisponible pendant 48 heures ; pouvons-nous encore produire une release ? ». Où sont les dépôts miroirs, les images de base, les runners de secours, les registres miroirs, les identités de signature et de publication ? Un plan qui suppose que le fournisseur SaaS et l'équipe d'astreinte sont tous disponibles ne répond pas au scénario. La **crise** se prépare avec une cellule, des rôles, des canaux de communication hors bande (ne pas dépendre du service compromis), un porte-parole, des modèles de message et des critères d'escalade. En cas de rançongiciel ou de destruction, ne restaurez jamais depuis un snapshot potentiellement infecté : reconstruisez depuis une base saine, vérifiez l'intégrité et surveillez le retour. Après chaque incident ou exercice, un retour d'expérience met à jour les contrôles, les détections, les politiques et les exercices, avec des actions datées et suivies.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Naviguer dans le paysage réglementaire européen 2026-2028 : CRA, NIS2, DORA, AI Act, RGPD, et les référentiels volontaires.
+- Traduire chaque exigence en contrôle d'ingénierie et en **preuve collectée automatiquement**, sans créer un second programme parallèle.
+- Construire une politique de gestion des vulnérabilités et une politique de divulgation coordonnée (CVD) réellement opérationnelles.
+- Organiser la due diligence des tiers, la résilience (sauvegardes, PCA, crise, exercices) et la notification réglementaire.
+- Préparer un audit en relisant des données existantes plutôt qu'en reconstituant des preuves à la main.
+- Produire dans le TP une matrice contrôle → preuve, une politique de vulnérabilités, un registre d'exceptions et une fiche tiers.
+
+**Mise en pratique guidée**
+
+- **10.7 TP 10 : Dossier de conformité et politique de vulnérabilités** — produire un dossier de conformité réutilisable, avec des preuves exactes, une politique de vulnérabilités opérationnelle et des modèles prêts à l'emploi.
+  - Étapes : Partie 1 : Matrice contrôle → preuve (45 min) · Partie 2 : Politique de gestion des vulnérabilités (45 min) · Partie 3 : Registre des exceptions et due diligence tiers (30 min) · Partie 4 : Test à froid de la CVD et de la notification (20 min)
+
+## 6. La vérification
+
+1. Pourquoi une approche « conformité d'abord » produit-elle souvent moins de sécurité qu'une approche « ingénierie d'abord » ?
+2. Quelles sont les obligations de signalement du CRA, et à partir de quand s'appliquent-elles ?
+3. Quelles sont les différences de délais entre NIS2, CRA et DORA pour un incident ?
+4. Qu'est-ce qu'une preuve « native » et pourquoi doit-elle être produite au moment du contrôle ?
+5. Pourquoi une politique de vulnérabilités doit-elle contenir un processus d'exception avec expiration ?
+6. Quels éléments doivent figurer dans un fichier `security.txt`, et à quoi sert la CVD ?
+7. Pourquoi le registre des tiers DORA ne peut-il pas être rempli par la seule équipe sécurité ?
+8. Pourquoi une sauvegarde non testée ne compte-t-elle pas comme une mesure de résilience ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident.
+    - L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.
+
+2. Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave
+    - Signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.
+
+3. NIS2 : 24 h / 72 h / 1 mois (rapport final).
+    - CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave).
+    - DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.
+
+4. Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API).
+    - Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.
+
+5. Pour rendre explicite et temporaire l'acceptation d'un risque : justification, mitigation, approbation nommée, échéance et réexamen empêchent les exceptions de devenir des angles morts permanents.
+
+6. Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi).
+    - La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.
+
+7. Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services.
+    - Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.
+
+8. Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis.
+    - Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.
+
+
+> **À retenir**
+> - CRA, NIS2, DORA et AI Act convergent vers : **inventaire, gestion des vulnérabilités, preuves, notification, résilience**.
+> - La **politique de vulnérabilités** et la **CVD** sont des documents opérationnels, testés par des exercices, pas des annexes juridiques.
+> - Collectez les preuves **automatiquement** dans le flux de livraison ; l'audit doit être une lecture de données existantes.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Naviguer dans le paysage réglementaire européen 2026-2028 : CRA, NIS2, DORA, AI Act, RGPD, et les référentiels volontaires.
@@ -327,3 +468,4 @@ Simulez une divulgation : un chercheur envoie un e-mail à `security@acme.exampl
 > - CRA, NIS2, DORA et AI Act convergent vers : **inventaire, gestion des vulnérabilités, preuves, notification, résilience**.
 > - La **politique de vulnérabilités** et la **CVD** sont des documents opérationnels, testés par des exercices, pas des annexes juridiques.
 > - Collectez les preuves **automatiquement** dans le flux de livraison ; l'audit doit être une lecture de données existantes.
+<!-- DETAIL:FIN -->

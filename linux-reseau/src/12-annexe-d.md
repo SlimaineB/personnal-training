@@ -1,5 +1,21 @@
 # Annexe D : Formulaire et aide-mémoire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Fichiers, montages, I/O** **Processus, services, privilèges**
+
+## Parcours du chapitre
+
+- D.1 Aide-mémoire des commandes
+- D.2 Tableau des états TCP
+- D.3 Signaux et arrêt des processus
+- D.4 Modèle de ruleset nftables
+- D.5 Arbre de diagnostic rapide
+- D.6 Ordres de grandeur (à vérifier sur votre matériel)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Aide-mémoire des commandes
 
 **Fichiers, montages, I/O**
@@ -175,3 +191,4 @@ Le nom se résout-il ? (getent ahosts / dig)
 | `TIME_WAIT` | 60 s typique | 2 × MSL sur Linux ; normal côté client |
 | Backlog par défaut | 4096 (`somaxconn`) | vérifier la valeur effective et la file applicative |
 | MTU loopback | 65536 | pas de segmentation matérielle |
+<!-- DETAIL:FIN -->

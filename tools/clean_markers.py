@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from build import make_markdown  # noqa: E402
+from apprentissage import make_markdown  # noqa: E402
 from catalog import COURSES  # noqa: E402
 
 HEADING_RE = re.compile(r"^(#{1,6}) (.*)$")

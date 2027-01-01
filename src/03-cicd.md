@@ -1,5 +1,151 @@
 # Module 4 : Sécurité de la CI/CD et du build
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+La CI/CD est l'endroit où du code non fiable rencontre des identités de confiance. Une contribution, une dépendance ou une action tierce y côtoie des jetons de publication, des rôles cloud et un cache partagé. Compromettre ce point de passage permet de diffuser un artefact malveillant signé et approuvé à tous les consommateurs : c'est le point de levier maximal, et c'est pourquoi les incidents récents visent le pipeline autant que le code.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Un tag est mutable, un cache est exécutable et un runner auto-hébergé est un serveur : épinglez par SHA, compartimentez les contextes et isolez les runners.
+> - Séparez PR, build, publication et déploiement ; n'exécutez jamais de code de fourche dans un job privilégié.
+> - Permissions vides par défaut, entrées passées par `env:`, environnements approuvés et OIDC à politique étroite.
+> - Construisez une fois, scannez avant publication, signez et attestez le digest, puis promeuvez sans reconstruire.
+> - Une provenance valide ne prouve pas un build sain : détectez les changements de workflow, d'identité et de publication.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Sécurité de la CI/CD et du build](assets/parcours/03-cicd.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Pourquoi le pipeline est la cible principale**
+- **Le modèle d'exécution et les frontières de confiance**
+- **OWASP Top 10 CI/CD et anatomie d'un workflow durci**
+- **Audit express, transposition et runners**
+- **Détecter et répondre aux compromissions du pipeline**
+
+## 4. Le mécanisme réel
+
+### Pourquoi le pipeline est la cible principale
+
+Trois incidents récents illustrent trois mécanismes complémentaires. En mars 2025, l'action `tj-actions/changed-files` voit ses tags Git réécrits vers un commit malveillant : des milliers de dépôts exécutent le code piégé, qui affiche des secrets dans les logs du runner. Leçon : **un tag Git est mutable**, il n'est pas une identité immuable. En mars 2026, l'incident TeamPCP réécrit 76 des 77 tags de `trivy-action` et tous ceux de `setup-trivy`, ainsi que les images Docker Hub de l'éditeur, après compromission de sa chaîne de publication ; un seul jeton éditeur devient une compromission multi-écosystèmes, suivie sous CVE-2026-33634. En mai 2026, Mini Shai-Hulud combine un `pull_request_target` exécutant du code de fourche, un cache npm empoisonné, la lecture de jetons OIDC dans la mémoire du runner et une publication via le trusted publishing légitime : 84 versions malveillantes sur 42 paquets TanStack, puis 639 versions sur 323 paquets AntV. En juillet 2026, AsyncAPI montre une variante où la provenance est valide mais où la charge utile est téléchargée à l'exécution depuis IPFS.
+
+Le schéma est presque toujours le même : un dépôt accepte une contribution, un workflow en exécute automatiquement une partie, et cette exécution trouve dans le job des jetons, des secrets ou un accès réseau. L'attaquant n'a pas besoin de compromettre GitHub ou le registre ; il lui suffit d'entrer dans une étape que la plateforme considère comme interne. Un `Makefile` ou un script de build modifié dans une PR devient dangereux si le job de release l'appelle après avoir obtenu un jeton OIDC. Un cache n'est pas une donnée passive : il est restauré dans l'espace de travail et peut contenir des binaires ou des modules natifs chargés par le build suivant.
+
+La leçon centrale de 2026 est qu'une **provenance valide** prouve seulement qu'un artefact a été construit par un workflow donné, pas que ce workflow était sain. Si du code non fiable s'exécute dans le workflow de confiance ou si son cache est piégé, l'attestation reste parfaitement valide et l'artefact est malveillant. La confiance doit donc porter sur toute la chaîne d'exécution : code de workflow, actions, cache, runner, dépendances et identités.
+
+### Le modèle d'exécution et les frontières de confiance
+
+Comprendre les événements déclencheurs est indispensable, car ils déterminent le contexte, les permissions et l'exposition des secrets.
+
+| Déclencheur | Contexte et risque principal |
+|---|---|
+| `pull_request` depuis une fourche | Code de la PR, jeton en lecture seule, pas de secrets : sûr pour compiler et tester |
+| `pull_request` sur branche interne | Secrets possibles selon la configuration : protégez les branches et limitez les permissions |
+| `pull_request_target` | Contexte du dépôt de base, jetons et secrets disponibles : un checkout de la PR exécute du code hostile avec privilèges |
+| `workflow_run` | Contexte de la branche par défaut ; les artefacts précédents doivent être traités comme non fiables |
+| `push` de tag, `workflow_dispatch`, `schedule` | Bon déclencheur de release s'il est protégé par règles et environnement |
+| `issue_comment` | Contexte privilégié : ne jamais exécuter une commande contenue dans un commentaire |
+
+Le couple `pull_request_target` plus checkout du code de la PR est la racine du **pwn request**. Même sans checkout, un `npm install` ou un `pip install` dans ce contexte peut exécuter un script de la PR. L'autre mécanisme majeur est l'**injection d'expression** : GitHub évalue `${{ ... }}` avant de transmettre le script au shell, donc un titre de PR, un nom de branche ou un message de commit contenant des métacaractères devient du code shell. La correction n'est pas un filtre regex mais l'absence d'évaluation : passer la valeur par `env:` et la citer en variable shell, ou mieux, ne pas l'utiliser dans une commande. Le nom de l'événement ne garantit pas la confiance de l'acteur : un commentaire ou un déclenchement manuel peut venir d'un compte compromis, d'où l'importance des environnements approuvés.
+
+Le **`GITHUB_TOKEN`** est un jeton éphémère limité au dépôt, dont les permissions découlent des réglages du dépôt puis du bloc `permissions`. Écrivez `permissions: {}` au niveau du workflow et n'ouvrez que le nécessaire par job. Pour le cloud, le runner demande un **jeton OIDC** signé ; la politique de confiance examine l'émetteur, l'audience, le `sub`, le dépôt et son identifiant numérique, la référence, l'environnement et éventuellement `job_workflow_ref`. Une condition sur `repo:acme/*` sans environnement laisse n'importe quelle branche assumer le rôle de production.
+
+Trois ressources méritent une défiance particulière. Le **cache** peut contenir des modules compilés ou des binaires : un cache écrit par une PR non fiable et restauré par la release est un vecteur d'exécution. Les **artefacts** téléchargés par un workflow privilégié, via `workflow_run` ou `download-artifact`, sont des entrées non fiables à vérifier ou à reconstruire. Les **runners** auto-hébergés deviennent des serveurs persistants avec secrets, accès réseau interne et parfois socket Docker ; les runners hébergés éphémères sont préférables, et les runners de PR doivent être séparés de ceux de release. Enfin, épinglez les actions et workflows réutilisables par **SHA complet**, car un tag peut être déplacé.
+
+### OWASP Top 10 CI/CD et anatomie d'un workflow durci
+
+La grille **OWASP Top 10 CI/CD** relie un constat à un scénario d'exploitation. CICD-SEC-1 couvre le contrôle de flux insuffisant, modifier un workflow et déclencher une release ; SEC-2 la gestion des identités ; SEC-3 l'abus de la chaîne de dépendances ; SEC-4 l'empoisonnement du pipeline ; SEC-5 le contrôle d'accès insuffisant basé sur le pipeline ; SEC-6 l'hygiène des identifiants ; SEC-7 la configuration système non sûre ; SEC-8 les services tiers non gouvernés ; SEC-9 l'intégrité des artefacts non vérifiée ; SEC-10 le manque de journalisation et de visibilité. Classez les constats par amplification : un défaut qui donne accès à une identité de publication ou qui exécute du code dans le job de confiance passe avant une faiblesse de logs, même plus facile à corriger.
+
+Un workflow défendable applique une douzaine de règles. Permissions vides par défaut et explicites par job ; actions et workflows épinglés par SHA ; déclencheurs de release maîtrisés et protégés par un environnement avec relecteurs ; aucun code de fourche avec privilèges ; cache isolé entre contextes ; entrées non fiables passées par `env:` et citées ; `persist-credentials: false` au checkout sauf besoin explicite ; environnements protégés pour la publication ; séparation des responsabilités entre build, signature et déploiement ; artefacts référencés par digest, signés et attestés avec SBOM ; runners éphémères et isolés ; alertes sur les changements critiques de configuration, de collaborateurs et d'échecs OIDC.
+
+En pratique, séparez un job `build` sans droit de publication (il construit, scanne avant tout push et exporte l'artefact) d'un job `publish` qui ne réexécute pas le code de build, charge l'artefact, le pousse et récupère le digest calculé par le registre. Le job de publication reçoit `packages: write`, `id-token: write` et `attestations: write`, mais aucune permission de contenu superflue. La signature keyless et l'attestation de provenance doivent porter sur le **digest**, jamais sur le tag. Attention toutefois : un `image.tar` intermédiaire reste une donnée modifiable ; en production, préférez un registre intermédiaire avec politique d'admission ou une plateforme de build isolée de niveau SLSA L3.
+
+Le modèle **construire une fois, promouvoir par digest** découle de cette logique. On construit un artefact unique, on le teste et le scanne, on le signe, puis on le promeut de staging à production en ne changeant que le pointeur vers le même digest. Reconstruire pour chaque environnement réintroduit des dépendances non maîtrisées et casse la traçabilité. Un test négatif (signer avec un autre workflow ou vérifier un tag déplacé) doit échouer ; conservez la sortie de ce test dans le dossier de preuves du pipeline pour démontrer que le contrôle est réellement exercé.
+
+### Audit express, transposition et runners
+
+Un audit express d'un workflow tient en quinze minutes si l'on suit le risque plutôt que l'ordre des lignes. Cartographiez d'abord les déclencheurs et les permissions, puis ouvrez les jobs qui détiennent `id-token: write`, `packages: write`, `contents: write` ou accèdent à un environnement protégé. Demandez ce qu'un attaquant contrôlant une entrée de ce job pourrait faire avec ces droits. Cherchez ensuite les flux : code de PR vers un checkout, cache vers un job de release, artefact vers une publication, expression vers un shell. Passez enfin la checklist transverse : permissions minimales, pins SHA, déclencheur de release protégé, absence de `pull_request_target` dangereux, expressions non fiables hors des blocs `run`, cache compartimenté, secrets absents des PR de fourche, artefacts par digest, runners isolés, alertes critiques et logs sans secret.
+
+Les mêmes contrôles se transposent à GitLab CI et Jenkins. Côté GitLab, utilisez les règles et environnements protégés, l'allowlist du `CI_JOB_TOKEN`, les jetons OIDC `id_tokens`, des `include` épinglés et des runners éphémères non privilégiés. Côté Jenkins, isolez les agents, appliquez un RBAC par dossiers, épinglez les plugins, utilisez des conteneurs d'agents éphémères sans socket hôte et ne construisez jamais une PR non fiable sur un agent porteur de secrets. Le piège commun est le runner auto-hébergé « pratique » installé sur un serveur mutualisé avec compte privilégié, socket Docker, identifiants cloud et cache persistant : c'est un point de compromission de production. Si vous devez l'utiliser, dédiez la machine, rendez-la éphémère, filtrez la sortie réseau, supprimez les secrets longue durée et séparez strictement PR et release.
+
+### Détecter et répondre aux compromissions du pipeline
+
+Un pipeline durci sans détection reste aveugle à une compromission en cours. Alimentez le SIEM avec les journaux d'audit de l'organisation et de la plateforme, et mettez en place cinq alertes prioritaires : modification d'un fichier de workflow dans un dépôt de production, changement des protections, règles de branche, environnements, relecteurs, activation de `write-all`, changement d'identité ou de collaborateur avec écriture, anomalie OIDC comme un pic d'échecs d'assomption ou un succès depuis un contexte inattendu, et publication hors du workflow ou de la fenêtre de tag habituelle. Ajoutez un signal sur l'enregistrement d'un runner auto-hébergé et sur les téléchargements d'artefacts entre workflows.
+
+En réponse, révoquez d'abord les identités impliquées (jetons, sessions cloud, PAT, trusted publishing), isolez le runner suspect, puis analysez les journaux d'exécution et les artefacts publiés. Conservez les preuves avant de nettoyer l'environnement, et vérifiez les versions publiées pendant la fenêtre d'exposition. La leçon des incidents 2025-2026 est qu'une signature ou une provenance valide ne dispense pas d'enquêter sur le contenu et sur le pipeline qui l'a produite.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Expliquer le modèle d'exécution d'un pipeline (événements, contextes, jetons, caches, runners) et pourquoi c'est une zone de confiance à part entière.
+- Décrire les chaînes d'attaque réelles : *pwn request*, empoisonnement de cache, injection d'expression, réécriture de tags, vol de jeton OIDC, publication via trusted publishing détourné.
+- Durcir un workflow GitHub Actions et transposer les mêmes contrôles à GitLab CI et Jenkins.
+- Séparer PR non fiable, build, publication et déploiement ; construire une fois et promouvoir par digest.
+- Produire et **vérifier** signatures, attestations de provenance et SBOM, y compris face à une provenance valide d'un build compromis.
+- Auditer un pipeline existant en moins de 30 minutes et écrire un workflow de release défendable.
+
+**Mise en pratique guidée**
+
+- **4.6 TP 4 : Durcir un pipeline compromettable** — Expliquer le modèle d'exécution d'un pipeline (événements, contextes, jetons, caches, runners) et pourquoi c'est une zone de confiance à part entière.
+  - Étapes : Étape 1 : Cartographier la compromission (20 min) · Étape 2 : Analyse statique (optionnelle, 15 min) · Étape 3 : Réécrire en deux workflows (45 min) · Étape 4 : Simuler l'injection de titre et prouver la correction (20 min)
+
+## 6. La vérification
+
+1. Pourquoi un tag d'action `@v4` est-il dangereux, même chez un éditeur réputé ?
+2. Quelle est la différence de privilèges entre `pull_request` venu d'un fork et `pull_request_target` ?
+3. Expliquez le rôle de `permissions: {}` et pourquoi il ne suffit pas à sécuriser un workflow.
+4. Qu'est-ce qu'une « pwn request » ? Donnez deux variantes autres que `pull_request_target` + `checkout`.
+5. Pourquoi un cache partagé entre PR et release peut-il être un vecteur d'exécution ?
+6. À quoi sert `job_workflow_ref` dans une politique OIDC, et pourquoi le `sub` immuable change-t-il la gestion des dépôts ?
+7. Pourquoi une attestation de provenance valide ne garantit-elle pas que l'artefact est sain ? Que faut-il vérifier en plus ?
+8. Pourquoi séparer le job de build du job de publication, et quelle précaution prendre avec l'artefact qui les relie ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Un tag est une référence mutable : son propriétaire (ou un attaquant ayant compromis le dépôt ou le jeton de publication) peut le déplacer vers un autre commit.
+    - Seul un SHA complet, ou un lockfile vérifié, fige le code exécuté.
+
+2. `pull_request` de fork s'exécute sans secrets et avec un jeton en lecture seule :
+    - `pull_request_target` s'exécute dans le contexte du dépôt de base, avec accès aux secrets et à un jeton potentiellement en écriture, tout en permettant de référencer le code de la PR.
+
+3. Il supprime les permissions par défaut du jeton.
+    - Il ne suffit pas car il ne contrôle ni les actions tierces, ni le code exécuté, ni les événements, ni les runners, ni les caches, ni les secrets d'environnement.
+
+4. Une PR ou un événement non fiable conduit à exécuter du code attaquant dans un contexte privilégié.
+    - Variantes : `workflow_run` qui télécharge et exécute un artefact de PR
+    - `issue_comment` qui exécute le contenu d'un commentaire
+    - `pull_request_target` qui installe les dépendances de la PR sans checkout explicite
+    - Script de build modifié par la PR appelé par la release.
+
+5. Parce que le contenu du cache est réinjecté dans le job de confiance (modules, binaires, fichiers de config) et peut être exécuté ou chargé sans vérification.
+    - Le cache doit être traité comme une entrée non fiable.
+
+6. `job_workflow_ref` restreint l'usage du rôle aux workflows d'un dépôt central, ce qui empêche un autre workflow ou dépôt d'assumer le rôle.
+    - Le `sub` immuable (identifiants numériques du propriétaire et du dépôt) empêche qu'un renommage ou transfert de dépôt réutilise une politique existante
+    - Il faut mettre à jour les politiques et vérifier le format pour les dépôts anciens.
+
+7. Parce que l'attestation prouve l'origine (workflow, commit, inputs) mais pas l'absence de code malveillant dans les entrées : dépendances compromises, cache empoisonné, script de build détourné produisent une attestation valide.
+    - Il faut vérifier le contenu (SBOM, scan, revue du diff), la politique du workflow et l'identité du signataire.
+
+8. Pour que le code de build non fiable n'ait pas accès aux identités de publication et que le job de publication n'exécute pas de code arbitraire.
+    - L'artefact qui les relie reste une donnée non fiable : scannez-le avant publication, transportez-le dans une frontière de confiance, référencez-le par digest et vérifiez sa signature/provenance.
+
+
+> **À retenir**
+> - La CI/CD est une **zone de confiance à part entière**, avec ses propres actifs et frontières.
+> - **Rien de mutable** : ni tags d'actions, ni tags d'images promus, ni caches partagés, ni expressions non fiables dans le shell.
+> - Séparez **PR / build / publication / déploiement** : chaque étape ne reçoit que les identités dont elle a besoin.
+> - La signature et la provenance ne valent que si le **workflow qui les produit est sain** et si le consommateur les **vérifie**.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Expliquer le modèle d'exécution d'un pipeline (événements, contextes, jetons, caches, runners) et pourquoi c'est une zone de confiance à part entière.
@@ -583,3 +729,4 @@ Rédigez cinq règles d'alerte (voir section 4.4) avec pour chacune : source (jo
 > - **Rien de mutable** : ni tags d'actions, ni tags d'images promus, ni caches partagés, ni expressions non fiables dans le shell.
 > - Séparez **PR / build / publication / déploiement** : chaque étape ne reçoit que les identités dont elle a besoin.
 > - La signature et la provenance ne valent que si le **workflow qui les produit est sain** et si le consommateur les **vérifie**.
+<!-- DETAIL:FIN -->

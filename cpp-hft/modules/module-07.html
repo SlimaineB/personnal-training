@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 7 : Décodage binaire, carnet et risque | C/C++ pour le HFT</title>
-<meta name="description" content="Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Durée : 5 h · Prérequis : modules 2, 4 et 5 · TP associé : TP 6.">
+<meta name="description" content="Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Le réseau fournit des octets ; ce module les transforme en état métier : messages…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-07.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 7 : Décodage binaire, carnet et risque | C/C++ pour le HFT">
-<meta property="og:description" content="Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Durée : 5 h · Prérequis : modules 2, 4 et 5 · TP associé : TP 6.">
+<meta property="og:description" content="Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Le réseau fournit des octets ; ce module les transforme en état métier : messages…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-07.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 7 : Décodage binaire, carnet et risque | C/C++ pour le HFT">
-<meta name="twitter:description" content="Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Durée : 5 h · Prérequis : modules 2, 4 et 5 · TP associé : TP 6.">
+<meta name="twitter:description" content="Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Le réseau fournit des octets ; ce module les transforme en état métier : messages…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Décodage binaire, carnet et risque", "description": "Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Durée : 5 h · Prérequis : modules 2, 4 et 5 · TP associé : TP 6.", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Décodage binaire, carnet et risque", "description": "Module 7 : Décodage binaire, carnet et risque (C/C++ pour le HFT) : Le réseau fournit des octets ; ce module les transforme en état métier : messages…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Module 7 : Décodage binaire, carnet et risque", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-07.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,255 +46,271 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-c-premiers-pas.html">Les bases de C : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
 <ul class="toc-sub">
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&gt;, ::, &amp;, *, [], casts, auto, namespaces</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
-<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
-<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
-<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
-<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
-<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
-<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
-<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
-<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
-<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
-<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 : Structures compactes et arène d&#x27;ordres</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Optimisation, compilateur et microarchitecture</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Mémoire, caches, TLB et NUMA</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
-<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
-<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
-<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
-<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 : File SPSC sans verrou et test de stress</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Réseau, sockets et I/O faible latence</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 : Décodage binaire, carnet et risque</a>
 <ul class="toc-sub">
-<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Mesure, benchmark et performance en CI</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
-<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
-<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
-<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
-<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
-<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
-<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
-<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
-<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
-<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
-<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 : Questions courtes (5 questions, 4 points chacune)</a></li>
-<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 : Décodage et validation (20 points)</a></li>
-<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 : Risque et concurrence (20 points)</a></li>
-<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 : DevOps, build et diagnostic (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
-<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
-<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
-<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
-<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
-<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
-<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
-<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
-<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
-<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
-<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
-<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
-<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
-<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
-<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
-<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
-<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
-<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
-<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 : Décodage et validation</a></li>
-<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 : Risque et concurrence</a></li>
-<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 : DevOps, build et diagnostic</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Décodage binaire, carnet et risque</span></p>
-<h1 id="module-7-decodage-binaire-carnet-et-risque">Module 7 : Décodage binaire, carnet et risque</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Décodage binaire, carnet et risque</span></p>
+    <h1>Module 7 : Décodage binaire, carnet et risque</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--1-le-problème">1. Le problème</h2>
+<p>Le réseau fournit des octets ; ce module les transforme en <strong>état métier</strong> : messages validés, carnet d'ordres cohérent, décisions et contrôles de risque. Trois idées gouvernent l'ensemble : ne jamais faire confiance à l'entrée, ne rien allouer pendant le traitement d'un message, et rendre chaque décision traçable, bornée et reproductible. Les formats réels (SBE, ITCH, OUCH, FIX binaire, protocoles propriétaires) varient, mais les principes sont stables.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : un parseur ne fait jamais confiance à l'entrée : taille, longueur, bornes et valeurs sont vérifiées avant toute lecture, sans allocation ni exception. Un carnet se conçoit comme une structure plate et bornée, avec un état <code>incomplete</code> explicite en cas de gap. Le risque est un portail local, idempotent et testé, dont le kill switch bloque les nouveaux ordres mais laisse passer les annulations.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/07-decodage-carnet-risque.svg" alt="Carte du chapitre : Module 7 : Décodage binaire, carnet et risque" loading="lazy"><figcaption>Carte du chapitre : Module 7 : Décodage binaire, carnet et risque</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Format filaire, parseur zéro-copie et validation</strong></li>
+<li><strong>Séquences, gaps, doublons et états du carnet</strong></li>
+<li><strong>Carnet compact et tables plates</strong></li>
+<li><strong>Risque pré-trade, kill switch et réconciliation</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-07--format-filaire-parseur-zéro-copie-et-validation">Format filaire, parseur zéro-copie et validation</h3>
+<p>Un message filaire est une suite d'octets décrite par un format documenté : en-tête (type, drapeaux, longueur, séquence) puis charge utile (instrument, prix, quantités, côté, horodatage). Exemple pédagogique : en-tête de 12 octets <code>[type:u8][flags:u8][len:u16 BE][seq:u64 BE]</code>, suivi d'une charge de <code>len</code> octets. Pour un message de marché de type 1, la charge fait 28 octets : <code>symbol:u32</code>, <code>bid:i64</code>, <code>bid_qty:u32</code>, <code>ask:i64</code>, <code>ask_qty:u32</code>, tous en big-endian, prix en centimes. La séquence est dans l'en-tête, à l'offset 4.</p>
+<p>Le parseur <strong>zéro-copie</strong> lit les champs directement dans le buffer reçu via une vue <code>std::span&lt;const std::uint8_t&gt;</code> et écrit le résultat dans une structure de sortie passée par référence ; il ne construit ni <code>std::string</code>, ni <code>std::vector</code>, ni objet alloué. La validation suit un ordre strict : d'abord la taille minimale de l'en-tête (12 octets), puis la longueur annoncée (<code>bytes.size() &lt; 12 + len</code>), puis le type et la longueur attendue (<code>type == 1 &amp;&amp; len == 28</code>), puis les valeurs métier (prix strictement positifs, <code>bid &lt; ask</code>, quantités dans les bornes). Chaque échec rend une erreur typée, <code>enum class ParseError { Ok, TooShort, BadLength, UnknownType, InvalidValue }</code>, sans exception ni allocation.</p>
+<pre><code class="language-text">en-tête : type=1, flags=0, len=28, seq=7
+charge  : symbol=42, bid=0x2710=10000, bid_qty=100, ask=0x2711=10001, ask_qty=200
+résultat: Ok, seq=7, bid=10000, ask=10001
+</code></pre>
+<p>Chaque lecture big-endian se fait octet par octet avec promotion explicite en entier non signé assez large avant décalage ; un <code>u64</code> se compose par boucle <code>v = (v &lt;&lt; 8) | p[i]</code>. On n'accède jamais à la charge avant d'avoir vérifié <code>12 + len &lt;= bytes.size()</code>. On n'utilise pas <code>reinterpret_cast</code> d'un buffer vers une structure sans garantie d'alignement et d'aliasing ; sur un flux réseau, cette garantie n'existe pas. <code>span</code> est préféré à un couple pointeur+taille : il porte la taille avec le pointeur, se sous-découpe avec <code>subspan</code> et rend les bornes visibles. Les tests couvrent les messages tronqués à chaque offset, les longueurs incohérentes, les types inconnus, les valeurs négatives ou nulles, <code>bid &gt;= ask</code>, les séquences invalides et les entrées aléatoires (fuzzing). ASan et UBSan doivent rester silencieux.</p>
+<p>Le piège du « ça marche pour le message nominal » est le plus courant : un exemple bien formé passe, mais un <code>len</code> de 65 535 ou un buffer de 5 octets provoque une lecture hors bornes. Le parseur doit être conçu pour l'adversaire, pas pour le flux heureux. Autre piège : les tailles en octets et les offsets se comptent en octets, pas en champs ; une erreur de 4 octets entre <code>bid_qty</code> et <code>ask</code> décale tous les prix et produit un carnet absurde sans plantage. Les <code>static_assert</code> sur les tailles et des tests de valeurs coincent ces décalages tôt.</p>
+<h3 id="module-07--séquences-gaps-doublons-et-états-du-carnet">Séquences, gaps, doublons et états du carnet</h3>
+<p>Chaque flux possède un numéro de séquence attendu. Les cas à traiter sont peu nombreux mais leurs conséquences sont majeures : un <strong>doublon</strong> (séquence déjà traitée) doit être ignoré sans réappliquer son effet ; un <strong>gap</strong> (séquence reçue supérieure à l'attendue) impose une décision : mettre de côté dans un buffer borné, demander une retransmission ou un snapshot, ou marquer le carnet <strong>incomplet</strong> ; un message <strong>hors ordre</strong> (séquence inférieure mais nouvelle) est le plus souvent ignoré ou bufferisé selon le protocole ; un <strong>saut de session</strong> réinitialise les séquences et exige un rechargement de snapshot ; une <strong>perte prolongée</strong> ne doit jamais bloquer le moteur et fait passer en mode dégradé avec alerte.</p>
+<p>Le carnet expose un indicateur <code>complete</code>/<code>incomplete</code> et une raison lisible (gap non résolu, snapshot en cours, flux absent). Les décisions de stratégie et de risque consultent cet indicateur : trader sur un carnet incomplet produit des ordres faux, même si le code ne plante pas. Le buffer de réordonnancement a une capacité maximale, une politique de rejet explicite et une borne temporelle : au-delà, on resynchronise. Le nombre de gaps, de doublons et de messages invalides est compté par flux et par instrument, sans jamais allouer de log dans le hot path.</p>
+<p>Un test de rejeu déterministe est la preuve de correction : le même flux et le même snapshot doivent produire le même état final et les mêmes décisions. Un test qui échoue aléatoirement selon l'ordre d'arrivée signale une dépendance cachée à l'ordonnancement ou à une allocation. Le chapitre 13 reprend ces exigences pour le projet final.</p>
+<h3 id="module-07--carnet-compact-et-tables-plates">Carnet compact et tables plates</h3>
+<p>Le <strong>carnet d'ordres</strong> (<em>order book</em>) est l'état dérivé du flux : pour chaque instrument, les niveaux d'achat et de vente triés par prix, avec quantités agrégées. Le <strong>top-of-book</strong> est le meilleur bid et le meilleur ask ; un <strong>croisement</strong> se produit quand <code>bid &gt;= ask</code>, ce qui est anormal sur un marché sain et doit déclencher une alerte ou un mode dégradé. Les opérations chaudes sont la mise à jour d'un niveau, l'ajout ou la suppression d'un ordre, le calcul du meilleur prix et la détection de croisement : chacune doit rester à budget constant.</p>
+<p>Une structure mal choisie, <code>std::map</code> avec une allocation par niveau, <code>unordered_map</code> avec des nœuds épars, introduit des allocations, des pointeurs et des sauts mémoire incompatibles avec le déterminisme. On préfère des <strong>tables plates</strong> : un tableau contigu de niveaux <code>{prix, quantité, nombre d'ordres}</code> pour les meilleurs niveaux ou un petit instrument, une table ouverte (adressage ouvert) indexée par identifiant d'ordre pour le suivi complet, et des indices ou identifiants plutôt que des pointeurs. Le carnet travaille sur des indices stables : une table qui grandit ou réordonne ne doit pas invalider les références utilisées par les autres niveaux.</p>
+<pre><code class="language-text">Level { int64_t price; uint32_t qty; } -&gt; 16 octets (padding final de 4)
+TopBook { Level bid; Level ask; } -&gt; 32 octets, aucune allocation
+</code></pre>
+<p>Un <code>TopBook</code> minimal stocke deux <code>Level</code> (32 octets) et vérifie <code>price &gt; 0</code> à l'écriture ; il n'a ni profondeur, ni suppression, ni plusieurs instruments, mais il illustre le principe : tout tient dans l'objet, l'accès est direct, l'état est trivialement copiable pour un snapshot. Un carnet réel ajoute la profondeur (au moins 5 niveaux par instrument dans le projet), les mises à jour de quantité, les suppressions, les niveaux vides, les additions d'ordres au même prix et les snapshots. Les invariants (quantités non négatives, prix strictement positifs, cohérence du nombre d'ordres) sont vérifiés en test et, pour les moins coûteux, en debug.</p>
+<p>Le compromis à connaître : une table plate indexée par prix suppose un pas de prix borné (un tick) et un nombre de niveaux fini ; un carnet sans limite de profondeur ou avec des prix très dispersés demande une structure plus riche (piles de niveaux, arbre compact dans une arène). Dans tous les cas, la mémoire est pré-allouée par instrument et par session, et le nombre de niveaux actifs est borné. La bonne question n'est pas « quelle structure est la plus élégante » mais « combien d'allocations, de lignes de cache et de sauts mémoire par message, et quel est le pire cas ».</p>
+<h3 id="module-07--risque-pré-trade-kill-switch-et-réconciliation">Risque pré-trade, kill switch et réconciliation</h3>
+<p>Le <strong>risque pré-trade</strong> vérifie chaque ordre avant émission. La liste minimale : instrument autorisé et côté valide ; quantité strictement positive et inférieure à la limite par ordre ; prix dans une plage plausible (limite de variation) ; position courante plus ordre dans la limite ; notionnel sous le plafond ; débit d'ordres sous la limite par seconde ; <strong>kill switch</strong> inactif ; carnet complet et à jour (pas de gap non résolu). Chaque contrôle est local, borné et ne dépend ni d'une allocation ni d'un verrou non borné. L'ordre des contrôles va du plus simple au plus coûteux pour rejeter tôt.</p>
+<p>Un exemple chiffré : quantité 100, prix 15 025 centimes, notionnel <code>100 × 15 025 = 1 502 500</code> centimes, sous un plafond de <code>1 000 000 000</code> (10 millions d'euros en centimes) ; position résultante <code>100 &lt;= 10 000</code> ; la décision est <code>Accept</code>. Avec une quantité nulle, <code>Reject</code>. Le calcul doit convertir la quantité en <code>int64_t</code> <strong>avant</strong> de multiplier : sinon le mélange non signé 32 bits et signé 64 bits peut déborder ou convertir de façon surprenante. La vérification de position traite les deux côtés et les positions négatives ; un ordre de vente qui réduit une position n'est pas contrôlé comme un achat. Un vrai portail borne aussi la somme <code>position + quantité</code> contre le débordement.</p>
+<p>Le <strong>kill switch</strong> n'est pas un arrêt brutal du thread : il bloque les nouveaux ordres, autorise les annulations et la réconciliation, et exige une action explicite pour reprendre. Il doit être testé en conditions réelles, y compris avec des ordres en vol. Les erreurs de risque sont journalisées de manière bornée : compteurs, échantillonnage, structuration : sans jamais écrire ni bloquer dans le hot path. La <strong>réconciliation</strong> compare l'état local (positions, ordres ouverts, séquences) à l'état de la bourse ou du broker ; elle est idempotente et reproductible après incident. Un snapshot et un rejeu permettent de reconstruire l'état local et de vérifier qu'il converge vers l'état de référence.</p>
+<p>Le piège de conception le plus dangereux est de traiter le risque comme une fonction purement locale alors qu'il dépend d'un état partagé (position, ordres ouverts, kill switch) : cet état doit avoir un propriétaire unique, généralement le thread d'exécution ou de risque, et recevoir des commandes par file bornée. Un second piège est d'oublier les annulations dans le kill switch ou de rendre la reprise automatique après un incident : la reprise doit être explicite, journalisée et testée. Enfin, une décision de risque doit porter un identifiant, une séquence, un horodatage et la version de configuration, sinon l'audit après incident est impossible.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Décoder un flux binaire de marché sans allocation, avec vérification des bornes et de l'endianness.</li>
+<li>Détecter et traiter gaps, doublons et messages hors ordre.</li>
+<li>Concevoir un carnet d'ordres compact et prévisible en mémoire.</li>
+<li>Implémenter un portail de risque pré-trade et un kill switch testable.</li>
+<li>Garantir la réconciliation et l'idempotence des décisions.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>7.5 TP 6 : Parseur, carnet et portail de risque</strong> — construire un pipeline complet, sans allocation pendant le traitement, qui lit un flux binaire synthétique, met à jour un carnet et vérifie les ordres.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi faut-il valider la longueur avant de lire un champ d'un message binaire ?</li>
+<li>Pourquoi un doublon de séquence ne doit-il pas être réappliqué au carnet ?</li>
+<li>Quelle est la différence entre un gap comblé par un buffer et un carnet déclaré incomplet ?</li>
+<li>Pourquoi une allocation dans le parseur peut-elle créer un pic de latence ?</li>
+<li>Pourquoi le kill switch doit-il autoriser les annulations et la réconciliation ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le message vient d'un flux externe potentiellement corrompu ou malveillant ; lire au-delà de la longueur déclarée provoque un accès hors borne ou un comportement indéfini.</li>
+<li>Le message a déjà modifié l'état ; le réappliquer doublerait la quantité ou corromprait les niveaux. Il faut mémoriser les séquences traitées.</li>
+<li>Un buffer de réordonnancement comble un petit écart dans l'ordre d'arrivée ; au-delà de sa capacité ou après une perte, l'état peut être incomplet et nécessite un snapshot/resynchronisation.</li>
+<li>L'allocateur peut prendre un verrou, provoquer un défaut de page ou une compaction ; son coût est variable et non borné, donc incompatible avec un budget de latence déterministe.</li>
+<li>Bloquer les annulations empêcherait de réduire le risque et laisserait des ordres ouverts ; la réconciliation est nécessaire pour connaître l'état réel après incident.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Décoder un flux binaire de marché sans allocation, avec vérification des bornes et de l'endianness.</li>
@@ -304,12 +321,12 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 2, 4 et 5 · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="module-07--detail--70-comprendre-les-concepts">7.0 Comprendre les concepts</h3>
 <p><strong>Prérequis et vocabulaire.</strong> Il faut savoir lire les types de largeur fixe, les opérateurs bitwise, un buffer d'octets, <code>std::span</code>, les structures et les classes (modules 2, 3 et 5). Vocabulaire : <em>message filaire</em> (suite d'octets échangée sur le réseau, décrite par un format), <em>endianness</em> (ordre des octets), <em>parseur</em> (fonction qui transforme des octets en structure validée), <em>zéro-copie</em> (lire les champs sans recopier tout le message), <em>validation</em> (vérifier bornes, longueurs, valeurs avant usage), <em>séquence</em> (numéro croissant attribué par la source), <em>gap</em> (trou dans les séquences reçues), <em>doublon</em> (même séquence reçue deux fois), <em>réordonnancement</em> (buffer temporaire pour remettre dans l'ordre), <em>snapshot</em> (état complet à un instant), <em>carnet d'ordres</em> (<em>order book</em>), <em>niveau</em> (prix et quantité agrégée), <em>top-of-book</em> (meilleur bid et meilleur ask), <em>croisement</em> (bid ≥ ask), <em>risque pré-trade</em> (contrôles avant l'envoi d'un ordre), <em>kill switch</em> (interrupteur d'arrêt d'urgence) et <em>réconciliation</em> (comparer l'état local à l'état réel). Le module 6 a fourni les octets ; ce module les transforme en <strong>état métier</strong> : carnet, décisions et risque.</p>
 <p>Un message de marché est une structure binaire envoyée par la bourse ou un fournisseur : en-tête (type, longueur, séquence), identifiant d'instrument, prix, quantité, côté, horodatage. Les formats réels (SBE, ITCH, OUCH, FIX binaire, protocoles propriétaires) varient, mais les principes sont stables : <strong>ne pas faire confiance à l'entrée</strong>, lire champ par champ, valider la longueur et les plages, et traiter le message dans un budget constant.</p>
 <p>Le carnet d'ordres est l'état dérivé du flux : pour chaque instrument, les niveaux d'achat et de vente triés par prix, avec les quantités agrégées. Les opérations sont nombreuses et doivent être rapides : mise à jour d'un niveau, ajout/suppression d'un ordre, calcul du meilleur bid/ask, détection de croisement. Une structure de données mal choisie (par exemple <code>std::map</code> avec allocation par niveau) introduit des allocations, des pointeurs et des sauts mémoire incompatibles avec un hot path déterministe.</p>
 <p>Le <strong>risque pré-trade</strong> vérifie chaque ordre avant émission : limites de position, notionnel, débit, prix, kill switch, instrument autorisé. Un contrôle de risque doit être local, borné et testé, et ne doit jamais dépendre d'une allocation ou d'un verrou non borné. Enfin, la <strong>réconciliation</strong> compare l'état local (positions, ordres ouverts, séquences) à l'état de la bourse ou du broker ; elle doit être idempotente et reproductible après incident.</p>
-<h2 id="71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</h2>
+<h3 id="module-07--detail--71-décodage-zéro-copie-et-validation">7.1 Décodage zéro-copie et validation</h3>
 <p>Définissez un format filaire explicite. Exemple pédagogique : chaque message commence par <code>[type:u8][flags:u8][len:u16 BE][seq:u64 BE]</code>, suivi d'une charge utile de <code>len</code> octets. Pour un message de marché, la charge contient <code>symbol:u32 BE</code>, <code>bid:int64 BE</code>, <code>bid_qty:u32 BE</code>, <code>ask:int64 BE</code>, <code>ask_qty:u32 BE</code>. Les prix sont en centimes, les quantités en unités entières.</p>
 <pre><code class="language-cpp">#include &lt;array&gt;
 #include &lt;cstdint&gt;
@@ -379,7 +396,7 @@ int main() {
 <pre><code class="language-text">0 seq=7 bid=10000 ask=10001
 </code></pre>
 <p>Un parseur réel doit aussi rejeter les tailles non conformes, vérifier la cohérence de la longueur avec la taille du datagramme, gérer la version et les drapeaux, refuser les messages tronqués et ne jamais lire hors de <code>span</code> (ASan/UBSan en test). Utilisez un <code>span&lt;const std::uint8_t&gt;</code> plutôt qu'un <code>const uint8_t*</code> + taille : vous ne pouvez pas vous tromper de longueur, et les sous-vues (<code>bytes.subspan(...)</code>) rendent les bornes visibles.</p>
-<h2 id="72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</h2>
+<h3 id="module-07--detail--72-séquences-gaps-et-réordonnancement">7.2 Séquences, gaps et réordonnancement</h3>
 <p>Chaque flux possède un numéro de séquence attendu. Les cas à tester :</p>
 <ul>
 <li><strong>doublon</strong> : séquence déjà traitée ; ignorer sans réappliquer l'effet.</li>
@@ -389,7 +406,7 @@ int main() {
 <li><strong>perte prolongée</strong> : ne jamais bloquer indéfiniment ; passer en état dégradé et alerter.</li>
 </ul>
 <p>Le buffer de réordonnancement doit avoir une taille maximale et une politique claire quand il est plein : rejeter le plus ancien, marquer l'instrument incomplet ou déclencher une resynchronisation. Ne laissez jamais une structure grandir sans borne dans un flux externe.</p>
-<h2 id="73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</h2>
+<h3 id="module-07--detail--73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</h3>
 <p>Pour un instrument, un carnet peut être représenté par un tableau de niveaux de prix triés ou par un index par prix. Pour les meilleurs bid/ask et les quelques niveaux proches, un tableau contigu de <code>Level { int64_t price; uint32_t qty; uint32_t orders; }</code> est simple et local. Pour un carnet complet avec des milliers d'ordres, une table ouverte (open addressing) de <code>Order</code> indexée par identifiant et un arbre/segment de niveaux de prix évitent les allocations par ordre.</p>
 <pre><code class="language-cpp">#include &lt;algorithm&gt;
 #include &lt;array&gt;
@@ -434,7 +451,7 @@ int main() {
 <pre><code class="language-text">bid=10025 ask=10050 croise=0
 </code></pre>
 <p>Ce <code>TopBook</code> est volontairement minimum : il n'y a ni profondeur, ni suppression de niveau, ni contrôle de quantité nulle, ni plusieurs instruments. Un carnet réel doit gérer les mises à jour de quantité, les suppressions, les ajouts d'ordres au même prix, les niveaux vides et les snapshots. Pour un haut débit, évitez les <code>std::map</code> et les allocations par mise à jour ; pré-allouez les niveaux et utilisez des indices/identifiants plutôt que des pointeurs. Testez toujours le croisement du carnet et les invariants (quantités non négatives, prix strictement positifs, bid &lt; ask ou carnet croisé intentionnel).</p>
-<h2 id="74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</h2>
+<h3 id="module-07--detail--74-risque-pré-trade-kill-switch-et-réconciliation">7.4 Risque pré-trade, kill switch et réconciliation</h3>
 <p>Un portail de risque minimal vérifie :</p>
 <ul>
 <li>instrument autorisé et côté valide ;</li>
@@ -487,7 +504,7 @@ int main() {
 <pre><code class="language-text">10
 </code></pre>
 <p>Le kill switch doit être testé périodiquement et en conditions réelles : il doit bloquer les nouveaux ordres tout en permettant les annulations et la réconciliation. Un ordre déjà envoyé peut être en vol : le risque doit être idempotent et l'état réconcilié auprès de la bourse. Les erreurs de risque doivent être journalisées de manière bornée (compteurs, échantillonnage) sans jamais bloquer le hot path.</p>
-<h2 id="75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</h2>
+<h3 id="module-07--detail--75-tp-6--parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</h3>
 <p><strong>Objectif</strong> : construire un pipeline complet, sans allocation pendant le traitement, qui lit un flux binaire synthétique, met à jour un carnet et vérifie les ordres.</p>
 <ol>
 <li>Définissez un format binaire documenté pour deux types de messages : mise à jour de carnet (<code>type=1</code>) et fin de session (<code>type=2</code>). Utilisez des entiers big-endian et des longueurs explicites.</li>
@@ -498,7 +515,7 @@ int main() {
 <li>Écrivez un test de rejeu déterministe : même flux + même snapshot =&gt; même état final et mêmes décisions. Mesurez le temps par message et la queue de latence.</li>
 </ol>
 <p><strong>Critères de réussite</strong> : parseur sans allocation, aucune lecture hors bornes, séquences/gaps correctement traités, carnet cohérent après chaque message, décisions de risque reproductibles, rapport de mesures avec nombre de messages, p50/p99/max et limites.</p>
-<h2 id="76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</h2>
+<h3 id="module-07--detail--76-vérifiez-votre-compréhension">7.6 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi faut-il valider la longueur avant de lire un champ d'un message binaire ?</li>
 <li>Pourquoi un doublon de séquence ne doit-il pas être réappliqué au carnet ?</li>
@@ -513,8 +530,8 @@ int main() {
 <li>Un buffer de réordonnancement comble un petit écart dans l'ordre d'arrivée ; au-delà de sa capacité ou après une perte, l'état peut être incomplet et nécessite un snapshot/resynchronisation.</li>
 <li>L'allocateur peut prendre un verrou, provoquer un défaut de page ou une compaction ; son coût est variable et non borné, donc incompatible avec un budget de latence déterministe.</li>
 <li>Bloquer les annulations empêcherait de réduire le risque et laisserait des ordres ouverts ; la réconciliation est nécessaire pour connaître l'état réel après incident.</li>
-</ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Réseau, sockets et I/O faible latence</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Mesure, benchmark et performance en CI →</a></nav>
+</ol></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Réseau, sockets et I/O faible latence</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Mesure, benchmark et performance en CI →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

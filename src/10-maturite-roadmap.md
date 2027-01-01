@@ -1,5 +1,134 @@
 # Module 11 : Métriques, maturité et feuille de route
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un programme DevSecOps ne se juge pas au nombre d'outils installés ni au volume de politiques rédigées. Il se juge à ce qui change réellement dans le risque : les vulnérabilités exploitables diminuent-elles, les builds sont-ils vérifiables, détecte-t-on et réagit-on plus vite ? Les métriques, la maturité et la feuille de route servent une seule finalité : choisir où investir ensuite et prouver que l'effort produit un effet. Mal utilisées, elles deviennent un tableau de bord décoratif ou une machine à punir les équipes ; bien utilisées, elles orientent les arbitrages et rendent le changement désirable.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Mesurez le risque et la capacité de réponse, pas l'activité ; publiez au niveau de l'équipe, avec définition, source, fenêtre et action.
+> - Les indicateurs avancés permettent d'agir, les indicateurs retardés constatent ; la loi de Goodhart guette tout chiffre érigé en objectif.
+> - La maturité se prouve par des preuves et des comportements : SAMM ou DSOMM pour le dialogue, Scorecard et SLSA pour l'état technique.
+> - Une feuille de route crédible tient en trois horizons avec des critères de sortie mesurables : fermer l'immédiat, industrialiser, anticiper 2027-2030.
+> - Le changement passe par le golden path, les volontaires, la visibilité des preuves et l'escalade des risques plutôt que des personnes.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 11 : Métriques, maturité et feuille de route](assets/parcours/10-maturite-roadmap.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Mesurer le risque, pas l'activité**
+- **Évaluer la maturité sans se raconter d'histoires**
+- **Feuille de route en trois horizons**
+- **Anti-patterns et conduite du changement**
+
+## 4. Le mécanisme réel
+
+### Mesurer le risque, pas l'activité
+
+Un tableau de bord utile répond à trois questions : allons-nous plus vite ou plus lentement, la surface d'attaque diminue-t-elle, et sommes-nous capables de détecter et de réagir ? Trois erreurs reviennent. Mesurer l'**activité** : nombre de scans, de formations, de tickets fermés : au lieu du risque : un scanner installé sur trois cents dépôts qui produit dix mille alertes non triées n'a réduit aucun risque, il a ajouté du bruit. Mesurer au **mauvais niveau** : un chiffre global d'entreprise ne dit pas à une équipe quel dépôt corriger ; il faut mesurer au niveau du dépôt, du service ou de l'équipe, puis agréger. Publier **sans contexte** : « 85 % de couverture » ne signifie rien sans périmètre, volume, tendance et qualité de la preuve.
+
+Distinguez les indicateurs **retardés** (*lagging*), qui constatent un résultat (incidents, temps de correction, pertes), des indicateurs **avancés** (*leading*), qui prédisent et permettent d'agir : couverture de provenance, délai d'adoption des correctifs, part des déploiements vérifiés à l'admission. Les deux familles sont utiles, mais seule la seconde se pilote au quotidien. Les quatre métriques **DORA** (fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement) relient sécurité et performance de livraison. Mesurez-les par équipe, publiez-les sans classement punitif et gardez le contexte produit : on peut être rapide et instable, ou lent et fragile.
+
+| Indicateur | Ce qu'il mesure | Cible indicative |
+|---|---|---|
+| Temps de correction par sévérité | Réactivité réelle face aux vulnérabilités | Conforme aux SLA de la politique |
+| Backlog critique et âge médian | Accumulation de dette exploitable | Tendance décroissante, aucun KEV au-delà de 72 h |
+| Couverture SBOM et provenance | Capacité à inventer et vérifier les artefacts | 100 % des releases critiques |
+| Vérification à l'admission | Contrôles réellement appliqués au déploiement | 100 % en production, politiques en `Enforce` |
+| Secrets statiques restants | Dette d'identité | Zéro à terme, rotation sous 24 h après fuite |
+| MTTD, temps de confinement, délai de notification | Capacité de détection et de réponse | En baisse, exercices réalisés |
+| Exceptions | Risques acceptés et leur fraîcheur | Aucune exception expirée |
+
+Une métrique fiable se définit par sa population, son numérateur, son dénominateur et sa fenêtre : « 90 % de couverture SBOM » peut désigner 90 % des dépôts, des releases ou des images. Écrivez la formule et vérifiez que la source permet de la calculer sans travail manuel. Séparez le **stock** (identités sur-privilégiées existantes) du **flux** (créations et suppressions par semaine) : un stock qui baisse lentement peut cacher un flux élevé. Pour un délai, fixez départ et arrivée, puis découpez détection, triage, correction et déploiement. Pour chaque indicateur, ajoutez une ligne « nom, définition, source, fréquence, propriétaire, seuil, action déclenchée » : sans elle, la métrique reste décorative. Attention à la **loi de Goodhart** : dès qu'un chiffre devient un objectif, il est optimisé au détriment du but, fermer des faux positifs, verrouiller sans vérifier, gonfler une couverture. Publiez le contexte et complétez par des échantillons qualitatifs.
+
+### Évaluer la maturité sans se raconter d'histoires
+
+La maturité n'est pas un concours de score ; c'est un outil de dialogue pour décider où investir. **OWASP SAMM 2** organise cinq fonctions : gouvernance, conception, implémentation, vérification, opérations : et quinze pratiques notées de 0 à 3, chaque niveau étayé par une preuve ; le résultat se présente en radar et plan d'action, pas en note globale. **OWASP DSOMM** propose un auto-diagnostic plus opérationnel pour une équipe DevSecOps, avec des activités concrètes par dimension et par niveau, utile pour un suivi trimestriel. Les **signaux techniques** : OpenSSF Scorecard, niveaux SLSA, couverture SBOM et attestations, admission en `Enforce`, donnent un état vérifiable, indépendant du discours.
+
+Complétez par une grille interne sur dix à quinze domaines (identités, secrets, code, CI/CD, supply chain, conteneurs, Kubernetes, cloud et IaC, runtime, réponse à incident, IA, gouvernance, résilience) avec quatre niveaux : 0 ad hoc, 1 défini et manuel, 2 automatisé et mesuré avec propriétaire, 3 optimisé et démontré par des exercices. Chaque niveau exige une preuve. Un diagnostic utile tient en deux semaines : périmètre, collecte des preuves, trois à cinq entretiens avec des rôles différents, notation des écarts, puis une page, trois forces, trois écarts critiques, plan à 90 jours avec propriétaires. Un rapport de quatre-vingts pages n'est pas lu ; trois actions crédibles changent l'organisation.
+
+Pour prioriser les écarts, croisez l'impact (données, exposition, criticité réglementaire), la probabilité (menaces observées, incidents du secteur) et l'effort (personnes, dépendances, changement culturel). Traitez d'abord ce qui peut provoquer un incident majeur en quelques jours (identités sur-privilégiées, secrets statiques, workflows dangereux, absence de restauration testée), puis les fondations qui réduisent la classe de risque suivante (provenance, admission, détection), puis l'optimisation (métriques fines, remédiation automatisée). La maturité se prouve par des comportements : une équipe qui signale tôt un incident et utilise le golden path est plus mûre qu'une équipe qui coche un niveau 3 sur une diapositive.
+
+### Feuille de route en trois horizons
+
+Une feuille de route crédible n'est pas une liste de souhaits d'outils. Chaque horizon a un objectif de risque, des livrables vérifiables, des propriétaires et des critères de sortie. Les horizons se chevauchent, mais on ne lance pas la provenance de haut niveau si les secrets cloud sont encore statiques.
+
+**0 à 90 jours : réduire les risques d'exploitation immédiate.** L'objectif est de fermer les scénarios qui ne demandent qu'une opportunité : jeton volé, workflow piégé, dépendance compromise. Mettez MFA ou passkeys sur le SCM, le cloud et le registre ; supprimez les PAT longue durée ; revoyez administrateurs et applications OAuth ; inventoriez les identités non humaines et supprimez celles qui ne servent pas. Protégez branches et environnements, mettez `permissions: {}` par défaut, supprimez les `pull_request_target` avec checkout de fork et auditez déclencheurs, caches et artefacts. Épinglez les actions, verrouillez les dépendances, appliquez un délai d'adoption, remplacez les secrets de pipeline par OIDC. Activez la détection de secrets et la réponse : révocation, rotation, enquête. Construisez une fois et promeuvez par digest, registre immuable, vérification de signature en audit puis `Enforce`. Testez une restauration, inventoriez actifs et tiers critiques, démarrez la matrice contrôle → preuve. Pour les produits européens, faites un test à froid du signalement CRA 24 h/72 h, publiez `security.txt` et la politique de divulgation. Critères de sortie : dépôts critiques avec MFA et règles de branche, aucun secret statique dans les pipelines critiques, aucune exception `pull_request_target`, actions épinglées, restauration réussie, test de notification réalisé.
+
+**3 à 12 mois : industrialiser et prouver.** Transformez les contrôles manuels en propriétés de plateforme. Visez SLSA Build L2/L3 sur les produits critiques et une source protégée avec revue à deux personnes ; générez un SBOM par release, intégrez VEX et KEV/EPSS dans le triage, outillez les SLA et les exceptions expirantes. Déployez une base d'images durcie, la signature et la vérification à l'admission, les politiques réseau, les secrets dynamiques et le durcissement CIS. Corrélez les journaux SCM, CI, cloud et Kubernetes dans un SIEM, écrivez et testez des playbooks, réalisez un premier tabletop et mesurez MTTD et temps de confinement. Formez des security champions, publiez des tableaux de bord par équipe, documentez le golden path. Côté IA, inventoriez assistants et agents, rédigez une politique d'usage, posez des garde-fous pour les agents de code et des AI-BOM. Côté conformité, publiez la politique de vulnérabilités, mettez en place la CVD, la documentation CRA, le registre des tiers et la revue des fournisseurs critiques. Critères de sortie : releases critiques avec SBOM signé et provenance vérifiable, déploiements de production vérifiés à l'admission, SLA mesurés pour les critiques, un exercice et un test de restauration par semestre, premier rapport de maturité.
+
+**12 à 24 mois : anticiper 2027-2030.** Généralisez SLSA Build L3 et la protection de source, faites consommer provenance et SBOM par vos clients, et vérifiez l'identité du builder et pas seulement la signature. Préparez le post-quantique : inventaire cryptographique continu, agilité, évaluation des bibliothèques, pilote hybride X25519 + ML-KEM-768 sur un flux exposé, plan aligné sur les jalons 2027-2035. Alignez la gouvernance IA sur l'AI Act pour les systèmes à haut risque, menez des évaluations adversariales régulières, gérez les identités d'agents et journalisez leurs actions et les décisions humaines. Ajoutez des exercices de crise avec la direction, des scénarios de compromission de la supply chain et de perte de la CI, puis réduisez la dette d'exceptions et automatisez la remédiation. Réévaluez la feuille de route après chaque incident majeur ou changement réglementaire.
+
+### Anti-patterns et conduite du changement
+
+Dix travers discréditent un programme : le scanner comme stratégie, qui empile les outils sans modèle de menace ni propriétaire de remédiation ; la porte bloquante sans contexte ni chemin de correction ; l'exception permanente sans expiration ; le secret partagé « temporaire » qui survit à son créateur ; le report indéfini sur les identités alors que la CI est la cible privilégiée ; la sécurité qui bloque sans fournir de golden path ; le tableau de bord théâtral ; la conformité traitée comme un projet annuel reconstitué avant l'audit ; la confiance naïve dans un agent ou un scan LLM ; et la sécurité qui se comporte en police. Les remèdes sont symétriques : périmètre critique et priorisation par le risque, propriétaire unique par alerte, exceptions traçables, identités fédérées et courtes, templates et workflows réutilisables, trois indicateurs de risque au comité, preuves collectées en continu, IA comme copilote avec garde-fous et champions.
+
+La feuille de route échoue rarement pour des raisons techniques : elle échoue parce que personne ne l'adopte. Commencez par des équipes volontaires et un pilote visible sur un produit critique ; rendez la conformité moins coûteuse que le contournement, si bien faire prend dix minutes et mal faire deux heures, les gens feront bien. Montrez les preuves aux équipes, célébrez les détections et les corrections rapides, pas seulement les audits réussis. Escaladez les risques, pas les personnes : le comité arbitre les risques acceptés et les budgets, il ne sert pas à punir une équipe qui signale un problème. Formez les dirigeants aux notions qui comptent (KEV, provenance, RTO, exceptions) car NIS2 et DORA engagent leur responsabilité et un comité qui comprend ces sujets prend de meilleures décisions qu'un comité qui valide des slides.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Choisir des métriques qui mesurent le **risque réduit** et la **capacité de réponse**, pas l'activité.
+- Lire un tableau de bord sans se tromper : distinguer indicateurs avancés et retardés, mesurer par équipe, publier avec du contexte.
+- Évaluer la maturité avec SAMM, DSOMM et les signaux SLSA/Scorecard, et construire un plan crédible à partir de preuves.
+- Bâtir une feuille de route en trois horizons (90 jours, 12 mois, 2027-2030) incluant la préparation post-quantique et la gouvernance IA.
+- Éviter les anti-patterns qui discréditent les programmes DevSecOps et conduire le changement sans devenir une police.
+- Valider ses acquis avec l'examen final.
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Donnez un exemple d'indicateur *leading* et un exemple d'indicateur *lagging* pour la supply chain, et expliquez ce que chacun permet de décider.
+2. Pourquoi un tableau de bord global au niveau entreprise est-il insuffisant pour piloter la sécurité au quotidien ?
+3. Comment la loi de Goodhart peut-elle transformer une bonne métrique en mauvais comportement ? Donnez un exemple vécu ou réaliste.
+4. Quelle est la différence entre évaluer la maturité avec SAMM et avec un Scorecard ou SLSA ?
+5. Quels éléments doivent figurer dans un plan à 90 jours pour être crédible ?
+6. Pourquoi la préparation post-quantique doit-elle commencer par un inventaire cryptographique (CBOM) plutôt que par un changement massif de bibliothèques ?
+7. Quels signaux montrent qu'un programme DevSecOps devient une « police » plutôt qu'un partenaire ?
+8. Pourquoi les échéances réglementaires 2026-2027 (CRA, NIS2, DORA, AI Act) doivent-elles être intégrées à la feuille de route plutôt que traitées séparément ?
+
+<details>
+<summary>Réponses</summary>
+
+1. *Leading* : pourcentage de builds attestés ou délai d'adoption d'un correctif :
+    - Cela permet d'agir avant l'incident.
+    - *Lagging* : temps de correction moyen après incident ou coût des incidents
+    - Cela valide les résultats mais ne se pilote pas au quotidien.
+
+2. Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe.
+    - Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre.
+    - On agrège après avoir mesuré au bon niveau.
+
+3. En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture.
+    - Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.
+
+4. SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux :
+    - Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build.
+    - Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.
+
+5. Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite.
+    - Par exemple : MFA partout, zéro secret statique critique, zéro `pull_request_target` dangereux, un test de restauration réussi, un test à froid de notification.
+
+6. Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données.
+    - Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.
+
+7. Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse.
+    - À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.
+
+8. Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience).
+    - Les traiter à part crée un programme parallèle coûteux
+    - Les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Choisir des métriques qui mesurent le **risque réduit** et la **capacité de réponse**, pas l'activité.
@@ -330,3 +459,4 @@ Une équipe a déployé un agent de code qui : lit les dépôts, ouvre des PR, p
 > - La maturité se prouve par des **preuves** ; la feuille de route se découpe en **90 jours / 12 mois / 2027-2030**.
 > - Les échecs viennent presque toujours de l'**humain et de l'organisation** : contournement, exceptions sans fin, absence de propriétaire.
 > - L'examen valide la capacité à **concevoir, prioriser et prouver**, pas à mémoriser des options de ligne de commande.
+<!-- DETAIL:FIN -->

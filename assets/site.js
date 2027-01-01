@@ -144,3 +144,46 @@
     console.error('Mermaid', err);
   });
 })();
+
+
+(function () {
+  var body = document.body;
+  var switchEl = document.querySelector('.niveau-switch');
+  if (!body || !body.hasAttribute('data-depth') || !switchEl) return;
+  var buttons = Array.prototype.slice.call(switchEl.querySelectorAll('button[data-level]'));
+  var saved = null;
+  try { saved = window.localStorage.getItem('niveau-lecture'); } catch (e) {}
+  var allowed = ['comprendre', 'maitriser', 'approfondir'];
+  var current = allowed.indexOf(saved) !== -1 ? saved : (body.getAttribute('data-depth') || 'maitriser');
+  function openDetails(open) {
+    var details = document.querySelectorAll('details[data-niveau="approfondir"]');
+    Array.prototype.forEach.call(details, function (detail) { detail.open = open; });
+  }
+  function applyDepth(level, persist) {
+    if (allowed.indexOf(level) === -1) level = 'maitriser';
+    current = level;
+    body.setAttribute('data-depth', level);
+    buttons.forEach(function (button) {
+      var on = button.getAttribute('data-level') === level;
+      button.classList.toggle('active', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    openDetails(level === 'approfondir');
+    if (persist) {
+      try { window.localStorage.setItem('niveau-lecture', level); } catch (e) {}
+    }
+  }
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      applyDepth(button.getAttribute('data-level'), true);
+    });
+  });
+  applyDepth(current, false);
+  window.addEventListener('beforeprint', function () {
+    body.setAttribute('data-depth', 'approfondir');
+    openDetails(true);
+  });
+  window.addEventListener('afterprint', function () {
+    applyDepth(current, false);
+  });
+})();

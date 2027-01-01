@@ -1,5 +1,102 @@
 # Les bases de C : premiers pas
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le C reste la langue commune de la basse couche : appels système, sockets, manuscrits binaires, allocation, interaction avec le matériel. Même en C++ moderne, comprendre comment un programme C devient des octets, comment un pointeur désigne une adresse et ce que signifie « comportement indéfini » évite les erreurs les plus coûteuses en latence comme en correction.
+
+## 2. L'intuition
+
+> **À retenir** : en C, la taille des types se fixe explicitement, le layout se vérifie à la compilation, la mémoire a un propriétaire unique et tout cas non défini doit être éliminé avant de parler de performance. Les sanitizers et les warnings ne sont pas des options de confort : ils sont le filet de sécurité du hot path.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Les bases de C : premiers pas](assets/parcours/00-bases-c.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **De la source au processus : les quatre étapes**
+- **Types, entiers et conversions : ce que voit la machine**
+- **Pointeurs, tableaux, structures et disposition en mémoire**
+- **Pile, tas, propriété et comportement indéfini**
+
+## 4. Le mécanisme réel
+
+### De la source au processus : les quatre étapes
+
+Un fichier `.c` n'est pas exécuté directement. Il traverse d'abord le **préprocesseur**, qui inclut les en-têtes, remplace les macros et évalue les conditions `#if` ; puis le **compilateur** traduit le texte en assembleur ; l'**assembleur** produit un fichier objet `.o` contenant du code machine et une table de symboles ; enfin l'**éditeur de liens** résout les symboles entre objets et avec la bibliothèque C pour fabriquer l'exécutable. Une **unité de compilation** est le couple formé par un `.c` et tous les en-têtes qu'il inclut. Un **symbole** est le nom d'une fonction ou d'une variable globale tel que le voit l'éditeur de liens : défini (`T`) dans un objet, ou référencé mais non résolu (`U`) en attendant qu'un autre objet le fournisse.
+
+Le point d'entrée standard est `main`, qui rend un `int` au système d'exploitation : `0` pour le succès, une valeur non nulle pour un échec. Cette convention n'est pas décorative : un script de CI qui lance un binaire de test lit ce code de retour et arrête la chaîne si le programme a échoué. On observe les étapes avec `gcc -E` (préprocesseur seul), `gcc -S` (assembleur), `gcc -c` (objet) puis une commande de liaison ; ces commandes sont l'équivalent d'une chaîne de montage où chaque poste ajoute sa transformation et où le contrôle final vérifie que toutes les pièces sont présentes.
+
+```bash
+gcc -std=c17 -Wall -Wextra -E bonjour.c | head
+gcc -std=c17 -Wall -Wextra -c bonjour.c -o bonjour.o
+gcc bonjour.o -o bonjour
+./bonjour; echo $?
+```
+
+Un piège fréquent est de croire qu'un fichier qui compile est un fichier correct. La compilation séparée vérifie les déclarations, pas les contrats d'exécution : une signature déclarée dans un en-tête mais définie avec un autre type ailleurs peut produire un comportement imprévisible. D'où la règle : toute unité inclut l'en-tête qu'elle implémente, et les options d'avertissement sont identiques partout.
+
+La **liaison** (`static` au niveau fichier) mérite une attention particulière. Une fonction ou une variable globale `static` n'est visible que dans son unité de compilation : c'est idéal pour un utilitaire privé, mais si vous mettez une fonction `static` dans un en-tête, chaque fichier qui l'inclut en obtient une copie privée. À l'inverse, définir une variable globale dans un en-tête sans `extern` produit un symbole dans chaque unité et une erreur `multiple definition` à l'édition de liens ; la convention C est de déclarer `extern int compteur;` dans l'en-tête et de définir `int compteur = 0;` dans un seul `.c`. En C++, `inline` autorise une définition dans un en-tête sans conflit, et `extern "C"` désactive le *name mangling* pour exposer une interface C. `nm -C` montre les symboles définis (`T`) et non résolus (`U`) d'un objet : c'est l'outil de diagnostic quand la liaison échoue.
+
+### Types, entiers et conversions : ce que voit la machine
+
+Les types de base du C (`char`, `short`, `int`, `long`, `float`, `double`) ont des tailles qui dépendent de la plateforme. Dès que la taille ou la plage compte (prix en centimes, identifiants, numéros de séquence, horodatage) on utilise les types de largeur fixe de `<stdint.h>` : `int32_t`, `uint32_t`, `int64_t`, `uint64_t`. Un entier non signé de N bits obéit à l'arithmétique modulo `2^N` : `UINT32_MAX + 1` revient à zéro sans comportement indéfini. Un entier signé est représenté en pratique en complément à deux sur x86-64 (`-1` s'écrit `0xFFFFFFFF` sur 32 bits), mais son débordement, lui, est **indéfini** : le compilateur est autorisé à supposer qu'il ne se produit jamais.
+
+Les opérateurs bitwise (`&`, `|`, `^`, `~`, `<<`, `>>`) servent à découper les messages binaires, composer des masques et calculer des alignements. Deux règles évitent les surprises : travailler sur des types non signés pour les décalages, et convertir explicitement avant les décalages ou les multiplications pour que le calcul se fasse dans la bonne largeur. Par exemple, lire quatre octets big-endian consiste à placer le premier octet en poids fort, puis à décaler et combiner ; si l'on oublie de promouvoir un `uint8_t` vers `uint32_t`, le décalage peut se faire sur un type trop étroit.
+
+```text
+uint8_t p[4] = {0x00, 0x01, 0xE2, 0x40};
+valeur big-endian = 0x0001E240 = 123456
+```
+
+Les **promotions entières** transforment `char`, `short` ou `uint8_t` en `int` avant une opération arithmétique ; les **conversions usuelles** alignent ensuite les types selon le plus large ou le non signé. C'est la source de bugs silencieux : `uint32_t a = 1; uint32_t b = a - 2;` donne `0xFFFFFFFF` et non `-1` ; comparer `int x = -1` avec `unsigned u = 1` convertit `x` en très grand nombre, faussant `x < u`. De même, la division entière tronque vers zéro et le reste garde le signe du dividende (`-7 / 2 == -3`, `-7 % 2 == -1`). Pour de l'argent, on reste en entiers de centimes et on documente les arrondis ; on active `-Wconversion` et `-Wsign-compare`.
+
+| Situation | Comportement | Réflexe |
+|---|---|---|
+| Débordement non signé | modulo `2^N`, défini | utiliser pour masques et hachages |
+| Débordement signé | indéfini | convertir en 64 bits avant de multiplier |
+| Comparaison signé/non signé | conversion vers non signé | typer explicitement, activer les warnings |
+| Décalage d'un signé | indéfini | décaler des types non signés |
+| `printf` avec mauvais format | indéfini | caster vers le type attendu par le spécificateur |
+
+Définir tôt les unités du domaine (centimes, nanosecondes, quantités entières) évite de mélanger des flottants et des entiers dans les calculs critiques. Un `double` peut sembler commode pour un prix, mais il ne représente pas exactement `0,10` et rend les tests d'égalité fragiles.
+
+### Pointeurs, tableaux, structures et disposition en mémoire
+
+Un **pointeur** contient une adresse ; `&x` prend l'adresse d'un objet, `*p` lit ou écrit l'objet pointé. Un tableau passé à une fonction se convertit en pointeur vers son premier élément : la taille disparaît de la signature, d'où l'intérêt de la transmettre séparément et de préférer `size_t` pour les indices. Un pointeur non initialisé, nul déréférencé, ou utilisé après libération constitue un comportement indéfini. Les **pointeurs de fonction** (`int (*f)(int, int)`) permettent les callbacks et les tables de dispatch ; leur syntaxe se lit de l'intérieur vers l'extérieur, et un `typedef` rend la signature lisible.
+
+Une `struct` regroupe des champs, mais le compilateur insère du **padding** pour que chaque champ soit aligné sur une puissance de deux : un `uint64_t` sur 8 octets, un `uint32_t` sur 4, un `uint8_t` sur 1, et la taille totale doit être un multiple de l'alignement maximal. L'ordre des champs change donc la taille réelle. Dans l'exemple pédagogique d'un ordre contenant identifiant 64 bits, instrument 32 bits, quantité 32 bits, prix 64 bits et côté, le layout bien ordonné tient en 32 octets, tandis qu'un petit champ placé avant un grand crée des trous. `offsetof(Type, champ)` donne le décalage d'un champ, `sizeof` la taille, et `_Static_assert` (C11) ou `static_assert` (C++) figent le contrat à la compilation.
+
+```text
+struct { uint8_t side; uint64_t id; uint8_t venue; uint32_t qty; } -> 24 octets
+struct { uint64_t id; uint32_t qty; uint8_t side; uint8_t venue; } -> 16 octets
+```
+
+Cette différence de 8 octets par élément peut sembler anecdotique ; sur un million d'ordres, elle représente 8 Mo et des lignes de cache supplémentaires. Le layout n'est pas un détail d'esthétique : c'est une décision de performance et, pour les formats réseau, un contrat binaire qu'il faut documenter, vérifier et ne jamais supposer identique à celui d'une structure C. Le lien suivant détaille pointeurs, tableaux et structures.
+
+### Pile, tas, propriété et comportement indéfini
+
+La **pile** (*stack*) stocke les variables locales et les arguments ; son allocation est quasi gratuite (un déplacement de pointeur), mais sa taille est limitée (souvent 8 Mo par thread sous Linux) et un grand tableau local peut provoquer un débordement de pile. Le **tas** (*heap*) est la mémoire dynamique : `malloc` réserve un bloc, `calloc` le zéro-initialise, `realloc` redimensionne (et peut déplacer), `free` libère. Chaque allocation doit avoir un **propriétaire** clair et un unique chemin de libération, y compris en cas d'erreur. Trois fautes classiques structurent la revue de code : la **fuite** (bloc jamais libéré), l'**usage après libération** (*use-after-free*) et le **double free**.
+
+L'allocateur du tas n'est pas gratuit : il gère des listes, parfois des verrous et des appels système (`brk`, `mmap`). Dans un moteur HFT, `malloc` est banni du chemin critique non par dogme mais parce qu'il introduit une latence non bornée, des défauts de page et une fragmentation. On réserve au démarrage des arènes et des pools, puis on découpe sans appeler l'allocateur. Le chapitre 5 revient sur ces techniques ; retenez ici que la durée de vie et la propriété se décident avant d'écrire la première ligne.
+
+Le **comportement indéfini** (UB, *undefined behavior*) regroupe les cas que le standard ne définit pas : débordement signé, accès hors bornes, déréférencement d'un pointeur nul ou libéré, lecture d'une variable non initialisée, violation de l'*aliasing* strict, mauvais format `printf`, data race. Le compilateur peut alors optimiser en supposant que ces cas n'arrivent jamais : un programme « qui marche » en `-O0` peut changer de comportement en `-O3`. La parade est méthodique : compiler avec `-Wall -Wextra -Werror`, initialiser les variables et les structures, vérifier les tailles et les retours, utiliser les sanitizers en test (`-fsanitize=address,undefined`), préférer les API bornées (`snprintf`, `memcpy` avec taille vérifiée) et tester les limites : taille nulle, doublon, saturation, entrée tronquée.
+
+Un exemple concret : `int prix = 15000; ajouter_cents(&prix, 25);` modifie la variable de l'appelant via l'adresse, et le résultat vaut `15025`. Si `ajouter_cents` oublie de vérifier `prix == NULL`, un appel depuis une entrée invalide ou une allocation échouée plante. Le C ne vous protège pas ; il vous donne le contrôle, à condition de le prendre sérieusement. Le langage ne gère pas non plus la mémoire automatiquement : `free` après `printf` est une obligation, pas une option, et relire le pointeur après `free` est une faute.
+
+## 5. L'application
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Reformulez le problème traité par ce chapitre en trois phrases.
+2. Donnez un exemple chiffré qui montre le mécanisme principal.
+3. Citez deux pièges ou limites et la manière de les vérifier.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il couvre ce qu'il faut pour lire et écrire du C sûr, compiler un programme, comprendre les pointeurs, la représentation mémoire et l'allocation dynamique, et éviter les comportements indéfinis qui ruinent les benchmarks HFT. Les exemples sont compilables avec `gcc -std=c17 -Wall -Wextra`. Si une syntaxe vous bloque, gardez ouvert le chapitre **Lire du code C/C++ : méthode et syntaxe** : il explique les mêmes constructions avec une méthode de lecture en 7 étapes.
 
 **Prérequis et vocabulaire.** Aucune expérience de C n'est nécessaire, mais il faut savoir ouvrir un terminal, lancer `gcc` et lire un message d'erreur. Vocabulaire utilisé dès ce chapitre : *unité de compilation* (un fichier `.c` et ses `#include`), *symbole* (nom de fonction ou de variable vu par l'éditeur de liens), *pile* (mémoire rapide et limitée des variables locales), *tas* (mémoire dynamique allouée avec `malloc`), *pointeur* (adresse d'un objet), *comportement indéfini* (cas que le langage ne définit pas et que le compilateur peut optimiser arbitrairement), *liaison* (étape qui résout les symboles entre fichiers objets).
@@ -588,3 +685,4 @@ Le C laisse le compilateur optimiser agressivement les cas de comportement indé
 ## C.13 Où continuer
 
 Vous savez maintenant écrire un programme C, le découper en unités, gérer des structures et des fichiers, et reconnaître les pièges de base. Le chapitre suivant présente C++ moderne et RAII : il réutilise ces fondations mais remplace progressivement les tableaux nus et `malloc` par des types qui expriment la propriété et la durée de vie.
+<!-- DETAIL:FIN -->

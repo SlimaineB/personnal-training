@@ -1,5 +1,100 @@
 # Les bases de Python : premiers pas
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Ce premier chapitre pose le socle sans lequel les modules suivants deviennent des recettes opaques. L'objectif n'est pas de connaître toute la bibliothèque standard, mais de savoir comment un fichier Python s'exécute, quelles valeurs manipulent les collections, comment structurer une fonction et un module, et pourquoi les erreurs doivent rester visibles jusqu'à la frontière où vous savez quoi en faire. Le fil rouge du cours (des commandes client, des montants en centimes et des fichiers JSON) commence ici avec des types simples.
+
+## 2. L'intuition
+
+> **À retenir** : le type appartient aux valeurs et les conversions ne sont pas implicites ; les collections mutables se partagent facilement ; les fonctions doivent avoir des signatures explicites et des valeurs par défaut non mutables ; les erreurs se gèrent par type et se propagent avec leur cause ; les entrées externes se valident à la frontière.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Les bases de Python : premiers pas](assets/parcours/00-bases-python.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 De l'interpréteur au premier script**
+- **1.2 Types, collections et chaînes de caractères**
+- **1.3 Conditions, boucles, fonctions et modules**
+- **1.4 Erreurs, fichiers et habitudes durables**
+
+## 4. Le mécanisme réel
+
+### 1.1 De l'interpréteur au premier script
+
+Python est un **langage interprété** : un programme nommé **interpréteur**, le plus souvent CPython lancé par `python3`, lit un fichier `.py`, le compile en **bytecode** (un format intermédiaire exécutable par une machine virtuelle) puis exécute ce bytecode. Vous n'avez pas d'étape de compilation séparée à déclencher comme en C ou en Rust, mais le fichier est tout de même analysé avant de tourner. Deux conséquences pratiques immédiates : l'**indentation** de quatre espaces par niveau fait partie de la syntaxe, et une variable n'est qu'un nom attaché à une valeur ; le type appartient à la valeur, pas au nom.
+
+Le **REPL** (read-eval-print loop) s'obtient en lançant `python3` sans fichier : chaque expression est évaluée et affichée aussitôt. C'est un brouillon utile pour vérifier une expression courte, mais dès qu'une décision doit être conservée, écrivez un script. Pour qu'un fichier soit à la fois exécutable et importable sans lancer son traitement, placez l'entrée dans une fonction `main()` et appelez-la sous `if __name__ == "__main__":`. Cette convention permet aux tests et aux autres modules d'importer vos fonctions sans effet de bord. Pour un projet, isolez les paquets dans un **environnement virtuel** (`.venv`) plutôt que de modifier l'interpréteur système ; le module 2 remplace la gestion manuelle `venv` + `pip` par `uv`.
+
+Le typage dynamique n'est pas du typage faible. `"10" + 1` lève une `TypeError` au lieu de produire `"101"` ou `11` : Python ne convertit pas implicitement les chaînes en nombres. Cette exigence de conversion explicite (`int(...)`, `str(...)`) évite beaucoup de bugs silencieux, mais elle oblige à penser aux types à chaque frontière. De même, `/` renvoie toujours un flottant (`7 / 2` vaut `3.5`), tandis que `//` donne la division entière (`3`), `%` le reste et `**` la puissance. Pour l'argent, fuyez les flottants : `0.1 + 0.2` ne vaut pas exactement `0.3` en binaire, donc additionner des montants en euros finit par dériver. Utilisez des **entiers en centimes** ou `Decimal`, et réservez `float` aux mesures physiques et calculs scientifiques où l'approximation est acceptée.
+
+Une valeur possède aussi une **vérité booléenne** : `0`, `0.0`, `""`, `[]`, `{}`, `set()` et `None` sont faux ; presque tout le reste est vrai. `if not lignes:` est lisible et idiomatique, mais méfiez-vous quand zéro ou la chaîne vide sont des données métier légitimes : `if not quantite:` confond alors absence et valeur nulle. Enfin, distinguez `==` (égalité de valeur) de `is` (identité d'objet). Réservez `is` aux singletons comme `None` ; `x is None` est correct, `prix is 10` ne l'est pas.
+
+### 1.2 Types, collections et chaînes de caractères
+
+Les types de base à reconnaître sont `int` (entiers), `float` (flottants), `bool` (`True`/`False`), `str` (chaînes Unicode) et `None` (absence de valeur). Les collections standard sont `list` (séquence mutable ordonnée), `tuple` (séquence immuable, souvent hétérogène et de longueur fixe), `dict` (association clé-valeur à accès rapide) et `set` (ensemble non ordonné de valeurs uniques). Choisissez la collection selon l'intention : une liste pour grandir et se trier, un tuple pour une valeur stable, un dictionnaire pour retrouver par clé, un ensemble pour tester l'appartenance ou dédupliquer.
+
+Le piège central des collections est le **partage de références**. `a = [1, 2]` puis `b = a` ne copie rien : les deux noms pointent vers la même liste, donc `b.append(3)` modifie aussi `a`. Utilisez `list(a)`, `a.copy()` ou une compréhension `[x for x in a]` pour une copie superficielle, et `copy.deepcopy` seulement si des objets imbriqués doivent être isolés. Cette distinction explique aussi pourquoi `frozen=True` sur une dataclass ne gèle pas une liste contenue : seul le nom de l'attribut est protégé contre la réaffectation.
+
+Les chaînes `str` sont **immuables** : `strip()`, `lower()`, `replace()` ou `split()` renvoient une nouvelle chaîne sans modifier l'original. L'indexation démarre à zéro, `s[-1]` désigne le dernier caractère, et `s[debut:fin]` inclut `debut` en excluant `fin`. Les **f-strings** (`f"total={total} centimes"`) sont la façon recommandée de formater : elles gardent les expressions près du texte et évitent les concaténations illisibles. Pour joindre des fragments, préférez `",".join(morceaux)` à une accumulation `+=` dans une boucle, qui recrée une chaîne à chaque tour.
+
+| Valeur | Type | Vérité | Remarque |
+|---|---|---|---|
+| `42` | `int` | vraie | Sauf `0` |
+| `19.99` | `float` | vraie | Arrondi binaire possible |
+| `""` | `str` | fausse | Chaîne vide seulement |
+| `[]` | `list` | fausse | Mutable, partage facile |
+| `{}` | `dict` | fausse | Clés hashables |
+| `None` | `NoneType` | fausse | Absence explicite |
+
+L'**immutabilité** d'un tuple ou d'une chaîne permet de les utiliser comme clés de dictionnaire ou éléments d'ensemble s'ils ne contiennent que des valeurs hashables. Un dictionnaire, en revanche, conserve l'ordre d'insertion depuis Python 3.7 et expose `keys()`, `values()`, `items()` ; il lève `KeyError` sur une clé absente, tandis que `get(cle, defaut)` renvoie une valeur de repli. Ne mélangez pas les deux styles sans intention : `get` masque l'absence, ce qui est parfois souhaitable pour un compteur (`compteur.get(cle, 0) + 1`) et dangereux pour un identifiant obligatoire.
+
+### 1.3 Conditions, boucles, fonctions et modules
+
+Les conditions utilisent `if`/`elif`/`else` et les boucles `for` ou `while`. Depuis Python 3.10, le **pattern matching** (`match`/`case`) compare une valeur à des motifs structurés ; il reste un outil de contrôle de flux et non un validateur de données externes. Réservez-le à des formes internes claires et gardez le cas générique `_` en dernier. Dans une boucle, `enumerate(seq)` fournit l'indice et la valeur, `zip(a, b)` parcourt deux séquences ensemble, et une compréhension de liste remplace un accumulateur explicite quand l'expression tient sur une ligne.
+
+Une **fonction** regroupe des instructions, reçoit des paramètres et renvoie une valeur via `return` ; sans `return`, elle renvoie `None`. Les paramètres peuvent avoir des valeurs par défaut, être passés par mot-clé, ou collecter les arguments restants avec `*args` et `**kwargs`. Le piège classique est la **valeur par défaut mutable** : dans `def ajouter(x, liste=[]):`, la liste est créée une seule fois à la définition et partagée entre tous les appels. Utilisez `liste=None` puis créez la liste dans le corps. Pour rendre une signature plus sûre, marquez les paramètres obligatoirement nommés avec `*`, par exemple `def appliquer(prix, *, remise, arrondir=True):`. Un `**options` fourre-tout masque les fautes de frappe et complique le typage ; préférez une signature explicite.
+
+Les variables créées dans une fonction sont locales, sauf déclaration `global` ou `nonlocal`. Évitez les états globaux mutables : passez les dépendances en paramètres et retournez un résultat, ce qui rend les tests indépendants de l'ordre. Une fonction courte, nommée par un verbe (`calculer_total`, `valider_ligne`), avec des types d'entrée et de sortie évidents, vaut mieux qu'une fonction géante qui orchestre tout.
+
+Un fichier `.py` est un **module** ; un dossier de modules devient un **paquet**. Les imports explicites (`from pathlib import Path`) valent mieux que `from module import *`, qui pollue l'espace de noms et cache l'origine des symboles. Placez d'abord la bibliothèque standard, puis les bibliothèques tierces, puis les modules du projet, avec une ligne vide entre les groupes. Un import exécute le module une seule fois par processus et met le résultat en cache dans `sys.modules` ; ne mettez donc ni lecture de secret, ni connexion réseau, ni traitement long au niveau supérieur d'un fichier. Un **cycle d'imports** (deux modules qui s'importent mutuellement) signale souvent un type ou une responsabilité placée au mauvais endroit : déplacez la partie partagée dans un module plus bas ou inversez la dépendance.
+
+Pour un petit projet, le **layout `src/`** (`src/mon_projet/...`) évite que le dossier courant masque un paquet homonyme installé et force à tester le paquet tel qu'il sera distribué. Le module 2 détaille la configuration `pyproject.toml` et les commandes de construction ; ici, retenez qu'un dossier `src/`, un dossier `tests/` et un point d'entrée unique suffisent à passer d'exemples isolés à un code maintenable.
+
+### 1.4 Erreurs, fichiers et habitudes durables
+
+Quand une exception n'est pas gérée, Python affiche un **traceback** : lisez-le de bas en haut, la dernière ligne donnant le type et le message, les lignes précédentes montrant le chemin d'appel. Attrapez seulement les exceptions que vous savez traiter, par type et au bon niveau. Un `except Exception: pass` fait disparaître l'incident des journaux jusqu'à la panne ; un `except` trop large autour d'une étape métier empêche aussi de distinguer une entrée invalide d'un bug interne. Quand vous traduisez une erreur, utilisez `raise NouvelleErreur("contexte") from exc` pour conserver la cause d'origine. Créez quelques **exceptions personnalisées** héritant d'une classe applicative commune (`ValidationError`, `NotFoundError`) plutôt que de comparer des messages en texte.
+
+Les **gestionnaires de contexte** (`with open(...) as f:`) garantissent la fermeture d'un fichier ou la libération d'une ressource même en cas d'exception. Utilisez `pathlib.Path` plutôt que des concaténations de chaînes pour les chemins : `Path("data") / "commandes.jsonl"` gère les séparateurs et évite les chemins cassés. Pour lire du JSON, `json.loads` renvoie des `dict`/`list` non typés ; ne les faites pas circuler jusqu'au domaine sans validation. Validez à la **frontière** (fichier, API, ligne de commande, variable d'environnement) puis faites confiance aux objets internes déjà contrôlés. Le module 4 montre comment Pydantic structure cette validation avec des erreurs localisées.
+
+Cinq habitudes évitent la majorité des incidents de débutant : lire un fichier en précisant `encoding="utf-8"` ; comparer `None` avec `is` ; ne jamais utiliser `eval` sur une entrée utilisateur ; écrire dans un fichier temporaire puis renommer quand une écriture doit être atomique ; et garder les fonctions petites avec des noms explicites. Attention aussi au **BOM** et aux fins de ligne dans les CSV, aux fuseaux horaires quand une date est stockée sans fuseau, et aux conversions `int`/`str` implicites dans les entrées de formulaire. Ces réflexes se retrouvent dans tous les modules suivants : `uv` pour la reproductibilité, le typage pour les contrats, Pydantic pour les frontières, pandas pour les données et asyncio pour les attentes.
+
+**Pièges fréquents** : confondre `is` et `==` ; modifier une liste par défaut ; concaténer des chaînes `str` dans une boucle ; utiliser `float` pour de l'argent ; laisser une erreur silencieuse derrière `except: pass` ; oublier que `dict.get` masque une clé manquante. Testez ces cas en REPL ou dans un petit script : voir l'erreur réelle est le meilleur moyen de fixer le réflexe.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Installer un interpréteur et exécuter du code dans un terminal ou dans un script.
+- Comprendre les variables, les types, les collections, les conditions, les boucles et les fonctions.
+- Lire et écrire des fichiers, manipuler du JSON, organiser du code en modules et gérer les erreurs.
+- Reconnaître les pièges fréquents sans découvrir les bonnes pratiques une par une par accident.
+- Savoir où enchaîner avec le module 1 pour passer d'exemples isolés à un projet maintenable.
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Expliquez sans notes : Installer un interpréteur et exécuter du code dans un terminal ou dans un script.
+2. Expliquez sans notes : Comprendre les variables, les types, les collections, les conditions, les boucles et les fonctions.
+3. Expliquez sans notes : Lire et écrire des fichiers, manipuler du JSON, organiser du code en modules et gérer les erreurs.
+4. Expliquez sans notes : Reconnaître les pièges fréquents sans découvrir les bonnes pratiques une par une par accident.
+5. Expliquez sans notes : Savoir où enchaîner avec le module 1 pour passer d'exemples isolés à un projet maintenable.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Installer un interpréteur et exécuter du code dans un terminal ou dans un script.
@@ -712,3 +807,4 @@ Si vous débutez, ne sautez pas le module 1 sous prétexte que « ça marche » 
 > - Préférez des fonctions courtes, des noms explicites, des erreurs typées et des valeurs par défaut non mutables.
 > - Validez aux frontières, écrivez des tests pour les cas limites et laissez remonter les erreurs que vous ne savez pas traiter.
 > - Un projet réel commence par un environnement isolé et un fichier de dépendances verrouillé : voir module 1.
+<!-- DETAIL:FIN -->

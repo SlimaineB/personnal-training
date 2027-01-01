@@ -1,5 +1,29 @@
 # Annexe E : Corrigés des TP et de l'examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement. 1. `tofu init` télécharge `hashicorp/local` et `hashicorp/random`, crée `.terraform` et `.terraform.lock.hcl`. Le lock file contient les versions et checksums ; il se commit dans un vrai dépôt.
+2. `tofu validate` renvoie `Success! The configuration is valid.`
+3. Le plan initial avec `env=dev`, `service=risk-api`, `replicas=2` annonce `4 to add` : `random_pet.suffix`, `random_password.token`, `local_file.manifest` et `local_sensitive_file.token`. La data source `local_file.seed` est lue pendant le plan et n'est pas comptée.
+4. `tofu apply tfplan` crée `generated-<release>.manifest` et `generated-<release>.token`. Le manifeste contient le service, l'environnement, les réplicas, le nom de release et `seed_sha256`. La sortie `token` est masquée par `(sensitive value)`.
+5. `tofu plan -var="env=qa" ...` échoue sur la validation de `env` avec le message prévu.
+6. Changer `replicas` de 2 à 3 modifie uniquement `local_file.manifest` (`~`) ; le mot de passe et le `random_pet` ne sont pas recréés.
+7. Après ajout manuel de `manual_drift=true`, `tofu plan -detailed-exitcode` renvoie `2` et propose une mise à jour en place qui retire la ligne. Après apply, le code vaut `0`.
+8. `tofu state rm local_sensitive_file.token` suivi d'un plan montre une création `+` du fichier de jeton : l'état ne connaît plus la ressource, le fichier existe encore. Ne pas appliquer : restaurer l'état ou réimporter.
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Cycle local, drift et état
+- E.2 TP 2 : Modules, environnements, état chiffré et tests
+- E.3 TP 3 : Pipeline local sécurisé
+- E.4 TP 4 : Politiques OPA/Rego
+- E.5 TP 5 : Gatekeeper
+- E.6 TP 6 : Kyverno 1.20
+- E.7 Examen final : corrigé et barème
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement.
 
 ## E.1 TP 1 : Cycle local, drift et état
@@ -650,3 +674,4 @@ Valeurs Helm : `features.policyExceptions.enabled=true`, `features.policyExcepti
 **E3 (5 pts)** Corriger la dérive par le chemin normal : modifier la configuration IaC (ou utiliser un plan d'urgence revu) pour rétablir les règles réseau attendues, faire un plan, le faire approuver et l'appliquer ; vérifier que le job de drift revient à `0`. Rétablir la confiance dans l'état/artifacts : vérifier l'intégrité de l'état (hash/version/sauvegarde, accès), le chiffrer/rotation des clés si la passphrase ou l'état a pu être exposé, examiner tous les accès état/artifacts, supprimer les versions d'artifacts contenant le secret et vérifier la rétention ; confirmer que les identifiants compromis sont révoqués, tourner les secrets, vérifier les journaux de la base et du réseau (pas d'accès non autorisé), vérifier les workflows CI et les autres téléchargements. Clôturer après une période de surveillance, un post-mortem et la mise à jour des contrôles ; conserver les preuves. 5 pts : réconciliation, vérification état/secrets, contrôles de non-réexposition, clôture/preuves.
 
 **E4 (5 pts)** Améliorations durables : (1) **identités** : supprimer le partage du rôle `platform-admin` et les secrets de coffre d'équipe, utiliser OIDC/sessions courtes par personne, MFA, break-glass approuvé et révoqué automatiquement, moindre privilège et séparation plan/apply ; (2) **pipeline/artifacts** : ne jamais mettre de secret en clair dans un plan (secret manager/ressources éphémères, rotation), chiffrer et restreindre les artifacts, signer/attester les plans, vérifier le hash, isoler les comptes de service par job et alerter sur les téléchargements anormaux ; (3) **politiques/détection** : politique Conftest bloquant les security groups `0.0.0.0/0` sur bases et les secrets en clair, politiques Kubernetes équivalentes, drift planifié + SIEM/alertes sur modifications manuelles, revue des accès et tests de restauration. Preuves à conserver : journaux CloudTrail/console, logs d'accès aux artifacts et téléchargements, hash/approbations des plans, journaux de rotation/révocation, chronologie et post-mortem, résultats des politiques et du job de drift, preuves de surveillance post-incident. 5 pts : trois améliorations concrètes (3 pts) et preuves d'audit (2 pts).
+<!-- DETAIL:FIN -->

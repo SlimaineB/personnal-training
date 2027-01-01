@@ -1,5 +1,28 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les sources primaires (documentation officielle, Rust Reference, manuels de sécurité) priment sur les tutoriels et articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date. - **The Rust Programming Language** (« The Book ») : base du langage, ownership, traits, concurrence ; lire en parallèle du Module 1-3, mais le cours va plus loin sur les invariants et la performance.
+- **The Rust Reference** : référence normative (lifetimes, coercions, `repr`, `unsafe`, ABI, `extern`, `Pin`), à consulter pour trancher un comportement précis.
+- **The Rustonomicon** : guide avancé de l'`unsafe`, pointeurs bruts, `MaybeUninit`, `Vec`/`String` internes, FFI, `Pin`, `Send`/`Sync` manuels ; indispensable avant d'écrire une API `unsafe`.
+- **Rust by Example**, **Rustlings** : exercices ; utiles pour la syntaxe, insuffisants pour la conception systèmes.
+- **Standard library documentation** : `std::ptr`, `std::mem`, `std::pin`, `std::ffi`, `std::sync`, `std::alloc`, `std::future`, `std::hint::black_box`, `std::slice`, `std::io` ; lire les sections Safety et Examples.
+- **The Async Book** et **Tokio documentation** : `Future`, `Pin`, exécuteurs, Tokio (`spawn`, `select!`, `Semaphore`, `JoinSet`, `CancellationToken`, `spawn_blocking`, `Framed`, `time::pause`), bonnes pratiques d'annulation et de backpressure.
+- **Rust API Guidelines**, **Clippy lint list**, **Rust Fuzz Book** (`cargo-fuzz`), **Miri documentation**, **RustSec Advisory Database**, **`cargo-deny` book**, **`cargo-vet`/`cargo-crev`** : qualité d'API, lints, fuzzing, détection d'UB, sécurité des dépendances.
+- **Rust Performance Book** et **criterion** : profilage, benchmarks, allocation, `perf`, `flamegraph`, `cargo-asm` ; compléter par la documentation de `perf` et des outils systèmes.
+- **Rust Embedded / `no_std`** (Embedded Rust Book, `core`/`alloc`) pour les contextes sans système ; **`bindgen`**, **`cc`**, **`cxx`**, **`cbindgen`** pour l'interopérabilité.
+
+## Parcours du chapitre
+
+- Documentation Rust officielle
+- Sécurité et supply chain
+- Systèmes, performance et concurrence
+- Sécurité logicielle générale et culture
+- Outils à connaître
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les sources primaires (documentation officielle, Rust Reference, manuels de sécurité) priment sur les tutoriels et articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date.
 
 ## Documentation Rust officielle
@@ -49,3 +72,4 @@ Les sources primaires (documentation officielle, Rust Reference, manuels de séc
 - **Conteneurs/CI** : Docker/Podman, `docker scout`/`trivy`/`grype` (images et dépendances), `cosign`, `syft` (SBOM), `opa`/`conftest` (politiques), fournisseurs CI avec environnements éphémères et secrets à courte durée.
 
 > **Conseil de lecture** : pour chaque outil, lisez la documentation de la version installée (`--help`, changelog) et vérifiez les résultats sur un projet de test avant de les appliquer en production. Les commandes et options évoluent plus vite que les principes.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,133 @@
 # Module 6 : Mémoire partagée, tmpfs, shmem et secrets
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - shmem (tmpfs, `/dev/shm`, `memfd`, `MAP_SHARED|MAP_ANONYMOUS`) vit en RAM mais peut être swappé ; il est facturé au cgroup créateur.
+> - `df /dev/shm` ne dit rien de la limite cgroup ; lisez `memory.stat` et `memory.current`.
+> - Un fichier supprimé mais ouvert/mappé garde ses pages : `lsof +L1`, `/proc/<pid>/maps`, `ipcs -m`.
+> - Les secrets fuient par swap, cores, ptrace, environ, logs et KSM ; combinez `mlock`, `MADV_DONTDUMP`, `PR_SET_DUMPABLE=0`, swap chiffré et durée de vie courte.
+> - KSM et `memfd_secret` sont des outils spécialisés : KSM pour la déduplication avec risque de canal auxiliaire, `memfd_secret` pour soustraire les pages au direct map.
+
+## 3. La construction mentale
+
+![Mémoire partagée, tmpfs et secrets](assets/diagrams/partage-secrets.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Les mécanismes du partage mémoire**
+- **7.2 Comptabilité, fuites et doubles comptages**
+- **7.3 Secrets en mémoire : menaces et défenses**
+- **7.4 KSM, pages zéro et déduplication**
+
+## 4. Le mécanisme réel
+
+### 7.1 Les mécanismes du partage mémoire
+
+Plusieurs mécanismes permettent à des processus de voir les mêmes pages physiques. **`mmap(MAP_SHARED|MAP_ANONYMOUS)`** crée un segment anonyme partagé, hérité après `fork` et détruit quand le dernier mappeur disparaît. **POSIX shm** (`shm_open`) crée un objet nommé dans `/dev/shm` (tmpfs) ; il persiste jusqu'à `shm_unlink` et la fermeture du dernier descripteur ou mapping. **`memfd_create`** crée un fichier mémoire anonyme identifié par un simple fd, sans nom dans le système de fichiers, transmissible par `SCM_RIGHTS` ; il peut être scellé (`F_SEAL_SHRINK`, `F_SEAL_GROW`, `F_SEAL_WRITE`, `F_SEAL_SEAL`) pour garantir l'intégrité de son contenu, pas sa confidentialité. **tmpfs** est un système de fichiers sans stockage : ses inodes et données vivent dans le page cache et sont comptés comme **shmem**. Un fichier mappé `MAP_SHARED` reste au contraire du **page cache fichier** adossé au disque.
+
+Le **shmem** est donc un objet de page cache « sans fichier sur disque ». Sous pression, ses pages peuvent être écrites dans le **swap** si le swap est actif et autorisé par le cgroup (`memory.swap.max`) : « tmpfs » ne signifie pas « épinglé en RAM ». Un fichier de `/dev/shm` peut donc finir sur le disque de swap, ce qui surprend pour le dimensionnement et pose un problème pour les secrets. Les limites d'un tmpfs (`size=`, `nr_inodes=`, `mode=`) sont **indépendantes** de `memory.max` du cgroup : un `/dev/shm` de 64 Mio dans un conteneur peut afficher de l'espace libre alors que le cgroup est à 99 % de sa limite, et inversement un tmpfs de 8 Gio peut être plafonné par un cgroup de 512 Mio.
+
+En conteneur, `/dev/shm` est un tmpfs propre du conteneur, souvent limité à 64 Mio par défaut dans Docker (`--shm-size`) et par un `emptyDir{medium: Memory}` dans Kubernetes (taille dépendant du runtime). Trop petit, il provoque des `ENOSPC` ou `SIGBUS` dans les applications qui l'utilisent (bases de données, navigateurs, calcul distribué) ; trop grand, il consomme la mémoire du pod et peut déclencher un `OOMKilled`. Un volume `hostPath` pointant sur `/dev/shm` de l'hôte ou un tmpfs partagé expose la mémoire d'un autre locataire et casse l'isolation : à proscrire.
+
+**`memfd_secret`** (noyau 5.14+, `CONFIG_SECRETMEM`, x86) va plus loin : les pages sont retirées du **direct map** du noyau, si bien qu'une lecture arbitraire de la mémoire noyau à son adresse linéaire ne peut pas les atteindre. Elles ne sont pas swappables, pas dumpables par défaut et destinées à des secrets cryptographiques à courte durée de vie. Les contraintes sont réelles : support noyau et architecture, privilèges ou paramètres de boot selon la distribution, limites de taille, pas de partage simple. C'est une défense en profondeur, pas un substitut à la limitation des privilèges, au chiffrement du swap et à une durée de vie courte.
+
+**Piège** : croire que `shm_unlink` libère immédiatement les pages ; elles restent tant qu'un mapping ou un fd existe. **Piège** : croire qu'un `memfd` scellé protège le secret ; il protège l'intégrité, pas la lecture par un processus qui possède le fd. **Piège** : confondre `df /dev/shm` et capacité mémoire du cgroup ; seule la comptabilité cgroup compte pour la limite.
+
+### 7.2 Comptabilité, fuites et doubles comptages
+
+La règle de comptabilité du shmem est simple mais lourde de conséquences : une page shmem est facturée au **cgroup qui l'a créée ou allouée** (le premier écrivain), pas à celui qui la mappe simplement. Un segment créé par un conteneur « plateforme » et mappé par dix conteneurs applicatifs est compté chez le créateur : les consommateurs voient leur RSS augmenter sans que leur `memory.current` bouge, et le créateur peut être tué par un OOM qu'il n'explique pas. À l'inverse, un consommateur peut faire grossir le cgroup d'un producteur en écrivant dans un fichier tmpfs partagé. C'est une cause classique de « fuite inter-conteneurs ».
+
+Pour le **page cache fichier**, la page n'existe qu'une fois en RAM, partagée par tous les lecteurs. Elle est facturée au premier cgroup qui l'a chargée ; un second conteneur qui lit la même page la touche sans créer de nouvelle charge tant qu'elle reste résidente. Si le premier cgroup s'arrête, la page peut rester en cache ou être récupérée, et un redémarrage peut la refacturer au nouveau lecteur. Il en résulte des `memory.current` qui ne suivent pas exactement la somme des RSS et des écarts selon l'ordre des lectures. Un volume réseau ou un fichier partagé peut ainsi « prêter » de la mémoire à un pod sans qu'il l'ait demandée.
+
+Les **fuites de shmem** ont plusieurs formes : un segment POSIX créé puis abandonné sans `shm_unlink` reste dans `/dev/shm` ; un fichier supprimé mais encore ouvert ou mappé garde ses pages (`lsof +L1`, `/proc/<pid>/maps` montre `(deleted)`) ; un segment SysV (`shmget`) survit souvent aux processus et obéit à `kernel.shmmni`, `shmmax`, `shmall` (`ipcs -m`, `ipcrm`). Un segment `MAP_SHARED|MAP_ANONYMOUS` disparaît avec son dernier mappeur, mais un enfant qui en hérite et reste vivant le maintient.
+
+**Diagnostic pas à pas d'une fuite shmem.** Commencez par `ls -lah /dev/shm` et `df -h /dev/shm` **dans le namespace du conteneur concerné**, pas sur l'hôte. Sur l'hôte, `lsof +L1` révèle les fichiers supprimés encore ouverts ou mappés ; `ipcs -m` couvre SysV. Ensuite, lisez `memory.stat` : si `shmem` représente 90 % de `memory.current` et que `inactive_anon`/`active_anon` suivent, le budget est consommé par du tmpfs ; si `file` est élevé mais `shmem` faible et `file_dirty` nul, il s'agit plutôt de page cache disque, récupérable. Comparez avec `/proc/<pid>/maps` : une ligne `/dev/shm/foo (deleted)` ou `memfd:nom (deleted)` indique un mapping vivant. Enfin, `unevictable` indique ce que `mlock` ou hugetlb empêche de récupérer.
+
+**Exemple chiffré.** Un pod avec `memory.max=512Mi` voit `memory.current` à 480 Mio sans processus gros consommateur. `memory.stat` montre `shmem=300M`, `anon=120M`, `file` incluant ces 300M, `kernel=40M`. Le fichier `/dev/shm/partage` de 300 Mio a été créé par ce pod puis mappé par un autre : la limite et l'OOM restent chez le créateur. `df -h /dev/shm` affichait pourtant de l'espace libre (tmpfs dimensionné à 1 Gio). La correction consiste à réduire la taille du segment, à le sortir du cgroup créateur ou à dimensionner la limite en conséquence, pas à augmenter le tmpfs.
+
+**Piège** : chercher le coupable dans `ps` par RSS alors que la mémoire est du shmem détenu par un fichier ou un mappage. **Piège** : additionner `shmem` et `file` dans `memory.stat` (double comptage). **Piège** : croire qu'un `unlink` libère les pages immédiatement. **Piège** : oublier les volumes `emptyDir: {medium: Memory}` et les volumes `secret` montés en tmpfs, qui consomment aussi du shmem.
+
+### 7.3 Secrets en mémoire : menaces et défenses
+
+Un secret (clé, mot de passe, jeton, certificat privé) peut fuiter par de nombreux canaux : **swap** (pages anonymes ou shmem écrites sur disque), **core dumps**, **ptrace** et `/proc/<pid>/mem`, **`/proc/<pid>/environ`**, mémoire non initialisée, `fork`/COW, **KSM**, logs et monitoring, volumes partagés, hibernation. Aucune mesure n'étant parfaite, il faut raisonner en couches et définir un modèle de menace.
+
+**Core dumps.** Un core n'est pas un dump exhaustif : le noyau filtre les VMA selon `coredump_filter` (anonyme privé, anonyme partagé, mappings privés/partagés de fichiers, ELF headers, hugetlb, pages `MADV_DONTDUMP`). Un secret en anonyme privée peut donc se retrouver dans un core si `RLIMIT_CORE` est non nul et si le filtrage l'inclut. Réduisez le risque avec `RLIMIT_CORE=0`, `prctl(PR_SET_DUMPABLE, 0)`, `LimitCORE=0`/`CoredumpFilter=` via systemd, et `madvise(MADV_DONTDUMP)` sur les zones sensibles ; attention aux `core_pattern` qui envoient les cores vers un collecteur tiers (Sentry, Apport, `systemd-coredump`) où ils sont conservés et accessibles à d'autres.
+
+**Accès par `/proc` et `ptrace`.** Un processus du même UID peut souvent lire `/proc/<pid>/mem` ou utiliser `ptrace()`/`process_vm_readv()`, selon les droits et `kernel.yama.ptrace_scope` (0 = classique, 1 = descendants, 2 = admin, 3 = aucun). `PR_SET_DUMPABLE=0` bloque le ptrace non privilégié et la lecture de `/proc/<pid>/mem` par un autre UID, mais ne protège ni d'un processus root, ni d'une faille noyau, ni d'un dump effectué avant le durcissement. Un conteneur partageant le PID namespace de l'hôte ou tournant privilégié peut inspecter d'autres processus : `hostPID`, `hostIPC`, `privileged` et les montages de `/proc` de l'hôte sont à proscrire.
+
+**Secrets en tmpfs et page cache.** Un secret écrit dans un fichier ordinaire (même supprimé ensuite) ou dans `/dev/shm` survit dans le page cache ou les pages shmem jusqu'à leur éviction ; un autre processus avec accès au fichier ou au montage peut le relire, et un dump ou une hibernation peut le capturer. Pour un secret en tmpfs, `mlock` empêche le swap et `MADV_DONTDUMP` le core, mais le contenu reste lisible par quiconque a accès au fichier ou aux privilèges du cgroup/namespace. Préférez des buffers verrouillés et effacés explicitement (`explicit_bzero`, `memset_s`, `OPENSSL_cleanse`), car le compilateur peut optimiser un `memset` sur une variable morte ; attention aux copies temporaires (`std::string`, logs, exceptions, messages d'erreur) qui recopient le secret hors de la zone protégée.
+
+**Défenses pratiques.** Minimisez la durée de vie des secrets en clair, chiffrez au repos et en mémoire si possible, évitez les copies et les variables d'environnement (visibles dans `/proc/<pid>/environ`, héritées par les sidecars, exposées aux dumps), préférez des secrets montés en lecture seule et renouvelés. Utilisez `mlock` avec des limites dimensionnées (pour ne pas précipiter l'OOM), `MADV_DONTDUMP`, `RLIMIT_CORE=0`, `PR_SET_DUMPABLE=0`, swap chiffré ou désactivé, `memfd_secret` pour les secrets critiques, désactivation de KSM sur les zones sensibles (`MADV_UNMERGEABLE`), et limitation des accès (`ptrace_scope`, utilisateurs dédiés, namespaces privés, pas de `hostPath` vers `/dev/shm` ou `/proc`). Les secrets dans les variables d'environnement Kubernetes sont visibles dans le pod et les manifestes ; préférez les volumes éphémères ou un agent de secrets.
+
+**Piège** : croire que `mlock` chiffre ou protège contre les lectures applicatives ; il empêche seulement le swap/reclaim. **Piège** : journaliser un secret « en debug » ou le laisser dans un message d'erreur. **Piège** : utiliser `memset` sur une variable morte ; le compilateur peut l'éliminer. **Piège** : supposer que supprimer un fichier efface ses pages du page cache ou du swap.
+
+### 7.4 KSM, pages zéro et déduplication
+
+La **page zéro** est une page partagée en lecture seule servie aux lectures d'anonymes neufs non écrits : elle économise des pages physiques pour les grandes zones virtuelles peu utilisées et explique qu'un premier accès en lecture n'alloue pas nécessairement de page privée. Elle ne doit pas être confondue avec une absence d'engagement : l'écriture, elle, allouera bien une page.
+
+**KSM** (*Kernel Samepage Merging*) est un thread noyau (`ksmd`) qui scanne les pages anonymes marquées `MADV_MERGEABLE` et fusionne les pages identiques en une seule page en lecture seule, économisant de la RAM. On l'active et le surveille via `/sys/kernel/mm/ksm/` (`run`, `pages_shared`, `pages_sharing`, `pages_unshared`, `pages_volatile`, `sleep_millisecs`). Il est utile pour des VM issues du même modèle ou des conteneurs partageant des données identiques, mais il a un coût CPU de scan, ajoute latence et faux partages, et surtout crée des **canaux auxiliaires** : des attaques de déduplication permettent de déduire le contenu d'une page en observant si elle a été fusionnée ou le temps d'accès. Pour des locataires non fiables, KSM est généralement déconseillé ; sur les zones sensibles, utilisez `MADV_UNMERGEABLE` ou `prctl(PR_SET_MDWE, ...)` selon version, ou désactivez-le globalement. Beaucoup de distributions le laissent désactivé par défaut.
+
+**zswap/zram** compressent aussi de la mémoire, mais au niveau du swap (module 3) ; ils ne dédupliquent pas des pages anonymes actives comme KSM et posent d'autres questions de comptabilité (pool noyau ou cgroup).
+
+**Piège** : voir KSM comme un gain « gratuit » sans mesurer `pages_sharing`/`pages_shared` (un faible taux de partage coûte du CPU pour rien). **Piège** : activer KSM sur un nœud multi-tenant hostile et croire les secrets protégés. **Piège** : confondre page zéro, pages non résidentes et mémoire réellement engagée.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre la mémoire anonyme partagée : `MAP_SHARED|MAP_ANONYMOUS`, POSIX shm, `memfd`, tmpfs, et leur comptabilité (shmem).
+- Maîtriser le cycle de vie et la limitation des segments partagés, y compris swap et cgroups.
+- Comparer les mécanismes de secrets en mémoire (`mlock`, `memfd_secret`, chiffrement, core dumps, swap) et leurs limites.
+- Connaître KSM, les pages zéro, la déduplication et leurs risques (côté canal, empreinte, sécurité).
+- Diagnostiquer les fuites et les surprises inter-conteneurs (tmpfs partagé, shmem, `/dev/shm`).
+
+**Mise en pratique guidée**
+
+- **6.5 Atelier pratique : segment partagé et inspection** — Comprendre la mémoire anonyme partagée : `MAP_SHARED|MAP_ANONYMOUS`, POSIX shm, `memfd`, tmpfs, et leur comptabilité (shmem).
+
+## 6. La vérification
+
+1. Pourquoi un fichier `/dev/shm` peut-il être écrit sur disque, et quelles conséquences pour un secret ?
+2. Dans quel cgroup est comptée une page shmem créée par un processus et mappée par dix autres ?
+3. Pourquoi `df -h /dev/shm` peut-il afficher de l'espace alors qu'un conteneur est proche de l'OOM ?
+4. Qu'apporte `memfd_secret` par rapport à `mlock`, et quelles sont ses limites ?
+5. Pourquoi KSM peut-il être dangereux pour des secrets ou des locataires non fiables ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que tmpfs/shmem est éligible au swap (comme l'anonyme) si le swap est actif et autorisé dans le cgroup :
+    - Un secret peut alors être écrit sur le disque de swap, d'où le besoin de swap chiffré, `mlock`/`memfd_secret` ou désactivation du swap.
+
+2. Dans le cgroup qui a alloué/créé la page (premier écrivain/allocateur), selon les règles de comptabilité shmem :
+    - Elle apparaît aussi dans le RSS des mappeurs, mais n'est pas comptée dix fois dans les cgroups.
+
+3. Parce que le tmpfs a sa propre limite (`size=`, ou valeur par défaut) et que l'espace affiché est celui du montage :
+    - La limite du cgroup (`memory.max`) s'applique à la somme de la mémoire du conteneur, y compris les pages shmem déjà écrites, qui peuvent avoir été comptées et non encore récupérées.
+
+4. `memfd_secret` retire la mémoire du direct map du noyau et la rend non swappable/non dumpable par défaut, ce qui limite les fuites par le noyau ou les dumps
+    - Limites : support noyau/arch/config, privilèges/capabilities, pas de partage facile avec d'autres processus, taille limitée, ne protège pas contre un processus compromis ayant les mêmes droits que le propriétaire du secret.
+
+5. Parce que KSM crée des pages partagées entre processus qui peuvent être contrôlés par des locataires différents :
+    - Les canaux auxiliaires (timing, accès, écriture) peuvent permettre de déduire la présence ou le contenu de données, et le coût CPU/latence n'est pas nul.
+
+
+> **À retenir**
+> - **Shmem = RAM swappable, comptée dans le cgroup créateur** ; `/dev/shm` n'est pas épinglé.
+> - **`memfd_create`/sceaux** pour l'intégrité et le partage de buffers ; **`memfd_secret`** pour retirer les secrets du direct map quand disponible.
+> - **Secrets** : minimiser la durée de vie, `mlock`, pas de core dump, pas de logs, swap chiffré, KSM maîtrisé.
+> - **Diagnostiquer avec `memory.stat`, `smaps`, `lsof`, `ipcs`, `/dev/shm`**, pas seulement avec `free`.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre la mémoire anonyme partagée : `MAP_SHARED|MAP_ANONYMOUS`, POSIX shm, `memfd`, tmpfs, et leur comptabilité (shmem).
@@ -198,3 +326,4 @@ rm -f /dev/shm/demo_secret
 > - **`memfd_create`/sceaux** pour l'intégrité et le partage de buffers ; **`memfd_secret`** pour retirer les secrets du direct map quand disponible.
 > - **Secrets** : minimiser la durée de vie, `mlock`, pas de core dump, pas de logs, swap chiffré, KSM maîtrisé.
 > - **Diagnostiquer avec `memory.stat`, `smaps`, `lsof`, `ipcs`, `/dev/shm`**, pas seulement avec `free`.
+<!-- DETAIL:FIN -->

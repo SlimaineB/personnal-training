@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 4 : cgroups v2 : architecture, délégation et contrôleurs | Mémoire Linux &amp; cgroups</title>
-<meta name="description" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.">
+<meta name="description" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-04.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs | Mémoire Linux &amp; cgroups">
-<meta property="og:description" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.">
+<meta property="og:description" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-04.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs | Mémoire Linux &amp; cgroups">
-<meta name="twitter:description" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.">
+<meta name="twitter:description" content="Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : cgroups v2 : architecture, délégation et contrôleurs", "description": "Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux & cgroups) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : cgroups v2 : architecture, délégation et contrôleurs", "description": "Module 4 : cgroups v2 : architecture, délégation et contrôleurs (Mémoire Linux & cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Module 4 : cgroups v2 : architecture, délégation et contrôleurs", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-04.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Mémoire Linux &amp; cgroups <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,162 +46,280 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#mode-demploi">Mode d&#x27;emploi</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Modèle mémoire Linux et comptabilité</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
-<li><a href="module-01.html#12-lire-la-memoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
-<li><a href="module-01.html#14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 : Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Page cache, mmap, writeback et swap</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
-<li><a href="module-02.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
-<li><a href="module-02.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
-<li><a href="module-02.html#24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 : mmap, page cache, madvise et pression</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Allocateurs, fragmentation et grandes pages</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
-<li><a href="module-03.html#32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
-<li><a href="module-03.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
-<li><a href="module-03.html#34-tp-3-fragmentation-thp-et-hugetlbfs">3.4 TP 3 : Fragmentation, THP et hugetlbfs</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 4 : cgroups v2 : architecture, délégation et contrôleurs</a>
 <ul class="toc-sub">
-<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
-<li><a href="#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
-<li><a href="#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
-<li><a href="#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</a></li>
-<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Limites mémoire, reclaim, pression et OOM</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
-<li><a href="module-05.html#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
-<li><a href="module-05.html#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
-<li><a href="module-05.html#54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
-<li><a href="module-05.html#55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 : Pression et OOM dans un cgroup</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Mémoire partagée, tmpfs, shmem et secrets</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
-<li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
-<li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
-<li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="module-06.html#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique : segment partagé et inspection</a></li>
-<li><a href="module-06.html#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Conteneurs, Kubernetes et isolation mémoire</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
-<li><a href="module-07.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
-<li><a href="module-07.html#73-isolation-multi-tenant-et-pieges">7.3 Isolation multi-tenant et pièges</a></li>
-<li><a href="module-07.html#74-tp-associe-exercice-de-dimensionnement">7.4 TP associé / exercice de dimensionnement</a></li>
-<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Dimensionner, exploiter, sécuriser et auditer</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
-<li><a href="module-08.html#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
-<li><a href="module-08.html#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
-<li><a href="module-08.html#84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Mémoire Linux &amp; cgroups</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-memoire-dun-hote">B.1 Audit mémoire d&#x27;un hôte</a></li>
-<li><a href="annexe-b.html#b2-audit-dun-workload-conteneurise">B.2 Audit d&#x27;un workload conteneurisé</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-dimensionnement">B.3 Checklist de dimensionnement</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident-oom">B.4 Modèle de rapport d&#x27;incident OOM</a></li>
-<li><a href="annexe-b.html#b5-modele-de-dimensionnement-multi-tenant">B.5 Modèle de dimensionnement multi-tenant</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-formules-et-ordres-de-grandeur">D.1 Formules et ordres de grandeur</a></li>
-<li><a href="annexe-d.html#d2-aide-memoire-des-commandes">D.2 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d3-fichiers-cles">D.3 Fichiers clés</a></li>
-<li><a href="annexe-d.html#d4-regles-de-decision-rapides">D.4 Règles de décision rapides</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-attribuer-la-memoire-dun-processus">E.1 TP 1 : Attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="annexe-e.html#e2-tp-2-mmap-page-cache-et-reclaim">E.2 TP 2 : mmap, page cache et reclaim</a></li>
-<li><a href="annexe-e.html#e3-tp-3-fragmentation-thp-hugetlbfs">E.3 TP 3 : Fragmentation, THP, hugetlbfs</a></li>
-<li><a href="annexe-e.html#e4-tp-4-cgroups-v2">E.4 TP 4 : cgroups v2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-pression-et-oom">E.5 TP 5 : Pression et OOM</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-dimensionnement">E.6 TP 6 : Audit et dimensionnement</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : memoire-cgroups</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : cgroups v2 : architecture, délégation et contrôleurs</span></p>
-<h1 id="module-4-cgroups-v2-architecture-delegation-et-controleurs">Module 4 : cgroups v2 : architecture, délégation et contrôleurs</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
-<li><a href="#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
-<li><a href="#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
-<li><a href="#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</a></li>
-<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : cgroups v2 : architecture, délégation et contrôleurs</span></p>
+    <h1>Module 4 : cgroups v2 : architecture, délégation et contrôleurs</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- cgroup v2 = une hiérarchie unique ; <code>cgroup.controllers</code> = disponible, <code>cgroup.subtree_control</code> = distribué aux enfants.
+- Règle no internal processes : un parent qui distribue des contrôleurs de domaine ne contient pas de processus directs (<code>EBUSY</code>).
+- <code>memory.current</code> compte anon + file + kernel hors swap ; <code>shmem</code> ⊂ <code>file</code>, <code>slab</code>/<code>sock</code>/<code>pagetables</code> ⊂ <code>kernel</code>.
+- <code>max</code> plafonne (reclaim puis OOM), <code>high</code> ralentit, <code>low</code> protège au mieux, <code>min</code> protège durement, <code>swap.max</code> borne le swap.
+- La délégation et <code>cgroupns</code> privé sont la base de l'isolation des runtimes ; vérifiez toujours le cgroup réel côté hôte.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/cgroups-v2.svg" alt="Hiérarchie cgroups v2 et contrôleurs" loading="lazy"><figcaption>Hiérarchie cgroups v2 et contrôleurs</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Hiérarchie, contrôleurs et règles d'activation</strong></li>
+<li><strong>5.2 Le contrôleur mémoire : fichiers et lecture de memory.stat</strong></li>
+<li><strong>5.3 Délégation, runtimes et namespaces de cgroup</strong></li>
+<li><strong>5.4 Créer, limiter, nettoyer : diagnostic des erreurs courantes</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-04--concept-cgroups-v2">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>cgroups v2 et limites de ressources</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/cgroups-v2.svg" alt="Schéma du concept : cgroups v2 et limites de ressources" loading="lazy"><figcaption>Schéma du concept : cgroups v2 et limites de ressources</figcaption></figure>
+<p>Un <strong>cgroup</strong> regroupe des processus et leur applique un budget de ressources : CPU, mémoire, E/S, nombre de tâches. Il ne remplace pas les namespaces : le namespace décrit <strong>ce que le processus voit</strong>, le cgroup décrit <strong>ce qu'il peut consommer</strong>.</p>
+<p>Avec cgroups v2, les contrôleurs sont unifiés dans <code>/sys/fs/cgroup</code>. Un service systemd vit dans son cgroup, ce qui rend <code>MemoryMax=</code>, <code>MemoryHigh=</code>, <code>CPUQuota=</code> ou <code>TasksMax=</code> observables et vérifiables.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li><code>memory.max</code> et <code>memory.current</code> sont en octets ; <code>memory.high</code> déclenche la réclamation avant l'OOM.</li>
+<li><code>cpu.max</code> s'écrit <code>quota période</code> : <code>50000 100000</code> donne 0,5 cœur.</li>
+<li>La règle du « no internal processes » interdit de garder des processus dans un cgroup parent qui active des contrôleurs.</li>
+<li>Lire <code>memory.events</code> (<code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>), <code>memory.pressure</code> et <code>cpu.pressure</code>.</li>
+<li>Utiliser <code>systemd-run --scope</code>, <code>systemd-cgls</code>, <code>systemd-cgtop</code> et <code>systemd-cat</code> selon le besoin.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>La comptabilité inclut la mémoire anonyme, le page cache, les mappings et les tampons ; le RSS seul ne suffit pas pour dimensionner. <code>memory.high</code> déclenche reclaim et throttling avant <code>memory.max</code> ; trop bas, il dégrade les performances sans tuer, trop haut il laisse l'OOM frapper brutalement. Vérifier <code>memory.stat</code>, le comportement de <code>KillMode=</code>, les processus qui se déplacent ou double-forkent, et l'héritage des sous-cgroups. En Kubernetes, les requests/limits et QoS se traduisent en réglages cgroup ; mesurez ce que le noyau applique réellement.</p></details>
+</aside>
+<h3 id="module-04--51-hiérarchie-contrôleurs-et-règles-dactivation">5.1 Hiérarchie, contrôleurs et règles d'activation</h3>
+<p>Un <strong>cgroup</strong> (<em>control group</em>) n'est ni un namespace ni un conteneur : c'est un groupe de processus auquel le noyau applique des <strong>contrôleurs</strong> (mémoire, CPU, I/O, pids, cpuset, hugetlb, freezer, etc.) et dont il tient la comptabilité. En <strong>cgroup v2</strong>, il existe une <strong>hiérarchie unique</strong> montée sur <code>/sys/fs/cgroup</code> (vérifiez avec <code>stat -fc %T /sys/fs/cgroup</code> qui doit renvoyer <code>cgroup2fs</code>). Chaque cgroup est un répertoire ; ses processus sont dans <code>cgroup.procs</code>, ses threads dans <code>cgroup.threads</code>, ses enfants dans des sous-répertoires. Un processus appartient à un seul cgroup dans cette hiérarchie à un instant donné.</p>
+<p>Deux fichiers gouvernent l'activation des contrôleurs. <strong><code>cgroup.controllers</code></strong> liste ceux qui sont <em>disponibles</em> dans un cgroup, hérités de ce que son parent a activé. <strong><code>cgroup.subtree_control</code></strong> liste ceux que ce cgroup <em>expose à ses enfants</em> ; écrire <code>+memory</code> l'ajoute, <code>-memory</code> le retire. Point souvent mal compris : activer un contrôleur dans le <code>subtree_control</code> d'un parent ne signifie pas que le parent s'applique une limite à lui-même, cela rend le contrôleur disponible chez ses enfants. Si <code>memory.max</code> est absent d'un cgroup, c'est généralement que <code>memory</code> n'a pas été distribué à chaque niveau depuis la racine.</p>
+<p>La règle <strong>no internal processes</strong> découle de cette logique de distribution : un cgroup non racine qui distribue des contrôleurs de domaine à ses enfants ne peut pas contenir de processus directs, car on ne saurait pas à qui imputer sa consommation. Toute écriture dans son <code>cgroup.procs</code> échoue avec <code>EBUSY</code> ; les processus doivent vivre dans des feuilles ou dans des cgroups sans distribution. Le <strong>mode threaded</strong> permet à des threads d'un même processus d'appartenir à des cgroups différents, mais seuls les contrôleurs compatibles threads (typiquement <code>cpu</code>, <code>pids</code>) y sont autorisés ; le contrôleur <code>memory</code> est un contrôleur de <strong>domaine</strong> et ne s'utilise pas en threaded.</p>
+<p><strong>Exemple d'arbre et de limites cumulées.</strong> <code>app.slice</code> a <code>memory.max=1 Gio</code> ; ses enfants <code>svc-a</code>, <code>svc-b</code>, <code>batch</code> ont chacun <code>memory.max=700 Mio</code>. S'ils consomment 500, 400 et 300 Mio, la somme dépasse le plafond parent de 1 Gio. Le noyau réclame dans les enfants, respecte <code>batch</code> (protégé par <code>min=100 Mio</code>), puis peut déclencher un OOM dans <code>app.slice</code> alors qu'aucun enfant n'a atteint ses 700 Mio. <strong>Conséquence de diagnostic</strong> : lisez aussi <code>memory.events</code> du parent, car les événements remontent la hiérarchie ; additionner les <code>memory.max</code> des enfants ne signifie pas que le parent peut les honorer simultanément.</p>
+<p>Les commandes de lecture de base : <code>mount | grep cgroup</code>, <code>ls /sys/fs/cgroup</code>, <code>cat /sys/fs/cgroup/cgroup.controllers</code>, <code>cat /sys/fs/cgroup/cgroup.subtree_control</code>, <code>cat /proc/self/cgroup</code> (format <code>0::/chemin</code>), <code>systemd-cgls</code>, <code>systemd-cgtop</code>. Pour comprendre ce qui s'applique réellement à un processus, remontez la chaîne des ancêtres et lisez <code>memory.max</code>/<code>high</code>/<code>min</code> à chaque niveau, ainsi que le <code>subtree_control</code> de chaque parent.</p>
+<p><strong>Piège</strong> : confondre <code>cgroup.controllers</code> (disponible) et <code>cgroup.subtree_control</code> (distribué aux enfants). <strong>Piège</strong> : écrire une limite sur un parent alors que le processus vit dans un enfant. <strong>Piège</strong> : chercher <code>memory.*</code> dans un cgroup en mode threaded ou sur un système hybride v1, où les noms diffèrent (<code>memory.limit_in_bytes</code>).</p>
+<h3 id="module-04--52-le-contrôleur-mémoire--fichiers-et-lecture-de-memorystat">5.2 Le contrôleur mémoire : fichiers et lecture de memory.stat</h3>
+<p>Le contrôleur <code>memory</code> expose une famille de fichiers qui n'ont pas tous le même rôle. <strong><code>memory.current</code></strong> est l'usage courant facturé au cgroup (anon, fichier, shmem, noyau attribué), <strong>hors swap</strong>. <strong><code>memory.max</code></strong> est la limite dure : au-delà, reclaim dans le cgroup puis OOM. <strong><code>memory.high</code></strong> est un seuil de throttling : au-delà, reclaim agressif et ralentissement des allocations, sans OOM direct. <strong><code>memory.low</code></strong> est une protection <em>best-effort</em> contre le reclaim des ancêtres ; <strong><code>memory.min</code></strong> une protection dure qui empêche le reclaim sous le seuil tant que le parent peut l'honorer. <strong><code>memory.swap.max</code></strong> plafonne le swap du cgroup ; <code>memory.swap.current</code> et <code>memory.swap.peak</code> le suivent. <strong><code>memory.peak</code></strong> garde le pic depuis la création (remis à zéro par écriture <code>0</code> si supporté). <strong><code>memory.events</code></strong> compte <code>low</code>, <code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code> en agrégant les descendants ; <strong><code>memory.events.local</code></strong> ne compte que le cgroup lui-même. <strong><code>memory.oom.group</code></strong> à <code>1</code> tue tout le cgroup en cas d'OOM. <strong><code>memory.reclaim</code></strong> (noyau 6.1+) permet un reclaim proactif best-effort. <strong><code>memory.pressure</code></strong> expose la PSI du cgroup, <strong><code>memory.numa_stat</code></strong> la répartition par nœud.</p>
+<p><code>memory.stat</code> détaille la composition : <code>anon</code>, <code>file</code>, <code>kernel</code>, <code>kernel_stack</code>, <code>pagetables</code>, <code>slab</code>, <code>slab_reclaimable</code>, <code>slab_unreclaimable</code>, <code>sock</code>, <code>shmem</code>, <code>file_mapped</code>, <code>file_dirty</code>, <code>file_writeback</code>, <code>anon_thp</code>, <code>shmem_thp</code>, <code>inactive_anon</code>, <code>active_anon</code>, <code>inactive_file</code>, <code>active_file</code>, <code>unevictable</code>, <code>workingset_*</code>, <code>pgfault</code>, <code>pgmajfault</code>, <code>pgscan</code>, <code>pgsteal</code>, <code>hugetlb</code>, etc. Trois règles de lecture évitent 90 % des erreurs : <strong>(1) <code>shmem</code> est inclus dans <code>file</code></strong>, additionner <code>anon + file + shmem</code> double les pages tmpfs ; <strong>(2) <code>slab</code>, <code>sock</code>, <code>pagetables</code> et <code>kernel_stack</code> sont inclus dans <code>kernel</code></strong>, et <code>memory.current</code> agrège <code>anon + file + kernel</code> aux arrondis près ; <strong>(3) <code>memory.current</code> n'inclut pas le swap</strong>, l'usage total d'un cgroup est borné par <code>memory.max</code> en RAM et <code>memory.swap.max</code> pour la partie swappée.</p>
+<p><strong>Exemple chiffré.</strong> <code>memory.max=256M</code>, <code>memory.current=250M</code>, avec <code>anon=120M</code>, <code>file=100M</code> dont <code>shmem=40M</code>, <code>kernel=30M</code>. Si <code>swap.max=0</code>, le cache disque évincable vaut <code>file - shmem = 60M</code> ; la mémoire non récupérable immédiatement vaut <code>120 + 40 + 30 = 190M</code>. Un pic d'anonyme de 70 Mio évincera les 60 Mio de cache, puis <code>memory.events max</code> s'incrémentera et l'OOM surviendra si l'anonyme continue de croître. À l'inverse, si les 100M de <code>file</code> sont propres et non shmem, le cgroup peut rester « plein » à 250M sans OOM tant que l'anonyme ne grossit pas. C'est la différence entre « plein de cache » et « plein de mémoire vivante ».</p>
+<p><strong>Arbre de décision quand <code>current</code> approche <code>max</code>.</strong> (1) Composition : <code>file - shmem</code> propre et <code>inactive_file</code> dominent ? La marge est bonne ; <code>anon</code>/<code>shmem</code> dominent sans swap ? Elle est faible. (2) <code>file_dirty</code> haut ? Le blocage vient peut-être du stockage. (3) <code>memory.events</code> en delta (<code>max</code>, <code>oom</code>, <code>oom_kill</code>) et <code>memory.pressure</code>. (4) Swap : <code>swap.current</code> et <code>swap.max</code>. (5) Hiérarchie : remontez les parents. (6) Agissez selon la cause : réduire le working set ou ajuster la limite avec marge pour l'anonyme, corriger le débit d'écriture si <code>file_dirty</code> sature, ajuster <code>high</code> si seul <code>high</code> déclenche du throttling.</p>
+<p><strong>Piège</strong> : conclure à une fuite parce que <code>memory.current</code> est proche de <code>memory.max</code>, sans regarder la composition. <strong>Piège</strong> : lire <code>memory.events</code> en valeur absolue : les compteurs sont cumulatifs depuis la création du cgroup. <strong>Piège</strong> : oublier que le page cache et le slab attribué sont comptés dans <code>memory.current</code>, et que <code>shmem</code> est un sous-ensemble de <code>file</code>.</p>
+<h3 id="module-04--53-délégation-runtimes-et-namespaces-de-cgroup">5.3 Délégation, runtimes et namespaces de cgroup</h3>
+<p>La <strong>délégation</strong> permet à un service non-root de gérer son propre sous-arbre sans accès au reste de la hiérarchie : on <code>chown</code> le répertoire du cgroup et ses fichiers de contrôle, ou on utilise systemd avec <code>Delegate=yes</code> (<code>Delegate=memory pids</code> pour restreindre). Le service peut créer des sous-cgroups, écrire leurs limites, y déplacer ses processus, utiliser <code>cgroup.kill</code> ou <code>cgroup.freeze</code>, mais pas élargir les contrôleurs au-delà de ce que son parent a activé ni remonter ses tâches. <code>DelegateSubgroup=group</code> place le processus principal dans un sous-cgroup pour distribuer les contrôleurs sans violer la règle no internal processes. Un <code>chown</code> incomplet produit des <code>EACCES</code> trompeurs : testez une écriture réelle.</p>
+<p>Les <strong>runtimes de conteneurs</strong> s'appuient sur ce contrat. Avec le driver <strong>systemd</strong> (recommandé sur cgroup v2), kubelet et containerd créent des unités/scopes transitoires (<code>kubepods.slice</code>, puis <code>kubepods-burstable.slice</code>, puis un scope par pod et par conteneur), ce qui évite que systemd et le runtime se marchent dessus et fait survivre les limites aux redémarrages du runtime. Avec le driver <code>cgroupfs</code>, le runtime crée directement les répertoires sous le cgroup du pod ; cela fonctionne mais se combine mal avec systemd et complique la délégation. Dans les deux cas, le runtime écrit les limites dans le cgroup du conteneur, y déplace le processus, puis le <strong>namespace de cgroup (<code>cgroupns</code>)</strong> permet au processus de voir ce sous-arbre comme sa racine (<code>0::/</code>).</p>
+<p><strong>Attention au <code>cgroupns</code>.</strong> Dans un namespace privé, le conteneur voit son sous-arbre délégué comme <code>/sys/fs/cgroup</code> et ne peut pas remonter. Avec <code>cgroupns=host</code> (ou un montage en écriture de <code>/sys/fs/cgroup</code> de l'hôte), il voit la hiérarchie réelle et peut écrire les fichiers de contrôle de l'hôte s'il a les droits : c'est une brèche d'isolation. Comparez <code>cat /proc/&lt;pid&gt;/cgroup</code> sur l'hôte et dans le conteneur, ainsi que <code>mountinfo</code>.</p>
+<p>Docker et containerd traduisent <code>--memory</code>, <code>--memory-swap</code>, <code>--memory-reservation</code> (souvent <code>memory.low</code>) en limites ; <code>--oom-kill-disable</code> est déconseillé. En rootless, une délégation systemd et un namespace utilisateur sont nécessaires. systemd expose <code>MemoryMax=</code>, <code>MemoryHigh=</code>, <code>MemoryLow=</code>, <code>MemoryMin=</code>, <code>MemorySwapMax=</code>, <code>Delegate=</code>, <code>KillMode=</code> ; <code>systemctl set-property &lt;unit&gt; MemoryMax=1G</code> applique à chaud et persiste.</p>
+<p><strong>Migration de processus :</strong> déplacer un processus dans un cgroup modifie son <code>css_set</code>. Pour la mémoire, les pages déjà chargées ne migrent pas rétroactivement ; les allocations suivantes sont facturées au nouveau cgroup. Pour le CPU ou l'I/O, les attributs sont mis à jour au moment de la migration.</p>
+<p><strong>Piège</strong> : croire que <code>Delegate=yes</code> donne accès à tous les contrôleurs ; seuls ceux que le parent a activés sont disponibles. <strong>Piège</strong> : utiliser <code>cgroupns=host</code> dans un conteneur non privilégié en pensant que c'est inoffensif. <strong>Piège</strong> : diagnostiquer un conteneur en lisant <code>0::/</code> depuis l'intérieur et conclure qu'il est à la racine de l'hôte ; lisez le chemin côté hôte (<code>systemd-cgls</code>).</p>
+<h3 id="module-04--54-créer-limiter-nettoyer--diagnostic-des-erreurs-courantes">5.4 Créer, limiter, nettoyer : diagnostic des erreurs courantes</h3>
+<p>Créer un cgroup manuellement : <code>echo '+memory' &gt; /sys/fs/cgroup/cgroup.subtree_control</code>, <code>mkdir demo</code>, écrire <code>200M</code> dans <code>demo/memory.high</code>, <code>256M</code> dans <code>demo/memory.max</code>, <code>0</code> dans <code>demo/memory.swap.max</code>, puis déplacer un processus avec <code>echo $$ &gt; demo/cgroup.procs</code> (cela déplace le shell et ses futurs enfants ; préférez un sous-shell ou <code>systemd-run --scope -p MemoryMax=256M</code>). Vérifiez <code>cat /proc/self/cgroup</code>, <code>cat demo/memory.current</code> et <code>memory.stat</code>.</p>
+<p><strong>Pourquoi un fichier <code>memory.max</code> est absent ou une écriture échoue.</strong> (1) Vérifiez le montage (<code>cgroup2fs</code>). (2) Identifiez le cgroup réel via <code>/proc/&lt;pid&gt;/cgroup</code>, depuis l'hôte si nécessaire. (3) Remontez les ancêtres en lisant <code>cgroup.controllers</code> et <code>cgroup.subtree_control</code> à chaque niveau. (4) <code>EBUSY</code> sur <code>cgroup.procs</code> : règle no internal processes, créez une feuille et déplacez-y le processus. (5) <code>EACCES</code> = droits/délégation, <code>ENOENT</code> = contrôleur non activé ou mauvais chemin, <code>EINVAL</code> = valeur ou unité invalide (<code>max</code> = illimité). (6) En mode threaded, <code>memory</code> n'est pas disponible.</p>
+<p><strong>Nettoyage.</strong> Un cgroup ne se supprime (<code>rmdir</code>) que s'il est vide. <code>cgroup.kill</code> (1, noyau 5.14+) tue toutes les tâches du sous-arbre ; <code>cgroup.freeze</code> (1/0) les gèle sans les tuer. systemd nettoie les scopes transitoires avec <code>systemctl stop</code> ou <code>--collect</code>. Vérifiez qu'aucune limite ne reste sur un shell ou des processus orphelins après un TP.</p>
+<p><strong>Unités.</strong> Les fichiers <code>memory.*</code> s'expriment en octets et acceptent <code>K</code>, <code>M</code>, <code>G</code> binaires. Relisez la valeur après écriture. Choisissez <code>high</code>/<code>max</code> à partir de mesures réelles ; <code>min</code>/<code>low</code> se somment sur les frères et ne doivent pas dépasser la mémoire garantie.</p>
+<p><strong>Piège</strong> : supposer qu'une limite écrite sur un parent s'applique automatiquement à un processus qui vit dans un enfant (elle s'ajoute, mais le parent peut tuer l'enfant). <strong>Piège</strong> : oublier que déplacer le shell de test dans un cgroup laisse tous ses enfants suivants dedans. <strong>Piège</strong> : chercher <code>memory.oom_control</code> en v2 : ce fichier v1 n'existe pas, utilisez <code>memory.events</code>, <code>memory.oom.group</code> et <code>cgroup.kill</code>.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre la hiérarchie cgroups v2, les contrôleurs, les règles d'activation (<code>cgroup.subtree_control</code>, <code>cgroup.controllers</code>, no internal process, threaded).</li>
+<li>Créer, déléguer et nettoyer des cgroups manuellement et via systemd, et connaître les pièges (processus internes, contrôleurs hérités, <code>cgroup.kill</code>).</li>
+<li>Lire les compteurs du contrôleur mémoire : <code>memory.current</code>, <code>memory.max/high/low/min</code>, <code>memory.stat</code>, <code>memory.events</code>, <code>memory.pressure</code>, <code>memory.peak</code>, <code>memory.numa_stat</code>.</li>
+<li>Comprendre la délégation aux conteneurs et runtimes (Docker, containerd, Kubernetes) et les modes <code>cgroupns</code>.</li>
+<li>Réaliser le TP 4 : créer un cgroup v2, déléguer et appliquer des limites mémoire.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</strong> — manipuler un cgroup v2 en toute sécurité sur une machine de test, lire ses compteurs et comprendre la délégation.</li>
+<li>Étapes : Programme et commandes prêts à copier</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi ne peut-on pas mettre de processus dans un cgroup qui distribue des contrôleurs à ses enfants ?</li>
+<li>Quelle différence entre <code>cgroup.controllers</code> et <code>cgroup.subtree_control</code> ?</li>
+<li>Pourquoi <code>memory.high</code> est-il parfois préférable à <code>memory.max</code> pour un service ?</li>
+<li>Comment un processus non-root peut-il gérer ses propres cgroups ?</li>
+<li>Pourquoi <code>memory.current</code> peut-il différer de la somme des RSS des processus du cgroup ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que la règle « no internal processes » garantit que les ressources d'un cgroup sont réparties uniquement entre ses enfants lorsque des contrôleurs y sont distribués</p>
+<ul>
+<li>Sinon la sémantique de répartition serait ambiguë.</li>
+</ul>
+</li>
+<li>
+<p><code>cgroup.controllers</code> liste les contrôleurs disponibles pour ce cgroup (hérités du parent) :</p>
+<ul>
+<li><code>cgroup.subtree_control</code> liste ceux que ce cgroup a activés pour ses enfants (et qui deviennent disponibles pour eux).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il permet de throttler et de déclencher du reclaim avant d'atteindre une limite dure, lissant la pression sans tuer de processus :</p>
+<ul>
+<li>Mais il peut réduire fortement les performances, donc il se choisit avec des mesures et des marges.</li>
+</ul>
+</li>
+<li>
+<p>Par délégation : le parent active les contrôleurs et donne les droits sur les fichiers de contrôle et <code>cgroup.procs</code>/<code>subtree_control</code> de son sous-arbre (ou via systemd <code>Delegate=yes</code>).</p>
+</li>
+<li>
+<p>Parce que <code>memory.current</code> inclut aussi la comptabilité du noyau (slab, piles, tables de pages, sockets), le page cache, shmem, et applique des règles de comptabilité différentes du RSS</p>
+<ul>
+<li>Certains pages partagées sont comptées une seule fois ou dans un autre cgroup.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Hiérarchie unique, contrôleurs distribués</strong> : comprendre <code>controllers</code>/<code>subtree_control</code> et la règle des processus internes.
+- <strong><code>memory.current/stat/events/peak/pressure</code></strong> sont les yeux du contrôleur mémoire.
+- <strong><code>high</code> throttlé, <code>max</code> tue, <code>low/min</code> protègent, <code>swap.max</code> borne le swap, <code>oom.group</code> tue le groupe.</strong>
+- <strong>Déléguez proprement</strong> ; ne donnez pas accès à la hiérarchie de l'hôte depuis un conteneur non privilégié.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre la hiérarchie cgroups v2, les contrôleurs, les règles d'activation (<code>cgroup.subtree_control</code>, <code>cgroup.controllers</code>, no internal process, threaded).</li>
@@ -211,8 +330,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 4.</p>
-<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-04--detail--40-comprendre-les-concepts">4.0 Comprendre les concepts</h3>
+<h4 id="module-04--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p>Ce module suppose connus les notions de processus, de page et de comptabilité vues dans le chapitre 0 (P.6, P.9, P.10) et les modules 1 à 3. Voici les termes spécifiques aux cgroups v2, définis avant utilisation :</p>
 <ul>
 <li><strong>Hiérarchie</strong> : arborescence unique de cgroups montée sur <code>/sys/fs/cgroup</code>. Chaque cgroup est un répertoire ; ses processus sont dans <code>cgroup.procs</code>, ses threads dans <code>cgroup.threads</code>, ses enfants dans des sous-répertoires. Les limites s'appliquent à chaque niveau et se cumulent le long du chemin.</li>
@@ -241,7 +360,7 @@
 </code></pre>
 <p><strong>Exemple chiffré de limites cumulées.</strong> Dans cet arbre, <code>svc-a</code> a sa propre limite de 700 Mio, mais il est aussi soumis au <code>memory.max=1 Gio</code> de <code>app.slice</code>. Si <code>svc-a</code> consomme 500 Mio, <code>svc-b</code> 400 Mio et <code>batch</code> 300 Mio, la somme demandée est de 1,2 Gio pour un plafond parent de 1 Gio. Le noyau ne peut pas satisfaire tout le monde en RAM : il réclame d'abord les pages récupérables (cache, shmem swappable) dans les enfants, en respectant <code>batch</code> (<code>min=100 Mio</code>, protégé) puis <code>svc-a</code>/<code>svc-b</code> (<code>low</code> best-effort), et si la pression persiste il peut déclencher un OOM dans <code>app.slice</code> (donc tuer un processus d'un enfant) alors qu'aucun enfant n'a atteint ses 700 Mio. <strong>Conséquence de diagnostic</strong> : lire uniquement le <code>memory.events</code> du service fautif peut ne rien montrer ; il faut aussi lire celui du parent (<code>app.slice</code>), car les événements remontent la hiérarchie. <strong>Erreur fréquente</strong> : additionner les <code>memory.max</code> des enfants (2,1 Gio) et croire que le parent peut les honorer simultanément ; le parent reste la borne réelle.</p>
 <p>Deux protections à ne pas confondre avec des plafonds : <code>memory.min</code> est une garantie dure tant que le parent peut l'honorer (le reclaim ne descend pas sous ce seuil), <code>memory.low</code> est une protection best-effort qui cède si la pression augmente ou si plusieurs protégés dépassent le budget. Ni l'une ni l'autre n'empêche un processus de dépasser son propre <code>memory.max</code> et d'être tué par l'OOM de son cgroup.</p>
-<h2 id="41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</h2>
+<h3 id="module-04--detail--41-hiérarchie-et-contrôleurs">4.1 Hiérarchie et contrôleurs</h3>
 <p>cgroups v2 organise les processus en une <strong>arborescence unique</strong> montée sur <code>/sys/fs/cgroup</code>. Chaque cgroup est un répertoire ; ses processus sont listés dans <code>cgroup.procs</code> (threads : <code>cgroup.threads</code>), et ses enfants dans les sous-répertoires. Les <strong>contrôleurs</strong> (cpu, memory, io, pids, cpuset, hugetlb, freezer, devices via eBPF, etc.) sont listés dans <code>cgroup.controllers</code> (disponibles) et activés dans les enfants via <code>cgroup.subtree_control</code>.</p>
 <p>Règles fondamentales :</p>
 <ul>
@@ -304,9 +423,9 @@ systemd-cgtop
 <li><code>cat /proc/self/cgroup</code> : chemin logique du processus courant, au format <code>0::/chemin</code>. Dans un conteneur avec cgroupns privé, vous verrez souvent <code>0::/</code> même si, sur l'hôte, le processus est dans <code>/kubepods.slice/...</code>. C'est le décalage de point de vue qui piège le plus souvent.</li>
 <li><code>systemd-cgls</code> : affiche l'arbre des cgroups et les processus qu'ils contiennent. Utile pour trouver le cgroup réel d'un service ou d'un conteneur ; <code>systemd-cgtop</code> affiche un classement dynamique par consommation (mémoire, CPU, I/O) mais ses chiffres sont agrégés et rafraîchis périodiquement, pas une source de vérité pour un diagnostic fin.</li>
 </ul>
-<h2 id="42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</h2>
+<h3 id="module-04--detail--42-le-contrôleur-mémoire--fichiers-et-sémantique">4.2 Le contrôleur mémoire : fichiers et sémantique</h3>
 <p>Dans un cgroup v2 avec le contrôleur <code>memory</code> activé :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Fichier</th>
@@ -383,7 +502,7 @@ systemd-cgtop
 <td>N'existe pas en v2 ; utiliser <code>memory.events</code>, <code>memory.oom.group</code>, <code>cgroup.freeze</code>/<code>cgroup.kill</code></td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Comptabilité</strong> : <code>memory.current</code> inclut la mémoire des processus (anon, file mappé, shmem, piles, tables de pages, slab associés, sockets, etc.) selon les règles du noyau. Le page cache est compté dans le cgroup qui a amené la page (ou celui qui l'a allouée), avec des subtilités : un fichier lu par un conteneur peut être compté dans son cgroup puis réattribué/changé lors de l'éviction ou du chargement par un autre. Les pages <code>shmem</code> sont comptées dans le cgroup créateur ; c'est pourquoi un volume <code>/dev/shm</code> partagé ou des <code>tmpfs</code> peuvent créer des surprises entre conteneurs. Le slab et les structures noyau sont partiellement comptés (<code>kernel</code>, <code>slab</code>, <code>sock</code>, <code>pagetables</code>) ; <code>memory.stat</code> détaille.</p>
 <p><strong>Lire <code>memory.stat</code> sans additionner n'importe quoi.</strong> Un relevé réel ressemble à ceci (octets) :</p>
 <pre><code class="language-text">anon                 314572800   # 300 Mio anonymes (tas, piles, mmap privés)
@@ -448,14 +567,14 @@ cat demo/memory.current demo/memory.stat | head
 </ul>
 <p><strong>Attention</strong> : écrire <code>$$</code> dans <code>cgroup.procs</code> déplace le shell courant (et ses futurs enfants) dans <code>demo</code> ; pour un test, utilisez un sous-shell ou <code>systemd-run --scope -p MemoryMax=256M</code> et nettoyez ensuite (<code>rmdir demo</code> après avoir déplacé les processus). <code>systemd-run --user</code> ou <code>--scope</code> simplifie la création et la suppression.</p>
 <p><strong>Nettoyage et <code>cgroup.kill</code></strong> : supprimer un cgroup vide (<code>rmdir</code>), ou écrire <code>1</code> dans <code>cgroup.kill</code> pour tuer tous les processus du sous-arbre (noyau 5.14+), utile pour un runtime, mais brutal. <code>cgroup.freeze</code> (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).</p>
-<h2 id="43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</h2>
+<h3 id="module-04--detail--43-délégation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</h3>
 <p><strong>Délégation</strong> : pour qu'un service non-root puisse créer des cgroups enfants (par exemple un runtime de conteneurs rootless), le parent doit déléguer : <code>chown</code> du répertoire et des fichiers de contrôle à l'utilisateur, et l'utilisateur peut alors écrire <code>cgroup.subtree_control</code> et créer des sous-cgroupes. systemd <code>Delegate=yes</code> configure cela pour une unité ; le service doit avoir les droits sur les fichiers (<code>cgroup.procs</code>, <code>cgroup.threads</code>, <code>cgroup.subtree_control</code>, <code>cgroup.controllers</code> et les fichiers de contrôle des enfants). Les contrôleurs disponibles dans le sous-arbre dépendent de ce que le parent a activé ; la délégation ne donne pas accès à des contrôleurs non activés.</p>
 <p><strong>Portée exacte de la délégation.</strong> Donner les droits sur le répertoire délégué ne donne pas les droits sur le parent ni sur la racine : un service délégaté peut créer des enfants sous son propre cgroup, écrire leurs limites (<code>memory.max</code>, <code>memory.high</code>, etc.), y déplacer ses processus et utiliser <code>cgroup.kill</code> ou <code>cgroup.freeze</code> dans ce sous-arbre, mais ne peut pas élargir <code>cgroup.controllers</code> au-delà de ce que son parent a activé ni remonter ses tâches. Avec systemd, <code>Delegate=yes</code> (ou <code>Delegate=memory pids</code> pour restreindre) chown le répertoire de l'unité et les fichiers nécessaires ; sur les versions récentes, <code>DelegateSubgroup=group</code> place le processus principal dans un sous-cgroup <code>group</code> pour que l'unité elle-même puisse distribuer les contrôleurs sans violer la règle <em>no internal processes</em>. Un service qui utilise ce mode doit donc créer ses sous-cgroupes sous <code>group</code>, pas directement dans le cgroup de l'unité. Les étapes manuelles équivalentes consistent à créer un cgroup parent, activer les contrôleurs dans son <code>subtree_control</code>, puis <code>chown</code> récursivement la propriété du répertoire et des fichiers de contrôle à l'utilisateur cible ; vérifiez toujours avec <code>ls -l</code> et un test d'écriture réel, car un <code>chown</code> incomplet produit des <code>EACCES</code> trompeurs.</p>
 <p>Les runtimes de conteneurs s'appuient sur ce contrat. Avec le driver systemd de kubelet/containerd, les cgroups sont créés sous forme d'unités/scopes transitoires gérés par systemd (<code>kubepods.slice</code>, puis <code>kubepods-burstable.slice</code>, puis un scope par pod), ce qui garantit que systemd et le runtime ne se marchent pas dessus et que les limites survivent aux redémarrages du runtime. Avec le driver <code>cgroupfs</code>, le runtime crée directement les répertoires sous le cgroup du pod ; cela fonctionne mais se combine mal avec la gestion systemd et complique la délégation, d'où la recommandation d'utiliser <code>systemd</code> sur cgroup v2. Dans les deux cas, le runtime écrit les limites dans le cgroup du conteneur, déplace le processus dans <code>cgroup.procs</code>, puis un namespace de cgroup permet au processus de voir ce sous-arbre comme sa racine. En rootless, l'utilisateur doit avoir reçu une délégation systemd (<code>systemd-run --user</code> ou un scope délégué) et un namespace utilisateur pour que <code>UID 0</code> dans le conteneur puisse écrire les fichiers de contrôle sans être root sur l'hôte.</p>
 <p><strong>Docker/containerd</strong> : chaque conteneur a son cgroup (souvent <code>/sys/fs/cgroup/system.slice/docker-&lt;id&gt;.scope</code> ou <code>kubepods.slice/...</code>), avec les limites passées (<code>--memory</code>, <code>--memory-swap</code>, <code>--memory-reservation</code>, <code>--oom-kill-disable</code> déconseillé). Le runtime écrit les limites, place le processus dans le cgroup et monte un namespace de cgroup (<code>cgroupns</code>) pour que le conteneur voie son propre sous-arbre. <strong>Attention</strong> : si vous montez <code>/sys/fs/cgroup</code> dans le conteneur avec <code>cgroupns=host</code>, le conteneur voit la hiérarchie de l'hôte et peut tenter de la modifier ; privilégiez les namespaces privés et les droits minimaux.</p>
 <p><strong>Kubernetes</strong> : le kubelet crée des cgroups pour les pods et les conteneurs, configure <code>memory.min/low</code> selon les requests (selon les fonctionnalités et la QoS), <code>memory.max</code> selon les limites, et utilise <code>memory.oom.group=1</code> pour les pods (selon configuration). Le détail est au Module 7.</p>
 <p><strong>Pourquoi cgroups v2</strong> : hiérarchie unique, règles cohérentes, contrôleurs modernes (PSI, <code>memory.high</code>, <code>memory.reclaim</code>, PSI par cgroup, Zoom), meilleure délégation, <code>cgroup.kill</code>, <code>memory.oom.group</code>. Les distributions modernes utilisent v2 par défaut ; en mode hybride, certaines fonctions manquent. Vérifiez <code>stat -fc %T /sys/fs/cgroup</code> (<code>cgroup2fs</code>) et <code>mount</code>.</p>
-<h2 id="44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</h2>
+<h3 id="module-04--detail--44-tp-4--créer-déléguer-et-limiter-un-cgroup-v2">4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</h3>
 <p><strong>Objectif</strong> : manipuler un cgroup v2 en toute sécurité sur une machine de test, lire ses compteurs et comprendre la délégation.</p>
 <p><strong>Étape 1 : Inspection</strong>. Relevez <code>cat /proc/self/cgroup</code>, <code>systemd-cgls</code>, <code>cat /sys/fs/cgroup/cgroup.controllers</code>, <code>cat /sys/fs/cgroup/cgroup.subtree_control</code>, <code>cat /sys/fs/cgroup/cgroup.type</code>. Vérifiez que c'est bien cgroup v2 (<code>stat -fc %T /sys/fs/cgroup</code>).</p>
 <p><strong>Étape 2 : Création simple avec systemd-run</strong> (plus sûr que manipuler le cgroup racine) :</p>
@@ -476,7 +595,7 @@ systemctl show memdemo.scope -p ControlGroup -p MemoryMax -p MemoryHigh -p Memor
 <li><strong>Étape 5</strong> : nettoyer complètement. Un cgroup ne peut pas être supprimé (<code>rmdir</code> → <code>EBUSY</code>) s'il contient encore des processus ou des sous-cgroupes. Vérifiez <code>cgroup.procs</code> vide et l'absence d'enfants ; <code>systemctl stop</code>/<code>--collect</code> nettoie les scopes systemd. L'objectif est d'éviter de laisser des limites actives sur un shell ou des processus orphelins.</li>
 </ul>
 <p><strong>Grille de résultats du TP 4.</strong> Consignez les valeurs relevées dans ce tableau et justifiez chaque écart :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Observation</th>
@@ -535,9 +654,9 @@ systemctl show memdemo.scope -p ControlGroup -p MemoryMax -p MemoryHigh -p Memor
 <td>Un cgroup non vide ne peut pas être supprimé</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Critères de réussite</strong> : vous savez créer un cgroup, activer un contrôleur pour ses enfants, déléguer, lire les compteurs et expliquer <code>memory.high</code> vs <code>memory.max</code>.</p>
-<h3 id="programme-et-commandes-prets-a-copier">Programme et commandes prêts à copier</h3>
+<h4 id="module-04--detail--programme-et-commandes-prêts-à-copier">Programme et commandes prêts à copier</h4>
 <p>Ce programme alloue et touche un nombre configurable de MiB, puis attend. Il sert à peupler un cgroup et à lire ses compteurs pendant qu'il est vivant.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -606,8 +725,8 @@ sudo sh -c 'echo $$ &gt; /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 2
 <li><code>sudo sh -c 'echo $$ &gt; .../cgroup.procs; exec /tmp/cgalloc 220 60'</code> : le sous-shell <code>sudo sh -c</code> exécute <code>echo $$</code> (PID du shell enfant) puis <code>exec</code> remplace le shell par <code>cgalloc</code> <strong>dans le même cgroup</strong>. Sans <code>exec</code>, le shell resterait dans le cgroup et le programme serait un enfant ; avec <code>exec</code>, le PID reste le même et le processus est bien dans <code>cgdemo</code>. Piège : les guillemets simples empêchent le shell appelant d'expandre <code>$$</code> ; c'est le shell de <code>sudo</code> qui doit l'expandre pour écrire son propre PID.</li>
 <li>Après le test, vérifiez <code>cat /sys/fs/cgroup/cgdemo/cgroup.procs</code> (doit être vide) puis <code>sudo rmdir /sys/fs/cgroup/cgdemo</code> ; si <code>EBUSY</code>, tuez les processus restants (<code>cgroup.kill</code> ou <code>kill</code>) ou déplacez-les. Ne laissez pas <code>cgdemo</code> accroché à votre shell si vous avez testé sans sous-shell.</li>
 </ul>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-04--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -647,8 +766,8 @@ sudo sh -c 'echo $$ &gt; /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 2
 <td>Lire <code>/proc/self/cgroup</code>, <code>systemd-cgls</code>, vérifier le chemin réel</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-04--detail--45-vérifiez-votre-compréhension">4.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi ne peut-on pas mettre de processus dans un cgroup qui distribue des contrôleurs à ses enfants ?</li>
 <li>Quelle différence entre <code>cgroup.controllers</code> et <code>cgroup.subtree_control</code> ?</li>
@@ -692,8 +811,8 @@ sudo sh -c 'echo $$ &gt; /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 2
 - <strong><code>memory.current/stat/events/peak/pressure</code></strong> sont les yeux du contrôleur mémoire.
 - <strong><code>high</code> throttlé, <code>max</code> tue, <code>low/min</code> protègent, <code>swap.max</code> borne le swap, <code>oom.group</code> tue le groupe.</strong>
 - <strong>Déléguez proprement</strong> ; ne donnez pas accès à la hiérarchie de l'hôte depuis un conteneur non privilégié.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Allocateurs, fragmentation et grandes pages</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : Limites mémoire, reclaim, pression et OOM →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Allocateurs, fragmentation et grandes pages</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : Limites mémoire, reclaim, pression et OOM →</a></nav>
   </main>
   <p class="print-hint"><strong>Mémoire Linux &amp; cgroups &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

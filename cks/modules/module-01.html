@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 1 : Cluster Setup | CKS : Kubernetes Security Specialist</title>
-<meta name="description" content="Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Durée : 6 h · Objectif : poser un socle sécurisé : politiques réseau, référentiel CIS…">
+<meta name="description" content="Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cks/modules/module-01.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 1 : Cluster Setup | CKS : Kubernetes Security Specialist">
-<meta property="og:description" content="Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Durée : 6 h · Objectif : poser un socle sécurisé : politiques réseau, référentiel CIS…">
+<meta property="og:description" content="Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cks/modules/module-01.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 1 : Cluster Setup | CKS : Kubernetes Security Specialist">
-<meta name="twitter:description" content="Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Durée : 6 h · Objectif : poser un socle sécurisé : politiques réseau, référentiel CIS…">
+<meta name="twitter:description" content="Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Cluster Setup", "description": "Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Durée : 6 h · Objectif : poser un socle sécurisé : politiques réseau, référentiel CIS…", "url": "https://slimaineb.github.io/personnal-training/cks/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Cluster Setup", "description": "Module 1 : Cluster Setup (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?", "url": "https://slimaineb.github.io/personnal-training/cks/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Module 1 : Cluster Setup", "item": "https://slimaineb.github.io/personnal-training/cks/modules/module-01.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,163 +46,238 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : CKS, mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
-<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
-<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 1 : Cluster Setup</a>
 <ul class="toc-sub">
-<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
-<li><a href="#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
-<li><a href="#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
-<li><a href="#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
-<li><a href="#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
-<li><a href="#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
-<li><a href="#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
-<li><a href="#18-tp-1-socle-securise">1.8 TP 1 : Socle sécurisé</a></li>
-<li><a href="#19-quiz">1.9 Quiz</a></li>
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Cluster Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
-<li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
-<li><a href="module-02.html#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
-<li><a href="module-02.html#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 : Durcir les identités et l&#x27;API</a></li>
-<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : System Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
-<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
-<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
-<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
-<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
-<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 : Durcir les nœuds et les Pods</a></li>
-<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
-<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
-<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
-<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
-<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
-<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 : Charges compromises et isolation</a></li>
-<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
-<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
-<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
-<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
-<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
-<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 : Chaîne logistique de bout en bout</a></li>
-<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
-<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
-<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
-<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
-<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 : Détecter et répondre</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKS</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 : Questions courtes (20 points, 2 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 : Exercices pratiques (60 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 : Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
-<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle : Namespace et Pod durcis</a></li>
-<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle : RBAC minimal</a></li>
-<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle : NetworkPolicy deny par défaut et DNS</a></li>
-<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle : Politique d&#x27;audit</a></li>
-<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle : Kyverno : digest, registre, signature</a></li>
-<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle : Falco : règle personnalisée</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-securite">Kubernetes : sécurité</a></li>
-<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
-<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
-<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
-<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
-<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
-<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
-<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
-<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
-<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
-<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
-<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 : Socle sécurisé</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 : Identités et API</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</a></li>
-<li><a href="annexe-e.html#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 : Détecter et répondre</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Cluster Setup</span></p>
-<h1 id="module-1-cluster-setup">Module 1 : Cluster Setup</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
-<li><a href="#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
-<li><a href="#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
-<li><a href="#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
-<li><a href="#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
-<li><a href="#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
-<li><a href="#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
-<li><a href="#18-tp-1-socle-securise">1.8 TP 1 : Socle sécurisé</a></li>
-<li><a href="#19-quiz">1.9 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : poser un socle sécurisé : politiques réseau, référentiel CIS, exposition TLS, protection des métadonnées, vérification des binaires, Pod Security, secrets, isolation et chiffrement Pod-à-Pod.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Cluster Setup</span></p>
+    <h1>Module 1 : Cluster Setup</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le socle du module 1 tient en quatre contrôles testés : une carte des chemins et des identités, un deny réseau par défaut avec DNS et métadonnées bloquées, un kubelet et un apiserver sans porte anonyme, des Pods sous PSS <code>restricted</code> avec des Secrets chiffrés au repos. Chaque contrôle doit être prouvé par un cas autorisé et un cas refusé ; un objet créé dans l'API n'est pas un contrôle actif.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/01-cluster-setup.svg" alt="Carte du chapitre : Module 1 : Cluster Setup" loading="lazy"><figcaption>Carte du chapitre : Module 1 : Cluster Setup</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>1.1 Cartographier la surface et raisonner par zones</strong></li>
+<li><strong>1.2 NetworkPolicy : deny par défaut, sémantique et limites</strong></li>
+<li><strong>1.3 CIS Benchmark, kube-bench et exposition TLS</strong></li>
+<li><strong>1.4 PSS, secrets et chiffrement Pod-à-Pod</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-01--11-cartographier-la-surface-et-raisonner-par-zones">1.1 Cartographier la surface et raisonner par zones</h3>
+<p>Avant de toucher à un drapeau ou à un manifeste, il faut une carte. La <strong>surface d'attaque</strong> d'un cluster est l'ensemble des chemins par lesquels un acteur peut entrer, lire, modifier ou pivoter : API, kubelet, nœuds, réseau, admission, charges, registres et stockage. Un inventaire de ports n'est pas une carte ; ce qui compte est le triplet « qui peut joindre quoi, avec quelle identité, et quelles données cela expose ». Un port oublié sans identité puissante est moins grave qu'une API parfaitement chiffrée dont le jeton donne accès à tous les Secrets.</p>
+<p>Pour organiser la réflexion, découpez le cluster en quatre <strong>zones de confiance</strong> :</p>
+<ul>
+<li>le <strong>plan de contrôle</strong> (control plane) décide : kube-apiserver, etcd, scheduler, controller-manager ;</li>
+<li>les <strong>nœuds</strong> exécutent et détiennent souvent des identifiants cloud, des sockets de runtime et des clés SSH ;</li>
+<li>les <strong>charges</strong> (workloads) sont la zone la plus exposée, car elles exécutent du code applicatif ;</li>
+<li>la <strong>chaîne logistique</strong> alimente les trois autres en images, binaires et manifestes.</li>
+</ul>
+<p>Le <strong>data plane</strong> regroupe les nœuds, les Pods, le réseau CNI (Container Network Interface) et le stockage. Une compromission typique combine trois mouvements : un accès initial (image piégée, Pod exposé, clé volée), une latéralisation (réseau plat, jeton de ServiceAccount trop large) et une persistance (webhook, DaemonSet, Secret modifié). La surface utile est donc le produit de ces chemins, pas la somme des services ouverts.</p>
+<p>L'analogie du bâtiment reste efficace : le plan de contrôle est le poste de garde avec ses badges et ses caméras ; etcd est le coffre des registres ; les nœuds sont les bureaux ; le CNI est la plomberie ; l'admission est le règlement d'ameublement ; la supply chain est le contrôle des colis livrés. Un immeuble peut avoir une belle porte blindée et une fenêtre de cave ouverte : c'est exactement ce que produit un kubelet accessible sans authentification ou un Pod en <code>hostNetwork</code>.</p>
+<p>Prenons un cluster d'ordre courant : trois nœuds de contrôle, cinq nœuds de travail, cent vingt Pods répartis dans une quarantaine de namespaces. Si le kubelet du nœud 3 expose son port 10255 en lecture seule, l'attaquant qui atteint le réseau interne peut lire la liste des Pods, leurs noms et parfois leurs journaux, soit un point de départ pour viser un Pod qui détient un jeton ou un Secret. Si un seul de ces Pods peut lire les Secrets de son namespace, les identifiants de base de données deviennent accessibles sans jamais toucher à etcd.</p>
+<p>Trois commandes donnent une première photographie, sans prétendre remplacer un audit :</p>
+<pre><code class="language-bash">kubectl get nodes -o wide
+kubectl get pods,svc -A -o wide
+kubectl get clusterrolebindings,rolebindings -A
+</code></pre>
+<p>La première révèle les versions et les adresses des nœuds ; la deuxième expose les Services de type <code>NodePort</code>, <code>LoadBalancer</code>, les Pods en <code>hostNetwork</code> et les images réellement déployées ; la troisième liste les identités qui ont reçu des droits globaux. Complétez par <code>kubectl api-resources | grep -Ei 'networkpolicy|podsecurity|gateway|admission'</code> pour savoir quelles API de sécurité existent dans ce cluster. Une ressource acceptée par l'apiserver n'est pour autant pas une preuve que le contrôle agit : une NetworkPolicy stockée sans CNI compatible ne filtre aucun paquet, et une politique Kyverno sans contrôleur déployé ne s'exécute jamais.</p>
+<h3 id="module-01--12-networkpolicy--deny-par-défaut-sémantique-et-limites">1.2 NetworkPolicy : deny par défaut, sémantique et limites</h3>
+<p>Les <strong>NetworkPolicy</strong> sont des objets déclaratifs qui filtrent le trafic <strong>L3/L4</strong> entre Pods et vers l'extérieur, sur la base d'adresses IP, de ports et de sélecteurs de labels. L3/L4 signifie couche réseau et transport du modèle OSI : on décide sur l'IP et le port, pas sur le contenu HTTP ni sur l'identité applicative. Elles ne remplacent donc ni TLS, ni une authentification, ni une autorisation par service.</p>
+<p>Un point technique explique la plupart des surprises : la NetworkPolicy n'est qu'une intention stockée par l'apiserver. Ce sont le kubelet et kube-proxy qui ne la filtrent pas ; c'est le contrôleur du <strong>CNI</strong> (Calico, Cilium, Antrea, etc.) qui la traduit en règles dans le datapath du nœud, en eBPF ou en iptables/nftables. Si le CNI ignore les NetworkPolicy, <code>kubectl get networkpolicy</code> affichera des objets parfaitement valides et le trafic passera quand même. Testez toujours le comportement réel et consultez les logs du DaemonSet réseau si le résultat contredit la politique.</p>
+<p>La sémantique est <strong>additive</strong> et <strong>ferme une direction dès qu'un Pod est sélectionné dans cette direction</strong>. Une politique qui sélectionne <code>app=web</code> en <code>Ingress</code> sans règle <code>ingress</code> bloque tout trafic entrant vers ce Pod. Une seconde politique qui sélectionne aussi <code>web</code> n'annule pas la première : les autorisations s'unionnent, les sélections ferment. Pour obtenir un « deny par défaut », il faut une politique avec <code>podSelector: {}</code> et <code>policyTypes: [Ingress, Egress]</code> sans aucune règle, puis des politiques séparées qui rouvrent uniquement les flux nécessaires.</p>
+<p>La construction de référence comporte donc trois couches : un refus global, une autorisation DNS vers CoreDNS, et des autorisations applicatives ciblées. Voici la logique réduite :</p>
+<pre><code class="language-yaml">spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+</code></pre>
+<p>Puis une politique d'egress autorise le port 53 UDP/TCP vers les Pods <code>k8s-app: kube-dns</code> dans <code>kube-system</code>. Une politique d'ingress autorise le port 8080 de <code>app=web</code> uniquement depuis les Pods <code>app=client</code> du même namespace. L'ordre de création n'a aucune importance ; seule l'union des règles compte.</p>
+<p>La grammaire des sélecteurs est une source classique d'erreur. Plusieurs éléments dans une liste <code>from:</code> sont reliés par <strong>OU</strong>. En revanche, <code>namespaceSelector</code> et <code>podSelector</code> placés dans un <strong>même</strong> élément sont reliés par <strong>ET</strong>. Écrire les deux sélecteurs dans le même bloc signifie « un Pod qui est à la fois dans le namespace monitoring et étiqueté <code>app=web</code> ». Pour autoriser tout le namespace <code>monitoring</code>, mettez <code>namespaceSelector</code> seul ; pour autoriser tous les Pods du namespace de la politique, un <code>podSelector: {}</code> seul suffit. Un <code>ipBlock</code> autorise une plage CIDR, avec une liste <code>except</code> pour exclure des sous-plages.</p>
+<p>Le cas le plus important en CKS est la protection des <strong>métadonnées cloud</strong>. Par défaut, un Pod peut souvent joindre <code>169.254.169.254</code>, le service de métadonnées de l'instance, et récupérer les identifiants du nœud. Une règle d'egress avec <code>ipBlock: 0.0.0.0/0</code> et <code>except: [169.254.169.254/32]</code> ferme cette porte, mais elle doit être adaptée : bloquer tout <code>10.0.0.0/8</code> peut couper CoreDNS, l'apiserver ou les webhooks. Ajoutez aussi les plages des nœuds et des Services si elles sont nécessaires, et testez le DNS et l'appel à l'API après chaque changement.</p>
+<p>La NetworkPolicy n'est pas une barrière d'évasion. Un Pod en <code>hostNetwork: true</code> utilise directement la pile réseau de l'hôte et contourne le filtrage des Pods. Un Pod qui obtient le droit de créer d'autres Pods peut lancer un Pod en <code>hostNetwork</code> hors du périmètre couvert. Le service de métadonnées peut exiger IMDSv2, ce qui complique une SSRF simple mais n'empêche pas un Pod d'obtenir un jeton s'il atteint l'endpoint. Combinez donc la politique réseau avec l'admission sur <code>hostNetwork</code>/<code>hostPID</code>, le RBAC sur <code>create pods</code>, et si possible une identité de charge de travail (IRSA, Workload Identity) qui ne donne pas les clés du nœud.</p>
+<p>Sur un cluster de quarante namespaces et deux cents Pods, l'absence de deny par défaut donne à chaque Pod compromis un chemin direct vers tous les autres. Avec un deny par namespace et deux ou trois flux autorisés par application, le même Pod ne voit plus que ses dépendances déclarées. Le gain se mesure par un test : depuis un Pod client autorisé, la requête aboutit ; depuis un Pod d'un autre namespace, elle expire ou est refusée. Attention : un <code>kubectl exec</code> depuis votre poste ne reproduit pas l'IP source du Pod ; faites le test depuis un Pod témoin dans le namespace concerné.</p>
+<h3 id="module-01--13-cis-benchmark-kube-bench-et-exposition-tls">1.3 CIS Benchmark, kube-bench et exposition TLS</h3>
+<p>Le <strong>CIS Kubernetes Benchmark</strong> (Center for Internet Security) est un référentiel de contrôles de configuration pour l'apiserver, etcd, le scheduler, le controller-manager, le kubelet et les politiques du cluster. <strong>kube-bench</strong> compare automatiquement la configuration réelle (fichiers, drapeaux, permissions) à ce référentiel et rend un rapport <code>PASS</code>, <code>FAIL</code> ou <code>WARN</code>. C'est un excellent détecteur de dérives de configuration, pas une preuve de sécurité globale : un score élevé peut coexister avec un réseau plat, une image vulnérable ou un RBAC trop large.</p>
+<p>Les contrôles qui reviennent le plus souvent en examen concernent l'authentification anonyme, le mode d'autorisation, TLS, les admissions, etcd et le kubelet. Quelques flags et réglages typiques :</p>
+<pre><code class="language-yaml">--anonymous-auth=false
+--authorization-mode=Node,RBAC
+--tls-min-version=VersionTLS12
+--enable-admission-plugins=NodeRestriction
+</code></pre>
+<p>Côté kubelet, vérifiez <code>readOnlyPort: 0</code>, <code>authentication.anonymous.enabled: false</code>, <code>authentication.x509.clientCAFile</code> et <code>authorization.mode: Webhook</code>. Le port 10255 en HTTP read-only est un vestige qui exposait les Pods et les logs sans authentification ; s'il répond encore, un Pod qui atteint l'IP du nœud peut lire les métadonnées de ses voisins. Le port 10250 doit être filtré par pare-feu ou groupe de sécurité, car une NetworkPolicy ne s'applique pas aux ports de l'hôte.</p>
+<p>L'<strong>Ingress</strong> et la <strong>Gateway API</strong> exposent des services HTTP(S) ; le curriculum attend la maîtrise de TLS sur cette couche. Un Ingress TLS référence un Secret du même namespace contenant <code>tls.crt</code> et <code>tls.key</code>, avec un certificat valide dont le <strong>SAN</strong> (Subject Alternative Name) couvre le nom d'hôte servi. Sans bloc <code>tls</code>, le trafic client peut rester en clair ; sans redirection HTTP vers HTTPS, un utilisateur distrait envoie ses cookies et jetons en clair. Le contrôleur doit aussi présenter une version de TLS raisonnable (1.2 minimum, 1.3 si possible) et des suites modernes.</p>
+<p>Quelques vérifications utiles, à adapter au nom et au namespace :</p>
+<pre><code class="language-bash">kubectl -n app get secret app-tls -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -dates -ext subjectAltName
+curl -vk --resolve app.example.com:443:10.0.0.12 https://app.example.com/
+curl -sI --resolve app.example.com:80:10.0.0.12 http://app.example.com/ | head
+</code></pre>
+<p>La première commande vérifie les dates et le SAN du certificat, la deuxième observe la chaîne TLS et le nom présenté, la troisième vérifie la redirection. En production, ne masquez jamais une erreur de certificat avec <code>curl -k</code> : c'est le symptôme d'un problème que les utilisateurs rencontreront. Avec Gateway API, contrôlez les conditions <code>Programmed</code>, <code>Accepted</code> et <code>ResolvedRefs</code> de la <code>Gateway</code> et de la <code>HTTPRoute</code>, et vérifiez que le certificat référencé est bien résolu.</p>
+<p>Trois pièges reviennent : un certificat au bon nom mais expiré (surveillez l'expiration et renouvelez avant terme) ; un Ingress qui redirige HTTP vers HTTPS en boucle parce que la règle de redirection matche aussi le listener HTTPS ; un backend joint en HTTP en clair alors que le client est en HTTPS, ce qui laisse la dernière portion exposée. Les en-têtes HSTS, <code>X-Content-Type-Options</code> et <code>X-Frame-Options</code> complètent le tableau selon le besoin, mais ils ne remplacent ni un certificat valide ni une redirection correcte.</p>
+<h3 id="module-01--14-pss-secrets-et-chiffrement-pod-à-pod">1.4 PSS, secrets et chiffrement Pod-à-Pod</h3>
+<p>Les <strong>Pod Security Standards</strong> (PSS) décrivent trois profils : <code>privileged</code> (aucune contrainte), <code>baseline</code> (interdit les privilèges dangereux) et <code>restricted</code> (exige non-root, seccomp, capabilities minimales). Ils sont appliqués par <strong>Pod Security Admission</strong> (PSA), un contrôleur intégré activé par des labels de namespace. Chaque mode a un rôle : <code>enforce</code> refuse, <code>audit</code> journalise, <code>warn</code> renvoie un avertissement. Un namespace sans aucun label reste implicitement en <code>privileged</code> : c'est l'erreur de configuration la plus fréquente.</p>
+<p>La méthode saine consiste à étiqueter d'abord en <code>audit</code> et <code>warn</code>, à déployer les charges, à lire les événements et les messages, à corriger les <code>securityContext</code>, puis seulement à passer en <code>enforce</code>. Le message PSA indique le champ fautif et le conteneur concerné, par exemple <code>allowPrivilegeEscalation != false</code>. Corrigez le champ au niveau du Pod ou du conteneur plutôt que de dégrader tout le namespace. Si un DaemonSet système a légitimement besoin de privilèges, isolez-le dans un namespace dédié avec un profil adapté et documentez l'exception. Un label <code>enforce</code> modifié ne réécrit pas les Pods existants : il faut les recréer pour qu'ils soient réévalués. Épinglez aussi la version du profil (<code>enforce-version: v1.37</code> par exemple) plutôt que <code>latest</code>, sinon une mise à jour du cluster peut changer le comportement sans revue.</p>
+<p>Les <strong>Secrets</strong> Kubernetes sont encodés en base64, ce qui est un encodage réversible et non un chiffrement. Sans configuration dédiée, un Secret est stocké lisible dans etcd, et quiconque obtient un snapshot ou un accès <code>get secrets</code> lit la valeur. La protection se joue sur plusieurs plans : chiffrement d'etcd au repos via <code>EncryptionConfiguration</code> (AES-CBC, AES-GCM ou fournisseur <strong>KMS</strong>, Key Management Service), protection et rotation de la clé de chiffrement, RBAC restrictif, réduction du nombre de Secrets, montage en volumes plutôt qu'en variables d'environnement, et <code>immutable: true</code> quand la valeur ne doit plus changer. Un Secret monté en volume est lisible par les processus du conteneur mais n'est pas exposé dans l'environnement ; un <code>defaultMode: 0440</code> limite les permissions.</p>
+<p>Pour le <strong>chiffrement Pod-à-Pod</strong>, distinguez deux familles. Le chiffrement de nœud (Cilium WireGuard/IPsec, Calico WireGuard/IPsec, Antrea IPsec) crée un tunnel entre nœuds : il protège les paquets sur le réseau physique, mais pas le trafic entre deux Pods du même nœud, et il ne fournit aucune identité applicative. Le <strong>mTLS</strong> d'un maillage (Istio, Linkerd, Cilium) chiffre et authentifie de bout en bout entre charges, avec une identité de type SPIFFE, et permet des politiques d'autorisation L7. Le premier protège le transport, le second permet de dire « seul le service <code>front</code> peut appeler <code>api</code> en <code>GET /orders</code> ».</p>
+<p>Trois précautions de vérification. Pour Cilium, lisez l'état réel de l'agent et de <code>cilium-config</code> (<code>encrypt</code>, <code>wireguard</code>, <code>ipsec</code>) puis capturez sur l'interface physique : vous devez voir des paquets chiffrés, pas le contenu applicatif. Pour Istio, <code>PeerAuthentication</code> en mode <code>STRICT</code> impose mTLS aux récepteurs, mais casse les clients hors maillage, les sondes et certains Ingress ; passez par <code>PERMISSIVE</code> pendant la migration, documentez chaque port exclu, puis durcissez. Enfin, une signature ou un digest vérifié avant déploiement complète le socle : une image doit être identifiée par son digest <code>sha256:...</code> et provenir d'une source vérifiée, pas d'un tag mutable.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>appliquer les contrôles de base et prouver leur effet.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>1.8 TP 1 : Socle sécurisé</strong> — appliquer les contrôles de base et prouver leur effet.</li>
+<li>Étapes : Préparation du cluster · Étape 1 : Namespaces, charges et flux initiaux · Étape 2 : Default-deny, DNS et autorisation ciblée · Étape 3 : Bloquer les métadonnées cloud</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une NetworkPolicy avec <code>policyTypes: [Ingress]</code> et sans section <code>ingress</code> bloque-t-elle tout le trafic entrant ?</li>
+<li>Que se passe-t-il si le trafic sortant d'un Pod est autorisé vers <code>10.0.0.0/8</code> mais que le DNS pointe vers <code>10.96.0.10</code> et que la politique n'autorise pas le port 53 ?</li>
+<li>Pourquoi le <code>readOnlyPort</code> du kubelet doit-il être désactivé ? Quelle commande permet de détecter qu'il est encore ouvert ?</li>
+<li>Un Secret Kubernetes est-il chiffré par défaut ? Que faut-il configurer pour qu'il le soit au repos ?</li>
+<li>Quelle différence entre <code>pod-security.kubernetes.io/enforce</code> et <code>audit</code> ?</li>
+<li>Pourquoi <code>hostNetwork: true</code> réduit-il l'efficacité des NetworkPolicy ?</li>
+<li>Comment vérifier qu'un trafic entre deux Pods est bien chiffré par WireGuard au niveau des nœuds ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>La politique sélectionne les Pods pour l'Ingress ; l'absence de règle <code>ingress</code> signifie qu'aucun pair n'est autorisé, donc tout est refusé. Les autres politiques peuvent ajouter des autorisations.</li>
+<li>Si le port 53 n'est pas autorisé, les requêtes DNS échouent : le Pod ne résout plus les noms, même si l'IP du Service est dans la plage autorisée. Le DNS utilise UDP/TCP 53 et les search paths génèrent des requêtes.</li>
+<li>Le port read-only 10255 expose des informations sur les Pods et l'état du nœud sans authentification. On le détecte avec <code>curl -k http://&lt;node&gt;:10255/pods</code> ; une réponse impose <code>readOnlyPort: 0</code> et le redémarrage de kubelet.</li>
+<li>Non : le Secret est encodé en base64 dans etcd. Il faut activer un <code>EncryptionConfiguration</code> côté apiserver, avec un provider local (<code>aescbc</code>, <code>aesgcm</code>) ou KMS.</li>
+<li><code>enforce</code> refuse la création des Pods non conformes ; <code>audit</code> les autorise mais journalise l'événement et le champ en cause. <code>warn</code> ajoute un avertissement côté client.</li>
+<li>Le Pod utilise directement la pile réseau de l'hôte et son IP est celle du nœud ; les politiques qui ciblent les Pods et les interfaces CNI ne contrôlent pas ce trafic. Il faut restreindre les ports de l'hôte et éviter <code>hostNetwork</code> sauf nécessité.</li>
+<li>Vérifier <code>wg show</code> (handshakes, pairs) et capturer sur l'interface physique : les paquets doivent être WireGuard/UDP et non applicatifs lisibles. Comparer avec une capture sans chiffrement et vérifier la MTU.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : poser un socle sécurisé : politiques réseau, référentiel CIS, exposition TLS, protection des métadonnées, vérification des binaires, Pod Security, secrets, isolation et chiffrement Pod-à-Pod.
 <strong>Prérequis</strong> : CKA, Linux, réseau Kubernetes, TLS/PKI.</p>
-<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="module-01--detail--10-comprendre-les-concepts">1.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut déjà maîtriser</strong> : anatomie d'un cluster (apiserver, etcd, scheduler, controller-manager, kubelet, kube-proxy/CNI), Pods, Namespaces, Services, Ingress, <code>kubectl</code> et notions de TLS. Avoir déjà lu l'avant-propos CKS pour situer les domaines de l'examen.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -276,18 +352,18 @@
 <td>Un accès direct à etcd contourne l'apiserver, le RBAC et l'audit</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : le cluster est un bâtiment. Le control plane est le poste de garde (apiserver, badges RBAC, caméras d'audit) ; etcd est le coffre des registres ; les nœuds sont les bureaux ; le CNI est la plomberie entre bureaux ; PSS et admission sont les règles d'ameublement ; la supply chain est le contrôle des colis livrés.</p>
 <p><strong>Lecture pas à pas</strong> : pour chaque composant, demandez <em>qui peut l'atteindre</em>, <em>quelle identité l'authentifie</em>, <em>quelle règle l'autorise</em> et <em>quelle trace il laisse</em>. Les sections 1.1 à 1.7 reprennent cette grille et le TP 1 la met en pratique.</p>
 </blockquote>
 <p>Durcir un cluster commence par une <strong>carte de la surface d'attaque</strong> : qui peut parler à quoi, avec quelle identité, par quel chemin, et quelles données ou actions sont accessibles si un composant est compromis. Le plan de contrôle décide, les nœuds exécutent et détiennent souvent des identifiants cloud, les charges exécutent du code applicatif et la chaîne logistique alimente tout le reste. Une compromission combine généralement un accès initial, un mouvement latéral et une persistance : la surface est le produit de ces chemins, pas la simple somme des ports ouverts.</p>
 <p>Les <strong>NetworkPolicy</strong> sont une intention L3/L4 appliquée par le CNI : dès qu'une politique sélectionne un Pod dans une direction, le reste est refusé dans cette direction, et plusieurs politiques s'unionnent. Elles ne remplacent ni l'authentification, ni le chiffrement, ni l'autorisation applicative. Les <strong>Pod Security Standards</strong> (Privileged, Baseline, Restricted) imposent un profil de sécurité aux Pods via l'admission ; les secrets doivent être chiffrés au repos, limités en accès et protégés contre les montages excessifs ; le service de métadonnées cloud doit être restreint pour éviter qu'un Pod récupère les identifiants du nœud.</p>
 <p>Les <strong>binaires et images</strong> doivent venir de sources vérifiées et être épinglés par digest plutôt que par tag. La vérification d'intégrité, les signatures et l'admission empêchent qu'un artefact modifié soit exécuté. Enfin, le chiffrement Pod-à-Pod (IPsec, WireGuard, mTLS) protège le transport mais ne dit rien de l'identité ni des droits : sécurité réseau, identité et autorisation sont des couches complémentaires. Le module entraîne à raisonner par <strong>défense en profondeur</strong> et à tester chaque contrôle par un cas autorisé et un cas refusé.</p>
-<h2 id="11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d'attaque</h2>
+<h3 id="module-01--detail--11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d'attaque</h3>
 <p>Durcir un cluster ne consiste pas à cocher une liste de flags : il faut d'abord comprendre <strong>qui peut parler à quoi, avec quelle identité, et par quel chemin</strong>. Un composant qui n'est pas joignable n'a pas besoin d'être parfaitement configuré ; à l'inverse, un port ouvert avec une authentification faible devient une porte d'entrée même si tout le reste du cluster est verrouillé. La cartographie sert donc à prioriser : on protège d'abord ce qui est exposé au réseau ou qui détient une identité puissante, puis on réduit la surface du reste.</p>
 <p>Pensez en <strong>zones de confiance</strong> plutôt qu'en liste de composants. Le plan de contrôle est la zone qui décide ; les nœuds sont la zone qui exécute et qui détient souvent des credentials cloud ; les charges sont la zone la moins fiable, car elles exécutent du code applicatif et peuvent être compromises ; la chaîne logistique est la zone qui alimente toutes les autres. Une compromission se propage rarement par un seul saut : elle combine un accès initial (une image piégée, un Pod exposé), un mouvement latéral (réseau plat, jeton de ServiceAccount trop large) et une persistance (webhook, DaemonSet, Secret modifié). La surface d'attaque est donc le produit de ces chemins, pas seulement la somme des ports ouverts.</p>
 <p>La table ci-dessous donne une lecture initiale. Pour chaque ligne, demandez-vous : « si cet élément est compromis, quelles données puis-je lire, quelles actions puis-je faire, et comment puis-je rebondir vers un autre nœud ou vers le cloud ? ». C'est cette question qui guide le choix des contrôles et l'ordre du TP.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Surface</th>
@@ -327,7 +403,7 @@
 <td>Secrets en clair, accès RBAC excessif, sauvegardes non chiffrées</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Trois commandes de départ :</p>
 <pre><code class="language-bash">kubectl get nodes -o wide
 kubectl get pods,svc -A -o wide
@@ -335,12 +411,12 @@ kubectl get clusterrolebindings,rolebindings -A
 kubectl api-resources | grep -Ei 'networkpolicy|podsecurity|gateway|admission'
 </code></pre>
 <p>Ces commandes ne sont pas une checklist à copier : elles répondent à trois questions concrètes. <code>get pods,svc -A -o wide</code> révèle les Services <code>NodePort</code>, <code>LoadBalancer</code> et <code>externalIPs</code>, les Pods <code>hostNetwork</code> et les images réellement déployées. <code>get clusterrolebindings,rolebindings -A</code> permet de repérer les identités qui ont reçu des droits de cluster au lieu d'un rôle limité à un namespace. <code>api-resources</code> indique quelles API de sécurité sont installées : une NetworkPolicy n'a aucun effet si le CNI ne l'implémente pas, et une <code>ClusterPolicy</code> Kyverno n'existe pas si le contrôleur n'est pas déployé. Une ressource acceptée par l'apiserver n'est donc pas une preuve que le contrôle est actif.</p>
-<h2 id="12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l'accès au niveau cluster</h2>
+<h3 id="module-01--detail--12-networkpolicy--restreindre-laccès-au-niveau-cluster">1.2 NetworkPolicy : restreindre l'accès au niveau cluster</h3>
 <p>Les NetworkPolicy opèrent en L3/L4 sur des Pods sélectionnés. Dès qu'une politique sélectionne un Pod pour une direction, tout le reste est refusé dans cette direction. Une politique sans règle <code>ingress</code> ou <code>egress</code> est donc un <strong>deny</strong> pour cette direction.</p>
 <p>Pour comprendre ce comportement, il faut savoir <strong>où</strong> la politique est appliquée. La NetworkPolicy n'est qu'un objet d'API : ce n'est ni le kubelet ni kube-proxy qui filtrent les paquets. L'apiserver stocke l'objet, puis le contrôleur du CNI (Felix pour Calico, l'agent Cilium, Antrea, etc.) le traduit en règles dans le datapath du nœud : eBPF, iptables/nftables, ou les deux selon le mode. Au passage d'un paquet, la règle est évaluée à l'entrée ou à la sortie du Pod, selon que le trafic est en ingress ou en egress. C'est pour cela qu'un CNI qui ignore les NetworkPolicy peut afficher <code>kubectl get networkpolicy</code> avec succès alors qu'aucun paquet n'est filtré : l'objet existe, le contrôle n'existe pas. Vérifiez toujours le comportement par un test, et regardez les logs du DaemonSet CNI si le résultat contredit la politique.</p>
 <p>Le modèle est <strong>additif et par défaut ouvert tant qu'aucune politique ne sélectionne le Pod dans cette direction</strong>. Dès qu'une politique possède <code>policyTypes: [Ingress]</code> et sélectionne <code>app=web</code>, tout ingress vers <code>web</code> est refusé sauf ce que les règles <code>ingress</code> autorisent, et ce pour tous les Pods sélectionnés par cette politique. Une autre politique qui sélectionne aussi <code>web</code> n'écrase pas la première : les règles de toutes les politiques applicables s'unionnent. Pour fermer complètement un namespace, il faut donc une politique <code>podSelector: {}</code> avec <code>Ingress</code> et <code>Egress</code> sans règles, puis des politiques séparées qui rouvrent uniquement les flux légitimes. L'ordre de création n'a aucune importance ; seule l'union des règles compte.</p>
 <p>Le mot <code>from</code>/<code>to</code> accepte plusieurs formes : <code>podSelector</code>, <code>namespaceSelector</code>, <code>ipBlock</code> et, depuis les versions récentes, <code>namespaceSelector</code> et <code>podSelector</code> dans le même élément. Attention à la sémantique booléenne, source d'erreurs classiques : plusieurs éléments dans une liste <code>from:</code> sont reliés par <strong>OU</strong>, tandis que <code>namespaceSelector</code> et <code>podSelector</code> dans un <strong>même</strong> élément sont reliés par <strong>ET</strong>. Ainsi, autoriser le namespace <code>monitoring</code> à joindre le port 9090 et autoriser tous les Pods <code>app=web</code> à joindre le port 8080 nécessite deux blocs distincts ; mettre les deux sélecteurs dans le même bloc signifierait « un Pod qui est à la fois dans <code>monitoring</code> et étiqueté <code>app=web</code> ». De même, un <code>podSelector</code> vide <code>{}</code> dans un élément contenant un <code>namespaceSelector</code> sélectionne tous les Pods de ce namespace ; seul, il reste limité au namespace de la politique.</p>
-<h3 id="modele-de-base">Modèle de base</h3>
+<h4 id="module-01--detail--modèle-de-base">Modèle de base</h4>
 <pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -402,7 +478,7 @@ spec:
 </ul>
 <p>Prenons le YAML ci-dessus pour suivre un paquet concret. Un Pod <code>client</code> du namespace <code>app</code> appelle <code>http://web:8080</code>. Le paquet sort du namespace réseau du client, arrive dans le datapath du CNI, traverse le bridge ou le tunnel vers le nœud du Pod <code>web</code>, puis entre dans le namespace réseau de <code>web</code>. La politique <code>allow-app-web</code> est évaluée à l'ingress de <code>web</code> : l'IP source appartient au namespace <code>app</code> (grâce au label automatique <code>kubernetes.io/metadata.name</code>) et le Pod source porte <code>app=client</code>, donc la destination et le port correspondent ; le paquet est accepté. Si le client appelle un autre port, même depuis le bon Pod, il est refusé. Si un Pod <code>app=client</code> du namespace <code>front</code> appelle <code>web</code>, le <code>namespaceSelector</code> ne correspond pas et le paquet est refusé, même si les étiquettes du Pod sont identiques. C'est cette double dimension (appartenance au namespace et labels du Pod) qui fait la différence entre une isolation par équipe et une isolation par application.</p>
 <p>Attention aussi au retour du trafic. Une connexion TCP acceptée en ingress doit pouvoir renvoyer ses paquets vers le client sans qu'une politique egress trop stricte ne coupe la réponse. La plupart des CNI suivent l'état de la connexion et autorisent les paquets de retour d'une connexion établie ; néanmoins, si vous ajoutez un deny egress global, testez le trafic applicatif dans les deux sens, pas seulement le handshake. Les politiques ne remplacent pas un pare-feu L7 : elles ne lisent ni le nom d'hôte, ni le chemin HTTP, ni le contenu TLS. Pour autoriser <code>api.example.com</code> mais pas <code>evil.example.com</code> derrière la même IP, il faut un composant de niveau supérieur (Cilium FQDN policy, maillage de service, proxy sortant) et non une NetworkPolicy standard.</p>
-<h3 id="restreindre-le-plan-de-controle-et-les-metadonnees">Restreindre le plan de contrôle et les métadonnées</h3>
+<h4 id="module-01--detail--restreindre-le-plan-de-contrôle-et-les-métadonnées">Restreindre le plan de contrôle et les métadonnées</h4>
 <p>Par défaut, un Pod peut souvent joindre le réseau des nœuds, les ports du kubelet et le service de métadonnées cloud <strong>169.254.169.254</strong>. Bloquez les sorties non nécessaires et les plages sensibles :</p>
 <pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -429,7 +505,7 @@ On peut vous demander d'isoler un namespace, d'autoriser un seul Service ou de b
 </blockquote>
 <p>Bloquer <code>169.254.169.254</code> protège contre un Pod qui appellerait directement le service de métadonnées du fournisseur cloud pour récupérer les credentials du nœud. Cette défense est nécessaire mais pas suffisante : si le Pod tourne avec <code>hostNetwork: true</code>, il utilise directement la pile réseau de l'hôte et <strong>contourne la NetworkPolicy</strong> ; il peut aussi joindre le kubelet en <code>127.0.0.1:10250</code> ou le socket du runtime. De même, un Pod qui peut créer un autre Pod (par exemple via un ServiceAccount autorisé à créer des Pods) peut lancer ce second Pod avec <code>hostNetwork</code> ou dans un namespace non couvert par votre deny. La politique réseau est donc une couche de latéralisation, pas une barrière d'évasion : elle doit être complétée par RBAC, Pod Security et une politique d'admission sur <code>hostNetwork</code>/<code>hostPID</code>.</p>
 <p>Sur les clusters cloud récents, le service de métadonnées peut exiger IMDSv2 (session token) et refuser IMDSv1 ; cela réduit le risque de SSRF simple côté application, mais n'empêche pas un Pod de demander un token s'il peut joindre l'endpoint. En parallèle du blocage réseau, imposez donc IMDSv2, réduisez les permissions de l'instance IAM et, si possible, utilisez un mécanisme d'identité de charge (IRSA, Workload Identity, SPIFFE) qui ne donne pas accès à l'API de métadonnées du nœud. Enfin, n'oubliez pas les autres plages sensibles : le réseau des nœuds, les Services <code>kubernetes.default.svc</code>, les ports du kubelet, les dashboards et les interfaces d'administration internes. La bonne pratique est de partir d'un deny egress, puis d'ajouter une règle par destination réellement nécessaire.</p>
-<h2 id="13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</h2>
+<h3 id="module-01--detail--13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</h3>
 <p>Le <strong>CIS Kubernetes Benchmark</strong> est un référentiel de contrôles de configuration pour l'apiserver, etcd, kubelet, kube-scheduler, le contrôleur et les politiques. <strong>kube-bench</strong> automatise une partie des contrôles et produit un rapport <code>PASS</code>/<code>FAIL</code>/<code>WARN</code>.</p>
 <pre><code class="language-bash"># Exemple : kube-bench en Job ou en binaire sur le nœud
 kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job.yaml
@@ -441,8 +517,8 @@ sudo kube-bench run --targets master
 sudo kube-bench run --targets node
 </code></pre>
 <p>Selon la version, les options et les chemins de configuration changent. Lisez le rapport et <strong>corrigez la configuration réelle</strong> : drapeaux des manifestes statiques (<code>/etc/kubernetes/manifests/*.yaml</code>), fichiers de configuration kubelet (<code>/var/lib/kubelet/config.yaml</code>), unités systemd, permissions de fichiers, certificats.</p>
-<h3 id="controles-frequents-et-correctifs">Contrôles fréquents et correctifs</h3>
-<div class="table-wrap"><table>
+<h4 id="module-01--detail--contrôles-fréquents-et-correctifs">Contrôles fréquents et correctifs</h4>
+<table>
 <thead>
 <tr>
 <th>Contrôle</th>
@@ -497,7 +573,7 @@ sudo kube-bench run --targets node
 <td><code>--audit-policy-file</code>, <code>--audit-log-path</code>, etc.</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <pre><code class="language-bash"># Lire les manifestes statiques et les flags
 sudo grep -R &quot;anonymous-auth\|authorization-mode\|insecure-port\|audit&quot; /etc/kubernetes/manifests/
 sudo grep -n &quot;readOnlyPort\|authentication\|authorization&quot; /var/lib/kubelet/config.yaml
@@ -513,9 +589,9 @@ curl -k http://&lt;node&gt;:10255/pods
 <p><strong>Piège</strong>
 <code>kube-bench</code> donne parfois <code>FAIL</code> pour un contrôle non applicable à votre distribution ou à votre version de Kubernetes. Lisez la justification du contrôle et adaptez le remédiation ; ne modifiez pas une configuration critique sans comprendre l'impact (notamment les flags de l'apiserver et d'etcd).</p>
 </blockquote>
-<h2 id="14-ingress-et-tls">1.4 Ingress et TLS</h2>
+<h3 id="module-01--detail--14-ingress-et-tls">1.4 Ingress et TLS</h3>
 <p>Le curriculum cite Ingress avec TLS ; Gateway API est le successeur fonctionnel et reste exigé dans de nombreux clusters. Dans les deux cas, le certificat doit être valide, au bon nom, dans le bon namespace, et le trafic HTTP redirigé.</p>
-<h3 id="ingress-tls">Ingress TLS</h3>
+<h4 id="module-01--detail--ingress-tls">Ingress TLS</h4>
 <pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -549,7 +625,7 @@ curl -vk --resolve app.example.com:443:&lt;ip&gt; https://app.example.com/
 curl -sI --resolve app.example.com:80:&lt;ip&gt; http://app.example.com/ | head
 </code></pre>
 <p>Avec Gateway API, référez-vous à <code>Gateway</code> (listener HTTPS + <code>certificateRefs</code>) et <code>HTTPRoute</code> ; le certificat est chargé par le contrôleur. Vérifiez les conditions <code>Programmed</code>, <code>Accepted</code>, <code>ResolvedRefs</code> et le SAN via <code>openssl s_client</code>.</p>
-<h3 id="tls-au-dela-du-cadenas">TLS : au-delà du cadenas</h3>
+<h4 id="module-01--detail--tls--au-delà-du-cadenas">TLS : au-delà du cadenas</h4>
 <ul>
 <li><strong>Versions et suites</strong> : TLS 1.2 minimum, TLS 1.3 si le contrôleur le permet ; désactivez les protocoles obsolètes.</li>
 <li><strong>Redirection</strong> : HTTP→HTTPS ; attention aux boucles si la route de redirection matche aussi le listener HTTPS.</li>
@@ -557,7 +633,7 @@ curl -sI --resolve app.example.com:80:&lt;ip&gt; http://app.example.com/ | head
 <li><strong>mTLS</strong> : pour un accès client authentifié, le contrôleur doit vérifier le certificat client ; le Ingress standard ne le fait pas toujours, Gateway API/Envoy le permet.</li>
 <li><strong>Certificats automatiques</strong> : cert-manager + <code>Certificate</code> + <code>Issuer</code>/<code>ClusterIssuer</code> ; surveillez l'expiration (<code>certmanager_certificate_expiration_timestamp_seconds</code>).</li>
 </ul>
-<h2 id="15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</h2>
+<h3 id="module-01--detail--15-vérifier-les-binaires-et-les-images-avant-déploiement">1.5 Vérifier les binaires et les images avant déploiement</h3>
 <p>Un binaire ou une image peut être remplacé (supply chain, miroir compromis). Vérifiez l'intégrité et la provenance :</p>
 <pre><code class="language-bash"># Somme de contrôle d'un binaire téléchargé
 sha256sum kubectl
@@ -571,7 +647,7 @@ cosign verify-attestation --type slsaprovenance registry.example/app:1.2.3
 sudo crictl images
 </code></pre>
 <p>Pour les binaires Kubernetes, téléchargez depuis les URL officielles, vérifiez les sommes SHA et les signatures, et n'utilisez pas de miroir non vérifié. Pour les images, préférez un <strong>digest</strong> (<code>image@sha256:...</code>) à un tag mutable et signez les images en CI. En admission, une politique (Kyverno <code>verifyImages</code>, Gatekeeper, <code>imagePolicyWebhook</code>) peut refuser les images non signées ou non digestées. Le module 5 approfondit la chaîne logistique.</p>
-<h2 id="16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</h2>
+<h3 id="module-01--detail--16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</h3>
 <p>Les <strong>Pod Security Standards</strong> définissent trois profils : <code>privileged</code> (aucune restriction), <code>baseline</code> (interdit les privilèges dangereux), <code>restricted</code> (durcissement fort, non-root, seccomp, capabilities minimales). Pod Security Admission (PSA) s'applique par namespace via des labels :</p>
 <pre><code class="language-yaml">apiVersion: v1
 kind: Namespace
@@ -589,7 +665,7 @@ metadata:
 <li>Les Pods système (<code>kube-system</code>) ont souvent besoin d'exemptions ; ne cassez pas le plan de contrôle en imposant <code>restricted</code> partout sans vérifier.</li>
 <li>Un Pod <code>privileged</code> ou avec <code>hostPID</code>/<code>hostNetwork</code> doit être une exception documentée.</li>
 </ul>
-<h3 id="gerer-les-secrets">Gérer les secrets</h3>
+<h4 id="module-01--detail--gérer-les-secrets">Gérer les secrets</h4>
 <pre><code class="language-bash"># Vérifier le chiffrement au repos dans etcd
 sudo grep -n &quot;encryption-provider-config\|encryption-config&quot; /etc/kubernetes/manifests/kube-apiserver.yaml
 # Voir la configuration de chiffrement (elle ne doit pas être lisible par tous)
@@ -614,8 +690,8 @@ stringData:
 <p><strong>À l'examen</strong>
 Si une tâche demande de corriger un Pod refusé par PSA, lisez le message d'erreur : il indique précisément le champ interdit (<code>allowPrivilegeEscalation</code>, <code>runAsNonRoot</code>, <code>seccompProfile</code>, <code>capabilities</code>). Corrigez le <code>securityContext</code> au niveau Pod/conteneur ou, si c'est légitime, ajustez le label du namespace. Ne désactivez pas <code>restricted</code> pour un Pod applicatif sans justification.</p>
 </blockquote>
-<h2 id="17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</h2>
-<h3 id="isolation-multi-tenant">Isolation multi-tenant</h3>
+<h3 id="module-01--detail--17-isolation-et-chiffrement-pod-à-pod">1.7 Isolation et chiffrement Pod-à-Pod</h3>
+<h4 id="module-01--detail--isolation-multi-tenant">Isolation multi-tenant</h4>
 <ul>
 <li><strong>Namespaces + RBAC</strong> : un tenant ne doit pas pouvoir lire les objets d'un autre ; attention aux ressources cluster-scoped (Nodes, StorageClasses, CRD) non isolées par namespace.</li>
 <li><strong>NetworkPolicy</strong> : deny inter-tenants par défaut, autoriser explicitement les flux nécessaires.</li>
@@ -624,7 +700,7 @@ Si une tâche demande de corriger un Pod refusé par PSA, lisez le message d'err
 <li><strong>Runtime</strong> : <code>RuntimeClass</code> avec gVisor ou Kata Containers pour les charges non fiables ; attention aux performances (appels système, réseau) et à la compatibilité.</li>
 <li><strong>Secrets</strong> : un Secret par namespace, pas de Secret partagé globalement ; chiffrement au repos et RBAC strict.</li>
 </ul>
-<h3 id="chiffrement-pod-a-pod">Chiffrement Pod-à-Pod</h3>
+<h4 id="module-01--detail--chiffrement-pod-à-pod">Chiffrement Pod-à-Pod</h4>
 <p>Deux familles :</p>
 <ol>
 <li><strong>Chiffrement de nœud</strong> (Cilium WireGuard/IPsec, Calico WireGuard/IPsec, Antrea IPsec) : protège le trafic traversant le réseau entre nœuds. Il ne couvre pas le trafic intra-nœud et ne fournit pas d'identité applicative.</li>
@@ -640,10 +716,10 @@ kubectl get felixconfiguration default -o yaml | grep -iE 'wireguard|ipsec'
 sudo tcpdump -ni eth0 -c 5 port 53
 </code></pre>
 <p>Une capture sur l'interface physique doit montrer du trafic chiffré (WireGuard/IPsec) et non les paquets applicatifs lisibles. Testez aussi la connectivité après activation : MTU réduite, noyau compatible, clés/certificats valides.</p>
-<h2 id="18-tp-1-socle-securise">1.8 TP 1 : Socle sécurisé</h2>
+<h3 id="module-01--detail--18-tp-1--socle-sécurisé">1.8 TP 1 : Socle sécurisé</h3>
 <p><strong>Objectif</strong> : appliquer les contrôles de base et prouver leur effet.
 <strong>Durée</strong> : 2 h. <strong>Lab</strong> : cluster kind avec Calico (NetworkPolicy), <code>kubectl</code>, <code>docker</code>, <code>curl</code>, <code>openssl</code>, accès Internet pour les images. Pour l'étape 7, un cluster Cilium avec WireGuard (optionnel).</p>
-<h3 id="preparation-du-cluster">Préparation du cluster</h3>
+<h4 id="module-01--detail--préparation-du-cluster">Préparation du cluster</h4>
 <p>Créez un cluster kind sans CNI par défaut, puis installez Calico (versions à adapter à votre environnement) :</p>
 <pre><code class="language-bash">kind create cluster --name cks --config - &lt;&lt;'EOF'
 kind: Cluster
@@ -668,7 +744,7 @@ kubectl get nodes -o wide
 kubectl get pods -n kube-system
 </code></pre>
 <p>Si les nœuds restent <code>NotReady</code>, vérifiez <code>kubectl -n kube-system logs ds/calico-node --tail=100</code> et le CIDR Pod (il doit correspondre à <code>podSubnet</code>). Vérifiez que les commandes kind fonctionnent : <code>docker ps --format '{{.Names}}' | grep cks</code>.</p>
-<h3 id="etape-1-namespaces-charges-et-flux-initiaux">Étape 1 : Namespaces, charges et flux initiaux</h3>
+<h4 id="module-01--detail--étape-1--namespaces-charges-et-flux-initiaux">Étape 1 : Namespaces, charges et flux initiaux</h4>
 <p>Créez les trois namespaces et les charges de test :</p>
 <pre><code class="language-bash">kubectl create ns front
 kubectl create ns app
@@ -695,7 +771,7 @@ kubectl -n sensitive exec secret-app -- curl -sS --max-time 3 &quot;$WEB&quot; |
 kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
 </code></pre>
 <p>Les deux <code>curl</code> doivent renvoyer du HTML nginx et le DNS doit résoudre l'adresse. Si le DNS échoue avant les politiques, corrigez CoreDNS (<code>kubectl -n kube-system logs deploy/coredns --tail=80</code>) avant de continuer.</p>
-<h3 id="etape-2-default-deny-dns-et-autorisation-ciblee">Étape 2 : Default-deny, DNS et autorisation ciblée</h3>
+<h4 id="module-01--detail--étape-2--default-deny-dns-et-autorisation-ciblée">Étape 2 : Default-deny, DNS et autorisation ciblée</h4>
 <p>Dans <code>app</code>, appliquez un deny par défaut entrant et sortant :</p>
 <pre><code class="language-bash">kubectl -n app apply -f - &lt;&lt;'EOF'
 apiVersion: networking.k8s.io/v1
@@ -764,7 +840,7 @@ kubectl -n app exec deploy/web -- getent hosts web.app.svc.cluster.local
 kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
 </code></pre>
 <p><code>front</code> doit recevoir <code>200</code>, <code>sensitive</code> doit expirer, et le DNS doit fonctionner depuis <code>app</code> et <code>front</code>. Testez aussi un Pod de <code>app</code> non prévu par une règle : par exemple <code>kubectl -n app run probe --rm --restart=Never --image=curlimages/curl:8.10.1 --command -- curl -sS --max-time 3 http://web || echo "probe bloqué (attendu)"</code> : il échoue car l'Ingress n'autorise que le namespace <code>front</code>.</p>
-<h3 id="etape-3-bloquer-les-metadonnees-cloud">Étape 3 : Bloquer les métadonnées cloud</h3>
+<h4 id="module-01--detail--étape-3--bloquer-les-métadonnées-cloud">Étape 3 : Bloquer les métadonnées cloud</h4>
 <p>Expliquez le risque avant de l'appliquer : un Pod qui atteint <code>169.254.169.254</code> peut obtenir l'identité de l'instance (surtout avec IMDSv1 ou un hop limit trop élevé) et donc des credentials cloud.</p>
 <p>Créez dans <code>sensitive</code> une politique qui interdit les métadonnées tout en autorisant le reste (DNS compris), afin que le test soit lisible :</p>
 <pre><code class="language-bash">kubectl apply -f - &lt;&lt;'EOF'
@@ -792,7 +868,7 @@ kubectl -n sensitive exec secret-app -- getent hosts web.app.svc.cluster.local
 <p><strong>Preuve en lab</strong>
 Sur kind, aucun service IMDS n'écoute sur <code>169.254.169.254</code> : le timeout ne distingue donc pas « bloqué » de « rien ne répond ». Dans un cluster cloud, le test avant/après politique est probant. En lab, remplacez temporairement l'IP par celle d'un serveur HTTP de test accessible depuis le Pod, vérifiez le timeout après politique, puis remettez <code>169.254.169.254/32</code>. Documentez le protocole de test retenu.</p>
 </blockquote>
-<h3 id="etape-4-kube-bench-et-correction-dun-fail">Étape 4 : kube-bench et correction d'un FAIL</h3>
+<h4 id="module-01--detail--étape-4--kube-bench-et-correction-dun-fail">Étape 4 : kube-bench et correction d'un FAIL</h4>
 <p>Déployez le Job officiel kube-bench, lisez le rapport et choisissez un écart réel de votre cluster :</p>
 <pre><code class="language-bash">kubectl delete job kube-bench -n default --ignore-not-found
 kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job.yaml
@@ -827,7 +903,7 @@ POD=$(kubectl -n default get pods -l job-name=kube-bench -o jsonpath='{.items[0]
 kubectl -n default logs &quot;$POD&quot; | grep -iE 'profiling|FAIL|SUMMARY' | head -30
 </code></pre>
 <p>Notez dans votre compte rendu le contrôle, la valeur avant/après, la commande de vérification et le risque. Ne « corrigez » pas un contrôle critique sans comprendre son impact (audit, certificats, etc.).</p>
-<h3 id="etape-5-ingress-tls-et-redirection">Étape 5 : Ingress, TLS et redirection</h3>
+<h4 id="module-01--detail--étape-5--ingress-tls-et-redirection">Étape 5 : Ingress, TLS et redirection</h4>
 <p>Installez un contrôleur Ingress (ingress-nginx) dans le cluster de lab :</p>
 <pre><code class="language-bash">kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
 kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=240s
@@ -883,7 +959,7 @@ openssl s_client -connect 127.0.0.1:8443 -servername app.example.com \
 kill &quot;$PF_PID&quot;
 </code></pre>
 <p>Attendu : <code>200</code> en HTTPS, <code>301</code>/<code>308</code> avec <code>Location: https://...</code> en HTTP, et un certificat avec <code>DNS:app.example.com</code>. Si <code>curl</code> échoue, lisez <code>kubectl -n ingress-nginx logs deploy/ingress-nginx-controller --tail=100</code> et vérifiez que le Secret est dans le même namespace que l'Ingress.</p>
-<h3 id="etape-6-pod-security-standards-en-restricted">Étape 6 : Pod Security Standards en <code>restricted</code></h3>
+<h4 id="module-01--detail--étape-6--pod-security-standards-en-restricted">Étape 6 : Pod Security Standards en <code>restricted</code></h4>
 <p>Créez le namespace et appliquez les trois modes <code>enforce</code>, <code>audit</code> et <code>warn</code> :</p>
 <pre><code class="language-bash">kubectl create ns restricted-app
 kubectl label ns restricted-app \
@@ -944,7 +1020,7 @@ kubectl -n restricted-app get pod good -o jsonpath='{.spec.securityContext.secco
 kubectl -n restricted-app exec good -- sh -c 'id; grep -E &quot;Seccomp|Cap&quot; /proc/self/status'
 </code></pre>
 <p>Si le Pod ne démarre pas, lisez <code>kubectl -n restricted-app describe pod good</code> (souvent un chemin non monté en read-only). Notez les champs qui ont fait échouer <code>bad</code> dans le message PSA.</p>
-<h3 id="etape-7-chiffrement-de-nud-optionnel-cilium-wireguard">Étape 7 : Chiffrement de nœud (optionnel, Cilium WireGuard)</h3>
+<h4 id="module-01--detail--étape-7--chiffrement-de-nœud-optionnel-cilium-wireguard">Étape 7 : Chiffrement de nœud (optionnel, Cilium WireGuard)</h4>
 <p>Si votre lab utilise Cilium avec WireGuard, vérifiez la configuration et le chiffrement actif :</p>
 <pre><code class="language-bash">kubectl -n kube-system get ds cilium
 CILIUM_POD=$(kubectl -n kube-system get pods -l k8s-app=cilium -o jsonpath='{.items[0].metadata.name}')
@@ -954,7 +1030,7 @@ docker exec cks-worker wg show
 kubectl -n kube-system exec &quot;$CILIUM_POD&quot; -- hubble observe --last 5 2&gt;/dev/null || true
 </code></pre>
 <p><code>wg show</code> doit afficher des pairs et des transferts de données. Pour comparer, créez un second cluster Cilium sans chiffrement (ou désactivez WireGuard dans un cluster jetable) et capturez le trafic entre deux nœuds avec <code>tcpdump</code> : avec WireGuard, le paquet externe est UDP/51820 et le contenu ne montre pas l'IP du Pod. Sans Cilium/WireGuard, rédigez dans votre rapport la commande attendue, la configuration Helm (<code>encryption.enabled=true</code>, <code>encryption.type=wireguard</code>, <code>kubeProxyReplacement=true</code>) et la preuve à fournir.</p>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-01--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash">kubectl delete ns front app sensitive restricted-app --ignore-not-found
 kubectl delete job kube-bench -n default --ignore-not-found
 # Contrôleur Ingress (optionnel)
@@ -962,7 +1038,7 @@ kubectl delete -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/mai
 # Cluster complet (supprime tout)
 # kind delete cluster --name cks
 </code></pre>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-01--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] Une politique default-deny et ses autorisations sont prouvées par des tests Pod-à-Pod.</li>
 <li>[ ] Vous savez lire et corriger un contrôle CIS sans casser l'apiserver.</li>
@@ -970,7 +1046,7 @@ kubectl delete -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/mai
 <li>[ ] Un Pod privilégié est refusé en <code>restricted</code> et un Pod conforme est accepté.</li>
 <li>[ ] Vous distinguez chiffrement de nœud et mTLS, et savez vérifier chacun.</li>
 </ul>
-<h2 id="19-quiz">1.9 Quiz</h2>
+<h3 id="module-01--detail--19-quiz">1.9 Quiz</h3>
 <ol>
 <li>Pourquoi une NetworkPolicy avec <code>policyTypes: [Ingress]</code> et sans section <code>ingress</code> bloque-t-elle tout le trafic entrant ?</li>
 <li>Que se passe-t-il si le trafic sortant d'un Pod est autorisé vers <code>10.0.0.0/8</code> mais que le DNS pointe vers <code>10.96.0.10</code> et que la politique n'autorise pas le port 53 ?</li>
@@ -980,18 +1056,18 @@ kubectl delete -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/mai
 <li>Pourquoi <code>hostNetwork: true</code> réduit-il l'efficacité des NetworkPolicy ?</li>
 <li>Comment vérifier qu'un trafic entre deux Pods est bien chiffré par WireGuard au niveau des nœuds ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. La politique sélectionne les Pods pour l'Ingress ; l'absence de règle `ingress` signifie qu'aucun pair n'est autorisé, donc tout est refusé. Les autres politiques peuvent ajouter des autorisations.
-2. Si le port 53 n'est pas autorisé, les requêtes DNS échouent : le Pod ne résout plus les noms, même si l'IP du Service est dans la plage autorisée. Le DNS utilise UDP/TCP 53 et les search paths génèrent des requêtes.
-3. Le port read-only 10255 expose des informations sur les Pods et l'état du nœud sans authentification. On le détecte avec `curl -k http://<node>:10255/pods` ; une réponse impose `readOnlyPort: 0` et le redémarrage de kubelet.
-4. Non : le Secret est encodé en base64 dans etcd. Il faut activer un `EncryptionConfiguration` côté apiserver, avec un provider local (`aescbc`, `aesgcm`) ou KMS.
-5. `enforce` refuse la création des Pods non conformes ; `audit` les autorise mais journalise l'événement et le champ en cause. `warn` ajoute un avertissement côté client.
-6. Le Pod utilise directement la pile réseau de l'hôte et son IP est celle du nœud ; les politiques qui ciblent les Pods et les interfaces CNI ne contrôlent pas ce trafic. Il faut restreindre les ports de l'hôte et éviter `hostNetwork` sauf nécessité.
-7. Vérifier `wg show` (handshakes, pairs) et capturer sur l'interface physique : les paquets doivent être WireGuard/UDP et non applicatifs lisibles. Comparer avec une capture sans chiffrement et vérifier la MTU.
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : CKS, mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Cluster Hardening →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>La politique sélectionne les Pods pour l'Ingress ; l'absence de règle <code>ingress</code> signifie qu'aucun pair n'est autorisé, donc tout est refusé. Les autres politiques peuvent ajouter des autorisations.</li>
+<li>Si le port 53 n'est pas autorisé, les requêtes DNS échouent : le Pod ne résout plus les noms, même si l'IP du Service est dans la plage autorisée. Le DNS utilise UDP/TCP 53 et les search paths génèrent des requêtes.</li>
+<li>Le port read-only 10255 expose des informations sur les Pods et l'état du nœud sans authentification. On le détecte avec <code>curl -k http://&lt;node&gt;:10255/pods</code> ; une réponse impose <code>readOnlyPort: 0</code> et le redémarrage de kubelet.</li>
+<li>Non : le Secret est encodé en base64 dans etcd. Il faut activer un <code>EncryptionConfiguration</code> côté apiserver, avec un provider local (<code>aescbc</code>, <code>aesgcm</code>) ou KMS.</li>
+<li><code>enforce</code> refuse la création des Pods non conformes ; <code>audit</code> les autorise mais journalise l'événement et le champ en cause. <code>warn</code> ajoute un avertissement côté client.</li>
+<li>Le Pod utilise directement la pile réseau de l'hôte et son IP est celle du nœud ; les politiques qui ciblent les Pods et les interfaces CNI ne contrôlent pas ce trafic. Il faut restreindre les ports de l'hôte et éviter <code>hostNetwork</code> sauf nécessité.</li>
+<li>Vérifier <code>wg show</code> (handshakes, pairs) et capturer sur l'interface physique : les paquets doivent être WireGuard/UDP et non applicatifs lisibles. Comparer avec une capture sans chiffrement et vérifier la MTU.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : CKS, mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Cluster Hardening →</a></nav>
   </main>
   <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

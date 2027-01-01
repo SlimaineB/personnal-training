@@ -1,5 +1,136 @@
 # Module 3 : Concurrence : threads, canaux, verrous et atomiques
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Rust rend les **data races** impossibles en code sûr, mais il ne supprime pas les courses logiques, les interblocages ni la contention. Ce module montre comment le système de types encadre le partage (`Send`, `Sync`), puis quels outils choisir selon la topologie : messages par canal, données partagées sous verrou, ou atomiques pour des indicateurs simples.
+
+## 2. L'intuition
+
+> **À retenir**
+> - `Send` et `Sync` encodent la sûreté au type ; les data races sont interdites en code sûr.
+> - Les races logiques restent votre responsabilité : ordre, invariants et timeouts.
+> - Un canal borné crée de la backpressure ; un canal non borné diffère l'épuisement mémoire.
+> - Sections critiques courtes, ordre de verrouillage fixe, mesurer la contention avant d'optimiser.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Concurrence : threads, canaux, verrous et atomiques](assets/parcours/03-concurrence.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Data race, race condition et Send/Sync**
+- **Threads, canaux et backpressure**
+- **Verrous, empoisonnement et contention**
+- **Atomiques et ordres mémoire**
+- **Pièges de conception et test**
+
+## 4. Le mécanisme réel
+
+### Data race, race condition et Send/Sync
+
+**Définitions.** Une **data race** survient quand deux threads accèdent à la même donnée, avec au moins une écriture, sans synchronisation. C'est un comportement indéfini en C/C++ ; Rust l'interdit en code sûr. Une **race condition** est plus large : le résultat dépend de l'ordre d'exécution même si chaque accès est protégé. Rust ne l'interdit pas ; elle relève de la conception (ordre des opérations, invariants métier). `Send` signifie qu'une valeur peut être transférée entre threads ; `Sync` qu'une référence partagée `&T` peut être utilisée depuis plusieurs threads.
+
+**Analogie.** Une data race est deux cuisiniers qui coupent la même carotte en même temps sans se parler : le résultat est imprévisible et le couteau peut blesser. Une race condition est deux serveurs qui prennent la dernière table disponible parce qu'ils ont chacun vérifié le planning avant que l'autre ne réserve : aucune écriture simultanée sur le même octet, mais le résultat est faux. `Send` et `Sync` sont les badges d'accès au restaurant : certains plats (données) peuvent être transportés entre salles, d'autres partagés sur place.
+
+**Qui est quoi.** La plupart des types possédés sont `Send` ; les pointeurs bruts et `Rc<T>` ne le sont pas. `Mutex<T>` est `Sync` si `T: Send`, car il organise l'accès ; `RefCell<T>` n'est pas `Sync`. Le compilateur vérifie ces propriétés sur les génériques et les closures capturées par `thread::spawn`. Une erreur « future cannot be sent between threads safely » signifie souvent qu'un `Rc` ou un `RefCell` est tenu à travers un `.await`.
+
+**Pièges.** `unsafe impl Send` ou `Sync` est une promesse que vous faites au compilateur, pas une formalité : si l'invariante est fausse, vous réintroduisez l'UB. Les **scoped threads** (`thread::scope`) permettent d'emprunter des données locales car le scope attend tous les threads avant de se terminer ; `thread::spawn` exige `'static` et possède ses captures.
+
+### Threads, canaux et backpressure
+
+Un **canal** transfère des messages par propriété : l'émetteur `send` déplace la valeur, le récepteur `recv` la récupère. La bibliothèque standard fournit `mpsc` (multi-producteur, un consommateur). Un canal **borné** (`sync_channel(n)` ou un canal Tokio borné) bloque l'émetteur quand le tampon est plein ; un canal non borné accepte tant que la mémoire le permet. C'est la différence entre une file maîtrisée et un risque d'épuisement mémoire en pic de charge.
+
+**Analogie.** Un canal est un **convoyeur de colis** avec une capacité limitée : quand la chaîne est pleine, le convoyeur ralentit l'amont (backpressure) au lieu d'empiler les colis jusqu'au plafond. Un canal non borné est un entrepôt sans limite : il absorbe un pic puis casse le plafond. La backpressure n'est pas un défaut, c'est un mécanisme de régulation qui reporte la pression vers le producteur.
+
+**Ordres de grandeur.** Si un producteur émet 50 000 messages/s et qu'un consommateur traite 40 000 messages/s, l'écart de 10 000/s s'accumule : un canal non borné stocke environ 10 000 messages par seconde de retard, soit 600 000 en une minute. Avec une file de 1 000 et un blocage, le producteur ralentit à 40 000/s et la latence reste bornée. En revanche, si les producteurs doivent rester non bloquants (par exemple un callback réseau), il faut définir une politique de rejet ou de fusion.
+
+**Patterns.** Un **pool de workers** consiste à créer N threads consommant une file bornée ; le nombre N est choisi selon les cœurs et le type de travail (CPU ou I/O). Les messages doivent transporter leur propriété pour éviter les verrous ; un `Arc<Mutex<...>>` partagé est parfois nécessaire mais souvent remplaçable par des messages. Pour l'arrêt, fermez le canal (drop de l'émetteur) et utilisez `join` pour attendre chaque worker ; un `AtomicBool` peut compléter un canal bloquant si nécessaire.
+
+**Pièges.** Un `recv()` bloquant sans timeout sur un worker peut geler l'arrêt ; utilisez `recv_timeout` ou un motif d'arrêt explicite. Ne partagez pas un émetteur entre threads sans vérifier qu'il est `Clone` (c'est le cas de `Sender`) et que le récepteur est unique (`mpsc`). Enfin, un canal non borné n'est jamais une solution de backpressure.
+
+### Verrous, empoisonnement et contention
+
+Un **Mutex** protège une donnée par un accès exclusif : `lock()` renvoie un garde qui déverrouille à son `Drop`. Un **RwLock** autorise plusieurs lecteurs ou un seul écrivain. Le **garde** est la preuve d'accès ; tant qu'il est vivant, les autres threads attendent. Les **atomiques** (`AtomicUsize`, `AtomicBool`, `AtomicPtr`) réalisent des opérations indivisibles sans verrou, utiles pour des compteurs, des drapeaux et des structures sans contention.
+
+**Analogie.** Un `Mutex` est une **salle de réunion à clé unique** : une seule personne entre, et si elle trébuche en laissant un désordre (panique), la clé suivante porte la mention « à vérifier » : c'est l'**empoisonnement** (`PoisonError`). Un `RwLock` est une salle avec plusieurs chaises de lecture et un seul tableau à écrire : les lecteurs entrent ensemble, l'écrivain attend que la salle soit vide. Le garde est le badge qui se rend automatiquement en sortant.
+
+**Empoisonnement.** Après une panique pendant qu'un verrou est tenu, `lock()` renvoie `Err(PoisonError)` car l'invariant protégé peut être incohérent. En pratique, on peut inspecter l'erreur et décider de poursuivre en récupérant le garde (`into_inner`) si l'on sait que l'état reste valide, ou propager l'échec. Ignorer systématiquement l'empoisonnement sans analyse est dangereux.
+
+**Contention et faux partage.** Tenir un verrou pendant une entrée/sortie bloque tous les autres threads : la latence grimpe en cascade. Préférez calculer hors verrou, puis verrouiller pour une mise à jour courte. Le **faux partage** apparaît quand deux variables indépendantes partagent une ligne de cache (souvent 64 octets) et sont modifiées par deux cœurs : les invalidations de cache coûtent cher. Des atomiques placés dans des structures distinctes ou espacées (`#[repr(align(64))]`) atténuent ce phénomène. Le **sharding** consiste à découper une carte ou un compteur en N sous-ensembles protégés séparément pour réduire la contention.
+
+**Deadlock.** Un interblocage survient quand deux threads tiennent chacun un verrou et attendent l'autre. Prévenez-le en imposant un ordre global de verrouillage, en évitant de tenir plusieurs verrous, ou en utilisant `try_lock` avec reprise. Un diagnostic utile : identifier la chaîne d'attente (thread A attend le verrou tenu par B, etc.) ; les traces et les timeouts de test aident à le révéler.
+
+### Atomiques et ordres mémoire
+
+Une opération atomique est indivisible, mais sa **visibilité** dépend de l'`Ordering`. `Relaxed` garantit l'atomicité sans ordre de lecture/écriture ; `Acquire` sur une lecture et `Release` sur une écriture forment un couple **happens-before** : tout ce qui précède le `Release` est visible après l'`Acquire` correspondant. `AcqRel` combine les deux pour les opérations lecture-modification-écriture ; `SeqCst` ajoute un ordre total utilisé quand l'intuition ne suffit plus, au prix d'une contrainte plus forte.
+
+**Analogie.** Un `Release` est un avis « j'ai fini d'écrire, tu peux lire » affiché **après** le dépôt des données ; un `Acquire` est la lecture de cet avis avant de consulter les données. `Relaxed` dit seulement « l'opération a bien eu lieu », sans garantie sur l'ordre des autres écritures. Un compteur incrémenté avec `fetch_add(1, Relaxed)` est correct pour compter, pas pour publier une structure.
+
+**Cas typique.** Un producteur initialise une structure, puis publie un drapeau `AtomicBool` avec `Release` ; le consommateur lit le drapeau avec `Acquire` et voit alors les champs. Réciproquement, un simple drapeau de test avec `Relaxed` peut lire `true` avant que les données ne soient visibles, ce qui est un bug subtil. Les verrous fournissent déjà ces barrières : on n'écrit des atomiques à la main que lorsque le profilage montre que le verrou coûte trop cher, et on documente l'invariant.
+
+**Pièges.** Ne mélangez pas accès atomique et accès non atomique à la même donnée : tous les accès doivent être atomiques. `compare_exchange` peut échouer de façon concurrente ; utilisez une boucle ou `fetch_update`. Enfin, un `AtomicUsize` ne remplace pas une accumulation complexe : pour plusieurs champs liés, un verrou ou un canal est plus simple et souvent plus rapide.
+
+### Pièges de conception et test
+
+Les bugs de concurrence sont souvent **non déterministes** : un test qui passe dix fois peut échouer une fois sur mille. Testez les charges, les arrêts, les paniques et les timeouts, pas seulement le chemin nominal. Pour les structures verrouillées, exposez des tests de stress avec plusieurs threads et vérifiez des invariants (somme conservée, nombre de messages traités). Des outils comme Loom explorent les entrelacements sur de petits modèles ; Miri détecte certaines violations de règles mémoire.
+
+**Définitions.** Le **profilage de contention** mesure le temps d'attente sur les verrous (par exemple avec des compteurs ou des traces). Un **budget** de concurrence borne le nombre de tâches ou de requêtes simultanées. La **linéarisabilité** est la propriété qu'un objet concurrent se comporte comme si les opérations s'exécutaient une par une dans un certain ordre.
+
+**Choix par défaut.** Possédez les données dans un seul thread et échangez par messages ; utilisez des données immuables partagées via `Arc` ; réservez `Mutex`/`RwLock` aux états réellement partagés ; réservez les atomiques aux drapeaux et compteurs. Si un partage semble complexe, c'est souvent que la frontière des responsabilités doit être redessinée. Un pool de workers avec file bornée et arrêt propre est un excellent exercice de synthèse : il combine propriété, canaux, gestion des erreurs et dimensionnement.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre `Send` et `Sync`, les data races et pourquoi Rust les empêche en code sûr.
+- Choisir entre threads OS, scoped threads, Rayon, canaux, `Mutex`/`RwLock`, atomiques et passage de messages.
+- Concevoir des workers avec files bornées, backpressure, arrêt propre et gestion des paniques.
+- Mesurer la contention et éviter les pièges : deadlocks, contention de cache, faux partage, verrous tenus trop longtemps.
+- Réaliser le TP 3 : pool de workers avec file bornée et métriques.
+
+**Mise en pratique guidée**
+
+- **3.4 TP 3 : Pool de workers avec file bornée** — implémenter un pool de N workers qui consomment des tâches d'une file bornée, avec arrêt propre, gestion des erreurs et mesure de débit/contention.
+
+## 6. La vérification
+
+1. Pourquoi `Rc<T>` n'est-il pas `Send`, et pourquoi `Arc<T>` l'est-il si `T: Send + Sync` ?
+2. Quelle différence entre `thread::spawn` et `thread::scope` ?
+3. Pourquoi un canal non borné peut-il être dangereux, et comment le borné applique-t-il la backpressure ?
+4. Pourquoi un `AtomicUsize` global partagé peut-il être plus lent que plusieurs compteurs locaux ?
+5. Pourquoi `Mutex` std peut-il être empoisonné, et que faire après une panique ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que `Rc` utilise un compteur de références non atomique, ce qui provoquerait des data races entre threads :
+    - `Arc` utilise des atomiques, et `T` doit être `Send + Sync` pour être partagé/sûr entre threads.
+
+2. `spawn` exige `'static` car le thread peut survivre à la portée :
+    - `scope` garantit que tous les threads sont joints avant la fin de la portée, permettant d'emprunter des données locales en toute sécurité.
+
+3. Parce qu'un producteur plus rapide que les consommateurs fait croître la file jusqu'à épuiser la mémoire :
+    - Un canal borné bloque (ou échoue selon l'API) quand il est plein, ce qui ralentit le producteur et stabilise la mémoire (backpressure).
+
+4. Parce que tous les threads écrivent la même ligne de cache et le RMW atomique (lock xadd) sérialise et provoque des invalidations :
+    - Des compteurs par thread/shard agrégés plus tard évitent cette contention.
+
+5. Parce qu'une panique pendant qu'un thread détient le verrou laisse les données potentiellement incohérentes :
+    - `lock()` renvoie alors `Err(PoisonError)`.
+    - Décidez explicitement : propager l'erreur/redémarrer, ou récupérer les données après avoir vérifié/restauré l'invariant (pas de récupération aveugle).
+
+
+> **À retenir**
+> - **`Send`/`Sync` encodent la sûreté au type** ; les data races sont interdites en code sûr, mais les courses logiques restent votre responsabilité.
+> - **Préférez la propriété, les canaux et les données immuables** ; verrous/atomiques pour ce qui doit être partagé.
+> - **Borné = backpressure ; sharding = moins de contention ; sections critiques courtes = moins de blocages.**
+> - **Testez les arrêts, les paniques et la charge**, pas seulement le cas nominal.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre `Send` et `Sync`, les data races et pourquoi Rust les empêche en code sûr.
@@ -229,3 +360,4 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 > - **Préférez la propriété, les canaux et les données immuables** ; verrous/atomiques pour ce qui doit être partagé.
 > - **Borné = backpressure ; sharding = moins de contention ; sections critiques courtes = moins de blocages.**
 > - **Testez les arrêts, les paniques et la charge**, pas seulement le cas nominal.
+<!-- DETAIL:FIN -->

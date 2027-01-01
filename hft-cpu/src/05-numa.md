@@ -1,5 +1,141 @@
 # Module 5 : NUMA, allocation et politiques mémoire
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Sur un serveur multi-sockets, ou sur un processeur découpé en plusieurs nœuds, toute la mémoire n'est pas à la même distance du cœur qui l'utilise. Le **NUMA** (*Non-Uniform Memory Access*) signifie que chaque nœud possède son contrôleur mémoire et que l'accès à la RAM d'un autre nœud traverse une interconnexion (UPI chez Intel, Infinity Fabric chez AMD) avec une latence et une bande passante dégradées. Le piège est que rien dans le code ne signale un mauvais placement : seuls la politique d'allocation, l'affinité des threads et les compteurs le révèlent. Ce chapitre explique le **first-touch**, les politiques Linux, les allocateurs et les outils de vérification, avec l'objectif d'un placement explicite, stable et mesuré.
+
+## 2. L'intuition
+
+> **À retenir** : la distance NUMA est relative mais l'écart de latence est réel à chaque accès raté ; le first-touch décide du nœud ; les politiques `MPOL_*` et les cpusets permettent de figer le placement, mais seulement avant le premier toucher ; les allocateurs et pools pré-alloués évitent appels système, verrous et migrations ; et le placement se vérifie avec `numastat`, `numa_maps` et des mesures locales/distantes, jamais par supposition.
+
+## 3. La construction mentale
+
+![NUMA : mémoire locale, mémoire distante et first-touch](assets/diagrams/numa.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 Pourquoi NUMA change la latence et le débit**
+- **6.2 First-touch : le mécanisme qui décide du placement**
+- **6.3 Politiques mémoire Linux**
+- **6.4 Allocateurs, pools et fichiers**
+- **6.5 Mesurer, diagnostiquer et éviter les pièges**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:numa -->
+
+### 6.1 Pourquoi NUMA change la latence et le débit
+
+Un serveur peut exposer plusieurs nœuds pour plusieurs raisons : un nœud par socket, ou plusieurs nœuds par socket via les modes **NPS** (*NUMA Per Socket*) chez AMD et **SNC** (*Sub-NUMA Clustering*) chez Intel, qui rapprochent des cœurs et une portion du contrôleur mémoire. La commande `numactl -H` affiche les nœuds, les CPU de chaque nœud, la mémoire totale et libre, et une matrice de distances. Les distances sont **relatives** : `10` sur la diagonale signifie local, `21` entre deux sockets signifie environ deux fois plus loin ; ce ne sont pas des nanosecondes. Un nœud peut avoir peu de mémoire libre alors que l'autre en a beaucoup, ce qui explique l'échec d'une politique `MPOL_BIND` ou un repli inattendu.
+
+Traduisons en ordres de grandeur : un accès DRAM local se situe souvent autour de 80 à 130 ns sur les serveurs récents, un accès distant plutôt autour de 130 à 230 ns, davantage en cas de congestion de l'interconnexion ou sur certains sauts. L'écart de 60 à 100 ns s'applique **à chaque accès qui rate les caches**. Un parcours dépendant de 1 000 accès sur un buffer distant peut coûter 60 à 100 µs de plus qu'un parcours local, soit bien plus que le budget complet d'une décision. La bande passante suit la même logique : le lien inter-sockets est partagé, et plusieurs threads qui lisent sur un nœud distant peuvent le saturer, augmentant la latence de tous, y compris des flux jusque-là raisonnables. Un benchmark mono-thread sur un buffer distant peut donc sembler acceptable alors que la charge réelle multi-threads s'effondre.
+
+La règle d'or est simple : **un thread critique, ses buffers, ses piles, ses files réseau et ses interruptions doivent être sur le même nœud NUMA**. Le code, les données froides, les logs et la télémétrie peuvent vivre ailleurs. Il faut aussi penser à la NIC : son IRQ et ses buffers DMA doivent être sur le nœud du thread qui consomme les paquets, sinon chaque paquet traverse l'interconnexion deux fois (écriture DMA distante puis lecture distante) et la latence varie avec la congestion. Vérifiez l'attachement PCIe de la carte réseau (`lspci -vvv`, `lstopo`) et l'affinité des IRQ (`/proc/irq/*/smp_affinity_list`).
+
+### 6.2 First-touch : le mécanisme qui décide du placement
+
+Linux alloue les pages physiques **au premier toucher** (*first-touch*), sur le nœud du CPU qui déclenche le défaut de page. Un `malloc` ou un `mmap` ne réserve souvent que l'espace virtuel : aucune page physique n'est choisie avant le premier accès. Le noyau crée une **VMA** (*Virtual Memory Area*), puis, au premier accès, lève un défaut de page, alloue un cadre physique dans la zone du nœud correspondant à la politique du thread courant, met à jour la table de pages et reprend l'instruction. C'est ce moment qui fixe le nœud, pas l'appel d'allocation.
+
+Le scénario classique : le thread principal, sur le nœud 0, alloue et remplit un buffer de 256 Mio avant de lancer un thread de travail sur le nœud 1. Le buffer contient 65 536 pages de 4 Kio, toutes sur le nœud 0. Le thread du nœud 1 fait ensuite des accès aléatoires dans ce buffer : chaque accès rate les caches et paie environ 160 ns au lieu de 90 ns. Pour 1 000 accès dépendants, cela fait 70 µs de plus. La correction consiste à faire allouer et toucher le buffer par le thread qui l'utilisera, ou à appliquer une politique `MPOL_BIND` **avant** le premier toucher. Vérifiez ensuite avec `numastat -p <pid>` et `/proc/<pid>/numa_maps` que les pages du thread 1 sont bien sur le nœud 1 et que les compteurs de misses distants sont proches de zéro.
+
+Le first-touch a plusieurs subtilités. D'abord, une allocation faite dans un thread puis initialisée dans un autre est placée par le second, pas par le premier : c'est le toucher qui décide. Ensuite, deux threads sur des nœuds différents ne peuvent pas être simultanément locaux sur un même buffer ; il faut dupliquer les données par nœud ou déplacer le thread sur le nœud des données. Enfin, `mlock` ou `mlockall` empêchent le swap et le reclaim mais **ne choisissent pas le nœud** : ils figent les pages là où elles sont déjà. `MAP_POPULATE` pré-fault les pages au `mmap` selon la politique du processus, ce qui évite des défauts ultérieurs mais peut bloquer si la mémoire est sous pression. `MAP_HUGETLB` réserve des pages du pool HugeTLB du nœud courant ou de la politique appliquée ; vérifiez la disponibilité par nœud avant de dimensionner.
+
+**Méthode de placement fiable** : (1) fixer l'affinité NUMA ou CPU des threads avant toute allocation ; (2) appliquer `set_mempolicy` dans chaque thread ou `numactl --membind` au lancement ; (3) allouer puis pré-toucher chaque buffer depuis le thread propriétaire ; (4) utiliser des pools persistants et des pages géantes correctement réparties ; (5) vérifier avec `numastat` et `/proc/<pid>/numa_maps` ; (6) éviter toute allocation, migration ou modification de mapping sur le hot path. Le TP 4 du cours compare un buffer alloué sur le nœud 0 puis utilisé sur le nœud 1 avec la version corrigée par first-touch local ou par `mbind`.
+
+### 6.3 Politiques mémoire Linux
+
+Un processus possède une politique par défaut modifiable via `set_mempolicy`, et chaque région peut recevoir une politique via `mbind`. Les principales politiques :
+
+| Politique | Effet | Usage typique |
+|---|---|---|
+| `MPOL_DEFAULT` | Politique par défaut, dépend du nœud du CPU et du first-touch | Comportement standard |
+| `MPOL_LOCAL` | Allouer sur le nœud du CPU courant | Buffer local au thread |
+| `MPOL_BIND` | Allouer uniquement sur la liste de nœuds fournie ; échouer si impossible | Épingler un buffer sur un nœud précis |
+| `MPOL_PREFERRED` | Préférer un nœud, se replier ailleurs si indisponible | Préférence souple |
+| `MPOL_INTERLEAVE` | Répartir les pages en tourniquet entre les nœuds | Bande passante agrégée, latence variable |
+| `MPOL_WEIGHTED_INTERLEAVE` | Interleave pondéré (noyaux récents) | Cas particuliers de bande passante |
+
+L'ordre des opérations est crucial : réserver l'espace virtuel (`mmap`/`malloc`), appliquer la politique (`mbind`/`set_mempolicy`), puis pré-toucher. Appeler `mbind` après initialisation ne déplace rien sans `MPOL_MF_MOVE`, drapeau coûteux qui migre les pages existantes et peut déclencher des shootdowns TLB. Vérifiez toujours la valeur de retour de `mbind` et `set_mempolicy` : un appel hors plage alignée, hors cpuset ou sur des pages déjà peuplées peut échouer. Notez que `set_mempolicy` s'applique au **thread appelant** pour ses allocations futures, pas rétroactivement ni aux autres threads ; `numactl --membind=0` ou `--preferred=0` au lancement fixe la politique pour tout le processus.
+
+Les **cpusets** (cgroup v2 : `cpuset.cpus` et `cpuset.mems`) restreignent les CPU et les nœuds mémoire accessibles par un service. Ils sont utiles pour confiner un service et garantir son placement, mais un accès à un nœud hors cpuset échoue ou se replie selon la politique, ce qui peut produire des surprises. **AutoNUMA** (`/proc/sys/kernel/numa_balancing`, souvent activé par défaut) détecte les accès distants et tente de migrer pages ou threads. Pour un service général il améliore le placement, mais en HFT il introduit des migrations et des protections de pages imprévisibles ; on le désactive souvent sur les cœurs critiques et on préfère un placement explicite. Vérifiez aussi `/proc/sys/vm/zone_reclaim_mode`, le swap et `vm.swappiness` : un swap actif ou un reclaim agressif peut créer des pics.
+
+### 6.4 Allocateurs, pools et fichiers
+
+L'allocateur système (`malloc`) n'est pas conçu pour le hot path : il peut prendre des verrous, faire des appels système pour étendre le tas (`brk`, `mmap`), rendre de grandes zones au noyau (`munmap`), déclencher des shootdowns, et son comportement dépend de la taille et du thread. Pour un chemin critique, on préfère **pré-allouer** toutes les structures au démarrage, les initialiser et les toucher, puis n'utiliser que des pools, des arènes par thread, des anneaux et des indices. Un pool par nœud et par thread évite à la fois les verrous, les migrations de pages et le false sharing. Les bibliothèques comme jemalloc, mimalloc ou tcmalloc réduisent la contention sur les chemins multiples, mais aucune ne remplace une compréhension du first-touch et de la durée de vie des buffers : vérifiez leur placement avec `numastat` et leur comportement sous rafale.
+
+Les **huge pages** et le NUMA se combinent : un pool de pages de 2 Mio doit être réservé par nœud (`vm.nr_hugepages` est global mais la répartition se fait selon les allocations ; `numactl -H` expose `hugepages-2048kB` par nœud), pré-touché et mappé avec la bonne politique. Un pool mal réparti peut échouer à satisfaire `MPOL_BIND` sur un nœud saturé. Pour les fichiers de données de marché, `mmap` permet de lire sans copies, mais le **page cache** est réparti selon le nœud qui a déclenché la lecture et reste sous la pression du reclaim. Préchargez les fichiers (`readahead`, `MADV_WILLNEED`), évitez `MADV_DONTNEED` sur les zones critiques, et méfiez-vous des `msync`/écritures qui peuvent bloquer. Pour les logs et l'audit, un buffer asynchrone vers un thread dédié sur un autre nœud/cœur est préférable à une écriture synchrone dans le thread critique.
+
+L'**OOM killer** et l'overcommit sont des risques opérationnels : un `mlockall` trop généreux ou un pool surdimensionné peut épuiser la mémoire d'un nœud ou d'un cgroup, et le noyau peut tuer un processus critique. Dimensionnez avec marge, surveillez `MemAvailable` par nœud, et testez les comportements sous pression dans un environnement isolé. Un `mlock` sans limite adaptée (`RLIMIT_MEMLOCK`, `LimitMEMLOCK` systemd) échoue silencieusement ou partiellement : vérifiez `VmLck` dans `/proc/<pid>/status` et le retour des appels.
+
+### 6.5 Mesurer, diagnostiquer et éviter les pièges
+
+Les outils de base sont `numactl -H` pour la topologie, `numastat` et `numastat -m` pour les compteurs globaux (`numa_hit`, `numa_miss`, `numa_foreign`, `local_node`, `other_node`), `numastat -p <pid>` pour un processus et `/proc/<pid>/numa_maps` pour le détail par VMA. Un taux élevé de `numa_miss` ou `other_node` dans un processus censé être local signale un mauvais first-touch, une politique mal appliquée ou une migration. `move_pages` et `migrate_pages` permettent de diagnostiquer (et parfois corriger) le placement, mais coûtent cher et ne doivent pas être utilisés comme rustine sur le hot path. `perf stat` avec des événements NUMA (selon CPU) et des benchmarks de latence locaux/distants complètent le tableau.
+
+```bash
+numactl -H
+numastat -m
+numastat -p $(pgrep -f ./service | head -1)
+grep -E 'N[0-9]+=' /proc/<pid>/numa_maps | head
+```
+
+Pièges classiques de ce chapitre : croire que `malloc` « appartient » au nœud où l'appel a été fait ; croire que `mlock` fixe le placement ; oublier que `MPOL_BIND` échoue ou se replie si le nœud cible est plein ; lancer un benchmark avec `numactl --membind=0` puis conclure sur le NUMA en oubliant que le benchmark a modifié le placement ; laisser `numa_balancing` déplacer les pages sous vos pieds ; partager un buffer entre deux nœuds sans le dupliquer ; oublier les IRQ et les buffers DMA de la NIC sur un autre nœud ; ou évaluer le NUMA sur un accès séquentiel qui ne rate jamais les caches. Enfin, un processus multi-thread qui alloue dans un thread d'initialisation global puis travaille sur plusieurs nœuds reproduit systématiquement le premier piège : chaque thread doit posséder ses buffers ou la politique doit être fixée avant le pré-toucher.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Lire une topologie NUMA et comprendre les coûts de latence/bande passante entre nœuds.
+- Maîtriser le first-touch et les politiques mémoire Linux (`mbind`, `set_mempolicy`, `MPOL_*`, cpusets).
+- Choisir et configurer un allocateur adapté au hot path, avec pools, arènes et huge pages par nœud.
+- Verrouiller la mémoire (`mlock`, `mlockall`) sans se rendre vulnérable à l'OOM ou à la fragmentation.
+- Mesurer le placement réel avec `numastat`, `numa_maps`, `mbind` et les compteurs `perf` NUMA.
+- Réaliser le TP 4 : first-touch, politiques mémoire et accès distant.
+
+**Mise en pratique guidée**
+
+- **5.6 TP 4 : NUMA, first-touch et politiques mémoire** — reproduire un problème de first-touch, le corriger avec une politique mémoire, et mesurer l'effet des accès distants.
+  - Étapes : Programme complet prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi une allocation `malloc` n'a-t-elle pas de nœud NUMA avant le premier accès ? Comment le garantir ?
+2. Quelle est la différence entre `MPOL_BIND` et `MPOL_PREFERRED` en cas de mémoire insuffisante ?
+3. Pourquoi `numa_balancing` peut-il dégrader un système HFT ?
+4. Pourquoi `mlock` ne remplace-t-il pas une politique NUMA ?
+5. Pourquoi `MLOCK_ONFAULT` est-il risqué pour un hot path ?
+6. Pourquoi les pages géantes doivent-elles être réservées/réparties par nœud ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que Linux alloue les pages physiques au premier toucher, sur le nœud du CPU qui écrit :
+    - Pour garantir un placement, allouer/toucher depuis le thread du nœud cible ou appliquer `mbind`/`set_mempolicy` avant le first-touch.
+
+2. `MPOL_BIND` restreint l'allocation aux nœuds listés et peut échouer si elles sont indisponibles :
+    - `MPOL_PREFERRED` se rabat sur un autre nœud si le nœud préféré est plein, au prix d'une localité non garantie.
+
+3. Parce qu'il migre pages et threads en réaction à des défauts distants, ce qui introduit des TLB shootdowns, des migrations et de la variabilité au moment où la latence doit être déterministe.
+
+4. Parce que `mlock` empêche le swap/l'expulsion mais ne choisit pas le nœud physique des pages :
+    - Un buffer verrouillé peut rester sur un nœud distant.
+
+5. Parce que `MLOCK_ONFAULT` laisse les pages non résidentes jusqu'au premier accès sur le chemin critique, ce qui provoque des défauts de page et des latences imprévisibles.
+
+6. Parce que le pool est global par défaut et que les pages peuvent être allouées sur un nœud différent de celui où tourne le thread :
+    - Il faut répartir le pool par nœud et mapper/toucher localement.
+
+
+> **À retenir**
+> - **First-touch** détermine le placement réel : allouez et touchez là où le thread travaille.
+> - `MPOL_BIND` garantit la localité (ou échoue), `MPOL_PREFERRED` tolère le repli, `MPOL_INTERLEAVE` privilégie la bande passante au détriment de la latence.
+> - **Pré-allouez, pré-touchez, mlockez, pool par cœur** ; pas d'allocation dynamique dans le hot path.
+> - **Désactivez `numa_balancing`** pour la latence et vérifiez le placement avec `numastat`/`numa_maps`.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Lire une topologie NUMA et comprendre les coûts de latence/bande passante entre nœuds.
@@ -370,3 +506,4 @@ Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les
 > - `MPOL_BIND` garantit la localité (ou échoue), `MPOL_PREFERRED` tolère le repli, `MPOL_INTERLEAVE` privilégie la bande passante au détriment de la latence.
 > - **Pré-allouez, pré-touchez, mlockez, pool par cœur** ; pas d'allocation dynamique dans le hot path.
 > - **Désactivez `numa_balancing`** pour la latence et vérifiez le placement avec `numastat`/`numa_maps`.
+<!-- DETAIL:FIN -->

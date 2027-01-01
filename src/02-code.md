@@ -1,5 +1,168 @@
 # Module 3 : Code sécurisé, dépendances et revue
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Une application moderne contient souvent plus de code tiers que de code maison : bibliothèques directes et transitives, images de base, actions de CI, générateurs. Le risque ne se limite donc pas aux erreurs de l'équipe. Il faut couvrir deux familles de défauts : la faille classique dans le code (contrôle d'accès incomplet, injection, cryptographie faible, SSRF) et l'exécution de code tiers pendant l'installation ou le build. Les scanners ne remplacent ni les invariants de conception, ni la revue humaine.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Les invariants (validation aux frontières, autorisation par ressource, requêtes paramétrées, échec fermé) valent mieux que l'empilement de scanners.
+> - Chaque outil a un angle mort : combinez SAST, SCA, DAST, fuzzing et revue, et transformez les référentiels OWASP et ASVS en tests.
+> - Une dépendance s'exécute à l'installation : lockfile, scripts désactivés, délai d'adoption, curation et séparation des jobs privilégiés.
+> - La revue humaine et une definition of done testable restent la dernière barrière, y compris pour le code généré par IA.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Code sécurisé, dépendances et revue](assets/parcours/02-code.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Des invariants plutôt qu'une liste de scanners**
+- **OWASP Top 10:2025, ASVS et API Top 10 : des grilles de test**
+- **SAST, SCA, DAST et fuzzing : ce que chaque outil voit, et rate**
+- **Dépendances : le risque se joue à l'installation**
+- **Revue de code, assistants IA et definition of done**
+
+## 4. Le mécanisme réel
+
+### Des invariants plutôt qu'une liste de scanners
+
+Le code sécurisé s'obtient en rendant les erreurs difficiles à écrire. Validez les entrées aux frontières avec des schémas stricts, refusez les champs inconnus et normalisez les formats. Centralisez l'autorisation par ressource dans une couche unique et appliquez le refus par défaut : vérifier que l'utilisateur est connecté ne suffit pas, il faut vérifier qu'il possède l'objet demandé. C'est la différence entre une route qui charge une facture par son identifiant et une fonction de dépôt qui exige l'identité du propriétaire. Cette seconde forme supprime structurellement le **BOLA** (*Broken Object Level Authorization*), ou **IDOR**, qui consiste à changer un identifiant pour lire l'objet d'autrui.
+
+Paramétrez les requêtes au lieu de concaténer les valeurs dans la grammaire SQL. Utilisez des requêtes préparées ou un ORM, et pour les commandes système passez un tableau d'arguments à un appel sans shell intermédiaire : les métacaractères ne sont alors plus réinterprétés. Attention toutefois : un argument correctement transmis peut rester dangereux, comme un outil de conversion d'image capable de lire un fichier arbitraire ou d'activer un décodeur vulnérable. Encodez les sorties selon leur contexte (HTML, attribut, JavaScript, URL, CSS) car un échappement unique ne protège pas partout. Échouez fermé : une erreur de contrôle refusé l'accès, les délais et tailles sont bornés, les messages d'erreur restent génériques et les journaux ne contiennent ni jeton ni donnée personnelle.
+
+L'analogie du bâtiment reste utile : l'application a plusieurs portes, chaque frontière contrôle les badges, le paramétrage remet le courrier au guichet sans le lire à travers le mur, et BOLA consiste à ouvrir le casier d'un autre avec son propre badge. Un scénario de SSRF montre pourquoi les couches se complètent : un point d'entrée qui télécharge une URL fournie par l'utilisateur peut atteindre le service de métadonnées cloud `169.254.169.254` et en extraire des identifiants temporaires. Valider le schéma d'URL, contrôler la résolution DNS, bloquer les plages privées, borner les redirections et les délais : chaque mesure ferme une partie du chemin, aucune ne suffit seule.
+
+Les autres invariants sont la cryptographie éprouvée (TLS récent, AES-GCM avec nonce unique, Argon2id ou bcrypt pour les mots de passe, clés gérées par KMS ou coffre), l'absence de désérialisation de données non fiables, la journalisation structurée des événements de sécurité, et la réduction de surface : retirez les endpoints de debug, les fonctionnalités inutiles et les dépendances mortes. En revue, demandez systématiquement où se trouve la donnée non fiable, quelle frontière elle traverse et quel test prouve le refus.
+
+### OWASP Top 10:2025, ASVS et API Top 10 : des grilles de test
+
+L'**OWASP Top 10:2025** sert à prioriser les conversations, pas à cocher des cases. Chaque catégorie doit devenir un scénario d'abus et un test.
+
+| # | Catégorie | Question de revue |
+|---|---|---|
+| A01 | Broken Access Control | Qui a le droit d'accéder à cet objet, et quel test le prouve ? |
+| A02 | Security Misconfiguration | Que voit un attaquant qui connaît le framework ? |
+| A03 | Software Supply Chain Failures | D'où vient ce composant, qui l'a construit, l'avons-nous vérifié ? |
+| A04 | Cryptographic Failures | Où sont les clés, qui y accède, comment tournent-elles ? |
+| A05 | Injection | Cette entrée est-elle interprétée ou seulement transportée ? |
+| A06 | Insecure Design | Quel abus de logique métier n'a pas de contre-mesure ? |
+| A07 | Authentication Failures | Que se passe-t-il après le vol d'un cookie de session ? |
+| A08 | Software or Data Integrity Failures | Comment sait-on que cet artefact est celui attendu ? |
+| A09 | Security Logging and Alerting Failures | Si ce contrôle échoue, qui le sait et en combien de temps ? |
+| A10 | Mishandling of Exceptional Conditions | Que se passe-t-il si une étape échoue ou si un service ne répond pas ? |
+
+La catégorie A03 a pris une place centrale : elle interroge toute la chaîne, du mainteneur du paquet au registre et au job de publication. Un exercice efficace consiste à raconter l'attaque en trois lignes, puis à identifier les contrôles qui cassent le récit : scripts d'installation désactivés, délai d'adoption, job de build isolé, vérification de l'artefact avant publication. Pour A06, aucun scanner ne remplace un abus de logique documenté et une contre-mesure testée, quota ou machine à états par exemple.
+
+L'**ASVS 5.0** (mai 2025) propose environ 350 exigences réparties en 17 chapitres, avec trois niveaux : L1 socle, L2 standard et L3 haute assurance. Choisissez le niveau par type d'application et par fonction (L2 pour une API exposée, L3 pour l'authentification et l'administration) puis transformez les exigences pertinentes en critères d'acceptation testables. Exemple : « les cookies de session sont `Secure`, `HttpOnly`, bornés et renouvelés après authentification », accompagné d'un test qui vérifie ces attributs et le scénario de fixation de session. Copier les 350 lignes dans un tableur sans tests ni propriétaires produit du théâtre de conformité ; commencez par 15 à 25 exigences critiques et étendez au fil de l'eau. L'**API Security Top 10:2023** complète la grille pour les API : BOLA, authentification défaillante, exposition de propriétés sensibles, consommation non bornée, autorisation au niveau fonction, flux métier, SSRF, mauvaise configuration, inventaire incomplet et consommation risquée d'API tierces.
+
+### SAST, SCA, DAST et fuzzing : ce que chaque outil voit, et rate
+
+Chaque contrôle a un angle mort, et c'est la complémentarité qui crée la couverture. Le scan de **secrets** bloque la fuite avant le commit mais rate les secrets obfusqués ou générés à l'exécution. Le **SAST** (*Static Application Security Testing*) lit le code source ; le **SCA** (*Software Composition Analysis*) inventorie les dépendances face aux bases de vulnérabilités ; le **DAST** teste une application en fonctionnement ; le **fuzzing** génère des entrées pour trouver des crashs et violer des invariants. L'analyse d'**IaC** (*Infrastructure as Code*) vérifie les configurations avant déploiement, et la revue humaine reste le meilleur endroit pour la logique métier et les choix d'architecture.
+
+| Contrôle | Force | Limite principale |
+|---|---|---|
+| Secrets | Arrête la fuite avant dépôt | Motifs inconnus, secrets encodés |
+| SAST | Motifs dangereux et flux simples | Bruit, peu de contexte métier |
+| SCA | CVE des dépendances directes et transitives | Ne dit pas si le code vulnérable est atteint |
+| IaC | Corrige les mauvaises configurations tôt | Dérive entre code et réalité |
+| DAST | Fautes d'exécution et de configuration | Couverture partielle, environnement représentatif |
+| Fuzzing | Cas limites profonds, crashs | Temps CPU et corpus nécessaires |
+| Revue | Conception, autorisation, logique | Ne passe pas à l'échelle sans outillage |
+
+Deux familles de SAST cohabitent. L'analyse de motifs, représentée par **Semgrep**, parcourt l'arbre syntaxique abstrait et repère des combinaisons explicables, `verify=False`, `eval` sur une donnée de requête, `shell=True`, faciles à étendre par des règles maison. L'analyse de flux, représentée par **CodeQL**, construit un graphe de données et suit une source non fiable jusqu'à un *sink* dangereux à travers les fonctions, en s'arrêtant aux assainisseurs reconnus. Elle attrape des injections réparties sur plusieurs fonctions, mais rate la réflexion, le code généré ou les appels dynamiques et produit parfois des faux positifs. Lisez une alerte en distinguant point d'entrée, point sensible et chemin : sans chemin exploitable, ce n'est qu'une hypothèse.
+
+Organisez la chaîne pour que le bruit ne tue pas la détection. Analysez le diff sur les pull requests et lancez une analyse complète planifiée sur la branche principale, pour ne pas bloquer sur une dette ancienne. Normalisez les résultats en **SARIF**, avec un identifiant stable, un propriétaire et un statut. Chaque règle doit avoir un propriétaire ; les exclusions et les annotations « faux positif » se revoient en pull request. Graduez les portes : avertissement en pré-commit, blocage en PR pour les secrets et les règles haute confiance, traitement nocturne pour le reste, avec des SLA explicites. Un `fail-on` trop agressif finit contourné par `continue-on-error`, et vous perdez toute détection.
+
+Les scanners SCA ne concordent jamais parfaitement : périmètre différent (lockfile seul ou image complète), sources de vulnérabilités différentes (OSV, GHSA, NVD, avis éditeurs) et graphe résolu différemment selon le gestionnaire. Choisissez une source de vérité, documentez le périmètre et dédupliquez par identifiant de vulnérabilité et par composant réellement présent dans l'artefact. Le DAST, avec OWASP ZAP ou des modèles Nuclei ciblés, exige des comptes de test et un environnement représentatif ; le fuzzing et les tests de propriété se réservent aux parseurs, protocoles et fonctions critiques.
+
+### Dépendances : le risque se joue à l'installation
+
+Une dépendance n'est pas seulement du code lu à l'exécution : c'est aussi du code exécuté pendant l'installation. Avec npm, `npm install` lance les scripts de cycle de vie du paquet, `preinstall`, `install`, `postinstall`, `prepare`, avec les droits de l'utilisateur et toutes les variables d'environnement du processus. Un paquet malveillant n'a pas besoin d'être importé pour agir : il suffit qu'il soit installé dans un runner ou sur le poste d'un développeur. En Python, un paquet source sans wheel exécute `setup.py` ; les wheels sont donc préférables. Le script peut lire `~/.npmrc`, les jetons de CI, les clés SSH, exfiltrer vers un domaine contrôlé et se réécrire dans d'autres paquets pour persister.
+
+La **confusion de dépendances** exploite les noms internes : si votre paquet `acme-auth` n'est pas réservé sur le registre public, un attaquant peut publier un homonyme avec une version plus élevée, et un gestionnaire mal configuré préférera la version publique. Le **typosquatting** et le *slopsquatting* (un nom inventé par un modèle de langage puis enregistré par un attaquant) suivent la même logique. Le lockfile fige les versions et les empreintes, mais il ne protège pas si la version figée est elle-même malveillante : il faut combiner plusieurs barrières.
+
+Les mesures minimales sont techniques et vérifiables : lockfile obligatoire et vérifié (`npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked`, `pip install --require-hashes`) ; refus des résolutions à la volée ; scripts d'installation désactivés par défaut avec `ignore-scripts=true`, puis réactivés paquet par paquet dans une liste revue (`onlyBuiltDependencies` pour pnpm, `trustedDependencies` pour Bun) ; inspection de l'archive et du contenu réellement appelé avant adoption ; délai de refroidissement pour laisser la communauté détecter un paquet piégé ; registre privé, proxy et curation avec quarantaine. Vérifiez aussi les changements de lockfile en revue : une nouvelle source Git, un tarball ou un changement massif de versions est un signal de sécurité.
+
+La vague **Mini Shai-Hulud** de mai 2026 a montré la combinaison la plus dangereuse : une PR exécutée dans un contexte privilégié, un cache GitHub Actions empoisonné restauré par la release, un jeton OIDC lu dans la mémoire du runner et une publication via le *trusted publishing* officiel du projet. Résultat : des dizaines de versions malveillantes signées et publiées par le canal légitime. Les leçons sont architecturales : isolez les workflows de PR, ne partagez pas de cache entre contextes de confiance, ne donnez pas `id-token: write` à un job qui installe des dépendances non vérifiées, et surveillez les publications inattendues même lorsqu'elles sortent du pipeline officiel. Pour connaître ce qui est réellement embarqué, seul le SBOM généré à partir de l'artefact livré fait foi.
+
+### Revue de code, assistants IA et definition of done
+
+La revue humaine reste le contrôle le plus utile pour la logique d'autorisation et les contournements de conception. Une checklist courte suffit si elle est appliquée : l'accès porte-t-il sur l'objet et non seulement sur l'utilisateur ? Le diff expose-t-il jetons, données personnelles ou chemins internes ? Les entrées sont-elles validées, bornées et refusées par défaut ? Aucun secret ni clé réelle n'est ajouté ? La cryptographie s'appuie-t-elle sur des bibliothèques éprouvées ? Que se passe-t-il si une étape échoue, est rejouée ou s'exécute en parallèle ? Le lockfile change-t-il de façon suspecte ? Le workflow élargit-il des permissions ou interpolle-t-il un contexte non fiable ? Les valeurs par défaut sont-elles sûres ? Et surtout, existe-t-il un test qui échoue si le contrôle disparaît ?
+
+Lisez un diff dans un ordre qui suit le risque : d'abord les configurations, dépendances et fichiers CI, qui changent rarement mais concentrent le pouvoir ; puis les routes et contrôleurs pour l'autorisation et la validation ; ensuite les services et couches de dépôt pour les requêtes et transactions ; enfin les tests, en cherchant le test négatif manquant. Un commentaire utile est précis et propose la correction, par exemple : « la facture est chargée sans filtre sur l'identité, un autre utilisateur peut la lire ; passe par la fonction scopée et ajoute un test croisé entre deux locataires ». Méfiez-vous des diff qui semblent sûrs parce qu'ils appellent une fonction au nom rassurant : vérifiez ce que la fonction fait réellement, notamment si un `tenant_id` vient du corps de la requête.
+
+La **definition of done** sécurisée ajoute quelques preuves : tests verts, SAST et secrets sans nouveau constat bloquant, dépendances sans vulnérabilité critique joignable acceptée, revue par un propriétaire de code, données de test non réelles, décision de sécurité documentée et télémétrie ajoutée si le comportement change. Les assistants de code et agents autonomes introduisent trois risques nouveaux : du code plausible mais vulnérable, l'exfiltration de contexte via une injection de prompt dans un fichier ou une dépendance, et des paquets inventés par le modèle qui n'existent pas ou appartiennent à un attaquant. Les contrôles restent les mêmes qu'avant, complétés par un bac à sable sans secrets, une politique réseau en sortie, une approbation humaine pour les écritures et la vérification que chaque dépendance suggérée existe réellement et provient du bon mainteneur.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Utiliser l'ASVS 5.0 et l'OWASP Top 10 2025 comme outils de conception et de revue, pas comme des listes décoratives.
+- Expliquer comment fonctionnent SAST, SCA, secrets, DAST et fuzzing, et ce qu'ils ne peuvent pas voir.
+- Mettre en place une chaîne d'analyse avec un bruit maîtrisé et des gates proportionnées.
+- Durcir la consommation des dépendances (lockfiles, scripts d'installation, confusion, curation, délai d'adoption).
+- Conduire une revue de code orientée sécurité et gérer la dette et les faux positifs de façon traçable.
+- Intégrer les risques liés aux assistants de code et agents IA dans le développement quotidien.
+
+**Mise en pratique guidée**
+
+- **3.6 TP 3 : Pipeline d'analyse avec bruit maîtrisé** — monter une chaîne SAST/SCA/secrets sur un dépôt d'entraînement, trier les résultats, corriger, et transformer un constat en règle ou en décision traçable.
+  - Étapes : Étape 1 : Créer le dépôt vulnérable (15 min) · Étape 2 : Lancer les analyseurs et exporter en SARIF (20 min) · Étape 3 : Trier chaque résultat (20 min) · Étape 4 : Corriger et prouver par un test (25 min)
+
+## 6. La vérification
+
+1. Pourquoi un scanner SAST ne peut-il pas remplacer un contrôle sur les scripts d'installation ?
+2. Quelle est la différence entre analyse de motifs et analyse de flux, et quel type de faux positif produit chacune ?
+3. Pourquoi le lockfile est-il un objet de revue de sécurité ? Donnez trois signaux suspects dans son diff.
+4. Expliquez la différence entre typosquatting et *slopsquatting*.
+5. Pourquoi `npm ci --ignore-scripts` peut-il casser une application, et comment gérer les paquets qui ont réellement besoin d'un script ?
+6. Qu'est-ce qu'une gate « graduée » et pourquoi réduit-elle les contournements ?
+7. Pourquoi un test d'autorisation négatif est-il plus utile qu'un test qui vérifie seulement le cas nominal ?
+8. Pourquoi une provenance valide ne protège-t-elle pas d'une version npm publiée par un pipeline détourné ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application :
+    - Il peut être obfusqué, charger du code à distance ou lire l'environnement.
+    - Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.
+
+2. L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) :
+    - L'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).
+
+3. Parce qu'il fixe exactement l'arbre résolu.
+    - Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.
+
+4. Le typosquatting imite un nom existant (par exemple `reqeusts`) :
+    - Le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.
+
+5. Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction.
+    - On les autorise explicitement un par un (par exemple via `onlyBuiltDependencies`), avec version épinglée, revue et reconstruction dans un environnement sans secrets.
+
+6. Une gate où seuls les constats certains, nouveaux et actionnables bloquent :
+    - Le reste est averti et suivi avec un SLA.
+    - Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.
+
+7. Parce qu'il prouve que le contrôle est **effectif** : si quelqu'un le retire ou l'oublie, le test échoue.
+    - Un test nominal passe même quand l'autorisation est absente.
+
+8. Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si `pull_request_target`, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante.
+    - Il faut contrôler le workflow, l'isolation et le contenu publié.
+
+
+> **À retenir**
+> - Le code sécurisé s'obtient par des **invariants** et des tests, pas par une liste d'outils.
+> - Le risque majeur des dépendances est **l'exécution de code** (scripts d'installation, publication) autant que les CVE connues.
+> - Une chaîne d'analyse durable a **peu de gates bloquantes, beaucoup de contexte et un propriétaire pour chaque règle**.
+> - Les assistants IA amplifient les erreurs classiques : la revue humaine et les garde-fous d'exécution restent indispensables.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Utiliser l'ASVS 5.0 et l'OWASP Top 10 2025 comme outils de conception et de revue, pas comme des listes décoratives.
@@ -574,3 +737,4 @@ Rédigez un court paragraphe : niveau ASVS visé (par exemple L2 pour l'API), r�
 > - Le risque majeur des dépendances est **l'exécution de code** (scripts d'installation, publication) autant que les CVE connues.
 > - Une chaîne d'analyse durable a **peu de gates bloquantes, beaucoup de contexte et un propriétaire pour chaque règle**.
 > - Les assistants IA amplifient les erreurs classiques : la revue humaine et les garde-fous d'exécution restent indispensables.
+<!-- DETAIL:FIN -->

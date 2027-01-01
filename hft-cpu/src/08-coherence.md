@@ -1,5 +1,123 @@
 # Module 8 : Cohérence, concurrence et communication inter-cœurs
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Dès que deux cœurs échangent des données, la latence ne dépend plus seulement du calcul : elle dépend d'un aller-retour de cohérence de quelques dizaines à quelques centaines de nanosecondes, et de la manière dont le compilateur et le processeur réordonnent les accès. Une file bien conçue transmet des millions de messages par seconde avec une queue faible ; un compteur global atomique ou deux variables sur la même ligne peuvent multiplier le coût par dix et créer des pics imprévisibles. Ce chapitre relie le matériel (cohérence, caches), le langage (`std::atomic`, ordres `relaxed`/`acquire`/`release`/`seq_cst`) et la conception (verrous, atomiques, anneaux SPSC) pour construire des échanges corrects et rapides.
+
+## 2. L'intuition
+
+> **À retenir** : cohérence matérielle et modèle mémoire du langage sont deux contrats distincts ; `release`/`acquire` sur un couple producteur-consommateur crée la relation happens-before nécessaire, `relaxed` seul ne suffit pas ; les atomiques et verrous contestés sérialisent sur une ligne de cache ; la SPSC répartit indices et données sur des lignes distinctes avec un seul écrivain par indice ; et toute mesure de communication épingle les threads sur des cœurs physiques distincts et rapporte la distribution complète.
+
+## 3. La construction mentale
+
+![Cohérence MESI, RFO et anneau SPSC](assets/diagrams/coherence-caches.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **9.1 Le modèle mémoire, du matériel au langage**
+- **9.2 Verrous, atomiques et files**
+- **9.3 Anneau SPSC : implémentation**
+- **9.4 Latence, débit inter-cœurs et pièges**
+
+## 4. Le mécanisme réel
+
+### 9.1 Le modèle mémoire, du matériel au langage
+
+La **cohérence** garantit que tous les cœurs finissent par voir la même valeur pour une même adresse, selon un ordre cohérent par ligne (MESI/MOESI). Le **modèle mémoire** est un contrat différent : il définit quels réordonnancements le compilateur et le processeur peuvent faire, et donc ce qu'un thread peut observer des écritures d'un autre. Sur x86, le modèle est **x86-TSO** (*Total Store Order*) : les lectures ne passent pas devant les lectures, les écritures ne passent pas devant les écritures, mais un *store* peut rester dans un **store buffer** et une lecture ultérieure d'une autre adresse peut passer devant lui. C'est le réordonnancement *store → load*. Une lecture de la même adresse que le store en attente est servie par **store-to-load forwarding**, ce qui préserve le comportement mono-thread ; une lecture sur une autre adresse peut voir l'ancien état.
+
+Conséquence pratique : deux écritures A puis B dans un thread peuvent être observées B puis A par un autre cœur, même sur x86. Une instruction `mfence` ou une opération atomique à préfixe `lock` draine le store buffer et impose l'ordre. Sur ARM et PowerPC, les modèles sont plus faibles et nécessitent des instructions explicites (`dmb`, `ldar`, `stlr`) ; le code doit donc raisonner selon le modèle C++11, pas selon le comportement accidentel de x86, sinon il peut échouer après un changement de compilateur, d'optimisation ou d'architecture.
+
+Le modèle C++11 définit quatre ordres principaux. `memory_order_relaxed` garantit l'atomicité seule, sans synchronisation. `memory_order_release` sur une écriture garantit que toutes les écritures précédentes du thread sont visibles avant elle par un lecteur qui fait un `acquire` correspondant. `memory_order_acquire` sur une lecture voit les écritures publiées par un `release` et interdit que les accès suivants soient réordonnés avant elle. `memory_order_acq_rel` combine les deux pour les opérations lecture-modification-écriture. `memory_order_seq_cst` impose en plus un ordre total cohérent entre toutes les opérations `seq_cst` ; c'est la valeur par défaut, la plus intuitive mais souvent plus coûteuse et rarement nécessaire.
+
+Le motif producteur-consommateur est la clé de tout le reste : le producteur écrit les données (non atomiques), puis publie avec un **release store** sur un index ou un drapeau ; le consommateur fait un **acquire load** du drapeau, puis lit les données. La relation **happens-before** ainsi créée garantit que le consommateur voit les données dans l'état publié. Sans cela, le compilateur peut déplacer la lecture des données avant la vérification du drapeau, ou le matériel peut servir une valeur ancienne. Avec `relaxed` des deux côtés, l'atomicité du drapeau est préservée mais rien ne garantit la visibilité des données. En C, on utilise `stdatomic.h` ou les builtins `__atomic_*` ; `volatile` n'est **pas** une primitive de concurrence : il empêche certaines optimisations du compilateur mais n'offre ni atomicité ni ordonnancement entre threads.
+
+Un **data race** (accès concurrent non synchronisé dont au moins un est une écriture) est un comportement indéfini en C/C++, pas seulement un résultat imprévisible. Les **torn reads** (lecture d'une valeur partiellement mise à jour) sont possibles sur des structures composées ou des accès non atomiques mal alignés, même si x86 garantit l'atomicité des accès alignés jusqu'à 64 bits. Un `std::atomic` ne protège que l'objet atomique et les accès reliés par une relation happens-before correcte : il ne rend pas atomique le reste d'une structure. Une **barrière** explicite (`std::atomic_thread_fence(acquire/release)`) encadre plusieurs accès mais se place facilement mal ; préférez les paires `release`/`acquire` sur des variables atomiques, plus faciles à raisonner.
+
+### 9.2 Verrous, atomiques et files
+
+Un **mutex** est simple à raisonner mais coûte cher quand il est contesté : changement de contexte ou `futex`, risque de famine, et **inversion de priorité** en temps réel (un thread `SCHED_FIFO` qui attend un thread non temps réel). `PTHREAD_PRIO_INHERIT` existe si le noyau le supporte, mais le hot path doit éviter les verrous bloquants. Un **spinlock** évite le réveil et convient à des sections critiques très courtes sur des cœurs dédiés, mais un verrou partagé fait ping-ponguer sa ligne de cache ; si le détenteur est préempté, les autres tournent à vide, et sur SMT le thread frère peut empêcher le détenteur de progresser. Des variantes à backoff, ticket ou MCS réduisent la contention mais restent des points de sérialisation.
+
+Les **atomiques** (`fetch_add`, `compare_exchange`) coûtent plus que des charges/stores simples : une opération RMW implique un accès exclusif et une barrière. Quand un seul cœur touche la ligne, le coût est de quelques dizaines de cycles ; quand plusieurs cœurs contestent la même ligne, chacun doit l'obtenir en exclusivité, ce qui déclenche invalidations et transferts à chaque tentative : le débit s'effondre et la latence par opération augmente d'un ordre de grandeur. C'est pourquoi un compteur global incrémenté par tous les threads est un mauvais choix : préférez des compteurs par cœur ou par shard, agrégés hors hot path.
+
+Les **files sans verrou** se classent par nombre de participants : **SPSC** (un producteur, un consommateur), **MPSC**, **MPMC**. La SPSC est simple et efficace ; la MPMC est beaucoup plus complexe (risque d'**ABA**, de réutilisation mémoire, de faim) et rarement nécessaire sur un chemin critique où l'on préfère une file par paire de threads ou un thread propriétaire qui reçoit des messages. Les opérations `compare_exchange` doivent se méfier de l'**ABA** : un CAS réussit parce que la valeur est revenue à A, alors qu'elle a changé entre-temps, ce qui peut masquer une modification ou une réutilisation mémoire ; des compteurs de version ou des pointeurs marqués (tagged pointers) corrigent le problème. Les **seqlocks** servent aux snapshots de configuration lus souvent et écrits rarement : l'écrivain rend une version impaire, écrit, puis republie une version paire ; le lecteur relit la version et recommence si elle a changé. **RCU** va plus loin pour les structures très lues et rarement modifiées : le lecteur entre dans une section sans verrou, l'écrivain publie une nouvelle version et attend une période de grâce avant de libérer l'ancienne, ce qui convient aux tables de configuration mais pas au hot path s'il faut allouer ou attendre.
+
+Le principe de conception transversal est **un écrivain par donnée** : si un seul thread modifie une structure, il n'y a pas de contention sur cette structure, et les autres la lisent par messages ou snapshots. Le passage de messages transfère la propriété plutôt que de partager un état mutable ; il exige de gérer la durée de vie des buffers (pools, crédits de retour) et de ne pas copier inutilement. **Backpressure** : quand une file est pleine, le producteur doit avoir une politique explicite (attendre, abandonner le plus ancien, rejeter le nouveau, alerter) et ne jamais écraser des données non consommées. Un verrou protège un état, un canal transfère une responsabilité, un anneau organise un flux : ne les confondez pas.
+
+### 9.3 Anneau SPSC : implémentation
+
+Un anneau **SPSC** (*Single Producer, Single Consumer*) transmet des messages d'un cœur à un autre sans verrou. Les éléments de conception sont toujours les mêmes. La **capacité** est une puissance de deux pour remplacer le modulo par un masque (`idx & (N - 1)`). Les **indices** `head` (prochain emplacement à écrire, modifié par le producteur) et `tail` (prochain emplacement à lire, modifié par le consommateur) sont **monotones** et non masqués : leur différence donne le nombre d'éléments et gère le retour à la ligne modulo $2^{64}$ tant que la file ne dépasse pas sa capacité. Chaque côté est **seul écrivain** de son indice et lit l'indice de l'autre avec `acquire` ; ses propres accès utilisent `relaxed`. `head` et `tail` sont placés sur des **lignes de cache distinctes** (`alignas(64)`) pour éviter le false sharing, et le buffer de messages est contigu.
+
+Le protocole du producteur : lire `tail` en `acquire`, vérifier `head - tail == N` (plein), écrire le message dans `buf[head & (N - 1)]`, puis `head.store(head + 1, release)`. Le `release` garantit que le contenu du message est visible avant le nouvel indice. Le consommateur : lire `head` en `acquire`, vérifier `tail == head` (vide), lire `buf[tail & (N - 1)]`, puis `tail.store(tail + 1, release)` pour libérer l'emplacement. Une variante à emplacement sentinelle limite la capacité à `N - 1` ; choisissez la convention explicitement, documentez-la et testez les cas limites (file vide, pleine, `N = 2`, saturation volontaire, très grand nombre de messages). Le type de message doit être trivialement copiable ; s'il contient des pointeurs ou des chaînes, la propriété et la durée de vie doivent être gérées par un pool ou un anneau de retour de crédits.
+
+Dimensions pratiques : `N = 1024` entrées de 8 octets occupent 8 Kio de données ; un lot de 8 messages de 64 octets (512 octets) publié par un seul indice amortit le coût de cohérence, mais le premier message du lot attend que les huit soient prêts, ce qui ajoute jusqu'à sept périodes de production à sa latence. Un batch trop grand augmente la latence de queue, un batch trop petit multiplie les transferts de ligne. Les **sauts de séquence** dans les flux de marché (numéros de séquence manquants ou doublons) se détectent au-dessus de l'anneau ; l'anneau transporte des messages, la cohérence applicative (resynchronisation, snapshot, retransmission) se gère dans la stratégie. Le **warm-up** consiste à faire tourner la file à vide ou avec des messages d'entraînement pour chauffer pages, TLB, code et caches ; attention à ne pas laisser de données de test au démarrage du trading.
+
+### 9.4 Latence, débit inter-cœurs et pièges
+
+Quand un cœur écrit une ligne et qu'un autre la lit, le transfert passe par la hiérarchie de cohérence : L1/L2, LLC, interconnexion. Un **ping-pong** entre deux cœurs (chacun incrémente un compteur et attend l'autre) mesure un aller-retour : souvent 100 à 200 ns intra-socket, soit 50 à 100 ns par sens, et 200 à 400 ns ou plus entre sockets. Ce coût comprend la propagation de la requête, l'accès chez le propriétaire, le transfert et la mise à jour des états, mais ni le traitement applicatif, ni le réveil d'un thread endormi, ni la copie de messages plus gros qu'une ligne. Pour un aller simple, des horodatages TSC synchronisés sont délicats : les TSC de deux sockets peuvent avoir un décalage ou une dérive ; préférez un aller-retour ou des timestamps matériels.
+
+La latence et le débit ne se mesurent pas de la même manière. Le débit se mesure en messages par seconde sur des lots de tailles variées, en vérifiant que le producteur et le consommateur restent réellement concurrents ; sinon on mesure le temps du producteur seul puis du consommateur seul. La latence se mesure de bout en bout ou par ping-pong, avec des threads épinglés sur des cœurs physiques distincts (pas les frères SMT), sans migration, et avec la distribution complète (p50, p99, p99.9, max). Les pics viennent souvent du réveil, de la préemption, des IRQ, des TLB shootdowns ou du throttling, pas du protocole lui-même. Le TP associé mesure un anneau SPSC et compare alignement, capacité, batch et placement.
+
+Pièges fréquents : tester sur x86 et conclure que `relaxed` suffit ; utiliser `volatile` comme drapeau ; mettre `relaxed` partout et perdre la visibilité des données ; oublier le `release` sur `tail` ou le `acquire` sur `head` ; placer `head` et `tail` sur la même ligne ; utiliser une capacité non puissance de deux avec un masque ; mal écrire la condition de plein (débordement silencieux) ; copier des objets non trivialement copiables ; oublier la politique de backpressure ; mesurer avec les deux threads sur le même cœur physique SMT ; ou comparer des débits sans vérifier la charge et la fréquence. Un dernier piège : croire qu'un `seq_cst` global est nécessaire partout ; il sérialise des opérations qui n'en ont pas besoin et coûte plus cher sans améliorer la correction si les paires `release`/`acquire` sont correctes.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Relier le modèle mémoire C++/C et le matériel : `relaxed`, `acquire`, `release`, `seq_cst`, barrières et dépendances.
+- Choisir entre verrous, atomiques, files sans verrou et passage de messages selon le chemin critique.
+- Concevoir un anneau SPSC sans contention, calculer sa capacité, gérer les sauts de séquence, le warm-up et le retour à la ligne.
+- Comprendre les coûts de la communication inter-cœurs : partage de lignes, transferts de cache, latence et débit.
+- Éviter les pièges : faux partage, ABA, torn reads, réordonnancement, débordement, absence de progrès, mesures biaisées.
+- Réaliser des mesures fiables de l'échange de messages entre deux cœurs.
+
+**Mise en pratique guidée**
+
+- **8.5 TP associé : Mesurer un anneau SPSC** — implémenter un anneau SPSC, mesurer la latence et le débit entre deux cœurs, et observer l'effet du batch, de la taille et du placement.
+  - Étapes : Programme complet prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi un `release`/`acquire` est-il nécessaire entre l'écriture des données et la publication d'un index ?
+2. Pourquoi `volatile` ne suffit-il pas pour un drapeau partagé entre threads ?
+3. Pourquoi un anneau MPSC est-il plus difficile qu'un SPSC, et comment éviter cette complexité en HFT ?
+4. Pourquoi un compteur atomique global peut-il devenir un goulot d'étranglement, et quelle est l'alternative ?
+5. Pourquoi `head` et `tail` doivent-ils être sur des lignes différentes ?
+6. Que mesure un ping-pong entre cœurs, et que ne mesure-t-il pas ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que sans relation happens-before, le consommateur pourrait voir l'index avant que les données ne soient visibles, ou le compilateur/CPU pourrait réordonner les accès
+    - `release` publie les écritures précédentes, `acquire` garantit que le consommateur les voit après avoir lu l'index.
+
+2. Parce que `volatile` ne garantit ni atomicité, ni ordonnancement entre threads, ni synchronisation :
+    - Il ne fait qu'empêcher certaines optimisations.
+    - Il faut `std::atomic` (ou équivalent) avec des ordres adaptés.
+
+3. Parce que plusieurs producteurs doivent se coordonner pour réserver des emplacements sans se marcher dessus (CAS, ABA, mémoire réutilisée), ce qui ajoute de la contention et de la complexité
+    - En HFT, on préfère des files SPSC par paire de threads, du sharding ou un unique propriétaire de l'état.
+
+4. Parce que tous les cœurs écrivent la même ligne de cache, ce qui provoque des invalidations et des transferts à chaque incrément :
+    - On utilise des compteurs par cœur (shardés) agrégés hors du hot path.
+
+5. Parce que le producteur écrit `head` et le consommateur écrit `tail` :
+    - Sur la même ligne, chaque écriture invalide la ligne chez l'autre, créant du false sharing et des ralentissements.
+
+6. Il mesure le coût d'un aller-retour de communication et de cohérence entre deux cœurs :
+    - Il ne mesure pas la latence applicative de bout en bout, le débit, ni le coût du traitement des messages.
+
+
+> **À retenir**
+> - **Un écrivain par donnée**, et des messages plutôt que des états partagés mutables.
+> - **`release`/`acquire`** pour publier et consommer ; `relaxed` pour les indices internes quand les barrières sont correctement placées.
+> - **SPSC** est le choix sûr pour une communication point à point ; alignez les indices, évitez le false sharing.
+> - **Batch, même socket, cœurs dédiés** ; mesurez les distributions de latence et le débit, pas seulement la moyenne.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Relier le modèle mémoire C++/C et le matériel : `relaxed`, `acquire`, `release`, `seq_cst`, barrières et dépendances.
@@ -362,3 +480,4 @@ Vérifiez d'abord que `ordre=ok` et que le débit est stable sur plusieurs exéc
 > - **`release`/`acquire`** pour publier et consommer ; `relaxed` pour les indices internes quand les barrières sont correctement placées.
 > - **SPSC** est le choix sûr pour une communication point à point ; alignez les indices, évitez le false sharing.
 > - **Batch, même socket, cœurs dédiés** ; mesurez les distributions de latence et le débit, pas seulement la moyenne.
+<!-- DETAIL:FIN -->

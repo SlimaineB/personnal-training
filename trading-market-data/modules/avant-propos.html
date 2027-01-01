@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Avant-propos : mode d&#x27;emploi | Trading &amp; Market Data Infrastructure">
 <meta name="twitter:description" content="Avant-propos : mode d&#x27;emploi (Trading &amp; Market Data Infrastructure) : Ce cours s&#x27;adresse aux ingénieurs qui construisent ou exploitent une infrastructure de…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Avant-propos : mode d'emploi", "description": "Avant-propos : mode d'emploi (Trading & Market Data Infrastructure) : Ce cours s'adresse aux ingénieurs qui construisent ou exploitent une infrastructure de…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/avant-propos.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/avant-propos.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "Avant-propos : mode d'emploi", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/avant-propos.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Trading &amp; Market Data Infrastructure <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,175 +46,180 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="#top">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Panorama du trading et de l&#x27;infrastructure</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-modele-de-capacite">1.1 Modèle de capacité</a></li>
-<li><a href="module-01.html#12-tp-1-modele-de-flux-et-budget">1.2 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="module-01.html#13-quiz">1.3 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : FIX, FIXT, SBE, ITCH et OUCH</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-securite-et-controle-des-messages">2.1 Sécurité et contrôle des messages</a></li>
-<li><a href="module-02.html#22-tp-2-construire-et-parser-un-message-fix">2.2 TP 2 : Construire et parser un message FIX</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Market data, multicast et carnets d&#x27;ordres</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-sequences-gaps-et-recuperation">3.1 Séquences, gaps et récupération</a></li>
-<li><a href="module-03.html#32-tp-3-reconstruire-un-carnet">3.2 TP 3 : Reconstruire un carnet</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Order entry, gateways et contrôles de risque</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-cycle-de-vie-idempotence-et-reconciliation">4.1 Cycle de vie, idempotence et réconciliation</a></li>
-<li><a href="module-04.html#42-tp-4-chaine-de-controles-pre-trade">4.2 TP 4 : Chaîne de contrôles pré-trade</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Stockage et traitement des ticks</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-schema-qualite-et-rejeu">5.1 Schéma, qualité et rejeu</a></li>
-<li><a href="module-05.html#52-tp-5-ecrire-relire-et-agreger-des-ticks">5.2 TP 5 : Écrire, relire et agréger des ticks</a></li>
-<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Temps et latence de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-definir-les-metriques-et-les-slo">6.1 Définir les métriques et les SLO</a></li>
-<li><a href="module-06.html#62-tp-6-latence-tick-to-trade">6.2 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Déploiement et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-changement-verifications-et-rollback">7.1 Changement, vérifications et rollback</a></li>
-<li><a href="module-07.html#72-atelier-valider-un-plan-de-deploiement">7.2 Atelier : Valider un plan de déploiement</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Résilience, incident et conformité</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-reconciliation-preuves-et-incident">8.1 Réconciliation, preuves et incident</a></li>
-<li><a href="module-08.html#82-atelier-qualifier-un-incident">8.2 Atelier : Qualifier un incident</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité des systèmes de trading</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-detection-reponse-et-preuves">9.1 Détection, réponse et preuves</a></li>
-<li><a href="module-09.html#92-atelier-auditer-une-configuration">9.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-rejeu-preuves-et-runbook">10.1 Rejeu, preuves et runbook</a></li>
-<li><a href="module-10.html#102-atelier-valider-les-preuves-finales">10.2 Atelier : Valider les preuves finales</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Trading &amp; Market Data Infrastructure</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
-<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé : Partie 1 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé : Partie 2 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé : Partie 3 (40 points)</a></li>
-<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
-<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-conception-dune-plateforme">B.1 Checklist de conception d&#x27;une plateforme</a></li>
-<li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
-<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
-<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
-<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#standards-et-documentation">Standards et documentation</a></li>
-<li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
-<li><a href="annexe-c.html#outils">Outils</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire messages et commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-champs-fix-frequents">D.1 Champs FIX fréquents</a></li>
-<li><a href="annexe-d.html#d2-squelette-de-message-fix">D.2 Squelette de message FIX</a></li>
-<li><a href="annexe-d.html#d3-commandes-dexploitation">D.3 Commandes d&#x27;exploitation</a></li>
-<li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
-<li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
-<li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
-<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
-<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
-<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
-<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
-<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-modele-de-flux-et-budget">E.1 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="annexe-e.html#e2-tp-2-message-fix">E.2 TP 2 : Message FIX</a></li>
-<li><a href="annexe-e.html#e3-tp-3-carnet">E.3 TP 3 : Carnet</a></li>
-<li><a href="annexe-e.html#e4-tp-4-controles-pre-trade">E.4 TP 4 : Contrôles pré-trade</a></li>
-<li><a href="annexe-e.html#e5-tp-5-ticks-parquet">E.5 TP 5 : Ticks Parquet</a></li>
-<li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires : corrigés détaillés</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : trading-market-data</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Avant-propos : mode d&#x27;emploi</span></p>
-<h1 id="avant-propos-mode-demploi">Avant-propos : mode d'emploi</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="#les-principes-directeurs">Les principes directeurs</a></li></ul></details>
-<p>Ce cours s'adresse aux ingénieurs qui construisent ou exploitent une infrastructure de trading : market data, passerelles d'ordres, stockage de ticks, supervision et sécurité. Il relie les <strong>protocoles</strong> (FIX, SBE, ITCH, OUCH), les <strong>flux</strong> (multicast, order books), les <strong>contrôles</strong> (risk, conformité), le <strong>stockage</strong> (Parquet, Kafka) et l'<strong>exploitation</strong> (latence, incidents, runbook). L'objectif n'est pas de réimplémenter un matching engine, mais de comprendre les contrats, les points de rupture et les décisions d'architecture qui rendent une plateforme fiable et défendable.</p>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Avant-propos : mode d&#x27;emploi</span></p>
+    <h1>Avant-propos : mode d&#x27;emploi</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="avant-propos--en-bref">En bref</h2>
+<p>Ce cours s'adresse aux ingénieurs qui construisent ou exploitent une infrastructure de trading : market data, passerelles d'ordres, stockage de ticks, supervision et sécurité. Il relie les <strong>protocoles</strong> (FIX, SBE, ITCH, OUCH), les <strong>flux</strong> (multicast, order books), les <strong>contrôles</strong> (risk, conformité), le <strong>stockage</strong> (Parquet, Kafka) et l'<strong>exploitation</strong> (latence, incidents, runbook). L'objectif n'est pas de réimplémenter un matching engine, mais de comprendre les contrats, les points de rupture et les décisions d'architecture qui rendent une plateforme fiable et défendable. Le fil rouge est une plateforme de trading multi-venues : ingestion de market data, reconstruction de carnets, passerelle d'ordres FIX, contrôles pré-trade, journal d'audit, stockage de ticks et supervision. Chaque module ajoute une couche : panorama, protocoles, market data, ordres et risk, stockage, temps et latence, déploiement, résilience et conformité, sécurité, puis projet final. Les exemples Python 3.10 sont exécutables avec des données synthétiques ; les connexions réelles à un exchange, à Kafka ou à un broker ne sont jamais exécutées dans le support.</p>
+<h2 id="avant-propos--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>Parcours et travaux pratiques</li>
+<li>Les principes directeurs</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p>Ce cours s'adresse aux ingénieurs qui construisent ou exploitent une infrastructure de trading : market data, passerelles d'ordres, stockage de ticks, supervision et sécurité. Il relie les <strong>protocoles</strong> (FIX, SBE, ITCH, OUCH), les <strong>flux</strong> (multicast, order books), les <strong>contrôles</strong> (risk, conformité), le <strong>stockage</strong> (Parquet, Kafka) et l'<strong>exploitation</strong> (latence, incidents, runbook). L'objectif n'est pas de réimplémenter un matching engine, mais de comprendre les contrats, les points de rupture et les décisions d'architecture qui rendent une plateforme fiable et défendable.</p>
 <p>Le fil rouge est une plateforme de trading multi-venues : ingestion de market data, reconstruction de carnets, passerelle d'ordres FIX, contrôles pré-trade, journal d'audit, stockage de ticks et supervision. Chaque module ajoute une couche : panorama, protocoles, market data, ordres et risk, stockage, temps et latence, déploiement, résilience et conformité, sécurité, puis projet final. Les exemples Python 3.10 sont exécutables avec des données synthétiques ; les connexions réelles à un exchange, à Kafka ou à un broker ne sont jamais exécutées dans le support.</p>
 <blockquote>
 <p><strong>Avertissement</strong>
 Les systèmes de trading manipulent de l'argent, des ordres et des données réglementées. Les exemples sont pédagogiques et ne constituent ni un conseil d'investissement ni une implémentation certifiée. Ne testez jamais une passerelle, un contrôle de risque ou un changement de protocole sur une connexion de production sans environnement de recette, limites, kill switch et procédure de rollback.</p>
 </blockquote>
 <p><strong>Durée</strong> : environ 40 heures, TP inclus, plus 2 heures d'examen blanc. <strong>Niveau</strong> : intermédiaire à avancé. <strong>Prérequis</strong> : Linux, réseau TCP/IP, Python, notions de finance de marché et de données.</p>
-<h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
-<div class="table-wrap"><table>
+<h3 id="avant-propos--detail--parcours-et-travaux-pratiques">Parcours et travaux pratiques</h3>
+<table>
 <thead>
 <tr>
 <th>Module</th>
@@ -273,9 +279,9 @@ Les systèmes de trading manipulent de l'argent, des ordres et des données rég
 <td>Atelier final</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Les corrigés des TP, ateliers et de l'examen sont en <strong>annexe E</strong>. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie (C) et un aide-mémoire des messages et commandes (D).</p>
-<h2 id="les-principes-directeurs">Les principes directeurs</h2>
+<h3 id="avant-propos--detail--les-principes-directeurs">Les principes directeurs</h3>
 <ol>
 <li><strong>Un ordre est un contrat.</strong> Chaque message a une sémantique, un identifiant, un état et une trace. L'idempotence et la réconciliation ne sont pas optionnelles.</li>
 <li><strong>La donnée de marché est périssable.</strong> Un prix tardif peut être plus dangereux qu'une absence de prix ; la fraîcheur et la séquence font partie de la donnée.</li>
@@ -288,8 +294,8 @@ Les systèmes de trading manipulent de l'argent, des ordres et des données rég
 <li><strong>L'exploitation fait partie du produit.</strong> Runbook, basculement, supervision et rollback sont livrés avec le code.</li>
 <li><strong>Mesurez, puis décidez.</strong> Un benchmark sans charge, sans horloge et sans distribution n'est pas une preuve.</li>
 </ol>
-<p>À la fin du cours, vous devez être capable de décrire un flux de market data, parser et contrôler des messages FIX, reconstruire un carnet, appliquer des contrôles pré-trade, stocker et rejouer des ticks, mesurer une latence tick-to-trade, préparer un déploiement et répondre à un incident avec des preuves.</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 : Panorama du trading et de l&#x27;infrastructure →</a></nav>
+<p>À la fin du cours, vous devez être capable de décrire un flux de market data, parser et contrôler des messages FIX, reconstruire un carnet, appliquer des contrôles pré-trade, stocker et rejouer des ticks, mesurer une latence tick-to-trade, préparer un déploiement et répondre à un incident avec des preuves.</p></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 : Panorama du trading et de l&#x27;infrastructure →</a></nav>
   </main>
   <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

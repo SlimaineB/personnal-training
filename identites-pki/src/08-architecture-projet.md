@@ -1,5 +1,114 @@
 # Module 8 : Architecture de plateforme et projet final
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Une architecture d'identité n'est pas une collection d'outils : c'est un ensemble de décisions cohérentes sur qui émet quelle identité, pour qui, combien de temps, vers quelle audience, avec quelle politique, quelle preuve d'audit et quelle procédure de révocation. Le dernier module assemble PKI, coffre, identités de charge, KMS et OIDC en une plateforme de salle de marché, en explicite les frontières de confiance et les compromis, et les valide par un projet exécutable avec des tests négatifs. Un schéma sans propriétaires, sans flux de données ni modes de défaillance ne guide personne.
+
+## 2. L'intuition
+
+> **À retenir** : une plateforme d'identités est un système sociotechnique : identités séparées par usage, preuves courtes et vérifiables, autorisation au plus près de la ressource, frontières explicites, politique comme code, observabilité et plans de panne. Commencez petit, testez les refus et la rotation, documentez les compromis, puis élargissez.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 8 : Architecture de plateforme et projet final](assets/parcours/08-architecture-projet.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 Principes d'architecture**
+- **8.2 Architecture de référence et flux principaux**
+- **8.3 Frontières de confiance, menaces et Kubernetes**
+- **8.4 Revue d'architecture, passage en production et projet final**
+
+## 4. Le mécanisme réel
+
+### 8.1 Principes d'architecture
+
+Huit principes structurent la conception. Premièrement, séparer les identités par usage : humains via SSO OIDC et MFA, charges via SVID, certificats courts ou ServiceAccount projeté, machines via TPM ou attestation, administrateurs via accès privilégié et double contrôle ; ne jamais partager un secret entre plusieurs usages. Deuxièmement, préférer les identités éphémères et vérifiables ; une durée de vie longue doit être justifiée et compensée par la révocation et la surveillance. Troisièmement, authentifier avant d'autoriser et autoriser au plus près de la ressource : la passerelle authentifie et relaie une preuve, l'API vérifie elle-même le jeton et l'identité de la charge, sans jamais faire confiance à un en-tête `X-User` non signé. Quatrièmement, établir des frontières explicites (réseau, cluster, namespace, environnement, HSM) ; chaque franchissement exige une identité, un chiffrement en transit et une politique.
+
+Cinquièmement, minimiser les privilèges et les données : scopes étroits, audiences par API, politiques par chemin, secrets à lecture limitée, aucun root token en usage courant. Sixièmement, rendre les décisions observables : journaliser émissions, refus, rotations et accès sensibles, alerter sur les anomalies et conserver les preuves. Septièmement, concevoir pour la rotation et la panne : toute clé, tout certificat et tout jeton expirent, et l'architecture prévoit le renouvellement, la révocation, le mode dégradé et la restauration. Huitièmement, documenter les compromis dans un **ADR** (Architecture Decision Record) court : contexte, options, décision, conséquences, statut et date de revue. Un compromis non écrit se redécouvre six mois plus tard comme une surprise.
+
+La **défense en profondeur** empile des contrôles indépendants (mTLS, jeton utilisateur, politique, chiffrement, audit) pour qu'une défaillance unique ne donne pas tout accès ; elle ne consiste pas à dupliquer des contrôles qui dépendent du même composant ou du même secret. Le **zéro confiance** signifie que chaque requête est authentifiée et autorisée selon des politiques dynamiques, sans privilège implicite lié au réseau ; mal compris, il pousse à tout complexifier, alors qu'en pratique on commence par l'inventaire, le moindre privilège et les identités fortes. La **politique comme code** versionne politiques, rôles, configurations et tests, revus et déployés par pipeline, au lieu de modifier une politique en urgence dans une interface sans traçabilité.
+
+### 8.2 Architecture de référence et flux principaux
+
+Dans une plateforme de marché, l'IdP (par exemple Keycloak) authentifie les humains, gère MFA, sessions, fédération, rôles applicatifs et cycle de vie. SPIRE, ou une identité de charge équivalente, délivre des SVID X.509 et JWT courts aux charges selon leurs attributs d'exécution ; le serveur est la racine d'identité de charge et l'agent est local au nœud. Vault ou OpenBao stocke et délivre les secrets dynamiques, émet des certificats internes, fournit Transit pour le chiffrement applicatif et journalise les accès. Le KMS ou HSM protège les clés racine (CA, clés de scellement du coffre, clés maîtresses) hors du logiciel applicatif, avec quorum et sauvegardes. La passerelle ou BFF termine OIDC pour les humains, garde les jetons côté serveur et appelle les API avec sa propre identité de charge, sans faire confiance aveuglément aux en-têtes entrants. L'API vérifie l'identité de la charge et le jeton utilisateur, applique les règles métier et journalise les décisions. L'observabilité et le SIEM collectent journaux d'audit, métriques et traces, détectent les anomalies et conservent les preuves.
+
+Cinq flux structurent les échanges. Pour un humain vers la passerelle puis l'API, l'utilisateur s'authentifie via OIDC et PKCE avec MFA ; la passerelle valide l'ID token, crée une session, obtient un access token pour l'API cible, puis appelle l'API en mTLS avec son SVID ; l'API valide les deux preuves et applique les autorisations. Pour un service vers un service, le service appelant obtient un SVID SPIRE ou un secret dynamique court, et l'API vérifie l'identité de la charge et la politique (chemin, méthode, audience). Pour le chiffrement au repos, les données sensibles sont chiffrées avec une DEK AES-256-GCM, la DEK est enveloppée par une KEK dans Transit ou le KMS, seuls les services autorisés peuvent déchiffrer et chaque déchiffrement est audité ; la séparation des politiques empêche le service de lecture d'écrire ou d'administrer la clé. Pour l'administration, les accès humains privilégiés passent par un bastion, MFA, double contrôle pour les opérations critiques et enregistrement des sessions, sans root token permanent. Pour l'incident, on révoque l'identité concernée (SVID, certificat, jeton), on fait tourner les secrets exposés, on analyse les journaux, on communique et on capitalise.
+
+L'analogie de l'aéroport reste utile : plusieurs portiques (les services), des passeports et badges (certificats, jetons), un contrôle central (IdP, SPIRE), un coffre de clés (HSM, Vault), des zones séparées (frontières de confiance) et une tour de contrôle (audit, supervision). Ajouter un portique sans badge cohérent crée une faille ; multiplier les badges sans registre crée de la confusion. L'architecture décide quels badges sont acceptés à quelle porte, qui les émet, combien de temps ils valent et comment on réagit quand un badge est perdu. Elle doit permettre de répondre en quelques minutes à trois questions : qui appelle quoi, avec quelle preuve d'identité, et comment couper l'accès sans arrêter l'activité légitime.
+
+### 8.3 Frontières de confiance, menaces et Kubernetes
+
+Les zones de confiance se définissent par les hypothèses de sécurité qui y règnent. Internet et les partenaires sont non fiables : terminaison TLS, WAF, limitation de débit et aucun accès direct aux coffres. La DMZ applicative contient les passerelles et API exposées, avec identités courtes, politiques strictes et journaux complets. Le réseau de trading et de back-office héberge les services critiques, avec mTLS obligatoire, segmentation et absence d'accès admin latéral. La zone d'administration regroupe bastion, CI/CD, coffres, serveur SPIRE et IdP, avec accès humain fort, double contrôle et traçabilité renforcée. La zone cryptographique (HSM, KMS, cérémonies, sauvegardes) impose un accès physique et logique restreint et un quorum. Un pare-feu ne suffit pas : une identité compromise à l'intérieur traverse les frontières logiques.
+
+STRIDE applique ce raisonnement aux menaces. Pour l'usurpation, un Pod vole le SVID d'un autre et appelle l'API : les contrôles sont l'attestation SPIRE par sélecteurs, des SVID courts, la vérification de l'audience ou de l'URI SAN et des politiques par identité, avec pour test le refus 403 d'un SVID étranger. Pour l'altération, la signature JWT, la liste blanche d'algorithmes et des politiques versionnées et revues protègent contre la modification d'un jeton ou d'une configuration, testées par le rejet d'un jeton modifié et la détection d'une politique changée hors pipeline. Pour la répudiation, l'audit horodaté, le `sub` stable, la corrélation de requête et la centralisation immuable permettent de retrouver une action. Pour la divulgation, coffre, scan de secrets, rédaction des journaux, chiffrement au repos et moindre privilège limitent la fuite, testés avec un secret factice détecté dans Git. Pour le déni de service, la redondance, les caches bornés, les modes dégradés, les sauvegardes testées et la limitation de débit protègent l'IdP ou le coffre, testés par une panne contrôlée. Pour l'élévation de privilèges, des politiques séparées, des jetons courts et le refus par défaut bloquent un service de lecture qui tente de faire tourner une clé ou de lire des secrets d'administration, testés par un accès croisé qui doit renvoyer 403.
+
+Sur Kubernetes, répartissez les responsabilités sans les mélanger. L'identité humaine passe par OIDC de l'IdP vers l'API server pour `kubectl` et vers les applications via un BFF ou `oauth2-proxy` ; les groupes OIDC sont mappés en RBAC, pas en liaison de rôle sauvage. L'identité de charge vient de SPIRE ou d'un équivalent cloud, avec des entrées fondées sur le ServiceAccount, le namespace, les labels et l'image vérifiée ; les SVID sont montés via la Workload API ou CSI, et les secrets applicatifs sont des secrets dynamiques Vault avec authentification Kubernetes ou JWT fédéré. La PKI interne utilise cert-manager avec une CA interne (Vault PKI, SPIFFE ou autorité d'entreprise), rotation automatique, durée courte et surveillance des échecs de renouvellement. Le chiffrement applicatif passe par Transit ou le KMS via un sidecar ou une bibliothèque, avec politiques par service et audit des déchiffrements ; ne stockez jamais de DEK en clair dans une ConfigMap. Un Secret Kubernetes n'est pas un coffre : utilisez-le comme projection éphémère d'une source de vérité (Vault Agent, External Secrets avec identité de charge forte) et chiffrez etcd au repos. Ajoutez images signées, politiques d'admission, NetworkPolicies en refus par défaut, mTLS service à service et aucun accès direct au plan de contrôle. L'audit Kubernetes, l'audit du coffre, les journaux SPIRE et ceux de l'IdP sont corrélés dans le SIEM, avec alertes sur les créations de rôles, lectures massives de secrets, échecs d'authentification et renouvellements anormaux. Séparez les clusters ou namespaces par niveau de risque : un développement compromis ne doit pas pouvoir obtenir une identité de production.
+
+### 8.4 Revue d'architecture, passage en production et projet final
+
+Avant de déployer une telle plateforme, organizez une revue avec sécurité, plateforme, exploitation et une partie prenante métier. Une grille simple couvre plusieurs axes avec une preuve attendue pour chacun. Sur l'identité : qui émet quoi, pour qui, combien de temps, avec un inventaire des identités et propriétaires à jour. Sur le moindre privilège : un service peut-il lire les secrets d'un autre ou administrer sa clé, avec à l'appui des politiques et des tests de refus croisés. Sur la disponibilité : que se passe-t-il si l'IdP, le coffre ou SPIRE tombe pendant 30 minutes ou 4 heures, avec scénario de panne testé et RTO/RPO validés. Sur la révocation : en combien de temps coupe-t-on un accès compromis, avec un exercice chronométré. Sur l'audit : peut-on reconstituer une action et la conserver, avec requête SIEM, rétention et intégrité. Sur le changement : comment déploie-t-on une politique ou une clé, avec pipeline, revue, retour arrière et tests. Sur les tiers : que se passe-t-il si un fournisseur change ses tarifs ou arrête un service, avec plan de sortie, formats ouverts et export des clés et données. Sur la réglementation : les obligations DORA, NIS2 et locales sont-elles couvertes, avec registre des risques, procédures de notification et tests.
+
+Le **projet final** du cours rassemble ces briques dans une plateforme de données de marché : une PKI interne, un coffre pour les secrets et certificats, des identités de charge SPIRE, un chiffrement d'enveloppe KEK/DEK et un fournisseur OIDC pour les humains. La démarche attendue n'est pas de tout déployer d'un coup, mais de commencer par un périmètre pilote (une API, un cas d'usage), d'instrumenter avant d'élargir, de migrer les secrets statiques progressivement, de garder une période de double fonctionnement puis d'éliminer les anciens chemins. Ne mélangez pas migration et refonte fonctionnelle majeure : en cas d'incident, il faut pouvoir revenir en arrière. Les tests négatifs sont aussi importants que les tests positifs : un SVID d'un autre service doit être refusé, un jeton avec la mauvaise audience doit être refusé, un service de lecture ne doit pas pouvoir faire tourner la KEK, un secret factice doit être détecté, une révocation doit être effective avant la fin de l'exercice.
+
+Les questions de revue à poser sans relâche sont simples : quel est l'actif le plus critique et quel est son chemin d'accès minimal ? Qui peut émettre une identité de charge et comment un attaquant pourrait-il en obtenir une ? Que se passe-t-il si l'IdP, le coffre, SPIRE ou le HSM est indisponible 30 minutes, puis 4 heures ? Peut-on révoquer en moins de cinq minutes l'accès d'un service compromis, d'un utilisateur parti ou d'un certificat fuité ? Où sont les secrets en clair pendant le transit et au repos, et qui peut les lire ? Quels journaux permettent de reconstituer une action et pendant combien de temps ? Quelles sont les dépendances fournisseurs et comment sortir d'un fournisseur ? Un schéma n'est une architecture de sécurité que lorsque chaque flux possède une identité, une politique, une preuve d'audit et une procédure de révocation.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- assembler dans un laboratoire une plateforme minimale mais réaliste : une API de positions exige à la fois une identité de charge mTLS (certificat avec URI SAN SPIFFE émis par une PKI interne) et un jeton utilisateur OIDC valide avec la bonne audience ; les positions sont chiffrées par enveloppe avec Transit ; les accès sont audités ; des tests négatifs prouvent les refus ; un dossier d'architecture et un runbook d'incident sont livrés.
+
+**Mise en pratique guidée**
+
+- **8.5 TP 6 : Projet final : plateforme de données de marché** — assembler dans un laboratoire une plateforme minimale mais réaliste : une API de positions exige à la fois une identité de charge mTLS (certificat avec URI SAN SPIFFE émis par une PKI interne) et un jeton utilisateur OIDC valide avec la bonne audience ; les positions sont chiffrées par enveloppe avec Transit ; les accès sont audités ; des tests négatifs prouvent les refus ; un dossier d'architecture et un runbook d'incident sont livrés.
+  - Étapes : Objectif et prérequis · Étape 1 : Démarrer OpenBao et préparer PKI, Transit et audit · Étape 2 : Chiffrer les positions avec enveloppe et jeton Transit restreint · Étape 3 : Démarrer Keycloak et obtenir un jeton utilisateur OIDC
+
+## 6. La vérification
+
+1. **Pourquoi une API doit-elle vérifier à la fois l'identité de la charge (mTLS/SVID) et le jeton utilisateur OIDC ?**
+   - A. Parce que l'un prouve le service appelant et l'autre l'utilisateur et ses droits ; une défaillance d'un contrôle ne donne pas tout accès.
+   - B. Pour ralentir les requêtes.
+   - C. Parce que mTLS remplace la signature JWT.
+   - D. Parce que les jetons OIDC ne sont pas signés.
+
+2. **Quel est l'intérêt d'un URI SAN `spiffe://...` dans un certificat de charge de travail ?**
+   - A. Chiffrer le certificat.
+   - B. Remplacer la date d'expiration.
+   - C. Porter une identité de charge vérifiable et stable, indépendante du nom DNS ou de l'IP.
+   - D. Permettre à tous les services de partager le même certificat.
+
+3. **Après rotation de la KEK Transit, pourquoi les données chiffrées restent-elles lisibles sans rechiffrement complet ?**
+   - A. Parce que la KEK chiffre directement les positions.
+   - B. Parce que le chiffrement AES-GCM est réversible sans clé.
+   - C. Parce que la rotation supprime les anciennes clés immédiatement.
+   - D. Parce que les positions sont chiffrées par la DEK et que seule l'enveloppe de la DEK est mise à jour par `rewrap`.
+
+4. **Quel est le bon mode dégradé si l'IdP est indisponible pour une application de consultation en lecture seule ?**
+   - A. Désactiver l'authentification pour tout le monde sans limite.
+   - B. Utiliser une session locale courte déjà établie et limitée, avec contrôles compensatoires, journalisation renforcée et retour à la normale planifié.
+   - C. Donner le root token du coffre aux utilisateurs.
+   - D. Basculer toutes les écritures en accès anonyme.
+
+5. **Quel élément est le plus utile pour prouver qu'un accès a été révoqué en moins de cinq minutes ?**
+   - A. Un exercice chronométré avec journaux montrant la révocation, le refus effectif de l'ancien accès et la continuité du service légitime.
+   - B. Une politique signée affirmant que la révocation est rapide.
+   - C. Une capture d'écran de l'interface d'administration.
+   - D. Un fichier README décrivant l'architecture.
+
+<details><summary>Réponses</summary>
+
+1. **A.** mTLS/SVID authentifie la charge de travail ; le jeton OIDC authentifie l'utilisateur et porte ses rôles/scopes. La combinaison est une défense en profondeur : un service compromis sans jeton utilisateur valide ou un jeton volé sans identité de charge autorisée ne suffit pas.
+2. **C.** L'URI SAN SPIFFE identifie la charge de façon stable et vérifiable, indépendamment de l'adresse réseau. Il ne chiffre rien et ne remplace ni l'expiration ni la révocation ; chaque charge doit avoir sa propre identité.
+3. **D.** Les positions sont chiffrées avec une DEK AES-GCM ; la KEK ne protège que l'enveloppe de la DEK. `rewrap` ré-enveloppe la DEK avec la nouvelle version de KEK, les données restent inchangées. Les anciennes versions de clés sont conservées le temps de la transition.
+4. **B.** Un mode dégradé doit être explicite, limité dans le temps et compensé : sessions courtes, lecture seule, journalisation renforcée, approbation et retour à la normale. Désactiver l'authentification ou donner des privilèges admin n'est pas un mode dégradé acceptable.
+5. **A.** La preuve est un test réel chronométré, avec journaux et vérification que l'ancien accès est refusé et que le service légitime continue. Une politique ou une capture d'écran ne démontre pas l'effectivité.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 8.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -607,3 +716,4 @@ Avant de déployer une telle plateforme, organisez une revue avec sécurité, pl
 5. **A.** La preuve est un test réel chronométré, avec journaux et vérification que l'ancien accès est refusé et que le service légitime continue. Une politique ou une capture d'écran ne démontre pas l'effectivité.
 
 </details>
+<!-- DETAIL:FIN -->

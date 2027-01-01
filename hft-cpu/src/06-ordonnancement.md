@@ -1,5 +1,139 @@
 # Module 6 : Ordonnancement, isolation et interruptions
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un thread critique ne s'exécute jamais seul : il partage son cœur avec l'ordonnanceur, les interruptions matérielles, les softirqs, les threads noyau et le tick du système. Même un code parfaitement optimisé produit une queue de latence inacceptable s'il subit une IRQ réseau mal routée, une migration ou un réveil de kworker. Ce chapitre décrit ce qui peut interrompre un thread, les modèles d'ordonnancement Linux, les mécanismes d'isolation (`isolcpus`, `nohz_full`, `rcu_nocbs`), le routage des IRQ et les méthodes pour mesurer le bruit résiduel. L'objectif est de distinguer **isolation** (ne pas être dérangé) et **ordonnancement** (être choisi au bon moment) : les deux sont nécessaires.
+
+## 2. L'intuition
+
+> **À retenir** : un thread critique partage son cœur avec IRQ, softirqs, kthreads, tick et ordonnanceur ; le coût d'une interruption inclut les caches et le TLB froids ; `isolcpus`, `nohz_full` et `rcu_nocbs` vont ensemble et se vérifient par la mesure ; les IRQ et `irqbalance` doivent être routés hors du cœur critique ; et `cyclictest`, `ftrace`/`bpftrace` et un banc de bout en bout sont nécessaires pour prouver le silence obtenu.
+
+## 3. La construction mentale
+
+![Ordonnancement, interruptions et cœur isolé](assets/diagrams/ordonnancement.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Ce qui peut interrompre votre thread**
+- **7.2 Ordonnancement Linux en bref**
+- **7.3 Isolation : `isolcpus`, `nohz_full`, `rcu_nocbs`**
+- **7.4 Interruptions réseau et routage IRQ**
+- **7.5 Mesurer le bruit et conclure**
+
+## 4. Le mécanisme réel
+
+### 7.1 Ce qui peut interrompre votre thread
+
+Sur un cœur donné, un thread subit plusieurs familles d'événements. Les **interruptions matérielles** (IRQ) proviennent du réseau, du stockage, des timers et des **IPI** (*Inter-Processor Interrupts*) envoyées par d'autres cœurs (réveil, TLB shootdown, arrêt). Les **NMI** (*Non-Maskable Interrupts*) sont utilisées par le noyau et le PMU ; les **SMI** (*System Management Interrupts*) sont des interruptions du firmware (gestion thermique, BMC) totalement invisibles au noyau et capables de geler tous les cœurs pendant des microsecondes ou plus. Les **softirqs** et tasklets traitent le réseau, le block, les timers et RCU de manière différée, soit au retour d'IRQ, soit dans `ksoftirqd/N`. Les **kthreads** (`kworker`, `ksoftirqd`, `rcuop`, `rcuc`, `khugepaged`, `kcompactd`, `migration`, watchdog) peuvent être réveillés sur le cœur critique. Enfin viennent les **réveils de threads** et préemptions par l'ordonnanceur, les **défauts** (page fault, TLB shootdown, allocation) et les effets de la **virtualisation** (steal time, co-tenants).
+
+Le coût d'une interruption dépasse largement la durée du gestionnaire. Quand une IRQ arrive, le matériel sauve un contexte minimal, saute vers le vecteur, le noyau exécute le top-half puis éventuellement un softirq, et revient. Le thread perd non seulement les cycles du gestionnaire, mais aussi la chaleur de son état : des lignes L1/L2 et des entrées TLB peuvent être évincées par le code du noyau, le prédicteur de branche a été entraîné sur un autre flux et le pipeline a été vidé. Un scénario typique : un thread traite un paquet en 400 ns, une IRQ réseau sur le même cœur dure 2 µs, puis le thread reprend et paie 1 µs de cache froid ; le pic observé est de 3,4 µs alors que le gestionnaire ne représente que 2 µs. Un **context switch** coûte de même bien plus que les quelques centaines de cycles de sauvegarde des registres dès qu'on inclut le TLB, les caches et la prédiction.
+
+Suivons le chemin d'un paquet réseau jusqu'au réveil d'un thread endormi. La NIC écrit le paquet en mémoire par **DMA** (*Direct Memory Access*) et met à jour un descripteur dans un anneau. Elle émet une interruption **MSI-X** sur un vecteur routé vers un cœur : si c'est le cœur critique, la préemption est immédiate. Le top-half du pilote acquitte l'interruption et planifie un softirq `NET_RX`. Celui-ci s'exécute au retour d'IRQ ou dans `ksoftirqd`, parcourt les descripteurs, construit les `sk_buff` et remonte la pile jusqu'à `wake_up_process`. L'ordonnanceur rend le thread runnable, éventuellement envoie une IPI de reschedule vers le cœur cible, puis un context switch restaure le thread. La latence de bout en bout inclut toute cette chaîne, plus le cache froid au retour : sur un serveur chargé, elle dépasse facilement plusieurs microsecondes et sa queue dépend des IRQ et kthreads concurrents.
+
+Le **polling** court-circuite les étapes d'interruption et de réveil : le thread lit directement les complétions dans l'anneau DMA (DPDK, AF_XDP, `SO_BUSY_POLL`, `io_uring` avec `SQPOLL`). Il consomme 100 % d'un cœur mais supprime une file et un context switch. Le choix n'est pas idéologique : sur un flux rare, le polling gaspille un cœur ; sur un flux critique à forte fréquence, il retire un étage entier de la queue. Mesurez les deux modèles avec la distribution complète, pas seulement la moyenne.
+
+### 7.2 Ordonnancement Linux en bref
+
+Linux utilise **CFS/EEVDF** pour les tâches normales (`SCHED_OTHER`) : équité proportionnelle au poids (`nice` de -20 à 19) et échéances virtuelles pour EEVDF. Un thread runnable attend un cœur ; plus il y a de threads runnables que de cœurs, plus l'attente et le jitter augmentent. Les classes temps réel sont `SCHED_FIFO` (priorité stricte 1 à 99, le thread reste jusqu'à blocage, `sched_yield` ou préemption par plus prioritaire), `SCHED_RR` (même logique avec quantum) et `SCHED_DEADLINE` (budget `sched_runtime` par `sched_period` et échéance `sched_deadline`). Un thread `SCHED_FIFO` de priorité 80 s'exécute avant un `SCHED_OTHER` et avant un `SCHED_FIFO` de priorité 50 ; il peut affamer le système s'il ne dort jamais.
+
+Deux détails piègent souvent les déploiements. D'abord, le noyau limite par défaut le temps réel via `sched_rt_runtime_us` et `sched_rt_period_us` (souvent 950 ms sur 1 s) : un thread temps réel qui consomme 100 % d'un cœur peut être **throttlé** périodiquement, produisant une pause exactement là où on ne l'attendait pas. Vérifiez `/proc/sys/kernel/sched_rt_runtime_us` ; désactiver cette protection (`-1`) supprime le garde-fou et exige un watchdog externe et un mécanisme de sortie sûr. Ensuite, un cgroup avec `cpu.max` peut throttler aussi un thread temps réel ; ne limitez pas le cgroup du cœur critique. Un `SCHED_DEADLINE` n'est pas un temps réel dur de microcontrôleur : Linux standard ne garantit pas une borne absolue de latence d'IRQ.
+
+Les modèles HFT typiques sont au nombre de quatre. Le **busy-poll épinglé** en `SCHED_FIFO` (souvent priorité 50 à 80) sur un cœur isolé, qui poll la NIC ou une file sans dormir : c'est le plus déterministe, au prix d'un cœur par thread et d'une consommation élevée ; il exige un mécanisme d'arrêt sûr (watchdog, signal) car un blocage dans la boucle peut geler le cœur. Le **réveil par IRQ** est plus économe mais paie la chaîne ISR → softirq → wake-up → context switch, variable et plus lente. Le **temps réel périodique** (`SCHED_DEADLINE`) sert aux tâches avec budget et WCET connu. Le modèle **hybride** place I/O, logique non critique et supervision sur des cœurs partagés, et le chemin critique sur des cœurs isolés reliés par des anneaux sans verrou. Dans tous les cas : un cœur isolé = un thread critique ; pas d'appel bloquant, pas de verrou, pas d'allocation, pas de `print`, pas d'exception sur le hot path ; et `mlockall` pour éviter un défaut de page ou un swap dans un thread temps réel.
+
+### 7.3 Isolation : `isolcpus`, `nohz_full`, `rcu_nocbs`
+
+L'isolation se configure surtout par les paramètres de ligne de commande du noyau (GRUB), complétés à chaud par l'affinité et les cgroups. Quatre paramètres forment un ensemble cohérent. **`isolcpus=2-7`** retire les CPU listés de l'ordonnanceur général : les tâches normales n'y sont plus placées automatiquement, mais vos threads critiques doivent être **épinglés explicitement** (`taskset`, `sched_setaffinity`, cpuset). **`nohz_full=2-7`** arrête le tick périodique sur ces CPU lorsqu'une seule tâche utilisateur exécutable y tourne ; si un kthread, une IRQ ou une seconde tâche apparaît, le tick peut se réactiver. **`rcu_nocbs=2-7`** déporte les callbacks RCU vers des threads `rcuop`/`rcuoc` qui tournent ailleurs. **`irqaffinity=0-1`** oriente les IRQ et les threads noyau non affinités par défaut vers les CPU non isolés.
+
+```text
+GRUB_CMDLINE_LINUX="... isolcpus=2-7 nohz_full=2-7 rcu_nocbs=2-7 irqaffinity=0-1 \
+  processor.max_cstate=1 intel_idle.max_cstate=1"
+```
+
+Cette ligne est un exemple à adapter, pas une recette universelle : gardez toujours un ou deux cœurs non isolés pour le noyau, les IRQ et l'administration, et vérifiez la documentation de votre version de noyau, car les combinaisons et sous-options évoluent. `isolcpus` seul n'isole ni les IRQ, ni les timers, ni certains kthreads ; `nohz_full` sans `rcu_nocbs` laisse des callbacks RCU réveiller le cœur ; `nohz_full` avec une IRQ mal routée réactive le tick en continu. Le noyau a aussi des kthreads non déportables ou liés à des sous-systèmes (watchdogs, `khugepaged`, `kcompactd`) : vérifiez leur affinité ou désactivez ce qui n'est pas nécessaire avec discernement.
+
+La vérification est plus importante que la configuration :
+
+```bash
+cat /proc/cmdline
+cat /sys/devices/system/cpu/isolated
+cat /sys/devices/system/cpu/nohz_full
+ps -eo pid,psr,cls,rtprio,comm | grep -E 'rcu|migration|watchdog|ksoftirqd'
+grep -E 'timer|eth|mlx|nvme' /proc/interrupts
+```
+
+Lisez le résultat avec méfiance : `ps -eo psr` liste le dernier CPU d'exécution, pas une garantie, mais un `psr` égal au cœur isolé pour un kthread est un signal d'alerte. `nohz_full` effectif se voit dans les compteurs `timer` par CPU de `/proc/interrupts` et dans `/sys/devices/system/cpu/nohz_full`. Les profils `tuned` (`latency-performance`, `realtime`, `network-latency`) donnent une base (governor, THP, swappiness, IRQ), mais il faut inspecter ce qu'ils modifient et mesurer : un profil générique ne remplace pas une configuration testée pour votre NIC, CPU et BIOS. `nmi_watchdog=0` supprime des NMI périodiques au prix d'une moindre détection de blocages ; ne désactivez pas toute surveillance en production sans plan de reprise.
+
+### 7.4 Interruptions réseau et routage IRQ
+
+Pour qu'une NIC alimente un thread sur un cœur isolé, plusieurs architectures coexistent. En **polling pur**, le thread lit les complétions sans IRQ : DPDK, AF_XDP zéro-copie avec `XDP_TX`/`XDP_REDIRECT`, `SO_BUSY_POLL` (à régler avec `net.core.busy_poll` et `net.core.busy_read`, si le pilote expose `ndo_busy_poll`), ou `io_uring` en mode `SQPOLL`. En **IRQ classique**, la NIC émet des MSI-X routées vers un cœur choisi : déplacez-les hors du cœur critique en écrivant dans `/proc/irq/<n>/smp_affinity_list` (ou via `irqbalance` configuré, ou `ethtool -X`/`-L` pour les files RSS et les queues). Vérifiez que la NIC, ses queues et le cœur choisi sont sur le bon nœud NUMA.
+
+Attention à l'affinité automatique : `irqbalance` peut déplacer des IRQ après un réveil ou un changement de charge ; sur une machine HFT, on le désactive ou on le confine. Les IRQ des autres périphériques (NVMe, USB, management, BMC) doivent aussi être écartées des cœurs critiques. Le **RPS/RFS** et le **XPS** peuvent répartir ou orienter le traitement réseau ; ils sont utiles sur des serveurs généralistes mais ajoutent des IPI et de la variabilité quand on cherche un chemin dédié. Enfin, le **timer tick** lui-même est une IRQ : `nohz_full` le supprime sur un cœur avec une seule tâche utilisateur, à condition que rien d'autre n'y tourne.
+
+### 7.5 Mesurer le bruit et conclure
+
+Le bruit résiduel se mesure de plusieurs façons complémentaires. `cyclictest -t 1 -p 80 -a <cpu> -i 1000 -m -n -D 60` mesure l'écart entre réveil attendu et réveil réel d'un thread temps réel périodique : c'est le test de référence pour voir la latence d'interruption et de réveil. Un banc applicatif instrumenté mesure la latence par événement (p50, p99, p99.9, max) et doit être comparé à `cyclictest`. `/proc/interrupts`, `/proc/softirqs` et `/proc/sched_debug` montrent l'activité par CPU ; `ftrace`/`trace-cmd` et `bpftrace` tracent `irq`, `softirq`, `sched_switch`, `timer` et les kthreads pour identifier l'origine d'un pic. `perf stat` indique les context switches et migrations ; `dmesg -T` révèle erreurs, throttling, SMI ou événements firmware ; `turbostat` surveille fréquence et C-states.
+
+Méthode : (1) définir la cible (par exemple p99.9 < 20 µs) et le scénario de charge ; (2) isoler le cœur, épingler le thread, router les IRQ et les kthreads hors du cœur ; (3) mesurer `cyclictest` et le banc applicatif sur plusieurs minutes, avec et sans charge ; (4) corréler chaque pic avec une trace ou un compteur ; (5) corriger une cause à la fois et documenter ; (6) vérifier après redémarrage et après mise à jour (le BIOS, le noyau ou un service peut réintroduire du bruit). Le TP 5 du cours isole un cœur et compare le bruit avec et sans réglages.
+
+Pièges fréquents : isoler un cœur avec `isolcpus` et croire que plus rien ne l'interrompt (IRQ, timers, RCU et IPI continuent) ; oublier de désactiver `irqbalance` ou de vérifier `/proc/irq/*/smp_affinity_list` ; ne pas épingler le thread sur le cœur isolé ; laisser un service de supervision ou un collecteur de métriques tourner sur le cœur critique ; oublier le throttling temps réel (`sched_rt_runtime_us`) ou un cgroup `cpu.max` ; mesurer le code utilisateur seul et attribuer au code une latence venue du noyau ; ou désactiver tous les C-states et chauffer le paquet au point de déclencher du throttling (Module 8). Un dernier piège : les TLB shootdowns et les IPI de réveil ne respectent pas `isolcpus`, et un processus mono-thread qui modifie ses mappings peut perturber un autre thread du même processus.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le cycle de vie d'un thread Linux : états, réveil, migration, préemption, steal time.
+- Choisir un modèle d'exécution déterministe : thread épinglé, boucle de polling, ordonnanceur temps réel ou `SCHED_DEADLINE`.
+- Isoler des cœurs avec `isolcpus`, `nohz_full`, `rcu_nocbs`, `TUNED` et vérifier l'absence de bruit.
+- Router les interruptions (IRQ, timers) et configurer un noyau/BIOS adapté à la latence.
+- Mesurer et diagnostiquer les perturbations : `ftrace`, `trace-cmd`, `cyclictest`, `/proc/interrupts`, `softirqs`.
+- Réaliser le TP 5 : isoler un cœur et mesurer le bruit résiduel.
+
+**Mise en pratique guidée**
+
+- **6.6 TP 5 : Isoler un cœur et mesurer le bruit** — configurer un cœur isolé (dans une VM ou sur une machine de test), épingler un thread temps réel et mesurer la latence résiduelle avec `cyclictest`, puis identifier les sources de bruit.
+  - Étapes : Programme complet prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi `isolcpus` ne suffit-il pas à garantir un cœur silencieux ?
+2. Quelle est la différence entre un thread temps réel réveillé et un thread qui poll ?
+3. À quoi servent `nohz_full` et `rcu_nocbs`, et pourquoi vont-ils souvent ensemble ?
+4. Pourquoi un TLB shootdown peut-il perturber un cœur isolé ?
+5. Comment `SO_BUSY_POLL`/`io_uring` SQPOLL changent-ils le chemin d'interruption, et quels sont leurs coûts ?
+6. Comment vérifier qu'aucune IRQ n'arrive sur votre cœur critique ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que `isolcpus` ne retire que le placement automatique des tâches :
+    - Les IRQ, timers, kthreads, RCU et IPI peuvent encore s'exécuter sur ces cœurs, et il faut une configuration complémentaire (affinité IRQ, `nohz_full`, `rcu_nocbs`, etc.).
+
+2. Un thread réveillé dort jusqu'à une IRQ/timer, ce qui ajoute la latence de réveil, du scheduler et des caches froids :
+    - Un thread qui poll reste actif, supprime ce coût mais consomme 100 % d'un cœur et nécessite une sortie sûre.
+
+3. `nohz_full` arrête le tick sur les cœurs isolés pour éliminer les interruptions de timer :
+    - `rcu_nocbs` déporte les callbacks RCU sur des kthreads dédiés pour que ces cœurs ne soient pas réveillés par RCU.
+
+4. Parce qu'une invalidation de TLB est envoyée par IPI aux cœurs qui ont le mm actif, même isolés :
+    - Elle survient lors de modifications de mappings (`munmap`, `mprotect`, `fork`, etc.).
+
+5. Ils permettent à l'application de poller la NIC ou les files sans dépendre des IRQ, réduisant la latence de réveil et les interruptions :
+    - Coûts : CPU brûlé, configuration matérielle/pilote, complexité, et un cœur par flux critique.
+
+6. En regardant `/proc/interrupts` par CPU, `/proc/softirqs`, l'affinité des IRQ (`/proc/irq/*/smp_affinity_list`), et les threads présents sur le cœur (`ps -eo psr,cls,comm`), complété par du tracing.
+
+
+> **À retenir**
+> - **Un cœur, un thread critique** : `isolcpus`, affinité stricte, IRQ ailleurs, kthreads déportés.
+> - **Busy-poll** pour la latence minimale ; **réveil** pour l'efficacité ; le choix se mesure.
+> - **`nohz_full` + `rcu_nocbs` + `irqaffinity`** forment un ensemble cohérent ; ne croyez pas qu'un seul paramètre suffise.
+> - **Mesurez le bruit résiduel** avec `cyclictest` et `ftrace` : l'isolation n'est jamais parfaite, surtout en VM.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le cycle de vie d'un thread Linux : états, réveil, migration, préemption, steal time.
@@ -387,3 +521,4 @@ Comparez les trois scénarios du TP : sans isolation, avec cœur isolé, puis en
 > - **Busy-poll** pour la latence minimale ; **réveil** pour l'efficacité ; le choix se mesure.
 > - **`nohz_full` + `rcu_nocbs` + `irqaffinity`** forment un ensemble cohérent ; ne croyez pas qu'un seul paramètre suffise.
 > - **Mesurez le bruit résiduel** avec `cyclictest` et `ftrace` : l'isolation n'est jamais parfaite, surtout en VM.
+<!-- DETAIL:FIN -->

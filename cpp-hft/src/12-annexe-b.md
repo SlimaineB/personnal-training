@@ -1,5 +1,42 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- [ ] Périmètre, modes (`paper`, `live` interdit), limites et responsabilités écrits.
+- [ ] Compilateur, version de libstdc++/libc, architecture cible et flags documentés.
+- [ ] `CMakeLists.txt` avec cibles séparées (`lib`, `app`, `tests`, `bench`), warnings activés.
+- [ ] Presets `debug`, `release`, `asan`, `tsan` et options explicites.
+- [ ] Dépendances verrouillées et licences vérifiées.
+- [ ] Configuration versionnée, schéma, bornes, validation au démarrage et hash loggé.
+- [ ] Aucun secret dans le dépôt ; chargement par coffre/agent et permissions minimales.
+- [ ] Arborescence claire (`include`, `src`, `tests`, `bench`, `config`, `scripts`, `docs`).
+- [ ] CI qui construit, teste et exécute les sanitizers.
+- [ ] Runbook, kill switch et procédure de reprise définis avant toute connexion réelle. - [ ] Le hot path alloue-t-il ? Vérifier `new`, conteneurs dynamiques, `std::string`, exceptions, `std::function`, appels de bibliothèques.
+- [ ] Les structures sont-elles contiguës et alignées ? Le padding est-il compris et mesuré ?
+- [ ] Y a-t-il des copies inutiles ou des passages par valeur d'objets lourds ?
+- [ ] Les branches du hot path sont-elles prévisibles et testées ?
+- [ ] Les appels système ou verrous sont-ils hors du hot path ?
+- [ ] Les accès atomiques ont-ils l'ordre mémoire minimal nécessaire et correct ?
+- [ ] Les buffers ont-ils des bornes vérifiées avant lecture/écriture ?
+- [ ] Les erreurs sont-elles traitées sans exception non maîtrisée dans le hot path ?
+- [ ] Le code est-il portable ou les extensions (intrinsics, `__attribute__`) sont-elles isolées et testées ?
+- [ ] Les performances sont-elles mesurées sur la cible, avec fréquence et charge documentées ?
+
+## Parcours du chapitre
+
+- B.1 Nouveau projet C/C++ HFT
+- B.2 Revue de code performance C++
+- B.3 Checklist réseau et I/O
+- B.4 Checklist concurrence et lock-free
+- B.5 Checklist build et CI/CD
+- B.6 Checklist benchmark et mesure
+- B.7 Checklist incident et runbook
+- B.8 Modèle d'ADR
+- B.9 Modèle de rapport de benchmark
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Nouveau projet C/C++ HFT
 
 - [ ] Périmètre, modes (`paper`, `live` interdit), limites et responsabilités écrits.
@@ -121,3 +158,4 @@ Comparaison baseline :
 Limites et menaces sur la validité :
 Conclusion et décision :
 ```
+<!-- DETAIL:FIN -->

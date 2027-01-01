@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 7 : Synthétique, RUM et SLO de bout en bout | Monitoring &amp; SRE</title>
-<meta name="description" content="Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring &amp; SRE) : Durée : 3 h 30 · Prérequis : modules 1, 2 et 5 · Atelier associé : atelier «…">
+<meta name="description" content="Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-07.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 7 : Synthétique, RUM et SLO de bout en bout | Monitoring &amp; SRE">
-<meta property="og:description" content="Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring &amp; SRE) : Durée : 3 h 30 · Prérequis : modules 1, 2 et 5 · Atelier associé : atelier «…">
+<meta property="og:description" content="Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-07.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 7 : Synthétique, RUM et SLO de bout en bout | Monitoring &amp; SRE">
-<meta name="twitter:description" content="Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring &amp; SRE) : Durée : 3 h 30 · Prérequis : modules 1, 2 et 5 · Atelier associé : atelier «…">
+<meta name="twitter:description" content="Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Synthétique, RUM et SLO de bout en bout", "description": "Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring & SRE) : Durée : 3 h 30 · Prérequis : modules 1, 2 et 5 · Atelier associé : atelier «…", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Synthétique, RUM et SLO de bout en bout", "description": "Module 7 : Synthétique, RUM et SLO de bout en bout (Monitoring & SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Monitoring & SRE", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}, {"@type": "ListItem", "position": 3, "name": "Module 7 : Synthétique, RUM et SLO de bout en bout", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-07.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Monitoring &amp; SRE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,189 +46,236 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations SRE et monitoring</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-la-fiabilite-se-definit-du-point-de-vue-de-lutilisateur">1.1 La fiabilité se définit du point de vue de l&#x27;utilisateur</a></li>
-<li><a href="module-01.html#12-sli-slo-sla-ecrire-des-objectifs-utiles">1.2 SLI, SLO, SLA : écrire des objectifs utiles</a></li>
-<li><a href="module-01.html#13-budget-derreur-et-politique-derreur">1.3 Budget d&#x27;erreur et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#14-choisir-les-signaux-golden-signals-use-et-red">1.4 Choisir les signaux : golden signals, USE et RED</a></li>
-<li><a href="module-01.html#15-tp-1-definir-sli-slo-et-politique-derreur">1.5 TP 1 : Définir SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Métriques et PromQL</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-de-metriques-et-bonnes-pratiques-dexposition">2.1 Types de métriques et bonnes pratiques d&#x27;exposition</a></li>
-<li><a href="module-02.html#22-promql-selectionner-agreger-correler">2.2 PromQL : sélectionner, agréger, corréler</a></li>
-<li><a href="module-02.html#23-recording-rules-alerting-rules-et-tests">2.3 Recording rules, alerting rules et tests</a></li>
-<li><a href="module-02.html#24-tp-2-requetes-promql-et-quantiles-dhistogramme">2.4 TP 2 : Requêtes PromQL et quantiles d&#x27;histogramme</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Architecture de collecte et stockage</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-collecte-pull-push-exporters-et-opentelemetry">3.1 Collecte : pull, push, exporters et OpenTelemetry</a></li>
-<li><a href="module-03.html#32-stockage-haute-disponibilite-et-longue-duree">3.2 Stockage, haute disponibilité et longue durée</a></li>
-<li><a href="module-03.html#33-tuning-capacite-et-fiabilite-du-pipeline">3.3 Tuning, capacité et fiabilité du pipeline</a></li>
-<li><a href="module-03.html#34-tp-3-dimensionner-un-pipeline-et-ecrire-un-collecteur">3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Panorama des outils du marché</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-les-grandes-familles-doutils">4.1 Les grandes familles d&#x27;outils</a></li>
-<li><a href="module-04.html#42-construire-une-grille-de-selection">4.2 Construire une grille de sélection</a></li>
-<li><a href="module-04.html#43-cout-licences-verrouillage-et-migration">4.3 Coût, licences, verrouillage et migration</a></li>
-<li><a href="module-04.html#44-tp-4-matrice-de-choix-et-tco">4.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Logs, traces et profiling</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</a></li>
-<li><a href="module-05.html#52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</a></li>
-<li><a href="module-05.html#53-profiling-continu-et-evenements">5.3 Profiling continu et événements</a></li>
-<li><a href="module-05.html#54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Dashboards, alerting et astreinte</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</a></li>
-<li><a href="module-06.html#62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</a></li>
-<li><a href="module-06.html#63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</a></li>
-<li><a href="module-06.html#64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d&#x27;alerte et simulation d&#x27;astreinte</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 : Synthétique, RUM et SLO de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</a></li>
-<li><a href="#72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</a></li>
-<li><a href="#73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</a></li>
-<li><a href="#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</a></li>
-<li><a href="#75-quiz">7.5 Quiz</a></li>
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Tuning et performance de la plateforme</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-diagnostiquer-avant-de-tuner">8.1 Diagnostiquer avant de tuner</a></li>
-<li><a href="module-08.html#82-reduire-la-cardinalite-et-le-volume">8.2 Réduire la cardinalité et le volume</a></li>
-<li><a href="module-08.html#83-tuner-prometheus-le-stockage-et-les-collecteurs">8.3 Tuner Prometheus, le stockage et les collecteurs</a></li>
-<li><a href="module-08.html#84-optimiser-les-requetes-et-les-dashboards">8.4 Optimiser les requêtes et les dashboards</a></li>
-<li><a href="module-08.html#85-atelier-auditer-la-cardinalite-et-reduire-le-cout">8.5 Atelier : Auditer la cardinalité et réduire le coût</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-securiser-le-pipeline">9.1 Sécuriser le pipeline</a></li>
-<li><a href="module-09.html#92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</a></li>
-<li><a href="module-09.html#93-finops-de-lobservabilite">9.3 FinOps de l&#x27;observabilité</a></li>
-<li><a href="module-09.html#94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Opérations SRE et maturité</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</a></li>
-<li><a href="module-10.html#102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</a></li>
-<li><a href="module-10.html#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
-<li><a href="module-10.html#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier : Retour d&#x27;incident et plan de maturité</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Monitoring &amp; SRE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-4-exercices-20-points-chacun">Partie 2 : Exercices (4 exercices, 20 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-fiabilite-et-sre">A.1 Fiabilité et SRE</a></li>
-<li><a href="annexe-a.html#a2-metriques-et-promql">A.2 Métriques et PromQL</a></li>
-<li><a href="annexe-a.html#a3-logs-traces-et-profils">A.3 Logs, traces et profils</a></li>
-<li><a href="annexe-a.html#a4-outils-exploitation-et-cout">A.4 Outils, exploitation et coût</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-fiche-de-slo">B.1 Fiche de SLO</a></li>
-<li><a href="annexe-b.html#b2-revue-dun-dashboard">B.2 Revue d&#x27;un dashboard</a></li>
-<li><a href="annexe-b.html#b3-revue-dune-alerte">B.3 Revue d&#x27;une alerte</a></li>
-<li><a href="annexe-b.html#b4-modele-de-runbook">B.4 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b5-modele-de-postmortem">B.5 Modèle de postmortem</a></li>
-<li><a href="annexe-b.html#b6-passation-dastreinte">B.6 Passation d&#x27;astreinte</a></li>
-<li><a href="annexe-b.html#b7-checklist-securite-dun-pipeline-dobservabilite">B.7 Checklist sécurité d&#x27;un pipeline d&#x27;observabilité</a></li>
-<li><a href="annexe-b.html#b8-checklist-finops-de-lobservabilite">B.8 Checklist FinOps de l&#x27;observabilité</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-sre-et-fiabilite">C.1 SRE et fiabilité</a></li>
-<li><a href="annexe-c.html#c2-metriques-prometheus-et-opentelemetry">C.2 Métriques, Prometheus et OpenTelemetry</a></li>
-<li><a href="annexe-c.html#c3-logs-traces-profils-et-visualisation">C.3 Logs, traces, profils et visualisation</a></li>
-<li><a href="annexe-c.html#c4-outils-du-marche">C.4 Outils du marché</a></li>
-<li><a href="annexe-c.html#c5-securite-conformite-et-cout">C.5 Sécurité, conformité et coût</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, PromQL et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-promql-essentiel">D.1 PromQL essentiel</a></li>
-<li><a href="annexe-d.html#d2-relabeling-et-filtrage">D.2 Relabeling et filtrage</a></li>
-<li><a href="annexe-d.html#d3-configuration-prometheus-minimale">D.3 Configuration Prometheus minimale</a></li>
-<li><a href="annexe-d.html#d4-alertmanager">D.4 Alertmanager</a></li>
-<li><a href="annexe-d.html#d5-opentelemetry-collector">D.5 OpenTelemetry Collector</a></li>
-<li><a href="annexe-d.html#d6-outils-en-ligne-de-commande">D.6 Outils en ligne de commande</a></li>
-<li><a href="annexe-d.html#d7-formules-utiles">D.7 Formules utiles</a></li>
-<li><a href="annexe-d.html#d8-sources-de-metriques-internes-a-surveiller">D.8 Sources de métriques internes à surveiller</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 : SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="annexe-e.html#e2-tp-2-promql-et-histogramme">E.2 TP 2 : PromQL et histogramme</a></li>
-<li><a href="annexe-e.html#e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 : Dimensionnement et collecteur</a></li>
-<li><a href="annexe-e.html#e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="annexe-e.html#e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 : Trace et corrélation de logs</a></li>
-<li><a href="annexe-e.html#e6-tp-6-alertes-et-astreinte">E.6 TP 6 : Alertes et astreinte</a></li>
-<li><a href="annexe-e.html#e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 : SLO de parcours « ajout au panier »</a></li>
-<li><a href="annexe-e.html#e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 : Audit de cardinalité</a></li>
-<li><a href="annexe-e.html#e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 : Sécurité, gouvernance et coût</a></li>
-<li><a href="annexe-e.html#e10-atelier-10-incident-et-maturite">E.10 Atelier 10 : Incident et maturité</a></li>
-<li><a href="annexe-e.html#e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l&#x27;examen : Partie 1 (QCM)</a></li>
-<li><a href="annexe-e.html#e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l&#x27;examen : Partie 2</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : monitoring-sre</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Synthétique, RUM et SLO de bout en bout</span></p>
-<h1 id="module-7-synthetique-rum-et-slo-de-bout-en-bout">Module 7 : Synthétique, RUM et SLO de bout en bout</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</a></li>
-<li><a href="#72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</a></li>
-<li><a href="#73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</a></li>
-<li><a href="#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</a></li>
-<li><a href="#75-quiz">7.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Synthétique, RUM et SLO de bout en bout</span></p>
+    <h1>Module 7 : Synthétique, RUM et SLO de bout en bout</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Le synthétique donne une référence externe, le RUM mesure l'expérience réelle avec ses biais, les métriques et traces assurent le diagnostic interne. Un SLO de parcours relie ces sources, désigne une vérité unique pour le budget et se complète par une analyse des dépendances, des timeouts, des retries et de la marge de capacité.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/07-synthetique-rum-slo.svg" alt="Carte du chapitre : Module 7 : Synthétique, RUM et SLO de bout en bout" loading="lazy"><figcaption>Carte du chapitre : Module 7 : Synthétique, RUM et SLO de bout en bout</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>7.1 Surveillance synthétique et sondes externes</strong></li>
+<li><strong>7.2 RUM et Core Web Vitals</strong></li>
+<li><strong>7.3 SLO de bout en bout, dépendances et capacité</strong></li>
+<li><strong>7.4 Construire un SLO de parcours et l'exploiter</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-07--71-surveillance-synthétique-et-sondes-externes">7.1 Surveillance synthétique et sondes externes</h3>
+<p>Les métriques serveur décrivent ce que le système reçoit et traite ; l'expérience utilisateur dépend aussi de ce qui se passe avant et après : DNS, TLS, CDN, réseau mobile, navigateur, rendu, appels tiers. La <strong>surveillance synthétique</strong> envoie des requêtes automatisées depuis des localisations contrôlées. Elle détecte les pannes de disponibilité et les régressions de performance indépendamment du trafic réel, mais ne voit pas les cas utilisateurs réels. Une sonde (<strong>probe</strong>) vérifie périodiquement un endpoint ou un parcours. Le <strong>Blackbox exporter</strong> Prometheus sonde HTTP, TCP, ICMP, DNS et gRPC et expose <code>probe_success</code>, la durée par phase et des métriques spécifiques comme l'expiration du certificat.</p>
+<p>Une sonde HTTP se décompose en phases : <code>resolve</code> (DNS), <code>connect</code> (TCP), <code>tls</code> (poignée de main), <code>processing</code> (attente de la réponse applicative) et <code>transfer</code> (corps). Cette décomposition oriente le diagnostic. Une latence qui passe de 400 ms à 4 secondes avec <code>processing</code> stable à 200 ms mais <code>tls</code> à 3,6 secondes pointe vers le certificat, le SNI ou l'équilibreur, pas vers la base de données. À l'inverse, un <code>processing</code> qui grimpe désigne l'application ou ses dépendances. En cas d'échec, <code>probe_success=0</code> et un code HTTP à 0 indiquent souvent une absence de réponse (timeout, connexion refusée, TLS) ; un code 502 ou 503 montre qu'un composant a répondu. Comparez toujours la durée de la sonde à son timeout : une valeur proche du timeout signifie que la sonde a expiré, pas que le service a répondu vite.</p>
+<p>Le volume de sondes se chiffre. Une sonde toutes les 60 secondes depuis trois régions sur trente jours produit <code>43 200 × 3 = 129 600</code> checks. Un SLO de 99,9 % autorise environ 130 checks en échec. Si les trois régions tombent ensemble, cela représente environ 43 minutes de panne ; si une seule région échoue, le même budget global autorise 130 minutes de dégradation dans cette région, alors que ses utilisateurs subissent 100 % d'échec pendant ce temps. Il faut donc décider si le SLO est global (moyenne pondérée par le trafic) ou par région, et pondérer les sondes si les régions n'ont pas le même trafic. Pour un certificat, on alerte sur <code>probe_ssl_earliest_cert_expiry - time() &lt; 14 jours</code>, sans attendre l'expiration.</p>
+<p>Les bonnes pratiques évitent les faux signaux : sonder depuis plusieurs zones pour distinguer un problème local d'une panne mondiale, espacer les sondes, utiliser des parcours représentatifs avec des comptes de test dédiés et des données nettoyées, documenter les silences de maintenance et prévoir une sonde de contrôle. Une sonde qui écrit des données doit nettoyer derrière elle pour ne pas fausser les métriques métier ni déclencher des alertes de fraude.</p>
+<p>Deux angles morts sont fréquents. Si le Blackbox exporter lui-même tombe, <code>probe_success</code> disparaît au lieu de valoir 0 : alertez aussi sur <code>up{job="blackbox-http"} == 0</code> et sur <code>absent(probe_success)</code>. Ensuite, une sonde peut être techniquement conforme mais fonctionnellement inutile : un 200 sur une page de maintenance, un CAPTCHA, un contenu vide ou un certificat expiré mais toléré par le client. Vérifiez le corps ou un en-tête attendu et ne vous contentez pas d'un <code>/health</code> à 200 alors que la base est en panne.</p>
+<h3 id="module-07--72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</h3>
+<p>Le <strong>RUM</strong> (<em>Real User Monitoring</em>) collecte des événements depuis les navigateurs ou applications réels : chargements, navigations, requêtes fetch/XHR, erreurs JavaScript, interactions. Il reflète l'expérience réelle, mais dépend du consentement, des bloqueurs, de l'échantillonnage et des agents. Les <strong>Core Web Vitals</strong> mesurent l'expérience perçue : <strong>LCP</strong> (affichage du plus grand élément visible, bon à 2,5 s), <strong>INP</strong> (latence des interactions, bon à 200 ms), <strong>CLS</strong> (stabilité visuelle, bon à 0,1) et <strong>TTFB</strong> (premier octet, bon à 800 ms). Ces seuils s'évaluent au 75e centile des visites réelles, à segmenter par appareil, réseau, pays et version.</p>
+<p>Le p75 évite les outliers individuels mais peut cacher la queue. Sur 1 000 visites dont 900 à 1 seconde et 100 à 9 secondes, la moyenne vaut <code>(900 × 1 + 100 × 9) / 1000 = 1,8 s</code>, le p75 reste à 1 s et le p95 vaut 9 s : un p75 « bon » coexiste avec 10 % d'utilisateurs très dégradés. Suivez donc le p75 pour la conformité aux seuils, mais aussi le p95, le taux de sessions catastrophiques et la répartition par appareil, pays, version et type de réseau. Un p75 global peut masquer un p75 mobile mauvais si le trafic desktop est majoritaire.</p>
+<p>Le diagnostic se fait par décomposition. Un LCP élevé avec un TTFB faible pointe vers les ressources bloquantes (image principale, police, JavaScript). Un TTFB élevé pointe vers le serveur, le CDN ou le réseau. Un INP élevé avec un backend rapide pointe vers le thread principal du navigateur (traitement JavaScript, scripts tiers). Un CLS élevé vient d'éléments insérés sans dimensions réservées ou de polices qui changent le rendu. Les données de <strong>laboratoire</strong> (Lighthouse) mesurent un scénario fixe sur une machine et un réseau de test ; les données de <strong>terrain</strong> (RUM) mesurent vos utilisateurs réels. Optimiser le score de laboratoire tout en dégradant le terrain n'est pas une amélioration.</p>
+<p>Le RUM est aussi un échantillon biaisé : requêtes <code>sendBeacon</code> perdues à la fermeture, scripts bloqués, consentement refusé, navigateurs anciens. Comparez le nombre de sessions RUM au trafic serveur pour estimer la couverture et documentez le biais. Pour relier une interaction lente à une trace backend, le navigateur doit envoyer un <code>traceparent</code> W3C et le serveur doit l'accepter ; dans une application monopage, instrumentez aussi les navigations et les appels fetch/XHR.</p>
+<p>La vie privée impose une discipline stricte : n'envoyez ni identifiant de compte, ni numéro de commande, ni jeton, ni adresse électronique dans les URL ou les attributs. Anonymisez les adresses IP, respectez le consentement, configurez l'échantillonnage et une rétention courte, et expurgez les URL avant l'envoi. Un paramètre contenant un identifiant ou un jeton se retrouve sinon dans le backend RUM, souvent avec une rétention plus longue que prévu.</p>
+<h3 id="module-07--73-slo-de-bout-en-bout-dépendances-et-capacité">7.3 SLO de bout en bout, dépendances et capacité</h3>
+<p>Un <strong>SLO de parcours</strong> part de l'expérience utilisateur, pas de l'architecture. Un parcours a un début, une fin et un critère de succès : « rechercher un produit », « ajouter au panier », « payer ». Le SLI peut être un taux de succès (toutes les étapes franchies sans erreur), une latence de bout en bout au p95 ou une combinaison. La source de mesure est explicitement choisie : RUM pour la perception réelle, synthétique pour une référence externe, métriques serveur pour l'infrastructure. On fixe ensuite la fenêtre (souvent trente jours glissants) et la cible, on définit la politique d'erreur, puis on mesure et on révise. Un parcours peut déclarer plusieurs sources pour le diagnostic, mais il doit désigner une <strong>source de vérité</strong> unique pour le calcul du budget, sinon deux tableaux de bord raconteront deux vérités pendant l'incident.</p>
+<p>Chaque source prouve quelque chose de différent. Le synthétique prouve qu'un parcours fixe, depuis des points contrôlés, est joignable et répond dans le délai attendu ; il ne voit ni la répartition réelle des utilisateurs, ni les navigateurs lents, ni les réponses servies par un cache CDN, ni les erreurs JavaScript après chargement. Le RUM prouve ce que des navigateurs réels ont vécu, avec ses biais de consentement et d'échantillonnage. Les métriques serveur couvrent tout le trafic reçu mais ignorent ce qui se passe avant l'entrée et après la réponse. Les traces expliquent le chemin interne d'une requête échantillonnée, pas le volume global. Les métriques métier (commandes confirmées, paiements réussis) sont souvent la meilleure vérité de bout en bout, à condition d'être instrumentées et comparées à une référence.</p>
+<p>Un exemple montre pourquoi il faut croiser les sources. Trois sondes synthétiques sont vertes et le p99 backend est à 200 ms, mais le RUM mobile mesure un LCP p75 à 4,2 secondes à cause d'un bundle JavaScript de 1,8 Mo et d'un script tiers qui bloque le thread principal. Le backend n'a rien à corriger : le problème est le chargement frontend. Le SLO doit donc être relié à des signaux de diagnostic internes sans confondre leur rôle.</p>
+<p>Les <strong>dépendances</strong> compliquent le calcul. Si un parcours traverse cinq services en série dont chacun tient 99,95 %, le produit naïf donne <code>0,9995^5 ≈ 0,9975</code>, soit 99,75 %, qui consomme environ 108 minutes de budget sur trente jours : la cible de 99,9 % est intenable sans redondance, repli ou dégradation contrôlée. À l'inverse, pour viser 99,9 % avec cinq composants supposés indépendants, il faut environ 99,98 % par composant (43,2 / 5 ≈ 8,6 minutes de budget chacun). Ces calculs supposent l'indépendance, hypothèse souvent fausse : un même déploiement, une même zone ou un même DNS peut faire échouer plusieurs composants ensemble. Le budget est une enveloppe d'arbitrage : réservez par exemple 20 à 30 % au code et aux aléas inconnus, puis allouez le reste aux dépendances critiques. Un cache ou un mode lecture seule change la disponibilité effective : mesurez le parcours, pas la somme des composants.</p>
+<p>Les timeouts et les retries se paient aussi. Quatre appels séquentiels avec un timeout de 800 ms peuvent cumuler 3,2 secondes avant toute réponse d'erreur : si le SLO de latence est de 3 secondes, parallélisez, réduisez un timeout ou abandonnez une étape non critique. Deux retries sur un service à 99,9 % donnent un échec à <code>0,001^3</code> seulement si les pannes sont indépendantes et si le retry atteint une autre instance ; quand le backend entier est tombé, les retries aggravent l'incident. Utilisez un budget de retries, un backoff avec jitter, un disjoncteur et un test de charge en surcharge.</p>
+<p>La <strong>capacité</strong> se raisonne par la <strong>loi de Little</strong> : <code>concurrence = débit × latence</code>. À 1 000 requêtes par seconde et 200 ms de latence, 200 requêtes sont en cours ; si la base ralentit à 1 seconde, le même débit exige 1 000 requêtes concurrentes. Si le pool de connexions ou de threads est limité à 200, les files s'allongent, la latence augmente et le système s'effondre même si le processeur n'est pas à 100 %. Mesurez la capacité au p99 du SLO, pas au débit maximal d'un test vide, et gardez une marge de 30 à 50 % au-dessus du pic. Une capacité de 1 500 requêtes par seconde pour un pic de 1 000 offre un facteur 1,5 ; avec une croissance de 10 % par mois, la saturation arrive à <code>ln(1,5) / ln(1,10) ≈ 4,3</code> mois. Si le provisionnement prend six semaines, le travail doit commencer avant que la marge soit nulle.</p>
+<blockquote class="piege">
+<p><strong>Piège : fabriquer un SLO avec une source qui ne voit pas l'expérience.</strong> Un SLO calculé sur les seules requêtes backend peut rester vert alors que le frontend est inutilisable ou que le paiement échoue pour une population. De même, additionner les disponibilités comme si les dépendances étaient indépendantes donne une fausse précision. Désignez la source de vérité, vérifiez les pannes corrélées et mesurez le parcours réel.</p>
+</blockquote>
+<h3 id="module-07--74-construire-un-slo-de-parcours-et-lexploiter">7.4 Construire un SLO de parcours et l'exploiter</h3>
+<p>La démarche tient en six étapes : nommer le parcours et son critère de succès ; choisir un SLI de succès et un SLI de latence ; choisir la source et documenter ses biais ; fixer fenêtre et cible à partir de l'historique ; écrire la politique d'erreur avec seuils de burn rate et actions ; mesurer et revoir chaque trimestre. Chaque étape produit un artefact vérifiable : fiche de parcours, formules, arbre de dépendances, règles testées et propriétaire.</p>
+<p>Prenons le parcours « ajout au panier » : chargement de la page produit (frontend et CDN), appel <code>GET /product/:id</code> (catalogue), appel <code>POST /cart/items</code> (panier), écriture en base, confirmation affichée. Les sources disponibles sont Prometheus/Grafana, un RUM, une sonde synthétique navigateur et des traces OpenTelemetry. Le SLI de succès peut être « proportion de sessions où les cinq étapes aboutissent sans erreur technique sur trente jours » ; le SLI de latence, « p95 du temps entre le clic et la confirmation, inférieur à deux secondes ». La source de vérité pour le succès peut être la métrique métier ou le RUM, tandis que les traces servent au diagnostic. Les alertes combinent une page pour une panne aiguë (burn élevé sur 5 minutes et 1 heure) et un ticket pour une dérive lente (burn modéré sur 6 heures et 24 heures). L'arbre de dépendances inclut le CDN, le catalogue, le panier, la base et la confirmation, avec un budget indicatif et un scénario de dégradation partielle. Les sondes de santé, le trafic de test et les comptes internes s'excluent de la même manière du numérateur et du dénominateur, et les retries ne transforment pas un échec utilisateur en succès.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Choisir entre surveillance synthétique, RUM, métriques serveur et traces selon la question posée.</li>
+<li>Configurer des sondes Blackbox et interpréter les résultats par localisation et par parcours.</li>
+<li>Mesurer l'expérience réelle avec les Web Vitals et corréler RUM et backend.</li>
+<li>Définir des SLO par parcours utilisateur et raisonner sur les dépendances et la capacité.</li>
+<li>Réaliser l'atelier : construire un SLO de bout en bout pour un parcours d'achat.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>7.4 Atelier : Parcours utilisateur et SLO de bout en bout</strong> — construire un SLO crédible pour le parcours « ajout au panier » d'un site e-commerce et définir les signaux associés.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle question le synthétique permet-il de trancher mieux que le RUM, et inversement ?</li>
+<li>Pourquoi un <code>/health</code> à 200 ne garantit-il pas la disponibilité du parcours ?</li>
+<li>Quelle différence entre LCP, INP et CLS ? Pourquoi mesurer au p75 ?</li>
+<li>Pourquoi la multiplication des disponibilités des dépendances est-elle souvent trop pessimiste ?</li>
+<li>Quels éléments rendent un SLO de parcours réellement exploitable en incident ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Un SLO de bout en bout relie <strong>l'expérience réelle</strong>, <strong>la référence synthétique</strong> et <strong>le diagnostic interne</strong>. Le synthétique détecte ce que l'utilisateur ne signale pas encore, le RUM montre ce qu'il vit vraiment, et les traces expliquent pourquoi. Un SLO sans parcours, sans source ni politique d'erreur n'est qu'un chiffre.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Choisir entre surveillance synthétique, RUM, métriques serveur et traces selon la question posée.</li>
@@ -238,13 +286,13 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : modules 1, 2 et 5 · <strong>Atelier associé</strong> : atelier « parcours utilisateur et SLO de bout en bout ».</p>
-<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="module-07--detail--70-comprendre-les-concepts">7.0 Comprendre les concepts</h3>
 <p>Les métriques serveur mesurent ce que le système <strong>reçoit</strong> et traite ; l'expérience utilisateur dépend aussi de ce qui se passe <strong>avant</strong> et <strong>après</strong> : DNS, TLS, CDN, réseau mobile, navigateur, rendu, appels tiers. La surveillance <strong>synthétique</strong> envoie des requêtes automatisées depuis des localisations contrôlées : elle détecte les pannes de disponibilité et les régressions de performance indépendamment du trafic réel, mais elle ne voit pas les cas utilisateurs réels. Le <strong>RUM</strong> (<em>Real User Monitoring</em>) collecte des mesures depuis les navigateurs ou applications réels : latence de chargement, erreurs JavaScript, Core Web Vitals, type d'appareil, pays, version. Il reflète l'expérience réelle mais dépend du consentement, de l'échantillonnage et de la qualité des agents.</p>
 <p>La combinaison est puissante : le synthétique donne une <strong>sonde de référence</strong> (disponibilité depuis l'extérieur, parcours critiques), le RUM donne la <strong>distribution réelle</strong> (p95 des utilisateurs, mobile vs desktop), les métriques et traces donnent le <strong>diagnostic interne</strong>. Un SLO de bout en bout se définit sur un <strong>parcours</strong> : par exemple « un utilisateur peut rechercher un produit et ajouter au panier en moins de 3 secondes, dans 99 % des cas ». Il doit préciser l'événement de succès, la population, la fenêtre, la source de mesure et les exclusions.</p>
 <p>Le raisonnement sur les <strong>dépendances</strong> est délicat : si un parcours dépend de cinq services à 99,95 %, le produit naïf donne 99,75 % de disponibilité, mais l'hypothèse d'indépendance est souvent fausse (les dépendances partagent des réseaux, des zones, des déploiements). Utilisez ce calcul comme ordre de grandeur pour fixer des objectifs par dépendance, pas comme prédiction exacte. La <strong>capacité</strong> complète le tableau : un SLO tenu à charge normale peut s'effondrer au pic ; on suit la marge (headroom), le temps de saturation et les tendances pour anticiper.</p>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h4 id="module-07--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1, 2 et 5, savoir lire une requête PromQL et un schéma de dépendances, comprendre la différence entre moyenne, médiane et percentile. L'atelier se fait sur papier ou dans un tableur.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -329,8 +377,8 @@
 <td>Se répartit entre dépendances et code, avec une réserve pour l'inconnu</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="701-ce-que-chaque-source-peut-prouver-et-son-biais">7.0.1 Ce que chaque source peut prouver, et son biais</h3>
+</table>
+<h4 id="module-07--detail--701-ce-que-chaque-source-peut-prouver-et-son-biais">7.0.1 Ce que chaque source peut prouver, et son biais</h4>
 <p>Le synthétique prouve qu'un parcours fixe, depuis des points d'émission contrôlés, est joignable et répond dans le délai attendu. Il ne voit ni la répartition réelle des utilisateurs, ni les navigateurs lents, ni les réponses servies par un cache CDN, ni les erreurs JavaScript après chargement. Le RUM prouve ce que des navigateurs réels ont vécu, mais il est biaisé par le consentement, les bloqueurs de scripts, l'échantillonnage et les appareils qui n'envoient pas leur télémétrie. Les métriques serveur couvrent tout le trafic reçu, mais ignorent ce qui se passe avant l'entrée (DNS, TLS, réseau) et après la réponse (rendu, JavaScript). Les traces expliquent le chemin interne d'une requête échantillonnée, pas le volume global. Les métriques métier (commandes confirmées, paiements réussis) sont souvent la meilleure vérité de bout en bout, à condition d'être instrumentées et comparées à une référence.</p>
 <p>Un exemple concret montre pourquoi il faut croiser les sources : trois sondes synthétiques sont vertes, le p99 backend est à 200 ms, mais le RUM mobile mesure un LCP p75 à 4,2 s à cause d'un bundle JavaScript de 1,8 Mo et d'un script tiers qui bloque le thread principal. Le backend n'a rien à corriger ; le problème est le chargement frontend et la mise en cache. Inversement, un parcours peut sembler sain sur desktop alors qu'un fournisseur de paiement échoue pour une catégorie de cartes précise : seule la métrique de succès métier ou une sonde avec un jeu de cartes représentatif le révèle. Un SLO de parcours peut donc déclarer plusieurs sources pour le diagnostic, mais il doit désigner une source de vérité pour le calcul du budget, sinon deux tableaux de bord donneront deux vérités pendant l'incident.</p>
 <pre><code class="language-text">                    ┌─────────────────────────────┐
@@ -350,7 +398,7 @@
                                    ▼
                      SLO de parcours + source de vérité unique
 </code></pre>
-<h2 id="71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</h2>
+<h3 id="module-07--detail--71-surveillance-synthétique--blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</h3>
 <p><code>blackbox_exporter</code> Prometheus sonde des endpoints HTTP/HTTPS, TCP, ICMP, DNS et gRPC. Il expose des métriques comme <code>probe_success</code>, <code>probe_duration_seconds</code>, <code>probe_http_status_code</code>, <code>probe_http_duration_seconds{phase="resolve|connect|tls|processing|transfer"}</code> et <code>probe_ssl_earliest_cert_expiry</code>. On l'utilise avec une configuration de modules et un job Prometheus qui passe la cible en paramètre <code>target</code>.</p>
 <pre><code class="language-yaml">modules:
   http_2xx:
@@ -386,7 +434,7 @@
 </code></pre>
 <p>Bonnes pratiques : sonder depuis plusieurs localisations ou zones pour distinguer un problème réseau local d'une panne mondiale ; espacer les sondes pour ne pas créer de charge artificielle ; utiliser des parcours représentatifs (page d'accueil, recherche, panier, paiement) avec des comptes de test dédiés et des données nettoyées ; ignorer les fenêtres de maintenance avec des silences documentés ; éviter les sondes qui échouent à cause d'un CAPTCHA ou d'une protection anti-bot, et prévoir une sonde de contrôle. Les outils SaaS (ThousandEyes, Catchpoint, Uptime Kuma, etc.) apportent des agents distribués et des scénarios navigateur, au prix d'une dépendance externe et d'un coût par check.</p>
 <p>Un piège classique : une sonde HTTP 200 sur <code>/health</code> peut rester verte alors que la base de données est en panne et que les vraies requêtes échouent. Sondez les <strong>parcours métier</strong> et vérifiez le contenu de la réponse, pas seulement le code. Inversement, une sonde qui teste une écriture réelle doit nettoyer ses données et ne pas fausser les métriques métier.</p>
-<h3 id="711-lire-une-sonde-phases-budget-de-checks-et-angles-morts">7.1.1 Lire une sonde : phases, budget de checks et angles morts</h3>
+<h4 id="module-07--detail--711-lire-une-sonde--phases-budget-de-checks-et-angles-morts">7.1.1 Lire une sonde : phases, budget de checks et angles morts</h4>
 <p><code>blackbox_exporter</code> décompose une sonde HTTP en phases : <code>resolve</code> (DNS), <code>connect</code> (TCP), <code>tls</code> (poignée de main), <code>processing</code> (attente de la réponse backend) et <code>transfer</code> (corps). Une latence qui passe de 400 ms à 4 s avec <code>processing</code> stable à 200 ms mais <code>tls</code> à 3,6 s oriente vers le certificat, le SNI ou un load balancer, pas vers la base de données. À l'inverse, <code>processing</code> qui grimpe signale l'application ou ses dépendances. En cas d'échec, <code>probe_success=0</code> et <code>probe_http_status_code=0</code> indiquent souvent une absence de réponse HTTP (timeout, connexion refusée, TLS), tandis qu'un code 502 ou 503 montre qu'un composant a répondu. Comparez toujours <code>probe_duration_seconds</code> au timeout configuré : une valeur proche de 5 s signifie que la sonde a expiré, pas que le service a répondu vite.</p>
 <p>Le volume de sondes se chiffre : une sonde toutes les 60 secondes depuis 3 régions sur 30 jours produit <code>43 200 × 3 = 129 600</code> checks. Un SLO de 99,9 % autorise environ 130 checks en échec. Si les trois régions tombent ensemble, cela représente environ 43 minutes de panne ; si une seule région échoue, le même budget global autorise 130 minutes de dégradation dans cette région, alors que les utilisateurs de cette région subissent 100 % d'échec pendant ce temps. D'où l'importance de décider si le SLO est global (moyenne pondérée par le trafic) ou par région, et de pondérer les sondes si les régions n'ont pas le même trafic. Les requêtes utiles sont simples :</p>
 <pre><code class="language-promql"># Taux de succès par parcours sur 5 minutes (moyenne des sondes)
@@ -400,9 +448,9 @@ min by (journey) (probe_ssl_earliest_cert_expiry{job=&quot;blackbox-http&quot;} 
 </code></pre>
 <p><strong>Lecture pas à pas des requêtes</strong> : la première calcule d'abord la moyenne temporelle sur 5 minutes avec <code>avg_over_time(probe_success[5m])</code>, puis agrège ces moyennes par parcours avec <code>avg by (journey)</code> ; <code>avg_over_time(probe_success[5m])</code> donne la proportion de checks réussis, pas le nombre de checks. La deuxième soustrait l'heure courante à la date d'expiration du certificat le plus proche et renvoie une durée en secondes ; la troisième ajoute la comparaison <code>&lt; 14 * 86400</code>, qui produit un booléen filtrant. Pour diagnostiquer, décomposez plutôt par <code>phase</code> avec <code>probe_http_duration_seconds</code> et vérifiez <code>probe_success</code> et <code>up</code> de l'exporter, sinon une panne de la sonde ressemble à une panne du service.</p>
 <p>Deux angles morts fréquents : si le <code>blackbox_exporter</code> lui-même tombe, <code>probe_success</code> disparaît au lieu de valoir 0, ce qui peut rendre une alerte silencieuse ; alertez aussi sur <code>up{job="blackbox-http"} == 0</code> et sur <code>absent(probe_success)</code>. Ensuite, une sonde peut être conforme techniquement et inutile fonctionnellement : un 200 sur une page de maintenance, un CAPTCHA, un contenu vide, un certificat expiré mais toléré par le client, ou une sonde IPv4 qui masque une panne IPv6. Vérifiez le corps ou un en-tête attendu, testez les deux protocoles si votre trafic l'exige, et prévoyez une sonde de contrôle pour distinguer une panne de votre infrastructure d'émission d'une panne du service. Les sondes qui écrivent des données doivent utiliser des comptes de test identifiables et nettoyer derrière elles ; sinon elles faussent les métriques métier et déclenchent des alertes de fraude.</p>
-<h2 id="72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</h2>
+<h3 id="module-07--detail--72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</h3>
 <p>Le RUM collecte des événements côté client : chargements de page, navigations SPA, requêtes fetch/XHR, erreurs JavaScript, interactions. Les <strong>Core Web Vitals</strong> mesurent l'expérience perçue :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Métrique</th>
@@ -442,17 +490,17 @@ min by (journey) (probe_ssl_earliest_cert_expiry{job=&quot;blackbox-http&quot;} 
 <td>&gt; 1,8 s</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Ces seuils sont des repères : mesurez au p75 des visites réelles, segmentez par appareil, réseau, pays et version. Un LCP moyen peut cacher un p75 catastrophique sur mobile. Le RUM doit respecter la vie privée : pas de données personnelles dans les URLs ou les attributs, anonymisation des IP, consentement selon le cadre légal, échantillonnage configurable, rétention courte. Les bloqueurs de publicité réduisent la couverture ; comparez le RUM au trafic serveur pour estimer le biais.</p>
 <p>Pour corréler RUM et backend, propagez le contexte de trace : le navigateur génère un <code>traceparent</code> W3C, l'API le reçoit et l'injecte dans ses spans. Vous pouvez alors relier une interaction lente côté utilisateur à une requête backend lente, un appel tiers ou une erreur JavaScript. Attention au volume : ne conservez pas toutes les sessions détaillées ; agrégez et échantillonnez, mais gardez les sessions en erreur ou au-delà d'un seuil de lenteur.</p>
-<h3 id="721-distribution-diagnostic-et-biais-de-mesure">7.2.1 Distribution, diagnostic et biais de mesure</h3>
+<h4 id="module-07--detail--721-distribution-diagnostic-et-biais-de-mesure">7.2.1 Distribution, diagnostic et biais de mesure</h4>
 <p>Les Core Web Vitals sont évalués au p75 pour représenter la majorité des visites tout en évitant les outliers individuels, mais le p75 peut cacher la queue. Sur 1 000 visites dont 900 à 1 s et 100 à 9 s, la moyenne vaut <code>(900 × 1 + 100 × 9) / 1000 = 1,8 s</code>, le p75 reste à 1 s et le p95 vaut 9 s : un p75 « bon » coexiste avec 10 % d'utilisateurs très dégradés. Suivez donc le p75 pour la conformité aux seuils, mais aussi le p95, le taux de sessions catastrophiques et la répartition par appareil, pays, version et type de réseau. Un p75 global peut masquer un p75 mobile mauvais si le trafic desktop est majoritaire.</p>
 <p>Le diagnostic se fait par décomposition : un LCP élevé avec un TTFB faible pointe vers les ressources bloquantes (image héros, police, JavaScript) ; un TTFB élevé pointe vers le serveur, le CDN ou le réseau ; un INP élevé avec un backend rapide pointe vers le thread principal du navigateur (traitement JavaScript, scripts tiers) ; un CLS élevé vient d'éléments insérés sans dimensions réservées ou de polices qui changent le rendu. Les données de laboratoire (Lighthouse) mesurent un scénario fixe sur une machine et un réseau de test ; les données de terrain (RUM) mesurent vos utilisateurs réels. Optimiser le score de laboratoire tout en dégradant le terrain n'est pas une amélioration.</p>
 <p>Le RUM est aussi un échantillon : requêtes <code>sendBeacon</code> perdues si la page se ferme mal, scripts bloqués, consentement refusé, navigateurs anciens. Comparez le nombre de sessions RUM au nombre de requêtes serveur pour estimer la couverture, et documentez le biais plutôt que de supposer que le RUM représente tout le monde. Pour relier une interaction lente à une trace backend, le navigateur doit envoyer <code>traceparent</code> et le serveur doit l'accepter (CORS, proxy, frameworks) ; dans une SPA, instrumentez aussi les navigations et les appels fetch/XHR, pas seulement le chargement initial. Enfin, expurgez les URL et attributs avant l'envoi : un identifiant de commande, un jeton ou une adresse e-mail dans une query string se retrouve sinon dans le backend RUM, souvent avec une rétention plus longue que prévu.</p>
 <blockquote class="pro">
 <p><strong>En production : hedge fund</strong> : le RUM d'un portail client ou d'une application de trading doit être traité comme une source de données potentiellement sensible. N'envoyez ni identifiant de compte, ni ordre, ni position dans les URL ou attributs ; segmentez par région et appareil ; et ne laissez pas un script tiers bloquer le thread principal au moment d'une décision de marché.</p>
 </blockquote>
-<h2 id="73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</h2>
+<h3 id="module-07--detail--73-slo-de-bout-en-bout-dépendances-et-capacité">7.3 SLO de bout en bout, dépendances et capacité</h3>
 <p>Pour définir un SLO de parcours, partez du <strong>parcours utilisateur</strong> et non de l'architecture :</p>
 <ol>
 <li><strong>Nommer le parcours</strong> : « recherche produit », « ajout au panier », « paiement ». Chaque parcours a un début, une fin et un critère de succès.</li>
@@ -464,14 +512,14 @@ min by (journey) (probe_ssl_earliest_cert_expiry{job=&quot;blackbox-http&quot;} 
 </ol>
 <p>Les dépendances doivent avoir leurs propres SLO alignés sur le parcours. Une base de données critique pour le paiement ne peut pas avoir un SLO de 99 % si le parcours exige 99,5 %. Le calcul de disponibilité composée aide à fixer les cibles, mais mesurez le parcours réel : une dépendance peut être dégradée sans faire échouer tout le parcours (cache, repli, mode lecture seule). Documentez ces mécanismes de dégradation et testez-les.</p>
 <p>La <strong>capacité</strong> consiste à prévoir la charge et la marge : tendance de trafic, pics saisonniers, campagnes, lancements, temps de saturation, délai de provisionnement. Utilisez des indicateurs comme l'utilisation par ressource, la saturation des files, le headroom avant le SLO, et simulez les pics (tests de charge, game days). Un SLO sans prévision de capacité est fragile : il tient jusqu'au prochain pic.</p>
-<h3 id="731-calculer-les-budgets-les-dependances-et-la-marge">7.3.1 Calculer les budgets, les dépendances et la marge</h3>
+<h4 id="module-07--detail--731-calculer-les-budgets-les-dépendances-et-la-marge">7.3.1 Calculer les budgets, les dépendances et la marge</h4>
 <p>Un SLO de 99,9 % sur 30 jours laisse 43,2 minutes de budget. Si le parcours traverse cinq dépendances en série dont chacune tient 99,95 %, le produit <code>0,9995^5 ≈ 0,9975</code>, soit 99,75 %, consomme environ 108 minutes : la cible de 99,9 % est intenable sans redondance, repli ou dégradation contrôlée. À l'inverse, pour viser 99,9 % avec cinq composants en série supposés indépendants, il faut environ <code>99,98 %</code> par composant (43,2 / 5 ≈ 8,6 minutes de budget chacun). Ces calculs supposent l'indépendance ; or un même déploiement, une même zone ou un même DNS peuvent faire échouer plusieurs composants ensemble. Le budget n'est donc pas une somme exacte de pannes, mais une enveloppe d'arbitrage : réservez par exemple 20 à 30 % du budget au code et aux aléas inconnus, puis allouez le reste aux dépendances critiques. Un cache ou un mode lecture seule change la disponibilité effective : mesurez le parcours, pas la somme des composants.</p>
 <p>Les timeouts et les retries se paient aussi en budget. Quatre appels séquentiels avec un timeout de 800 ms peuvent cumuler 3,2 secondes avant toute réponse d'erreur ; si le SLO de latence est de 3 secondes, il faut paralléliser, réduire un timeout ou abandonner une étape non critique. Deux retries sur un service disponible à 99,9 % donnent un échec en <code>0,001^3</code> seulement si les pannes sont indépendantes et si le retry est vraiment retenté sur une autre instance ; quand le backend entier est tombé, les retries multiplient la charge et aggravent l'incident. Utilisez un budget de retries, un backoff avec jitter, un disjoncteur et un test de charge pour vérifier le comportement en surcharge.</p>
 <p>La capacité se raisonne avec la loi de Little : <code>concurrence = débit × latence</code>. À 1 000 requêtes par seconde et 200 ms de latence, il faut 200 requêtes en cours ; si la base ralentit à 1 seconde, le même débit exige 1 000 requêtes concurrentes. Si le pool de connexions ou de threads est limité à 200, les files s'allongent, la latence augmente et le système s'effondre même si le CPU n'est pas à 100 %. Mesurez la capacité au p99 du SLO, pas au débit maximal d'un test vide, et gardez une marge de 30 à 50 % au-dessus du pic. Une capacité de 1 500 rps pour un pic de 1 000 rps offre un facteur 1,5 ; avec une croissance de 10 % par mois, la saturation est à <code>ln(1,5) / ln(1,10) ≈ 4,3</code> mois. Si le provisionnement prend six semaines, le travail doit commencer avant que la marge soit nulle, et un lancement à 3× le trafic courant exige un test à 3× ou un plan de dégradation.</p>
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : additionner les disponibilités comme si les dépendances étaient indépendantes, ou calculer un SLO de parcours à partir d'une source technique qui ne voit pas l'expérience utilisateur. Vérifiez l'hypothèse d'indépendance, mesurez les pannes corrélées et désignez une source de vérité.</p>
 </blockquote>
-<h2 id="74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</h2>
+<h3 id="module-07--detail--74-atelier--parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</h3>
 <p><strong>Objectif</strong> : construire un SLO crédible pour le parcours « ajout au panier » d'un site e-commerce et définir les signaux associés.</p>
 <p><strong>Contexte</strong> : le parcours comporte cinq étapes : chargement de la page produit (frontend + CDN), appel <code>GET /product/:id</code> (catalogue), appel <code>POST /cart/items</code> (panier), écriture en base, confirmation affichée. Les équipes disposent de Prometheus/Grafana, d'un RUM, d'une sonde synthétique navigateur et de traces OpenTelemetry.</p>
 <p><strong>Travail demandé</strong> :</p>
@@ -484,7 +532,7 @@ min by (journey) (probe_ssl_earliest_cert_expiry{job=&quot;blackbox-http&quot;} 
 <li>Décrivez un scénario de dégradation partielle (par exemple la base en lecture seule) et comment le SLO et les messages utilisateurs devraient réagir.</li>
 </ol>
 <p><strong>Livrable</strong> : une page de synthèse avec la fiche SLO, les requêtes, l'arbre de dépendances, les alertes et les risques. <strong>Critères de réussite</strong> : le SLI est mesurable avec les sources disponibles, la cible est cohérente avec l'historique, les alertes sont actionnables, et la politique d'erreur dit explicitement quoi faire quand le budget est consommé.</p>
-<h2 id="75-quiz">7.5 Quiz</h2>
+<h3 id="module-07--detail--75-quiz">7.5 Quiz</h3>
 <ol>
 <li>Quelle question le synthétique permet-il de trancher mieux que le RUM, et inversement ?</li>
 <li>Pourquoi un <code>/health</code> à 200 ne garantit-il pas la disponibilité du parcours ?</li>
@@ -495,8 +543,8 @@ min by (journey) (probe_ssl_earliest_cert_expiry{job=&quot;blackbox-http&quot;} 
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Un SLO de bout en bout relie <strong>l'expérience réelle</strong>, <strong>la référence synthétique</strong> et <strong>le diagnostic interne</strong>. Le synthétique détecte ce que l'utilisateur ne signale pas encore, le RUM montre ce qu'il vit vraiment, et les traces expliquent pourquoi. Un SLO sans parcours, sans source ni politique d'erreur n'est qu'un chiffre.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Dashboards, alerting et astreinte</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Tuning et performance de la plateforme →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Dashboards, alerting et astreinte</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Tuning et performance de la plateforme →</a></nav>
   </main>
   <p class="print-hint"><strong>Monitoring &amp; SRE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -1,5 +1,126 @@
 # Module 2 : Données, télémétrie et observabilité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un diagnostic ne vaut que par la qualité des signaux qui le nourrissent. Ce chapitre montre comment distinguer métriques, logs et traces, maîtriser la cardinalité, fiabiliser un pipeline de télémétrie et intégrer confidentialité et gouvernance dès la collecte.
+
+## 2. L'intuition
+
+> **À retenir** : métriques, logs et traces répondent à des questions différentes ; bornez la cardinalité, agrégez avant de calculer les quantiles, normalisez et documentez le pipeline, et traitez confidentialité, rétention et qualité dès la collecte.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : Données, télémétrie et observabilité](assets/parcours/02-donnees-telemetrie-observabilite.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Trois signaux, trois usages complémentaires**
+- **2.2 La cardinalité, cet impôt invisible**
+- **2.3 Types de métriques et calcul des quantiles**
+- **2.4 Un pipeline reproductible, de la collecte à la rétention**
+- **2.5 Les pièges d'un pipeline mal maîtrisé**
+
+## 4. Le mécanisme réel
+
+### 2.1 Trois signaux, trois usages complémentaires
+
+Une **métrique** est une valeur numérique horodatée, généralement agrégée (CPU, latence, nombre de requêtes). Un **log** est un événement horodaté accompagné d'un message et de champs structurés. Une **trace** représente le parcours d'une requête à travers plusieurs services ; elle est composée de **spans**, chacun décrivant une opération avec un identifiant, un parent, une durée et des attributs. Les métriques sont peu coûteuses à agréger mais perdent le détail individuel ; les logs conservent le contexte mais pèsent sur le stockage et l'indexation ; les traces relient les étapes d'une requête mais doivent souvent être échantillonnées.
+
+Une analogie simple est celle du système de santé d'une ville : les métriques sont les compteurs (température moyenne, nombre de passages aux urgences), les logs sont les fiches de chaque patient, et les traces sont le parcours d'un patient d'un service à l'autre. Aucun de ces outils ne suffit seul. Une hausse de latence moyenne sans trace ne dit pas quel service a ralenti ; une trace isolée sans métrique ne dit pas si le phénomène est massif ou marginal.
+
+Il faut y ajouter les **événements de changement** : déploiement, modification de configuration, renouvellement de certificat, montée de charge, incident déclaré. Sans eux, on corrèle des symptômes sans identifier de cause candidate. Les attributs doivent suivre des conventions stables (nom du service, environnement, route, région, statut) pour que les signaux restent joignables entre eux. Enfin, un écart entre **temps événement** (heure de production) et **temps d'ingestion** (heure de réception) révèle une file saturée, un exportateur bloqué ou une horloge décalée : ce contrôle de qualité élémentaire évite des corrélations fausses.
+
+### 2.2 La cardinalité, cet impôt invisible
+
+La **cardinalité** d'une métrique est le nombre de combinaisons de valeurs de ses labels. Elle se multiplie : un service, vingt routes, cinq codes de statut et trois régions donnent déjà 300 séries par métrique ; ajouter un label `user_id` à un million de valeurs fait exploser ce nombre à 300 millions de séries possibles. Chaque série consomme mémoire, index et temps de requête, et la facture monte sans que la valeur du tableau de bord augmente.
+
+La bonne pratique consiste à choisir des dimensions agrégées et stables : service, endpoint normalisé, méthode HTTP, code de statut, région, version. Les identifiants utiles au diagnostic (`user_id`, `trace_id`, `request_id`) doivent aller dans les logs ou les traces, où ils sont interrogeables ponctuellement. Les **exemplars** permettent de relier un bucket d'histogramme à un `trace_id` sans transformer ce dernier en label de métrique. Pour les URL, on normalise les paramètres variables (`/orders/123` devient `/orders/{id}`) afin qu'un identifiant ne crée pas une nouvelle série à chaque requête.
+
+Un exemple chiffré montre l'enjeu : si `user_id` produit 28 valeurs distinctes sur 29 lignes d'un petit jeu de test, le taux de séries uniques frôle 100 %, ce qui annonce une explosion en production. Les contrôles de cardinalité doivent être automatisés : compter les valeurs uniques par label, alerter sur les labels à forte croissance et refuser en amont les hautes cardinalités dans les métriques. Les logs acceptent davantage de dimensions, mais leur schéma et leur volume doivent aussi être gouvernés.
+
+### 2.3 Types de métriques et calcul des quantiles
+
+Le type d'une métrique détermine les calculs corrects. Un **compteur** ne fait que croître : on l'interroge avec `rate` ou `increase`, en tenant compte des remises à zéro au redémarrage. Une **jauge** représente une valeur instantanée (température, profondeur de file) : on peut la moyenner dans le temps, mais pas la traiter comme un compteur. Un **histogramme** stocke des compteurs par seau, plus une somme et un comptage ; il permet d'agréger plusieurs instances en fusionnant les seaux avant de calculer un quantile. Un **summary** ou un p95 pré-calculé ne s'additionne pas et ne se moyenne pas.
+
+Ce point est une source classique d'erreur. Deux instances affichent un p95 de 100 ms et 500 ms : la moyenne des p95 vaut 300 ms, mais le p95 global dépend des volumes et des distributions. Si l'instance lente traite l'essentiel du trafic, le p95 global peut approcher 500 ms. Il faut donc conserver les seaux ou les séries brutes et calculer le quantile après agrégation. Un tableau de bord qui moyenne des quantiles affiche un chiffre rassurant et faux.
+
+| Type | Exemple | Opération adaptée | Piège |
+|---|---|---|---|
+| Compteur | `http_requests_total` | `rate`, `increase` | Remises à zéro, valeurs négatives |
+| Jauge | `queue_depth` | Moyenne, min, max | Confondre instantané et débit |
+| Histogramme | `request_duration_seconds` | Fusion des seaux puis quantile | Quantile par seau mal choisi |
+| Summary | p95 pré-calculé | Lecture locale | Agrégation impossible |
+
+La qualité des séries compte autant que leur type : une valeur `NaN` contamine un z-score, un doublon fausse une moyenne ou un p95, un trou de collecte rend suspect un pic voisin. Avant d'analyser, il faut dédupliquer sur une clé stable, traiter les valeurs manquantes de façon explicite et conserver la provenance des points. Un pipeline doit savoir expliquer ce qu'il a rejeté, corrigé ou retardé.
+
+### 2.4 Un pipeline reproductible, de la collecte à la rétention
+
+**OpenTelemetry** (OTel) fournit un SDK, un protocole (OTLP) et un collecteur standard. Un collecteur enchaîne des `receivers` (ce qui entre), des `processors` (batch, masquage, filtrage, échantillonnage, routage) et des `exporters` (ce qui sort vers une base de métriques, un stockage de traces ou un index de logs). Cette standardisation facilite l'interopérabilité mais ne garantit pas la qualité des données : les contrôles restent à chaque étage.
+
+L'**échantillonnage** mérite une décision explicite. L'échantillonnage en tête décide avant de voir la trace complète : il est peu coûteux mais aveugle aux erreurs rares. L'échantillonnage en queue attend la fin de la trace pour conserver en priorité les erreurs et les latences élevées : il améliore la valeur du diagnostic mais exige un tampon mémoire et une politique claire. Un bon pipeline combine souvent un échantillonnage de base et une conservation prioritaire des traces anormales.
+
+La **confidentialité** et la **gouvernance** commencent dès la collecte. On n'ingère pas de secrets ni de mots de passe dans les logs, on minimise les données personnelles, on masque les champs sensibles avant export, on limite la rétention et on contrôle les accès. Un **watermark** indique à partir de quand une fenêtre temporelle est jugée complète ; les événements tardifs doivent être comptés ou rejetés selon une règle écrite, pas ignorés silencieusement. La **déduplication** s'appuie sur une clé stable suffisamment fine pour ne pas fusionner deux événements légitimes. Enfin, la **provenance** (source, transformations, stockage) permet de distinguer une panne applicative d'un changement de pipeline.
+
+### 2.5 Les pièges d'un pipeline mal maîtrisé
+
+Un pipeline qui ingère tout sans contrôle devient rapidement un coût et un risque. Les erreurs fréquentes sont : mettre un identifiant unique en label de métrique, oublier de normaliser les routes, laisser des données personnelles dans les logs, moyenner des quantiles, ignorer les trous et les doublons, ou saturer le collecteur jusqu'à créer une perte de télémétrie pendant l'incident même qu'on cherchait à observer. Ce dernier point est critique : la télémétrie doit être dimensionnée pour les pics, car c'est au moment où tout va mal qu'elle est la plus sollicitée.
+
+Un contrôle qualité utile consiste à mesurer, pour chaque flux, le volume attendu, le volume reçu, le taux de rejets, la latence d'ingestion et la fraîcheur des données. Ces indicateurs se surveillent comme un service : une alerte sur la télémétrie manquante vaut souvent mieux qu'une alerte sur une métrique isolée. Une checklist courte avant mise en production (horloge UTC, unités, labels bornés, PII masquée, rétention définie, provenance conservée, capacité du collecteur testée) évite la majorité des incidents de données.
+
+Une bonne pratique consiste à traiter le pipeline de télémétrie comme un service à part entière. On surveille son débit d'ingestion, son taux de rejet, sa latence de bout en bout, la fraîcheur des derniers points et la saturation de ses collecteurs. Un pipeline en surcharge peut perdre précisément les signaux de l'incident en cours ; prévoyez de la marge, des files bornées et une alerte sur la télémétrie manquante. Documentez aussi les transformations appliquées (masquage, filtrage, échantillonnage) pour qu'un chiffre affiché puisse être relié à sa source.
+
+| Contrôle | Question posée | Signal d'alerte |
+|---|---|---|
+| Fraîcheur | Quand le dernier point est-il arrivé ? | Retard supérieur à deux pas de collecte |
+| Volume | Reçoit-on le débit attendu par service ? | Chute soudaine ou absence de logs |
+| Rejets | Combien d'événements sont écartés et pourquoi ? | Taux de rejet anormal ou silencieux |
+| Cardinalité | Combien de valeurs uniques par label ? | Croissance rapide d'un label |
+| Sensibilité | Des secrets ou des PII partent-ils ? | Détection DLP ou audit de schéma |
+
+Testez le pipeline avec des données dégradées : horodatage en heure locale, doublon, valeur manquante, route non normalisée, pic de volume. Un système qui ne sait pas expliquer ce qu'il a rejeté ou corrigé n'est pas observable ; il donne seulement l'illusion de la visibilité.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir une télémétrie exploitable par l'IA : métriques, logs, traces et événements de changement.
+- Comprendre OpenTelemetry, le rôle du collecteur, l'échantillonnage, la cardinalité et le coût de stockage.
+- Définir et contrôler la qualité des données : fraîcheur, complétude, doublons, horloges, schéma, cohérence de labels.
+- Intégrer la confidentialité et la rétention dès la conception (minimisation, PII, isolation multi-tenant, chiffrement).
+- Construire un jeu de données reproductible pour l'AIOps et distinguer télémétrie et vérité terrain.
+
+**Mise en pratique guidée**
+
+- **2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité** — générer un jeu de télémétrie synthétique réaliste, détecter les défauts et calculer un indicateur fiable.
+
+## 6. La vérification
+
+1. Quelle différence entre métrique, log et trace pour le diagnostic d'une latence élevée ?
+2. Pourquoi mettre `request_id` en label Prometheus est-il problématique ? Où le placer ?
+3. Que signifie une livraison « au moins une fois » pour un pipeline de logs, et comment la rendre idempotente ?
+4. Pourquoi faut-il conserver les événements de déploiement dans la télémétrie AIOps ?
+5. Pourquoi masquer les en-têtes `Authorization` dans le collecteur ne suffit-il pas à protéger les secrets ?
+
+<details>
+<summary>Réponses</summary>
+
+1. La métrique montre une tendance agrégée et alerte, le log donne le détail d'un événement (message, exception), la trace montre le chemin et le temps passé par chaque span/service. On combine : métrique pour détecter, trace pour localiser, log pour expliquer.
+2. Chaque `request_id` crée une série distincte : explosion de cardinalité, stockage, mémoire et requêtes. Placez-le dans les logs/traces ou dans un champ d'exemplaire, pas dans les labels d'une métrique.
+3. Le producteur/collecteur peut renvoyer un lot après un échec, créant des doublons. Rendez l'ingestion idempotente avec une clé stable (`event_id`, `trace_id`+`span_id`, hash du log) et une déduplication côté stockage, ou acceptez les doublons avec une politique de comptage explicite.
+4. Parce qu'un symptôme (latence, erreur) suit souvent un déploiement, un changement de configuration, de certificat ou de route. Sans ces événements, la corrélation est incomplète et la cause probable reste invisible.
+5. Parce que le secret peut apparaître dans un message libre, une URL, un stack trace, un corps de requête ou un champ custom ; le masquage doit couvrir tous les chemins, être testé, et idéalement le secret ne doit jamais être collecté.
+
+</details>
+
+> **À retenir**
+>
+> - **Métriques pour détecter, traces pour localiser, logs pour expliquer, changements pour corréler.**
+> - **La cardinalité et les horloges déterminent la qualité** : labels bornés, UTC, déduplication, contrôle des trous.
+> - **La minimisation et la rétention se conçoivent dès la collecte** ; ne collectez pas ce que vous ne pouvez pas protéger.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir une télémétrie exploitable par l'IA : métriques, logs, traces et événements de changement.
@@ -297,3 +418,4 @@ print({"lignes": len(rows), "doublons": len(dups), "valides": len(valid),
 > - **Métriques pour détecter, traces pour localiser, logs pour expliquer, changements pour corréler.**
 > - **La cardinalité et les horloges déterminent la qualité** : labels bornés, UTC, déduplication, contrôle des trous.
 > - **La minimisation et la rétention se conçoivent dès la collecte** ; ne collectez pas ce que vous ne pouvez pas protéger.
+<!-- DETAIL:FIN -->

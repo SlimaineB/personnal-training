@@ -1,5 +1,95 @@
 # Module 7 : Async, I/O et concurrence
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+`asyncio` ne rend pas Python magiquement parallèle : il organise des attentes réseau ou disque sur une seule boucle d'événements. Bien utilisé, il fait passer mille appels séquentiels de plusieurs secondes à quelques secondes ; mal utilisé, il gèle toute la boucle avec un `time.sleep` ou un client synchrone. Ce chapitre condense le module 7 : vocabulaire de la concurrence, coroutines et annulation, timeouts et retries, threads et processus.
+
+## 2. L'intuition
+
+> **À retenir** : `asyncio` recouvre les attentes sur un seul thread et ne parallélise pas le calcul ; une coroutine ne démarre qu'à l'`await`, à la `Task` ou via `run` ; l'annulation est coopérative et `CancelledError` doit être relancée après nettoyage ; toute concurrence, file et durée doivent être bornées ; la loi de Little et le budget de retries guident le dimensionnement ; threads pour les I/O, processus pour le CPU, mesure avant de choisir.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Async, I/O et concurrence](assets/parcours/07-async-concurrence.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 Concurrence, parallélisme, GIL et boucle d'événements**
+- **8.2 Tâches, annulation et limites de concurrence**
+- **8.3 Timeouts, retries et dimensionnement**
+- **8.4 Threads, processus et choix du modèle**
+
+## 4. Le mécanisme réel
+
+### 8.1 Concurrence, parallélisme, GIL et boucle d'événements
+
+La **concurrence** fait progresser plusieurs opérations dans la même période en alternant leur exécution ; le **parallélisme** les exécute réellement en même temps sur plusieurs cœurs. Une charge **I/O-bound** passe l'essentiel de son temps à attendre (réseau, disque, base) ; une charge **CPU-bound** consomme le processeur (calcul, chiffrement, parsing lourd). Le **GIL** (global interpreter lock, verrou global de l'interpréteur CPython) empêche deux threads d'exécuter simultanément du bytecode Python : les threads restent utiles pour les I/O, car le GIL est relâché pendant certains appels bloquants, mais pas pour paralléliser du calcul Python pur. Depuis Python 3.13, un mode sans GIL expérimental existe, mais la règle de conception reste : mesurez et choisissez selon la charge.
+
+Une **coroutine** est l'objet créé par l'appel d'une fonction `async def` ; elle ne démarre pas tant qu'elle n'est pas `await`ée, planifiée dans une `Task` ou passée à `asyncio.run`. La **boucle d'événements** exécute les tâches prêtes et attend les événements (sockets, timers, files) via un sélecteur (`epoll`, `kqueue` ou `IOCP`). Quand une coroutine fait `await` sur un `sleep` ou une socket, elle rend la main à la boucle, qui peut exécuter une autre tâche. Trois attentes de 20 ms lancées avec `gather` prennent environ 20 ms au lieu des 60 ms d'un enchaînement séquentiel : le facteur proche de 3 vient du recouvrement des attentes, pas d'une accélération du calcul. Une coroutine sans véritable point de suspension bloque toutes les autres ; `await asyncio.sleep(0)` force une cession mais ne rend pas un calcul long non bloquant. Pour une bibliothèque réseau, utilisez un client asynchrone (`httpx.AsyncClient`, `aiohttp`) ; pour une opération bloquante ponctuelle, déportez-la avec `asyncio.to_thread`.
+
+Le **backpressure** limite la quantité de travail en cours pour protéger la mémoire, les connexions et le service distant. Un `asyncio.Semaphore` limite le nombre d'opérations simultanées ; une file bornée (`asyncio.Queue(maxsize=...)`) fait attendre le producteur quand le tampon est plein ; un lot limite les éléments traités ensemble. Sans borne, `asyncio.gather` sur 100 000 tâches ouvre trop de connexions, déclenche des limites de débit et consomme beaucoup de mémoire. Un timeout et une annulation propre sont aussi des mécanismes de protection : une opération distante doit avoir une durée maximale, et une annulation doit laisser les ressources dans un état sain.
+
+### 8.2 Tâches, annulation et limites de concurrence
+
+`asyncio.create_task(coro)` planifie une coroutine et renvoie un objet `Task` ; conservez-le et attendez-le, sinon une exception peut être perdue et la tâche peut être ramassée par le ramasse-miettes avant la fin. `asyncio.gather` attend plusieurs awaitables et renvoie leurs résultats dans l'ordre ; avec `return_exceptions=True`, il retourne aussi les exceptions comme résultats, ce qui est pratique pour un rapport par lot mais exige de les inspecter. Avec `return_exceptions=False`, il propage la première exception sans annuler automatiquement les autres tâches : si vous quittez avant la fin, annulez-les explicitement dans un `finally`. `asyncio.as_completed` permet de traiter les résultats à mesure ; `TaskGroup` (Python 3.11+) simplifie l'annulation structurée mais le cours reste compatible 3.10 avec `gather` et des nettoyages explicites.
+
+L'**annulation** est coopérative : `task.cancel()` ne tue pas la coroutine, elle demande l'injection d'`asyncio.CancelledError` au prochain point de suspension. Une boucle de calcul sans `await` n'est pas interrompue immédiatement. Depuis Python 3.8, `CancelledError` hérite de `BaseException` et non d'`Exception` : un `except Exception` ne l'attrape pas, ce qui protège l'annulation des gestionnaires trop larges, mais un `except BaseException: pass` la casse. Si vous interceptez `CancelledError` pour libérer une ressource, **relancez-la** après le nettoyage, sinon la tâche semble réussir et le superviseur croit l'opération terminée. Le `finally` s'exécute avant que la tâche annulée ne soit confirmée comme annulée ; c'est le bon endroit pour fermer un fichier ou libérer un verrou. `asyncio.shield` protège un awaitable contre l'annulation de l'appelant, mais il faut suivre la tâche protégée pour ne pas la laisser orpheline.
+
+`asyncio.wait_for(coro, timeout)` annule l'opération si elle dépasse le délai et lève `TimeoutError` ; depuis Python 3.11, `async with asyncio.timeout(delay):` est plus lisible. Le **timeout** et la **deadline** diffèrent : un timeout par tentative redonne un délai complet à chaque essai, tandis qu'une deadline est une échéance absolue propagée aux appels imbriqués. Si une requête doit répondre en 2 s et que la première tentative a déjà pris 1,8 s, le retry ne doit pas recevoir 2 s de plus ; sinon la latence de bout en bout dérive et les ressources restent occupées après le départ du client. En pratique, contrôlez un timeout de connexion, un timeout de lecture et une durée totale.
+
+Pour borner la concurrence, le **sémaphore** est l'outil de base : `asyncio.Semaphore(limit)` distribue un nombre fixe de jetons ; `async with semaphore:` en prend un à l'entrée et le rend à la sortie, même en cas d'exception ou d'annulation. Le corps de la coroutine ne démarre qu'à l'obtention du jeton, pas à sa création. Un `Semaphore(2)` sur trois tâches laisse deux tâches s'exécuter et attend qu'un jeton se libère pour la troisième. Un sémaphore trop petit plafonne le débit à `limite / latence` ; un sémaphore trop grand sature les connexions et la mémoire. Choisissez la limite à partir de la latence cible et de la capacité du service aval, ajoutez une file bornée entre producteur et consommateur, et mesurez la latence vue par l'utilisateur, qui inclut l'attente dans la file.
+
+### 8.3 Timeouts, retries et dimensionnement
+
+Un **retry** ne s'applique qu'aux erreurs **transitoires** : timeout, coupure réseau, `429`, `502`, `503`. Ne retentez jamais un `400`, un `401`, un `403` ou une erreur de validation, qui se reproduira à l'identique. Utilisez un nombre borné de tentatives, un **backoff exponentiel** (attendre de plus en plus entre les essais) avec **jitter** (une part aléatoire pour désynchroniser les clients), et respectez l'en-tête `Retry-After` quand il existe. L'opération doit être **idempotente** ou porter une clé d'idempotence, sinon un retry après un timeout peut créer deux commandes ou deux paiements alors que la première requête avait réussi côté serveur.
+
+Le coût d'un retry n'est pas gratuit. Si un service reçoit 100 requêtes par seconde avec un taux d'échec transitoire de 20 % et jusqu'à 3 retries, le débit tenté devient `100 × (1 + 0,2 + 0,04 + 0,008) = 124,8` requêtes par seconde, soit une surcharge de 24,8 %. Avec 50 % d'échec et 5 retries, le facteur dépasse 1,9 : un service déjà dégradé reçoit presque le double du trafic. D'où les garde-fous : un budget de retries (par exemple 10 % du débit normal), un backoff plafonné, du jitter, et un **circuit breaker** (disjoncteur) qui cesse d'appeler un service après N échecs pendant une fenêtre avant de tester à nouveau. Le **bulkhead** (cloison) isole les pools de ressources pour qu'une dépendance lente n'épuise pas tout le service.
+
+La **loi de Little** relie débit, latence et nombre d'opérations en vol : `concurrence moyenne = débit × latence moyenne`. Pour traiter 500 requêtes par seconde avec une latence moyenne de 200 ms, il faut en moyenne 100 opérations simultanées ; avec une latence p99 de 1 s, le régime de pointe en demande 500. Un pool de 20 workers avec 0,5 s de traitement par requête a une capacité de `20 / 0,5 = 40` requêtes par seconde. Fixez les limites à partir de ces ordres de grandeur, mesurez p50/p95/p99 et le taux d'erreur, et n'ajoutez des retries que si le gain de fiabilité dépasse la charge ajoutée. Pour les calculs de dimensionnement, distinguez la latence de service de la latence incluant la file d'attente.
+
+### 8.4 Threads, processus et choix du modèle
+
+`concurrent.futures.ThreadPoolExecutor` et `ProcessPoolExecutor` partagent une API simple (`submit`, `map`, `as_completed`). Les **threads** partagent la mémoire : protégez les structures mutées avec `threading.Lock` ou, mieux, évitez l'état partagé et faites communiquer les threads par `queue.Queue`. Le GIL est libéré pendant certains appels bloquants et régulièrement par le commutateur de threads, mais ajouter des threads à un calcul Python pur ajoute surtout du coût de changement de contexte. Le pool par défaut de `ThreadPoolExecutor` vaut `min(32, cpu_count + 4)`, adapté aux I/O mais pas un nombre magique pour le CPU. Chaque thread consomme une pile, souvent environ 8 Mo d'espace d'adressage virtuel sur Linux même si peu est résident : 1 000 threads réservent plusieurs gigaoctets d'espace virtuel et compliquent le débogage. `asyncio.to_thread` déporte un appel bloquant ponctuel hors de la boucle, mais reste limité par le GIL.
+
+Les **processus** ont leur propre mémoire et parallélisent réellement le CPU. Le prix est la sérialisation (`pickle`) des fonctions, arguments et résultats : une closure, une connexion ouverte ou un gros DataFrame ne se sérialisent pas ou coûtent cher. La fonction exécutée doit être importable au niveau module, surtout avec les méthodes de démarrage `spawn` (macOS, Windows) ou `forkserver` ; protégez le point d'entrée par `if __name__ == "__main__":` et évitez de mélanger `fork` avec des threads ou une boucle asyncio déjà démarrée. Limitez le nombre de processus au nombre de cœurs disponibles et mesurez le temps de transfert : pour un petit calcul, le coût de sérialisation dépasse le gain. Les bibliothèques natives comme NumPy libèrent parfois le GIL et peuvent accélérer certains calculs sans changer de modèle ; là encore, mesurez.
+
+| Charge | Modèle adapté | Limite principale |
+|---|---|---|
+| Attentes réseau massives | `asyncio` + sémaphore | Un appel bloquant gèle la boucle |
+| I/O bloquante ponctuelle | `asyncio.to_thread`, threads | GIL, nombre de threads |
+| Calcul Python pur | Processus | Sérialisation, coût de démarrage |
+| Calcul vectorisé | NumPy/Polars et processus | Mémoire, types de données |
+
+**Pièges** : appeler `time.sleep`, `requests.get` ou un calcul long dans une coroutine ; lancer `gather` sur 100 000 tâches sans borne ; réessayer une écriture non idempotente après un timeout ; oublier de relancer `CancelledError` ; perdre une référence de `Task` ; croire qu'un timeout par tentative borne la durée totale ; ajouter des threads pour accélérer du calcul Python pur. Le réflexe : borner la concurrence, la taille des files et la deadline ; séparer les erreurs transitoires des erreurs définitives ; instrumenter les opérations en vol, les timeouts et les retries.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Distinguer concurrence, parallélisme, charge I/O et charge CPU, et choisir le bon modèle d'exécution.
+- Écrire des coroutines `asyncio` correctes : tâches, timeouts, annulation, limites de concurrence et gestion des erreurs.
+- Savoir quand utiliser threads, processus ou exécuteurs, et éviter les appels bloquants dans la boucle d'événements.
+- Concevoir des retries, des timeouts et une backpressure adaptés à un service externe.
+- Réaliser l'atelier : téléchargements concurrents avec limite, timeout, retry et rapport exploitable.
+
+**Mise en pratique guidée**
+
+- **7.3 Atelier : Téléchargements concurrents bornés** — simuler des appels réseau avec `asyncio`, limiter la concurrence, appliquer un timeout, réessayer une erreur transitoire et produire un rapport déterministe.
+
+## 6. La vérification
+
+1. Quelle différence entre concurrence et parallélisme ?
+2. Pourquoi `time.sleep` est-il interdit dans une coroutine asyncio ?
+3. Quand utiliser threads, processus, et `asyncio` ?
+4. Quelles erreurs faut-il retenter, et lesquelles ne faut-il jamais retenter ?
+5. À quoi sert la backpressure, et comment l'implémenter avec asyncio ?
+
+> **À retenir**
+> Choisissez le modèle d'exécution selon la charge : `asyncio` pour les I/O non bloquantes, threads pour les I/O bloquantes, processus pour le CPU. Bornez toujours la concurrence, mettez des timeouts à chaque frontière, retentez uniquement le transitoire et laissez l'annulation nettoyer les ressources.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Distinguer concurrence, parallélisme, charge I/O et charge CPU, et choisir le bon modèle d'exécution.
@@ -373,3 +463,4 @@ asyncio.run(main())
 
 > **À retenir**
 > Choisissez le modèle d'exécution selon la charge : `asyncio` pour les I/O non bloquantes, threads pour les I/O bloquantes, processus pour le CPU. Bornez toujours la concurrence, mettez des timeouts à chaque frontière, retentez uniquement le transitoire et laissez l'annulation nettoyer les ressources.
+<!-- DETAIL:FIN -->

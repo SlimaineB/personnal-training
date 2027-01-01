@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : Mémoire, performance et programmation systèmes | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-4 · TP associé : TP 5.">
+<meta name="description" content="Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Optimiser sans mesurer est une perte de temps. Ce module donne…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : Mémoire, performance et programmation systèmes | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-4 · TP associé : TP 5.">
+<meta property="og:description" content="Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Optimiser sans mesurer est une perte de temps. Ce module donne…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : Mémoire, performance et programmation systèmes | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-4 · TP associé : TP 5.">
+<meta name="twitter:description" content="Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Optimiser sans mesurer est une perte de temps. Ce module donne…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Mémoire, performance et programmation systèmes", "description": "Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-4 · TP associé : TP 5.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Mémoire, performance et programmation systèmes", "description": "Module 5 : Mémoire, performance et programmation systèmes (Rust pour ingénieurs systèmes) : Optimiser sans mesurer est une perte de temps. Ce module donne…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : Mémoire, performance et programmation systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,170 +46,266 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Mémoire, performance et programmation systèmes</span></p>
-<h1 id="module-5-memoire-performance-et-programmation-systemes">Module 5 : Mémoire, performance et programmation systèmes</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Mémoire, performance et programmation systèmes</span></p>
+    <h1>Module 5 : Mémoire, performance et programmation systèmes</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Optimiser sans mesurer est une perte de temps. Ce module donne d'abord les <strong>ordres de grandeur</strong> du coût des types et des allocations, puis la démarche de mesure (benchmarks reproductibles, profils, comptage d'allocations). Il se termine par les contextes systèmes (<code>no_std</code>, <code>mmap</code>, I/O tamponnée) et le cadre d'un <code>unsafe</code> justifié.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Comprenez le layout et les allocations avant de micro-optimiser ; mesurez d'abord.
+- Zéro-copie, buffers réutilisés et <code>with_capacity</code> donnent souvent les plus gros gains.
+- Un benchmark fiable contrôle l'environnement, l'échauffement et <code>black_box</code>.
+- <code>unsafe</code> est un contrat documenté et testé ; il ne remplace pas une mesure.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/05-performance-systemes.svg" alt="Carte du chapitre : Module 5 : Mémoire, performance et programmation systèmes" loading="lazy"><figcaption>Carte du chapitre : Module 5 : Mémoire, performance et programmation systèmes</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Layout, pile, tas et coût des types</strong></li>
+<li><strong>Itérateurs, allocation et formatage</strong></li>
+<li><strong>Mesurer : benchmarks, profils, allocations</strong></li>
+<li><strong>Systèmes : no_std, mmap, I/O et unsafe contrôlé</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-05--layout-pile-tas-et-coût-des-types">Layout, pile, tas et coût des types</h3>
+<p><strong>Définitions.</strong> Le <strong>layout</strong> d'un type est sa taille, son alignement et la disposition de ses champs. <code>repr(Rust)</code> laisse le compilateur réordonner les champs pour réduire le remplissage ; <code>repr(C)</code> impose l'ordre du C, nécessaire pour la FFI. La <strong>pile</strong> stocke les valeurs de taille connue à la compilation (dont le triplet d'un <code>Vec</code>) ; le <strong>tas</strong> contient les buffers alloués dynamiquement. Un <strong>slice</strong> <code>&amp;[T]</code> est un pointeur épais (adresse + longueur) ; <code>Box&lt;T&gt;</code> est un pointeur propriétaire vers une valeur sur le tas.</p>
+<p><strong>Analogie.</strong> Un <code>Vec</code> est une <strong>étagère extensible</strong> : la longueur dit combien de livres sont rangés, la capacité combien de places sont construites. Quand les livres dépassent la capacité, on déménage toute l'étagère vers une plus grande et on recopie chaque livre. Réserver la bonne capacité évite les déménagements ; réserver 1 000 places pour dix livres immobilise de la place pour rien. Une slice est une <strong>fiche de lecture</strong> (adresse du premier livre + nombre de livres) qui ne possède pas les livres.</p>
+<p><strong>Ordres de grandeur.</strong> <code>u8</code> = 1 octet, <code>u32</code> = 4, <code>u64</code> = 8, <code>usize</code> = 8 sur 64 bits. <code>String</code> et <code>Vec&lt;T&gt;</code> = 24 octets sur la pile (pointeur, longueur, capacité), plus le buffer sur le tas. <code>Box&lt;T&gt;</code> = 8 octets sur la pile, plus l'allocation. <code>Option&lt;u64&gt;</code> = 16 octets (pas de niche dans les entiers) tandis que <code>Option&lt;Box&lt;T&gt;&gt;</code> ou <code>Option&lt;NonZeroU64&gt;</code> = 8 octets grâce à la <strong>valeur de niche</strong> (un motif de bits interdit par le type). L'alignement d'un <code>u64</code> est 8 ; un <code>struct { a: u8, b: u64 }</code> occupe souvent 16 octets à cause du remplissage, tandis qu'un réordonnancement <code>b</code> puis <code>a</code> peut réduire à 12 ou 16 selon l'alignement global, mesurez avec <code>std::mem::size_of</code>.</p>
+<p><strong>Coût de la croissance.</strong> Un <code>Vec</code> double généralement sa capacité : pour 1 million d'éléments, on effectue environ 20 réallocations, chacune copiant les éléments existants ; le coût total reste amorti linéaire, mais le pic mémoire peut atteindre le double ou le triple. <code>Vec::with_capacity(n)</code> puis <code>extend</code> élimine ces copies quand <code>n</code> est connu. <code>shrink_to_fit</code> libère l'excédent, au prix d'une réallocation.</p>
+<p><strong>Pièges.</strong> Un <code>Box</code> par élément dans une collection ajoute une allocation et une indirection par élément ; préférez stocker les valeurs directement. Attention aux <code>enum</code> avec une grosse variante : la taille de l'enum est celle de la plus grosse variante plus le discriminant, donc boxer la variante rare (<code>Box&lt;GrosseVariante&gt;</code>) réduit la taille de tous les éléments. <code>mem::size_of</code> sur un type générique ne doit pas être deviné : imprimez-le.</p>
+<h3 id="module-05--itérateurs-allocation-et-formatage">Itérateurs, allocation et formatage</h3>
+<p>Les <strong>itérateurs</strong> sont paresseux et composables : <code>map</code>, <code>filter</code>, <code>fold</code>, <code>take</code>, <code>zip</code> ne font rien tant qu'on ne consomme pas (<code>collect</code>, <code>for</code>, <code>sum</code>, <code>count</code>). Le compilateur monomorphise chaque chaîne et élimine souvent les abstractions ; une boucle indexée équivalente n'est pas nécessairement plus rapide. En revanche, <code>collect()</code> matérialise et alloue : collectez seulement quand vous avez besoin de la collection. <code>collect::&lt;Result&lt;Vec&lt;_&gt;, _&gt;&gt;()</code> s'arrête à la première erreur et évite les <code>unwrap</code> dans une boucle.</p>
+<p><strong>Définitions.</strong> <code>Cow&lt;'a, T&gt;</code> (clone-on-write) emprunte tant qu'aucune modification n'est nécessaire et clone en possédé via <code>to_mut()</code>. <code>format!</code> alloue une nouvelle <code>String</code> ; <code>write!</code> écrit dans un buffer existant ; <code>Display</code>/<code>Debug</code> produisent du texte sans nécessairement allouer si l'on écrit dans un buffer. Un <strong>adaptateur</strong> est une méthode d'itérateur qui retourne un nouvel itérateur (<code>map</code>, <code>filter</code>) sans exécuter le travail.</p>
+<p><strong>Exemple chiffré.</strong> Construire une chaîne avec <code>s = s + "morceau"</code> en boucle recopie et réalloue à chaque tour ; pour 10 000 morceaux de 10 octets, cela peut représenter des dizaines de mégaoctets copiés. Utiliser <code>String::with_capacity(total)</code> puis <code>push_str</code> ne fait aucune réallocation tant que la capacité suffit. De même, <code>format!("{a}{b}")</code> dans une boucle chaude alloue à chaque itération ; écrire dans un buffer réutilisé (<code>String::clear()</code> conserve la capacité) élimine ces allocations.</p>
+<p><strong>Parsing zéro-copie.</strong> Un parseur efficace renvoie des vues <code>&amp;str</code> ou des indices dans le buffer d'entrée plutôt que de nouvelles <code>String</code>. Pour un CSV de 100 Mo, copier chaque champ peut doubler la mémoire résidente et déclencher des millions d'allocations ; découper des slices ne coûte qu'un couple pointeur/longueur par champ. <code>Cow</code> est utile quand une normalisation est parfois nécessaire (échappement, minuscules) : la plupart des champs restent empruntés, seuls les champs modifiés sont possédés.</p>
+<p><strong>I/O tamponnée.</strong> Lire octet par octet sur un fichier ou un socket sans tampon déclenche un appel système par octet : sur 10 Mo, c'est catastrophique. <code>BufReader</code>/<code>BufWriter</code> (par exemple 8 à 64 Kio) regroupent les appels ; pour les fichiers mappés en mémoire, <code>mmap</code> expose le contenu comme une slice sans copie, au prix de la gestion des pages et des signaux (SIGBUS si le fichier est tronqué). En Tokio, utilisez <code>AsyncBufReadExt</code> et des tampons bornés.</p>
+<p><strong>Pièges.</strong> Ne collectez pas un itérateur pour le parcourir une seule fois ; ne formatez pas des logs coûteux quand le niveau est désactivé (vérifiez le niveau avant de construire le message) ; ne mélangez pas <code>println!</code> et écriture directe dans le même flux sans raison ; et ne supposez pas qu'un <code>#[inline]</code> ou une chaîne d'itérateurs est toujours plus rapide sans mesure.</p>
+<h3 id="module-05--mesurer--benchmarks-profils-allocations">Mesurer : benchmarks, profils, allocations</h3>
+<p><strong>Définitions.</strong> Un <strong>benchmark</strong> reproductible utilise un échauffement, plusieurs essais, des paramètres contrôlés et <code>black_box</code> pour empêcher le compilateur de supprimer le calcul mesuré. Le <strong>profilage</strong> mesure où passe le temps (<code>perf stat</code>, <code>perf record</code>, flamegraph) ou les allocations (<code>heaptrack</code>, <code>valgrind --tool=massif</code>, compteur global personnalisé). Un <strong>flamegraph</strong> agrège des échantillons de pile d'appels en rectangles proportionnels au temps.</p>
+<p><strong>Démarche.</strong> 1) Définir l'objectif : latence p99, débit, mémoire résidente, nombre d'allocations. 2) Établir une mesure de référence reproductible et stable (même machine, même charge, mêmes options). 3) Profiler pour trouver le <strong>point chaud</strong> ; ne devinez pas. 4) Optimiser une seule chose à la fois et remesurer. 5) Vérifier que le gain est réel et ne dégrade pas les autres métriques. Sur un service, le temps CPU n'est qu'une partie : la latence d'attente, les allocations et les copies pèsent souvent davantage.</p>
+<p><strong>Outils.</strong> <code>cargo bench</code> avec Criterion pour des micro-benchmarks statistiques ; <code>perf stat -d</code> pour les compteurs matériels (cycles, branches manquées, cache) ; <code>perf record</code>/<code>perf report</code> ou <code>cargo flamegraph</code> pour le temps par fonction ; <code>heaptrack</code> ou un allocateur instrumenté pour les allocations ; <code>cargo llvm-cov</code> pour la couverture ; <code>miri</code> pour détecter l'UB. Attention aux biais : fréquences turbo, cache froid, nucléation, ordonnancement.</p>
+<p><strong>Exemple de lecture.</strong> Un service qui passe 30 % du temps à parser, 50 % à attendre une base et 20 % à sérialiser : optimiser le parseur de 10 % améliore le temps CPU total de 3 %, mais la latence de bout en bout dépend surtout de la base et des timeouts. À l'inverse, une allocation par requête de 10 000 requêtes/s fait 10 000 allocations/s ; remplacer un <code>Vec</code> recréé par un buffer réutilisé peut supprimer l'essentiel de la pression sur l'allocateur.</p>
+<p><strong>Pièges.</strong> Mesurer sans <code>black_box</code> peut faire disparaître le code ; mesurer en debug au lieu de release fausse tout ; micro-optimiser une fonction qui ne représente que 2 % du temps ; comparer des machines ou des charges différentes ; oublier que le coût d'une optimisation (complexité, maintenance) doit être justifié. <code>unsafe</code> n'est pas une optimisation en soi : il déplace la preuve vers vous.</p>
+<h3 id="module-05--systèmes--no_std-mmap-io-et-unsafe-contrôlé">Systèmes : no_std, mmap, I/O et unsafe contrôlé</h3>
+<p><strong><code>no_std</code></strong> désigne un contexte sans la bibliothèque standard (embarqué, noyau, chargeur de démarrage) : on dispose de <code>core</code> pour les types de base, de <code>alloc</code> si un allocateur est fourni, mais pas de <code>std::fs</code>, de threads ni d'allocations implicites. Il faut choisir consciemment ce qu'on alloue et gérer les erreurs sans panique imprévue. Une cible <code>no_std</code> typique impose aussi une taille de binaire et une RAM très contraintes : chaque <code>Box</code>, <code>Vec</code> ou formatage se paie.</p>
+<p><strong>I/O bas niveau.</strong> <code>Read</code>/<code>Write</code> sont les traits de base ; <code>BufReader</code>/<code>BufWriter</code> ajoutent la tamponisation. Sur Unix, <code>mmap</code> projette un fichier dans l'espace d'adressage et permet de le lire comme une slice ; l'écriture nécessite de gérer la synchronisation (<code>msync</code>) et les accès concurrents. <code>O_DIRECT</code> contourne le cache page mais impose des contraintes d'alignement. Les appels système renvoient souvent un code d'erreur dans <code>errno</code> ; <code>std::io::Error</code> le convertit, et <code>ErrorKind</code> permet de distinguer « interrompu » (<code>Interrupted</code>, à réessayer) de « plus de fichiers ouverts » ou « permission refusée ».</p>
+<p><strong>Unsafe contrôlé.</strong> <code>unsafe</code> autorise des opérations que le compilateur ne peut pas vérifier (déréférencement de pointeur brut, appel de fonction unsafe, accès à un union, <code>transmute</code>, FFI) sans désactiver le borrow checker ni le vérificateur de types. Chaque bloc doit porter un commentaire <code>// SAFETY:</code> qui énonce les invariants respectés ; l'API exposée doit rester sûre pour ses appelants. Préférez <code>MaybeUninit</code>, <code>ManuallyDrop</code>, <code>bytemuck</code> et les conversions explicites à <code>transmute</code>. Les tests complémentaires (Miri, ASan/UBSan, fuzzing) détectent une partie des erreurs, sans prouver l'absence de bug.</p>
+<p><strong>Exemple.</strong> Un parseur qui lit des entiers dans un buffer réseau peut utiliser <code>from_ne_bytes</code> sur des tranches de 4 octets avec vérification de bornes, plutôt qu'un cast de pointeur. Le cast serait plus court mais dépendrait de l'alignement et de l'endianness ; la conversion explicite est sûre et souvent compilée en une seule instruction.</p>
+<p><strong>Pièges.</strong> Convertir un <code>&amp;[u8]</code> en <code>&amp;str</code> sans vérifier l'UTF-8 est un UB via <code>from_utf8_unchecked</code> si les octets sont invalides ; <code>std::str::from_utf8</code> est le choix par défaut. Un <code>Vec</code> créé depuis un pointeur C avec une capacité erronée provoque une libération invalide. Enfin, en <code>no_std</code>, une panique peut être fatale : définissez un comportement de panique cohérent et testez-le.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre le layout des types Rust, <code>Vec</code>/<code>String</code>/<code>Box</code>/<code>Cow</code>, les allocations et les coûts cachés (clones, collect, formatage).</li>
+<li>Choisir les bonnes structures : slices, itérateurs, small strings, buffers réutilisés, zéro-copie, <code>BufWriter</code>.</li>
+<li>Mesurer : benchmarks reproductibles (Criterion), allocations, profiling (<code>perf</code>, flamegraph, <code>heaptrack</code>), micro-optimisations.</li>
+<li>Utiliser <code>#[no_std]</code>, <code>#[repr]</code>, <code>inline</code>, <code>unsafe</code> contrôlé et <code>mmap</code>/I/O bas niveau avec discernement.</li>
+<li>Réaliser le TP 5 : réduire les allocations et les temps d'un microbenchmark de parsing/traitement.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.4 TP 5 : Benchmark et réduction des allocations</strong> — partir d'une implémentation naïve d'un parseur/traitement (par exemple parser des lignes CSV en <code>Vec&lt;String&gt;</code>), la mesurer, puis réduire les allocations et le temps.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>Vec::with_capacity</code> peut-il améliorer les performances, et quand est-ce inutile ?</li>
+<li>Pourquoi <code>Cow</code> est-il utile dans un parseur, et quels pièges de durée de vie/échappement ?</li>
+<li>Pourquoi <code>Box&lt;dyn Trait&gt;</code> dans une boucle chaude peut-il coûter cher ?</li>
+<li>À quoi sert <code>black_box</code> dans un benchmark ?</li>
+<li>Pourquoi <code>unsafe</code> doit-il être accompagné de tests Miri/sanitizers, et que ne détectent-ils pas ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce qu'il évite les réallocations multiples pendant la croissance de la collection :</p>
+<ul>
+<li>Inutile si la capacité par défaut suffit pour peu d'éléments ou si la collection est petite/rare, et une capacité surestimée gaspille la mémoire.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il permet d'emprunter l'entrée sans copie et de posséder seulement quand une transformation est nécessaire :</p>
+<ul>
+<li>Pièges : durée de vie liée au buffer d'entrée, échappements (JSON, CSV) qui nécessitent une copie, types qui ne peuvent pas emprunter (données générées), et complexité accrue.</li>
+</ul>
+</li>
+<li>
+<p>Parce que chaque appel passe par une vtable (indirection) et empêche souvent l'inlining et les optimisations inter-types :</p>
+<ul>
+<li>De plus, allouer un <code>Box</code> par élément ajoute une allocation et une indirection mémoire.</li>
+</ul>
+</li>
+<li>
+<p>Pour empêcher le compilateur de supprimer ou de plier le calcul mesuré (participe à la mesure sans que le résultat soit optimisé) :</p>
+<ul>
+<li>Il force une barrière d'optimisation.</li>
+</ul>
+</li>
+<li>
+<p>Parce que Miri détecte une partie des comportements indéfinis (aliasing, OOB, données non initialisées, UB dans le code exécuté) et ASan/UBSan détectent des erreurs en FFI/C sur les chemins testés</p>
+<ul>
+<li>Ils ne prouvent pas l'absence de bugs, ne couvrent pas tous les chemins et ne détectent pas les courses logiques ou les erreurs de spécification.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Layout, <code>Vec</code>/<code>String</code>, <code>Cow</code>, slices</strong> : comprenez les coûts avant de micro-optimiser.
+- <strong>Mesurez les allocations et le temps</strong> avec des harnais reproductibles et des profils ; optimisez ce qui domine.
+- <strong>Zéro-copie et buffers réutilisés</strong> sont souvent les plus gros gains dans les parseurs et services.
+- <strong><code>unsafe</code> = invariants + commentaires + tests (Miri, sanitizers, fuzzing)</strong> ; ne l'utilisez que quand c'est justifié.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre le layout des types Rust, <code>Vec</code>/<code>String</code>/<code>Box</code>/<code>Cow</code>, les allocations et les coûts cachés (clones, collect, formatage).</li>
@@ -219,8 +316,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-4 · <strong>TP associé</strong> : TP 5.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
+<h4 id="module-05--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : savoir utiliser <code>Vec</code>, <code>String</code>, références, itérateurs et <code>Result</code>. Comprendre <code>size_of</code> et la différence pile/tas aide, mais les ordres de grandeur sont rappelés dans le module.</p>
 <p>Avant d'optimiser, fixez ces mots :</p>
 <ul>
@@ -247,7 +344,7 @@
 <p>Comprendre la performance en Rust commence par le <strong>layout mémoire</strong> : un type possède une taille, un alignement et un ordre de champs qui déterminent les octets réellement déplacés. <code>Vec&lt;T&gt;</code> et <code>String</code> possèdent un buffer sur le tas et une capacité ; leur croissance réalloue et copie, donc réserver une capacité connue évite des mouvements inutiles. <code>Cow&lt;'a, T&gt;</code> représente une valeur empruntée ou possédée et permet de ne cloner que lorsqu'une modification est nécessaire ; les slices et <code>&amp;str</code> sont des vues sans propriété, utiles pour éviter des copies.</p>
 <p>Les <strong>itérateurs</strong> sont une abstraction à coût nul dans le bon cas : le compilateur peut les transformer en boucles optimisées, mais la chaîne d'adaptateurs et les closures capturent parfois plus que prévu. <code>Box&lt;dyn Trait&gt;</code> entraîne une allocation et une indirection ; <code>enum</code> ou génériques peuvent l'éviter. La <strong>zéro-copie</strong> consiste à prêter des vues sur un buffer plutôt qu'à allouer de nouvelles chaînes, à condition de maîtriser les lifetimes et la durée de vie du buffer source.</p>
 <p>Le profilage doit précéder l'optimisation : temps CPU vs temps d'attente, allocations, cache misses, tailles de structures, contention, latence de queue. Les benchmarks reproductibles comparent des distributions et non une seule moyenne ; les microbenchmarks doivent être isolés des optimisations trop agressives et vérifiés en assembleur ou avec <code>perf</code>. Enfin, les contraintes systèmes (alignement, <code>no_std</code>, absence d'allocateur, ABI) changent les choix : le module montre comment mesurer le coût réel plutôt que de croire qu'une abstraction Rust est gratuite par principe.</p>
-<h2 id="51-layout-et-cout-des-types">5.1 Layout et coût des types</h2>
+<h3 id="module-05--detail--51-layout-et-coût-des-types">5.1 Layout et coût des types</h3>
 <ul>
 <li><strong><code>#[repr(Rust)]</code></strong> (par défaut) : le compilateur peut réordonner les champs pour réduire le padding ; ne vous en servez pas pour l'ABI/FFI. <strong><code>#[repr(C)]</code></strong> pour l'interopérabilité C, <strong><code>#[repr(transparent)]</code></strong> pour un newtype sans surcoût, <strong><code>#[repr(u8)]</code></strong> etc. pour les enums à discriminant contrôlé.</li>
 <li><strong>Taille</strong> : <code>size_of::&lt;T&gt;()</code>, <code>align_of::&lt;T&gt;()</code> ; les énumérations avec données peuvent être plus grandes qu'attendu (discriminant + payload), les <code>Option&lt;&amp;T&gt;</code>/<code>Option&lt;NonZeroU32&gt;</code> bénéficient de la niche (pas de surcoût), mais pas les <code>Option&lt;u32&gt;</code> ordinaires (sauf niche). <code>enum</code> avec variantes de tailles très différentes → penser à <code>Box</code> pour la grande variante si la taille importe.</li>
@@ -259,10 +356,10 @@
 <li><strong>Small vectors/strings</strong> (crates : <code>smallvec</code>, <code>arrayvec</code>, <code>compact_str</code>, <code>smol_str</code>) : stockent les petites valeurs inline pour éviter les allocations ; à utiliser quand les mesures montrent un bénéfice.</li>
 </ul>
 <p><strong>Zéro-copie</strong> : parser des <code>&amp;[u8]</code>/<code>&amp;str</code> en produisant des slices ou des indices au lieu de <code>String</code> ; utiliser <code>memchr</code>, <code>nom</code>, <code>winnow</code>, <code>bytes::Bytes</code> (références comptées sur des buffers réseau), <code>serde</code> avec <code>#[serde(borrow)]</code>/<code>Cow</code> pour désérialiser sans copier quand le format le permet (attention aux échappements et validations). Les API <code>AsRef&lt;[u8]&gt;</code>/<code>BufRead</code> évitent de forcer une allocation.</p>
-<h3 id="511-cout-reel-de-la-croissance-et-du-layout">5.1.1 Coût réel de la croissance et du layout</h3>
+<h4 id="module-05--detail--511-coût-réel-de-la-croissance-et-du-layout">5.1.1 Coût réel de la croissance et du layout</h4>
 <p>La croissance d'un <code>Vec</code> double généralement la capacité à chaque réallocation (politique <code>RawVec</code>). Partir de zéro et pousser 1 000 000 d'éléments provoque une vingtaine de réallocations (capacités 4, 8, 16, …, 1 048 576) et recopie au total environ 1,05 million d'éléments, soit à peu près le contenu final ; avec <code>Vec::with_capacity(1_000_000)</code>, il n'y a qu'une allocation et aucune recopie. Le coût est réel quand l'élément est gros (une structure de 128 octets : environ 128 Mio copiés inutilement) ou quand la collection est construite dans une boucle chaude. À l'inverse, réserver une capacité surestimée gaspille de la mémoire : un vecteur de 100 éléments réservé à 1 million occupe 8 Mio (ou plus selon la taille d'élément) jusqu'à sa libération. Estimez la taille finale, ou utilisez <code>size_hint</code> d'un itérateur (par exemple <code>iter.collect::&lt;Vec&lt;_&gt;&gt;()</code> s'en sert pour une partie de la réservation).</p>
 <p>Le layout des éléments compte autant que le nombre d'allocations. Un <code>Vec&lt;Enregistrement&gt;</code> parcouru pour lire un seul champ charge en cache tous les autres ; un layout <code>SoA</code> (plusieurs <code>Vec</code> parallèles) ou un tableau d'indices améliore la localité. Une structure <code>u8, u64, u8</code> occupe 16 octets en <code>repr(Rust)</code> réordonné contre 24 en <code>repr(C)</code> : sur 10 millions d'entrées, l'écart représente 80 Mo. Mesurez les défauts de cache (<code>perf stat -e cache-misses,LLC-load-misses</code>) avant de réorganiser : un gain de 30 % sur la mémoire se traduit directement quand le traitement est limité par la bande passante.</p>
-<h2 id="52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</h2>
+<h3 id="module-05--detail--52-itérateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</h3>
 <p>Les itérateurs sont paresseux et composables (<code>map</code>, <code>filter</code>, <code>fold</code>, <code>find</code>, <code>zip</code>, <code>chunks</code>, <code>windows</code>) ; bien écrits, ils se compilent souvent en boucles efficaces. Pièges : <code>collect()</code> alloue une collection (parfois nécessaire) ; <code>collect::&lt;Vec&lt;_&gt;&gt;()</code> dans une boucle chaude alloue à chaque itération ; <code>format!</code> alloue ; <code>to_string()</code>/<code>clone()</code> sur des chaînes dans un hot path. Préférez :</p>
 <ul>
 <li>écrire dans un buffer réutilisé (<code>String</code>/<code>Vec</code> avec <code>clear()</code> puis <code>push_str</code>/<code>extend</code>) ;</li>
@@ -271,7 +368,7 @@
 <li>utiliser <code>std::io::BufWriter</code>/<code>BufReader</code> pour les I/O, et des buffers de taille adaptée ; <code>write!</code> sur un <code>BufWriter</code> plutôt que <code>println!</code> dans une boucle ;</li>
 <li>attention à <code>println!</code> qui verrouille stdout à chaque appel et peut être lent/contention ; pour les logs, utilisez une bibliothèque (<code>tracing</code>, <code>log</code>) avec filtrage et échantillonnage.</li>
 </ul>
-<h3 id="521-iterateurs-et-io-tamponnee">5.2.1 Itérateurs et I/O tamponnée</h3>
+<h4 id="module-05--detail--521-itérateurs-et-io-tamponnée">5.2.1 Itérateurs et I/O tamponnée</h4>
 <p>Un itérateur bien écrit ne coûte rien à l'exécution : <code>v.iter().filter(|x| **x &gt; 10).map(|x| x * 2).sum::&lt;i32&gt;()</code> se compile en une boucle sans allocation, car les adaptateurs génériques s'inlinent et se fusionnent. Chaque <code>collect()</code> matérielise en revanche une collection et alloue ; <code>collect::&lt;Vec&lt;_&gt;&gt;()</code> dans une boucle interne est un signal à vérifier. <code>iter()</code> prête des références et laisse le compilateur optimiser, tandis que <code>into_iter()</code> consomme la collection et peut réutiliser son buffer. Les bornes (<code>v[i]</code>) restent vérifiées, mais le compilateur élimine souvent la vérification dans <code>for x in &amp;v</code> ; <code>get_unchecked</code> doit être réservé à un profil qui montre ce coût. Les chaînes avec <code>zip</code>, <code>rev</code> ou certaines fermetures peuvent empêcher la vectorisation : comparez avec une boucle indexée sur les données réelles.</p>
 <p>L'I/O non tamponnée domine souvent une boucle apparemment légère. Chaque <code>println!</code> acquiert le verrou de <code>stdout</code> et effectue une écriture ; 100 000 lignes de 40 octets peuvent générer 100 000 appels système, alors qu'un <code>BufWriter</code> de 8 Kio n'en fait que quelques centaines. <code>BufReader</code> regroupe de même les lectures et <code>read_line</code> évite un <code>read</code> par ligne. Trop petit, le tampon multiplie les appels système ; trop grand, il gaspille la mémoire par connexion et retarde les petits messages. 8 à 64 Kio est un point de départ courant pour des lignes réseau, à ajuster selon la taille des messages et le nombre de connexions.</p>
 <p><strong>Mesurer les allocations</strong> : <code>valgrind --tool=massif</code>, <code>heaptrack</code>, <code>dhat</code>, ou un allocateur global de comptage en test (wrapper autour de <code>System</code> avec <code>AtomicUsize</code> et <code>#[global_allocator]</code>) ; <code>criterion</code> pour les benchmarks, <code>perf stat</code>/<code>perf record</code>, <code>flamegraph</code> (<code>cargo flamegraph</code>). Ne mesurez pas avec <code>println!</code> dans la boucle ; séparez le warm-up, utilisez <code>std::hint::black_box</code> pour éviter les optimisations excessives, et répétez.</p>
@@ -314,7 +411,7 @@ fn main() {
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : conclure « zéro-copie = plus rapide » ou « <code>with_capacity</code> = plus rapide » sans mesurer. Une version zéro-copie peut ajouter des branches, compliquer le code et perdre la vectorisation ; une capacité surestimée gaspille la mémoire et peut faire échouer une allocation. De même, un benchmark sans <code>black_box</code>, sans warm-up et sur une seule exécution mesure surtout le bruit. Écrivez d'abord la version naïve correcte, mesurez allocations et temps, puis ne gardez que les optimisations qui déplacent réellement le profil.</p>
 </blockquote>
-<h2 id="53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : <code>no_std</code>, <code>mmap</code>, I/O, unsafe contrôlé</h2>
+<h3 id="module-05--detail--53-systèmes--no_std-mmap-io-unsafe-contrôlé">5.3 Systèmes : <code>no_std</code>, <code>mmap</code>, I/O, unsafe contrôlé</h3>
 <ul>
 <li><strong><code>#![no_std]</code></strong> : pour l'embarqué, les noyaux, les bibliothèques sans allocation ; nécessite <code>core</code>/<code>alloc</code>, un panic handler, et souvent une cible personnalisée. <code>#[no_main]</code>, <code>#[panic_handler]</code>, <code>global_allocator</code> sont des points d'entrée à connaître. Rust standard reste la norme pour les services ; <code>no_std</code> est un outil pour les contextes contraints.</li>
 <li><strong><code>mmap</code>/<code>io_uring</code></strong> : via crates (<code>memmap2</code>, <code>io-uring</code>, <code>nix</code>, <code>rustix</code>) ou FFI ; attention aux invariants <code>unsafe</code> (mapping valide, fichier non tronqué, alignements, durée de vie, SIGBUS), aux permissions, aux TLB/<code>madvise</code>, et à la portabilité. <code>rustix</code>/<code>nix</code> offrent des wrappers sûrs pour beaucoup d'appels système ; vérifiez la couverture et les versions.</li>
@@ -323,13 +420,13 @@ fn main() {
 <li><strong>Panique et <code>panic = "abort"</code></strong> : en <code>no_std</code>/embarqué, ou pour réduire la taille ; en service, <code>panic = "unwind"</code> permet de rattraper (<code>catch_unwind</code>, tâches Tokio) mais ajoute du code et du coût. Ne comptez pas sur <code>catch_unwind</code> pour la logique normale ; documentez le comportement en cas de panique.</li>
 <li><strong>LTO, codegen-units, target-cpu</strong> : <code>lto = "thin"/true</code>, <code>codegen-units = 1</code>, <code>-C target-cpu=native</code> (ou un CPU baseline pour la portabilité) peuvent améliorer les performances ; à mesurer et à documenter dans la CI (binaire non portable si <code>native</code>). Attention à la reproductibilité et à la sécurité du build.</li>
 </ul>
-<h3 id="531-lire-un-profil-avant-doptimiser">5.3.1 Lire un profil avant d'optimiser</h3>
+<h4 id="module-05--detail--531-lire-un-profil-avant-doptimiser">5.3.1 Lire un profil avant d'optimiser</h4>
 <p><code>perf stat</code> répond d'abord à « où part le temps ? » : <code>task-clock</code> et <code>context-switches</code> distinguent un programme CPU-bound d'un programme qui attend ; <code>instructions</code> et <code>cycles</code> donnent l'IPC, un IPC très bas signalant des blocages mémoire ou des branches imprévues ; <code>cache-misses</code>, <code>branch-misses</code> et <code>page-faults</code> orientent vers le layout, les branchements ou l'allocation. Un IPC de 0,4 avec beaucoup de <code>LLC-load-misses</code> sur un parcours de <code>Vec</code> suggère un accès irrégulier ou un layout trop gros ; un IPC élevé avec peu de misses oriente vers du calcul pur. <code>perf record -g</code> et un flamegraph montrent les fonctions chaudes, <code>perf annotate</code> vérifie si les bornes, divisions ou appels subsistent. <code>strace -c</code> complète pour les appels système : un nombre élevé de <code>read</code>/<code>write</code>/<code>futex</code> pointe vers une I/O non tamponnée ou une contention invisible dans un profil CPU.</p>
 <p>Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure la moyenne masque les queues de latence ; en production, regardez médiane, p99 et p999, et évitez la <em>coordinated omission</em> (ne pas compter l'attente des requêtes non encore émises). Fixez la charge, la taille des données, les threads, le mode <code>--release</code>, faites un warm-up et plusieurs essais pour donner une dispersion. <code>criterion</code> fournit médianes et intervalles ; un harnais maison suffit avec <code>Instant</code>, <code>black_box</code> et plusieurs milliers d'itérations, à condition de ne pas chronométrer du code éliminé par le compilateur.</p>
 <blockquote class="pro">
 <p><strong>En production / DevOps</strong> : un service HFT se juge sur la latence de queue (p99/p999) et la stabilité de la mémoire, pas sur la moyenne d'un microbenchmark. Mesurez les allocations par requête et la RSS sous charge ; une baisse du temps CPU peut être annulée par une hausse des défauts de cache ou de la variabilité. Les options <code>target-cpu=native</code>, LTO et les allocations sur mesure augmentent le risque de build non reproductible : documentez-les dans la CI et fournissez un binaire par architecture.</p>
 </blockquote>
-<h2 id="54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</h2>
+<h3 id="module-05--detail--54-tp-5--benchmark-et-réduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</h3>
 <p><strong>Objectif</strong> : partir d'une implémentation naïve d'un parseur/traitement (par exemple parser des lignes CSV en <code>Vec&lt;String&gt;</code>), la mesurer, puis réduire les allocations et le temps.</p>
 <p><strong>Lecture pas à pas du TP.</strong> Gardez la sortie de la version naïve comme oracle : chaque optimisation doit produire exactement les mêmes lignes, y compris sur les lignes vides, les champs entre guillemets et les nombres invalides. Mesurez d'abord le nombre d'allocations par ligne et le temps total sur un fichier de taille réaliste ; remplacez ensuite <code>Vec&lt;String&gt;</code> par <code>Vec&lt;&amp;str&gt;</code> ou un itérateur de champs empruntés, puis vérifiez que les allocations chutent et que la sortie reste identique. Ne passez à <code>unsafe</code> ou à un parseur manuel que si le profil montre que les bornes ou les conversions dominent, et prouvez-le par un test de propriété ou de fuzzing.</p>
 <p><strong>Étape 1 : Baseline</strong>. Écrivez la version naïve : lit un fichier ou un buffer, découpe en <code>Vec&lt;String&gt;</code>/<code>Vec&lt;Vec&lt;String&gt;&gt;</code>, calcule une somme/filtre, écrit un résultat. Mesurez avec <code>criterion</code> (ou un harnais simple avec <code>Instant</code> et <code>black_box</code>) sur des entrées de tailles variées, et comptez les allocations avec un allocateur de test ou <code>heaptrack</code>. Notez le temps, la mémoire et le nombre d'allocations.</p>
@@ -340,8 +437,8 @@ fn main() {
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi un <code>Vec</code> réalloue et copie ses éléments, quand <code>Cow</code> évite une copie, pourquoi <code>black_box</code> est nécessaire dans un benchmark, et pourquoi Miri/sanitizers ne prouvent pas l'absence de tous les bugs.</p>
 </blockquote>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-05--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -376,8 +473,8 @@ fn main() {
 <td>CI multi-cibles, baseline documenté, build par architecture</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-05--detail--55-vérifiez-votre-compréhension">5.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi <code>Vec::with_capacity</code> peut-il améliorer les performances, et quand est-ce inutile ?</li>
 <li>Pourquoi <code>Cow</code> est-il utile dans un parseur, et quels pièges de durée de vie/échappement ?</li>
@@ -424,8 +521,8 @@ fn main() {
 - <strong>Mesurez les allocations et le temps</strong> avec des harnais reproductibles et des profils ; optimisez ce qui domine.
 - <strong>Zéro-copie et buffers réutilisés</strong> sont souvent les plus gros gains dans les parseurs et services.
 - <strong><code>unsafe</code> = invariants + commentaires + tests (Miri, sanitizers, fuzzing)</strong> ; ne l'utilisez que quand c'est justifié.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Async, runtimes et I/O</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Unsafe, FFI, Pin et interopérabilité →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Async, runtimes et I/O</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Unsafe, FFI, Pin et interopérabilité →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

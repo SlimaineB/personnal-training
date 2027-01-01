@@ -1,5 +1,17 @@
 # Examen final : Monitoring & SRE
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour les requêtes PromQL et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**. Pour chaque question, une seule réponse est correcte.
+
+## Parcours du chapitre
+
+- Partie 1 : QCM (20 questions, 1 point chacune)
+- Partie 2 : Exercices (4 exercices, 20 points chacun)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 2 heures · **Matériel autorisé** : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour les requêtes PromQL et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**.
@@ -168,3 +180,4 @@ Vendredi 18 h, un déploiement du service `checkout` introduit une erreur de cal
 3. Rédigez un plan de six actions correctives avec propriétaire, échéance indicative et indicateur de succès. (6 pts)
 4. Expliquez comment le budget d'erreur aurait pu modifier la décision de déployer le vendredi soir, et quel arbitrage vous proposez pour les trois prochains déploiements. (3 pts)
 5. Proposez deux améliorations d'astreinte mesurables et un exercice de game day pour tester le nouveau runbook. (2 pts)
+<!-- DETAIL:FIN -->

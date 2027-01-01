@@ -1,5 +1,158 @@
 # Module 2 : Identités, secrets et accès : le socle
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+En sécurité, l'attaquant n'entre souvent pas par une faille cryptographique : il se fait passer pour une identité légitime dont il a récupéré le secret. Une clé oubliée dans un script, un jeton de publication dans une variable d'environnement ou un identifiant de service jamais supprimé permettent de signer, publier ou lire des données sans déclencher le moindre scanner de vulnérabilités. Ce chapitre donne les réflexes pour réduire le nombre d'identifiants, raccourcir leur durée de vie et réagir proprement quand un secret s'échappe.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Identité, secret et autorisation sont trois choses distinctes : traitez chaque identité comme un actif avec propriétaire, droits et durée de vie.
+> - Remplacez les clés statiques par OIDC, identités de charge de travail et secrets dynamiques ; gardez le coffre pour l'exception.
+> - Une politique de confiance OIDC trop large annule le bénéfice de l'éphémère : dépôt exact, environnement protégé, audience vérifiée.
+> - Une fuite se traite dans l'ordre : révoquer, enquêter, propager, nettoyer, prévenir.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : Identités, secrets et accès : le socle](assets/parcours/01-identites-secrets.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Identité, secret et autorisation : trois notions à ne pas confondre**
+- **OIDC et identités éphémères : le badge temporaire**
+- **Humains et identités non humaines : gouverner tout le cycle de vie**
+- **Coffres et secrets dynamiques : stocker le moins possible**
+- **Fuite de secret : révoquer d'abord, nettoyer ensuite**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:oidc-jwt -->
+
+### Identité, secret et autorisation : trois notions à ne pas confondre
+
+Une **identité** désigne une entité qu'un système peut authentifier : un développeur, un job de CI, un Pod Kubernetes, un agent automatisé. Un **secret** est une donnée qui prouve cette identité ou ouvre l'accès à une ressource : mot de passe, clé API, jeton, certificat, clé SSH. L'**autorisation** (ou le privilège) définit ce que cette identité est en droit de faire : lire un préfixe de stockage, approuver une fusion, déployer sur un environnement. Confondre les trois conduit à des erreurs coûteuses : ajouter une MFA à un humain ne protège pas un compte de service sans propriétaire, et un jeton valide ne justifie pas un accès illimité.
+
+L'analogie du bâtiment aide à tenir : l'identité est le badge nominatif, le secret est la clé ou le code qui prouve qu'on détient le badge, et l'autorisation est la liste des portes que ce badge peut ouvrir. Un jeton porteur ressemble à un ticket de vestiaire : quiconque le ramasse peut s'en servir jusqu'à expiration. D'où la règle de conception essentielle : **réduire le nombre de secrets et leur durée de vie avant de chercher à mieux les cacher**.
+
+Trois mécanismes remplacent les clés statiques. L'**identité de charge de travail** (*workload identity*) fait attribuer par la plateforme d'exécution une identité vérifiable à un Pod, une VM ou un service, avec des identifiants temporaires. La **fédération OIDC** permet à un système tiers comme GitHub Actions, GitLab CI ou Argo CD de présenter un jeton signé décrivant son contexte, que le cloud ou un coffre échange contre un identifiant à courte durée. Les **secrets dynamiques** font générer à la demande un compte temporaire, par exemple un rôle SQL avec expiration, révoqué automatiquement à la fin du bail. Le coffre reste utile pour les données qu'aucune plateforme ne sait produire, mais il doit devenir l'exception et non la règle.
+
+| Notion | Question à poser | Bonne pratique |
+|---|---|---|
+| Identité | Qui agit ? | Une identité distincte par humain, service et environnement, avec propriétaire |
+| Secret | Quelle preuve d'identité circule ? | Durée courte, stockage centralisé, rotation et révocation testées |
+| Autorisation | Sur quoi et jusqu'où ? | Moindre privilège, conditions, séparation des rôles |
+
+Le raisonnement en chaîne de confiance évite les angles morts. Un dépôt autorise un workflow ; ce workflow obtient un jeton OIDC ; ce jeton assume un rôle cloud ; ce rôle lit un registre ou modifie une ressource. Si une dépendance compromise s'exécute dans le job, l'attaquant hérite de toute la chaîne, y compris des identifiants créés à la volée. Ce phénomène de **confused deputy** (un service de confiance exécute une action pour un client détourné) explique pourquoi la question pertinente n'est pas seulement « qui peut appeler cette API ? », mais « que peut faire celui qui contrôle le code exécuté dans ce job ? ».
+
+### OIDC et identités éphémères : le badge temporaire
+
+**OIDC** (*OpenID Connect*) est une couche d'identité bâtie sur OAuth 2.0 : un fournisseur émet des jetons signés qui décrivent une identité et un contexte. Le jeton utilisé par un workflow est un **JWT** (*JSON Web Token*) structuré en trois parties séparées par des points : un en-tête qui indique l'algorithme et la clé de signature, une charge utile de *claims* en JSON, et une signature produite par l'émetteur. Rien n'est chiffré : un JWT se lit avec un simple décodage base64, donc il ne faut ni le journaliser, ni l'afficher dans un `set -x`, ni le transmettre à un outil tiers.
+
+Les claims portent le contrôle de sécurité : `iss` désigne l'émetteur, `aud` le destinataire, `sub` le sujet, `exp` et `nbf` bornent la validité. GitHub Actions ajoute le dépôt, l'identifiant numérique du dépôt, la référence Git, l'environnement et le workflow. Depuis mi-2026, les nouveaux dépôts reçoivent un `sub` immuable incluant les identifiants numériques du propriétaire et du dépôt, ce qui empêche de réutiliser une politique de confiance après un renommage ou un transfert. Pour les dépôts plus anciens, vérifiez le format accepté et privilégiez des conditions sur ces identifiants ou sur le workflow central.
+
+Le déroulé d'une fédération vers un cloud tient en quatre étapes. Le job de déploiement, et lui seul, déclare `permissions: id-token: write` ; le runner demande un jeton signé à la plateforme. Le job appelle ensuite le service d'identité du cloud, qui vérifie la signature, l'audience et les conditions de la politique de confiance avant de délivrer des identifiants temporaires. Ces identifiants servent à l'action prévue (pousser une image, déployer une pile) puis expirent au bout de quelques dizaines de minutes. Aucune clé n'était stockée dans le dépôt ou dans les variables de la CI.
+
+La politique de confiance est le vrai rempart. Autoriser `repo:acme/*` ou une branche `*` revient à remettre le rôle à toute l'organisation, y compris à une branche de travail ou à une fourche. Écrivez toujours la condition la plus étroite : dépôt exact, environnement protégé, audience précise, et si possible le workflow central via `job_workflow_ref`. Côté vérification, contrôlez d'abord la signature avec les clés publiques de l'émetteur, puis l'émetteur, l'audience, l'expiration et les claims métier ; un jeton valide pour un autre cloud ne doit jamais être acceptable. En cas d'échec `InvalidIdentityToken`, décodez le jeton sans le logger et comparez `iss`, `aud` et `sub` à la politique avant de modifier quoi que ce soit.
+
+Un jeton reste **porteur** : pendant sa courte fenêtre de validité, quiconque le lit peut l'échanger, même depuis une autre machine. La limitation repose donc sur la durée, l'audience et la politique, pas sur une preuve de possession. C'est aussi pourquoi un jeton OIDC lu dans la mémoire d'un runner compromis reste dangereux pendant quelques minutes : la rotation rapide ne suffit pas si le workflow qui exécute le code hostile détient lui-même le droit de demander ce jeton.
+
+### Humains et identités non humaines : gouverner tout le cycle de vie
+
+Côté humain, le minimum vital en 2026 tient en quelques règles. Les administrateurs, mainteneurs de dépôts critiques et accès aux secrets de production utilisent des **passkeys**, des clés FIDO2 ou des clés matérielles : la clé privée reste dans l'authentificateur et la signature est liée au domaine, ce qui rend le phishing classique inopérant. La MFA par SMS ou notification reste un plancher, pas une cible. Ajoutez une résistance au vol de session : sessions courtes, ré-authentification pour les actions sensibles, révocation possible : et centralisez les comptes avec SSO et **SCIM**, afin qu'un départ révoque les accès partout. Aucun compte partagé pour les actions humaines ; les accès d'urgence passent par un compte *break-glass* surveillé et un mécanisme d'accès juste-à-temps avec justification et durée.
+
+Les portes dérobées sont souvent des identifiants techniques oubliés : jetons personnels à portée illimitée, clés SSH et *deploy keys* d'écriture, applications OAuth installées sur toute l'organisation, webhooks mal signés. Préférez les **GitHub Apps** aux PAT, des jetons fins et expirants, et inventez ces accès au moins deux fois par an. Inversement, activer la MFA sur les humains sans inventaire des identités non humaines laisse la porte grande ouverte.
+
+Les **NHI** (*Non-Human Identities*) (comptes de service, rôles cloud, ServiceAccounts, jetons de publication, clés d'API) méritent le même sérieux que les comptes humains. La taxonomie OWASP NHI 2025 en liste dix risques : départ mal géré, fuite de secret, tiers vulnérable, authentification faible, privilèges excessifs, configuration cloud dangereuse, secrets de longue durée, absence d'isolation par environnement, réutilisation d'une clé entre plusieurs services, et usage humain d'un compte de service. Chacun se corrige par la conception : propriétaire nommé, durée déterminée, moindre privilège, identité distincte par environnement, interdiction d'usage interactif.
+
+Une NHI se gère comme un actif sur tout son cycle : demande documentée avec propriétaire, inventaire avec dernier usage et expiration, droits minimaux, rotation et révocation automatisées, puis décommissionnement complet. Le registre ne vaut que s'il est confronté régulièrement à la réalité technique : rôles IAM, clés d'accès, ServiceAccounts, applications installées côté SCM, rôles Vault. Trois catégories d'écarts deviennent des tickets : identité présente dans le système mais absente du registre, entrée du registre disparue sans clôture, et identité dont le propriétaire ne confirme plus l'utilité. Un taux d'orphelins élevé est un indicateur de maturité plus parlant que le nombre de politiques rédigées.
+
+### Coffres et secrets dynamiques : stocker le moins possible
+
+Quand un secret doit exister, plusieurs solutions coexistent, avec des compromis différents. Un **coffre central** comme Vault ou OpenBao apporte des moteurs de secrets, des baux, la révocation et un journal d'audit ; il devient un composant critique dont il faut gérer le scellement, la sauvegarde et la restauration. Les **gestionnaires cloud** (AWS Secrets Manager, GCP Secret Manager, Azure Key Vault) s'intègrent naturellement à IAM et à la rotation managée, au prix d'une dispersion éventuelle sur plusieurs clouds. **SOPS** avec age ou KMS chiffre des fichiers versionnés dans Git, pratique pour GitOps mais sans rotation dynamique. **Sealed Secrets** lie le chiffrement à un contrôleur de cluster, tandis qu'**External Secrets Operator** synchronise un coffre vers des objets Kubernetes. Enfin, les secrets de la plateforme CI restent simples mais peu auditables et sans rotation : réservez-les aux cas qu'aucune fédération ne couvre.
+
+Vault montre l'intérêt du modèle dynamique. L'application s'authentifie par une méthode adaptée à son identité (JWT pour la CI, Kubernetes pour un Pod, AppRole pour une machine) puis lit un chemin autorisé et obtient un compte de base de données à durée limitée, par exemple une heure. Ce compte est lié à un bail : à l'expiration, le plugin retire le rôle SQL ; une révocation explicite le supprime immédiatement. La politique HCL doit rester minuscule : lecture seule sur le préfixe de l'application, droit de demander un rôle donné, rien d'autre. Trois pièges reviennent : les pools de connexions gardent des sessions déjà authentifiées, les applications qui mettent les identifiants en cache au-delà du bail perdent le bénéfice de la rotation, et le compte d'administration utilisé par le plugin doit être protégé et segmenté.
+
+> **Piège : le Secret Kubernetes n'est pas un coffre**
+> Un `Secret` Kubernetes est du base64 stocké dans etcd, pas un chiffrement. Activez le chiffrement au repos avec une clé KMS, restreignez fortement les droits `get`, `list` et `watch` sur les secrets, préférez un montage de fichier à une variable d'environnement et évitez d'afficher ces valeurs dans les logs. Les jetons projetés à durée et audience courtes, ainsi que les pilotes CSI de coffres, réduisent la persistance.
+
+Une bonne architecture de secrets ressemble à une pyramide inversée : beaucoup de secrets éphémères générés à la demande, quelques secrets stockés dans un coffre pour les intégrations qui n'offrent pas d'OIDC, et un seul secret d'amorçage (le descellement du coffre) protégé par KMS ou par un quorum de parts. Testez la restauration du coffre, pas seulement sa sauvegarde, et documentez qui peut le desceller et dans quelles conditions.
+
+### Fuite de secret : révoquer d'abord, nettoyer ensuite
+
+La prévention combine réduction et barrières. Aucun secret dans le code, les fichiers `.env` versionnés, les images Docker ou les URL. Un hook `pre-commit` avec **gitleaks** arrête les fuites les plus évidentes sur le poste, mais il se contourne avec `--no-verify` : la protection push de la plateforme et un scan en CI restent nécessaires. Gitleaks combine motifs connus et entropie ; TruffleHog peut vérifier si un secret trouvé est encore vivant, ce qui aide au tri mais ne remplace pas une barrière. Écrivez aussi des règles pour vos formats internes et scannez l'historique Git, les images, les artefacts de build et les sorties de pipeline, car dupliquer une clé dans une couche d'image ou un cache la rend toujours exploitable.
+
+Quand un secret a fuité, l'ordre des actions détermine l'impact. **Révoquez et faites tourner immédiatement** : désactivez la clé d'accès, supprimez la clé de service, révoquez les baux Vault ou le jeton de publication. Ensuite seulement, évaluez ce qui a été fait pendant la fenêtre d'exposition : journaux d'audit, appels API, création de nouvelles clés, modifications de dépôt, publications. Cherchez la propagation, car un jeton cloud peut créer un accès persistant et un jeton de registre peut publier une version malveillante. Le nettoyage de l'historique Git (`git filter-repo` ou `bfg`) n'arrive qu'après la révocation : il casse les clones et les références, et ne supprime ni les fourches, ni les caches, ni les clones déjà téléchargés. Terminez par une détection pour ce type de secret, une analyse de cause racine et une mise à jour du playbook.
+
+Un playbook express des quinze premières minutes évite la panique : confirmer le secret et identifier le système concerné, révoquer ou faire tourner, ouvrir l'incident en référençant le secret sans jamais en recopier la valeur, puis lancer la recherche d'usage et décider de l'escalade. Considérez qu'un secret exposé est compromis même si le commit a été supprimé. La rotation reste la seule mesure qui referme réellement la porte.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Différencier identité humaine, identité de charge de travail et secret, et appliquer la bonne solution à chaque cas.
+- Expliquer le fonctionnement d'OIDC, savoir écrire une politique de confiance sûre et connaître les pièges 2026 (claims immuables, `pull_request`, `sub` trop large).
+- Remplacer les clés cloud statiques par de la fédération OIDC ou des identités de charge de travail.
+- Concevoir une gestion de secrets qui ne stocke presque rien : Vault, secrets dynamiques, SOPS, External Secrets.
+- Détecter et traiter une fuite de secret dans Git, y compris dans l'historique, en suivant un ordre d'actions correct.
+- Durcir les accès au fournisseur SCM et les workflows au regard des risques 2026 (jetons OIDC, actions tierces, cache CI).
+
+**Mise en pratique guidée**
+
+- **2.7 TP 2 : De la clé statique à l'identité éphémère** — transformer un workflow « classique » en workflow sans secret cloud, mettre en place la détection de secrets et manipuler des secrets dynamiques. Ce TP peut être fait intégralement en local avec Vault et PostgreSQL ; les parties AWS/GCP sont optionnelles si vous avez un compte sandbox.
+  - Étapes : Partie A : Détecter et bloquer un secret (30 min) · Partie B : OIDC minimal avec Vault local (45 min) · Partie C : Protéger le dépôt et le workflow (15 min) · Partie D : Playbook de fuite (15 min)
+
+## 6. La vérification
+
+1. Que contient un JWT OIDC et pourquoi ne faut-il jamais le journaliser ?
+2. Pourquoi `StringLike` avec `repo:acme/*` est-il dangereux dans une trust policy ?
+3. Expliquez le rôle des claims immuables `sub` et le risque d'une migration non coordonnée.
+4. Pourquoi OIDC ne protège-t-il pas contre un paquet npm malveillant exécuté dans le job de déploiement ?
+5. Qu'est-ce que le *least agency* appliqué aux identités non humaines ?
+6. Quelle différence entre un `Secret` Kubernetes, un secret Vault et un secret dynamique de base de données ?
+7. Un développeur a poussé une clé AWS sur une branche. Listez les cinq premières actions dans l'ordre.
+8. Pourquoi une revocation de bail Vault est-elle plus rapide qu'une rotation de mot de passe dans une base de données ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Un en-tête (algorithme, clé), une charge utile de *claims* (émetteur, audience, sujet, contexte, expiration) et une signature.
+    - Le contenu est lisible par quiconque détient le jeton
+    - Le journaliser ou l'exposer équivaut à le donner à l'attaquant.
+
+2. Parce que le joker autorise n'importe quel dépôt de l'organisation (y compris un dépôt de test ou recréé) à assumer le rôle.
+    - Le sujet doit être limité au dépôt exact, à l'environnement protégé, et l'audience doit être exacte.
+
+3. Le claim immuable inclut les identifiants numériques de l'organisation et du dépôt, ce qui empêche qu'un dépôt recréé avec le même nom hérite de la confiance.
+    - Si les politiques de confiance ne sont pas migrées en même temps que les dépôts, les jobs échouent (ou pire, une politique trop permissive est laissée en place).
+
+4. Parce que le code malveillant s'exécute dans le job et peut lire le jeton OIDC et les variables d'environnement, puis les exfiltrer avant l'expiration.
+    - La défense est de ne pas exécuter de code non fiable dans un job qui a des privilèges, d'isoler le build, de vérifier les dépendances et de surveiller les sorties réseau.
+
+5. Donner à chaque identité le minimum de droits, pour la durée minimale, sur les seules ressources nécessaires, avec un propriétaire et une preuve d'utilité
+    - Ne jamais donner un rôle « administrateur de service » par confort.
+
+6. Un `Secret` Kubernetes est stocké (base64) dans etcd et projeté dans le cluster :
+    - Un secret Vault `kv` est stocké dans le coffre et lu via une authentification et une politique
+    - Un secret dynamique est **généré à la demande** pour une durée limitée et révoqué à l'expiration du bail, il n'existe donc pas de mot de passe permanent à voler.
+
+7. Révoquer/désactiver la clé (rotation) :
+    - Ouvrir l'incident et consigner la référence
+    - Examiner les journaux d'audit cloud pour détecter un usage depuis la création
+    - Chercher la propagation (nouvelles clés, rôles, ressources, données)
+    - Nettoyer l'historique et ajouter une détection en dernier.
+
+8. Parce que le secret dynamique est géré par Vault : il suffit de révoquer le bail pour supprimer le rôle PostgreSQL côté base, sans coordination avec une application qui connaîtrait un mot de passe permanent ni recherche dans toutes les copies.
+
+
+> **À retenir**
+> - **SSO, MFA résistante au phishing, moindre privilège, JIT, revue d'accès** pour les humains ; **identités éphémères, OIDC, secrets dynamiques, inventaire** pour les machines.
+> - Le principal risque résiduel est le **poste développeur** et le **runner CI** : n'y laissez jamais traîner de jeton à portée large.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Différencier identité humaine, identité de charge de travail et secret, et appliquer la bonne solution à chaque cas.
@@ -793,3 +946,4 @@ Simulez une fuite : un jeton de test est poussé dans une branche. Rédigez un p
 > **À retenir**
 > - **SSO, MFA résistante au phishing, moindre privilège, JIT, revue d'accès** pour les humains ; **identités éphémères, OIDC, secrets dynamiques, inventaire** pour les machines.
 > - Le principal risque résiduel est le **poste développeur** et le **runner CI** : n'y laissez jamais traîner de jeton à portée large.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,20 @@
 # Examen final : C/C++ pour le HFT
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Consignes** : répondez de manière concise mais justifiée. Pour le code, la lisibilité, la sécurité mémoire et le déterminisme priment sur la longueur. Pour les calculs, indiquez la formule et l'unité. Les corrigés se trouvent en **annexe E**. Pour chaque question, une seule réponse est correcte.
+
+## Parcours du chapitre
+
+- Partie 1 : QCM (20 questions, 1 point chacune)
+- Partie 2 : Questions courtes (5 questions, 4 points chacune)
+- Partie 3 : Décodage et validation (20 points)
+- Partie 4 : Risque et concurrence (20 points)
+- Partie 5 : DevOps, build et diagnostic (20 points)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 2 heures · **Matériel autorisé** : notes personnelles d'une page, documentation officielle en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour le code, la lisibilité, la sécurité mémoire et le déterminisme priment sur la longueur. Pour les calculs, indiquez la formule et l'unité. Les corrigés se trouvent en **annexe E**.
@@ -167,3 +182,4 @@ offset  taille  champ
 33. (6 pts) Expliquez comment rendre un build reproductible et pourquoi cela facilite la réponse à incident. Citez deux pratiques concrètes et une limite de la reproductibilité.
 
 La qualité de la rédaction, la clarté des hypothèses et la justification des compromis sont prises en compte dans toutes les parties.
+<!-- DETAIL:FIN -->

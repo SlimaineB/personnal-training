@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Sécurité runtime &amp; observabilité eBPF : parcours essentiel</title>
+<meta name="description" content="Parcours essentiel de Sécurité runtime &amp; observabilité eBPF : les six temps pédagogiques de chaque chapitre, sans le détail avancé.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/essentiel.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Sécurité runtime &amp; observabilité eBPF : parcours essentiel">
+<meta property="og:description" content="Parcours essentiel de Sécurité runtime &amp; observabilité eBPF : les six temps pédagogiques de chaque chapitre, sans le détail avancé.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/essentiel.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sécurité runtime &amp; observabilité eBPF : parcours essentiel">
+<meta name="twitter:description" content="Parcours essentiel de Sécurité runtime &amp; observabilité eBPF : les six temps pédagogiques de chaque chapitre, sans le détail avancé.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=433ad34b6e">
+<script src="../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Sécurité runtime & observabilité eBPF : parcours essentiel", "description": "Parcours essentiel de Sécurité runtime & observabilité eBPF : les six temps pédagogiques de chaque chapitre, sans le détail avancé.", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/essentiel.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/essentiel.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Parcours essentiel", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/essentiel.html"}]}</script>
+</head>
+<body id="top" class="full" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../index.html">Sécurité runtime &amp; observabilité eBPF <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="essentiel.html">Essentiel</a>
+    <a class="btn" href="index.html">Par chapitre</a>
+    <a class="btn" href="cours-complet.html">Cours complet</a>
+    <a class="btn" href="../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="#avant-propos">Avant-propos : Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#module-01">Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-02">Module 2 : Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-03">Module 3 : Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-04">Module 4 : Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-05">Module 5 : Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-06">Module 6 : Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-07">Module 7 : Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-08">Module 8 : Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#examen">Examen final : Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#examen--en-bref">En bref</a></li>
+<li><a href="#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-a">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="#annexe-a--en-bref">En bref</a></li>
+<li><a href="#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-b">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="#annexe-b--en-bref">En bref</a></li>
+<li><a href="#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-c">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="#annexe-c--en-bref">En bref</a></li>
+<li><a href="#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-d">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="#annexe-d--en-bref">En bref</a></li>
+<li><a href="#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-e">Annexe E : Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#parcours-revision">Parcours de révision : securite-runtime-ebpf</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <header class="cover">
+    <div>
+      <span class="eyebrow">Sécurité runtime &amp; observabilité &middot; Niveau senior</span>
+      <h1 class="cover-title">Sécurité runtime<br><span>&amp; observabilité eBPF</span></h1>
+      <p class="cover-sub">Voir et contrôler le noyau : hooks eBPF, observabilité légère, Falco, Tetragon, Cilium/Hubble, détection, forensique et réponse à incident sans sacrifier la latence.</p>
+      <div class="cover-chips"><span class="chip">Avant-propos + 8 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
+    </div>
+    <div class="cover-bottom">
+      <div><strong>Public</strong>DevOps, DevSecOps, SRE, platform, sécurité et ingénieurs systèmes/Kubernetes</div>
+      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 40 h + examen blanc 2 h &middot; par chapitre ou une page</div>
+      <div><strong>Prérequis</strong>Linux avancé (processus, cgroups, réseau), conteneurs/Kubernetes, bases C et ligne de commande ; noyau récent avec BTF pour les TP</div>
+    </div>
+  </header>
+
+  <section class="toc-page">
+    <div class="toc-title">Sommaire</div>
+    <p class="toc-intro">Cette page rassemble le <strong>parcours essentiel</strong> de tous les chapitres : problème, intuition, construction mentale, mécanisme réel, application et vérification. Le détail avancé reste disponible dans chaque chapitre et dans le <a href="cours-complet.html">cours complet</a>.</p>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box" open>
+      <summary>Sommaire complet</summary>
+      <ol class="toc-list">
+<li><a href="#avant-propos">Avant-propos : Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#module-01">Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-02">Module 2 : Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-03">Module 3 : Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-04">Module 4 : Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-05">Module 5 : Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-06">Module 6 : Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-07">Module 7 : Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-08">Module 8 : Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#examen">Examen final : Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#examen--en-bref">En bref</a></li>
+<li><a href="#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-a">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="#annexe-a--en-bref">En bref</a></li>
+<li><a href="#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-b">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="#annexe-b--en-bref">En bref</a></li>
+<li><a href="#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-c">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="#annexe-c--en-bref">En bref</a></li>
+<li><a href="#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-d">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="#annexe-d--en-bref">En bref</a></li>
+<li><a href="#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-e">Annexe E : Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#parcours-revision">Parcours de révision : securite-runtime-ebpf</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol>
+    </details>
+  </section>
+
+  <main class="content">
+<section class="lesson-block" id="avant-propos"><h2>Avant-propos : Sécurité runtime &amp; observabilité eBPF</h2><h3 id="avant-propos--en-bref">En bref</h3>
+<p>Ce cours s'adresse aux <strong>DevOps, DevSecOps, SRE, platform engineers et équipes de sécurité</strong> qui doivent comprendre et exploiter eBPF en production, avec le niveau d'exigence d'un hedge fund : latence maîtrisée, preuve d'audit, détection fiable, réponse graduée et aucun angle mort sur les charges de trading. Il ne se limite pas à lancer quelques one-liners <code>bpftrace</code> : il montre comment lire le noyau, choisir un hook, écrire une règle, mesurer son coût, réduire les faux positifs et décider ce qui doit alerter, ce qui doit bloquer et ce qui doit être corrélé plus tard. Le fil rouge tient en une phrase : <strong>eBPF transforme le noyau en capteur programmable ; encore faut-il choisir le bon hook, filtrer au plus près de l'événement, prouver la détection et maîtriser le coût</strong>. Chaque module relie un mécanisme du noyau à une décision d'exploitation et à une preuve que l'on peut présenter en revue de risque ou en incident.</p>
+<h3 id="avant-propos--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>Objectifs pédagogiques</li>
+<li>Public et prérequis</li>
+<li>Avertissement lab : noyau, privilèges et données</li>
+<li>Parcours des 8 modules et 6 TP</li>
+<li>Comment lire ce cours</li>
+<li>Sources de référence</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/avant-propos.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-01"><h2>Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-01--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-01--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+eBPF installe des capteurs vérifiés dans le noyau, mais le coût dépend du hook, de la fréquence et du volume transporté. Choisissez le hook le plus stable qui répond à la question, filtrez et agrégez au plus près de l'événement, testez le chargement sur le noyau cible, surveillez les pertes et ne touchez jamais aux programmes que vous n'avez pas chargés.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-01--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/anatomie-ebpf.svg" alt="Anatomie d'un programme eBPF et de ses maps" loading="lazy"><figcaption>Anatomie d'un programme eBPF et de ses maps</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>1.1 Ce que eBPF apporte, et ce qu'il ne promet pas</strong></li>
+<li><strong>1.2 Anatomie d'une instrumentation : agent, maps et cycle de vie</strong></li>
+<li><strong>1.3 BTF, CO-RE et le verifier : porter sans casser</strong></li>
+<li><strong>1.4 Premiers réflexes, mesure et pièges de laboratoire</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-01--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<aside class="concept-inline" id="module-01--concept-ebpf">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>eBPF : programmes du noyau</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="assets/concepts/ebpf.svg" alt="Schéma du concept : eBPF : programmes du noyau" loading="lazy"><figcaption>Schéma du concept : eBPF : programmes du noyau</figcaption></figure>
+<p><strong>eBPF</strong> (<em>extended Berkeley Packet Filter</em>) permet d'exécuter de petits programmes vérifiés dans le noyau, déclenchés par des événements (appels système, paquets, traces, timers). On observe ou on filtre sans charger un module noyau complet, donc sans redémarrer l'hôte.</p>
+<p>Le programme est vérifié avant chargement : le vérificateur impose des bornes, interdit les accès mémoire arbitraires et limite les boucles. Le programme communique avec l'espace utilisateur par des <strong>maps</strong>.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Types de programmes : <code>kprobe</code>/<code>kretprobe</code>, <code>tracepoint</code>, <code>fentry</code>/<code>fexit</code>, XDP, TC, cgroup, socket filters.</li>
+<li>Maps : hash, array, ringbuf, perf buffer ; choisir selon le débit et la consommation.</li>
+<li>Outils : <code>bpftool</code>, <code>bpftrace</code>, BCC, libbpf, CO-RE (<code>vmlinux.h</code>, BTF) pour la portabilité entre noyaux.</li>
+<li>Coût : compiler et vérifier, taille des maps, fréquence des événements, risque de perte ; toujours tester en charge.</li>
+<li>Sécurité : un programme eBPF peut être une surface d'attaque ; restreindre le chargement, signer ou auditer, limiter les privilèges.</li>
+</ul></div>
+<p class="concept-more">Niveau 3 disponible dans le chapitre (Approfondir).</p>
+</aside>
+<h4 id="module-01--11-ce-que-ebpf-apporte-et-ce-quil-ne-promet-pas">1.1 Ce que eBPF apporte, et ce qu'il ne promet pas</h4>
+<p>eBPF, pour <em>extended Berkeley Packet Filter</em>, désigne un modèle d'exécution du noyau Linux : de petits programmes 64 bits, écrits dans un sous-ensemble de C ou dans un langage de plus haut niveau, sont chargés à chaud, contrôlés par un analyseur statique appelé <strong>verifier</strong>, puis exécutés à des points d'ancrage précis. Le noyau peut aussi les traduire en code machine grâce au <strong>JIT</strong> (<em>Just-In-Time</em>) pour réduire le coût d'exécution. Un programme eBPF n'est ni un langage, ni un module noyau classique : c'est du code contraint, sans accès arbitraire à la mémoire, avec une pile limitée et un ensemble de fonctions autorisées appelées <strong>helpers</strong>.</p>
+<p>Le point d'ancrage s'appelle un <strong>hook</strong>. Selon le hook, le programme voit un appel système, une fonction du noyau, une fonction d'un binaire utilisateur, une décision de sécurité, un paquet réseau ou l'activité d'un cgroup. Cette position est la vraie force du modèle : le traitement se fait au moment et à l'endroit où l'événement se produit, souvent avant que l'information ne traverse toute la pile logicielle. Un programme peut compter, filtrer, agréger, décider ou remonter seulement ce qui compte, au lieu de copier tous les appels système vers l'espace utilisateur.</p>
+<p>L'analogie utile est celle d'une usine dont le noyau serait le bâtiment central. Les outils qui arrêtent chaque ouvrier à la porte pour l'interroger, comme <code>strace</code> ou <code>ptrace</code>, sont précis mais coûteux : chaque arrêt interrompt le flux. eBPF installe plutôt des capteurs et des automates dans les murs, près des portes, des badges et des téléphones. L'automate applique une règle localement, incrémente un compteur ou déclenche une alarme, sans suspendre la chaîne de production. Le verifier joue le rôle du contrôle qualité qui refuse l'automate dangereux avant son installation ; les maps sont les panneaux d'affichage partagés entre l'atelier et la salle de contrôle ; BTF et CO-RE sont le plan normalisé qui permet d'installer le même capteur sur des bâtiments de générations différentes.</p>
+<p>Prenons un exemple chiffré. Une sonde sur <code>openat</code> dans un service qui réalise 50 000 ouvertures par seconde s'exécute 50 000 fois par seconde. Si le programme et son hook coûtent 1 microseconde par occurrence, cela représente 50 millisecondes de CPU par seconde, soit 5 % d'un cœur, avant même tout transport d'événement. Le même programme sur <code>execve</code>, déclenché quelques fois par minute, coûte presque rien. Le mécanisme est identique, pourtant l'impact opérationnel n'a rien de comparable : la fréquence transforme un coût unitaire faible en charge mesurable. C'est pourquoi le choix du hook et le filtrage au plus près de l'événement précèdent toute considération de langage ou de bibliothèque.</p>
+<h4 id="module-01--12-anatomie-dune-instrumentation--agent-maps-et-cycle-de-vie">1.2 Anatomie d'une instrumentation : agent, maps et cycle de vie</h4>
+<p>Un programme eBPF n'est pas lancé par le shell comme un binaire ordinaire. Un <strong>agent en espace utilisateur</strong>, <code>bpftool</code>, <code>bpftrace</code>, BCC, une bibliothèque libbpf, Falco ou Tetragon, prépare le programme, crée les structures partagées, demande au noyau de le charger, récupère un descripteur ou un lien, l'attache au hook choisi, puis consomme les résultats. Le noyau vérifie le programme avant de l'exécuter et peut le compiler à la volée. Quand l'agent s'arrête, ses descripteurs sont fermés et les sondes sont généralement détachées ; si un programme a été épinglé dans <code>bpffs</code> ou référencé par un autre composant, il peut survivre plus longtemps, d'où l'importance de savoir ce que l'on a chargé et de nettoyer uniquement ses propres outils.</p>
+<p>Les <strong>maps</strong> sont la mémoire partagée entre le noyau et l'espace utilisateur, et entre programmes eBPF. Leur type détermine le coût et le comportement. Un tableau (<code>ARRAY</code>) offre un accès direct à index fixe, pratique pour des compteurs simples, mais une entrée partagée peut devenir un point de contention sur un chemin chaud. Une table de hachage (<code>HASH</code>) accepte des clés dynamiques, avec un coût de calcul et un dimensionnement à prévoir. Les variantes <strong>per-CPU</strong> donnent une copie par cœur : l'écriture ne se dispute plus entre processeurs, mais l'agent doit agréger les valeurs à la lecture. Une table <strong>LRU</strong> évince les entrées les moins récemment utilisées, utile pour suivre des flux ou des sockets, au prix de la perte silencieuse d'anciennes entrées. Un tableau associatif de programmes (<code>PROG_ARRAY</code>) permet des tail calls pour chaîner des traitements, avec une profondeur limitée.</p>
+<p>Le <strong>ring buffer</strong> (<code>BPF_MAP_TYPE_RINGBUF</code>, noyau 5.8 ou plus) est la file circulaire partagée qui transporte des événements du noyau vers l'agent. Contrairement aux anciens buffers perf par cœur, il évite une copie par processeur et ordonne la consommation, mais il reste fini. Si le producteur écrit plus vite que l'agent ne lit, les événements en trop sont abandonnés. Ce point revient dans tous les modules : une alerte absente peut signifier « rien ne s'est passé » ou « le buffer était plein ». Sans compteur de pertes et sans surveillance de la santé de l'agent, l'absence de preuve n'est pas une preuve d'absence.</p>
+<p>Les <strong>tracepoints</strong> sont des points de trace déclarés par le noyau, avec un format exposé dans tracefs : ils sont stables et peu coûteux, mais ne montrent que les champs prévus par leur interface. Un <strong>kprobe</strong> s'attache dynamiquement à l'entrée d'une fonction noyau, un <strong>kretprobe</strong> à son retour : plus flexible, il dépend d'un nom de symbole et d'une signature qui peuvent changer entre versions ou architectures, et son coût est généralement supérieur. Un <strong>uprobe</strong> vise une fonction d'espace utilisateur dans un binaire ou une bibliothèque ; il faut le bon binaire, le bon symbole ou offset, et les runtimes à compilation juste-à-temps compliquent l'exercice. Un <strong>LSM</strong> (<em>Linux Security Module</em>) s'attache aux hooks de contrôle d'accès du noyau et permet de refuser une opération, à condition que le noyau et la configuration l'autorisent. <strong>XDP</strong> et <strong>tc</strong> traitent les paquets très tôt dans le datapath ; <strong>cgroup</strong> attache des programmes à un groupe de processus, ce qui donne une portée naturelle par conteneur ou service pour certains hooks.</p>
+<p>Le choix du hook suit une règle simple : commencer par le point le plus déclaratif et stable qui répond à la question. Pour l'exécution d'un processus, un tracepoint de type <code>sched_process_exec</code> est souvent suffisant ; pour une ouverture de fichier sensible, un tracepoint <code>openat</code> filtré par chemin ou un hook LSM est préférable à une sonde universelle sur la lecture ; pour une connexion sortante, un tracepoint ou kprobe ciblé sur la connexion TCP, ou le datapath de Cilium, donne le contexte ; pour un refus, il faut un hook capable d'appliquer une décision, comme LSM, XDP/tc ou une action de type override. Un mauvais choix ne se voit pas toujours au chargement : il se manifeste par du bruit, des événements manquants ou une latence qui dérive.</p>
+<h4 id="module-01--13-btf-co-re-et-le-verifier--porter-sans-casser">1.3 BTF, CO-RE et le verifier : porter sans casser</h4>
+<p>Lire un champ dans une structure du noyau, par exemple l'identité d'une tâche ou l'adresse d'une socket, suppose de connaître l'offset de ce champ sur la machine cible. Sans mécanisme de portabilité, il faudrait compiler le programme contre les en-têtes exacts du noyau de chaque serveur, ce qui casse dès qu'une distribution, une version ou une option de compilation change. Le <strong>BTF</strong> (<em>BPF Type Format</em>) est une description compacte des types du noyau, exposée sous <code>/sys/kernel/btf/vmlinux</code> quand le noyau est compilé avec <code>CONFIG_DEBUG_INFO_BTF</code>. Il ne contient pas tout le débogage DWARF et ne remplace pas les symboles utilisateur, mais il fournit au chargeur la carte des types nécessaire.</p>
+<p><strong>CO-RE</strong>, pour <em>Compile Once, Run Everywhere</em>, s'appuie sur ce BTF. Le programme est compilé avec des relocations d'accès aux champs ; au chargement sur la machine cible, libbpf lit le BTF local, résout les offsets réels et adapte le programme. Un même binaire peut ainsi fonctionner sur plusieurs noyaux sans être recompilé. L'analogie est celle d'un plan de bâtiment standardisé : au lieu de livrer une cloison aux dimensions figées, on livre un plan qui indique « le mur porteur », et l'installateur local traduit cette indication en coordonnées réelles.</p>
+<p>La portabilité a néanmoins des limites précises. CO-RE adapte les offsets de types présents dans le BTF ; il ne rend pas stable une fonction noyau privée, ne garantit pas qu'un champ existe encore, ne compense pas la disparition d'un hook et ne change pas les helpers autorisés pour un type de programme. Un programme qui se charge sur un noyau 6.1 peut échouer sur un 5.15 si un champ ou un symbole manque. Le message d'erreur est souvent explicite, par exemple un échec de relocation CO-RE, mais il arrive au chargement, pas à la compilation. D'où la règle : tester le chargement sur le noyau réel de chaque flotte ou dans une CI qui couvre les versions cibles, et préférer les tracepoints, les hooks fentry/fexit et les hooks LSM aux kprobes de fonctions internes quand la stabilité compte.</p>
+<p>Le <strong>verifier</strong> est l'analyseur statique qui s'exécute au chargement. Il explore tous les chemins possibles du programme et vérifie les bornes mémoire, la provenance des pointeurs, la taille de la pile, les boucles, les appels autorisés et la complexité globale. La pile est limitée à 512 octets par programme, ce qui oblige à placer les grosses structures dans des maps ou à lire les champs un par un. Les boucles sont acceptées depuis le noyau 5.3 si le verifier peut en prouver la borne. Les flottants ne font pas partie du modèle classique, et la plupart des types de programmes ne peuvent ni dormir ni attendre de manière bloquante. Un programme trop ramifié ou trop volumineux est rejeté avec un journal détaillé qu'il faut savoir lire.</p>
+<p>Les privilèges se répartissent aujourd'hui pour partie : <code>CAP_BPF</code> autorise le chargement et la création de maps sur les noyaux récents, <code>CAP_PERFMON</code> couvre les événements de performance et certaines sondes, <code>CAP_NET_ADMIN</code> reste nécessaire pour les hooks réseau, et <code>CAP_SYS_ADMIN</code> demeure le régime historique sur les vieux noyaux. Le réglage <code>/proc/sys/kernel/unprivileged_bpf_disabled</code> contrôle l'accès non privilégié ; une valeur <code>2</code> interdit définitivement eBPF aux utilisateurs non privilégiés jusqu'au redémarrage, ce que la plupart des distributions récentes appliquent. Les jetons BPF apparus récemment permettent une délégation contrôlée, mais ne dispensent pas d'une politique de privilèges explicite.</p>
+<h4 id="module-01--14-premiers-réflexes-mesure-et-pièges-de-laboratoire">1.4 Premiers réflexes, mesure et pièges de laboratoire</h4>
+<p>Le premier réflexe d'un ingénieur qui découvre eBPF est souvent de brancher une sonde sur l'appel système le plus général possible « pour tout voir ». C'est le meilleur moyen d'obtenir un terminal saturé, un CPU qui grimpe et une conclusion erronée selon laquelle eBPF serait intrinsèquement lourd. Le coût dominant est presque toujours le volume d'événements et leur mise en forme, pas le programme noyau lui-même. Une sonde qui produit 20 000 événements par seconde vers un agent qui sérialise du JSON et écrit sur disque coûte bien plus cher dans l'espace utilisateur que dans le noyau. Le remède est méthodique : commencer par un compteur ou un histogramme, filtrer par processus ou par cgroup dans le programme, vérifier la sortie attendue, puis élargir progressivement.</p>
+<p>Le deuxième réflexe consiste à vouloir tout mesurer en une fois. Une démarche saine sépare le coût du hook, celui du programme, celui du transport et celui de l'agent. Pour mesurer l'impact d'une sonde, on exécute une charge de référence reproductible (par exemple 200 000 ouvertures de fichier ou une boucle de requêtes locales) plusieurs fois sans instrumentation, puis avec instrumentation, en comparant la médiane et le p99, pas seulement la moyenne. On vérifie aussi le nombre d'événements produits et les compteurs de pertes. Une variation de moyenne imperceptible peut cacher une dégradation marquée de la queue de latence, et sur un moteur de trading c'est la queue qui coûte en slippage.</p>
+<p>Le troisième réflexe concerne le nettoyage. Un laboratoire doit rester propre : on arrête ses propres outils, on supprime ses propres politiques et on vérifie que ses sondes ont disparu. Supprimer un programme inconnu vu dans <code>bpftool prog list</code> est dangereux : il peut porter une politique réseau, le load-balancer de services ou un capteur de sécurité partagé. La bonne pratique est de nommer clairement ses objets, de documenter la commande qui les crée et celle qui les retire, et de vérifier l'état après le retrait. En production, ce réflexe devient une exigence de changement : une politique ou une sonde oubliée est une dette de sécurité et une source de coût invisible.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-01--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>vérifier que le noyau expose BTF, inventorier les programmes et maps, tracer <code>execve</code> et <code>openat</code> avec <code>bpftrace</code>, mesurer le coût d'une sonde sur un appel système fréquent, prouver un cas négatif et nettoyer.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>1.7 TP 1 : BTF, bpftool, bpftrace, mesure de coût et nettoyage</strong> — vérifier que le noyau expose BTF, inventorier les programmes et maps, tracer <code>execve</code> et <code>openat</code> avec <code>bpftrace</code>, mesurer le coût d'une sonde sur un appel système fréquent, prouver un cas négatif et nettoyer.</li>
+<li>Étapes : Étape 1 : Vérifier BTF et les outils · Étape 2 : Lire le BTF et inventorier · Étape 3 : Tracer <code>execve</code> avec <code>bpftrace</code> · Étape 4 : Tracer <code>openat</code> et filtrer côté noyau</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-01--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi le verifier rejette-t-il une boucle non bornée, et depuis quelle version du noyau les boucles bornées sont-elles autorisées ?</li>
+<li>Quelles différences de stabilité et de coût existe-t-il entre un tracepoint, un kprobe et un hook LSM ?</li>
+<li>Expliquez BTF et CO-RE, et pourquoi CO-RE ne garantit pas qu'un kprobe fonctionne sur tous les noyaux.</li>
+<li>Pourquoi préférer une map per-CPU ou un compteur agrégé à un événement par appel système pour un chemin chaud ?</li>
+<li>Que se passe-t-il si un conteneur non privilégié tente de charger un programme eBPF sur un noyau avec <code>unprivileged_bpf_disabled=2</code> ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce qu'un programme noyau doit garantir sa terminaison et des bornes mémoire avant d'être exécuté ; sans borne, le verifier ne peut pas prouver que le chemin se termine. Les boucles bornées sont autorisées depuis Linux 5.3 (avant, il fallait les dérouler à la compilation).</li>
+<li>Le tracepoint est un point d'API stable déclaré par le noyau, généralement peu coûteux ; le kprobe s'attache à un symbole arbitraire, peut casser entre versions et coûte davantage ; le hook LSM est un point de décision de sécurité, stable sur une configuration donnée, mais nécessite <code>CONFIG_BPF_LSM</code>, <code>lsm=bpf</code> et un noyau adapté.</li>
+<li>BTF décrit les types du noyau cible ; CO-RE compile le programme avec des relocations d'accès aux champs que libbpf résout au chargement grâce au BTF. CO-RE adapte les offsets, pas l'existence du hook, sa signature, les helpers disponibles ou la sémantique de la fonction ; un kprobe sur une fonction supprimée ou inlinée échouera.</li>
+<li>Parce que le coût d'un événement par occurrence inclut copie vers le ring buffer, réveil et traitement en espace utilisateur, et peut saturer le CPU ou perdre des événements. Une map per-CPU ou un compteur agrégé supprime la contention et ne remonte qu'un résumé, réduit le volume et la variance ; la contrepartie est une résolution plus grossière (pas d'événement individuel).</li>
+<li>Le chargement échoue avec <code>EPERM</code> (ou une erreur de permission selon le chemin) : le programme ne s'attache pas. <code>2</code> signifie que le réglage est verrouillé pour la durée de vie du noyau ; seul un processus disposant des capacités requises (<code>CAP_BPF</code>, etc.) peut charger. C'est le comportement attendu d'un hôte durci.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-01.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-02"><h2>Module 2 : Observabilité runtime sans agent lourd</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-02--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-02--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+L'observabilité eBPF est sélective : des agrégats peu coûteux pour la tendance, des événements ciblés pour la preuve, et une corrélation par pod UID, cgroup et fenêtre UTC. Le coût se mesure par étage, du hook à l'agent ; les pertes se surveillent ; Hubble voit le réseau et les verdicts, pas les fichiers ni les processus.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-02--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/pipeline-observabilite.svg" alt="Pipeline d'observabilité runtime" loading="lazy"><figcaption>Pipeline d'observabilité runtime</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 Trois piliers vus depuis le noyau</strong></li>
+<li><strong>2.2 Boîte à outils : bpftrace, BCC et le réflexe du compteur</strong></li>
+<li><strong>2.3 Visibilité réseau par le datapath : Cilium et Hubble</strong></li>
+<li><strong>2.4 Corréler par identité stable et choisir un budget de coût</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-02--21-trois-piliers-vus-depuis-le-noyau">2.1 Trois piliers vus depuis le noyau</h4>
+<p>L'observabilité cherche à répondre à trois questions complémentaires. Les <strong>métriques</strong> disent combien, à quelle fréquence et avec quelle distribution : compteurs d'événements, histogrammes de latence, jauges d'occupation. Les <strong>logs</strong> ou événements disent ce qui s'est passé précisément : quel processus, quel fichier, quelle adresse, avec quels arguments. Les <strong>traces</strong> relient un ensemble d'étapes dans le temps pour raconter un parcours de bout en bout. Le vocabulaire classique vient de l'application, mais le noyau apporte un angle différent : il voit le temps passé dans la file d'ordonnancement, la latence d'une ouverture de fichier, une connexion refusée, un changement de contexte ou un appel système en échec, y compris quand l'application ne les instrumente pas.</p>
+<p>Un événement noyau n'est ni une alerte ni une métrique. C'est une observation brute, horodatée, avec un contexte d'exécution. Une métrique est une agrégation de ces observations avec un ensemble de labels fini ; un log est un enregistrement conservé pour l'investigation ; une trace distribuée est une reconstruction applicative qui suppose une corrélation. Confondre ces niveaux conduit à deux erreurs symétriques : envoyer tous les événements individuels vers un système de métriques, ce qui fait exploser la cardinalité, ou résumer tous les comportements en compteurs globaux, ce qui rend l'investigation impossible. La bonne architecture combine les deux : des agrégats noyau peu coûteux pour la tendance, des événements ciblés pour la preuve, et une corrélation par identité stable.</p>
+<p>La <strong>cardinalité</strong> est le nombre de combinaisons distinctes de valeurs de labels. Un label <code>pid</code> ou <code>fd.name</code> dans une métrique Prometheus crée presque toujours un problème : chaque processus, chaque fichier et chaque connexion produit une série différente, le stockage gonfle et les requêtes ralentissent. Il faut agréger par service, par conteneur, par code retour ou par chemin normalisé, et réserver l'identifiant individuel aux événements conservés pour l'enquête. Cette règle vaut aussi pour les journaux : un flux exhaustif de chemins de fichiers ou de lignes de commande contient parfois des jetons et des données clients, et son volume peut saturer le collecteur. La rétention et la minimisation font partie de la conception, pas d'un réglage ultérieur.</p>
+<p>L'analogie de la salle de contrôle aide à fixer les rôles. Un agent classique posé sur chaque employé note tout puis envoie des rapports ; eBPF installe des compteurs et des caméras intelligentes dans les portes et les couloirs. La porte compte les passages dans le noyau, la caméra ne déclenche que sur une scène anormale, et la salle reçoit des résumés. Les métriques sont les compteurs de passages, les logs les photos conservées, les traces le récit d'une commande ; la corrélation consiste à relier le badge et l'heure pour reconstituer le parcours. Sur une plateforme de trading, cette sélectivité est vitale : les équipes tolèrent mal un agent qui ajoute de la variance sur le chemin critique, tandis que les équipes de risque veulent une preuve exploitable de qui a exécuté quoi et quand.</p>
+<p>Les limites du noyau doivent être dites clairement. eBPF voit des appels système, des sockets, des décisions de sécurité et des événements d'ordonnancement ; il ne voit pas le sens métier d'une requête, la valeur d'un ordre ni le rôle exact d'un utilisateur au-delà de ce que le système expose. L'application reste la source de vérité pour le contexte métier. Une plateforme mature combine les deux avec des clés communes : conteneur, pod, service, horodatage UTC et, quand il existe, identifiant de trace. Elle documente aussi ce qu'elle ne couvre pas : un flux chiffré de bout en bout, une charge hors Kubernetes ou un processus hôte sans métadonnées de pod restent des angles morts à nommer.</p>
+<h4 id="module-02--22-boîte-à-outils--bpftrace-bcc-et-le-réflexe-du-compteur">2.2 Boîte à outils : bpftrace, BCC et le réflexe du compteur</h4>
+<p><code>bpftrace</code> est un langage de scripts à sondes, très pratique pour l'exploration ponctuelle et la vérification d'une hypothèse. BCC fournit des outils prêts à l'emploi, généralement installés dans <code>/usr/share/bcc/tools</code>, ainsi qu'une bibliothèque pour construire des agents plus complets. Les deux s'appuient sur le même socle noyau, mais diffèrent par le niveau d'abstraction et le mode de déploiement. <code>bpftrace</code> attache à chaud et compile son script au démarrage : son coût de lancement n'est pas le coût en régime établi. BCC propose des binaires éprouvés comme <code>execsnoop</code>, <code>opensnoop</code>, <code>runqlat</code>, <code>biolatency</code>, <code>tcpconnect</code>, <code>tcplife</code>, <code>offcputime</code> et <code>syscount</code>, dont le nom indique déjà l'usage.</p>
+<p>Le réflexe d'exploration tient en trois temps. D'abord compter ou histogrammer, par exemple un compteur par nom de processus ou un histogramme de latence, pour savoir si le phénomène existe et à quelle échelle. Ensuite filtrer dans le noyau plutôt que dans un <code>grep</code> en aval, en ciblant un PID, un nom de processus, un cgroup ou un chemin. Enfin, seulement si nécessaire, descendre à l'événement individuel, avec un volume borné et une sortie maîtrisée. Ce dernier point est essentiel : lancer <code>opensnoop</code> sans filtre sur un serveur de build ou une base de données puis conclure que eBPF coûte cher revient à mesurer le temps d'écriture du terminal, pas le coût du noyau.</p>
+<h4 id="module-02--23-visibilité-réseau-par-le-datapath--cilium-et-hubble">2.3 Visibilité réseau par le datapath : Cilium et Hubble</h4>
+<p>Cilium remplace ou complète le réseau Kubernetes par un datapath eBPF : programmes attachés au chemin des paquets, au niveau des interfaces et des sockets, avec des maps qui portent les identités, les services et les politiques. Hubble expose ce que voit ce datapath : identités de pods et de services, flux L3/L4 avec adresses, ports, protocole et verdict, requêtes DNS et, lorsque la visibilité L7 est activée, détails HTTP ou gRPC. Ce n'est pas un traceur d'appels système : Hubble ne voit ni <code>openat</code>, ni <code>execve</code>, ni les accès fichiers. En revanche, il répond très bien à « quel pod a parlé à quel service, sur quel port, avec quel verdict de politique, et à quelle heure ? ».</p>
+<p>Un flux Hubble porte une <strong>identité</strong> dérivée des labels, pas une adresse IP nue. Une politique qui sélectionne un endpoint en entrée bascule cette direction en liste blanche : ce qui n'est pas autorisé est refusé et apparaît comme un verdict <code>DROPPED</code>. Le verdict est la preuve négative attendue après l'application d'une politique ; l'absence de flux, elle, peut venir d'une panne de relay, d'un échantillonnage ou simplement de l'absence de trafic. <code>hubble status</code> vérifie la santé du relay et des pairs, <code>cilium status</code> celle de l'agent et du datapath, et <code>hubble observe --verdict DROPPED</code> filtre les refus. Un flux vide sans vérification de santé n'est pas une preuve.</p>
+<p>La visibilité L7 a un coût et modifie le chemin. Pour lire une requête HTTP, Cilium fait passer le trafic par un proxy ; cela ajoute de la latence et de la mémoire, et ne fonctionne que si le trafic est en clair ou terminé par le proxy. Un flux TLS non terminé reste illisible : on voit au mieux le SNI, le volume et la destination. De même, une règle DNS n'autorise pas l'accès TCP vers l'adresse résolue ; ce sont deux couches distinctes. Hubble produit aussi des métriques de flux, de paquets, de requêtes et de refus, utiles pour la tendance, mais son buffer est fini et le flux n'est pas une archive. Il faut choisir ce qui est conservé : échantillonner les flux à haut volume, garder les refus et les segments sensibles, restreindre l'accès aux métadonnées L7 qui peuvent contenir des en-têtes d'authentification ou des données client.</p>
+<h4 id="module-02--24-corréler-par-identité-stable-et-choisir-un-budget-de-coût">2.4 Corréler par identité stable et choisir un budget de coût</h4>
+<p>Une observation noyau devient exploitable quand elle répond à quatre questions : quel processus, dans quel conteneur, dans quel pod et à quel moment. Les clés disponibles ont chacune leurs limites. Le <strong>PID</strong> et le <strong>TID</strong> vus par le noyau sont des identifiants de namespace ou d'hôte selon le contexte ; le PID d'un conteneur n'est pas le PID hôte, et il peut être recyclé après la mort du processus. Le nom court <code>comm</code> est limité à une quinzaine de caractères, tronqué et modifiable par l'attaquant. Le chemin de l'exécutable et son empreinte sont plus fiables mais plus coûteux à collecter. Le <strong>cgroup</strong> v2, via son identifiant d'inode, relie un processus à une hiérarchie de contrôle et souvent à un conteneur ; il faut ensuite résoudre le chemin pour obtenir le pod et le service. Les <strong>namespaces</strong> Linux aident à comprendre une frontière de conteneur, mais la traduction n'est pas gratuite.</p>
+<p>Le temps est une autre clé délicate. Le noyau fournit souvent un temps monotone depuis le démarrage, pratique pour calculer une durée, tandis que les journaux applicatifs utilisent une horloge murale. Les dérives NTP, la latence de collecte et les fuseaux horaires imposent de normaliser en UTC et de raisonner en fenêtre de corrélation plutôt qu'en égalité stricte. Un exemple concret : un PID 4242 observé par <code>opensnoop</code> sur l'hôte ; la lecture de <code>/proc/4242/cgroup</code> montre un chemin de type <code>kubepods.slice/.../cri-containerd-&lt;id&gt;.scope</code>. En extrayant l'identifiant de conteneur puis en interrogeant le runtime ou l'API Kubernetes, on retrouve le pod, le namespace et le service. Dans un tableau de bord, on agrège par service ; l'événement individuel conserve le PID comme pièce jointe pour l'enquête.</p>
+<p>La corrélation ne consiste pas à multiplier les sources mais à les joindre sur des clés stables. Un PID seul ne suffit pas ; un nom de pod recyclé ne suffit pas ; une adresse IP change au redémarrage. Les clés robustes sont le couple namespace et UID de pod, l'identifiant de conteneur, l'identifiant d'exécution fourni par certains agents, le cgroup et une fenêtre UTC. Deux capteurs qui voient la même action ne produisent pas deux faits indépendants : il faut dédupliquer et compter une action avec deux preuves, pas deux confirmations. Enfin, une chronologie incomplète doit le dire : si des événements ont été perdus, la conclusion doit mentionner le trou, pas le combler par une supposition.</p>
+<p>Le coût d'une instrumentation se décompose en quatre étages : le hook, le programme noyau, le transport vers l'espace utilisateur et le traitement par l'agent jusqu'au SIEM. Le hook paie la fréquence ; le programme paie les instructions, les accès mémoire et les opérations de map ; le transport paie la copie, le réveil du consommateur et la taille des événements ; l'agent paie le parsing, l'enrichissement Kubernetes, la sérialisation, l'écriture et l'envoi réseau. Une règle qui alerte 10 000 fois par seconde coûte souvent plus cher dans l'agent que dans le noyau. À l'inverse, un hook très chaud coûte même si le filtre rejette tout, car le programme s'exécute avant de décider.</p>
+<p>La méthode de mesure minimale tient en cinq gestes : définir une charge de référence reproductible, mesurer sans instrumentation, mesurer avec, comparer médiane et p99 sur plusieurs essais, vérifier les compteurs de pertes. On choisit ensuite les hooks selon le besoin : tracepoint ou hook de sécurité pour l'exécution de processus, LSM ou tracepoint filtré pour les fichiers sensibles, événement de connexion ou Hubble pour le réseau, histogramme noyau pour la latence d'ordonnancement. On évite <code>sys_enter</code> universel, les impressions par événement et les sondes sur des fonctions chaudes sans filtre. Enfin, on surveille les pertes : ring buffer plein, CPU saturé, agent bloqué ou sortie standard lente. Un agent qui tombe ne rejoue pas les événements manqués ; c'est pourquoi la piste d'audit ne doit pas dépendre d'une seule source volatile.</p>
+<p>Un budget de performance se négocie avec des chiffres, pas avec des intentions. Sur un nœud de trading, on peut fixer par exemple un surcoût p99 inférieur à quelques dizaines de microsecondes sur les appels du chemin critique, un CPU agent sous un pourcentage convenu, zéro perte sur les sources critiques et un volume SIEM borné. Ces seuils sont signés par la plateforme, la sécurité et le trading, puis vérifiés à chaque changement de règle ou de version. Le tableau de bord correspondant montre le coût, les pertes, la couverture et le SLO ; il est revu en comité de risque. Sans cette boucle, l'observabilité dérive vers l'accumulation d'agents et de règles que personne n'ose plus retirer.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-02--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer <code>eBPF</code> à <code>strace</code>, mesurer l'impact et vérifier un cas négatif.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.6 TP 2 : Observabilité latence, appels système et flux réseau</strong> — collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer <code>eBPF</code> à <code>strace</code>, mesurer l'impact et vérifier un cas négatif.</li>
+<li>Étapes : Étape 1 : Préparer la charge et le serveur local · Étape 2 : Prouver le comptage des appels système et comparer à <code>strace</code> · Étape 3 : Corréler un PID avec son cgroup · Étape 4 : Observer les connexions réseau</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-02--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi une métrique eBPF ne doit-elle pas utiliser <code>pid</code> comme label principal ?</li>
+<li>Dans quel cas Hubble est-il plus pertinent que <code>opensnoop</code>, et dans quel cas ne voit-il rien d'utile ?</li>
+<li>Un événement <code>tcp_connect</code> apparaît alors que le serveur est arrêté. Que prouve-t-il exactement ?</li>
+<li>Pourquoi <code>strace</code> est-il plus coûteux que <code>bpftrace</code> avec un compteur noyau sur une boucle d'appels système ?</li>
+<li>Quelles précautions prenez-vous pour corréler une alerte runtime avec un pod et une requête applicative ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que <code>pid</code> est à très forte cardinalité et change à chaque exécution : le nombre de séries explose, le stockage et les requêtes deviennent coûteux, et les données sont difficilement exploitables. On agrège par service, conteneur, image ou code de retour, et on garde le PID comme champ d'événement ou de log pour l'investigation.</li>
+<li>Hubble est pertinent pour les flux réseau du datapath Cilium : identités des pods, ports, verdicts de politique, DNS et L7 selon configuration. Il ne voit ni les appels système, ni les ouvertures de fichiers, ni les exécutions de processus ; pour ces signaux, il faut <code>opensnoop</code>/<code>execsnoop</code>, Falco ou Tetragon.</li>
+<li>Il prouve qu'un processus a appelé <code>tcp_connect</code>, donc qu'une tentative de connexion a eu lieu vers la destination observée. Il ne prouve pas que le serveur a répondu ni que la connexion a réussi ; il faut corréler avec le code retour de <code>connect</code> (<code>sys_exit_connect</code>) ou les événements applicatifs.</li>
+<li><code>strace</code> repose sur <code>ptrace</code> : à chaque entrée/sortie d'appel système, le processus suivi est arrêté, le noyau notifie le traceur, qui reprend ensuite le processus. Ce stop/reprise et les allers-retours entre noyaux et espace utilisateur coûtent cher. Le compteur eBPF s'exécute dans le noyau sans arrêter le processus et n'envoie qu'un résumé.</li>
+<li>On utilise le PID hôte et le cgroup v2 pour retrouver l'identifiant de conteneur puis le pod et le service ; on tient compte du namespace PID ; on horodate avec une source comparable (monotonic pour les délais, wall clock pour les logs) ; on corrèle par fenêtre temporelle et éventuellement par métadonnées L7 (Hubble) ou identifiant applicatif lu par uprobe, sans supposer que le <code>traceparent</code> est visible dans un tracepoint générique. On documente enfin les événements perdus et la rétention.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-02.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-03"><h2>Module 3 : Détection comportementale avec Falco</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-03--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-03--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Falco observe et alerte ; il ne bloque pas. Une règle se prouve par un test positif, un test négatif et un test voisin ; une exception est étroite, nommée, datée et révisée. Surveillez la sonde, les règles chargées, les pertes et les champs réellement enrichis, sans jamais désactiver une détection pour faire taire un faux positif.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-03--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/pipeline-falco.svg" alt="Pipeline de détection Falco" loading="lazy"><figcaption>Pipeline de détection Falco</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>3.1 Architecture : une sonde noyau, un moteur de règles en espace utilisateur</strong></li>
+<li><strong>3.2 Règles, macros, listes et priorités : écrire une condition lisible</strong></li>
+<li><strong>3.3 Tuning, exceptions étroites et intégration des alertes</strong></li>
+<li><strong>3.4 Passage à l'échelle et pièges de déploiement</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-03--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-03--31-architecture--une-sonde-noyau-un-moteur-de-règles-en-espace-utilisateur">3.1 Architecture : une sonde noyau, un moteur de règles en espace utilisateur</h4>
+<p>Falco est un moteur de détection comportementale runtime : il collecte des événements du noyau, les enrichit avec le processus, le conteneur et éventuellement les métadonnées Kubernetes, les confronte à des règles déclaratives et émet des alertes. Son rôle est d'observer et de signaler, pas de bloquer. Une règle qui constate la lecture de <code>/etc/shadow</code> produit une alerte ; l'action a déjà eu lieu ou est en cours, et le blocage demande un autre mécanisme : politique d'admission, Tetragon, LSM, politique réseau ou moteur de réponse dédié. Cette distinction entre détection et enforcement est le point de départ de tout déploiement sain.</p>
+<p>L'architecture sépare la collecte et la décision. Côté noyau, une <strong>sonde</strong> ou <em>probe</em> capture les appels système et écrit les événements dans un buffer. Deux drivers principaux existent : <code>modern_ebpf</code>, sonde eBPF compilée avec CO-RE et embarquée dans le binaire Falco, et <code>kmod</code>, module noyau de compatibilité. La sonde moderne est devenue le choix par défaut sur les versions récentes ; elle exige du BTF et un noyau suffisamment récent, généralement 5.8 ou plus. Le driver n'est pas la règle : un mauvais driver donne des événements manquants ou un pod qui ne démarre pas, pas un faux positif de détection. Côté espace utilisateur, Falco maintient une table des processus et des conteneurs, enrichit les événements, évalue les règles et écrit vers stdout, syslog, fichier, HTTP ou gRPC. Falcosidekick route ensuite les alertes vers un SIEM, une messagerie ou un outil d'astreinte ; Falco Talon peut appliquer des réponses automatisées, à condition d'être configuré et testé séparément.</p>
+<p>Le <strong>ring buffer</strong> de la sonde moderne est partagé et fini. Si Falco consomme plus lentement que le noyau ne produit, des événements sont abandonnés et les compteurs de pertes augmentent. Le buffer n'est pas une archive : il ne rejoue rien après un arrêt ou une saturation. Une absence d'alerte peut donc venir d'un drop, d'une règle non chargée, d'un filtre trop étroit ou d'une plage de collecte manquante. C'est pourquoi la supervision de Falco doit inclure le volume d'événements, les pertes, les erreurs de chargement de règles et la santé de la sonde. Un tableau de bord qui ne montre que le nombre d'alertes est insuffisant.</p>
+<p>L'analogie est celle d'un poste de garde muni d'un classeur de règles. La ronde eBPF observe les portes et les appels ; le gardien compare ce qu'il voit aux consignes (« shell interactif dans un conteneur », « lecture d'un fichier sensible par un processus inhabituel ») ; la sortie est l'alerte envoyée au PC sécurité. Le gardien décrit l'infraction et appelle du renfort, mais il ne ferme pas la porte. Les exceptions sont des laissez-passer nominatifs : plus ils sont larges, plus ils laissent passer de comportements. Sur une plateforme de trading, Falco apporte vite un socle de détection prêt à l'emploi, mais l'exigence est de prouver que l'alerte correspond à un fait réel, de maîtriser le bruit et de savoir que la réponse n'a pas arrêté l'attaquant.</p>
+<h4 id="module-03--32-règles-macros-listes-et-priorités--écrire-une-condition-lisible">3.2 Règles, macros, listes et priorités : écrire une condition lisible</h4>
+<p>Une règle Falco est un objet YAML qui porte un nom unique, une description, une condition, une sortie, une priorité et parfois des tags, des exceptions ou un indicateur d'activation. La <strong>condition</strong> est une expression booléenne sur un événement enrichi : type d'appel système, chemin de fichier, nom de processus, utilisateur, nom de conteneur, drapeau d'ouverture, terminal associé. La <strong>sortie</strong> est un gabarit de message qui extrait des champs de l'événement pour l'alerte. La <strong>priorité</strong> est un niveau de sévérité, de <code>DEBUG</code> à <code>EMERGENCY</code>, utilisé pour le routage et pour le seuil de chargement des règles. Les <strong>tags</strong> servent au classement et à la cartographie MITRE ATT&amp;CK ; ils ne filtrent pas les événements.</p>
+<p>La condition doit être lue comme une phrase. Pour détecter la lecture d'un fichier sensible dans un conteneur, on combine le type d'ouverture, le sens de l'ouverture, le chemin résolu et une macro qui vérifie l'appartenance à un conteneur. Sans cette dernière, l'alerte se déclencherait aussi sur les lectures légitimes de l'hôte. Pour détecter un shell interactif, on combine l'existence d'un processus lancé, le nom du binaire dans une liste de shells et le fait que le processus possède un terminal : un shell sans TTY lancé par une application n'a pas le même sens qu'un terminal ouvert par <code>kubectl exec -it</code>. Cette précision évite deux écueils : la règle trop large qui noie l'équipe, et la règle trop étroite qui ne détecte plus rien.</p>
+<p>Une <strong>macro</strong> est un fragment de condition nommé et réutilisable, par exemple <code>container</code>, <code>spawned_process</code> ou <code>open_read</code>. Une <strong>liste</strong> est un ensemble nommé de valeurs, binaires, ports ou chemins, référencé dans une condition. Les deux factorisent les règles et facilitent la maintenance, mais elles ont un revers : une macro mal testée peut exclure des événements inattendus, et une liste trop permissive affaiblit la détection. Les règles par défaut fournies avec Falco constituent un bon point de départ, à condition de connaître leur comportement et de ne pas dupliquer leurs noms. Une règle locale doit porter un nom distinct, une description claire et un propriétaire identifiable dans le dépôt.</p>
+<p>Les priorités ne sont pas un ordre d'exécution mais une échelle de criticité. <code>EMERGENCY</code> et <code>ALERT</code> visent une compromission active ou une exfiltration en cours ; <code>CRITICAL</code> une élévation de privilèges ou une évasion confirmée ; <code>ERROR</code> un comportement interdit à impact limité ; <code>WARNING</code> une lecture sensible ou un changement suspect ; <code>NOTICE</code> un événement anormal non critique comme un shell interactif ; <code>INFORMATIONAL</code> et <code>DEBUG</code> servent au contexte et au diagnostic. Le réglage <code>falco.priority</code> fixe le niveau minimal des règles chargées : baisser ce seuil pour réduire le bruit supprime des détections, pas seulement des alertes. Il est souvent préférable de charger les règles et de trier en aval par routage, dédoublonnage et agrégation.</p>
+<p>Les pièges de rédaction sont nombreux. Désactiver une règle au premier faux positif crée un angle mort permanent ; ajouter un nom de processus exclu dans la condition globale produit le même effet sans le dire. Une condition qui ne vérifie pas le namespace ou l'image peut déclencher sur un pod de debug légitime comme sur un pod de production compromis. Une sortie qui imprime toute la ligne de commande peut exposer un jeton ou un mot de passe dans le SIEM. Une règle sans test négatif ne prouve pas qu'elle est sélective ; une règle sans test positif ne prouve pas qu'elle fonctionne. Enfin, un nom de règle en doublon avec le ruleset par défaut peut être écrasé ou ignoré selon la version, ce qui donne l'illusion d'une détection active.</p>
+<h4 id="module-03--33-tuning-exceptions-étroites-et-intégration-des-alertes">3.3 Tuning, exceptions étroites et intégration des alertes</h4>
+<p>Le tuning n'est pas une suppression de bruit, c'est une boucle de qualification. On collecte d'abord pendant plusieurs jours sur un périmètre représentatif, sans astreinte, pour connaître le volume réel par règle, par image et par processus. On mesure ensuite quelles règles produisent l'essentiel des alertes et quels processus légitimes se cachent derrière. Dans un ruleset réel, il n'est pas rare que deux règles et un script de sauvegarde expliquent 90 % des 10 000 alertes d'une semaine. On comprend le contexte : un <code>cat</code> lancé par une sauvegarde n'a pas le même sens qu'un <code>cat</code> lancé par un shell interactif ; un script de rotation de logs n'est pas une lecture malveillante. On réduit enfin la règle ou l'on ajoute une exception étroite, nommée, datée et attribuée. Si la règle est générique et inévitable, on déplace le tri vers le routage : priorité, dédoublonnage, regroupement par service et par fenêtre.</p>
+<p>Une <strong>exception</strong> est un trou de détection documenté. Elle doit combiner au moins deux champs stables, par exemple le nom du processus et l'image du conteneur, ou le parent et le chemin exact. Elle ne doit pas dépendre d'un identifiant de conteneur ou d'un PID volatil, qui changera au prochain redémarrage sans que la revue s'en aperçoive. Elle porte un propriétaire, une justification, une date de revue ou d'expiration, et un test négatif qui vérifie qu'un processus voisin non excepté déclenche toujours. Sans ces éléments, l'exception devient une dette invisible qui survit aux changements d'image et aux départs des équipes.</p>
+<p>La preuve d'une règle ou d'une exception repose sur trois cas. Le <strong>test positif</strong> provoque le comportement interdit et vérifie que l'alerte apparaît avec les bons champs. Le <strong>test négatif</strong> reproduit le cas légitime et vérifie qu'aucune alerte n'est émise. Le <strong>test voisin</strong> modifie légèrement le cas légitime, par exemple un autre binaire ou un autre conteneur, et vérifie que la détection se déclenche encore. Ce triptyque est la meilleure protection contre les deux erreurs symétriques : l'exception trop large qui masque une attaque, et la règle trop étroite qui ne détecte plus le comportement voisin. Après toute modification de règle, on valide la syntaxe avec l'outil fourni par la version installée, puis on teste sur un cluster de laboratoire avant de déployer.</p>
+<p>Le coût et les pertes dépendent des règles chargées. Activer toutes les règles ou demander la capture de tous les appels système augmente le nombre d'événements collectés et le CPU. Les règles qui surveillent des appels très fréquents, comme les lectures ou les écritures, produisent beaucoup plus de travail que celles qui ciblent les exécutions de processus. La sonde moderne remonte les appels nécessaires aux règles chargées ; réduire le périmètre, filtrer par namespace et éviter les doublons de règles sont les premiers leviers. En cas de pertes, on vérifie si l'agent est étranglé en CPU, si la sortie standard est bloquée par un collecteur lent, si le buffer est trop petit pour la rafale ou si l'export HTTP échoue. Augmenter le buffer sans réduire le débit ne fait que déplacer la saturation.</p>
+<p>L'intégration des alertes suit une matrice de routage. Les alertes critiques, comme un shell interactif en production hors fenêtre de maintenance, une lecture de secret ou une exécution de binaire depuis un répertoire temporaire, partent immédiatement vers l'astreinte. Les alertes de contexte alimentent un tableau de bord et une revue quotidienne. Les événements de conformité sont conservés avec une rétention contrôlée et un accès restreint. Le format JSON structuré facilite l'ingestion, mais il augmente la taille des messages ; il faut minimiser les champs exportés, masquer les secrets et protéger l'accès au SIEM. Falcosidekick et les webhooks doivent être authentifiés : un canal d'alerte mal protégé devient un point d'exfiltration ou une porte d'entrée.</p>
+<p>Un dernier point concerne la séparation des responsabilités. Falco détecte ; il ne supprime pas un pod, ne coupe pas une connexion et n'empêche pas une lecture. Une alerte est une preuve d'observation, pas une action de réponse. La réponse peut être humaine, via un SOC qui décide d'isoler un workload, ou automatisée via Talon, Tetragon ou une politique réseau, mais elle doit alors être conçue, testée et réversible comme un changement de production. Confondre les deux conduit à un faux sentiment de sécurité : l'équipe croit avoir bloqué une action alors que l'attaquant a déjà obtenu ce qu'il voulait, et l'alerte n'a servi qu'à documenter l'incident après coup.</p>
+<h4 id="module-03--34-passage-à-léchelle-et-pièges-de-déploiement">3.4 Passage à l'échelle et pièges de déploiement</h4>
+<p>À l'échelle d'un cluster, trois facteurs déterminent la fiabilité de Falco : la stabilité de la sonde sur les noyaux présents, la qualité des règles et la capacité du pipeline d'alertes. La sonde doit être testée sur chaque version de noyau et de runtime ; un pod qui redémarre en boucle ou qui n'arrive pas à charger son programme eBPF crée un angle mort silencieux si personne ne surveille les DaemonSets. Les règles doivent être versionnées dans un dépôt, revues comme du code et déployées avec des tests. Le pipeline doit absorber les pics sans bloquer l'agent : une sortie standard lue par un collecteur lent peut remplir le buffer et provoquer des pertes, alors même que le noyau et le CPU semblent sains.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-03--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif dans un conteneur, écrire une règle personnalisée de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action, et nettoyer.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>3.4 TP 3 : Falco sur kind, shell dans un conteneur, règle et exception</strong> — déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif dans un conteneur, écrire une règle personnalisée de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action, et nettoyer.</li>
+<li>Étapes : Étape 1 : Créer le cluster et installer Falco avec une règle custom · Étape 2 : Lancer le flux d'alertes dans un terminal · Étape 3 : Shell interactif dans un conteneur · Étape 4 : Règle personnalisée et preuve de non-blocage</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-03--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Quelle est la différence entre la sonde eBPF moderne et le module noyau dans Falco, et laquelle choisir sur un noyau récent ?</li>
+<li>Pourquoi une alerte Falco ne constitue-t-elle pas un blocage, et comment le prouver dans le TP ?</li>
+<li>À quoi sert <code>evt.is_open_read=true</code> et <code>container</code> dans la règle de lecture de <code>/etc/shadow</code> ?</li>
+<li>Comment une exception doit-elle être écrite pour ne pas créer un angle mort trop large ?</li>
+<li>Que faire si aucune alerte n'apparaît alors que l'action a été exécutée ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>La sonde <code>modern_ebpf</code> est compilée CO-RE et intégrée au binaire Falco ; elle utilise BTF, un ring buffer et ne nécessite ni en-têtes noyau ni compilation de module. Le <code>kmod</code> est un module noyau plus compatible avec les vieux noyaux mais demande des en-têtes et une compilation/installation. Sur un noyau récent avec BTF, <code>modern_ebpf</code> (ou <code>auto</code>) est le choix par défaut et le plus simple.</li>
+<li>Falco évalue des règles en espace utilisateur et émet des alertes ; il n'intercepte pas la décision noyau pour l'annuler. Dans le TP, <code>cat /etc/shadow</code> renvoie le contenu et un code de sortie <code>0</code> tout en déclenchant l'alerte. Le blocage demande un hook d'action (LSM, XDP/tc, Tetragon <code>Sigkill</code>/<code>Override</code>) ou un mécanisme de réponse automatisé testé comme Talon.</li>
+<li><code>evt.is_open_read=true</code> restreint aux ouvertures en lecture (pas les écritures) et <code>container</code> restreint aux processus dans un conteneur, évitant de déclencher sur les lectures légitimes de l'hôte. Le filtre <code>fd.name=/etc/shadow</code> et le type d'événement complètent le ciblage ; l'exception doit rester étroite.</li>
+<li>Elle doit avoir un nom explicite, des champs stables et combinés (par exemple <code>proc.name</code> + <code>container.name</code> + idéalement l'image ou le parent), des opérateurs précis (<code>=</code>, <code>startswith</code>), des valeurs minimales, un propriétaire et une date de revue. Il faut la tester avec un cas positif (le cas excepté ne déclenche plus) et un cas voisin (un processus similaire déclenche toujours).</li>
+<li>Vérifier dans l'ordre : que l'action correspond bien à la condition (pas de mauvaise version de syscall, chemin résolu, TTY), que la règle est chargée et active, que Falco tourne et voit les événements (driver, BTF, privilèges), que le niveau <code>falco.priority</code> ne filtre pas la règle, qu'il n'y a pas de drops ou de buffer bloqué, et que les journaux/sorties sont bien suivis (bon pod, bon conteneur, bon flux). Un test négatif et une vérification du chargement des règles éliminent la plupart des causes.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-03.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-04"><h2>Module 4 : Tetragon : traçage, politiques et enforcement</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-04--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-04--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Tetragon déclare des politiques dans Kubernetes mais les exécute dans le noyau. <code>Post</code> observe, <code>Sigkill</code> et <code>Signal</code> tuent ou signalent sans annuler ce qui a commencé, <code>Override</code> remplace un retour seulement sur les hooks compatibles. Commencez toujours par observer, ciblez étroitement, testez les cas positif, négatif et voisin, et préparez la désactivation avant d'activer.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-04--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/cycle-tetragon.svg" alt="Cycle Tetragon : observer, filtrer, agir" loading="lazy"><figcaption>Cycle Tetragon : observer, filtrer, agir</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>4.1 Architecture : des politiques Kubernetes exécutées près du hook</strong></li>
+<li><strong>4.2 Écrire une TracingPolicy : hooks, arguments, sélecteurs</strong></li>
+<li><strong>4.3 Actions : observer, tuer, signaler, remplacer</strong></li>
+<li><strong>4.4 Kubernetes, coût, limites et complémentarité avec Falco</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-04--41-architecture--des-politiques-kubernetes-exécutées-près-du-hook">4.1 Architecture : des politiques Kubernetes exécutées près du hook</h4>
+<p>Tetragon est un agent eBPF de l'écosystème Cilium dédié à l'observabilité et à l'enforcement runtime. Contrairement à Falco, dont la logique de règles s'évalue surtout en espace utilisateur, Tetragon déclare ses contrôles dans des objets Kubernetes appelés <code>TracingPolicy</code>, et une partie de la décision s'exécute dans le noyau au moment du hook. L'agent tourne en DaemonSet privilégié, charge les programmes correspondant aux politiques, collecte les événements enrichis et les expose via gRPC, journaux et métriques. Il peut aussi appliquer des actions comme tuer un processus, envoyer un signal ou remplacer une valeur de retour. Cette capacité d'action est sa différence majeure avec un détecteur passif, et son principal risque opérationnel.</p>
+<p>Les politiques sont des objets <code>cilium.io/v1alpha1</code>. Une <code>TracingPolicy</code> est généralement cluster-scoped ; une <code>TracingPolicyNamespaced</code> limite son application aux workloads d'un namespace donné, sans descente automatique jusqu'à un pod précis sans sélecteur adapté. L'agent surveille ces objets, réconcilie leur état, compile ou charge les programmes et les détache quand la politique disparaît. Comme la politique est un objet Kubernetes, elle est versionnable, soumise au RBAC et intégrable dans un dépôt GitOps. Mais la portée réelle dépend du sélecteur et du hook : une politique globale peut voir tous les processus de l'hôte, y compris ceux de <code>kube-system</code> ou hors Kubernetes. La bonne pratique consiste à traiter chaque politique comme un changement à haut risque, revu et déployé par étapes.</p>
+<p>Les hooks disponibles couvrent les kprobes et kretprobes sur des fonctions noyau, les tracepoints, les hooks LSM, les uprobes sur des fonctions utilisateur et d'autres points selon les versions. Les hooks LSM sont particulièrement intéressants pour l'enforcement : ils se situent au point de décision de sécurité et peuvent refuser une opération, à condition que le noyau soit compilé avec le support BPF LSM et que le paramètre de démarrage active <code>bpf</code> dans la liste des modules de sécurité. Tous les hooks ne se prêtent pas au remplacement de retour, et la sémantique de retour varie selon le hook. Un kprobe sur une fonction chaude coûte plus cher qu'un hook ciblé, et un nom de symbole peut changer entre versions ou architectures.</p>
+<p>L'analogie est celle d'un poste de contrôle avec des serrures installées à l'intérieur des portes. Chaque politique affiche une consigne : prévenir si un binaire précis est exécuté, tuer le processus si un fichier sensible est lu, renvoyer une erreur si un shell tente de créer un dossier. Le gardien n'est plus seulement témoin : il peut fermer la porte au moment de l'ouverture. Mais la consigne s'exécute dans le noyau de chaque nœud, et une erreur de ciblage ne produit pas seulement un faux positif : elle peut tuer un processus de production, interrompre un job de règlement ou perturber un moteur de marché. La discipline attendue est donc celle du changement en production : observation d'abord, ciblage étroit, test sur noyau et runtime identiques, plan de retour arrière.</p>
+<p>Les événements sont structurés et enrichis. On distingue les événements de cycle de vie comme <code>process_exec</code> et <code>process_exit</code>, et les événements de politique comme <code>process_kprobe</code>, <code>process_lsm</code> ou <code>process_tracepoint</code>. Un événement de politique n'est pas une alerte : il faut lire la fonction visée, les arguments, l'action et le contexte pour l'interpréter. L'enrichissement associe le PID, le binaire, les arguments, le parent, un identifiant d'exécution, le conteneur, et si disponibles le pod, le namespace et les labels. Le conteneur <code>export-stdout</code> écrit les événements en JSON pour la collecte ; la CLI <code>tetra</code> lit le flux du démon local mais n'est pas une base de données historique. Pour investiguer, il faut donc un pipeline de collecte et de stockage, pas seulement une commande interactive.</p>
+<h4 id="module-04--42-écrire-une-tracingpolicy--hooks-arguments-sélecteurs">4.2 Écrire une TracingPolicy : hooks, arguments, sélecteurs</h4>
+<p>Une politique déclare un ou plusieurs hooks, les arguments à extraire, puis des sélecteurs qui filtrent et des actions à appliquer. Pour un kprobe, on indique le nom de la fonction et, si l'appel système est visé, une option qui laisse Tetragon gérer la convention d'appel de l'architecture. On déclare ensuite les arguments par index et par type : chaîne, entier, descripteur de fichier, socket, structure de chemin ou autre type supporté. Un mauvais index ou un mauvais type peut donner un filtre qui ne correspond jamais ou un échec de chargement. Il faut donc vérifier la signature réelle sur le noyau cible et commencer par observer sans filtre trop astucieux.</p>
+<p>Les <strong>sélecteurs</strong> combinent plusieurs filtres. La règle logique est importante : plusieurs sélecteurs attachés à un même hook sont évalués comme un OR court-circuité, tandis que les filtres à l'intérieur d'un même sélecteur sont des AND. Un sélecteur sans aucun filtre correspond à tout. Les filtres disponibles couvrent les arguments (<code>matchArgs</code>), le binaire appelant (<code>matchBinaries</code>), le parent (<code>matchParentBinaries</code>), les PID (<code>matchPIDs</code>), les namespaces Linux (<code>matchNamespaces</code>), les capacités (<code>matchCapabilities</code>) et les workloads Kubernetes (<code>matchWorkloads</code>). Des sélecteurs de plus haut niveau, comme <code>podSelector</code>, <code>hostSelector</code> ou <code>containerSelector</code>, limitent toute la politique à un ensemble de cibles. Les opérateurs d'argument incluent l'égalité, la différence, le préfixe, le suffixe, le masque et le type de fichier.</p>
+<p>Un exemple de politique d'observation cible l'exécution d'un binaire de test par un chemin précis. On attache un kprobe à l'appel système d'exécution, on extrait l'argument chaîne, on filtre les arguments égaux à ce chemin, et on applique l'action <code>Post</code> pour émettre un événement sans modifier l'opération. Sans sélecteur, le hook correspondrait à toutes les exécutions de processus, ce qui produirait un volume considérable et un coût inutile. Le filtre s'applique dans le noyau, donc il réduit le transport et le bruit, mais il ne supprime pas le coût du hook lui-même : le programme s'exécute à chaque appel avant de décider. C'est une distinction essentielle pour dimensionner et pour mesurer.</p>
+<p>Pour un contrôle de fichier ou de réseau, on adapte le hook et les arguments. Un hook LSM sur la vérification d'exécution peut recevoir une structure de binaire et permettre de refuser l'exécution selon un suffixe de chemin. Un kprobe sur une fonction de connexion peut observer une socket et une adresse de destination. Un filtre sur les capacités permet de repérer un processus qui acquiert un privilège élevé. Un filtre sur les namespaces repère un accès depuis le namespace hôte. Le choix du hook détermine ce qui est visible et ce qui est modifiable : observer une fonction ne donne pas forcément le droit de refuser l'opération, et un hook LSM ne remplace pas un kprobe pour inspecter un argument interne.</p>
+<p>Les pièges de rédaction sont proches de ceux de Falco, avec une conséquence plus grave. Un sélecteur trop large sur une politique d'enforcement peut correspondre à des processus de plateforme ou à d'autres namespaces. Un filtre qui repose sur un nom de processus peut être contourné en renommant le binaire ; un filtre sur un chemin ou un préfixe est plus robuste, mais reste sensible aux liens durs et aux montages. Un test avec un pod jetable et un chemin unique, comme un binaire temporaire dédié, permet de vérifier le comportement sans risque. Une politique doit être relue comme du code : nom explicite, commentaire ou documentation de l'intention, propriétaire, portée, tests associés et procédure de suppression.</p>
+<h4 id="module-04--43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</h4>
+<p>Les actions déterminent l'effet d'une politique. <code>Post</code> émet un événement au collecteur sans modifier l'opération : c'est le mode d'observation, celui par lequel toute politique devrait commencer. <code>NoPost</code> n'émet pas d'événement, ce qui peut servir à un filtre d'exclusion ou à une combinaison d'actions, mais ne bloque rien. <code>Sigkill</code> envoie un signal fatal au processus courant de manière synchrone ; <code>Signal</code> envoie un signal choisi, par exemple 15 pour une terminaison polie ou 9 pour un arrêt forcé. <code>Override</code> remplace la valeur de retour de la fonction ou du hook, avec un paramètre d'erreur, et permet de refuser une opération lorsque le hook et le noyau le supportent.</p>
+<p>Ces actions n'ont pas les mêmes garanties. <code>Post</code> n'arrête rien et coûte le transport des événements. <code>Sigkill</code> termine le processus, mais n'annule pas nécessairement ce qui a déjà commencé : une écriture peut avoir écrit une partie des octets, un appel réseau peut avoir envoyé le paquet, une opération peut avoir modifié un état avant que le processus ne soit tué. Pour empêcher une opération, il faut viser un hook qui décide avant l'effet, comme un hook LSM ou un hook compatible avec le remplacement d'erreur. <code>Signal</code> avec 15 laisse une chance d'arrêt propre, mais peut être intercepté ou ignoré ; avec 9, il devient radical. <code>Override</code> est chirurgical mais dépend de la fonction et de la configuration du noyau ; sur un hook de sécurité, la valeur de retour doit respecter la sémantique du hook, sinon le refus peut ne pas se produire ou produire un effet de bord.</p>
+<p>Le triptyque de validation est le même que pour Falco, avec une exigence supplémentaire sur l'effet. On vérifie d'abord en <code>Post</code> que la politique voit le bon événement, avec les bons arguments et le bon pod. On vérifie ensuite le cas positif d'enforcement sur un processus de test : le processus est bien tué ou l'opération bien refusée. On vérifie le cas négatif : un processus voisin légitime n'est pas affecté. On vérifie enfin un test de non-régression sur une charge ou un processus représentatif de la production, et l'on mesure le coût et les pertes. Un enforcement activé sans preuve de désactivation est une bombe à retardement : la procédure de retour en arrière doit être connue, testée et chronométrée.</p>
+<p>L'ordre recommandé est donc progressif. On commence par une politique d'observation limitée à un namespace ou à un pod canari, on collecte le volume et les faux positifs, on ajuste les sélecteurs, puis on active une action sur un périmètre étroit. On garde une trace de l'action, soit par un événement exporté, soit par une politique d'observation complémentaire. On documente la portée : cluster ou namespace, binaires concernés, chemins, parents, exclusions. On prévoit un plan de désactivation immédiat et un retour en mode observation. Cette lenteur apparente est en réalité le prix de la vitesse : un contrôle qui tue le mauvais processus au mauvais moment coûte plus cher en incident qu'un contrôle qui a attendu une heure de validation.</p>
+<h4 id="module-04--44-kubernetes-coût-limites-et-complémentarité-avec-falco">4.4 Kubernetes, coût, limites et complémentarité avec Falco</h4>
+<p>La conscience Kubernetes de Tetragon repose sur le cgroup et le runtime conteneur. Elle permet de rattacher un événement à un pod, un namespace, un conteneur et des labels, et de limiter une politique par sélecteur de pod ou de workload. C'est ce qui transforme « PID 4821 a lu un fichier » en « le processus <code>curl</code> du pod <code>payments-api</code> dans le namespace <code>prod</code> a tenté de lire un fichier sensible ». Les limites doivent être connues : un processus de l'hôte n'a pas de pod, un pod recréé change d'identité, les labels reflètent l'état au moment de l'événement, et une politique globale voit aussi les processus système. Les métadonnées dépendent du runtime et de la visibilité cgroup ; un événement sans pod n'est pas nécessairement un bug, c'est parfois un processus hors Kubernetes.</p>
+<p>Le coût suit la même logique que partout : chaque hook s'exécute à chaque occurrence, même si le sélecteur rejette ensuite. Le filtrage noyau réduit le transport, pas le coût du hook. À titre d'ordre de grandeur, une politique sur une fonction exécutée 20 000 fois par seconde et coûtant 1 microseconde ajoute 20 millisecondes de CPU par seconde, soit 2 % d'un cœur. Les événements de cycle de vie de processus sont nombreux sur un cluster actif ; il faut les exporter et les filtrer sans les conserver indéfiniment. Les politiques multiples sur le même hook multiplient programmes et événements. Le ring buffer est fini, et <code>Sigkill</code>/<code>Signal</code> s'exécutent dans le noyau mais l'agent doit rester disponible pour charger les politiques et exporter les événements : une action activée ne garantit pas la piste d'audit si les journaux sont perdus. Il faut donc surveiller le volume, les pertes, le CPU de l'agent et le nombre de programmes chargés.</p>
+<p>Falco et Tetragon ne sont pas concurrents mais complémentaires. Falco apporte un ruleset large prêt à l'emploi, des macros et des exceptions lisibles, et une intégration SIEM mature ; il excelle comme filet de détection comportementale. Tetragon apporte des politiques déclaratives, des hooks précis, une conscience Kubernetes native et des actions dans le noyau ; il excelle pour les contrôles ciblés à forte valeur et l'enforcement gradué. Utiliser les deux sur le même hook sans coordination cumule les coûts et les événements ; il faut arbitrer les sources, éviter les doublons et mesurer. Pour chaque contrôle, exiger un test positif, un test négatif, un test de non-régression et une procédure de désactivation testée.</p>
+<p>Le TP du module résume la démarche : installer Tetragon sur un cluster de laboratoire, observer des exécutions, des accès fichiers et des connexions avec des politiques en <code>Post</code>, puis appliquer un <code>Sigkill</code> ou un <code>Override</code> sur un processus de test, prouver le cas positif et le cas négatif, vérifier le nettoyage. L'intérêt du TP n'est pas d'accumuler des politiques, mais de vivre le cycle complet : écrire, observer, mesurer, cibler, agir, prouver, revenir en arrière. C'est ce cycle qui distingue un contrôle de sécurité maîtrisé d'une collection de règles dangereuses.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-04--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>installer Tetragon sur kind, observer des événements <code>exec</code>, fichier et réseau via des <code>TracingPolicy</code>, appliquer un enforcement <code>Sigkill</code> sur un processus de test, prouver les cas positifs/négatifs et nettoyer.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.5 TP 4 : Politiques exec, fichier, réseau et enforcement sur un processus de test</strong> — installer Tetragon sur kind, observer des événements <code>exec</code>, fichier et réseau via des <code>TracingPolicy</code>, appliquer un enforcement <code>Sigkill</code> sur un processus de test, prouver les cas positifs/négatifs et nettoyer.</li>
+<li>Étapes : Étape 1 : Cluster et installation de Tetragon · Étape 2 : Observer les exécutions de processus · Étape 3 : Observer les accès fichier · Étape 4 : Observer les connexions réseau</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-04--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Quelle différence entre <code>TracingPolicy</code> et <code>TracingPolicyNamespaced</code>, et pourquoi cela ne suffit-il pas toujours à cibler un pod ?</li>
+<li>Pourquoi un <code>Sigkill</code> sur <code>write</code> ne garantit-il pas qu'aucune donnée n'a été écrite ? Quelle action ou quel hook choisir pour empêcher l'opération ?</li>
+<li>Expliquez <code>Post</code>, <code>Sigkill</code>, <code>Signal</code> avec <code>argSig: 15</code> et <code>Override</code> avec <code>argError: -1</code> ; laquelle modifie la valeur de retour ?</li>
+<li>Pourquoi une politique sans <code>podSelector</code> peut-elle affecter les processus de <code>kube-system</code> ou de l'hôte ?</li>
+<li>Comment prouvez-vous qu'une politique d'enforcement est sûre avant de l'activer en production ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><code>TracingPolicy</code> est cluster-scoped et s'applique à tous les processus visibles par l'agent ; <code>TracingPolicyNamespaced</code> limite la politique aux workloads d'un namespace Kubernetes. Elle ne cible pas un pod unique sans sélecteur <code>podSelector</code>/<code>matchWorkloads</code>, et elle ne couvre pas les processus hôte hors namespace ; un pod peut aussi changer de nom/identifiant à la recréation.</li>
+<li>Parce que <code>Sigkill</code> intervient lorsque le hook est atteint : une partie de l'opération peut déjà être engagée (copie partielle en cours, verrou pris, page sale) et le signal ne défait pas les effets. Pour empêcher l'opération, il faut un hook de décision (LSM avec <code>Override</code> en <code>fmod_ret</code>) ou un <code>Override</code> sur une fonction compatible avec l'injection d'erreur, et vérifier la sémantique de ce hook. Combiner <code>Sigkill</code> et <code>Override</code> peut être nécessaire.</li>
+<li><code>Post</code> émet un événement sans modifier l'opération. <code>Sigkill</code> termine le processus par SIGKILL. <code>Signal</code> envoie le signal <code>argSig</code> (15 = SIGTERM, 9 = SIGKILL). <code>Override</code> avec <code>argError: -1</code> force la valeur de retour de la fonction/hook à -1 ; c'est la seule action parmi ces quatre qui modifie le retour de l'opération. Sur LSM <code>fmod_ret</code>, <code>argError</code> doit être non nul pour refuser.</li>
+<li>Parce que les politiques cluster-scoped s'attachent aux hooks pour tous les processus de l'hôte et du cluster ; sans <code>podSelector</code>, <code>matchWorkloads</code>, <code>matchNamespaces</code> ou sélecteur de processus, un hook comme <code>tcp_connect</code> ou <code>sys_execve</code> voit et peut tuer aussi les composants <code>kube-system</code>, le runtime et les processus hôte. Les objets <code>TracingPolicyNamespaced</code> réduisent la portée, mais l'agent reste privilégié.</li>
+<li>D'abord en <code>Post</code> sur un pod canari/namespace avec une répartition des événements et des métriques de pertes ; vérifier les faux positifs, les processus voisins et le coût sur une charge représentative ; écrire des tests positifs, négatifs et de non-régression ; faire revoir la politique (RBAC, sélecteurs étroits, plan de rollback) ; activer l'enforcement progressivement (un pod, un namespace, un nœud canari), avec surveillance et possibilité de suppression rapide de la politique. Tester le rollback lui-même.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-04.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-05"><h2>Module 5 : Cilium : réseau, politiques et visibilité eBPF</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-05--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-05--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Cilium filtre le réseau par identité dérivée des labels, pas par adresse IP. Sélectionner un endpoint en entrée ou en sortie bascule cette direction en liste blanche ; les politiques se cumulent. L7, DNS et FQDN sont des couches distinctes, le chiffrement de lien n'est pas du mTLS, et Hubble prouve les flux et les refus mais ne voit ni fichiers ni processus.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-05--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/reseau-cilium.svg" alt="Réseau et politiques par identité avec Cilium" loading="lazy"><figcaption>Réseau et politiques par identité avec Cilium</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Du CNI classique au datapath eBPF</strong></li>
+<li><strong>5.2 Identités et politiques L3/L4 : le modèle de liste blanche</strong></li>
+<li><strong>5.3 L7, DNS et sorties maîtrisées</strong></li>
+<li><strong>5.4 Chiffrement, Cluster Mesh et Hubble</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-05--51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</h4>
+<p>Cilium est un <strong>CNI</strong> (<em>Container Network Interface</em>) Kubernetes piloté par eBPF. Il remplace ou complète le réseau par défaut, attache des programmes au <strong>datapath</strong> (le chemin des paquets entre interfaces, sockets et services) et gère les identités, les politiques, le load-balancing, le chiffrement et l'observabilité réseau. Il ne se limite pas à un pare-feu de pods : avec l'option de remplacement de kube-proxy, les Services sont résolus dans le datapath et le socket load-balancer local évite un aller-retour réseau. Cette puissance a un prix : une configuration erronée du remplacement de kube-proxy ou une politique trop large peut couper le trafic légitime, y compris l'accès des pods à l'API Kubernetes si les paramètres du serveur d'API sont mal renseignés.</p>
+<p>Le datapath reçoit les paquets sur les interfaces virtuelles des pods, applique les programmes eBPF de politique et de routage, éventuellement chiffre, puis transmet vers le nœud suivant ou la destination. Le mode de transport peut être un tunnel de type VXLAN ou Geneve, simple mais qui réduit le MTU, ou un routage natif selon l'environnement. L'agent Cilium charge les programmes, remplit les maps avec les endpoints, les identités et les Services, et applique les politiques au plus près du paquet. L'identité n'est pas l'adresse IP : c'est un entier dérivé des labels d'un endpoint. Un pod recréé avec les mêmes labels conserve la même identité, ce qui rend les politiques stables malgré le recyclage des adresses. Modifier un label change l'identité et donc l'effet des politiques.</p>
+<p>L'analogie est celle d'un bâtiment dont chaque porte vérifie un badge, pas une adresse postale. Le badge est l'identité dérivée des labels ; les portes sont les politiques ; le videur contrôle le badge et le port en L3/L4, ou lit le formulaire pour n'accepter qu'une requête HTTP précise en L7. Hubble est la caméra des portes : il montre les passages et les refus, mais pas les fichiers ni les processus. Sur un hedge fund, une politique réseau bien conçue protège le moteur d'ordres et les services de données ; une politique trop large laisse fuiter des jetons ; une politique mal testée coupe la salle de marché. Les exigences sont donc les mêmes qu'ailleurs : identités stables, listes blanches testées, sorties contrôlées, chiffrement inter-nœuds, preuves exportées et retour arrière testé.</p>
+<p>Les vérifications de base tiennent en quelques commandes. <code>cilium status</code> confirme l'état de l'agent, de l'opérateur et de Hubble, ainsi que le chiffrement s'il est actif. <code>cilium config view</code> montre les options effectives : remplacement de kube-proxy, tunnel, chiffrement, Hubble. La liste des endpoints Cilium indique l'adresse, l'identité et l'état de préparation ; un endpoint non prêt signale un problème d'allocation d'adresses, de route ou d'agent. Un pod <code>Running</code> ne prouve pas que le datapath est sain : il faut vérifier ces trois couches et, si possible, un test de flux positif et négatif. Enfin, un changement de CNI en production est un projet en soi ; documenter le datapath, les options et la version cible fait partie de la préparation.</p>
+<h4 id="module-05--52-identités-et-politiques-l3l4--le-modèle-de-liste-blanche">5.2 Identités et politiques L3/L4 : le modèle de liste blanche</h4>
+<p>Une <code>CiliumNetworkPolicy</code> est un objet Kubernetes qui sélectionne des endpoints par labels et définit des règles d'entrée et de sortie. Le modèle est une <strong>liste blanche</strong> : sans politique sélectionnant un endpoint, tout le trafic passe ; dès qu'une politique le sélectionne en entrée, tout trafic entrant non autorisé est refusé. C'est un basculement important, souvent source de surprises. Si une politique autorise un client en entrée mais oublie le DNS en sortie, le client peut résoudre ou non selon les autres politiques ; si elle cible un endpoint sans vérifier les labels réels, elle peut ne rien sélectionner et donner l'illusion d'être active. Les règles de plusieurs politiques qui ciblent le même endpoint se cumulent : elles forment une union, et une règle de refus explicite peut compliquer le raisonnement.</p>
+<p>Une politique typique sélectionne une application par label, autorise une entrée depuis un autre ensemble d'endpoints par label, et limite les ports et protocoles autorisés. Elle cible l'endpoint de destination, pas le Service Kubernetes : le Service répartit vers des pods, mais la politique s'applique aux endpoints qui le composent. Pour autoriser un namespace entier, on utilise les labels du namespace avec le préfixe réservé par Cilium ; confondre labels de pods et labels de namespaces est une erreur fréquente. Les sélecteurs par plage d'adresses (<code>CIDR</code>) ne suivent pas les changements d'IP et conviennent aux destinations stables ; les entités comme <code>world</code>, <code>cluster</code> ou <code>host</code> sont pratiques mais dangereuses si elles ouvrent trop largement. Un mode d'audit peut journaliser sans bloquer pendant une transition, mais il ne doit pas devenir permanent.</p>
+<p>L'analogie du badge aide à raisonner en identités plutôt qu'en adresses. Un pod <code>api</code> du namespace <code>lab</code> qui porte le label attendu est reconnu par ce label ; un pod <code>client</code> autorisé l'est aussi, quel que soit son IP. Si l'on autorise <code>client</code> en entrée sur le port 80, les ports 443 et 8080 restent refusés, et une connexion sortante non prévue n'est pas couverte par cette règle d'entrée. Le raisonnement directionnel est essentiel : une politique qui sélectionne un endpoint en entrée ne restreint pas sa sortie, et inversement. Sur une plateforme de trading, on définit généralement des allow-lists explicites pour les flux entre services, les sorties vers les sources de marché et les accès à l'API, puis on teste chaque flux légitime avant d'activer le refus.</p>
+<p>Les pièges sont connus. Appliquer une politique sans inspecter les labels effectifs des pods, puis conclure qu'elle ne fonctionne pas, est l'erreur la plus banale. Sélectionner un client en sortie DNS et oublier d'autoriser l'application destinataire en est une autre. Utiliser une politique cluster-wide pour un besoin local élargit la surface d'impact ; réserver les politiques globales aux règles transverses revues. Enfin, une politique refusée sans preuve n'est pas vérifiable : il faut observer le verdict <code>DROPPED</code> dans Hubble, avec le bon namespace et le bon flux, et conserver cette preuve pour l'audit. Une absence de flux n'est pas une preuve de refus si l'on n'a pas vérifié que le trafic a été tenté.</p>
+<h4 id="module-05--53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</h4>
+<p>Une règle L7 fait passer le trafic concerné par un proxy, souvent Envoy, qui lit la requête et applique un verdict applicatif. On peut ainsi n'autoriser que la méthode <code>GET</code> sur un préfixe de chemin, refuser une méthode <code>DELETE</code> ou limiter un appel gRPC. Ce contrôle est puissant mais coûteux : le port concerné passe par le proxy, ce qui ajoute latence et mémoire ; le TLS non terminé reste illisible, et une règle sur le chemin HTTP est inopérante sur du trafic chiffré. Cilium voit alors au mieux le SNI et les métadonnées de transport. Il faut donc distinguer visibilité L7, contrôle du clair et inspection du chiffré : ce sont trois niveaux différents, avec des coûts et des limites différents.</p>
+<p>Le <strong>DNS</strong> est un canal de sortie à part entière. Un proxy DNS peut intercepter les requêtes vers les serveurs autorisés et filtrer les noms selon des motifs. Une règle DNS n'autorise jamais le trafic TCP vers l'adresse résolue : il faut ajouter une règle L3 distincte. La fonctionnalité <code>toFQDNs</code> autorise les adresses résolues pour un nom donné, avec un cache qui suit les durées de vie des enregistrements. Les pièges sont multiples : un TTL court provoque des refus transitoires ; des résolutions multiples ou changeantes élargissent la fenêtre ; une règle appliquée avant la résolution n'a pas encore de cache ; autoriser tous les noms ou tous les types DNS ouvre un canal d'exfiltration. Pour une contrepartie stable, un <code>CIDR</code> documenté ou une passerelle de sortie dédiée est souvent plus prévisible qu'une règle FQDN large.</p>
+<p>L'analogie du formulaire est ici particulièrement claire : en L3/L4, le videur vérifie le badge et le port ; en L7, il lit la méthode et le chemin ; en DNS, il contrôle le nom demandé, mais pas l'usage qui sera fait de l'adresse obtenue. Un attaquant peut utiliser un domaine autorisé pour résoudre une adresse, puis envoyer des données par un autre canal ou profiter d'un TTL long. De même, un flux L7 contient URL, hôtes et parfois jetons d'authentification : ces journaux sont sensibles et doivent être protégés, minimisés et soumis à une rétention courte. Sur un hedge fund, activer L7 seulement sur les API à haut risque et journaliser les refus, pas tous les en-têtes, est un compromis raisonnable.</p>
+<h4 id="module-05--54-chiffrement-cluster-mesh-et-hubble">5.4 Chiffrement, Cluster Mesh et Hubble</h4>
+<p>Cilium peut chiffrer le trafic entre nœuds avec WireGuard ou IPsec. WireGuard est simple à activer, avec des clés gérées par Cilium et une interface dédiée ; IPsec s'appuie sur XFRM et peut répondre à des exigences de conformité ou d'offload matériel selon l'environnement. Les deux protègent les paquets pod-à-pod entre nœuds, mais pas le trafic à l'intérieur d'un même nœud, et ne remplacent ni TLS applicatif ni mTLS. Le chiffrement de transport et l'authentification mutuelle applicative sont deux couches distinctes : la première protège le lien, la seconde identifie les workloads. Le chiffrement ajoute du CPU et réduit le MTU effectif, surtout cumulé avec un tunnel ; il faut mesurer p50 et p99, vérifier le MTU et tester la charge.</p>
+<p>Le <strong>Cluster Mesh</strong> fédère plusieurs clusters en partageant les identités, les Services globaux et un magasin clé/valeur. Il permet des scénarios de production et de recherche, de reprise après sinistre, de proximité des données ou de migration. Les pièges sont connus : versions différentes entre clusters, latence inter-cluster, labels identiques entre environnements, dépendance au magasin clé/valeur, politiques à écrire dans les deux sens. Une identité partagée ne signifie pas qu'une politique est partagée : chaque cluster applique ses propres règles. Tester la coupure d'un cluster, la latence et le retour arrière fait partie de la conception. Enfin, mTLS applicatif avec des identités de workload de type SPIFFE existe selon les éditions et versions ; il faut vérifier la disponibilité et ne pas le confondre avec le chiffrement de lien.</p>
+<p><strong>Hubble</strong> est la couche de visibilité réseau de Cilium. Il expose les flux observés par le datapath, avec identités, verdicts, protocole, ports, DNS et selon configuration L7. On l'interroge via un port-forward vers le relay, puis avec <code>hubble observe</code> filtré par namespace, verdict, protocole ou type. <code>hubble status</code> vérifie le relay et les pairs : un flux vide peut venir d'une déconnexion, pas d'une absence de trafic. <code>--verdict DROPPED</code> donne la preuve négative d'une politique ; <code>--protocol DNS</code> et <code>--type l7</code> n'affichent du détail que si la visibilité correspondante est active ; <code>-o json</code> permet l'export vers un SIEM. Les champs évoluent entre versions : normalisez-les à l'ingestion plutôt que de les interpréter directement dans le SIEM.</p>
+<p>Les limites de Hubble sont structurantes : dépendance à Cilium comme CNI, absence de vision fichiers et processus, absence de payload par défaut, buffer de flux fini avec pertes possibles en rafale. Pour l'exploitation, on exporte les métriques de flux, de paquets, de DNS, de HTTP et de refus, on échantillonne les flux à fort volume, on conserve plus longtemps les refus et les flux vers les segments sensibles, et on restreint l'accès aux métadonnées L7. Sur une plateforme multi-tenant, les flux doivent être attribués au bon tenant et les accès filtrés : un flux L7 peut contenir des données client ou des en-têtes d'authentification. Hubble n'est pas une archive ; c'est un capteur dont la preuve doit être collectée et protégée si elle doit servir à un audit ou à une enquête.</p>
+<p>Le TP du module met tout cela en pratique sur un cluster à deux nœuds : observation des flux, politique L3/L4, règle L7 et DNS, preuve d'un refus dans Hubble, puis option de chiffrement WireGuard. Le point pédagogique central n'est pas la syntaxe YAML mais la méthode de preuve : un flux légitime passe avant et après la politique, un flux interdit est refusé avec un verdict visible, et le retour arrière est testé. Une politique réseau qui n'est jamais éprouvée par un cas négatif n'est qu'une intention de sécurité.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-05--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Cilium et Hubble sur kind (2 nœuds), politiques L3/L4 puis L7/DNS, preuves positives/négatives Hubble, option WireGuard, nettoyage.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.7 TP 5 : Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</strong> — Cilium et Hubble sur kind (2 nœuds), politiques L3/L4 puis L7/DNS, preuves positives/négatives Hubble, option WireGuard, nettoyage.</li>
+<li>Étapes : Étape 1 : Cluster sans CNI par défaut et installation · Étape 2 : Déployer client, API et vérifier le trafic initial · Étape 3 : L3/L4 : autoriser le client, refuser l'intrus et le prouver · Étape 4 : L7 HTTP puis DNS</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-05--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi une politique Cilium qui sélectionne un endpoint en ingress refuse-t-elle le trafic non listé, alors que sans politique tout passe ?</li>
+<li>Un pod est recréé avec une nouvelle IP mais les mêmes labels. Que devient son identité et pourquoi est-ce utile ?</li>
+<li>Que voit et que ne voit pas Hubble, et pourquoi ne remplace-t-il pas Tetragon ou Falco ?</li>
+<li>Quelles conditions permettent à une règle L7 HTTP de lire méthode et chemin, et quel est le piège avec TLS ?</li>
+<li>Comparez WireGuard et IPsec dans Cilium, avec deux pièges de mise en production.</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Dès qu'un endpoint est sélectionné dans une direction, Cilium y applique une allow-list : toute règle absente est refusée. Sans politique, l'endpoint n'est pas isolé. L'isolement vient du ciblage ; l'autre direction reste ouverte sauf règle d'egress.</li>
+<li>L'identité dérive des labels : mêmes labels = même identité, les politiques s'appliquent sans mise à jour de CIDR. Recréations et déplacements ne cassent pas les règles ; un changement de label ou de namespace peut créer une nouvelle identité.</li>
+<li>Hubble voit les flux du datapath Cilium : identités, IP, ports, protocole, verdicts, DNS et L7 si activé. Il ne voit ni fichiers, ni processus, ni appels système, ni trafic hors datapath. Falco/Tetragon couvrent la détection comportementale et l'enforcement de processus.</li>
+<li>Il faut dévier le trafic vers le proxy L7 et rendre le contenu lisible (HTTP clair ou TLS terminé). Sur TLS non terminé, le proxy ne voit pas la requête (au mieux le SNI) : une règle méthode/chemin est inopérante. Une règle L7 sur 443 ne contrôle pas l'URL sans terminaison ni mTLS.</li>
+<li>WireGuard : simple, géré par Cilium, interface dédiée. IPsec : XFRM, clés externes, offload, souvent attendu en conformité. Pièges : baisse du MTU ; FIPS/gestion des clés à valider ; diagnostic différent (<code>cilium status</code> vs <code>ip xfrm state</code>).</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-05.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-06"><h2>Module 6 : Détection, investigation et réponse à incident</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-06--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-06--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+La détection se construit par scénarios et par corrélation, pas par un outil unique. Corrélez sur pod UID, cgroup, identifiant d'exécution et fenêtre UTC, en séparant les faits et en signalant les lacunes. Collectez avant de supprimer, confinez par paliers, testez le kill switch et écrivez une chronologie vérifiable.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-06--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/chaine-attaque-detection.svg" alt="Chaîne d'attaque et points de détection" loading="lazy"><figcaption>Chaîne d'attaque et points de détection</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>6.1 MITRE ATT&amp;CK et scénarios de détection</strong></li>
+<li><strong>6.2 Corrélation multi-sources et chronologie</strong></li>
+<li><strong>6.3 Preuves, faux positifs et pièges de l'investigation</strong></li>
+<li><strong>6.4 Confinement gradué, kill switch et runbooks</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-06--61-mitre-attck-et-scénarios-de-détection">6.1 MITRE ATT&amp;CK et scénarios de détection</h4>
+<p>MITRE ATT&amp;CK est une base de tactiques et de techniques d'attaquants, dont une matrice dédiée aux conteneurs. Elle sert à structurer la couverture : pour chaque technique, on note la source qui la voit, la règle qui alerte, le test négatif qui vérifie l'absence de faux positif et l'angle mort qui reste. Une technique n'est pas une règle : plusieurs signaux peuvent la couvrir, ou aucun. Un <strong>TTP</strong> (<em>Tactics, Techniques and Procedures</em>) décrit le mode opératoire d'un attaquant ; un <strong>IoC</strong> (<em>Indicator of Compromise</em>) est un artefact observable comme un hash, une adresse IP ou un nom de domaine, qui se périme vite ; un <strong>IoA</strong> (<em>Indicator of Attack</em>) est un comportement suspect, plus robuste au changement d'outil. Une détection mature privilégie les IoA et utilise les IoC comme enrichissement.</p>
+<p>Parmi les tactiques pertinentes pour les conteneurs, on retrouve l'accès initial par image piégée ou service exposé, l'exécution de shell ou de binaire téléchargé, la persistance par cron, sidecar ou jeton, l'élévation de privilèges par pod privilégié ou montage de l'hôte, l'évasion par manipulation des journaux ou des namespaces, l'accès aux crédentiels par lecture de secrets ou de fichiers sensibles, la découverte par balayage réseau ou DNS, le mouvement latéral par jeton ou Service, la collecte et l'exfiltration par envoi HTTP ou DNS, et l'impact par minage ou destruction. Ces tactiques se recoupent : un shell peut être une exécution, une évasion et un mouvement latéral selon le contexte. La matrice doit donc être lue comme une carte de signaux, pas comme une liste de cases à cocher.</p>
+<p>Les scénarios de détection combinent plusieurs sources. Un <strong>shell ou reverse shell</strong> est vu par Falco et par une politique d'exécution Tetragon, tandis que la connexion sortante apparaît dans Hubble ; un <code>kubectl exec</code> légitime et une maintenance déclenchent les mêmes signaux, d'où l'importance du parent, de l'utilisateur, du pod et de la destination. Un <strong>crypto-minage</strong> se repère par un CPU anormal, un binaire non signé ou renommé, une connexion vers un pool et un téléchargement ; le nom du binaire ne suffit pas. Un <strong>pod privilégié ou une évasion</strong> doit d'abord être bloqué par l'admission, puis détecté au runtime par les capacités, les montages de l'hôte, <code>nsenter</code> ou l'usage de <code>/proc</code>. Un <strong>mouvement latéral</strong> par jeton de ServiceAccount peut utiliser un trafic réseau légitime en L3/L4 : il faut l'audit Kubernetes, l'identité et une ligne de base comportementale. Une <strong>exfiltration</strong> par DNS ou HTTP est aidée par Hubble L7/DNS, mais un tunnel chiffré exige des métriques de volume et l'analyse des destinations.</p>
+<p>Le piège commun à tous ces scénarios est de chercher un produit unique qui détecterait tout. Falco ne voit pas les verdicts réseau, Hubble ne voit pas les fichiers, Tetragon ne corrèle pas seul l'audit Kubernetes, et les journaux applicatifs ne voient pas les appels système. La valeur vient de la composition et des tests négatifs : chaque scénario doit avoir un cas qui déclenche, un cas légitime qui ne déclenche pas et un cas voisin qui déclenche encore, sinon la détection n'est ni fiable ni maintenable. Un scénario sans test négatif produit des alertes que l'équipe apprend à ignorer ; un scénario sans test positif donne une fausse assurance.</p>
+<h4 id="module-06--62-corrélation-multi-sources-et-chronologie">6.2 Corrélation multi-sources et chronologie</h4>
+<p>La corrélation joint des événements de sources différentes par des clés stables et une fenêtre temporelle. Falco apporte des règles comportementales sur les processus, fichiers et appels système, avec un risque de transport et de faux positifs. Tetragon apporte des hooks précis, des actions noyau et des événements structurés avec identifiant d'exécution. Hubble et Cilium apportent les flux, verdicts, DNS et L7. L'audit Kubernetes apporte les appels API, les <code>exec</code>, les changements de spécifications, les créations de jetons. Les métriques et journaux applicatifs apportent le contexte métier. Aucune source n'est complète ; chacune a sa force, sa limite et ses clés utiles.</p>
+<p>Les clés de jointure robustes sont le namespace et l'UID de pod, l'identifiant de conteneur, le PID hôte, l'identifiant d'exécution de Tetragon, l'adresse IP à un instant donné et surtout une fenêtre UTC. Les noms de pods et les adresses IP se recyclent : il faut conserver l'UID et l'heure. Les nœuds doivent être synchronisés par NTP ou chrony, car quelques secondes de décalage suffisent à casser une jointure. Une chronologie se construit en listant chaque événement avec son horodatage UTC, sa source, son acteur et sa preuve ; les événements perdus doivent être signalés comme lacunes. Deux capteurs qui voient la même action ne font pas deux faits indépendants : on déduplique par clé stable et on compte une action avec deux preuves.</p>
+<p>Un exemple de chronologie illustre la méthode. À 06:12:01 UTC, Falco signale la lecture d'un jeton de ServiceAccount par <code>cat</code> dans un pod suspect. À la même seconde, Tetragon observe l'exécution de <code>curl</code> par un shell parent dans le même pod. À 06:12:02, Hubble montre un flux autorisé vers un nom interne résolu en DNS. À 06:12:05, après application d'une quarantaine réseau, Hubble montre un verdict <code>DROPPED</code> vers la même destination, tandis que le pod reste <code>Running</code>. Cette suite d'événements raconte une progression : accès à un secret, préparation d'un outil, tentative de sortie, confinement. La chronologie distingue ce qui est prouvé par un capteur, ce qui est déduit et ce qui reste inconnu.</p>
+<p>Les pièges de corrélation sont l'utilisation de l'IP seule, du nom de pod recyclé ou du PID comme clé unique, et la tentation de combler les trous par hypothèse. Une alerte Falco et un événement Tetragon sur le même <code>execve</code> ne sont pas deux confirmations indépendantes ; ils partagent la même action. À l'inverse, une lecture de jeton et une connexion sortante à quelques secondes d'intervalle sont deux faits différents qui, reliés par le pod et la fenêtre, deviennent une intention probable. La règle pratique est de séparer les faits, les sources et le niveau de confiance, puis de formuler la conclusion avec la prudence correspondante. Un rapport d'incident qui surinterprète une corrélation perd sa valeur au premier contre-interrogatoire.</p>
+<h4 id="module-06--63-preuves-faux-positifs-et-pièges-de-linvestigation">6.3 Preuves, faux positifs et pièges de l'investigation</h4>
+<p>Un conteneur est éphémère. Supprimer un pod détruit sa couche inscriptible, ses journaux locaux et une partie de son état ; le recréer peut effacer les traces avant qu'elles n'aient été collectées. L'ordre de volatilité guide la collecte : d'abord la mémoire et les processus, puis les spécifications du pod, les journaux et événements, les flux Hubble, l'audit Kubernetes et enfin les images. Pour chaque artefact, on note la source, la commande ou l'export utilisé, l'heure UTC, la taille, l'opérateur et une empreinte SHA-256. Les secrets, jetons et données clients sont masqués dans le rapport, mais l'original reste conservé sous accès restreint avec une durée de conservation définie.</p>
+<p>La <strong>chaîne de preuve</strong> relie le prélèvement à la restitution. Elle comprend l'identité du collecteur, l'horodatage, l'empreinte, l'emplacement d'archive et le niveau d'accès. Un journal copié sans source, sans heure UTC ni hash est contestable ; une capture d'écran sans contexte ne prouve pas qu'un contrôle a fonctionné. Les preuves doivent être stockées dans un système immuable ou versionné, et la restauration doit être testée. Un export SIEM filtré par une requête de recherche incomplète ne remplace pas l'export complet de la période : il faut documenter la requête et le périmètre. Enfin, le rapport d'incident sépare ce qui est factuel, ce qui est interprété et ce qui reste à confirmer.</p>
+<p>Les faux positifs viennent souvent d'activités légitimes : <code>kubectl exec</code> d'exploitation, sauvegardes, sondes de supervision, images de débogage, scripts de maintenance. Ils se traitent par des exceptions étroites portant sur le binaire, le namespace, l'image, le parent ou le chemin, jamais par une désactivation globale. En cas de désaccord entre sources, on privilégie celle qui est la plus proche de l'action : Tetragon pour une exécution, Hubble pour un refus réseau, l'audit Kubernetes pour un changement d'objet. On compare les horodatages et on documente l'écart. Le taux de faux positifs est un indicateur de santé : s'il grimpe, la confiance des équipes baisse et les vraies alertes finissent par être ignorées.</p>
+<p>L'analogie de l'enquête sur une scène jetable résume le module. Falco voit les gestes dans la pièce, Tetragon les badges et les hooks, Hubble les portes. L'enquêteur fige les images avant que la pièce ne disparaisse, reconstitue la chronologie, puis ferme les portes sans brûler la pièce. Tuer un processus ou supprimer un pod peut être nécessaire, mais seulement après avoir collecté ce qui doit l'être et décidé ce qui doit être prouvé. Sur un hedge fund, un incident peut toucher un moteur de marché, une clé courtier ou des données clients : la réponse doit être rapide, graduée et documentée en UTC, avec des preuves exploitables par la direction des risques et, le cas échéant, le régulateur.</p>
+<h4 id="module-06--64-confinement-gradué-kill-switch-et-runbooks">6.4 Confinement gradué, kill switch et runbooks</h4>
+<p>Le confinement n'est pas une action unique mais une échelle. Au premier palier, on observe : Falco et Tetragon en <code>Post</code>, alertes horodatées, aucune action sur le flux. Au deuxième, on isole le réseau du pod par une politique de quarantaine ciblée ; Hubble prouve le refus, le pod reste <code>Running</code> et les preuves sont préservées. Au troisième, on révoque l'identité ou les jetons du ServiceAccount et on vérifie que les appels API échouent. Au quatrième, on neutralise le processus par un <code>Sigkill</code> ciblé ou une action équivalente, après collecte. Au cinquième, on coupe le workload ou le nœud, avec le risque de perdre des preuves. Le <strong>kill switch</strong> global, qui arrête un namespace ou applique une politique cluster-wide, est un dernier recours testé, limité par label et réversible, avec un journal de décision.</p>
+<p>Une règle d'or résume la graduation : ne tuez pas un processus si préserver la preuve et couper le réseau suffisent ; ne laissez pas une exfiltration continuer le temps de « tout collecter ». Le bon palier dépend de la vitesse de l'attaque, de la sensibilité de l'actif et de la qualité des preuves déjà collectées. Une décision de confinement doit être prise avec des seuils connus d'avance, par un rôle identifié, et consignée avec l'heure UTC, l'acteur, l'action, la source et le fichier de preuve. Le <strong>runbook</strong> versionne la procédure : triage, rôles, critères de sortie, collecte, confinement, éradication, restauration, post-mortem. Un runbook jamais rejoué en exercice ne résiste pas à trois heures du matin.</p>
+<p>Un incident de trading se joue en minutes : une politique de quarantaine prête, un canal de communication hors bande, un journal de décisions horodaté, une personne habilitée à décider et une procédure de retour arrière. Le TP du module simule une chaîne d'attaque avec vol de jeton et tentative d'exfiltration, déclenche Falco, Tetragon et Hubble, collecte les preuves, confine sans détruire le pod, puis rédige un rapport en UTC. C'est l'occasion de vérifier que les capteurs se complètent, que les alertes sont dédupliquées, que la preuve de refus est exportée et que le confinement peut être levé proprement. Un exercice réussi n'est pas celui où tout s'arrête, c'est celui où l'on peut expliquer ce qui s'est passé, ce qui a été prouvé et ce qui reste incertain.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-06--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>simuler vol de jeton et exfiltration, détecter avec Falco, Tetragon et Hubble, collecter, confiner sans détruire, rapporter en UTC.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>6.6 TP 6 : Chaîne d'attaque simulée, détection croisée, confinement et rapport</strong> — simuler vol de jeton et exfiltration, détecter avec Falco, Tetragon et Hubble, collecter, confiner sans détruire, rapporter en UTC.</li>
+<li>Étapes : Étape 1 : Cluster, Cilium/Hubble, Tetragon et Falco · Étape 2 : Cible, attaquant et collecte de référence · Étape 3 : Simuler la chaîne d'attaque · Étape 4 : Détection croisée et collecte</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-06--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi faut-il collecter les preuves avant de supprimer un pod, et quels artefacts sont les plus volatils ?</li>
+<li>Comment corréler Falco, Tetragon et Hubble sans compter deux fois le même fait, et quelles clés utilisez-vous ?</li>
+<li>Quelle différence entre IoC et IoA, et pourquoi privilégier un IoA pour détecter un attaquant qui change d'outil ?</li>
+<li>Donnez deux pièges d'un kill switch et les contrôles qui les réduisent.</li>
+<li>Que doit contenir une chronologie d'incident exploitable par un audit ou un régulateur ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Un pod supprimé emporte couche inscriptible, processus et souvent journaux ; une recréation efface l'état. Les plus volatils sont mémoire/processus et état runtime, puis specs, logs, événements, flux Hubble et audit K8s. Chaque prélèvement est horodaté UTC, sourcé, hashé, à accès restreint.</li>
+<li>En notant la source de chaque fait, le pod UID, le conteneur, le PID/<code>exec_id</code> et une fenêtre UTC ; une action vue par deux capteurs est une confirmation, pas deux événements. On synchronise les horloges par NTP et on documente les événements perdus.</li>
+<li>L'IoC est un artefact (hash, IP, nom) qui change dès que l'attaquant recycle son outil ; l'IoA décrit un comportement (lecture de jeton SA, exec suspect, sortie anormale) qui reste vrai si le binaire est renommé. L'IoA a plus de faux positifs : ligne de base et exceptions étroites.</li>
+<li>Un kill switch trop large coupe un namespace ou un moteur ; non testé, il échoue ou bloque le rollback ; il peut détruire des preuves. Contrôles : portée label/namespace, double validation ou break-glass journalisé, tests canari, désactivation immédiate, journal de décision.</li>
+<li>Une suite horodatée UTC avec source, acteur, action, pod/ressource, confiance, fichier de preuve et hash ; la décision et l'heure de chaque confinement ; les événements perdus, écarts horlogers, accès et rétention. Sans source ni UTC, le rapport n'est pas défendable.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-06.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-07"><h2>Module 7 : Performance, faible latence et exploitation en production</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-07--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-07--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Le coût d'eBPF dépend d'abord du hook et de la fréquence, puis du transport et de l'agent. Un ring buffer plein perd des événements sans le dire : mesurez les pertes, dimensionnez la rafale et alertez sur les sources critiques. Isolez les cœurs, surveillez IRQ et hyperthreads, et déployez par paliers avec des critères de sortie et un retour arrière testé.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-07--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/cout-performance.svg" alt="Coût et performances des sondes eBPF" loading="lazy"><figcaption>Coût et performances des sondes eBPF</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>7.1 Où part le coût d'une instrumentation eBPF</strong></li>
+<li><strong>7.2 Ring buffer, pertes d'événements et dimensionnement</strong></li>
+<li><strong>7.3 CPU, pinning, isolation et stabilité du chemin critique</strong></li>
+<li><strong>7.4 Tuning, déploiement progressif, SLO et coût</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-07--71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d'une instrumentation eBPF</h4>
+<p>Le coût d'une instrumentation eBPF n'est pas une propriété du langage : c'est une chaîne de coûts cumulatifs. Le <strong>hook</strong> s'exécute à chaque occurrence, avec un coût unitaire qui dépend de sa nature et de la fréquence de l'événement. Le <strong>programme</strong> ajoute des instructions, des accès mémoire, des opérations sur les maps et des branches. La <strong>map</strong> ou l'agrégation introduit de la mémoire, de la contention et parfois des évictions. Le <strong>ring buffer</strong> ou le buffer perf transporte les événements vers l'espace utilisateur, avec des copies, des réveils et des pertes possibles. L'<strong>agent</strong> parse, enrichit avec Kubernetes, sérialise et exporte. Le <strong>SIEM</strong> ou le stockage ajoute le réseau, l'ingestion, l'indexation et la rétention. Chaque étage peut devenir le goulot d'étranglement ; mesurer un seul étage ne suffit pas.</p>
+<p>Les ordres de grandeur aident à raisonner sans remplacer la mesure. Un tracepoint ou un hook fentry coûte souvent quelques centaines de nanosecondes à environ une microseconde ; un kprobe peut coûter quelques microsecondes. Un événement rare comme <code>execve</code> est négligeable à faible volume, tandis qu'un appel chaud comme <code>openat</code> ou <code>read</code> transforme le même coût unitaire en pourcentage de CPU. Un programme qui produit 20 000 événements par seconde de 250 octets représente 5 Mo/s ; un buffer de 64 Mo offre environ douze secondes de marge à débit constant, mais une rafale dix fois plus forte consomme cette marge en un peu plus d'une seconde. Ces calculs ne remplacent pas une campagne de mesure, ils permettent de savoir où regarder.</p>
+<p>La méthode de mesure minimale compare une charge de référence avec et sans instrumentation, sur le même noyau, la même machine et les mêmes réglages de CPU. On utilise un générateur proche du profil de production, on répète les essais et on compare la médiane, le p99 et le p99.9, pas seulement la moyenne. Une moyenne stable peut cacher une queue de latence qui explose, et sur un moteur d'ordres c'est la queue qui se paie en slippage. On vérifie aussi le nombre d'événements émis et reçus, les compteurs de pertes et l'occupation du buffer. Enfin, on mesure le CPU et la mémoire de l'agent par processus et par thread, car une contention sur un cœur partagé avec la charge applicative peut créer du jitter même si le CPU global reste bas.</p>
+<p>L'analogie de l'avion en vol est utile : instrumenter un moteur de trading avec eBPF revient à poser des capteurs légers, bien placés, sans saturer la boîte noire ni gêner la combustion. Un capteur bavard transforme l'observation en panne. Sur un hedge fund, la latence se paie en slippage et la variance en risque opérationnel ; une politique qui ajoute 100 microsecondes au p99 des ordres peut coûter plus que l'incident évité, et une sonde qui perd 20 % des événements donne une fausse assurance. Il faut donc chiffrer le compromis : surcoût mesuré, pertes mesurées, portée limitée, preuve et retour arrière.</p>
+<h4 id="module-07--72-ring-buffer-pertes-dévénements-et-dimensionnement">7.2 Ring buffer, pertes d'événements et dimensionnement</h4>
+<p>Le ring buffer est une file circulaire partagée entre le noyau et l'agent. Si le producteur écrit plus vite que le consommateur ne lit, des événements sont abandonnés et ne sont jamais rejoués. Le dimensionnement de base part du débit : événements par seconde multipliés par la taille moyenne d'un événement. Pour 20 000 événements de 250 octets, on obtient 5 Mo/s ; pour 5 000 événements de 800 octets, 4 Mo/s. On ajoute ensuite la marge de rafale, le nombre de consommateurs, la latence de parsing et d'enrichissement, et le temps de réveil de l'agent. Un buffer géant ne remplace pas un bon filtrage : la mémoire noyau est limitée et coûteuse, et un producteur trop rapide finira par la remplir.</p>
+<p>Les symptômes orientent le diagnostic. Des compteurs de pertes non nuls signalent un agent trop lent, un buffer trop petit ou une rafale : il faut filtrer au hook, optimiser l'agent, augmenter le buffer avec mesure ou paralléliser la consommation. Un CPU agent élevé avec des pertes nulles indique plutôt des filtres trop larges ou des hooks trop chauds : on réduit la portée, on échantillonne ou on supprime les doublons. Une latence applicative en dents de scie évoque une contention d'ordonnanceur, d'IRQ ou de cache : on vérifie le p99, les IRQ et l'affinité. Une mémoire noyau qui monte signale des maps non bornées ou des clés uniques : on passe à des maps LRU, on agrège et on borne les clés. Un enrichissement lent pointe vers l'API Kubernetes ou un cache inefficace : on ajoute un cache local, une file de secours et une limitation de débit.</p>
+<p>La preuve de perte ne se contente pas d'un tableau de bord au vert. On injecte une rafale contrôlée, on compare le nombre d'événements émis par un compteur de référence et le nombre reçu par l'agent, alors que l'agent est chargé. On documente le taux de perte et la latence d'export. En production, toute perte non nulle sur une source critique (lecture de jeton, exécution, refus réseau) doit alerter ; pour les sources volumineuses, l'échantillonnage est acceptable s'il est explicite, décidé et documenté. Une perte silencieuse est plus dangereuse qu'une panne visible, car elle laisse croire que le contrôle fonctionne. C'est pourquoi un SLO de perte complète un SLO de disponibilité : un agent peut être « disponible » et perdre la moitié des événements.</p>
+<p>Un calcul simple montre l'importance des rafales. Si un buffer de 64 Mo absorbe 5 Mo/s, il tient environ 12,8 secondes à débit constant. Une rafale à 50 Mo/s le remplit en 1,3 seconde. Si l'agent met plusieurs secondes à se réveiller, à parser ou à joindre le SIEM, la perte est inévitable. La bonne réponse combine donc plusieurs leviers : filtrer dans le noyau, agréger avant transport, réduire la taille des événements, dimensionner le buffer selon la rafale et non la moyenne, surveiller les drops et prévoir une file locale de secours pour l'export. Aucun de ces leviers ne dispense de mesurer après changement.</p>
+<h4 id="module-07--73-cpu-pinning-isolation-et-stabilité-du-chemin-critique">7.3 CPU, pinning, isolation et stabilité du chemin critique</h4>
+<p>La latence d'un moteur de trading dépend de la stabilité du cœur qui exécute le thread critique. Les interruptions réseau, les threads de noyau, les migrations, les voisins hyperthreads et les agents de sécurité peuvent créer du jitter. Un programme eBPF s'exécute dans le contexte du processus ou du noyau au moment du hook : sur un chemin chaud, il s'ajoute directement au thread critique. Les agents de collecte, eux, tournent sur des cœurs choisis ; s'ils partagent un cœur avec la stratégie, la contention revient. Le <strong>CPU pinning</strong> ou l'assignation à des cœurs dédiés, les <strong>cpusets</strong>, l'affinité des IRQ et l'isolation des cœurs sont donc des sujets de performance de première classe, pas des détails de tuning.</p>
+<p>L'analogie est celle d'une salle de marché : on ne place pas l'équipe de maintenance au milieu des traders. On réserve des cœurs de « housekeeping » pour le système, les IRQ et les agents, on isole les cœurs applicatifs avec les mécanismes supportés par la distribution, on place les DaemonSets de sécurité sur une plage dédiée et on vérifie que les IRQ des cartes réseau n'atterrissent pas sur les cœurs critiques. L'hyperthreading mérite une attention particulière : un cœur logique « libre » peut partager un cœur physique avec la stratégie. Le NUMA compte aussi : un agent éloigné de la mémoire de son nœud subit des accès distants. Enfin, il ne faut pas donner une priorité temps réel à un agent de collecte sur un cœur critique : une boucle mal bornée peut affamer le moteur.</p>
+<p>Les commandes d'inspection permettent de vérifier ces hypothèses. On regarde l'affinité des agents, les cœurs autorisés et le nœud NUMA, puis on croise les processus les plus gourmands avec les cœurs isolés. Un agent déplacé reste inefficace si ses threads de collecte ou ses IRQ restent sur les cœurs critiques. On vérifie aussi le throttling des cgroups et les quotas Kubernetes : un pod <code>Guaranteed</code> sans contrôle du CPU peut malgré tout subir des temps d'attente. On mesure le jitter avec les percentiles et on compare avant et après déplacement. L'objectif n'est pas de réserver le plus de cœurs possible, mais de rendre le chemin critique prévisible et de documenter le budget de chaque composant.</p>
+<p>L'isolation ne protège pas seulement la performance : elle protège aussi la qualité de la détection. Un agent en manque de CPU ou en contention de disque retarde le traitement, remplit les buffers et perd des événements. Un collecteur qui écrit sur le disque de la base de données ou qui interroge l'API Kubernetes sans cache peut créer des pics visibles par les traders. Séparer les rôles, mesurer les percentiles et surveiller les pertes sont donc les deux faces de la même exigence. Sur les nœuds de trading, l'instrumentation doit être invisible dans le budget de latence convenu ; sur les nœuds de gestion, on peut accepter un budget plus large, mais la perte d'événements critiques reste une anomalie à traiter.</p>
+<h4 id="module-07--74-tuning-déploiement-progressif-slo-et-coût">7.4 Tuning, déploiement progressif, SLO et coût</h4>
+<p>Le meilleur événement est celui qui n'est jamais produit. Le tuning suit un ordre : supprimer la règle inutile, filtrer dans le noyau, agréger avant transport, exporter seulement ce qui est nécessaire, puis mesurer le résidu. Les mauvais réflexes sont connus : hook universel sur l'entrée des appels système, règle sur tous les namespaces, tout en L7, plusieurs agents sur le même hook, événements un par un vers le SIEM, buffer énorme pour « ne rien perdre ». Chacun de ces choix augmente le coût sans garantir la couverture. À l'inverse, supprimer une règle qui ne produit jamais d'action ou une politique redondante réduit le bruit et libère de la capacité pour les contrôles utiles.</p>
+<p>Le déploiement se fait par paliers réversibles : validation en laboratoire sur les noyaux et runtimes cibles, canari sur un nœud ou un namespace en observation seule, élargissement progressif avec comparaison à la ligne de base, puis enforcement uniquement après des critères de sortie mesurés. Les critères typiques sont une dérive p99 dans le seuil convenu avec le trading, un CPU agent sous budget, zéro perte sur les sources critiques, des faux positifs maîtrisés et un retour arrière testé. Le suivi inclut le CPU et la mémoire par agent, les événements par seconde, les pertes, l'occupation du buffer, la latence d'export, le retard de collecte, les erreurs de chargement BPF et l'âge de la dernière politique appliquée.</p>
+<p>Le coût ne s'arrête pas au CPU : il faut estimer le débit SIEM, le stockage chaud et froid, la bande passante et le temps d'investigation. À 1 Ko par événement et 1 000 événements par seconde, on dépasse 86 Go par jour avant indexation et réplication ; à 5 000 événements par seconde de 800 octets, on approche 345 Go par jour. La bonne réponse n'est pas seulement d'acheter du disque : il faut filtrer au bon endroit, agréger, séparer les classes de rétention et archiver compressé. Une règle qui produit cinquante alertes par jour pour aucun vrai positif coûte plus cher qu'elle ne protège, surtout si elle consomme l'attention de l'astreinte. À l'inverse, couper la collecte des sources critiques pour tenir un budget est un risque, pas une économie.</p>
+<p>Les exigences de conformité comme DORA et NIS2 rejoignent l'exploitation : maîtrise des changements, journalisation, preuve de surveillance, gestion des incidents et des tiers. Il faut documenter la rétention validée par la conformité, l'usage de l'UTC et de NTP, les accès, l'intégrité et les tests de restauration. Un budget de performance par charge, signé par la plateforme, la sécurité et le trading, est un outil de gouvernance : toute règle qui le dépasse passe en revue ou est désactivée, et un tableau de bord unique montre coût, pertes, couverture et SLO. C'est ce contrat explicite qui permet de dire non à l'accumulation d'instruments sans valeur.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-07--5-lapplication">5. L'application</h3>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-07--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi un programme eBPF sur <code>openat</code> coûte-t-il beaucoup plus qu'un programme sur <code>execve</code>, même avec un code identique ?</li>
+<li>Un dashboard affiche un CPU agent à 2 % et pourtant des événements manquent. Quelles causes et quels indicateurs vérifiez-vous ?</li>
+<li>Pourquoi la moyenne de latence ne suffit-elle pas pour un moteur de trading, et quels percentiles et réglages système regardez-vous ?</li>
+<li>Décrivez trois leviers pour réduire le coût d'une détection sans perdre la couverture, et leurs limites.</li>
+<li>Quels critères de sortie et quelles métriques conditionnent le passage d'un canari à l'enforcement en production ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le coût dépend d'abord de la fréquence : <code>openat</code> est appelé des milliers à millions de fois par seconde, <code>execve</code> beaucoup moins. Chaque appel paie l'entrée du hook, le filtre et les accès aux maps ; le transport s'ajoute si l'événement passe. On mesure en appels/s × cycles par appel.</li>
+<li>Un CPU bas peut cacher un buffer saturé, un agent bloqué sur l'export, une rafale, un throttle cgroup ou une perte noyau silencieuse. Vérifiez drops Falco/Tetragon/Hubble, occupation buffer, latence d'export, backlog, throttles cgroup, charge de l'API/cache K8s et événements/s avant/après filtre. Un CPU moyen bas n'exclut pas une queue p99 élevée.</li>
+<li>La moyenne masque la queue : quelques requêtes lentes sont noyées dans beaucoup de requêtes rapides. Regardez p99/p99.9 et le jitter sur le chemin des ordres ; côté système, CPU, IRQ affinity, hyperthreads, migrations, NUMA, throttles et réseau. Comparez avec et sans instrumentation sur la même charge.</li>
+<li>Filtrer dans le noyau et supprimer les règles inutiles réduit le transport, pas le coût du hook ; agréger/échantillonner ou limiter L7 réduit le débit mais crée des angles morts à documenter ; déplacer agent et IRQ sur des cœurs housekeeping et supprimer les doublons réduit la contention mais exige un plan capacité et un contrôle des hyperthreads. Chaque levier est validé par tests positif/négatif et mesure p99.</li>
+<li>Critères : p99/p99.9 dans le budget convenu avec le trading, CPU/mémoire agents sous budget, pertes nulles sur les sources critiques, faux positifs maîtrisés, tests positifs/négatifs/non-régression réussis, rollback testé. Métriques : latence et jitter, CPU par nœud, événements/s, drops, buffer, latence d'export, erreurs de chargement, SLO et coût SIEM.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-07.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-08"><h2>Module 8 : Projet : plateforme de détection et réponse</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-08--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-08--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Un namespace n'est pas une frontière de sécurité. La plateforme combine politiques as code, tests positif/négatif/voisin, normalisation UTC, déduplication et preuves hashées. La rétention est une décision de risque et de coût ; les SLO de perte, de latence et de couverture complètent la disponibilité. Chaque étage doit avoir une HA, un RPO/RTO et un retour arrière testés.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-08--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/diagrams/plateforme-multi-tenant.svg" alt="Plateforme eBPF multi-tenant" loading="lazy"><figcaption>Plateforme eBPF multi-tenant</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>8.1 Architecture multi-tenant et rôle de chaque composant</strong></li>
+<li><strong>8.2 Politiques as code, GitOps et tests</strong></li>
+<li><strong>8.3 Pipeline de collecte, normalisation et corrélation d'alertes</strong></li>
+<li><strong>8.4 Rétention, coût, SLO, HA/DR et preuves d'audit</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-08--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-08--81-architecture-multi-tenant-et-rôle-de-chaque-composant">8.1 Architecture multi-tenant et rôle de chaque composant</h4>
+<p>Une plateforme runtime multi-tenant partage des capteurs et des pipelines entre plusieurs équipes, entités ou stratégies, tout en isolant les identités, les réseaux, les données et les politiques. Un <strong>namespace</strong> Kubernetes ne suffit pas à constituer une frontière de sécurité complète : sans RBAC étroit, admission, politiques réseau, filtrage des données et séparation des accès au SIEM, un tenant peut lire les événements de l'autre ou lancer un pod privilégié qui observe l'hôte. Le <strong>plan de contrôle sécurité</strong> regroupe les politiques, règles, configurations et exceptions versionnées qui pilotent les capteurs. Le <strong>GitOps</strong> fait du dépôt Git la source de vérité et charge un contrôleur de réconcilier l'état du cluster avec les commits approuvés. Le <strong>policy as code</strong> exprime politiques réseau, <code>TracingPolicy</code>, règles Falco, RBAC et admission comme du code testé et revu.</p>
+<p>L'architecture combine plusieurs couches. Cilium assure la connectivité, les identités, les politiques L3/L4/L7/DNS, le chiffrement et l'isolation des tenants. Hubble fournit les verdicts, les flux, le DNS, le L7 et les preuves de refus. Tetragon apporte le traçage précis des processus, fichiers et capacités, et des actions noyau ciblées. Falco apporte des règles comportementales, des macros, des listes et des exceptions. Un collecteur OpenTelemetry reçoit, redacte, met en lots, met en file et exporte les logs et événements. Le SIEM ou le lac de données corrèle, détecte, gère les cas et conserve les preuves. Les métriques Prometheus suivent les SLO, les pertes et le coût. GitOps pilote le tout avec revue, traçabilité et retour arrière.</p>
+<p>L'analogie de l'aéroport à plusieurs terminaux est utile : chaque compagnie a ses portes, ses badges et ses bagages, mais les caméras, le contrôle d'accès et les secours sont partagés. Les politiques par code sont le règlement de l'aéroport ; le SIEM est la salle de supervision ; les preuves d'audit sont les enregistrements réglementaires. Un terminal mal isolé contamine tous les vols, et une caméra éteinte ne doit jamais être affichée comme verte. Sur un hedge fund, la plateforme doit détecter une compromission de moteur de marché ou de clé courtier en minutes, sans ajouter de jitter aux ordres, sans mélanger les données de deux fonds et en produisant un dossier opposable à la direction des risques et au régulateur.</p>
+<h4 id="module-08--82-politiques-as-code-gitops-et-tests">8.2 Politiques as code, GitOps et tests</h4>
+<p>Le dépôt contient tout ce qui peut modifier la sécurité ou la visibilité : politiques Cilium, <code>TracingPolicy</code>, règles Falco, exceptions, RBAC, quotas, configuration OTel, tableaux de bord et runbooks. Les secrets n'y sont jamais en clair ; ils sont référencés par un gestionnaire de secrets et une identité de workload. Le dépôt est organisé par cluster, par tenant, par type de politique et par environnement, avec des tests et des preuves séparés. Chaque chemin a un propriétaire. Une politique d'enforcement Tetragon, une règle Falco bloquante ou une politique réseau de refus suivent un circuit d'approbation renforcé, avec mode observation préalable et test de retour arrière.</p>
+<p>Le pipeline de changement comporte plusieurs contrôles. La revue de code exige au moins deux relecteurs dont un profil sécurité, avec discussion et commit liés. La validation statique utilise le dry-run serveur, le rendu Helm, le lint YAML, les schémas et des règles de politique interdite en CI. Les tests de politiques s'exécutent sur un cluster éphémère avec un cas positif, un cas négatif et un test de non-régression. L'admission refuse les pods privilégiés, les montages <code>hostPath</code>, les capacités dangereuses et les images non approuvées. Le déploiement avance par vagues, du laboratoire au canari puis au pilote et au général, avec approbation manuelle pour l'enforcement. Enfin, la dérive est surveillée : une modification manuelle hors dépôt doit être détectée ou corrigée, et une correction silencieuse ne doit pas masquer un incident.</p>
+<p>Les tests sont le cœur de la démarche. Une règle arrive avec au moins un test positif qui vérifie qu'elle déclenche, un test négatif qui vérifie qu'un cas légitime ne déclenche pas, et un test de non-régression si elle remplace une règle existante. Une exception est un fichier versionné avec un propriétaire, une justification, une date d'expiration, un périmètre étroit et une revue périodique. Une exception sans date d'expiration est un angle mort permanent. Les tests doivent tourner sur un cluster représentatif des versions de noyau, de CNI et de runtime ; un dry-run statique ne détecte pas un sélecteur qui correspond à tout ou une politique qui ne sélectionne aucun label. Les résultats de test sont horodatés et conservés comme preuves.</p>
+<h4 id="module-08--83-pipeline-de-collecte-normalisation-et-corrélation-dalertes">8.3 Pipeline de collecte, normalisation et corrélation d'alertes</h4>
+<p>Le pipeline reçoit des événements hétérogènes : JSON Falco, JSON Tetragon, flux Hubble, audit Kubernetes, métriques. Il doit produire des alertes dédupliquées, enrichies, attribuées à un tenant et horodatées en UTC. La règle d'or est que l'événement brut est conservé dans le lac et que l'alerte est une vue dérivée et rejouable. Chaque événement normalisé porte au minimum l'heure UTC au format ISO 8601, le tenant, le cluster, le namespace, l'UID de pod, le conteneur, le nœud, le processus ou l'identifiant d'exécution, la source, la sévérité, la règle et une référence à l'événement brut. L'adresse IP et le nom de pod sont des attributs secondaires, car ils se recyclent ; les clés de jointure sont l'UID de pod, le cgroup et l'identifiant d'exécution.</p>
+<p>Le collecteur local assure la réception, la masquage, la mise en lots et une file de secours. Un limiteur de mémoire protège le nœud : un collecteur qui consomme la mémoire d'un serveur de trading provoque plus de dégâts que l'événement manqué. La suppression d'attributs sensibles doit être revue : certains arguments sont nécessaires à l'investigation, et une masquage trop large détruit la preuve. Préférez une masquage ciblée, documentée, et une file disque avec rotation et surveillance de l'espace. Le collecteur exporte vers une passerelle par zone qui authentifie, attribue le tenant, limite le débit, met en tampon et relaie vers le SIEM. Surveillez les métriques d'acceptation, d'envoi, d'échec et de taille de file : une file qui grandit avec un taux d'échec non nul annonce une perte.</p>
+<p>La corrélation combine plusieurs signaux dans une fenêtre temporelle. Un shell suspect suivi d'une sortie réseau sur deux minutes peut déclencher une alerte haute ; un vol de jeton réunissant audit Kubernetes, lecture de fichier et appel inhabituel sur cinq minutes peut déclencher une alerte critique ; un mouvement latéral sur dix minutes s'évalue par rapport à la ligne de base et à l'identité ; une exfiltration sur quinze minutes combine DNS/HTTP, volume sortant et accès aux secrets. La déduplication utilise une clé stable (règle, UID de pod, processus, fenêtre) et un score de risque qui combine confiance de la source, gravité de la règle, sensibilité de l'actif et comportement de l'identité. Une alerte non attribuée à un propriétaire n'existe pas.</p>
+<p>Le routage suit une matrice de sévérité : critique pour une page immédiate et un canal hors bande, haute pour un ticket prioritaire, moyenne pour une revue quotidienne, basse pour un agrégat. Ne confondez pas « aucune alerte » et « aucun événement » : interrogez le volume par source et le heartbeat des capteurs. Ajoutez une alerte de perte ou de « dead man's switch » sur chaque source critique, un plafond de débit par tenant et un chemin de secours local chiffré. Les événements critiques (exécution dans un pod de trading, accès aux secrets, changement de politique réseau) ne doivent jamais être échantillonnés à la baisse sans décision signée. Un pipeline qui tombe pendant une séance de marché est un incident en soi, avec un runbook et une communication dédiée.</p>
+<h4 id="module-08--84-rétention-coût-slo-hadr-et-preuves-daudit">8.4 Rétention, coût, SLO, HA/DR et preuves d'audit</h4>
+<p>La rétention se décide par classe de données, pas par commodité. Les preuves d'incident, paquets d'incident, chronologies UTC, hashes et décisions, suivent une politique légale et réglementaire souvent pluriannuelle et sont conservées dans une archive immuable avec copie hors site. Les alertes et cas SIEM se gardent un à trois ans selon les obligations, dans un SIEM chaud puis une archive. Les événements runtime critiques, exécutions suspectes, accès secrets, refus réseau et changements de politique, se gardent de quatre-vingt-dix jours à un an, avec une période chaude de quelques jours à un mois. Les événements volumineux et les métriques suivent des durées plus courtes, avec agrégats et échantillons. Les métriques et SLO se gardent au moins treize mois pour couvrir la saisonnalité.</p>
+<p>Le coût se calcule en volume brut journalier : débit d'événements par seconde multiplié par la taille moyenne et par 86 400. Cinq mille événements par seconde de 800 octets représentent environ 345 Go par jour avant indexation et réplication ; avec trois réplicas et trente jours chauds, le stockage devient vite majeur. Les leviers sont le filtrage au bon endroit, l'agrégation, la séparation des classes, l'archivage compressé et la suppression des règles sans valeur. Ajoutez le coût CPU, la bande passante, les licences SIEM et le temps d'investigation. Un événement sans propriétaire ni requête d'usage est un coût pur. À l'inverse, couper la collecte des sources critiques pour tenir un budget est un risque à documenter et à faire accepter, pas une économie silencieuse.</p>
+<p>Les SLO de sécurité mesurent ce que le métier attend : détecter, alerter et prouver. Un SLO de disponibilité de collecte vise par exemple 99,9 % par mois avec heartbeat par source critique. Un SLO de perte d'événements critiques vise moins de 0,01 % avec alerte sur toute perte. Un SLO de latence de détection vise moins de soixante secondes pour les alertes critiques et moins de cinq minutes pour les hautes. Un SLO de notification vise moins de deux minutes pour les critiques. Un SLO de fraîcheur des politiques vise moins de quinze minutes entre commit approuvé et application. Un SLO de faux positifs vise moins de 20 % d'alertes haute gravité classées faux positifs. Chaque SLO a une fenêtre, une source de mesure, un propriétaire et une action si le budget d'erreur est consommé.</p>
+<p>La haute disponibilité s'applique à chaque étage : capteurs par nœud en DaemonSet, collecteurs avec file disque locale, passerelle OTel multi-réplique, SIEM répliqué, contrôleur GitOps en HA, métriques avec stockage distant. Les scénarios de reprise après sinistre incluent la perte d'un nœud de trading, la panne d'une zone, la saturation du SIEM, la corruption d'un index, la suppression accidentelle d'un namespace, une politique Cilium bloquant le cluster, une montée de version incompatible et la perte du contrôleur GitOps. Pour chacun, on connaît la détection, la décision, le contournement, la restauration, la validation fonctionnelle et la communication. Les RPO et RTO sont définis par criticité et validés par la direction des risques. Une sauvegarde jamais restaurée n'est qu'une hypothèse ; la restauration se teste dans un environnement isolé, avec vérification des preuves, des hashes et de l'horodatage UTC.</p>
+<p>Les preuves d'audit ne répondent pas à « avez-vous un outil ? » mais à « montrez-moi que le contrôle a fonctionné pendant la période, sur les systèmes concernés, et que vous pouvez le prouver ». Le dossier comprend l'inventaire et la couverture des actifs, les politiques réseau versionnées et leurs tests, les règles de détection et leurs tests, les cas d'incident avec chronologie UTC, la maîtrise des changements, l'intégrité et la disponibilité des journaux, la gestion des accès, les preuves de formation et d'exercice. Chaque paquet porte la source, la commande ou l'export, l'heure UTC, l'opérateur, le hash SHA-256, la taille, l'emplacement d'archive, le niveau d'accès et la durée de conservation. Un manifeste de preuve lui-même conservé et signé permet de vérifier l'intégrité.</p>
+<p>Enfin, le déploiement suit des paliers réversibles. On installe d'abord les capacités de preuve et de mesure (Cilium/Hubble, collecte, métriques, sauvegardes) avant d'activer des blocages. Puis on déploie les capteurs en observation, on branche la corrélation et le SIEM, on généralise par vagues, et on n'active l'enforcement que sur un périmètre étroit revu, avec double validation. Les critères de retour arrière sont objectifs : perte d'événements critique, dépassement du budget de latence ou de CPU, flux métier coupé, erreur de chargement BPF, faux positifs incontrôlés, corruption d'événements ou SIEM indisponible. Le retour arrière se décide vite, se documente et n'efface pas les journaux déjà collectés. Un plan non chronométré n'est pas un plan : testez-le en laboratoire et mesurez le temps de reprise.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-08--5-lapplication">5. L'application</h3>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>8.10 Énoncé du projet final : Plateforme de détection et réponse</strong></li>
+<li>Étapes : Livrables attendus · Architecture attendue · Scénarios de test obligatoires · Barème et critères d'évaluation</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-08--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi un namespace Kubernetes ne constitue-t-il pas à lui seul une frontière de sécurité multi-tenant, et quelles couches complètent l'isolation ?</li>
+<li>Comment garantissez-vous qu'une alerte Falco et un événement Tetragon portant sur la même action ne sont pas comptés comme deux faits indépendants dans le SIEM ?</li>
+<li>Quels critères vous conduisent à conserver un événement 7 jours, 1 an ou plusieurs années, et comment justifiez-vous le coût correspondant ?</li>
+<li>Proposez trois SLO mesurables pour la plateforme et indiquez ce qui déclenche une action si leur budget d'erreur est consommé.</li>
+<li>Décrivez un plan de rollback en cas de politique Cilium coupant un flux légitime en production, en précisant les preuves à conserver et le délai cible.</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Un namespace isole des ressources Kubernetes, mais les nœuds, les DaemonSets, le trafic et les identités restent partagés ; un pod privilégié ou un accès au nœud voit l'hôte. L'isolation exige RBAC étroit, admission (Pod Security, politiques), politiques réseau Cilium allow-list et chiffrement, séparation des ServiceAccounts et secrets, filtrage des données par tenant dans le pipeline OTel et accès restreints au SIEM, voire des pools de nœuds dédiés pour les charges les plus sensibles.</li>
+<li>En normalisant les événements avec une clé de déduplication (règle, pod UID, processus/<code>exec_id</code>, fenêtre UTC) et en conservant la source de chaque preuve. L'alerte corrélée cite les deux événements comme deux captures du même fait, pas comme deux comportements distincts ; un événement sans source traçable est écarté ou marqué comme non attribué.</li>
+<li>La rétention dépend de la valeur de preuve et des obligations : les événements volumineux et banals restent chauds peu de temps (7 à 30 jours) car leur valeur décroît vite ; les événements critiques et alertes sont conservés 90 jours à quelques années ; les preuves d'incident et pièces comptables ou réglementaires suivent la politique légale (souvent plusieurs années) dans une archive immuable. Le coût se justifie par la classe de données, le risque de non-conservation, la fréquence d'accès et l'utilisation d'un stockage froid ou immuable pour les longues durées.</li>
+<li>Par exemple : disponibilité de collecte ≥ 99,9 % (heartbeat par source), perte d'événements critiques &lt; 0,01 % (compteur émis/reçu), latence de détection critique p99 &lt; 60 s. Une alerte de budget ou un dépassement du seuil déclenche une page, une revue de capacité (buffers, files, CPU, SIEM) et le gel des règles non critiques ; la cause et l'action sont consignées dans le journal UTC. Un SLO de couverture (agents prêts sur nœuds attendus) complète le dispositif.</li>
+<li>Détecter via Hubble/alertes et confirmer le flux coupé ; prévenir l'astreinte et le trading ; restaurer immédiatement la politique précédente depuis Git (revert du commit fautif ou rollback GitOps), sans supprimer les journaux. Vérifier les flux avec un test positif, contrôler les verdicts Hubble, archiver les événements et la politique ayant causé l'incident, puis documenter la décision en UTC. Délai cible : quelques minutes en heures de marché, avec critère de déclenchement objectif et sans réunion supplémentaire ; un test de rollback est rejoué en lab avant de réappliquer une politique corrigée.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-08.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="examen"><h2>Examen final : Sécurité runtime &amp; observabilité eBPF</h2><h3 id="examen--en-bref">En bref</h3>
+<p><strong>Durée : 2 heures. Barème : 100 points. Seuil de réussite : 67/100.</strong> Cet examen blanc couvre l'ensemble du cours : fondations eBPF et observabilité, Falco, Tetragon, Cilium/Hubble, détection et réponse à incident, ainsi que les notions d'exploitation vues dans les modules 7 et 8. Les trois parties sont obligatoires. Les questions courtes se traitent sans outil ; les exercices pratiques se réalisent sur le cluster de laboratoire fourni ; le cas d'incident se traite sur documents.</p>
+<h3 id="examen--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>Partie 1 : Questions courtes (20 points)</li>
+<li>Partie 2 : Exercices pratiques sur cluster/lab (60 points)</li>
+<li>Partie 3 : Cas d'incident (20 points)</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/examen.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-a"><h2>Annexe A : Glossaire</h2><h3 id="annexe-a--en-bref">En bref</h3>
+<p>Ce glossaire reprend les termes employés dans les modules 00 à 09 et les complète par les notions nécessaires à la lecture des TP, de l'examen et des annexes. Les définitions décrivent le comportement attendu dans le cadre du cours ; les noms d'options, de champs et de hooks évoluent selon les versions du noyau, des distributions et des outils : vérifiez toujours la documentation de la version installée. <code>ATT&amp;CK</code> (A.7), <code>BCC</code> (A.2), <code>BPF token</code> (A.1), <code>bpftool</code> (A.1), <code>bpftrace</code> (A.2), <code>BTF</code> (A.1), <code>canari</code> (A.7), <code>CAP_*</code> (A.1), <code>cardinalité</code> (A.2), <code>cgroup</code> (A.1, A.6), <code>Cilium</code> (A.5), <code>CiliumNetworkPolicy</code> (A.5), <code>Cluster Mesh</code> (A.5), <code>CO-RE</code> (A.1), <code>comm</code> (A.1), <code>confinement</code> (A.7), <code>corrélation</code> (A.7), <code>CRI / crictl</code> (A.6), <code>déduplication</code> (A.7), <code>drops</code> (A.1, A.3), <code>eBPF</code> (A.1), <code>exec_id</code> (A.4), <code>Falco</code> (A.3), <code>Falcosidekick</code> (A.3), <code>Falco Talon</code> (A.3), <code>fentry/fexit</code> (A.2), <code>GitOps</code> (A.7), <code>helper</code> (A.1), <code>Hook</code> (A.2), <code>Hubble</code> (A.5), <code>identité</code> (A.5), <code>IoA</code> / <code>IoC</code> (A.7), <code>JIT</code> (A.1), <code>kprobe</code> / <code>kretprobe</code> (A.2), <code>kill switch</code> (A.7), <code>kmod</code> (A.3), <code>L7 / FQDN</code> (A.5), <code>libbpf</code> (A.1), <code>LSM</code> (A.1), <code>map</code> (A.1), <code>MITRE ATT&amp;CK</code> (A.7), <code>modern_ebpf</code> (A.3), <code>mTLS</code> (A.5), <code>multi-tenant</code> (A.7), <code>namespace</code> (A.6), <code>NetworkPolicy</code> (A.5), <code>NTP</code> (A.7), <code>OCI</code> (A.6), <code>OpenTelemetry</code> (A.7), <code>Override</code> (A.4), <code>perf buffer</code> (A.1), <code>PID / TID / TGID</code> (A.1), <code>Post</code> (A.4), <code>preuve d'audit</code> (A.7), <code>RBAC</code> (A.6), <code>ring buffer</code> (A.1), <code>RPO / RTO</code> (A.7), <code>runbook</code> (A.7), <code>sampling</code> (A.2), <code>seccomp</code> (A.6), <code>sélecteur Tetragon</code> (A.4), <code>ServiceAccount</code> (A.6), <code>SIEM</code> (A.7), <code>Sigkill</code> (A.4), <code>Signal</code> (A.4), <code>SLO</code> (A.7), <code>SPIFFE / SVID</code> (A.6), <code>surcoût</code> (A.7), <code>tail call</code> (A.1), <code>TC / TCX</code> (A.2), <code>Tetragon</code> (A.4), <code>TracingPolicy</code> (A.4), <code>TracingPolicyNamespaced</code> (A.4), <code>tracepoint</code> (A.2), <code>TTP</code> (A.7), <code>unprivileged_bpf_disabled</code> (A.1), <code>uprobe / uretprobe</code> (A.2), <code>verifier</code> (A.1), <code>vmlinux.h</code> (A.1), <code>XDP</code> (A.2).</p>
+<h3 id="annexe-a--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>A.1 Fondations eBPF et noyau</li>
+<li>A.2 Hooks, sondes et outils d'observation</li>
+<li>A.3 Falco</li>
+<li>A.4 Tetragon et enforcement</li>
+<li>A.5 Cilium, Hubble et réseau</li>
+<li>A.6 Conteneurs, Kubernetes et identité</li>
+<li>A.7 Détection, preuve, incident et exploitation</li>
+<li>A.8 Index alphabétique</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-a.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-b"><h2>Annexe B : Checklists et modèles</h2><h3 id="annexe-b--en-bref">En bref</h3>
+<p>Cette annexe fournit des listes de contrôle opérationnelles et des modèles YAML prêts à adapter. Elle complète les modules 1 à 9 : <strong>Falco alerte sans bloquer par défaut</strong>, <strong>Tetragon peut enforcement dans le noyau</strong>, <strong>Cilium porte le CNI et les politiques réseau</strong>. Les noms de champs, de ports, de métriques et d'options varient selon les versions : vérifiez-les dans votre environnement et documentez la version utilisée. À valider avant tout TP ou déploiement de capteur eBPF.</p>
+<h3 id="annexe-b--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>B.1 Checklist de prérequis eBPF</li>
+<li>B.2 Checklist de déploiement Falco</li>
+<li>B.3 Checklist de déploiement Tetragon</li>
+<li>B.4 Checklist de déploiement Cilium et Hubble</li>
+<li>B.5 Checklist de durcissement des sondes</li>
+<li>B.6 Checklist de détection et de réponse</li>
+<li>B.7 Checklist de preuves d'audit</li>
+<li>B.8 Modèles YAML</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-b.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-c"><h2>Annexe C : Bibliographie et sources primaires</h2><h3 id="annexe-c--en-bref">En bref</h3>
+<p>Cette annexe regroupe les sources officielles à privilégier pour approfondir le cours et vérifier les comportements avant un TP ou un déploiement. Les URL pointent vers des domaines et des chemins stables connus à la rédaction ; les versions, les noms d'options et les formats d'événements évoluent : consultez la documentation de la version installée et notez-la dans vos rapports.</p>
+<h3 id="annexe-c--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>C.1 eBPF, noyau Linux et outils bas niveau</li>
+<li>C.2 Cilium, Tetragon et Hubble</li>
+<li>C.3 Falco et réponse</li>
+<li>C.4 Kubernetes, conteneurs et sécurité de la plateforme</li>
+<li>C.5 Menaces, conformité et référentiels</li>
+<li>C.6 Sources complémentaires utiles</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-c.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-d"><h2>Annexe D : Aide-mémoire des commandes</h2><h3 id="annexe-d--en-bref">En bref</h3>
+<p>Cet aide-mémoire regroupe les commandes employées dans les modules et les TP, avec les options utiles au diagnostic. Les sorties, les noms de champs et les options varient selon les versions : vérifiez le contexte, la version du noyau et les versions des outils avant de conclure. Sauf mention contraire, les commandes eBPF supposent <code>root</code> ou <code>sudo</code> dans un laboratoire dédié. <strong>Lecture rapide</strong> : <code>/sys/kernel/btf/vmlinux</code> absent bloque CO-RE, <code>fentry</code>/<code>fexit</code> et la sonde <code>modern_ebpf</code> ; <code>unprivileged_bpf_disabled=2</code> est le réglage durci attendu ; <code>lsm</code> doit contenir <code>bpf</code> pour BPF LSM ; <code>cgroup2fs</code> confirme cgroup v2.</p>
+<h3 id="annexe-d--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>D.1 Diagnostic du noyau, BTF et des capacités</li>
+<li>D.2 <code>bpftool</code></li>
+<li>D.3 <code>bpftrace</code></li>
+<li>D.4 <code>kubectl</code></li>
+<li>D.5 Résolution PID / cgroup / conteneur / pod</li>
+<li>D.6 Cilium et Hubble</li>
+<li>D.7 Falco</li>
+<li>D.8 Tetragon</li>
+<li>D.9 Collecte de preuves</li>
+<li>D.10 Vérification des événements</li>
+<li>D.11 Dépannage eBPF, BTF et agents</li>
+<li>D.12 Nettoyage et vérification de sortie</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-d.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-e"><h2>Annexe E : Corrigés des TP et de l&#x27;examen</h2><h3 id="annexe-e--en-bref">En bref</h3>
+<p>Cette annexe fournit des corrigés détaillés pour les six travaux pratiques et pour l'examen blanc du module 9. Elle privilégie la <strong>démarche</strong>, les <strong>preuves attendues</strong> et l'<strong>analyse des limites</strong> plutôt qu'une sortie unique. Les résultats numériques, les noms de règles, les champs JSON et les options des outils varient selon les versions de Falco, Tetragon, Cilium, <code>bpftrace</code>, de la chart Helm et du noyau : notez toujours les versions utilisées et justifiez vos écarts. - <strong>Preuve avant outil</strong> : une commande sans sortie observée, sans test négatif ou sans interprétation ne rapporte pas tous les points. Le correcteur cherche une preuve reproductible, pas une capture d'écran isolée.
+- <strong>Nommage et périmètre</strong> : les noms de pods, namespaces et politiques utilisés ici sont des exemples. Adaptez-les à votre cluster et conservez-les dans vos manifestes.
+- <strong>Horodatage</strong> : les rapports d'incident sont rédigés en <strong>UTC</strong> avec le format <code>AAAA-MM-JJTHH:MM:SSZ</code>. Les heures locales, les décalages NTP et les anomalies de collecte doivent être explicités, pas masqués.
+- <strong>Versions</strong> : documentez au minimum <code>uname -r</code>, la version de <code>bpftrace</code>, les versions des charts et les versions des images. Un résultat valable sur un noyau donné peut échouer sur un autre.
+- <strong>Barème de l'examen</strong> : partie 1, 10 questions × 2 points = 20 ; partie 2, 5 exercices × 12 points = 60 ; partie 3, cas d'incident = 20. Total 100, seuil de réussite 67/100.</p>
+<h3 id="annexe-e--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>E.1 Conventions de correction et barème</li>
+<li>E.2 Corrigé du TP 1 : BTF, <code>bpftool</code>, <code>bpftrace</code>, coût et nettoyage</li>
+<li>E.3 Corrigé du TP 2 : Observabilité, appels système, cgroup et réseau</li>
+<li>E.4 Corrigé du TP 3 : Falco, règle, exception et non-blocage</li>
+<li>E.5 Corrigé du TP 4 : Tetragon : observation et enforcement</li>
+<li>E.6 Corrigé du TP 5 : Cilium, Hubble, L3/L4, L7/DNS et WireGuard</li>
+<li>E.7 Corrigé du TP 6 : Chaîne d'attaque, détection croisée, confinement et rapport</li>
+<li>E.8 Examen : Partie 1 : corrigé des questions courtes</li>
+<li>E.9 Examen : Partie 2 : corrigés des exercices pratiques</li>
+<li>E.10 Examen : Partie 3 : corrigé du cas d'incident (20 points)</li>
+<li>E.11 Barème synthétique et pièges de notation</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-e.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="parcours-revision"><h2>Parcours de révision : securite-runtime-ebpf</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="parcours-revision--1-le-problème">1. Le problème</h3>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="parcours-revision--2-lintuition">2. L'intuition</h3>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h3>
+<ol>
+<li><strong>eBPF est un capteur programmable du noyau</strong>, pas une sécurité gratuite : le coût dépend du hook, de la fréquence, du transport et de l'agent.</li>
+<li><strong>Choisissez le hook le plus stable</strong> qui répond à la question ; filtrez et agrégez dans le noyau, testez le chargement sur chaque noyau cible.</li>
+<li><strong>BTF et CO-RE adaptent les types</strong>, pas la sémantique des hooks : un champ supprimé ou une fonction renommée fait échouer le chargement.</li>
+<li><strong>Maps et ring buffer sont finis</strong> : une alerte absente peut être un événement perdu ; surveillez les drops, les heartbeats et la santé des agents.</li>
+<li><strong>Corrélez par identité stable</strong> (UID de pod, cgroup, identifiant d'exécution, fenêtre UTC) et non par PID, nom de pod ou IP seuls.</li>
+<li><strong>Falco détecte et alerte</strong>, il ne bloque pas ; une exception est un trou documenté, étroit, daté, testé avec un cas voisin.</li>
+<li><strong>Tetragon observe puis agit</strong> : <code>Post</code> n'arrête rien, <code>Sigkill</code> n'annule pas une opération commencée, <code>Override</code> dépend du hook et du noyau.</li>
+<li><strong>Cilium contrôle par identité issue des labels</strong> ; une politique sélectionne une direction en liste blanche, et L7, DNS, chiffrement de lien et mTLS sont des couches distinctes.</li>
+<li><strong>Collectez avant de supprimer, confinez par paliers</strong>, corrélez les sources sans compter deux fois le même fait, et écrivez en UTC.</li>
+<li><strong>Mesurez et prouvez</strong> : p99, pertes, coût, SLO, tests positif/négatif/voisin, rétention et retour arrière testé valent mieux qu'une promesse d'outil.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<p>Ce parcours tient en 2 à 4 heures selon votre familiarité avec Linux et Kubernetes. Une répartition possible : 25 minutes pour les chapitres 1 et 2, 45 minutes pour Falco et Tetragon, 30 minutes pour Cilium, 30 minutes pour la réponse à incident, 25 minutes pour la performance et 30 minutes pour la plateforme, en gardant 20 à 30 minutes de synthèse active.</p>
+<table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Chapitres</th>
+<th>Objectif de révision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1 et 2</td>
+<td>Expliquer le trajet agent → verifier → hook → map → ring buffer → agent, choisir un hook et justifier son coût.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3 et 4</td>
+<td>Écrire une règle ou une politique, distinguer détection et enforcement, construire les tests positif, négatif et voisin.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5</td>
+<td>Raisonner en identités et en listes blanches, distinguer L3/L4, L7, DNS, chiffrement et mTLS, prouver un refus avec Hubble.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>6</td>
+<td>Construire une chronologie UTC, dédupliquer deux capteurs, collecter avant de confiner, choisir un palier de réponse.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+<td>Décomposer le coût, dimensionner un buffer, isoler les cœurs, définir un SLO de perte et un plan de rollback.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>8</td>
+<td>Justifier l'isolation multi-tenant, la normalisation, la rétention, les preuves d'audit et le déploiement par vagues.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions de contrôle.</strong> Sauriez-vous expliquer sans notes : pourquoi un tracepoint est souvent préférable à un kprobe sur une fonction chaude ; pourquoi CO-RE ne garantit pas la stabilité d'un symbole ; pourquoi une alerte absente ne prouve rien sans compteur de pertes ; pourquoi Falco ne bloque pas ; pourquoi <code>Sigkill</code> n'annule pas une écriture commencée ; pourquoi une politique Cilium qui sélectionne un endpoint en entrée refuse le reste ; pourquoi une règle DNS n'autorise pas l'accès TCP ; pourquoi deux capteurs sur le même <code>execve</code> ne font pas deux faits ; pourquoi la moyenne de latence masque le p99 ; pourquoi un namespace n'est pas une frontière de sécurité complète.</p>
+<p><strong>Exercice de synthèse.</strong> Sur un laboratoire jetable, choisissez un scénario (lecture d'un secret par un processus inattendu ou sortie réseau non autorisée) puis écrivez la règle Falco, la politique Tetragon ou Cilium, le test positif, le test négatif, la preuve Hubble ou Tetragon, la commande de désactivation et la ligne de chronologie UTC. Chronométrez le retour arrière. Si vous pouvez refaire cet exercice sans aide, vous maîtrisez l'essentiel du cours.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="parcours-revision--5-lapplication">5. L'application</h3>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="parcours-revision--6-la-vérification">6. La vérification</h3>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>eBPF est un capteur programmable du noyau</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Choisissez le hook le plus stable</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>BTF et CO-RE adaptent les types</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Maps et ring buffer sont finis</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Corrélez par identité stable</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Falco détecte et alerte</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Tetragon observe puis agit</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Cilium contrôle par identité issue des labels</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Collectez avant de supprimer, confinez par paliers</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Mesurez et prouvez</strong>.</li>
+</ul></section><p class="lesson-detail-link no-print"><a href="modules/parcours-revision.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+  </main>
+
+  <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

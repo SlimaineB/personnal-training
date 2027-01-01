@@ -1,5 +1,106 @@
 # Module 1 : Fondations des identités et du contrôle d'accès
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Une identité n'est pas qu'un nom dans un annuaire : c'est l'ensemble des attributs qui décrivent un sujet dans un domaine de confiance et permettent de lui accorder ou de lui refuser des droits. Un sujet peut être un humain, un service, un conteneur, une machine ou un pipeline. Pour raisonner sur ce domaine, il faut distinguer quatre verbes trop souvent confondus : authentifier, autoriser, auditer et administrer. Cette distinction structure tout le reste du parcours, car aucun outil ne compense l'absence d'une de ces fonctions.
+
+## 2. L'intuition
+
+> **À retenir** : une identité n'a de valeur que si elle est vérifiable, à durée courte, révocable, journalisée et restaurable. AuthN, AuthZ, audit et administration sont quatre fonctions distinctes ; le moindre privilège se mesure par le rayon d'explosion, et les NHI sont le centre de gravité de la sécurité moderne.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 1 : Fondations des identités et du contrôle d'accès](assets/parcours/01-fondations-identites.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 Les quatre fonctions de sécurité**
+- **1.2 Identités humaines et non humaines**
+- **1.3 Modèles d'autorisation et moindre privilège**
+- **1.4 Classer les preuves et modéliser la menace**
+
+## 4. Le mécanisme réel
+
+### 1.1 Les quatre fonctions de sécurité
+
+**Authentifier (AuthN)** consiste à vérifier une preuve d'identité : mot de passe, clé privée, certificat, jeton signé, clé matérielle. Les facteurs appartiennent à trois familles : ce que l'on sait, ce que l'on possède et ce que l'on est. Deux facteurs de même nature ne forment pas une authentification multifacteur (MFA) : un mot de passe et une question de sécurité restent dans la famille du savoir. Un facteur fort pour les comptes sensibles est aujourd'hui la clé FIDO2 ou WebAuthn, car elle résiste au phishing et au relais de codes à usage unique.
+
+**Autoriser (AuthZ)** consiste à décider si un sujet authentifié peut réaliser une action sur une ressource dans un contexte donné. La décision doit être prise au plus près de la ressource, avec une preuve vérifiable. Une API qui accepte un en-tête `X-User` sans vérifier que le proxy émetteur l'a signé ou l'a nettoyé accepte n'importe quelle identité forgée. De même, une base de données interrogée via un compte unique partagé ne peut pas attribuer une écriture à un utilisateur précis.
+
+**Auditer** consiste à enregistrer la décision et l'action de façon horodatée, attribuable et protégée en écriture : sujet, facteur utilisé, ressource, résultat, adresse source et identifiant de corrélation. Un journal sans sujet ni corrélation est du bruit ; un journal local que l'attaquant peut réécrire fabrique une fausse preuve. L'audit ne sert pas seulement à l'enquête : il permet de détecter en temps réel un usage anormal et de démontrer la conformité.
+
+**Administrer** couvre le cycle de vie des identités et du système qui les gère : création, modification, suspension, suppression, rotation. C'est la fonction la plus critique car celui qui contrôle l'annuaire ou l'autorité d'émission peut attribuer n'importe quel droit. Les comptes d'administration doivent être séparés des comptes quotidiens, et les opérations sensibles doivent exiger une double validation ou une approbation à la demande.
+
+Une formule utile pour la mémoire : l'authentification répond à « qui es-tu ? », l'autorisation à « que peux-tu faire ? », l'audit à « qu'as-tu fait ? » et l'administration à « qui peut changer les règles ? ». Les quatre sont nécessaires ; une passerelle qui valide un jeton sans contrôler la portée laisse passer tous les porteurs, et un système qui refuse correctement mais ne journalise rien ne permet ni enquête ni preuve.
+
+### 1.2 Identités humaines et non humaines
+
+Pour les humains, le risque dominant est l'usurpation de compte et le vol de session : phishing, réutilisation de mots de passe, fatigue MFA, ingénierie sociale. Quelques règles chiffrées aident à raisonner. Une session standard devrait expirer en 8 heures au maximum, une session d'administration en 1 à 2 heures. Un jeton d'accès volé et valable 1 heure ne laisse qu'une fenêtre d'action d'une heure au plus ; le même jeton valable 7 jours sans révocation laisse une porte ouverte une semaine, même après changement de mot de passe. C'est pourquoi les jetons d'accès durent 5 à 15 minutes et que les jetons de rafraîchissement sont rotatifs, liés à l'appareil et révocables.
+
+Le **PAM** (Privileged Access Management, gestion des accès privilégiés) apporte un coffre de mots de passe, un courtier de sessions, l'enregistrement des sessions et des approbations à la demande. Le compte `root` ou administrateur ne doit jamais être partagé. Le **break-glass** désigne un compte d'urgence scellé, nominatif, activable sur double validation, journalisé et systématiquement revu après usage. En salle de marché, il doit permettre de rétablir le trading ou le reporting lorsque l'IdP (fournisseur d'identité) est indisponible, sans créer de porte dérobée permanente.
+
+Une identité non humaine, ou **NHI** (Non-Human Identity), est portée par un programme, un conteneur, un job, un pipeline, un équipement ou un agent. Elle inclut les comptes de service, les rôles cloud, les ServiceAccounts Kubernetes, les certificats de charge, les clés d'API, les jetons de clients OAuth et les clés SSH. Quatre difficultés la caractérisent : elle ne se connecte pas par un navigateur, elle est nombreuse et souvent absente de l'inventaire, elle survit au départ des personnes et elle est fréquemment sur-privilégiée par facilité. Le cycle de vie à documenter est toujours le même : création automatisée avec propriétaire identifié, émission d'une preuve courte, utilisation via un canal authentifié, rotation sans coupure, révocation et retrait de l'inventaire.
+
+Le **secret zéro** (secret zero) est le premier secret nécessaire pour en obtenir d'autres : jeton d'amorçage d'un coffre, mot de passe initial d'une base, credential cloud. On ne l'élimine jamais complètement, car il faut toujours une racine de confiance ; on le déplace vers une identité de plateforme attestée (ServiceAccount, identité cloud, SPIRE) ou vers une racine matérielle (TPM, HSM), on limite sa durée et on le révoque après usage. Un Secret Kubernetes n'est pas un coffre : par défaut il est encodé en base64 dans etcd, donc lisible par quiconque accède à l'objet ou au stockage. Base64 est un encodage, pas un chiffrement ; sans chiffrement d'etcd au repos et sans RBAC strict, un Secret est un fichier de configuration déguisé.
+
+### 1.3 Modèles d'autorisation et moindre privilège
+
+Les modèles d'autorisation ne répondent pas aux mêmes besoins. Le **RBAC** (Role-Based Access Control, contrôle par rôles) regroupe des permissions dans des rôles attribués à des sujets : simple à auditer, il devient ingérable quand les rôles se multiplient ou que la décision dépend de l'heure, du réseau ou des données. L'**ABAC** (Attribute-Based Access Control, contrôle par attributs) évalue des attributs du sujet, de la ressource et du contexte : très expressif, il exige des tests et une gouvernance de règles pour éviter les contradictions. Le **ReBAC** (Relationship-Based Access Control, contrôle par relations) raisonne sur les liens de propriété, d'équipe ou de parenté : adapté aux partages, il demande un moteur plus lourd. Les politiques par objet, comme les chemins et capacités d'un coffre, offrent une granularité fine mais exposent à des erreurs de chemin. L'autorisation réseau fondée sur mTLS ajoute une couche de défense en profondeur, sans remplacer les règles métier de l'application.
+
+Le **moindre privilège** ne se résume pas à un slogan : il se mesure par le rayon d'explosion, ou **blast radius**. Si cette identité est compromise, que peut faire l'attaquant, pendant combien de temps, et que faut-il révoquer ? Un service de paiement n'a pas besoin de lire les signaux de recherche actions ; un job de sauvegarde n'a pas besoin de déchiffrer les données, seulement de copier des blocs chiffrés ; un pipeline CI n'a pas besoin d'un jeton d'administration du cluster pour déployer dans un espace de noms. Dans un coffre, cela se traduit par des chemins précis et des capacités distinctes : lire les données, lister les métadonnées et mettre à jour une clé de chiffrement sont trois droits différents. Dans Kubernetes, par des rôles limités à un namespace et des ServiceAccounts dédiés.
+
+Le RBAC seul ne suffit pas toujours : deux services peuvent partager un rôle tout en travaillant dans des environnements ou pour des locataires différents. La bonne réponse combine plusieurs couches : identité vérifiée, autorisation fine, segmentation réseau et audit. La séparation des tâches complète le dispositif : personne ne doit cumuler la demande, l'approbation, l'exécution et la vérification d'une opération sensible. Un compte unique qui administre tout annule ces contrôles, même si les politiques individuelles semblent bien écrites.
+
+### 1.4 Classer les preuves et modéliser la menace
+
+Confondre les objets de sécurité conduit à de mauvaises décisions. Un **secret** est une information dont la divulgation compromet un actif ; une **clé** est un secret cryptographique ; un **certificat X.509** est une structure publique signée qui relie une clé publique à une identité et à des usages ; un **jeton** est une preuve portable, souvent signée, qui porte des attributs ou des droits. Un certificat n'est pas un secret : seule la clé privée associée doit être protégée, et publier un certificat n'est pas une fuite. Un jeton signé n'est pas chiffré : un JWT en clair est lisible par quiconque l'intercepte, la signature protège l'intégrité mais pas la confidentialité. Il ne faut donc jamais mettre de secret dans un JWT.
+
+| Objet | Nature | Durée typique | Point de vigilance |
+|---|---|---|---|
+| Mot de passe | Secret partagé | 90 jours à jamais | Hachage lent et salé, MFA préférable |
+| Clé symétrique | Secret partagé | Courte pour une DEK, longue pour une KEK en HSM | Ne jamais la stocker en clair |
+| Clé privée asymétrique | Secret | Indexée par le certificat | Protéger le fichier ou le HSM |
+| Certificat X.509 | Public signé | 90 jours public, 1 h à 24 h interne | Vérifier chaîne, SAN, EKU, révocation |
+| JWT / JWS | Public signé | 5 à 15 minutes pour un accès | Toujours vérifier la signature et les claims |
+| Jeton opaque | Secret porteur | Minutes à heures | Introspection ou révocation serveur |
+| Clé d'API statique | Secret | À éviter ; sinon rotation 90 jours | Restreindre par réseau et par scope |
+
+La **modélisation de la menace** évite de sécuriser au hasard. Une démarche simple consiste à lister les actifs (secrets, clés de signature, positions, moteurs d'ordres, journaux), à cartographier les flux avec l'identité utilisée à chaque saut, puis à appliquer **STRIDE** : usurpation (S), altération (T), répudiation (R), divulgation d'information (I), déni de service (D) et élévation de privilèges (E). À chaque menace on associe un contrôle et un test de vérification, par exemple un test de refus avec le SVID d'un autre service.
+
+Les **frontières de confiance** sont les points où la preuve change de domaine : Internet vers la DMZ, le cluster vers le cloud, un locataire vers un autre, la recherche vers la production. Chaque franchissement doit être authentifié, chiffré et journalisé. Supposer que « tout ce qui est dans le réseau interne est de confiance » revient à ignorer qu'un poste ou un conteneur compromis est déjà à l'intérieur. Une matrice identité × ressource × environnement, avec le droit et la durée dans chaque cellule, sert à la fois de document d'architecture, de support de revue trimestrielle et de point de départ pour une révocation d'urgence.
+
+Sur le plan réglementaire, DORA et NIS2 demandent des capacités démontrables en continu : inventaire à jour, MFA, gestion des accès privilégiés, revues périodiques, délais de révocation mesurés, journaux protégés et exercices de crise. La conformité n'est pas un projet annuel pour l'auditeur : la preuve se construit pendant l'exploitation, avec des tests réels et des écarts suivis.
+
+## 5. L'application
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Quelle est la différence entre authentification, autorisation et audit ? Donnez un exemple de défaillance pour chacune dans un système de trading.
+2. Pourquoi un certificat X.509 valide ne suffit-il pas à autoriser un accès ? Que faut-il vérifier en plus ?
+3. Qu'est-ce que le « secret zero » et pourquoi ne peut-on jamais l'éliminer totalement ?
+4. Un service utilise un jeton d'accès de 15 minutes non révocable. Quel est le risque si le jeton est volé, et quelles mesures réduisent la fenêtre d'exploitation ?
+5. Pourquoi les identités non humaines sont-elles plus difficiles à gouverner que les comptes humains ? Citez trois mécanismes de maîtrise.
+
+<details>
+<summary>Réponses</summary>
+
+1. **Authentification** : prouver l'identité (mot de passe + WebAuthn). **Autorisation** : décider de l'action (le rôle `trader` peut lire les positions de son desk, pas celles d'un autre). **Audit** : enregistrer l'action (qui a modifié une limite de risque à quelle heure). Défaillances : AuthN (un compte partagé sans MFA permet l'usurpation ; AuthZ) une API vérifie le jeton mais pas le rôle, donc tout porteur lit les positions ; Audit, les actions d'administration ne sont pas journalisées, rendant l'enquête impossible.
+
+2. Un certificat prouve la détention d'une clé privée et son émission par une CA de confiance, ainsi que sa validité et ses usages. Il ne dit pas si le sujet est autorisé à appeler cette API, ni sur quelles données. Il faut en plus : vérifier la chaîne, la date, le SAN/hôte, l'EKU (clientAuth/serverAuth), la révocation ou la durée courte, puis appliquer une politique d'autorisation (rôle, scope, mTLS + ACL, politique applicative) et journaliser.
+
+3. Le secret zero est le premier secret ou la première preuve nécessaire pour en obtenir d'autres (jeton d'amorçage, clé de déchiffrement d'un coffre, credential cloud). On ne l'élimine pas totalement car il faut bien une racine de confiance ; on le déplace vers une racine matérielle (TPM, HSM), une identité de plateforme (attestation cloud, ServiceAccount, SPIFFE) ou un mécanisme d'amorçage à usage unique et courte durée, puis on le révoque.
+
+4. Le risque est l'utilisation du jeton volé pendant les 15 minutes restantes, sans possibilité de le révoquer avant expiration. Mesures : réduire la TTL (5 min), lier le jeton au client (DPoP ou mTLS), limiter son audience et ses scopes, détecter les usages anormaux (IP, heure, volume), permettre la révocation via une liste de révocation ou une session côté serveur, et exiger une réauthentification pour les opérations sensibles.
+
+5. Elles sont nombreuses, créées automatiquement, sans interaction humaine pour le MFA, souvent sans propriétaire clair, et persistent après le départ des personnes. Mécanismes : inventaire automatisé avec propriétaire et TTL, émission de secrets courts et dynamiques (Vault, SPIRE, identité fédérée cloud), politiques de moindre privilège testées et rotation/révocation automatisées.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 3 h · **Objectif** : poser un vocabulaire et des modèles solides (identité, authentification, autorisation, secrets, cycle de vie, menace) avant d'entrer dans PKI, Vault, SPIFFE et OIDC.
 **Prérequis** : Linux, réseau TCP/IP, notions de TLS, cloud IAM de base, lecture de JSON/YAML.
 
@@ -210,3 +311,4 @@ Les pratiques minimales attendues :
 5. Elles sont nombreuses, créées automatiquement, sans interaction humaine pour le MFA, souvent sans propriétaire clair, et persistent après le départ des personnes. Mécanismes : inventaire automatisé avec propriétaire et TTL, émission de secrets courts et dynamiques (Vault, SPIRE, identité fédérée cloud), politiques de moindre privilège testées et rotation/révocation automatisées.
 
 </details>
+<!-- DETAIL:FIN -->

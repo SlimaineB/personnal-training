@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 10 : Opérations SRE et maturité | Monitoring &amp; SRE</title>
-<meta name="description" content="Module 10 : Opérations SRE et maturité (Monitoring &amp; SRE) : Durée : 3 h 30 · Prérequis : modules 1 à 9 · Atelier associé : retour d&#x27;incident et plan de…">
+<meta name="description" content="Module 10 : Opérations SRE et maturité (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-10.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 10 : Opérations SRE et maturité | Monitoring &amp; SRE">
-<meta property="og:description" content="Module 10 : Opérations SRE et maturité (Monitoring &amp; SRE) : Durée : 3 h 30 · Prérequis : modules 1 à 9 · Atelier associé : retour d&#x27;incident et plan de…">
+<meta property="og:description" content="Module 10 : Opérations SRE et maturité (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-10.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 10 : Opérations SRE et maturité | Monitoring &amp; SRE">
-<meta name="twitter:description" content="Module 10 : Opérations SRE et maturité (Monitoring &amp; SRE) : Durée : 3 h 30 · Prérequis : modules 1 à 9 · Atelier associé : retour d&#x27;incident et plan de…">
+<meta name="twitter:description" content="Module 10 : Opérations SRE et maturité (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 10 : Opérations SRE et maturité", "description": "Module 10 : Opérations SRE et maturité (Monitoring & SRE) : Durée : 3 h 30 · Prérequis : modules 1 à 9 · Atelier associé : retour d'incident et plan de…", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-10.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-10.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 10 : Opérations SRE et maturité", "description": "Module 10 : Opérations SRE et maturité (Monitoring & SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-10.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-10.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Monitoring & SRE", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}, {"@type": "ListItem", "position": 3, "name": "Module 10 : Opérations SRE et maturité", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-10.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Monitoring &amp; SRE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,189 +46,240 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations SRE et monitoring</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-la-fiabilite-se-definit-du-point-de-vue-de-lutilisateur">1.1 La fiabilité se définit du point de vue de l&#x27;utilisateur</a></li>
-<li><a href="module-01.html#12-sli-slo-sla-ecrire-des-objectifs-utiles">1.2 SLI, SLO, SLA : écrire des objectifs utiles</a></li>
-<li><a href="module-01.html#13-budget-derreur-et-politique-derreur">1.3 Budget d&#x27;erreur et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#14-choisir-les-signaux-golden-signals-use-et-red">1.4 Choisir les signaux : golden signals, USE et RED</a></li>
-<li><a href="module-01.html#15-tp-1-definir-sli-slo-et-politique-derreur">1.5 TP 1 : Définir SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Métriques et PromQL</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-de-metriques-et-bonnes-pratiques-dexposition">2.1 Types de métriques et bonnes pratiques d&#x27;exposition</a></li>
-<li><a href="module-02.html#22-promql-selectionner-agreger-correler">2.2 PromQL : sélectionner, agréger, corréler</a></li>
-<li><a href="module-02.html#23-recording-rules-alerting-rules-et-tests">2.3 Recording rules, alerting rules et tests</a></li>
-<li><a href="module-02.html#24-tp-2-requetes-promql-et-quantiles-dhistogramme">2.4 TP 2 : Requêtes PromQL et quantiles d&#x27;histogramme</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Architecture de collecte et stockage</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-collecte-pull-push-exporters-et-opentelemetry">3.1 Collecte : pull, push, exporters et OpenTelemetry</a></li>
-<li><a href="module-03.html#32-stockage-haute-disponibilite-et-longue-duree">3.2 Stockage, haute disponibilité et longue durée</a></li>
-<li><a href="module-03.html#33-tuning-capacite-et-fiabilite-du-pipeline">3.3 Tuning, capacité et fiabilité du pipeline</a></li>
-<li><a href="module-03.html#34-tp-3-dimensionner-un-pipeline-et-ecrire-un-collecteur">3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Panorama des outils du marché</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-les-grandes-familles-doutils">4.1 Les grandes familles d&#x27;outils</a></li>
-<li><a href="module-04.html#42-construire-une-grille-de-selection">4.2 Construire une grille de sélection</a></li>
-<li><a href="module-04.html#43-cout-licences-verrouillage-et-migration">4.3 Coût, licences, verrouillage et migration</a></li>
-<li><a href="module-04.html#44-tp-4-matrice-de-choix-et-tco">4.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Logs, traces et profiling</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</a></li>
-<li><a href="module-05.html#52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</a></li>
-<li><a href="module-05.html#53-profiling-continu-et-evenements">5.3 Profiling continu et événements</a></li>
-<li><a href="module-05.html#54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Dashboards, alerting et astreinte</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</a></li>
-<li><a href="module-06.html#62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</a></li>
-<li><a href="module-06.html#63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</a></li>
-<li><a href="module-06.html#64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d&#x27;alerte et simulation d&#x27;astreinte</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Synthétique, RUM et SLO de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</a></li>
-<li><a href="module-07.html#72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</a></li>
-<li><a href="module-07.html#73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</a></li>
-<li><a href="module-07.html#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Tuning et performance de la plateforme</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-diagnostiquer-avant-de-tuner">8.1 Diagnostiquer avant de tuner</a></li>
-<li><a href="module-08.html#82-reduire-la-cardinalite-et-le-volume">8.2 Réduire la cardinalité et le volume</a></li>
-<li><a href="module-08.html#83-tuner-prometheus-le-stockage-et-les-collecteurs">8.3 Tuner Prometheus, le stockage et les collecteurs</a></li>
-<li><a href="module-08.html#84-optimiser-les-requetes-et-les-dashboards">8.4 Optimiser les requêtes et les dashboards</a></li>
-<li><a href="module-08.html#85-atelier-auditer-la-cardinalite-et-reduire-le-cout">8.5 Atelier : Auditer la cardinalité et réduire le coût</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-securiser-le-pipeline">9.1 Sécuriser le pipeline</a></li>
-<li><a href="module-09.html#92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</a></li>
-<li><a href="module-09.html#93-finops-de-lobservabilite">9.3 FinOps de l&#x27;observabilité</a></li>
-<li><a href="module-09.html#94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 10 : Opérations SRE et maturité</a>
 <ul class="toc-sub">
-<li><a href="#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="#101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</a></li>
-<li><a href="#102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</a></li>
-<li><a href="#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
-<li><a href="#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier : Retour d&#x27;incident et plan de maturité</a></li>
-<li><a href="#105-quiz">10.5 Quiz</a></li>
+<li><a href="#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Monitoring &amp; SRE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-4-exercices-20-points-chacun">Partie 2 : Exercices (4 exercices, 20 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-fiabilite-et-sre">A.1 Fiabilité et SRE</a></li>
-<li><a href="annexe-a.html#a2-metriques-et-promql">A.2 Métriques et PromQL</a></li>
-<li><a href="annexe-a.html#a3-logs-traces-et-profils">A.3 Logs, traces et profils</a></li>
-<li><a href="annexe-a.html#a4-outils-exploitation-et-cout">A.4 Outils, exploitation et coût</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-fiche-de-slo">B.1 Fiche de SLO</a></li>
-<li><a href="annexe-b.html#b2-revue-dun-dashboard">B.2 Revue d&#x27;un dashboard</a></li>
-<li><a href="annexe-b.html#b3-revue-dune-alerte">B.3 Revue d&#x27;une alerte</a></li>
-<li><a href="annexe-b.html#b4-modele-de-runbook">B.4 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b5-modele-de-postmortem">B.5 Modèle de postmortem</a></li>
-<li><a href="annexe-b.html#b6-passation-dastreinte">B.6 Passation d&#x27;astreinte</a></li>
-<li><a href="annexe-b.html#b7-checklist-securite-dun-pipeline-dobservabilite">B.7 Checklist sécurité d&#x27;un pipeline d&#x27;observabilité</a></li>
-<li><a href="annexe-b.html#b8-checklist-finops-de-lobservabilite">B.8 Checklist FinOps de l&#x27;observabilité</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-sre-et-fiabilite">C.1 SRE et fiabilité</a></li>
-<li><a href="annexe-c.html#c2-metriques-prometheus-et-opentelemetry">C.2 Métriques, Prometheus et OpenTelemetry</a></li>
-<li><a href="annexe-c.html#c3-logs-traces-profils-et-visualisation">C.3 Logs, traces, profils et visualisation</a></li>
-<li><a href="annexe-c.html#c4-outils-du-marche">C.4 Outils du marché</a></li>
-<li><a href="annexe-c.html#c5-securite-conformite-et-cout">C.5 Sécurité, conformité et coût</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, PromQL et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-promql-essentiel">D.1 PromQL essentiel</a></li>
-<li><a href="annexe-d.html#d2-relabeling-et-filtrage">D.2 Relabeling et filtrage</a></li>
-<li><a href="annexe-d.html#d3-configuration-prometheus-minimale">D.3 Configuration Prometheus minimale</a></li>
-<li><a href="annexe-d.html#d4-alertmanager">D.4 Alertmanager</a></li>
-<li><a href="annexe-d.html#d5-opentelemetry-collector">D.5 OpenTelemetry Collector</a></li>
-<li><a href="annexe-d.html#d6-outils-en-ligne-de-commande">D.6 Outils en ligne de commande</a></li>
-<li><a href="annexe-d.html#d7-formules-utiles">D.7 Formules utiles</a></li>
-<li><a href="annexe-d.html#d8-sources-de-metriques-internes-a-surveiller">D.8 Sources de métriques internes à surveiller</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 : SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="annexe-e.html#e2-tp-2-promql-et-histogramme">E.2 TP 2 : PromQL et histogramme</a></li>
-<li><a href="annexe-e.html#e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 : Dimensionnement et collecteur</a></li>
-<li><a href="annexe-e.html#e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="annexe-e.html#e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 : Trace et corrélation de logs</a></li>
-<li><a href="annexe-e.html#e6-tp-6-alertes-et-astreinte">E.6 TP 6 : Alertes et astreinte</a></li>
-<li><a href="annexe-e.html#e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 : SLO de parcours « ajout au panier »</a></li>
-<li><a href="annexe-e.html#e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 : Audit de cardinalité</a></li>
-<li><a href="annexe-e.html#e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 : Sécurité, gouvernance et coût</a></li>
-<li><a href="annexe-e.html#e10-atelier-10-incident-et-maturite">E.10 Atelier 10 : Incident et maturité</a></li>
-<li><a href="annexe-e.html#e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l&#x27;examen : Partie 1 (QCM)</a></li>
-<li><a href="annexe-e.html#e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l&#x27;examen : Partie 2</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : monitoring-sre</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 10 : Opérations SRE et maturité</span></p>
-<h1 id="module-10-operations-sre-et-maturite">Module 10 : Opérations SRE et maturité</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="#101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</a></li>
-<li><a href="#102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</a></li>
-<li><a href="#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
-<li><a href="#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier : Retour d&#x27;incident et plan de maturité</a></li>
-<li><a href="#105-quiz">10.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 10 : Opérations SRE et maturité</span></p>
+    <h1>Module 10 : Opérations SRE et maturité</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-10--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-10--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-10--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+La maturité SRE se reconnaît à la capacité à détecter vite, rétablir vite, apprendre et réduire le toil. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-10--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/10-operations-sre-maturite.svg" alt="Carte du chapitre : Module 10 : Opérations SRE et maturité" loading="lazy"><figcaption>Carte du chapitre : Module 10 : Opérations SRE et maturité</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>10.1 Boucles de décision et incentives</strong></li>
+<li><strong>10.2 Incidents, astreinte et postmortem</strong></li>
+<li><strong>10.3 Fiabilité proactive : game days, chaos, capacité et changements</strong></li>
+<li><strong>10.4 Maturité, toil et feuille de route</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-10--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-10--101-boucles-de-décision-et-incentives">10.1 Boucles de décision et incentives</h3>
+<p>Le SRE est une pratique d'ingénierie qui applique les principes du génie logiciel à l'exploitation : SLO explicites, budget d'erreur qui arbitre la vitesse de livraison, réduction mesurée du toil, automatisation, gestion d'incident structurée et apprentissage sans blâme. Une équipe peut installer Prometheus sans faire du SRE ; elle en fait quand elle utilise les signaux pour décider, apprendre et améliorer le système.</p>
+<p>Le fonctionnement est une <strong>boucle</strong> : définir un SLO, mesurer, alerter, agir, apprendre d'un incident, modifier le système, vérifier l'amélioration. Sans lien entre une alerte et une action, entre un budget et une décision de livraison, ou entre un postmortem et une correction, on reste dans le monitoring descriptif. Le budget d'erreur n'a de valeur que si la politique est appliquée par le produit et la direction ; sinon, une échéance commerciale le contourne. Écrivez-la avant d'en avoir besoin, avec les exceptions (sécurité, obligation légale, correction critique).</p>
+<p>Les <strong>incentives</strong> comptent autant que les outils. Si seuls les lancements sont valorisés, les équipes optimiseront les lancements. Un indicateur cible peut être détourné : viser zéro page pousse à supprimer les alertes ; viser un MTTR court conduit à requalifier les incidents ; viser un quota de postmortems produit des documents sans actions. Mesurez les résultats système (SLO, taux d'alertes actionnables, récidive, actions closes dans les délais) et non les individus. Un modèle de maturité devient du théâtre s'il classe les équipes ; il est utile quand il révèle le prochain maillon faible.</p>
+<p>La fiabilité est un <strong>système socio-technique</strong> : elle dépend du code, de l'infrastructure, des processus, des incentives et des rôles. Un budget ignoré par le produit, une astreinte sans relève, un postmortem sans suivi, un runbook jamais testé sont des problèmes de système, pas de personnes. La question après un incident n'est pas « qui a cliqué ? » mais « quel garde-fou manquait ? ».</p>
+<h3 id="module-10--102-incidents-astreinte-et-postmortem">10.2 Incidents, astreinte et postmortem</h3>
+<p>Un <strong>incident</strong> se déclare dès qu'un service ne remplit plus son SLO ou qu'un risque significatif apparaît. Définissez une échelle de gravité simple : <strong>SEV1</strong> pour un impact majeur sur les utilisateurs ou la sécurité, avec communication direction ; <strong>SEV2</strong> pour une dégradation significative d'un service critique ; <strong>SEV3</strong> pour un impact limité ou un contournement disponible ; <strong>SEV4</strong> pour un risque ou une dette sans impact utilisateur. Chaque niveau fixe un délai de prise en charge, un canal, des rôles et une obligation de communication ou de postmortem. La sévérité se déduit de l'impact et de l'urgence, pas du nombre d'alertes : un paiement indisponible pour tous les clients est SEV1 même s'il dure peu.</p>
+<p>Les rôles pendant un incident majeur évitent le tunnel et les décisions contradictoires. Le <strong>commandant d'incident</strong> coordonne, déclare les hypothèses, timeboxe les pistes, décide du rollback et protège l'équipe de la pression externe ; il ne débogue pas lui-même. Les <strong>opérations</strong> investiguent et agissent, la <strong>communication</strong> informe les parties prenantes, le <strong>scribe</strong> note chronologie, décisions et pistes écartées. Une personne peut cumuler plusieurs rôles sur un petit incident, mais la confusion ralentit sur un incident majeur. Utilisez un canal unique et des mises à jour factuelles régulières : impact, services touchés, début, mesures en cours, prochaine mise à jour.</p>
+<p>Les indicateurs de temps se séparent : <code>MTTR total = MTTD + MTTA + temps de rétablissement</code>. Chiffrons un incident : déploiement à 13 h 55, erreurs de paiement à 14 h 00, première alerte vue à 14 h 12 (MTTD de 12 minutes), canal unique ouvert à 14 h 20, rollback décidé à 14 h 25, service rétabli à 14 h 45. L'impact total est de 45 minutes. Si le SLO du parcours paiement est de 99,9 %, le budget mensuel de 43,2 minutes est consommé à <code>45 / 43,2 ≈ 104 %</code>, avec un burn de 1 000 pendant la panne. Si le SLO porte sur tout le site, l'impact est pondéré par la part des requêtes de paiement : définissez le périmètre du SLI avant de déclarer le budget épuisé.</p>
+<p>Le <strong>postmortem sans blâme</strong> décrit les faits, l'impact, la chronologie, les causes contributives, ce qui a bien fonctionné, ce qui a manqué et les actions. Formulez les causes au niveau système : « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte surveillait le processeur et pas le taux d'échec », « le runbook de rollback utilisait l'ancien nom du service ». Une cause « X a oublié » arrête l'analyse : demandez quel garde-fou a manqué. Chaque action a un propriétaire, une échéance et un critère de vérification ; les actions sans suivi sont la principale cause de récidive. Mesurez le délai de clôture, le taux de retard et la récidive, pas le nombre de documents. Le postmortem sans blâme n'exonère pas de la responsabilité de corriger le système.</p>
+<p>L'<strong>astreinte</strong> doit être soutenable : rotation, relève, escalade, accès, documentation, reconnaissance, limite du nombre de pages. Une astreinte qui épuise les équipes produit des erreurs, des départs et une culture de silence. Le droit de dire « cette alerte est mauvaise » doit être explicite, et toute alerte non actionnable corrigée lors de la revue. La passation est un artefact court et daté, pas un renvoi vers un canal de discussion.</p>
+<h3 id="module-10--103-fiabilité-proactive--game-days-chaos-capacité-et-changements">10.3 Fiabilité proactive : game days, chaos, capacité et changements</h3>
+<p>La fiabilité ne s'améliore pas seulement en réagissant. Les <strong>game days</strong> font pratiquer la réponse à incident dans un cadre contrôlé : panne simulée, rôle de commandant, communication, runbooks, chronologie, debrief. Ils révèlent les runbooks obsolètes, les alertes manquantes et les dépendances cachées. Commencez petit : un scénario, un environnement de test, un objectif clair, des actions datées.</p>
+<p>Le <strong>chaos engineering</strong> introduit volontairement des perturbations contrôlées (latence réseau, perte de paquets, arrêt d'une instance, saturation processeur, erreur d'une dépendance). Il exige une hypothèse falsifiable (« si une zone tombe, le paiement reste au-dessus de 99,5 % avec un p99 sous deux secondes »), un périmètre, des indicateurs d'état stationnaire, une durée, des conditions d'arrêt et un retour arrière. Les garde-fous sont concrets : budget d'erreur disponible, absence de pic commercial, astreinte prévenue, bouton d'arrêt testé, limite de dégâts et surveillance du SLO. Un chaos mal borné peut provoquer une panne réelle : tuer des pods en boucle déclenche des retries en cascade, couper le DNS affecte le plan de contrôle. Le chaos vérifie les hypothèses de bascule ; il ne remplace pas la conception de la redondance.</p>
+<p>La <strong>capacité</strong> se planifie par goulot, pas par moyenne. À 1 000 requêtes par seconde et 200 ms de latence, 200 requêtes sont en cours ; à 3× le trafic, il en faut 600. Huit instances avec 50 connexions chacune en offrent 400 : le pool sature avant le processeur, les files s'allongent et la latence dépasse le SLO alors que les dashboards processeur restent verts. Un test de charge monte jusqu'à deux ou trois fois le pic attendu et mesure le p99, les erreurs, les files et la première ressource saturée. À 60 % d'utilisation et 10 % de croissance par mois, le seuil de 100 % arrive à <code>ln(100 / 60) / ln(1,10) ≈ 5,4</code> mois : si le provisionnement prend six semaines, il faut commencer maintenant. Une alerte de capacité donne le temps avant saturation : un disque à 80 % stable est un ticket, un disque qui se remplit en quatre heures est une page.</p>
+<p>La <strong>gestion des changements</strong> réduit les incidents : déploiements progressifs (canari, bleu/vert), feature flags, tests automatisés, rollback rapide, fenêtres de changement, séparation infrastructure/code et observabilité immédiate après déploiement. Intégrez les événements de déploiement aux tableaux de bord et comparez les SLO avant/après. Le changement n'est pas l'ennemi ; l'ennemi est le changement non observé et non réversible.</p>
+<p>Le canari a une taille d'échantillon. À 100 requêtes par seconde dont 5 % au canari, soit 5 requêtes par seconde pendant quinze minutes, on obtient <code>5 × 900 = 4 500</code> requêtes. Avec 0,1 % d'erreur de base, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; à 0,2 %, elle en produit 9, difficile à distinguer de la variance. Allongez la durée, augmentez la part de trafic ou testez par paliers avec des critères de burn rate. Comparez le canari à une base contemporaine et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un volume minimal protège la majorité des utilisateurs.</p>
+<blockquote class="piege">
+<p><strong>Piège : lancer du chaos ou un canari sans garde-fous.</strong> Un exercice sans hypothèse, sans périmètre, sans budget d'erreur disponible et sans bouton d'arrêt testé n'est pas une expérience, c'est un incident. Un canari trop petit ou trop court ne distingue pas une régression modérée du bruit. Définissez les seuils, la durée, la base de comparaison et le retour arrière avant de commencer.</p>
+</blockquote>
+<h3 id="module-10--104-maturité-toil-et-feuille-de-route">10.4 Maturité, toil et feuille de route</h3>
+<p>Un modèle de maturité utile sert à diagnostiquer, pas à classer les équipes. Cinq niveaux suffisent : <strong>réactif</strong> (alertes sur les ressources, pas de SLO, astreinte non structurée, logs dispersés), <strong>établi</strong> (SLO de base, runbooks, astreinte formalisée, dashboards par service), <strong>proactif</strong> (budgets d'erreur utilisés, tests de charge, game days, automatisation), <strong>optimisé</strong> (fiabilité intégrée au produit, toil faible, décisions pilotées par la fiabilité) et <strong>apprenant</strong> (culture d'apprentissage, anticipation des risques). Le niveau n'est pas un score à maximiser ; chaque niveau indique les prochains pas utiles. Une plateforme sophistiquée peut coexister avec une astreinte chaotique, et inversement.</p>
+<p>Le <strong>toil</strong> se mesure avant d'automatiser. Quarante redémarrages manuels par semaine à quinze minutes valent 10 heures par semaine ; pour une équipe de six personnes à 40 heures, cela représente <code>10 / 240 ≈ 4,2 %</code> de la capacité, avant les relances, demandes d'accès, créations de dashboards et renouvellements de certificats. Un script qui élimine ces 10 heures demande par exemple 40 heures de construction : retour sur investissement en quatre semaines (<code>40 / 10</code>), sans compter la maintenance. Classez les tâches par volume, risque et vérifiabilité ; bornez les tentatives, ajoutez backoff, disjoncteur, audit, alerte de répétition et mode manuel. Gardez le jugement humain pour les actions irréversibles.</p>
+<p>Les <strong>indicateurs</strong> combinent fiabilité et livraison : disponibilité et budgets d'erreur, MTTD et MTTR par sévérité, pages par astreinte, part d'alertes actionnables, incidents récurrents, temps de rétablissement des déploiements, taux d'échec des changements, coût par transaction. Choisissez peu d'indicateurs, avec une définition stable et une cible reliée à une décision. Passer de 12 à 3 minutes de MTTD, de 15 à 5 pages par semaine, de 55 à 85 % d'alertes actionnables et de 30 à 80 % d'actions closes à temps constitue un programme vérifiable. Évitez les cibles par personne et les comparaisons entre équipes aux périmètres différents ; supprimer des alertes fait baisser les pages mais peut augmenter le MTTD.</p>
+<p>Une <strong>feuille de route de six mois</strong> se construit à partir de preuves, pas d'envies d'outils. Évaluez chaque domaine (observabilité, incident, changements, capacité, sécurité, coût, apprentissage) : les SLO existent-ils et sont-ils utilisés ? les runbooks sont-ils testés ? les actions de postmortem sont-elles suivies ? les déploiements sont-ils réversibles ? les coûts sont-ils attribués ? Choisissez trois priorités à fort impact, par exemple fiabiliser SLO et alertes actionnables, déployer canari et rollback automatique sur les parcours critiques, suivre les actions de postmortem et réduire le toil de restauration. Chaque priorité a un propriétaire, des jalons à un, trois et six mois, un indicateur et un risque.</p>
+<p>La <strong>migration</strong> d'un monitoring historique (Zabbix, Nagios, scripts maison) se fait par coexistence : inventaire des cas d'usage et des alertes, cartographie des propriétaires, migration des signaux critiques, comparaison des alertes, double collecte, formation, puis décommissionnement. Ne migrez pas pour la mode : identifiez les problèmes concrets (bruit, coût, couverture, MTTR) et mesurez l'amélioration. Un grand remplacement transporte souvent les mauvaises alertes dans un outil plus cher. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte) pas le pourcentage de migration.</p>
+<blockquote class="piege">
+<p><strong>Erreur de débutant :</strong> transformer le modèle de maturité en score à maximiser, ou automatiser une tâche avant de mesurer son volume et son risque. Un niveau supérieur qui supprime des alertes utiles, ignore les actions de postmortem ou augmente le toil de maintenance n'est pas une amélioration.</p>
+</blockquote>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-10--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Organiser la réponse à incident, les rôles, la communication et les postmortems.</li>
+<li>Planifier la fiabilité proactive : game days, chaos engineering, capacité, gestion des changements.</li>
+<li>Réduire le toil, automatiser les runbooks et intégrer les budgets d'erreur aux décisions produit.</li>
+<li>Évaluer la maturité SRE avec un modèle concret et construire une feuille de route réaliste.</li>
+<li>Réaliser l'atelier : retour d'incident et plan de maturité sur six mois.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>10.4 Atelier : Retour d'incident et plan de maturité</strong> — Organiser la réponse à incident, les rôles, la communication et les postmortems.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-10--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quels rôles sont utiles dans un incident majeur, et pourquoi séparer la coordination du débogage ?</li>
+<li>Qu'est-ce qu'un game day et que révèle-t-il qu'un tableau de bord ne montre pas ?</li>
+<li>Quels garde-fous avant un exercice de chaos en production ?</li>
+<li>Comment mesurez-vous le toil et quelles tâches automatiser en premier ?</li>
+<li>Pourquoi les actions de postmortem sans propriétaire ni échéance sont-elles presque toujours inutiles ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+La maturité SRE se reconnaît à la capacité à <strong>détecter vite, rétablir vite, apprendre et réduire le toil</strong>. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Organiser la réponse à incident, les rôles, la communication et les postmortems.</li>
@@ -238,13 +290,13 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : modules 1 à 9 · <strong>Atelier associé</strong> : retour d'incident et plan de maturité.</p>
-<h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<h3 id="module-10--detail--100-comprendre-les-concepts">10.0 Comprendre les concepts</h3>
 <p>Le SRE n'est pas seulement un ensemble d'outils : c'est une <strong>pratique d'ingénierie</strong> qui applique les principes du génie logiciel à l'exploitation. Elle repose sur quelques engagements : des SLO explicites, un budget d'erreur qui arbitre la vitesse de livraison, une réduction mesurée du toil, une automatisation des tâches répétitives, une gestion d'incident structurée et une culture d'apprentissage sans blâme. Une équipe peut installer Prometheus sans faire du SRE ; elle fait du SRE quand elle utilise les signaux pour décider, apprendre et améliorer le système.</p>
 <p>La <strong>maturité</strong> n'est pas un concours de tools : elle se mesure à la capacité à détecter et rétablir vite, à la qualité des alertes, à la clarté des responsabilités, à la fiabilité des déploiements et à la réduction durable du toil. Une organisation peut avoir une plateforme sophistiquée et une culture d'astreinte chaotique, ou des outils simples et des pratiques excellentes. Le modèle de maturité sert à identifier les prochains pas utiles, pas à classifier les équipes.</p>
 <p>La fiabilité est un <strong>système socio-technique</strong> : elle dépend du code, de l'infrastructure, des processus, des incentives et des rôles. Un budget d'erreur ignoré par le produit, une astreinte sans relève, un postmortem sans suivi, un runbook qui n'a jamais été testé : ce sont des problèmes de système, pas de personnes. Les pratiques de ce module visent à rendre ces défaillances visibles et corrigeables.</p>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h4 id="module-10--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 9, notions de SLO, de budget d'erreur et de postmortem, savoir lire un tableau d'indicateurs. L'atelier est un exercice de rédaction et de priorisation, sans code.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -329,11 +381,11 @@
 <td>Meilleur indicateur de l'efficacité réelle des actions</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="1001-boucles-de-decision-incentives-et-limites-des-indicateurs">10.0.1 Boucles de décision, incentives et limites des indicateurs</h3>
+</table>
+<h4 id="module-10--detail--1001-boucles-de-décision-incentives-et-limites-des-indicateurs">10.0.1 Boucles de décision, incentives et limites des indicateurs</h4>
 <p>Le SRE fonctionne par boucles : définir un SLO, mesurer, alerter, agir, apprendre d'un incident, modifier le système, puis vérifier que le changement a amélioré la fiabilité. Une équipe qui installe Prometheus mais ne relie jamais une alerte à une action, un budget à une décision de livraison ou un postmortem à une correction reste dans le monitoring descriptif. Le budget d'erreur n'a de valeur que si la politique est connue et appliquée par le produit et la direction : sans engagement, il devient un chiffre que l'on affiche jusqu'à ce qu'une échéance commerciale le contourne. Écrivez la politique avant d'en avoir besoin, avec les exceptions (sécurité, obligation légale, correction critique) et la façon de les documenter.</p>
 <p>Les incentives comptent autant que les outils. Si seuls les lancements sont valorisés et que la fiabilité n'apparaît pas dans les objectifs, les équipes optimiseront le lancement. À l'inverse, un indicateur cible peut être détourné : viser zéro page pousse à supprimer les alertes plutôt qu'à améliorer le service, viser un MTTR court peut conduire à requalifier les incidents ou à clore les tickets trop vite. Mesurez donc les résultats système (SLO, taux d'alertes actionnables, récidive) et non les individus, et acceptez qu'un bon système produise des signaux désagréables. Un modèle de maturité devient du théâtre s'il sert à classer les équipes ou à justifier un achat ; il est utile quand il révèle le prochain maillon faible et les preuves qui manquent.</p>
-<h2 id="101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</h2>
+<h3 id="module-10--detail--101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</h3>
 <p>Un <strong>incident</strong> se déclare dès qu'un service ne remplit plus son SLO ou qu'un risque significatif apparaît. Définissez une échelle de gravité simple : par exemple SEV1 (impact majeur sur les utilisateurs ou la sécurité, communication direction), SEV2 (dégradation significative d'un service critique), SEV3 (impact limité ou contournement disponible), SEV4 (pas d'impact utilisateur, risque ou dette). Chaque niveau a un délai de prise en charge, un canal, des rôles et une obligation de communication ou de postmortem.</p>
 <p>Les rôles pendant un incident : <strong>commandant d'incident</strong> (coordonne, décide, ne débogue pas nécessairement), <strong>opérations</strong> (investiguent et agissent), <strong>communication</strong> (informe les parties prenantes et les clients), <strong>scribe</strong> (chronologie et décisions). Pour un petit incident, une personne peut cumuler plusieurs rôles, mais la confusion des rôles dans un incident majeur ralentit tout le monde. Utilisez un canal unique, un document partagé et des mises à jour à intervalle régulier, même sans changement.</p>
 <p>Le <strong>postmortem sans blâme</strong> décrit les faits, les causes contributives, les mécanismes de détection et de réponse, les ce-qui-a-bien-marché et les actions. Formulez les causes au niveau système : « l'alerte de latence n'a pas été configurée pour le nouveau service » plutôt que « X a oublié ». Chaque action a un propriétaire, une échéance et un critère de vérification ; les actions sans suivi sont la principale cause de répétition des incidents. Mesurez le temps entre l'incident et la clôture des actions, pas seulement le nombre de postmortems.</p>
@@ -354,25 +406,25 @@
               Vérification en game day / test de non-régression
 </code></pre>
 <p><code>MTTR</code> total = <code>MTTD + MTTA + temps de rétablissement</code> ; optimiser un seul terme sans mesurer les autres déplace souvent le problème. Un incident peut être clos techniquement avant la fin de la communication et du suivi des actions.</p>
-<h3 id="1011-chronologie-severite-et-qualite-du-postmortem">10.1.1 Chronologie, sévérité et qualité du postmortem</h3>
+<h4 id="module-10--detail--1011-chronologie-sévérité-et-qualité-du-postmortem">10.1.1 Chronologie, sévérité et qualité du postmortem</h4>
 <p>Chiffrons l'incident du contexte de l'atelier. Le déploiement a lieu à 13 h 55, les erreurs de paiement commencent à 14 h 00, la première alerte est vue à 14 h 12 (MTTD de 12 minutes), le commandant est désigné et le canal unique ouvert à 14 h 20, la décision de rollback est prise à 14 h 25 et le service revient à 14 h 45. L'impact total est de 45 minutes ; le temps de rétablissement après détection est de 33 minutes. Communications factuelles à 14 h 20, 14 h 35 et 14 h 45, avec impact, services touchés, mesures en cours et prochaine mise à jour, sans promesse de délai non tenable. Si le SLO porte sur le parcours paiement à 99,9 %, le budget mensuel est de 43,2 minutes : une panne totale de 45 minutes consomme <code>45 / 43,2 ≈ 104 %</code> du budget, avec un burn rate de 1 000 pendant la panne (<code>100 % / 0,1 %</code>). Si le SLO porte sur l'ensemble du site, l'impact est pondéré par la part des requêtes de paiement ; d'où l'importance de définir le périmètre du SLI avant de déclarer le budget épuisé.</p>
 <p>La sévérité se déduit de l'impact et de l'urgence, pas du nombre d'alertes : un paiement indisponible pour tous les clients est SEV1 même s'il dure peu, avec rôles de commandant, opérations, communication et scribe ; une dégradation limitée avec contournement est SEV2 ou SEV3. Le commandant ne débogue pas : il déclare les hypothèses, timeboxe les pistes, décide du rollback et protège l'équipe de la pression externe. Le scribe note les horaires et les décisions, y compris les pistes abandonnées, car le postmortem a besoin de la chronologie réelle, pas d'une reconstruction romancée. Un incident sans canal unique ni rôle explicite produit des doublons d'effort et une communication contradictoire.</p>
 <p>Le postmortem doit relier chaque cause contributive à une correction système : « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte surveillait le CPU et pas le taux d'échec », « le canary n'était pas activé », « le runbook de rollback utilisait l'ancien nom du service », « les actions du postmortem précédent n'ont jamais été suivies ». Une cause « X a oublié » est un arrêt de l'analyse : demandez quel garde-fou a manqué pour que l'oubli soit détecté ou impossible. Les actions doivent être peu nombreuses, priorisées, avec propriétaire, échéance et test de vérification ; suivez le taux d'actions clôturées dans les délais et la récidive, pas le nombre de documents. Un postmortem sans blâme n'exonère pas de la responsabilité de corriger le système : la confiance permet de déclarer une erreur tôt, la rigueur impose que les correctifs soient livrés.</p>
-<h2 id="102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</h2>
+<h3 id="module-10--detail--102-fiabilité-proactive--game-days-chaos-capacité-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</h3>
 <p>La fiabilité ne s'améliore pas seulement en réagissant. Les <strong>game days</strong> font pratiquer la réponse à incident dans un cadre contrôlé : panne simulée, rôle de commandant, communication, utilisation des runbooks, chronologie. Ils révèlent les runbooks obsolètes, les alertes manquantes, les dépendances cachées et les problèmes de coordination. Commencez petit : un scénario, un environnement de test ou de préproduction, un objectif clair, un debrief.</p>
 <p>Le <strong>chaos engineering</strong> introduit volontairement des perturbations contrôlées (latence réseau, perte de paquets, arrêt d'une instance, saturation CPU, erreur d'une dépendance) pour vérifier la résilience. Il exige un périmètre, une hypothèse, des garde-fous, une capacité d'arrêt, des métriques de succès et une analyse. Ne lancez pas de chaos en production sans maturité d'observabilité, sans budget d'erreur disponible et sans plan de rollback. Les outils (Chaos Mesh, Litmus, AWS Fault Injection Simulator, etc.) ne remplacent pas l'expérience de conception.</p>
 <p>La <strong>capacité</strong> se planifie avec les tendances de trafic, les pics saisonniers, les lancements produit et les délais de provisionnement. Calculez la marge avant saturation, le temps de réponse à une hausse, les limites des dépendances (base, file, quota cloud, licences) et les modes de dégradation. Testez la montée en charge et documentez le comportement au-delà de la capacité prévue. Un système qui tient à 2× la charge nominale n'est pas forcément prêt pour un lancement à 5×.</p>
 <p>La <strong>gestion des changements</strong> réduit les incidents : déploiements progressifs (canary, blue/green), feature flags, tests automatisés, rollback rapide, fenêtres de changement, séparation des changements d'infrastructure et de code, et observabilité immédiate après déploiement. Les déploiements sont une source majeure d'incidents : intégrer les événements de déploiement aux dashboards et comparer les SLO avant/après permet de détecter et d'annuler vite. Le changement n'est pas l'ennemi : l'ennemi est le changement non observé et non réversible.</p>
-<h3 id="1021-capacite-chaos-et-canaris-chiffrer-les-garde-fous">10.2.1 Capacité, chaos et canaris : chiffrer les garde-fous</h3>
+<h4 id="module-10--detail--1021-capacité-chaos-et-canaris--chiffrer-les-garde-fous">10.2.1 Capacité, chaos et canaris : chiffrer les garde-fous</h4>
 <p>La planification de capacité se mène par goulot et pas par moyenne. À 1 000 requêtes par seconde et 200 ms de latence, 200 requêtes sont en cours ; lors d'une campagne à 3× (3 000 rps), il en faut 600. Huit instances avec 50 connexions chacune en offrent 400 : la base ou le pool sature avant le CPU, les files s'allongent et la latence dépasse le SLO alors que les dashboards CPU restent verts. Un test de charge doit monter jusqu'à 2 ou 3× le pic attendu, mesurer le p99, les erreurs, les files et la première ressource saturée, puis identifier le temps de provisionnement de cette ressource. À 60 % d'utilisation et une croissance de 10 % par mois, le seuil de 100 % arrive en <code>ln(100 / 60) / ln(1,10) ≈ 5,4</code> mois : si commander un nœud ou une base prend six semaines, il faut commencer maintenant. Une alerte de capacité doit donner le temps avant saturation, pas seulement un pourcentage : un disque à 80 % qui baisse ou reste stable est un ticket ; un disque qui se remplit en quatre heures est une page.</p>
 <p>Un exercice de chaos se définit comme une expérience falsifiable : hypothèse (« si une zone tombe, le parcours paiement reste au-dessus de 99,5 % avec un p99 inférieur à 2 secondes »), périmètre (5 % du trafic, une zone, un fournisseur), indicateurs de l'état stationnaire, durée, conditions d'arrêt et retour arrière. Les garde-fous sont concrets : budget d'erreur disponible, absence de pic commercial, astreinte prévenue, bouton d'arrêt manuel testé, limite de dégâts (par exemple un seul service ou une seule zone), et surveillance du SLO du parcours. Commencez en préproduction ou sur un canari à faible trafic, puis augmentez. Un chaos mal borné peut provoquer une panne réelle : tuer des pods en boucle déclenche des retries en cascade, couper le DNS affecte le plan de contrôle, ou tester pendant une migration sature les connexions. Le chaos ne remplace pas la conception de la redondance ; il vérifie que les hypothèses de bascule et les procédures tiennent sous stress.</p>
 <p>Le canari a lui aussi une taille d'échantillon. À 100 requêtes par seconde dont 5 % envoyées au canari, soit 5 rps pendant 15 minutes, on obtient <code>5 × 900 = 4 500</code> requêtes. Avec un taux d'erreur de base de 0,1 %, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; une régression à 0,2 % en produit 9, difficile à distinguer de la variance. Pour détecter une fausse route subtile, allongez la durée, augmentez la part de trafic, ou testez par paliers avec des critères de burn rate plutôt qu'un simple seuil sur un compteur. Attention à comparer le canari à une base contemporaine (même heure, même mélange de clients) et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un nombre minimal de requêtes protège la majorité des utilisateurs ; une durée de canari qui expose 5 % du trafic à une régression coûteuse doit être un choix explicite, arbitré avec le budget d'erreur.</p>
 <blockquote class="pro">
 <p><strong>En production : hedge fund</strong> : les fenêtres de marché imposent des contraintes plus strictes que la moyenne : change freeze pendant l'ouverture, capacité testée pour les pics de volatilité, bascule vers un mode dégradé qui préserve l'exécution et le risque avant le confort. Un incident de place ou un fournisseur de données indisponible doit avoir un runbook testé, un propriétaire de la décision et un critère explicite d'arrêt des stratégies concernées.</p>
 </blockquote>
-<h2 id="103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</h2>
+<h3 id="module-10--detail--103-maturité-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</h3>
 <p>Un modèle de maturité utile comporte quelques niveaux, par exemple :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Niveau</th>
@@ -407,15 +459,15 @@
 <td>Maintien, transfert de connaissances, adaptation aux nouveaux risques</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le <strong>toil</strong> se mesure : temps passé sur des tâches manuelles répétitives, fréquence, nombre de personnes, automatisable ou non. Classez les tâches et attaquez d'abord celles à fort volume et faible risque. Un runbook automatisable peut devenir un script testé, un job d'auto-remédiation ou une alerte enrichie. Automatisez avec prudence : une automatisation qui redémarre des services en boucle peut aggraver une panne ; prévoyez des limites, des kill switches et des logs d'audit.</p>
 <p>Les <strong>indicateurs</strong> combinent SRE et livraison : disponibilité et budgets d'erreur, MTTD/MTTR, pages par astreinte, ratio d'alertes actionnables, incidents récurrents, temps de rétablissement des déploiements, fréquence et délai de déploiement, taux d'échec des changements, temps de cycle, temps de restauration, coût par transaction. Choisissez peu d'indicateurs, reliés à une décision. Un tableau de bord de maturité sans action est du théâtre.</p>
 <p>La <strong>migration</strong> d'un monitoring legacy (Zabbix, Nagios, scripts maison) vers une plateforme moderne se fait par coexistence : inventaire des cas d'usage et des alertes, cartographie des propriétaires, migration des signaux critiques d'abord, comparaison des alertes, double collecte, formation, puis décommissionnement. Ne migrez pas pour la mode : identifiez les problèmes concrets (bruit, coût, couverture, MTTR) et mesurez l'amélioration.</p>
-<h3 id="1031-toil-indicateurs-et-feuille-de-route-eviter-le-theatre-de-maturite">10.3.1 Toil, indicateurs et feuille de route : éviter le théâtre de maturité</h3>
+<h4 id="module-10--detail--1031-toil-indicateurs-et-feuille-de-route--éviter-le-théâtre-de-maturité">10.3.1 Toil, indicateurs et feuille de route : éviter le théâtre de maturité</h4>
 <p>Le toil se chiffre avant de s'attaquer à l'automatisation. Quarante redémarrages manuels par semaine à 15 minutes valent 10 heures par semaine ; pour une équipe de six personnes à 40 heures, cela représente <code>10 / 240 ≈ 4,2 %</code> de la capacité, avant les autres tâches répétitives (relances, demandes d'accès, création de dashboards, renouvellement de certificats, recharges de données). Un script qui élimine ces 10 heures demande par exemple 40 heures de construction : le retour sur investissement est de 4 semaines (<code>40 / 10</code>), sans compter la maintenance. Mais une automatisation de redémarrage qui boucle sans limite peut aggraver une panne ou masquer une fuite mémoire : bornez le nombre de tentatives, ajoutez un backoff, un disjoncteur, une journalisation d'audit, une alerte en cas de répétition et un mode manuel. Automatisez d'abord les tâches à volume élevé, faible risque et résultat vérifiable ; gardez le jugement humain pour les actions irréversibles.</p>
 <p>Choisissez peu d'indicateurs, avec une définition stable et une cible reliée à une décision. Un tableau de bord de maturité peut suivre le MTTD et le MTTR par sévérité, le nombre de pages par astreinte et la part d'alertes actionnables, le taux d'échec des changements, les actions de postmortem clôturées dans les délais, la récurrence des incidents et les heures de toil par équipe. Par exemple, passer de 12 à 3 minutes de MTTD, de 15 à 5 pages par semaine, de 55 à 85 % d'alertes actionnables et de 30 à 80 % d'actions clôturées à temps constitue un programme vérifiable. Évitez de fixer ces cibles par personne ou de les utiliser pour comparer des équipes aux périmètres différents ; faites évoluer les définitions quand la mesure change, et vérifiez que l'amélioration d'un chiffre ne dégrade pas un autre (supprimer des alertes peut faire baisser les pages et augmenter le MTTD).</p>
 <p>Une feuille de route de six mois se construit à partir des preuves, pas des envies d'outils. Évaluez chaque domaine (observabilité, gestion d'incident, changements, capacité, sécurité et coût, apprentissage) avec des preuves concrètes : les SLO existent-ils et sont-ils utilisés ? les runbooks sont-ils testés ? les postmortems ont-ils des actions suivies ? les déploiements sont-ils réversibles ? les coûts sont-ils attribués ? Le niveau de maturité n'est pas un score à maximiser ; c'est un diagnostic pour choisir trois priorités à fort impact. Par exemple : 1) fiabiliser les SLO et les alertes actionnables, 2) déployer canari et rollback automatique sur les parcours critiques, 3) instaurer le suivi des actions de postmortem et réduire le toil de restauration. Chaque priorité a un propriétaire, un jalon à 1, 3 et 6 mois, un indicateur et un risque (charge de l'astreinte, migration en cours, pression produit, dette technique). Pour un monitoring legacy, migrez par coexistence et comparez les alertes avant de couper l'ancien ; un big-bang « lift and shift » transporte souvent les mauvaises alertes dans un outil plus cher. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte), pas le pourcentage de migration.</p>
-<h2 id="104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier : Retour d'incident et plan de maturité</h2>
+<h3 id="module-10--detail--104-atelier--retour-dincident-et-plan-de-maturité">10.4 Atelier : Retour d'incident et plan de maturité</h3>
 <p><strong>Contexte</strong> : un incident de 45 minutes a touché le paiement d'un site e-commerce. Un déploiement a introduit une régression dans le calcul des frais de port, les erreurs 500 ont augmenté avec 12 minutes de retard à la détection, l'astreinte a reçu 60 alertes dont beaucoup de doublons, le runbook de rollback était obsolète et le postmortem précédent sur un sujet similaire n'avait pas eu d'actions suivies.</p>
 <p><strong>Travail demandé</strong> :</p>
 <ol>
@@ -430,7 +482,7 @@
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : transformer le modèle de maturité en score à maximiser, ou automatiser une tâche avant de mesurer son volume et son risque. Un niveau supérieur qui supprime des alertes utiles, qui ignore les actions de postmortem ou qui augmente le toil de maintenance n'est pas une amélioration.</p>
 </blockquote>
-<h2 id="105-quiz">10.5 Quiz</h2>
+<h3 id="module-10--detail--105-quiz">10.5 Quiz</h3>
 <ol>
 <li>Quels rôles sont utiles dans un incident majeur, et pourquoi séparer la coordination du débogage ?</li>
 <li>Qu'est-ce qu'un game day et que révèle-t-il qu'un tableau de bord ne montre pas ?</li>
@@ -441,8 +493,8 @@
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 La maturité SRE se reconnaît à la capacité à <strong>détecter vite, rétablir vite, apprendre et réduire le toil</strong>. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-09.html"><small>Chapitre précédent</small>← Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Monitoring &amp; SRE →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-09.html"><small>Chapitre précédent</small>← Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Monitoring &amp; SRE →</a></nav>
   </main>
   <p class="print-hint"><strong>Monitoring &amp; SRE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

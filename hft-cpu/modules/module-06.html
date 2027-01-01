@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 6 : Ordonnancement, isolation et interruptions | CPU &amp; HFT</title>
-<meta name="description" content="Module 6 : Ordonnancement, isolation et interruptions (CPU &amp; HFT) : Durée : 5 h · Prérequis : Modules 2-5 · TP associé : TP 5.">
+<meta name="description" content="Module 6 : Ordonnancement, isolation et interruptions (CPU &amp; HFT) : Un thread critique ne s&#x27;exécute jamais seul : il partage son cœur avec l&#x27;ordonnanceur…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-06.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 6 : Ordonnancement, isolation et interruptions | CPU &amp; HFT">
-<meta property="og:description" content="Module 6 : Ordonnancement, isolation et interruptions (CPU &amp; HFT) : Durée : 5 h · Prérequis : Modules 2-5 · TP associé : TP 5.">
+<meta property="og:description" content="Module 6 : Ordonnancement, isolation et interruptions (CPU &amp; HFT) : Un thread critique ne s&#x27;exécute jamais seul : il partage son cœur avec l&#x27;ordonnanceur…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-06.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 6 : Ordonnancement, isolation et interruptions | CPU &amp; HFT">
-<meta name="twitter:description" content="Module 6 : Ordonnancement, isolation et interruptions (CPU &amp; HFT) : Durée : 5 h · Prérequis : Modules 2-5 · TP associé : TP 5.">
+<meta name="twitter:description" content="Module 6 : Ordonnancement, isolation et interruptions (CPU &amp; HFT) : Un thread critique ne s&#x27;exécute jamais seul : il partage son cœur avec l&#x27;ordonnanceur…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Ordonnancement, isolation et interruptions", "description": "Module 6 : Ordonnancement, isolation et interruptions (CPU & HFT) : Durée : 5 h · Prérequis : Modules 2-5 · TP associé : TP 5.", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Ordonnancement, isolation et interruptions", "description": "Module 6 : Ordonnancement, isolation et interruptions (CPU & HFT) : Un thread critique ne s'exécute jamais seul : il partage son cœur avec l'ordonnanceur…", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CPU & HFT", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/"}, {"@type": "ListItem", "position": 3, "name": "Module 6 : Ordonnancement, isolation et interruptions", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-06.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CPU &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,208 +46,294 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html">Préliminaires : Les bases CPU indispensables</a>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html">Préliminaires : Les bases CPU indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p1-nombres-unites-et-conversions">P.1 Nombres, unités et conversions</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p2-cpu-cur-thread-smt-socket-ccdccx">P.2 CPU, cœur, thread, SMT, socket, CCD/CCX</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p3-registres-et-instructions">P.3 Registres et instructions</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p4-le-pipeline-de-linstruction-au-resultat">P.4 Le pipeline : de l&#x27;instruction au résultat</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p5-execution-dans-le-desordre">P.5 Exécution dans le désordre</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p6-prediction-de-branches">P.6 Prédiction de branches</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p7-memoire-et-hierarchie-de-caches">P.7 Mémoire et hiérarchie de caches</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p8-memoire-virtuelle-pages-et-tlb">P.8 Mémoire virtuelle, pages et TLB</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p9-noyau-vs-utilisateur-appels-systeme-interruptions-et-irq">P.9 Noyau vs utilisateur, appels système, interruptions et IRQ</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p10-numa-memoire-locale-et-distante">P.10 NUMA : mémoire locale et distante</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p11-lire-les-sorties-lscpu-numactl-h-perf-stat">P.11 Lire les sorties : lscpu, numactl -H, perf stat</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p12-auto-evaluation-et-passerelle">P.12 Auto-évaluation et passerelle</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Latence, débit et déterminisme</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
-<li><a href="module-01.html#12-la-chaine-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
-<li><a href="module-01.html#13-les-metriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
-<li><a href="module-01.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
-<li><a href="module-01.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
-<li><a href="module-01.html#16-tp-1-banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 : Banc de mesure de latence et d&#x27;histogramme</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Microarchitecture et topologie</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-ou-passent-les-cycles">2.1 Où passent les cycles</a></li>
-<li><a href="module-02.html#22-ipc-frequence-et-latence">2.2 IPC, fréquence et latence</a></li>
-<li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
-<li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
-<li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="module-02.html#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique : mesurer IPC et dépendances</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Caches et localité</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
-<li><a href="module-03.html#32-coherence-et-partage-entre-curs">3.2 Cohérence et partage entre cœurs</a></li>
-<li><a href="module-03.html#33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</a></li>
-<li><a href="module-03.html#34-mesurer-les-caches-avec-perf">3.4 Mesurer les caches avec perf</a></li>
-<li><a href="module-03.html#35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 : Cache, alignement et false sharing</a></li>
-<li><a href="module-03.html#36-verifiez-votre-comprehension">3.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : TLB, pagination et huge pages</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</a></li>
-<li><a href="module-04.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
-<li><a href="module-04.html#43-tlb-miss-page-walk-et-shootdowns">4.3 TLB miss, page walk et shootdowns</a></li>
-<li><a href="module-04.html#44-pages-geantes-thp-hugetlbfs-1-go">4.4 Pages géantes : THP, hugetlbfs, 1 Go</a></li>
-<li><a href="module-04.html#45-diagnostic-et-mesure">4.5 Diagnostic et mesure</a></li>
-<li><a href="module-04.html#46-tp-3-tlb-4-ko-2-mo-et-1-go">4.6 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : NUMA, allocation et politiques mémoire</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
-<li><a href="module-05.html#52-first-touch-le-pare-feu-de-lallocation">5.2 First-touch : le pare-feu de l&#x27;allocation</a></li>
-<li><a href="module-05.html#53-les-politiques-memoire-linux">5.3 Les politiques mémoire Linux</a></li>
-<li><a href="module-05.html#54-allocateurs-et-pools">5.4 Allocateurs et pools</a></li>
-<li><a href="module-05.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
-<li><a href="module-05.html#56-tp-4-numa-first-touch-et-politiques-memoire">5.6 TP 4 : NUMA, first-touch et politiques mémoire</a></li>
-<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 6 : Ordonnancement, isolation et interruptions</a>
 <ul class="toc-sub">
-<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</a></li>
-<li><a href="#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
-<li><a href="#63-isolation-isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
-<li><a href="#64-interruptions-reseau-et-routage-irq">6.4 Interruptions réseau et routage IRQ</a></li>
-<li><a href="#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
-<li><a href="#66-tp-5-isoler-un-cur-et-mesurer-le-bruit">6.6 TP 5 : Isoler un cœur et mesurer le bruit</a></li>
-<li><a href="#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Fréquence, énergie, BIOS et politiques CPU</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
-<li><a href="module-07.html#72-governors-et-reglages">7.2 Governors et réglages</a></li>
-<li><a href="module-07.html#73-biosuefi-les-reglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
-<li><a href="module-07.html#74-mitigations-cpu-et-securite">7.4 Mitigations CPU et sécurité</a></li>
-<li><a href="module-07.html#75-mesurer-frequence-energie-et-stabilite">7.5 Mesurer fréquence, énergie et stabilité</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Cohérence, concurrence et communication inter-cœurs</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
-<li><a href="module-08.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
-<li><a href="module-08.html#83-anneau-spsc-implementation">8.3 Anneau SPSC : implémentation</a></li>
-<li><a href="module-08.html#84-latence-et-debit-de-communication-entre-curs">8.4 Latence et débit de communication entre cœurs</a></li>
-<li><a href="module-08.html#85-tp-associe-mesurer-un-anneau-spsc">8.5 TP associé : Mesurer un anneau SPSC</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Mesure, profilage et chasse aux latences</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
-<li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
-<li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
-<li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="module-09.html#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique : préparer un binaire pour perf</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Concevoir et exploiter un chemin critique HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-du-besoin-metier-au-budget">10.1 Du besoin métier au budget</a></li>
-<li><a href="module-10.html#102-architecture-de-reference">10.2 Architecture de référence</a></li>
-<li><a href="module-10.html#103-tp-6-audit-serveur-et-budget-tick-to-trade">10.3 TP 6 : Audit serveur et budget tick-to-trade</a></li>
-<li><a href="module-10.html#104-exploitation-et-suite">10.4 Exploitation et suite</a></li>
-<li><a href="module-10.html#105-verifiez-votre-comprehension">10.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : CPU &amp; HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-daudit-dun-serveur-de-latence">B.1 Checklist d&#x27;audit d&#x27;un serveur de latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-pics-de-latence">B.3 Runbook d&#x27;incident « pics de latence »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-modele-de-budget-tick-to-trade">B.5 Modèle de budget tick-to-trade</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#manuels-et-documentation-constructeur">Manuels et documentation constructeur</a></li>
-<li><a href="annexe-c.html#livres">Livres</a></li>
-<li><a href="annexe-c.html#documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</a></li>
-<li><a href="annexe-c.html#modele-memoire-et-langages">Modèle mémoire et langages</a></li>
-<li><a href="annexe-c.html#articles-et-conferences">Articles et conférences</a></li>
-<li><a href="annexe-c.html#normes-securite-et-conformite">Normes, sécurité et conformité</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire, ordres de grandeur et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-formules-utiles">D.2 Formules utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-commandes">D.3 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d4-fichiers-et-parametres-cles">D.4 Fichiers et paramètres clés</a></li>
-<li><a href="annexe-d.html#d5-regles-de-decision-rapides">D.5 Règles de décision rapides</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-banc-de-mesure-de-latence-et-histogramme">E.1 TP 1 : Banc de mesure de latence et histogramme</a></li>
-<li><a href="annexe-e.html#e2-tp-2-cache-alignement-et-false-sharing">E.2 TP 2 : Cache, alignement et false sharing</a></li>
-<li><a href="annexe-e.html#e3-tp-3-tlb-4-ko-2-mo-et-1-go">E.3 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go</a></li>
-<li><a href="annexe-e.html#e4-tp-4-numa-first-touch-et-politiques">E.4 TP 4 : NUMA, first-touch et politiques</a></li>
-<li><a href="annexe-e.html#e5-tp-5-isolation-bruit-et-irq">E.5 TP 5 : Isolation, bruit et IRQ</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-budget-tick-to-trade">E.6 TP 6 : Audit et budget tick-to-trade</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : hft-cpu</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Ordonnancement, isolation et interruptions</span></p>
-<h1 id="module-6-ordonnancement-isolation-et-interruptions">Module 6 : Ordonnancement, isolation et interruptions</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</a></li>
-<li><a href="#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
-<li><a href="#63-isolation-isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
-<li><a href="#64-interruptions-reseau-et-routage-irq">6.4 Interruptions réseau et routage IRQ</a></li>
-<li><a href="#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
-<li><a href="#66-tp-5-isoler-un-cur-et-mesurer-le-bruit">6.6 TP 5 : Isoler un cœur et mesurer le bruit</a></li>
-<li><a href="#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Ordonnancement, isolation et interruptions</span></p>
+    <h1>Module 6 : Ordonnancement, isolation et interruptions</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--1-le-problème">1. Le problème</h2>
+<p>Un thread critique ne s'exécute jamais seul : il partage son cœur avec l'ordonnanceur, les interruptions matérielles, les softirqs, les threads noyau et le tick du système. Même un code parfaitement optimisé produit une queue de latence inacceptable s'il subit une IRQ réseau mal routée, une migration ou un réveil de kworker. Ce chapitre décrit ce qui peut interrompre un thread, les modèles d'ordonnancement Linux, les mécanismes d'isolation (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>), le routage des IRQ et les méthodes pour mesurer le bruit résiduel. L'objectif est de distinguer <strong>isolation</strong> (ne pas être dérangé) et <strong>ordonnancement</strong> (être choisi au bon moment) : les deux sont nécessaires.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : un thread critique partage son cœur avec IRQ, softirqs, kthreads, tick et ordonnanceur ; le coût d'une interruption inclut les caches et le TLB froids ; <code>isolcpus</code>, <code>nohz_full</code> et <code>rcu_nocbs</code> vont ensemble et se vérifient par la mesure ; les IRQ et <code>irqbalance</code> doivent être routés hors du cœur critique ; et <code>cyclictest</code>, <code>ftrace</code>/<code>bpftrace</code> et un banc de bout en bout sont nécessaires pour prouver le silence obtenu.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/ordonnancement.svg" alt="Ordonnancement, interruptions et cœur isolé" loading="lazy"><figcaption>Ordonnancement, interruptions et cœur isolé</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>7.1 Ce qui peut interrompre votre thread</strong></li>
+<li><strong>7.2 Ordonnancement Linux en bref</strong></li>
+<li><strong>7.3 Isolation : <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code></strong></li>
+<li><strong>7.4 Interruptions réseau et routage IRQ</strong></li>
+<li><strong>7.5 Mesurer le bruit et conclure</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-06--71-ce-qui-peut-interrompre-votre-thread">7.1 Ce qui peut interrompre votre thread</h3>
+<p>Sur un cœur donné, un thread subit plusieurs familles d'événements. Les <strong>interruptions matérielles</strong> (IRQ) proviennent du réseau, du stockage, des timers et des <strong>IPI</strong> (<em>Inter-Processor Interrupts</em>) envoyées par d'autres cœurs (réveil, TLB shootdown, arrêt). Les <strong>NMI</strong> (<em>Non-Maskable Interrupts</em>) sont utilisées par le noyau et le PMU ; les <strong>SMI</strong> (<em>System Management Interrupts</em>) sont des interruptions du firmware (gestion thermique, BMC) totalement invisibles au noyau et capables de geler tous les cœurs pendant des microsecondes ou plus. Les <strong>softirqs</strong> et tasklets traitent le réseau, le block, les timers et RCU de manière différée, soit au retour d'IRQ, soit dans <code>ksoftirqd/N</code>. Les <strong>kthreads</strong> (<code>kworker</code>, <code>ksoftirqd</code>, <code>rcuop</code>, <code>rcuc</code>, <code>khugepaged</code>, <code>kcompactd</code>, <code>migration</code>, watchdog) peuvent être réveillés sur le cœur critique. Enfin viennent les <strong>réveils de threads</strong> et préemptions par l'ordonnanceur, les <strong>défauts</strong> (page fault, TLB shootdown, allocation) et les effets de la <strong>virtualisation</strong> (steal time, co-tenants).</p>
+<p>Le coût d'une interruption dépasse largement la durée du gestionnaire. Quand une IRQ arrive, le matériel sauve un contexte minimal, saute vers le vecteur, le noyau exécute le top-half puis éventuellement un softirq, et revient. Le thread perd non seulement les cycles du gestionnaire, mais aussi la chaleur de son état : des lignes L1/L2 et des entrées TLB peuvent être évincées par le code du noyau, le prédicteur de branche a été entraîné sur un autre flux et le pipeline a été vidé. Un scénario typique : un thread traite un paquet en 400 ns, une IRQ réseau sur le même cœur dure 2 µs, puis le thread reprend et paie 1 µs de cache froid ; le pic observé est de 3,4 µs alors que le gestionnaire ne représente que 2 µs. Un <strong>context switch</strong> coûte de même bien plus que les quelques centaines de cycles de sauvegarde des registres dès qu'on inclut le TLB, les caches et la prédiction.</p>
+<p>Suivons le chemin d'un paquet réseau jusqu'au réveil d'un thread endormi. La NIC écrit le paquet en mémoire par <strong>DMA</strong> (<em>Direct Memory Access</em>) et met à jour un descripteur dans un anneau. Elle émet une interruption <strong>MSI-X</strong> sur un vecteur routé vers un cœur : si c'est le cœur critique, la préemption est immédiate. Le top-half du pilote acquitte l'interruption et planifie un softirq <code>NET_RX</code>. Celui-ci s'exécute au retour d'IRQ ou dans <code>ksoftirqd</code>, parcourt les descripteurs, construit les <code>sk_buff</code> et remonte la pile jusqu'à <code>wake_up_process</code>. L'ordonnanceur rend le thread runnable, éventuellement envoie une IPI de reschedule vers le cœur cible, puis un context switch restaure le thread. La latence de bout en bout inclut toute cette chaîne, plus le cache froid au retour : sur un serveur chargé, elle dépasse facilement plusieurs microsecondes et sa queue dépend des IRQ et kthreads concurrents.</p>
+<p>Le <strong>polling</strong> court-circuite les étapes d'interruption et de réveil : le thread lit directement les complétions dans l'anneau DMA (DPDK, AF_XDP, <code>SO_BUSY_POLL</code>, <code>io_uring</code> avec <code>SQPOLL</code>). Il consomme 100 % d'un cœur mais supprime une file et un context switch. Le choix n'est pas idéologique : sur un flux rare, le polling gaspille un cœur ; sur un flux critique à forte fréquence, il retire un étage entier de la queue. Mesurez les deux modèles avec la distribution complète, pas seulement la moyenne.</p>
+<h3 id="module-06--72-ordonnancement-linux-en-bref">7.2 Ordonnancement Linux en bref</h3>
+<p>Linux utilise <strong>CFS/EEVDF</strong> pour les tâches normales (<code>SCHED_OTHER</code>) : équité proportionnelle au poids (<code>nice</code> de -20 à 19) et échéances virtuelles pour EEVDF. Un thread runnable attend un cœur ; plus il y a de threads runnables que de cœurs, plus l'attente et le jitter augmentent. Les classes temps réel sont <code>SCHED_FIFO</code> (priorité stricte 1 à 99, le thread reste jusqu'à blocage, <code>sched_yield</code> ou préemption par plus prioritaire), <code>SCHED_RR</code> (même logique avec quantum) et <code>SCHED_DEADLINE</code> (budget <code>sched_runtime</code> par <code>sched_period</code> et échéance <code>sched_deadline</code>). Un thread <code>SCHED_FIFO</code> de priorité 80 s'exécute avant un <code>SCHED_OTHER</code> et avant un <code>SCHED_FIFO</code> de priorité 50 ; il peut affamer le système s'il ne dort jamais.</p>
+<p>Deux détails piègent souvent les déploiements. D'abord, le noyau limite par défaut le temps réel via <code>sched_rt_runtime_us</code> et <code>sched_rt_period_us</code> (souvent 950 ms sur 1 s) : un thread temps réel qui consomme 100 % d'un cœur peut être <strong>throttlé</strong> périodiquement, produisant une pause exactement là où on ne l'attendait pas. Vérifiez <code>/proc/sys/kernel/sched_rt_runtime_us</code> ; désactiver cette protection (<code>-1</code>) supprime le garde-fou et exige un watchdog externe et un mécanisme de sortie sûr. Ensuite, un cgroup avec <code>cpu.max</code> peut throttler aussi un thread temps réel ; ne limitez pas le cgroup du cœur critique. Un <code>SCHED_DEADLINE</code> n'est pas un temps réel dur de microcontrôleur : Linux standard ne garantit pas une borne absolue de latence d'IRQ.</p>
+<p>Les modèles HFT typiques sont au nombre de quatre. Le <strong>busy-poll épinglé</strong> en <code>SCHED_FIFO</code> (souvent priorité 50 à 80) sur un cœur isolé, qui poll la NIC ou une file sans dormir : c'est le plus déterministe, au prix d'un cœur par thread et d'une consommation élevée ; il exige un mécanisme d'arrêt sûr (watchdog, signal) car un blocage dans la boucle peut geler le cœur. Le <strong>réveil par IRQ</strong> est plus économe mais paie la chaîne ISR → softirq → wake-up → context switch, variable et plus lente. Le <strong>temps réel périodique</strong> (<code>SCHED_DEADLINE</code>) sert aux tâches avec budget et WCET connu. Le modèle <strong>hybride</strong> place I/O, logique non critique et supervision sur des cœurs partagés, et le chemin critique sur des cœurs isolés reliés par des anneaux sans verrou. Dans tous les cas : un cœur isolé = un thread critique ; pas d'appel bloquant, pas de verrou, pas d'allocation, pas de <code>print</code>, pas d'exception sur le hot path ; et <code>mlockall</code> pour éviter un défaut de page ou un swap dans un thread temps réel.</p>
+<h3 id="module-06--73-isolation--isolcpus-nohz_full-rcu_nocbs">7.3 Isolation : <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code></h3>
+<p>L'isolation se configure surtout par les paramètres de ligne de commande du noyau (GRUB), complétés à chaud par l'affinité et les cgroups. Quatre paramètres forment un ensemble cohérent. <strong><code>isolcpus=2-7</code></strong> retire les CPU listés de l'ordonnanceur général : les tâches normales n'y sont plus placées automatiquement, mais vos threads critiques doivent être <strong>épinglés explicitement</strong> (<code>taskset</code>, <code>sched_setaffinity</code>, cpuset). <strong><code>nohz_full=2-7</code></strong> arrête le tick périodique sur ces CPU lorsqu'une seule tâche utilisateur exécutable y tourne ; si un kthread, une IRQ ou une seconde tâche apparaît, le tick peut se réactiver. <strong><code>rcu_nocbs=2-7</code></strong> déporte les callbacks RCU vers des threads <code>rcuop</code>/<code>rcuoc</code> qui tournent ailleurs. <strong><code>irqaffinity=0-1</code></strong> oriente les IRQ et les threads noyau non affinités par défaut vers les CPU non isolés.</p>
+<pre><code class="language-text">GRUB_CMDLINE_LINUX=&quot;... isolcpus=2-7 nohz_full=2-7 rcu_nocbs=2-7 irqaffinity=0-1 \
+  processor.max_cstate=1 intel_idle.max_cstate=1&quot;
+</code></pre>
+<p>Cette ligne est un exemple à adapter, pas une recette universelle : gardez toujours un ou deux cœurs non isolés pour le noyau, les IRQ et l'administration, et vérifiez la documentation de votre version de noyau, car les combinaisons et sous-options évoluent. <code>isolcpus</code> seul n'isole ni les IRQ, ni les timers, ni certains kthreads ; <code>nohz_full</code> sans <code>rcu_nocbs</code> laisse des callbacks RCU réveiller le cœur ; <code>nohz_full</code> avec une IRQ mal routée réactive le tick en continu. Le noyau a aussi des kthreads non déportables ou liés à des sous-systèmes (watchdogs, <code>khugepaged</code>, <code>kcompactd</code>) : vérifiez leur affinité ou désactivez ce qui n'est pas nécessaire avec discernement.</p>
+<p>La vérification est plus importante que la configuration :</p>
+<pre><code class="language-bash">cat /proc/cmdline
+cat /sys/devices/system/cpu/isolated
+cat /sys/devices/system/cpu/nohz_full
+ps -eo pid,psr,cls,rtprio,comm | grep -E 'rcu|migration|watchdog|ksoftirqd'
+grep -E 'timer|eth|mlx|nvme' /proc/interrupts
+</code></pre>
+<p>Lisez le résultat avec méfiance : <code>ps -eo psr</code> liste le dernier CPU d'exécution, pas une garantie, mais un <code>psr</code> égal au cœur isolé pour un kthread est un signal d'alerte. <code>nohz_full</code> effectif se voit dans les compteurs <code>timer</code> par CPU de <code>/proc/interrupts</code> et dans <code>/sys/devices/system/cpu/nohz_full</code>. Les profils <code>tuned</code> (<code>latency-performance</code>, <code>realtime</code>, <code>network-latency</code>) donnent une base (governor, THP, swappiness, IRQ), mais il faut inspecter ce qu'ils modifient et mesurer : un profil générique ne remplace pas une configuration testée pour votre NIC, CPU et BIOS. <code>nmi_watchdog=0</code> supprime des NMI périodiques au prix d'une moindre détection de blocages ; ne désactivez pas toute surveillance en production sans plan de reprise.</p>
+<h3 id="module-06--74-interruptions-réseau-et-routage-irq">7.4 Interruptions réseau et routage IRQ</h3>
+<p>Pour qu'une NIC alimente un thread sur un cœur isolé, plusieurs architectures coexistent. En <strong>polling pur</strong>, le thread lit les complétions sans IRQ : DPDK, AF_XDP zéro-copie avec <code>XDP_TX</code>/<code>XDP_REDIRECT</code>, <code>SO_BUSY_POLL</code> (à régler avec <code>net.core.busy_poll</code> et <code>net.core.busy_read</code>, si le pilote expose <code>ndo_busy_poll</code>), ou <code>io_uring</code> en mode <code>SQPOLL</code>. En <strong>IRQ classique</strong>, la NIC émet des MSI-X routées vers un cœur choisi : déplacez-les hors du cœur critique en écrivant dans <code>/proc/irq/&lt;n&gt;/smp_affinity_list</code> (ou via <code>irqbalance</code> configuré, ou <code>ethtool -X</code>/<code>-L</code> pour les files RSS et les queues). Vérifiez que la NIC, ses queues et le cœur choisi sont sur le bon nœud NUMA.</p>
+<p>Attention à l'affinité automatique : <code>irqbalance</code> peut déplacer des IRQ après un réveil ou un changement de charge ; sur une machine HFT, on le désactive ou on le confine. Les IRQ des autres périphériques (NVMe, USB, management, BMC) doivent aussi être écartées des cœurs critiques. Le <strong>RPS/RFS</strong> et le <strong>XPS</strong> peuvent répartir ou orienter le traitement réseau ; ils sont utiles sur des serveurs généralistes mais ajoutent des IPI et de la variabilité quand on cherche un chemin dédié. Enfin, le <strong>timer tick</strong> lui-même est une IRQ : <code>nohz_full</code> le supprime sur un cœur avec une seule tâche utilisateur, à condition que rien d'autre n'y tourne.</p>
+<h3 id="module-06--75-mesurer-le-bruit-et-conclure">7.5 Mesurer le bruit et conclure</h3>
+<p>Le bruit résiduel se mesure de plusieurs façons complémentaires. <code>cyclictest -t 1 -p 80 -a &lt;cpu&gt; -i 1000 -m -n -D 60</code> mesure l'écart entre réveil attendu et réveil réel d'un thread temps réel périodique : c'est le test de référence pour voir la latence d'interruption et de réveil. Un banc applicatif instrumenté mesure la latence par événement (p50, p99, p99.9, max) et doit être comparé à <code>cyclictest</code>. <code>/proc/interrupts</code>, <code>/proc/softirqs</code> et <code>/proc/sched_debug</code> montrent l'activité par CPU ; <code>ftrace</code>/<code>trace-cmd</code> et <code>bpftrace</code> tracent <code>irq</code>, <code>softirq</code>, <code>sched_switch</code>, <code>timer</code> et les kthreads pour identifier l'origine d'un pic. <code>perf stat</code> indique les context switches et migrations ; <code>dmesg -T</code> révèle erreurs, throttling, SMI ou événements firmware ; <code>turbostat</code> surveille fréquence et C-states.</p>
+<p>Méthode : (1) définir la cible (par exemple p99.9 &lt; 20 µs) et le scénario de charge ; (2) isoler le cœur, épingler le thread, router les IRQ et les kthreads hors du cœur ; (3) mesurer <code>cyclictest</code> et le banc applicatif sur plusieurs minutes, avec et sans charge ; (4) corréler chaque pic avec une trace ou un compteur ; (5) corriger une cause à la fois et documenter ; (6) vérifier après redémarrage et après mise à jour (le BIOS, le noyau ou un service peut réintroduire du bruit). Le TP 5 du cours isole un cœur et compare le bruit avec et sans réglages.</p>
+<p>Pièges fréquents : isoler un cœur avec <code>isolcpus</code> et croire que plus rien ne l'interrompt (IRQ, timers, RCU et IPI continuent) ; oublier de désactiver <code>irqbalance</code> ou de vérifier <code>/proc/irq/*/smp_affinity_list</code> ; ne pas épingler le thread sur le cœur isolé ; laisser un service de supervision ou un collecteur de métriques tourner sur le cœur critique ; oublier le throttling temps réel (<code>sched_rt_runtime_us</code>) ou un cgroup <code>cpu.max</code> ; mesurer le code utilisateur seul et attribuer au code une latence venue du noyau ; ou désactiver tous les C-states et chauffer le paquet au point de déclencher du throttling (Module 8). Un dernier piège : les TLB shootdowns et les IPI de réveil ne respectent pas <code>isolcpus</code>, et un processus mono-thread qui modifie ses mappings peut perturber un autre thread du même processus.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre le cycle de vie d'un thread Linux : états, réveil, migration, préemption, steal time.</li>
+<li>Choisir un modèle d'exécution déterministe : thread épinglé, boucle de polling, ordonnanceur temps réel ou <code>SCHED_DEADLINE</code>.</li>
+<li>Isoler des cœurs avec <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>, <code>TUNED</code> et vérifier l'absence de bruit.</li>
+<li>Router les interruptions (IRQ, timers) et configurer un noyau/BIOS adapté à la latence.</li>
+<li>Mesurer et diagnostiquer les perturbations : <code>ftrace</code>, <code>trace-cmd</code>, <code>cyclictest</code>, <code>/proc/interrupts</code>, <code>softirqs</code>.</li>
+<li>Réaliser le TP 5 : isoler un cœur et mesurer le bruit résiduel.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>6.6 TP 5 : Isoler un cœur et mesurer le bruit</strong> — configurer un cœur isolé (dans une VM ou sur une machine de test), épingler un thread temps réel et mesurer la latence résiduelle avec <code>cyclictest</code>, puis identifier les sources de bruit.</li>
+<li>Étapes : Programme complet prêt à copier</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>isolcpus</code> ne suffit-il pas à garantir un cœur silencieux ?</li>
+<li>Quelle est la différence entre un thread temps réel réveillé et un thread qui poll ?</li>
+<li>À quoi servent <code>nohz_full</code> et <code>rcu_nocbs</code>, et pourquoi vont-ils souvent ensemble ?</li>
+<li>Pourquoi un TLB shootdown peut-il perturber un cœur isolé ?</li>
+<li>Comment <code>SO_BUSY_POLL</code>/<code>io_uring</code> SQPOLL changent-ils le chemin d'interruption, et quels sont leurs coûts ?</li>
+<li>Comment vérifier qu'aucune IRQ n'arrive sur votre cœur critique ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que <code>isolcpus</code> ne retire que le placement automatique des tâches :</p>
+<ul>
+<li>Les IRQ, timers, kthreads, RCU et IPI peuvent encore s'exécuter sur ces cœurs, et il faut une configuration complémentaire (affinité IRQ, <code>nohz_full</code>, <code>rcu_nocbs</code>, etc.).</li>
+</ul>
+</li>
+<li>
+<p>Un thread réveillé dort jusqu'à une IRQ/timer, ce qui ajoute la latence de réveil, du scheduler et des caches froids :</p>
+<ul>
+<li>Un thread qui poll reste actif, supprime ce coût mais consomme 100 % d'un cœur et nécessite une sortie sûre.</li>
+</ul>
+</li>
+<li>
+<p><code>nohz_full</code> arrête le tick sur les cœurs isolés pour éliminer les interruptions de timer :</p>
+<ul>
+<li><code>rcu_nocbs</code> déporte les callbacks RCU sur des kthreads dédiés pour que ces cœurs ne soient pas réveillés par RCU.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'une invalidation de TLB est envoyée par IPI aux cœurs qui ont le mm actif, même isolés :</p>
+<ul>
+<li>Elle survient lors de modifications de mappings (<code>munmap</code>, <code>mprotect</code>, <code>fork</code>, etc.).</li>
+</ul>
+</li>
+<li>
+<p>Ils permettent à l'application de poller la NIC ou les files sans dépendre des IRQ, réduisant la latence de réveil et les interruptions :</p>
+<ul>
+<li>Coûts : CPU brûlé, configuration matérielle/pilote, complexité, et un cœur par flux critique.</li>
+</ul>
+</li>
+<li>
+<p>En regardant <code>/proc/interrupts</code> par CPU, <code>/proc/softirqs</code>, l'affinité des IRQ (<code>/proc/irq/*/smp_affinity_list</code>), et les threads présents sur le cœur (<code>ps -eo psr,cls,comm</code>), complété par du tracing.</p>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Un cœur, un thread critique</strong> : <code>isolcpus</code>, affinité stricte, IRQ ailleurs, kthreads déportés.
+- <strong>Busy-poll</strong> pour la latence minimale ; <strong>réveil</strong> pour l'efficacité ; le choix se mesure.
+- <strong><code>nohz_full</code> + <code>rcu_nocbs</code> + <code>irqaffinity</code></strong> forment un ensemble cohérent ; ne croyez pas qu'un seul paramètre suffise.
+- <strong>Mesurez le bruit résiduel</strong> avec <code>cyclictest</code> et <code>ftrace</code> : l'isolation n'est jamais parfaite, surtout en VM.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre le cycle de vie d'un thread Linux : états, réveil, migration, préemption, steal time.</li>
@@ -258,10 +345,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 2-5 · <strong>TP associé</strong> : TP 5.</p>
-<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-06--detail--60-comprendre-les-concepts">6.0 Comprendre les concepts</h3>
+<h4 id="module-06--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p>Ce module suppose connus les notions de cœur/SMT, d'IRQ (chapitre <strong>Préliminaires</strong>, P.2 et P.9), de cache et de TLB (Modules 3 et 4). Voici le vocabulaire d'ordonnancement et d'isolation utilisé ensuite.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -346,12 +433,12 @@
 <td>outil qui mesure l'écart entre réveil attendu et réveil réel d'un thread temps réel périodique.</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Pourquoi ce module compte.</strong> Un thread critique ne court pas seul : il partage son cœur avec l'ordonnanceur, les IRQ, les softirqs, les kthreads et le tick du noyau. Chaque préemption coûte non seulement le temps du gestionnaire, mais aussi du cache froid, du TLB rechargé et un prédicteur de branche dérouté. Un système dont le code est parfait mais qui reçoit une IRQ réseau de 2 µs sur le cœur critique toutes les millisecondes produit une latence de queue inacceptable. L'isolation et le routage des IRQ ne sont donc pas des « optimisations système » optionnelles : ce sont des conditions pour que les chiffres des modules précédents tiennent en production.</p>
 <p>L'ordonnanceur décide quel thread s'exécute sur quel cœur et pendant combien de temps. Un thread est <strong>runnable</strong> quand il est prêt à s'exécuter mais attend un cœur, et <strong>running</strong> quand il est sur un cœur. Plus le nombre de threads runnables dépasse le nombre de cœurs, plus la latence d'attente augmente et plus le système est imprévisible : c'est la source de <strong>jitter</strong> la plus banale, avant même de parler de code.</p>
 <p>Les ordonnanceurs modernes (EEVDF, CFS) cherchent l'équité et le débit ; le temps réel (SCHED_FIFO, SCHED_RR) privilégie la priorité et la prédictibilité, au prix du risque de faim des autres tâches. L'<strong>affinité</strong> (<code>taskset</code>, <code>cpuset</code>) force un thread sur un ensemble de cœurs, et l'<strong>isolation</strong> (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>) retire des cœurs du travail de fond du noyau. Mais isoler ne suffit pas : les interruptions, les RCU callbacks, les migrations et les IRQ peuvent encore toucher ces cœurs si on ne les configure pas.</p>
 <p>Les <strong>interruptions</strong> sont un autre ordonnanceur implicite. Une NIC qui interrompt le même cœur que le thread critique le préempte ; <code>irqbalance</code> ou l'affinité manuelle des IRQ permettent de les déplacer. Le polling (busy polling, <code>SO_BUSY_POLL</code>) échange du CPU contre de la latence de réveil. Il faut enfin distinguer <strong>isolation</strong> (ne pas être dérangé) et <strong>ordonnancement</strong> (être choisi au bon moment) : un thread temps réel sur un cœur non isolé subira quand même les interruptions. Le module fournit les outils pour observer, mesurer et réduire cette variabilité sans casser la stabilité du système.</p>
-<h2 id="61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</h2>
+<h3 id="module-06--detail--61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</h3>
 <p>Un thread en espace utilisateur croit souvent qu'il s'exécute en continu. En réalité, sur un cœur donné, il subit :</p>
 <ul>
 <li>des <strong>interruptions matérielles</strong> (IRQ) : réseau, stockage, timers, IPI (inter-processor interrupts), NMI ;</li>
@@ -364,7 +451,7 @@
 </ul>
 <p>Chacun de ces événements ajoute des cycles et de la variance. Le but d'un système HFT n'est pas seulement d'avoir une latence moyenne basse, mais de <strong>borner la queue</strong> (p99.9/p99.99) et de comprendre les pics.</p>
 <p>Le coût d'une interruption ne se limite pas à la durée du gestionnaire. Quand une IRQ arrive sur un cœur qui exécute votre thread, le matériel sauve un contexte minimal, saute vers le vecteur, le noyau exécute le gestionnaire (souvent court, mais peut réveiller un softirq ou un thread), puis revient. Le thread critique perd non seulement les cycles du gestionnaire mais aussi la chaleur de ses microarchitectures : les lignes de cache et les entrées TLB de son état courant peuvent être évincées par le code du noyau, le prédicteur de branche a été entraîné sur un autre flux, et le pipeline a été vidé. Au retour, les premiers accès du thread peuvent rater L1/L2 et coûter plus que la durée apparente de l'IRQ. Un scénario typique : un thread de trading traite un paquet en 400 ns, une IRQ réseau arrive sur le même cœur et dure 2 µs, puis le thread reprend et paie 1 µs de cache froid ; le pic observé est de 3,4 µs alors que le gestionnaire ne représentait que 2 µs. C'est pour cette raison que l'on déplace les IRQ hors des cœurs critiques plutôt que de se contenter de les rendre courtes, et que l'on mesure la latence de bout en bout avec les compteurs système en parallèle. Un autre cas est la préemption par l'ordonnanceur : si un thread plus prioritaire devient exécutable, votre thread est désordonné, son contexte sauvegardé, et le retour peut être retardé par la charge des autres cœurs (réveil, migration). Même un context switch « rapide » coûte de l'ordre du microseconde dès qu'on inclut les effets de cache et de TLB, bien plus que les quelques centaines de cycles de la commutation de registres.</p>
-<h3 id="mecanisme-pas-a-pas-dun-paquet-reseau-au-reveil-du-thread">Mécanisme pas à pas : d'un paquet réseau au réveil du thread</h3>
+<h4 id="module-06--detail--mécanisme-pas-à-pas--dun-paquet-réseau-au-réveil-du-thread">Mécanisme pas à pas : d'un paquet réseau au réveil du thread</h4>
 <p>Pour rendre le coût concret, suivons un paquet qui arrive sur une NIC et doit réveiller un thread applicatif endormi (modèle « réveil par IRQ », par opposition au polling du Module 10) :</p>
 <ol>
 <li><strong>DMA</strong> : la NIC écrit le paquet dans un buffer de réception en mémoire, sans CPU ; un descripteur est mis à jour dans un anneau.</li>
@@ -377,7 +464,7 @@
 </ol>
 <p>Le <strong>polling</strong> court-circuite les étapes 2 à 5 : le thread lit directement les complétions dans l'anneau DMA fourni par le pilote, sans IRQ ni réveil. En échange, il consomme 100 % d'un cœur et exige que la NIC/pilote supporte le mode (AF_XDP, DPDK, <code>SO_BUSY_POLL</code> selon le cas). Le choix n'est pas idéologique : sur un flux critique à forte fréquence, le polling supprime une queue entière ; sur un flux rare, il gaspille un cœur. Mesurez la latence de bout en bout et le coût opérationnel des deux modèles.</p>
 <p><strong>Erreur fréquente</strong> : isoler un cœur avec <code>isolcpus</code> puis croire que rien ne l'interrompt. <code>isolcpus</code> ne déplace ni les IRQ, ni les timers, ni les kthreads, ni les callbacks RCU, et les IPI de TLB shootdown arrivent quand même. Autre erreur : mesurer le code utilisateur seul et attribuer au code une latence qui vient en réalité d'une IRQ réseau mal routée ou d'un kworker. <strong>Lien HFT</strong> : un cœur critique doit être épinglé, isolé, sans IRQ, sans kthread et sur un thread qui poll ou qui est réveillé par un chemin maîtrisé ; chaque élément retiré réduit la queue.</p>
-<h2 id="62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</h2>
+<h3 id="module-06--detail--62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</h3>
 <p>Linux utilise <strong>CFS/EEVDF</strong> pour les tâches normales (<code>SCHED_OTHER</code>), un ordonnanceur équitable qui vise la répartition du CPU. Il existe des classes temps réel POSIX (<code>SCHED_FIFO</code>, <code>SCHED_RR</code>) et <code>SCHED_DEADLINE</code> (budget de temps d'exécution par période). Points clés :</p>
 <ul>
 <li><strong>Priorités</strong> : <code>nice</code> (-20..19) pour <code>SCHED_OTHER</code> ; priorités 1..99 pour <code>SCHED_FIFO</code>/<code>SCHED_RR</code> ; <code>SCHED_DEADLINE</code> ignore la priorité (<code>sched_priority</code> doit valoir <code>0</code>) et se règle avec <code>sched_runtime</code>/<code>sched_deadline</code>/<code>sched_period</code>.</li>
@@ -402,7 +489,7 @@
 <li>Pour un thread <code>SCHED_FIFO</code> qui poll, prévoir un mécanisme de sortie sûr (watchdog externe, signal de terminaison) : un blocage dans une boucle temps réel peut geler un cœur.</li>
 <li><code>SCHED_FIFO</code> sans <code>mlock</code> : un défaut de page ou un swap peut bloquer le thread temps réel.</li>
 </ul>
-<h2 id="63-isolation-isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code></h2>
+<h3 id="module-06--detail--63-isolation--isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code></h3>
 <p>L'isolation se configure typiquement via les paramètres de ligne de commande du noyau (GRUB) et, à chaud, via affinité/cgroups.</p>
 <ul>
 <li><strong><code>isolcpus=2-7</code></strong> : retire les CPU listés de l'ordonnanceur général ; les tâches normales ne sont pas placées dessus automatiquement. Vous devez explicitement épingler les threads critiques avec <code>taskset</code>/<code>sched_setaffinity</code>. Les IRQ ne sont pas automatiquement déplacées ! <code>isolcpus</code> seul n'isole ni les IRQ, ni les timers, ni certains kthreads.</li>
@@ -438,7 +525,7 @@ ps -eo pid,psr,cls,rtprio,comm | grep -E 'rcu|migration|watchdog'
 <p><strong><code>TUNED</code> et <code>tuned-adm</code></strong> : Ubuntu/RHEL disposent de profils (<code>latency-performance</code>, <code>realtime</code>, <code>network-latency</code>) qui ajustent governor, THP, <code>vm.swappiness</code>, <code>sched_*</code>, IRQ, C-states. Ils offrent une base, mais un profil générique ne remplace pas une configuration testée pour votre NIC/CPU/BIOS. Inspectez ce que fait le profil (<code>tuned-adm profile_info</code>, fichiers <code>/usr/lib/tuned/...</code>) et mesurez.</p>
 <p><strong>Cgroups</strong> : <code>cpuset.cpus</code>/<code>cpuset.mems</code> réservent des cœurs/nœuds à un service ; <code>cpu.max</code> limite la bande passante CPU. Pour du temps réel, <code>cpuset</code> et affinité sont plus importants que <code>cpu.weight</code> (CFS). Un <code>SCHED_FIFO</code> dans un cgroup avec <code>cpu.max</code> peut être throttlé, ce qui est indésirable : ne limitez pas le cgroup critique en CPU.</p>
 <p><strong>Watchdogs et NMI</strong> : <code>nmi_watchdog=0</code> (ou désactivation via sysctl si supportée) supprime les NMI périodiques de surveillance, au prix de la perte de détection de certains blocages ; <code>hung_task</code> et <code>watchdog</code> peuvent être réglés, mais ne désactivez pas toute surveillance sur un système de production sans plan de reprise.</p>
-<h2 id="64-interruptions-reseau-et-routage-irq">6.4 Interruptions réseau et routage IRQ</h2>
+<h3 id="module-06--detail--64-interruptions-réseau-et-routage-irq">6.4 Interruptions réseau et routage IRQ</h3>
 <p>Pour qu'une NIC réveille ou alimente un thread sur le cœur isolé, plusieurs options :</p>
 <ul>
 <li><strong>Polling pur</strong> (<code>io_uring</code> avec <code>IORING_SETUP_SQPOLL</code>, <code>SO_BUSY_POLL</code>, <code>AF_XDP</code> en mode zéro-copie et polling) : le thread lit les complétions sans IRQ. <code>SO_BUSY_POLL</code> demande à la pile réseau de poller la NIC pendant un temps donné après un paquet ; il faut régler <code>sysctl net.core.busy_poll</code> et <code>busy_read</code>, et que le pilote supporte <code>ndo_busy_poll</code>. Coût CPU, gain de latence.</li>
@@ -457,7 +544,7 @@ watch -n1 'cat /proc/interrupts | grep -E &quot;eth|nvme|virtio&quot;'
 <p>Le chemin d'une réception réseau illustre pourquoi le réglage des IRQ est un compromis. Le paquet arrive dans le FIFO de la NIC, le moteur DMA l'écrit dans un buffer de réception, puis la NIC lève une interruption MSI-X sur le vecteur configuré ; le numéro de vecteur détermine le cœur qui exécute le gestionnaire. Le pilote entre dans son gestionnaire, masque éventuellement l'interruption, planifie un softirq <code>NET_RX</code> et retourne ; le softirq est exécuté plus tard, sur le même cœur ou sur un <code>ksoftirqd</code>, il parcourt les descripteurs, construit une <code>sk_buff</code>, la remonte dans la pile et réveille le socket ou le thread applicatif. Chaque étape ajoute de la latence et peut être déportée ou coalescée. Les paramètres de coalescence (<code>ethtool -c</code>) regroupent plusieurs paquets par interruption pour économiser du CPU : c'est excellent pour le débit, néfaste pour la latence du premier paquet d'une rafale. Avec <code>SO_BUSY_POLL</code>, le thread qui attend des données fait lui-même du polling dans le pilote pendant un budget de temps, ce qui court-circuite une partie de la chaîne mais consomme du CPU et nécessite le support <code>ndo_busy_poll</code> du pilote. Avec <code>io_uring</code> en mode <code>SQPOLL</code>, un thread noyau poll les soumissions et les complétions ; le coût est déplacé vers ce thread et la configuration devient plus complexe. Avec le kernel bypass (AF_XDP zéro-copie, DPDK, Onload), le paquet est traité directement dans l'espace utilisateur à partir d'anneaux DMA, sans passage par la pile noyau ni réveil de socket ; en échange, l'application doit gérer la configuration de la NIC, les files, les descripteurs et la mémoire, et le support dépend du matériel et des pilotes. Le choix entre IRQ classique, busy polling et bypass se fait par la mesure de la latence de bout en bout et du coût opérationnel, pas par principe.</p>
 <p><strong>IRQ et TLB shootdowns</strong> : les IPI de shootdown arrivent sur les cœurs qui ont le mm actif, même isolés. Minimisez les changements de mapping, les <code>munmap</code>, les fork, les <code>mprotect</code>. Pour un processus mono-thread sur un cœur isolé, évitez de partager son mm avec des threads qui modifient les mappings.</p>
 <p><strong><code>irqbalance</code> et pinning</strong> : si vous isolez des cœurs, retirez-les de <code>IRQBALANCE_BANNED_CPUS</code> ou désactivez <code>irqbalance</code> et appliquez votre propre mapping. Vérifiez la cohérence après redémarrage (systemd units, scripts d'init) et après toute mise à jour du noyau.</p>
-<h2 id="65-mesurer-les-perturbations">6.5 Mesurer les perturbations</h2>
+<h3 id="module-06--detail--65-mesurer-les-perturbations">6.5 Mesurer les perturbations</h3>
 <p><code>cyclictest</code> est l'outil de référence pour la latence d'un thread temps réel :</p>
 <pre><code class="language-bash">sudo cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 30
   # -p priorité SCHED_FIFO, -a cpu, -i intervalle µs, -m mlock, -n clock_nanosleep, -D durée
@@ -481,7 +568,7 @@ sudo trace-cmd report | head -100
 <li><code>/proc/pressure/cpu</code>, <code>/proc/pressure/memory</code> (PSI) : pression globale.</li>
 <li><code>dmesg | grep -i -E 'mce|thermal|throttl|nmi'</code> : événements matériels.</li>
 </ul>
-<h2 id="66-tp-5-isoler-un-cur-et-mesurer-le-bruit">6.6 TP 5 : Isoler un cœur et mesurer le bruit</h2>
+<h3 id="module-06--detail--66-tp-5--isoler-un-cœur-et-mesurer-le-bruit">6.6 TP 5 : Isoler un cœur et mesurer le bruit</h3>
 <p><strong>Objectif</strong> : configurer un cœur isolé (dans une VM ou sur une machine de test), épingler un thread temps réel et mesurer la latence résiduelle avec <code>cyclictest</code>, puis identifier les sources de bruit.</p>
 <p><strong>Attention</strong> : sur une VM ou un serveur partagé, l'isolation est limitée par l'hyperviseur ; les résultats ne sont pas ceux d'une machine dédiée. Sur une machine physique, les modifications GRUB nécessitent un redémarrage, faites-le sur un système de test, pas sur votre poste de travail principal sans sauvegarde de la configuration.</p>
 <p><strong>But des étapes.</strong> L'étape 1 établit la <strong>baseline sans isolation</strong> : relevez la distribution complète (pas seulement max) et les sources actives (IRQ, kthreads, governor, C-states). Sans cette référence, impossible de savoir ce que l'isolation a changé. L'étape 2 configure l'isolation et vérifie que les paramètres sont réellement actifs après redémarrage ; une option mal orthographiée ou non régénérée donne l'illusion d'une isolation inexistante. L'étape 3 répète exactement la même mesure sur le cœur isolé et compare à la baseline. L'étape 4 corrèle les pics restants avec <code>trace-cmd</code> pour identifier l'événement (IRQ, timer, kthread, migration) plutôt que de deviner. L'étape 5 compare thread réveillé et busy-poll : mesurez la latence <strong>et</strong> la consommation CPU, car le polling n'est pas gratuit.</p>
@@ -506,7 +593,7 @@ sudo trace-cmd report | grep -B5 -A5 'IRQ'
 </code></pre>
 <p><strong>Étape 5 : Comparaison.</strong> Comparez trois scénarios : (a) sans isolation, (b) isolation sans polling (thread réveillé), (c) busy-poll sur cœur isolé (boucle qui lit un compteur/TSC). Expliquez les différences de min/avg/max et de consommation CPU.</p>
 <p><strong>Critères de réussite</strong> : vous avez réduit la latence maximale et le nombre de pics, identifié au moins une source de bruit (IRQ, kthread, timer, migration, hyperviseur), et savez expliquer pourquoi un busy-poll améliore la régularité au prix du CPU.</p>
-<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<h4 id="module-06--detail--programme-complet-prêt-à-copier">Programme complet prêt à copier</h4>
 <p>Ce programme épingle un thread sur un cœur, exécute une charge CPU pure et détecte les trous de planification (temps entre deux observations supérieur à 100 µs). Il ne remplace pas <code>cyclictest</code>, mais il montre le bruit résiduel avec un binaire que vous maîtrisez.</p>
 <pre><code class="language-c">#define _GNU_SOURCE
 #include &lt;sched.h&gt;
@@ -560,7 +647,7 @@ ps -eo pid,psr,cls,rtprio,comm | awk '$2==2'
 grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
 </code></pre>
 <p>Comparez les trois scénarios du TP : sans isolation, avec cœur isolé, puis en temps réel (<code>chrt -f</code>). Un pic est visible si <code>max_gap</code> dépasse nettement la médiane ou si <code>gaps&gt;100us</code> est non nul. Corrélez ensuite les horodatages avec <code>trace-cmd</code> ou <code>perf sched</code> pour trouver la source.</p>
-<h3 id="lecture-pas-a-pas-du-programme-et-des-scenarios">Lecture pas à pas du programme et des scénarios</h3>
+<h4 id="module-06--detail--lecture-pas-à-pas-du-programme-et-des-scénarios">Lecture pas à pas du programme et des scénarios</h4>
 <p><strong>Le programme <code>irq_bench.c</code>.</strong></p>
 <ul>
 <li><code>sched_setaffinity(0, sizeof(set), &amp;set)</code> : épingle le thread appelant (PID 0 = soi) sur le CPU passé en argument. Sans cela, le résultat mélange plusieurs cœurs et les migrations ressemblent à des pics. Le CPU 2 doit exister et être autorisé par votre cgroup cpuset.</li>
@@ -578,8 +665,8 @@ grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
 <li><code>grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head</code> : affiche les compteurs d'IRQ par CPU ; les en-têtes de colonnes donnent les numéros de CPU. Comparez les compteurs avant/après sur votre cœur pour voir si des IRQ y sont arrivées. Une IRQ dont le compteur augmente sur le cœur isolé pendant la mesure doit être déplacée (<code>/proc/irq/&lt;n&gt;/smp_affinity_list</code>) ou le pilote configuré autrement.</li>
 <li><code>trace-cmd record ... -- cyclictest ...</code> puis <code>trace-cmd report | grep -B5 -A5 'IRQ'</code> : cherche les événements d'IRQ autour des pics. <code>-B5 -A5</code> affiche cinq lignes de contexte avant et après ; corrélez les timestamps avec les pics de <code>cyclictest</code>. Si le pic n'a pas d'événement visible (SMI, hyperviseur, throttling), cherchez dans <code>dmesg</code>, la température et <code>turbostat</code> (Module 7).</li>
 </ul>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-06--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -619,8 +706,8 @@ grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
 <td>Governor performance, C-states, monitoring thermique, voir Module 7</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-06--detail--67-vérifiez-votre-compréhension">6.7 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi <code>isolcpus</code> ne suffit-il pas à garantir un cœur silencieux ?</li>
 <li>Quelle est la différence entre un thread temps réel réveillé et un thread qui poll ?</li>
@@ -671,8 +758,8 @@ grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
 - <strong>Busy-poll</strong> pour la latence minimale ; <strong>réveil</strong> pour l'efficacité ; le choix se mesure.
 - <strong><code>nohz_full</code> + <code>rcu_nocbs</code> + <code>irqaffinity</code></strong> forment un ensemble cohérent ; ne croyez pas qu'un seul paramètre suffise.
 - <strong>Mesurez le bruit résiduel</strong> avec <code>cyclictest</code> et <code>ftrace</code> : l'isolation n'est jamais parfaite, surtout en VM.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : NUMA, allocation et politiques mémoire</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Fréquence, énergie, BIOS et politiques CPU →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : NUMA, allocation et politiques mémoire</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Fréquence, énergie, BIOS et politiques CPU →</a></nav>
   </main>
   <p class="print-hint"><strong>CPU &amp; HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

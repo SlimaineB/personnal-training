@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : Observabilité runtime sans agent lourd | Sécurité runtime &amp; observabilité eBPF</title>
-<meta name="description" content="Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime &amp; observabilité eBPF) : Analogie. L&#x27;observabilité classique installe un mouchard sur…">
+<meta name="description" content="Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime &amp; observabilité eBPF) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : Observabilité runtime sans agent lourd | Sécurité runtime &amp; observabilité eBPF">
-<meta property="og:description" content="Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime &amp; observabilité eBPF) : Analogie. L&#x27;observabilité classique installe un mouchard sur…">
+<meta property="og:description" content="Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime &amp; observabilité eBPF) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : Observabilité runtime sans agent lourd | Sécurité runtime &amp; observabilité eBPF">
-<meta name="twitter:description" content="Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime &amp; observabilité eBPF) : Analogie. L&#x27;observabilité classique installe un mouchard sur…">
+<meta name="twitter:description" content="Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime &amp; observabilité eBPF) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Observabilité runtime sans agent lourd", "description": "Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime & observabilité eBPF) : Analogie. L'observabilité classique installe un mouchard sur…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Observabilité runtime sans agent lourd", "description": "Module 2 : Observabilité runtime sans agent lourd (Sécurité runtime & observabilité eBPF) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : Observabilité runtime sans agent lourd", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Sécurité runtime &amp; observabilité eBPF <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,204 +46,218 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : Sécurité runtime &amp; observabilité eBPF</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#avertissement-lab-noyau-privileges-et-donnees">Avertissement lab : noyau, privilèges et données</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-pourquoi-ebpf-pour-la-securite-et-lobservabilite">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
-<li><a href="module-01.html#12-architecture-noyau-espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
-<li><a href="module-01.html#13-hooks-ou-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
-<li><a href="module-01.html#14-maps-et-communication-noyau-utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
-<li><a href="module-01.html#15-btf-et-co-re-portabilite-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
-<li><a href="module-01.html#16-verifier-privileges-et-limites">1.6 Verifier, privilèges et limites</a></li>
-<li><a href="module-01.html#17-tp-1-btf-bpftool-bpftrace-mesure-de-cout-et-nettoyage">1.7 TP 1 : BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
-<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : Observabilité runtime sans agent lourd</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
-<li><a href="#22-outils-bpftrace-bcc-et-au-dela">2.2 Outils : bpftrace, BCC et au-delà</a></li>
-<li><a href="#23-hubble-et-cilium-la-visibilite-reseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
-<li><a href="#24-cout-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</a></li>
-<li><a href="#25-correlation-relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</a></li>
-<li><a href="#26-tp-2-observabilite-latence-appels-systeme-et-flux-reseau">2.6 TP 2 : Observabilité latence, appels système et flux réseau</a></li>
-<li><a href="#27-quiz">2.7 Quiz</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Détection comportementale avec Falco</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-architecture-de-falco">3.1 Architecture de Falco</a></li>
-<li><a href="module-03.html#32-regles-macros-listes-priorites-et-exceptions">3.2 Règles, macros, listes, priorités et exceptions</a></li>
-<li><a href="module-03.html#33-tuning-faux-positifs-et-integration-des-alertes">3.3 Tuning, faux positifs et intégration des alertes</a></li>
-<li><a href="module-03.html#34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">3.4 TP 3 : Falco sur kind, shell dans un conteneur, règle et exception</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Tetragon : traçage, politiques et enforcement</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-architecture-de-tetragon">4.1 Architecture de Tetragon</a></li>
-<li><a href="module-04.html#42-ecrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
-<li><a href="module-04.html#43-actions-observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
-<li><a href="module-04.html#44-kubernetes-awareness-limites-et-cout">4.4 Kubernetes awareness, limites et coût</a></li>
-<li><a href="module-04.html#45-tp-4-politiques-exec-fichier-reseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 : Politiques exec, fichier, réseau et enforcement sur un processus de test</a></li>
-<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Cilium : réseau, politiques et visibilité eBPF</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
-<li><a href="module-05.html#52-identites-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
-<li><a href="module-05.html#53-l7-dns-et-sorties-maitrisees">5.3 L7, DNS et sorties maîtrisées</a></li>
-<li><a href="module-05.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
-<li><a href="module-05.html#55-hubble-voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
-<li><a href="module-05.html#56-limites-et-pieges">5.6 Limites et pièges</a></li>
-<li><a href="module-05.html#57-tp-5-cilium-sur-kind-l3l4-l7dns-refus-prouve-chiffrement">5.7 TP 5 : Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
-<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Détection, investigation et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-mitre-attck-pour-conteneurs">6.1 MITRE ATT&amp;CK pour conteneurs</a></li>
-<li><a href="module-06.html#62-scenarios-et-compositions-de-detection">6.2 Scénarios et compositions de détection</a></li>
-<li><a href="module-06.html#63-correlation-multi-sources">6.3 Corrélation multi-sources</a></li>
-<li><a href="module-06.html#64-preuves-faux-positifs-et-pieges">6.4 Preuves, faux positifs et pièges</a></li>
-<li><a href="module-06.html#65-confinement-kill-switch-chronologie-et-runbooks">6.5 Confinement, kill switch, chronologie et runbooks</a></li>
-<li><a href="module-06.html#66-tp-6-chaine-dattaque-simulee-detection-croisee-confinement-et-rapport">6.6 TP 6 : Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
-<li><a href="module-06.html#67-quiz">6.7 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Performance, faible latence et exploitation en production</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-ou-part-le-cout-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
-<li><a href="module-07.html#72-ring-buffer-pertes-devenements-et-dimensionnement">7.2 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
-<li><a href="module-07.html#73-cpu-par-cur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</a></li>
-<li><a href="module-07.html#74-tuning-des-hooks-des-filtres-et-des-regles">7.4 Tuning des hooks, des filtres et des règles</a></li>
-<li><a href="module-07.html#75-deploiement-progressif-slo-et-cout">7.5 Déploiement progressif, SLO et coût</a></li>
-<li><a href="module-07.html#76-quiz">7.6 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Projet : plateforme de détection et réponse</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-multi-tenant-cilium-tetragon-falco-hubble-siem-et-opentelemetry">8.1 Architecture multi-tenant : Cilium, Tetragon, Falco, Hubble, SIEM et OpenTelemetry</a></li>
-<li><a href="module-08.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
-<li><a href="module-08.html#83-pipeline-de-collecte-normalisation-et-correlation-dalertes">8.3 Pipeline de collecte, normalisation et corrélation d&#x27;alertes</a></li>
-<li><a href="module-08.html#84-retention-couts-et-conformite">8.4 Rétention, coûts et conformité</a></li>
-<li><a href="module-08.html#85-slo-metriques-et-exploitation">8.5 SLO, métriques et exploitation</a></li>
-<li><a href="module-08.html#86-ha-dr-et-montee-de-version">8.6 HA, DR et montée de version</a></li>
-<li><a href="module-08.html#87-menaces-angles-morts-et-limites">8.7 Menaces, angles morts et limites</a></li>
-<li><a href="module-08.html#88-preuves-daudit-pour-un-hedge-fund">8.8 Preuves d&#x27;audit pour un hedge fund</a></li>
-<li><a href="module-08.html#89-plan-de-deploiement-rollout-et-rollback">8.9 Plan de déploiement, rollout et rollback</a></li>
-<li><a href="module-08.html#810-enonce-du-projet-final-plateforme-de-detection-et-reponse">8.10 Énoncé du projet final : Plateforme de détection et réponse</a></li>
-<li><a href="module-08.html#811-quiz">8.11 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Sécurité runtime &amp; observabilité eBPF</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-20-points">Partie 1 : Questions courtes (20 points)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-sur-clusterlab-60-points">Partie 2 : Exercices pratiques sur cluster/lab (60 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-20-points">Partie 3 : Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-fondations-ebpf-et-noyau">A.1 Fondations eBPF et noyau</a></li>
-<li><a href="annexe-a.html#a2-hooks-sondes-et-outils-dobservation">A.2 Hooks, sondes et outils d&#x27;observation</a></li>
-<li><a href="annexe-a.html#a3-falco">A.3 Falco</a></li>
-<li><a href="annexe-a.html#a4-tetragon-et-enforcement">A.4 Tetragon et enforcement</a></li>
-<li><a href="annexe-a.html#a5-cilium-hubble-et-reseau">A.5 Cilium, Hubble et réseau</a></li>
-<li><a href="annexe-a.html#a6-conteneurs-kubernetes-et-identite">A.6 Conteneurs, Kubernetes et identité</a></li>
-<li><a href="annexe-a.html#a7-detection-preuve-incident-et-exploitation">A.7 Détection, preuve, incident et exploitation</a></li>
-<li><a href="annexe-a.html#a8-index-alphabetique">A.8 Index alphabétique</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-prerequis-ebpf">B.1 Checklist de prérequis eBPF</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement-falco">B.2 Checklist de déploiement Falco</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-deploiement-tetragon">B.3 Checklist de déploiement Tetragon</a></li>
-<li><a href="annexe-b.html#b4-checklist-de-deploiement-cilium-et-hubble">B.4 Checklist de déploiement Cilium et Hubble</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-durcissement-des-sondes">B.5 Checklist de durcissement des sondes</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-detection-et-de-reponse">B.6 Checklist de détection et de réponse</a></li>
-<li><a href="annexe-b.html#b7-checklist-de-preuves-daudit">B.7 Checklist de preuves d&#x27;audit</a></li>
-<li><a href="annexe-b.html#b8-modeles-yaml">B.8 Modèles YAML</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-ebpf-noyau-linux-et-outils-bas-niveau">C.1 eBPF, noyau Linux et outils bas niveau</a></li>
-<li><a href="annexe-c.html#c2-cilium-tetragon-et-hubble">C.2 Cilium, Tetragon et Hubble</a></li>
-<li><a href="annexe-c.html#c3-falco-et-reponse">C.3 Falco et réponse</a></li>
-<li><a href="annexe-c.html#c4-kubernetes-conteneurs-et-securite-de-la-plateforme">C.4 Kubernetes, conteneurs et sécurité de la plateforme</a></li>
-<li><a href="annexe-c.html#c5-menaces-conformite-et-referentiels">C.5 Menaces, conformité et référentiels</a></li>
-<li><a href="annexe-c.html#c6-sources-complementaires-utiles">C.6 Sources complémentaires utiles</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-diagnostic-du-noyau-btf-et-des-capacites">D.1 Diagnostic du noyau, BTF et des capacités</a></li>
-<li><a href="annexe-d.html#d2-bpftool">D.2 bpftool</a></li>
-<li><a href="annexe-d.html#d3-bpftrace">D.3 bpftrace</a></li>
-<li><a href="annexe-d.html#d4-kubectl">D.4 kubectl</a></li>
-<li><a href="annexe-d.html#d5-resolution-pid-cgroup-conteneur-pod">D.5 Résolution PID / cgroup / conteneur / pod</a></li>
-<li><a href="annexe-d.html#d6-cilium-et-hubble">D.6 Cilium et Hubble</a></li>
-<li><a href="annexe-d.html#d7-falco">D.7 Falco</a></li>
-<li><a href="annexe-d.html#d8-tetragon">D.8 Tetragon</a></li>
-<li><a href="annexe-d.html#d9-collecte-de-preuves">D.9 Collecte de preuves</a></li>
-<li><a href="annexe-d.html#d10-verification-des-evenements">D.10 Vérification des événements</a></li>
-<li><a href="annexe-d.html#d11-depannage-ebpf-btf-et-agents">D.11 Dépannage eBPF, BTF et agents</a></li>
-<li><a href="annexe-d.html#d12-nettoyage-et-verification-de-sortie">D.12 Nettoyage et vérification de sortie</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-conventions-de-correction-et-bareme">E.1 Conventions de correction et barème</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-1-btf-bpftool-bpftrace-cout-et-nettoyage">E.2 Corrigé du TP 1 : BTF, bpftool, bpftrace, coût et nettoyage</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-2-observabilite-appels-systeme-cgroup-et-reseau">E.3 Corrigé du TP 2 : Observabilité, appels système, cgroup et réseau</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-3-falco-regle-exception-et-non-blocage">E.4 Corrigé du TP 3 : Falco, règle, exception et non-blocage</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-4-tetragon-observation-et-enforcement">E.5 Corrigé du TP 4 : Tetragon : observation et enforcement</a></li>
-<li><a href="annexe-e.html#e6-corrige-du-tp-5-cilium-hubble-l3l4-l7dns-et-wireguard">E.6 Corrigé du TP 5 : Cilium, Hubble, L3/L4, L7/DNS et WireGuard</a></li>
-<li><a href="annexe-e.html#e7-corrige-du-tp-6-chaine-dattaque-detection-croisee-confinement-et-rapport">E.7 Corrigé du TP 6 : Chaîne d&#x27;attaque, détection croisée, confinement et rapport</a></li>
-<li><a href="annexe-e.html#e8-examen-partie-1-corrige-des-questions-courtes">E.8 Examen : Partie 1 : corrigé des questions courtes</a></li>
-<li><a href="annexe-e.html#e9-examen-partie-2-corriges-des-exercices-pratiques">E.9 Examen : Partie 2 : corrigés des exercices pratiques</a></li>
-<li><a href="annexe-e.html#e10-examen-partie-3-corrige-du-cas-dincident-20-points">E.10 Examen : Partie 3 : corrigé du cas d&#x27;incident (20 points)</a></li>
-<li><a href="annexe-e.html#e11-bareme-synthetique-et-pieges-de-notation">E.11 Barème synthétique et pièges de notation</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : securite-runtime-ebpf</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Observabilité runtime sans agent lourd</span></p>
-<h1 id="module-2-observabilite-runtime-sans-agent-lourd">Module 2 : Observabilité runtime sans agent lourd</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
-<li><a href="#22-outils-bpftrace-bcc-et-au-dela">2.2 Outils : bpftrace, BCC et au-delà</a></li>
-<li><a href="#23-hubble-et-cilium-la-visibilite-reseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
-<li><a href="#24-cout-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</a></li>
-<li><a href="#25-correlation-relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</a></li>
-<li><a href="#26-tp-2-observabilite-latence-appels-systeme-et-flux-reseau">2.6 TP 2 : Observabilité latence, appels système et flux réseau</a></li>
-<li><a href="#27-quiz">2.7 Quiz</a></li></ul></details>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Observabilité runtime sans agent lourd</span></p>
+    <h1>Module 2 : Observabilité runtime sans agent lourd</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+L'observabilité eBPF est sélective : des agrégats peu coûteux pour la tendance, des événements ciblés pour la preuve, et une corrélation par pod UID, cgroup et fenêtre UTC. Le coût se mesure par étage, du hook à l'agent ; les pertes se surveillent ; Hubble voit le réseau et les verdicts, pas les fichiers ni les processus.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/pipeline-observabilite.svg" alt="Pipeline d'observabilité runtime" loading="lazy"><figcaption>Pipeline d'observabilité runtime</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 Trois piliers vus depuis le noyau</strong></li>
+<li><strong>2.2 Boîte à outils : bpftrace, BCC et le réflexe du compteur</strong></li>
+<li><strong>2.3 Visibilité réseau par le datapath : Cilium et Hubble</strong></li>
+<li><strong>2.4 Corréler par identité stable et choisir un budget de coût</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--21-trois-piliers-vus-depuis-le-noyau">2.1 Trois piliers vus depuis le noyau</h3>
+<p>L'observabilité cherche à répondre à trois questions complémentaires. Les <strong>métriques</strong> disent combien, à quelle fréquence et avec quelle distribution : compteurs d'événements, histogrammes de latence, jauges d'occupation. Les <strong>logs</strong> ou événements disent ce qui s'est passé précisément : quel processus, quel fichier, quelle adresse, avec quels arguments. Les <strong>traces</strong> relient un ensemble d'étapes dans le temps pour raconter un parcours de bout en bout. Le vocabulaire classique vient de l'application, mais le noyau apporte un angle différent : il voit le temps passé dans la file d'ordonnancement, la latence d'une ouverture de fichier, une connexion refusée, un changement de contexte ou un appel système en échec, y compris quand l'application ne les instrumente pas.</p>
+<p>Un événement noyau n'est ni une alerte ni une métrique. C'est une observation brute, horodatée, avec un contexte d'exécution. Une métrique est une agrégation de ces observations avec un ensemble de labels fini ; un log est un enregistrement conservé pour l'investigation ; une trace distribuée est une reconstruction applicative qui suppose une corrélation. Confondre ces niveaux conduit à deux erreurs symétriques : envoyer tous les événements individuels vers un système de métriques, ce qui fait exploser la cardinalité, ou résumer tous les comportements en compteurs globaux, ce qui rend l'investigation impossible. La bonne architecture combine les deux : des agrégats noyau peu coûteux pour la tendance, des événements ciblés pour la preuve, et une corrélation par identité stable.</p>
+<p>La <strong>cardinalité</strong> est le nombre de combinaisons distinctes de valeurs de labels. Un label <code>pid</code> ou <code>fd.name</code> dans une métrique Prometheus crée presque toujours un problème : chaque processus, chaque fichier et chaque connexion produit une série différente, le stockage gonfle et les requêtes ralentissent. Il faut agréger par service, par conteneur, par code retour ou par chemin normalisé, et réserver l'identifiant individuel aux événements conservés pour l'enquête. Cette règle vaut aussi pour les journaux : un flux exhaustif de chemins de fichiers ou de lignes de commande contient parfois des jetons et des données clients, et son volume peut saturer le collecteur. La rétention et la minimisation font partie de la conception, pas d'un réglage ultérieur.</p>
+<p>L'analogie de la salle de contrôle aide à fixer les rôles. Un agent classique posé sur chaque employé note tout puis envoie des rapports ; eBPF installe des compteurs et des caméras intelligentes dans les portes et les couloirs. La porte compte les passages dans le noyau, la caméra ne déclenche que sur une scène anormale, et la salle reçoit des résumés. Les métriques sont les compteurs de passages, les logs les photos conservées, les traces le récit d'une commande ; la corrélation consiste à relier le badge et l'heure pour reconstituer le parcours. Sur une plateforme de trading, cette sélectivité est vitale : les équipes tolèrent mal un agent qui ajoute de la variance sur le chemin critique, tandis que les équipes de risque veulent une preuve exploitable de qui a exécuté quoi et quand.</p>
+<p>Les limites du noyau doivent être dites clairement. eBPF voit des appels système, des sockets, des décisions de sécurité et des événements d'ordonnancement ; il ne voit pas le sens métier d'une requête, la valeur d'un ordre ni le rôle exact d'un utilisateur au-delà de ce que le système expose. L'application reste la source de vérité pour le contexte métier. Une plateforme mature combine les deux avec des clés communes : conteneur, pod, service, horodatage UTC et, quand il existe, identifiant de trace. Elle documente aussi ce qu'elle ne couvre pas : un flux chiffré de bout en bout, une charge hors Kubernetes ou un processus hôte sans métadonnées de pod restent des angles morts à nommer.</p>
+<h3 id="module-02--22-boîte-à-outils--bpftrace-bcc-et-le-réflexe-du-compteur">2.2 Boîte à outils : bpftrace, BCC et le réflexe du compteur</h3>
+<p><code>bpftrace</code> est un langage de scripts à sondes, très pratique pour l'exploration ponctuelle et la vérification d'une hypothèse. BCC fournit des outils prêts à l'emploi, généralement installés dans <code>/usr/share/bcc/tools</code>, ainsi qu'une bibliothèque pour construire des agents plus complets. Les deux s'appuient sur le même socle noyau, mais diffèrent par le niveau d'abstraction et le mode de déploiement. <code>bpftrace</code> attache à chaud et compile son script au démarrage : son coût de lancement n'est pas le coût en régime établi. BCC propose des binaires éprouvés comme <code>execsnoop</code>, <code>opensnoop</code>, <code>runqlat</code>, <code>biolatency</code>, <code>tcpconnect</code>, <code>tcplife</code>, <code>offcputime</code> et <code>syscount</code>, dont le nom indique déjà l'usage.</p>
+<p>Le réflexe d'exploration tient en trois temps. D'abord compter ou histogrammer, par exemple un compteur par nom de processus ou un histogramme de latence, pour savoir si le phénomène existe et à quelle échelle. Ensuite filtrer dans le noyau plutôt que dans un <code>grep</code> en aval, en ciblant un PID, un nom de processus, un cgroup ou un chemin. Enfin, seulement si nécessaire, descendre à l'événement individuel, avec un volume borné et une sortie maîtrisée. Ce dernier point est essentiel : lancer <code>opensnoop</code> sans filtre sur un serveur de build ou une base de données puis conclure que eBPF coûte cher revient à mesurer le temps d'écriture du terminal, pas le coût du noyau.</p>
+<h3 id="module-02--23-visibilité-réseau-par-le-datapath--cilium-et-hubble">2.3 Visibilité réseau par le datapath : Cilium et Hubble</h3>
+<p>Cilium remplace ou complète le réseau Kubernetes par un datapath eBPF : programmes attachés au chemin des paquets, au niveau des interfaces et des sockets, avec des maps qui portent les identités, les services et les politiques. Hubble expose ce que voit ce datapath : identités de pods et de services, flux L3/L4 avec adresses, ports, protocole et verdict, requêtes DNS et, lorsque la visibilité L7 est activée, détails HTTP ou gRPC. Ce n'est pas un traceur d'appels système : Hubble ne voit ni <code>openat</code>, ni <code>execve</code>, ni les accès fichiers. En revanche, il répond très bien à « quel pod a parlé à quel service, sur quel port, avec quel verdict de politique, et à quelle heure ? ».</p>
+<p>Un flux Hubble porte une <strong>identité</strong> dérivée des labels, pas une adresse IP nue. Une politique qui sélectionne un endpoint en entrée bascule cette direction en liste blanche : ce qui n'est pas autorisé est refusé et apparaît comme un verdict <code>DROPPED</code>. Le verdict est la preuve négative attendue après l'application d'une politique ; l'absence de flux, elle, peut venir d'une panne de relay, d'un échantillonnage ou simplement de l'absence de trafic. <code>hubble status</code> vérifie la santé du relay et des pairs, <code>cilium status</code> celle de l'agent et du datapath, et <code>hubble observe --verdict DROPPED</code> filtre les refus. Un flux vide sans vérification de santé n'est pas une preuve.</p>
+<p>La visibilité L7 a un coût et modifie le chemin. Pour lire une requête HTTP, Cilium fait passer le trafic par un proxy ; cela ajoute de la latence et de la mémoire, et ne fonctionne que si le trafic est en clair ou terminé par le proxy. Un flux TLS non terminé reste illisible : on voit au mieux le SNI, le volume et la destination. De même, une règle DNS n'autorise pas l'accès TCP vers l'adresse résolue ; ce sont deux couches distinctes. Hubble produit aussi des métriques de flux, de paquets, de requêtes et de refus, utiles pour la tendance, mais son buffer est fini et le flux n'est pas une archive. Il faut choisir ce qui est conservé : échantillonner les flux à haut volume, garder les refus et les segments sensibles, restreindre l'accès aux métadonnées L7 qui peuvent contenir des en-têtes d'authentification ou des données client.</p>
+<h3 id="module-02--24-corréler-par-identité-stable-et-choisir-un-budget-de-coût">2.4 Corréler par identité stable et choisir un budget de coût</h3>
+<p>Une observation noyau devient exploitable quand elle répond à quatre questions : quel processus, dans quel conteneur, dans quel pod et à quel moment. Les clés disponibles ont chacune leurs limites. Le <strong>PID</strong> et le <strong>TID</strong> vus par le noyau sont des identifiants de namespace ou d'hôte selon le contexte ; le PID d'un conteneur n'est pas le PID hôte, et il peut être recyclé après la mort du processus. Le nom court <code>comm</code> est limité à une quinzaine de caractères, tronqué et modifiable par l'attaquant. Le chemin de l'exécutable et son empreinte sont plus fiables mais plus coûteux à collecter. Le <strong>cgroup</strong> v2, via son identifiant d'inode, relie un processus à une hiérarchie de contrôle et souvent à un conteneur ; il faut ensuite résoudre le chemin pour obtenir le pod et le service. Les <strong>namespaces</strong> Linux aident à comprendre une frontière de conteneur, mais la traduction n'est pas gratuite.</p>
+<p>Le temps est une autre clé délicate. Le noyau fournit souvent un temps monotone depuis le démarrage, pratique pour calculer une durée, tandis que les journaux applicatifs utilisent une horloge murale. Les dérives NTP, la latence de collecte et les fuseaux horaires imposent de normaliser en UTC et de raisonner en fenêtre de corrélation plutôt qu'en égalité stricte. Un exemple concret : un PID 4242 observé par <code>opensnoop</code> sur l'hôte ; la lecture de <code>/proc/4242/cgroup</code> montre un chemin de type <code>kubepods.slice/.../cri-containerd-&lt;id&gt;.scope</code>. En extrayant l'identifiant de conteneur puis en interrogeant le runtime ou l'API Kubernetes, on retrouve le pod, le namespace et le service. Dans un tableau de bord, on agrège par service ; l'événement individuel conserve le PID comme pièce jointe pour l'enquête.</p>
+<p>La corrélation ne consiste pas à multiplier les sources mais à les joindre sur des clés stables. Un PID seul ne suffit pas ; un nom de pod recyclé ne suffit pas ; une adresse IP change au redémarrage. Les clés robustes sont le couple namespace et UID de pod, l'identifiant de conteneur, l'identifiant d'exécution fourni par certains agents, le cgroup et une fenêtre UTC. Deux capteurs qui voient la même action ne produisent pas deux faits indépendants : il faut dédupliquer et compter une action avec deux preuves, pas deux confirmations. Enfin, une chronologie incomplète doit le dire : si des événements ont été perdus, la conclusion doit mentionner le trou, pas le combler par une supposition.</p>
+<p>Le coût d'une instrumentation se décompose en quatre étages : le hook, le programme noyau, le transport vers l'espace utilisateur et le traitement par l'agent jusqu'au SIEM. Le hook paie la fréquence ; le programme paie les instructions, les accès mémoire et les opérations de map ; le transport paie la copie, le réveil du consommateur et la taille des événements ; l'agent paie le parsing, l'enrichissement Kubernetes, la sérialisation, l'écriture et l'envoi réseau. Une règle qui alerte 10 000 fois par seconde coûte souvent plus cher dans l'agent que dans le noyau. À l'inverse, un hook très chaud coûte même si le filtre rejette tout, car le programme s'exécute avant de décider.</p>
+<p>La méthode de mesure minimale tient en cinq gestes : définir une charge de référence reproductible, mesurer sans instrumentation, mesurer avec, comparer médiane et p99 sur plusieurs essais, vérifier les compteurs de pertes. On choisit ensuite les hooks selon le besoin : tracepoint ou hook de sécurité pour l'exécution de processus, LSM ou tracepoint filtré pour les fichiers sensibles, événement de connexion ou Hubble pour le réseau, histogramme noyau pour la latence d'ordonnancement. On évite <code>sys_enter</code> universel, les impressions par événement et les sondes sur des fonctions chaudes sans filtre. Enfin, on surveille les pertes : ring buffer plein, CPU saturé, agent bloqué ou sortie standard lente. Un agent qui tombe ne rejoue pas les événements manqués ; c'est pourquoi la piste d'audit ne doit pas dépendre d'une seule source volatile.</p>
+<p>Un budget de performance se négocie avec des chiffres, pas avec des intentions. Sur un nœud de trading, on peut fixer par exemple un surcoût p99 inférieur à quelques dizaines de microsecondes sur les appels du chemin critique, un CPU agent sous un pourcentage convenu, zéro perte sur les sources critiques et un volume SIEM borné. Ces seuils sont signés par la plateforme, la sécurité et le trading, puis vérifiés à chaque changement de règle ou de version. Le tableau de bord correspondant montre le coût, les pertes, la couverture et le SLO ; il est revu en comité de risque. Sans cette boucle, l'observabilité dérive vers l'accumulation d'agents et de règles que personne n'ose plus retirer.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer <code>eBPF</code> à <code>strace</code>, mesurer l'impact et vérifier un cas négatif.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.6 TP 2 : Observabilité latence, appels système et flux réseau</strong> — collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer <code>eBPF</code> à <code>strace</code>, mesurer l'impact et vérifier un cas négatif.</li>
+<li>Étapes : Étape 1 : Préparer la charge et le serveur local · Étape 2 : Prouver le comptage des appels système et comparer à <code>strace</code> · Étape 3 : Corréler un PID avec son cgroup · Étape 4 : Observer les connexions réseau</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une métrique eBPF ne doit-elle pas utiliser <code>pid</code> comme label principal ?</li>
+<li>Dans quel cas Hubble est-il plus pertinent que <code>opensnoop</code>, et dans quel cas ne voit-il rien d'utile ?</li>
+<li>Un événement <code>tcp_connect</code> apparaît alors que le serveur est arrêté. Que prouve-t-il exactement ?</li>
+<li>Pourquoi <code>strace</code> est-il plus coûteux que <code>bpftrace</code> avec un compteur noyau sur une boucle d'appels système ?</li>
+<li>Quelles précautions prenez-vous pour corréler une alerte runtime avec un pod et une requête applicative ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que <code>pid</code> est à très forte cardinalité et change à chaque exécution : le nombre de séries explose, le stockage et les requêtes deviennent coûteux, et les données sont difficilement exploitables. On agrège par service, conteneur, image ou code de retour, et on garde le PID comme champ d'événement ou de log pour l'investigation.</li>
+<li>Hubble est pertinent pour les flux réseau du datapath Cilium : identités des pods, ports, verdicts de politique, DNS et L7 selon configuration. Il ne voit ni les appels système, ni les ouvertures de fichiers, ni les exécutions de processus ; pour ces signaux, il faut <code>opensnoop</code>/<code>execsnoop</code>, Falco ou Tetragon.</li>
+<li>Il prouve qu'un processus a appelé <code>tcp_connect</code>, donc qu'une tentative de connexion a eu lieu vers la destination observée. Il ne prouve pas que le serveur a répondu ni que la connexion a réussi ; il faut corréler avec le code retour de <code>connect</code> (<code>sys_exit_connect</code>) ou les événements applicatifs.</li>
+<li><code>strace</code> repose sur <code>ptrace</code> : à chaque entrée/sortie d'appel système, le processus suivi est arrêté, le noyau notifie le traceur, qui reprend ensuite le processus. Ce stop/reprise et les allers-retours entre noyaux et espace utilisateur coûtent cher. Le compteur eBPF s'exécute dans le noyau sans arrêter le processus et n'envoie qu'un résumé.</li>
+<li>On utilise le PID hôte et le cgroup v2 pour retrouver l'identifiant de conteneur puis le pod et le service ; on tient compte du namespace PID ; on horodate avec une source comparable (monotonic pour les délais, wall clock pour les logs) ; on corrèle par fenêtre temporelle et éventuellement par métadonnées L7 (Hubble) ou identifiant applicatif lu par uprobe, sans supposer que le <code>traceparent</code> est visible dans un tracepoint générique. On documente enfin les événements perdus et la rétention.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong>
 Avoir terminé le module 1 ou savoir lire un tracepoint <code>bpftrace</code>, comprendre le modèle map/ring buffer et disposer d'une VM avec <code>bpftrace</code>, BCC (<code>/usr/share/bcc/tools</code>), <code>curl</code>, <code>python3</code> et de quoi saturer brièvement le CPU (<code>yes</code>, <code>stress-ng</code> optionnel). Les notions de métrique, log, trace et cardinalité sont revues ci-dessous ; aucune expérience préalable de Hubble n'est nécessaire.</p>
 </blockquote>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -302,11 +317,11 @@ Avoir terminé le module 1 ou savoir lire un tracepoint <code>bpftrace</code>, c
 <td>Une alerte absente peut être un événement perdu, pas seulement une règle non déclenchée ; surveillez les compteurs de perte.</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie.</strong> L'observabilité classique installe un mouchard sur chaque employé : il note tout, puis envoie des rapports. eBPF installe des <strong>compteurs et des caméras intelligentes dans les portes et les couloirs</strong> : la porte compte les passages dans le noyau, la caméra ne déclenche que sur une scène anormale, et la salle de contrôle reçoit des résumés. Les <strong>métriques</strong> sont les compteurs de passages, les <strong>logs</strong> les photos conservées, les <strong>traces</strong> le récit d'une commande de bout en bout ; la <strong>corrélation</strong> consiste à relier le badge (PID, cgroup, conteneur) et l'heure pour reconstituer le parcours.</p>
 <p><strong>Enjeu hedge fund.</strong> Les équipes de trading tolèrent mal les agents qui ajoutent de la latence ou de la variance ; les équipes de risque veulent savoir qui a exécuté quoi et quand, avec une preuve exploitable. L'objectif de ce module est de construire une observabilité <strong>sélective</strong> : mesurer la latence d'ordonnancement, les appels système anormaux et les flux réseau sans déployer un agent par processus, en documentant le coût et les angles morts. La bonne question n'est pas « peut-on tout tracer ? » mais « quels signaux faut-il conserver, à quelle fréquence, avec quelle perte acceptable et quel budget CPU ? ».</p>
-<h2 id="21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</h2>
-<div class="table-wrap"><table>
+<h3 id="module-02--detail--21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</h3>
+<table>
 <thead>
 <tr>
 <th>Pilier</th>
@@ -335,7 +350,7 @@ Avoir terminé le module 1 ou savoir lire un tracepoint <code>bpftrace</code>, c
 <td>eBPF ne propage pas le contexte applicatif sans travail supplémentaire ; corrélation par PID/conteneur/temps</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le noyau fournit des signaux que l'application n'émet pas : temps passé en file d'ordonnancement, latence d'une ouverture de fichier, connexion refusée, nombre de changements de contexte, appels système échoués. eBPF permet de les collecter <strong>au plus près de la source</strong> et de les agréger avant de les exporter. À l'inverse, l'application seule sait ce qu'est une commande client, un ordre ou une requête HTTP ; eBPF ne voit que des <code>read</code>, <code>write</code>, <code>sendmsg</code> et des sockets. Une plateforme mature combine les deux, avec des clés communes : conteneur, PID, pod, service, trace ID quand il est disponible.</p>
 <pre><code class="language-text">  Processus applicatif
         |  syscalls (openat, execve, connect, read, write)
@@ -358,9 +373,9 @@ Avoir terminé le module 1 ou savoir lire un tracepoint <code>bpftrace</code>, c
       Prometheus             SIEM / logs           traces / APM
   (métriques agrégées)   (événements auditables)  (corrélation)
 </code></pre>
-<h2 id="22-outils-bpftrace-bcc-et-au-dela">2.2 Outils : <code>bpftrace</code>, BCC et au-delà</h2>
+<h3 id="module-02--detail--22-outils--bpftrace-bcc-et-au-delà">2.2 Outils : <code>bpftrace</code>, BCC et au-delà</h3>
 <p><code>bpftrace</code> est un langage de scripts à sondes, idéal pour l'exploration et les vérifications ponctuelles. BCC fournit des outils prêts à l'emploi (souvent dans <code>/usr/share/bcc/tools</code>) écrits en C + Python, ainsi qu'une bibliothèque pour des agents plus complets. Les deux s'appuient sur eBPF et le noyau ; ils se distinguent par le niveau d'abstraction et le mode de déploiement.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Outil</th>
@@ -431,7 +446,7 @@ Avoir terminé le module 1 ou savoir lire un tracepoint <code>bpftrace</code>, c
 <td>Agents persistants, règles et coût propre</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Quelques bonnes pratiques d'exploration :</p>
 <ul>
 <li>Commencez par un <strong>comptage</strong> ou un <strong>histogramme</strong> (<code>@[comm] = count()</code>, <code>hist()</code>), puis descendez à l'événement individuel seulement si nécessaire.</li>
@@ -444,7 +459,7 @@ Avoir terminé le module 1 ou savoir lire un tracepoint <code>bpftrace</code>, c
 <p><strong>Erreur de débutant</strong>
 Lancer <code>opensnoop</code> sans filtre sur un serveur de build ou de base de données, puis conclure « eBPF coûte trop cher » à partir d'un terminal saturé de lignes. Le coût dominant est souvent la mise en forme et l'écriture de dizaines de milliers d'événements par seconde vers l'espace utilisateur. Un compteur par processus ou un filtre de chemin change complètement le profil.</p>
 </blockquote>
-<h2 id="23-hubble-et-cilium-la-visibilite-reseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</h2>
+<h3 id="module-02--detail--23-hubble-et-cilium--la-visibilité-réseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</h3>
 <p>Cilium remplace ou complète le réseau Kubernetes avec un datapath eBPF. Hubble expose ce que voit ce datapath : identités de pods/services, flux L3/L4 (IP, ports, protocole, verdict), DNS et, lorsque la visibilité L7 est activée, requêtes HTTP/gRPC. Ce n'est pas un traceur de syscalls : il ne voit ni <code>openat</code>, ni <code>execve</code>, ni les accès fichiers ; en revanche, il répond très bien à « quel pod a parlé à quel service, sur quel port, avec quel verdict de politique, et à quelle heure ? ».</p>
 <pre><code class="language-bash"># Exemples d'exploration, une fois Cilium et Hubble activés dans un cluster de lab
 cilium status --wait
@@ -465,7 +480,7 @@ hubble observe --verdict DROPPED --last 20
 <p><strong>En production / hedge fund</strong>
 Hubble est précieux pour prouver qu'un service de marché ne parle qu'aux destinations autorisées et pour expliquer un refus réseau lors d'un incident. Mais il ne doit pas devenir un puits de rétention : échantillonnez les flux à haut volume, conservez les drops et les flux vers les segments sensibles, et stockez les événements dans un système à accès restreint. Un flux L7 peut contenir des en-têtes d'authentification ou des données client : traitez-le comme un journal sensible.</p>
 </blockquote>
-<h2 id="24-cout-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</h2>
+<h3 id="module-02--detail--24-coût-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</h3>
 <p>Le coût d'une instrumentation eBPF se décompose en quatre étages :</p>
 <ol>
 <li><strong>Coût du hook</strong> : le noyau exécute le programme à chaque occurrence. Un tracepoint ou fentry coûte généralement moins qu'un kprobe ; un hook sur <code>sys_enter</code> s'exécute pour tous les appels système, un hook sur <code>sched_process_exec</code> seulement pour les exécutions. Ordres de grandeur indicatifs à remesurer sur votre matériel : tracepoint/fentry souvent quelques centaines de nanosecondes à environ 1 µs, kprobe souvent quelques microsecondes ; la fréquence transforme ce coût en charge CPU.</li>
@@ -474,7 +489,7 @@ Hubble est précieux pour prouver qu'un service de marché ne parle qu'aux desti
 <li><strong>Traitement utilisateur</strong> : parsing, enrichissement Kubernetes, sérialisation JSON, écriture disque, envoi réseau. Une règle qui alerte 10 000 fois par seconde coûte plus cher dans l'agent que dans le noyau.</li>
 </ol>
 <p><strong>Méthode de mesure minimale</strong> : exécutez une charge de référence reproductible (par exemple 200 000 <code>openat</code> ou une boucle de requêtes HTTP locales), mesurez plusieurs fois la durée et la latence (médiane et p99, pas seulement la moyenne), puis refaites la mesure avec l'instrumentation active. Comparez à nombre d'événements constant et vérifiez les compteurs de pertes. Ne mélangez pas mesure de coût et mesure de débit : si vous imprimez chaque événement, vous mesurez surtout votre terminal.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Situation</th>
@@ -527,9 +542,9 @@ Hubble est précieux pour prouver qu'un service de marché ne parle qu'aux desti
 <td>Croire qu'une alerte Falco bloque l'action (module 3)</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Perte d'événements</strong> : un ring buffer de taille fixe peut être saturé. Surveillez les messages de perte de <code>bpftrace</code>/BCC, les métriques de drops de Falco (<code>syscall_event_drops</code>) et de Hubble, et les compteurs de programmes. Si l'agent tombe, les événements ne sont pas rejoués : c'est une raison de dimensionner le buffer, de filtrer et de ne pas dépendre uniquement du runtime pour une piste d'audit réglementaire.</p>
-<h2 id="25-correlation-relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</h2>
+<h3 id="module-02--detail--25-corrélation--relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</h3>
 <p>Une observation eBPF utile doit répondre à « quel processus, dans quel conteneur, quel pod, quel service, à quel moment ? ». Les clés disponibles :</p>
 <ul>
 <li><strong>PID/TID</strong> : <code>bpf_get_current_pid_tgid()</code> retourne le TGID (numéro de processus dans le namespace courant) et le TID (thread). Attention : le PID vu dans un namespace de conteneur n'est pas le PID hôte ; les outils hôte affichent généralement le PID hôte, les logs applicatifs le PID namespace. <code>bpf_get_ns_current_pid_tgid()</code> permet la traduction sous conditions.</li>
@@ -544,10 +559,10 @@ Hubble est précieux pour prouver qu'un service de marché ne parle qu'aux desti
 <p><strong>À savoir expliquer</strong>
 Pourquoi un PID seul ne suffit pas à identifier un workload, comment retrouver un pod depuis un événement noyau (PID hôte, cgroup v2, runtime, API Kubernetes), et pourquoi la corrélation par PID ne remplace pas une corrélation par service et par fenêtre temporelle.</p>
 </blockquote>
-<h2 id="26-tp-2-observabilite-latence-appels-systeme-et-flux-reseau">2.6 TP 2 : Observabilité latence, appels système et flux réseau</h2>
+<h3 id="module-02--detail--26-tp-2--observabilité-latence-appels-système-et-flux-réseau">2.6 TP 2 : Observabilité latence, appels système et flux réseau</h3>
 <p><strong>Objectif</strong> : collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer <code>eBPF</code> à <code>strace</code>, mesurer l'impact et vérifier un cas négatif.</p>
 <p><strong>Prérequis</strong> : VM de laboratoire avec root, BTF, <code>bpftrace</code>, BCC (<code>/usr/share/bcc/tools</code>), <code>python3</code>, <code>curl</code>, <code>gcc</code>, <code>strace</code> et au moins 2 vCPU. Si BCC n'est pas installé, installez <code>bcc-tools</code> (Debian/Ubuntu) ou <code>bcc</code> (Fedora) ; sinon remplacez chaque outil BCC par un script <code>bpftrace</code> équivalent et notez la différence.</p>
-<h3 id="etape-1-preparer-la-charge-et-le-serveur-local">Étape 1 : Préparer la charge et le serveur local</h3>
+<h4 id="module-02--detail--étape-1--préparer-la-charge-et-le-serveur-local">Étape 1 : Préparer la charge et le serveur local</h4>
 <pre><code class="language-bash">cat &gt; /tmp/lab-open.py &lt;&lt;'PY'
 import os, time
 for _ in range(1000):
@@ -560,7 +575,7 @@ HTTP_PID=$!
 echo &quot;http_pid=$HTTP_PID&quot;
 </code></pre>
 <p>Le script Python produit exactement 1 000 ouvertures de <code>/dev/null</code> puis attend 2 secondes, ce qui laisse le temps de lire son cgroup et de corréler. Le serveur HTTP local fournit une cible réseau sans dépendance Internet. Piège : si le port 8080 est déjà occupé, choisissez un autre port et adaptez les commandes.</p>
-<h3 id="etape-2-prouver-le-comptage-des-appels-systeme-et-comparer-a-strace">Étape 2 : Prouver le comptage des appels système et comparer à <code>strace</code></h3>
+<h4 id="module-02--detail--étape-2--prouver-le-comptage-des-appels-système-et-comparer-à-strace">Étape 2 : Prouver le comptage des appels système et comparer à <code>strace</code></h4>
 <p>Calculez d'abord la référence temporelle :</p>
 <pre><code class="language-bash">for run in 1 2 3; do
   start=$(date +%s%N)
@@ -588,7 +603,7 @@ tracepoint:syscalls:sys_enter_openat
 <li>Comparez les durées : <code>strace</code> ralentit fortement une boucle d'appels système triviaux car il arrête le processus à chaque événement ; <code>bpftrace</code> avec un simple compteur noyau reste généralement bien plus léger. Mesurez avec <code>date +%s%N</code> autour des trois commandes, plusieurs fois, et notez la médiane. Piège : ne comparez pas un <code>bpftrace</code> qui <code>printf</code> chaque événement à <code>strace</code> ; vous mesureriez le terminal.</li>
 <li>Si les comptes diffèrent sensiblement, vérifiez <code>sudo bpftrace -l 'tracepoint:syscalls:*open*'</code> : le programme utilise peut-être <code>openat2</code> ou <code>open</code>, ou le filtre de chemin est trop strict.</li>
 </ul>
-<h3 id="etape-3-correler-un-pid-avec-son-cgroup">Étape 3 : Corréler un PID avec son cgroup</h3>
+<h4 id="module-02--detail--étape-3--corréler-un-pid-avec-son-cgroup">Étape 3 : Corréler un PID avec son cgroup</h4>
 <p>Lancez le script en arrière-plan et observez :</p>
 <pre><code class="language-bash">python3 /tmp/lab-open.py &amp;
 PY_PID=$!
@@ -601,7 +616,7 @@ wait $PY_PID
 <li>Notez la chaîne <code>0::/...</code> : c'est le cgroup v2. Pour un pod, cherchez <code>kubepods</code> et l'ID de conteneur ; pour un service systemd, le nom du scope.</li>
 <li>Piège : un PID peut réutiliser après sortie ; ne stockez pas un PID comme clé durable sans son <code>start_time</code> (<code>/proc/&lt;pid&gt;/stat</code>, champ 22) ou son <code>exec_id</code> (Tetragon).</li>
 </ul>
-<h3 id="etape-4-observer-les-connexions-reseau">Étape 4 : Observer les connexions réseau</h3>
+<h4 id="module-02--detail--étape-4--observer-les-connexions-réseau">Étape 4 : Observer les connexions réseau</h4>
 <p>Dans un terminal, lancez la capture :</p>
 <pre><code class="language-bash">sudo timeout 10 /usr/share/bcc/tools/tcpconnect -t &gt; /tmp/lab-tcp.out 2&gt;&amp;1 &amp;
 TCP_PID=$!
@@ -625,7 +640,7 @@ kprobe:tcp_connect
 <li>Le fallback compte les appels <code>tcp_connect</code> par processus et attend une entrée <code>@[curl]: 1</code>. Il ne donne pas les adresses, mais prouve que le hook réseau voit la connexion.</li>
 <li>Preuve négative : arrêtez le serveur (<code>kill $HTTP_PID</code>), relancez <code>tcpconnect -t</code>, attendez 3 secondes sans lancer <code>curl</code> : aucune nouvelle ligne <code>curl</code> ne doit apparaître. Un <code>curl</code> vers un port fermé déclenche encore un appel <code>connect</code> (et donc un événement) même si la connexion échoue : l'événement prouve la tentative, pas le succès.</li>
 </ul>
-<h3 id="etape-5-mesurer-la-latence-dordonnancement-avantapres-charge-cpu">Étape 5 : Mesurer la latence d'ordonnancement avant/après charge CPU</h3>
+<h4 id="module-02--detail--étape-5--mesurer-la-latence-dordonnancement-avantaprès-charge-cpu">Étape 5 : Mesurer la latence d'ordonnancement avant/après charge CPU</h4>
 <pre><code class="language-bash">sudo /usr/share/bcc/tools/runqlat -m 5 1 &gt; /tmp/lab-runqlat-idle.txt 2&gt;&amp;1
 for i in $(seq 1 &quot;$(nproc)&quot;); do yes &gt; /dev/null &amp; done
 YES_PIDS=$(jobs -p)
@@ -640,7 +655,7 @@ echo &quot;--- STRESS ---&quot;; cat /tmp/lab-runqlat-stress.txt
 <li>Piège : dans une VM avec beaucoup de vCPU ou un ordonnanceur très peu chargé, l'effet peut être faible ; vérifiez <code>nproc</code> et adaptez le nombre de processus <code>yes</code>. <code>runqlat</code> mesure la pression d'ordonnancement, pas la latence réseau ni la latence disque.</li>
 <li>Nettoyage immédiat des processus de charge : <code>pkill -f '^yes$'</code> si des processus traînent, puis vérifiez avec <code>pgrep -a yes</code>.</li>
 </ul>
-<h3 id="etape-6-nettoyage-et-criteres-de-reussite">Étape 6 : Nettoyage et critères de réussite</h3>
+<h4 id="module-02--detail--étape-6--nettoyage-et-critères-de-réussite">Étape 6 : Nettoyage et critères de réussite</h4>
 <pre><code class="language-bash">kill &quot;$HTTP_PID&quot; 2&gt;/dev/null || true
 pkill -f '^yes$' 2&gt;/dev/null || true
 pgrep -a bpftrace || echo &quot;aucun bpftrace restant&quot;
@@ -648,7 +663,7 @@ rm -f /tmp/lab-open.py /tmp/lab-http.log /tmp/lab-strace.log /tmp/lab-tcp.out \
       /tmp/lab-runqlat-idle.txt /tmp/lab-runqlat-stress.txt
 </code></pre>
 <p>Critères de réussite : comptes <code>strace</code>/<code>bpftrace</code> cohérents autour de 1 000, comparaison de durée documentée, PID corrélé à un cgroup, connexion <code>curl</code> observée avec destination, preuve négative sans trafic, histogrammes <code>runqlat</code> idle/stress comparés et interprétés, aucun processus de charge ni outil résiduel. <code>tcpconnect</code> et <code>curl</code> ont pu échouer si le port était occupé : documentez l'écart plutôt que de masquer la sortie.</p>
-<h2 id="27-quiz">2.7 Quiz</h2>
+<h3 id="module-02--detail--27-quiz">2.7 Quiz</h3>
 <ol>
 <li>Pourquoi une métrique eBPF ne doit-elle pas utiliser <code>pid</code> comme label principal ?</li>
 <li>Dans quel cas Hubble est-il plus pertinent que <code>opensnoop</code>, et dans quel cas ne voit-il rien d'utile ?</li>
@@ -656,16 +671,16 @@ rm -f /tmp/lab-open.py /tmp/lab-http.log /tmp/lab-strace.log /tmp/lab-tcp.out \
 <li>Pourquoi <code>strace</code> est-il plus coûteux que <code>bpftrace</code> avec un compteur noyau sur une boucle d'appels système ?</li>
 <li>Quelles précautions prenez-vous pour corréler une alerte runtime avec un pod et une requête applicative ?</li>
 </ol>
-<details><summary>Réponses</summary>
-
-1. Parce que `pid` est à très forte cardinalité et change à chaque exécution : le nombre de séries explose, le stockage et les requêtes deviennent coûteux, et les données sont difficilement exploitables. On agrège par service, conteneur, image ou code de retour, et on garde le PID comme champ d'événement ou de log pour l'investigation.
-2. Hubble est pertinent pour les flux réseau du datapath Cilium : identités des pods, ports, verdicts de politique, DNS et L7 selon configuration. Il ne voit ni les appels système, ni les ouvertures de fichiers, ni les exécutions de processus ; pour ces signaux, il faut `opensnoop`/`execsnoop`, Falco ou Tetragon.
-3. Il prouve qu'un processus a appelé `tcp_connect`, donc qu'une tentative de connexion a eu lieu vers la destination observée. Il ne prouve pas que le serveur a répondu ni que la connexion a réussi ; il faut corréler avec le code retour de `connect` (`sys_exit_connect`) ou les événements applicatifs.
-4. `strace` repose sur `ptrace` : à chaque entrée/sortie d'appel système, le processus suivi est arrêté, le noyau notifie le traceur, qui reprend ensuite le processus. Ce stop/reprise et les allers-retours entre noyaux et espace utilisateur coûtent cher. Le compteur eBPF s'exécute dans le noyau sans arrêter le processus et n'envoie qu'un résumé.
-5. On utilise le PID hôte et le cgroup v2 pour retrouver l'identifiant de conteneur puis le pod et le service ; on tient compte du namespace PID ; on horodate avec une source comparable (monotonic pour les délais, wall clock pour les logs) ; on corrèle par fenêtre temporelle et éventuellement par métadonnées L7 (Hubble) ou identifiant applicatif lu par uprobe, sans supposer que le `traceparent` est visible dans un tracepoint générique. On documente enfin les événements perdus et la rétention.
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Détection comportementale avec Falco →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que <code>pid</code> est à très forte cardinalité et change à chaque exécution : le nombre de séries explose, le stockage et les requêtes deviennent coûteux, et les données sont difficilement exploitables. On agrège par service, conteneur, image ou code de retour, et on garde le PID comme champ d'événement ou de log pour l'investigation.</li>
+<li>Hubble est pertinent pour les flux réseau du datapath Cilium : identités des pods, ports, verdicts de politique, DNS et L7 selon configuration. Il ne voit ni les appels système, ni les ouvertures de fichiers, ni les exécutions de processus ; pour ces signaux, il faut <code>opensnoop</code>/<code>execsnoop</code>, Falco ou Tetragon.</li>
+<li>Il prouve qu'un processus a appelé <code>tcp_connect</code>, donc qu'une tentative de connexion a eu lieu vers la destination observée. Il ne prouve pas que le serveur a répondu ni que la connexion a réussi ; il faut corréler avec le code retour de <code>connect</code> (<code>sys_exit_connect</code>) ou les événements applicatifs.</li>
+<li><code>strace</code> repose sur <code>ptrace</code> : à chaque entrée/sortie d'appel système, le processus suivi est arrêté, le noyau notifie le traceur, qui reprend ensuite le processus. Ce stop/reprise et les allers-retours entre noyaux et espace utilisateur coûtent cher. Le compteur eBPF s'exécute dans le noyau sans arrêter le processus et n'envoie qu'un résumé.</li>
+<li>On utilise le PID hôte et le cgroup v2 pour retrouver l'identifiant de conteneur puis le pod et le service ; on tient compte du namespace PID ; on horodate avec une source comparable (monotonic pour les délais, wall clock pour les logs) ; on corrèle par fenêtre temporelle et éventuellement par métadonnées L7 (Hubble) ou identifiant applicatif lu par uprobe, sans supposer que le <code>traceparent</code> est visible dans un tracepoint générique. On documente enfin les événements perdus et la rétention.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Détection comportementale avec Falco →</a></nav>
   </main>
   <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

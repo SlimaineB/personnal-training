@@ -1,148 +1,3 @@
-- [Avant-propos : mode d'emploi](#avant-propos-mode-demploi)
-  - [Comment utiliser ce support](#comment-utiliser-ce-support)
-  - [Le paysage a bougé : ce qui est nouveau et ce que cela change](#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change)
-  - [Parcours proposé sur six jours](#parcours-propose-sur-six-jours)
-  - [Les dix principes directeurs](#les-dix-principes-directeurs)
-  - [Préparer son environnement de TP](#preparer-son-environnement-de-tp)
-- [Module 1 : Stratégie, risque et fondations DevSecOps](#module-1-strategie-risque-et-fondations-devsecops)
-  - [1.0 Comprendre les concepts](#10-comprendre-les-concepts)
-  - [1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons](#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons)
-  - [1.2 Pourquoi DevSecOps échoue souvent](#12-pourquoi-devsecops-echoue-souvent)
-  - [1.3 Anatomie d'une chaîne de valeur logicielle](#13-anatomie-dune-chaine-de-valeur-logicielle)
-  - [1.4 Atelier de threat modeling : STRIDE](#14-atelier-de-threat-modeling-stride)
-  - [1.5 Référentiels : choisir, pas empiler](#15-referentiels-choisir-pas-empiler)
-  - [1.6 Prioriser les vulnérabilités : au-delà du CVSS](#16-prioriser-les-vulnerabilites-au-dela-du-cvss)
-  - [1.7 Le modèle opératoire : plateforme, champions, preuves](#17-le-modele-operatoire-plateforme-champions-preuves)
-  - [1.8 TP 1 : Modèle de menace d'une plateforme CI/CD](#18-tp-1-modele-de-menace-dune-plateforme-cicd)
-  - [1.9 Vérifiez votre compréhension](#19-verifiez-votre-comprehension)
-- [Module 2 : Identités, secrets et accès : le socle](#module-2-identites-secrets-et-acces-le-socle)
-  - [2.0 Comprendre les concepts](#20-comprendre-les-concepts)
-  - [2.1 Pourquoi les identités sont le vrai périmètre](#21-pourquoi-les-identites-sont-le-vrai-perimetre)
-  - [2.2 Comment fonctionne OIDC : le mécanisme expliqué](#22-comment-fonctionne-oidc-le-mecanisme-explique)
-  - [2.3 Identités humaines : le minimum vital en 2026](#23-identites-humaines-le-minimum-vital-en-2026)
-  - [2.4 Identités non humaines : la taxonomie OWASP NHI 2025](#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025)
-  - [2.5 Gestion des secrets : comparer les options](#25-gestion-des-secrets-comparer-les-options)
-  - [2.6 Fuite de secret : prévention, détection, réponse](#26-fuite-de-secret-prevention-detection-reponse)
-  - [2.7 TP 2 : De la clé statique à l'identité éphémère](#27-tp-2-de-la-cle-statique-a-lidentite-ephemere)
-  - [2.8 Vérifiez votre compréhension](#28-verifiez-votre-comprehension)
-- [Module 3 : Code sécurisé, dépendances et revue](#module-3-code-securise-dependances-et-revue)
-  - [3.0 Comprendre les concepts](#30-comprendre-les-concepts)
-  - [3.1 Pourquoi le code et les dépendances restent la première surface](#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface)
-  - [3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai](#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai)
-  - [3.3 Comment fonctionnent réellement les outils d'analyse](#33-comment-fonctionnent-reellement-les-outils-danalyse)
-  - [3.4 Dépendances : le risque est dans l'installation](#34-dependances-le-risque-est-dans-linstallation)
-  - [3.5 Revue de code et definition of done sécurisée](#35-revue-de-code-et-definition-of-done-securisee)
-  - [3.6 TP 3 : Pipeline d'analyse avec bruit maîtrisé](#36-tp-3-pipeline-danalyse-avec-bruit-maitrise)
-  - [3.7 Vérifiez votre compréhension](#37-verifiez-votre-comprehension)
-- [Module 4 : Sécurité de la CI/CD et du build](#module-4-securite-de-la-cicd-et-du-build)
-  - [4.0 Comprendre les concepts](#40-comprendre-les-concepts)
-  - [4.1 Pourquoi la CI/CD est devenue la cible principale](#41-pourquoi-la-cicd-est-devenue-la-cible-principale)
-  - [4.2 Le modèle d'exécution de GitHub Actions](#42-le-modele-dexecution-de-github-actions)
-  - [4.3 OWASP Top 10 CI/CD : grille de lecture](#43-owasp-top-10-cicd-grille-de-lecture)
-  - [4.4 Anatomie d'un workflow durci](#44-anatomie-dun-workflow-durci)
-  - [4.5 Audit express d'un workflow (15 minutes)](#45-audit-express-dun-workflow-15-minutes)
-  - [4.6 TP 4 : Durcir un pipeline compromettable](#46-tp-4-durcir-un-pipeline-compromettable)
-  - [4.7 Vérifiez votre compréhension](#47-verifiez-votre-comprehension)
-- [Module 5 : Supply chain : SBOM, VEX, provenance et signature](#module-5-supply-chain-sbom-vex-provenance-et-signature)
-  - [5.0 Comprendre les concepts](#50-comprendre-les-concepts)
-  - [5.1 Pourquoi la confiance dans la chaîne d'approvisionnement est devenue un sujet de direction](#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction)
-  - [5.2 SBOM : formats, génération, qualité, exploitation](#52-sbom-formats-generation-qualite-exploitation)
-  - [5.3 VEX : parler le langage de l'exploitabilité](#53-vex-parler-le-langage-de-lexploitabilite)
-  - [5.4 SLSA v1.2 : ce que garantissent les niveaux](#54-slsa-v12-ce-que-garantissent-les-niveaux)
-  - [5.5 Signer et vérifier avec Sigstore](#55-signer-et-verifier-avec-sigstore)
-  - [5.6 TP 5 : De l'image au consommateur qui vérifie](#56-tp-5-de-limage-au-consommateur-qui-verifie)
-  - [5.7 Vérifiez votre compréhension](#57-verifiez-votre-comprehension)
-- [Module 6 : Conteneurs et Kubernetes : de l'image à l'exécution](#module-6-conteneurs-et-kubernetes-de-limage-a-lexecution)
-  - [6.0 Comprendre les concepts](#60-comprendre-les-concepts)
-  - [6.1 Le modèle de menace d'un cluster](#61-le-modele-de-menace-dun-cluster)
-  - [6.2 Image : réduire la surface et prouver l'intégrité](#62-image-reduire-la-surface-et-prouver-lintegrite)
-  - [6.3 Kubernetes : le socle de sécurité](#63-kubernetes-le-socle-de-securite)
-  - [6.4 Admission : exécuter les politiques](#64-admission-executer-les-politiques)
-  - [6.5 GitOps : sécuriser la chaîne de déploiement](#65-gitops-securiser-la-chaine-de-deploiement)
-  - [6.6 Posture du plan de contrôle et du nœud](#66-posture-du-plan-de-controle-et-du-nud)
-  - [6.7 Détection à l'exécution : Falco, Tetragon, eBPF](#67-detection-a-lexecution-falco-tetragon-ebpf)
-  - [6.8 TP 6 : Cluster durci de bout en bout](#68-tp-6-cluster-durci-de-bout-en-bout)
-  - [6.9 Vérifiez votre compréhension](#69-verifiez-votre-comprehension)
-- [Module 7 : Infrastructure, cloud et IaC : la sécurité par la configuration](#module-7-infrastructure-cloud-et-iac-la-securite-par-la-configuration)
-  - [7.0 Comprendre les concepts](#70-comprendre-les-concepts)
-  - [7.1 L'IaC est une surface d'attaque](#71-liac-est-une-surface-dattaque)
-  - [7.2 Socle cloud : les contrôles qui comptent](#72-socle-cloud-les-controles-qui-comptent)
-  - [7.3 Post-quantique : ce qu'un senior DevOps doit préparer maintenant](#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant)
-  - [7.4 TP 7 : Garde-fous IaC et inventaire crypto](#74-tp-7-garde-fous-iac-et-inventaire-crypto)
-  - [7.5 Vérifiez votre compréhension](#75-verifiez-votre-comprehension)
-- [Module 8 : Runtime, détection et réponse à incident](#module-8-runtime-detection-et-reponse-a-incident)
-  - [8.0 Comprendre les concepts](#80-comprendre-les-concepts)
-  - [8.1 « Shift right » : détecter ce qui passe les contrôles](#81-shift-right-detecter-ce-qui-passe-les-controles)
-  - [8.2 Playbooks : les cinq scénarios qui comptent](#82-playbooks-les-cinq-scenarios-qui-comptent)
-  - [8.3 Notifications réglementaires : la matrice à connaître](#83-notifications-reglementaires-la-matrice-a-connaitre)
-  - [8.4 Exercices, purple team et amélioration continue](#84-exercices-purple-team-et-amelioration-continue)
-  - [8.5 TP 8 : Playbook, exercice sur table et détection](#85-tp-8-playbook-exercice-sur-table-et-detection)
-  - [8.6 Vérifiez votre compréhension](#86-verifiez-votre-comprehension)
-- [Module 9 : IA, LLM et agents : sécuriser la nouvelle chaîne](#module-9-ia-llm-et-agents-securiser-la-nouvelle-chaine)
-  - [9.0 Comprendre les concepts](#90-comprendre-les-concepts)
-  - [9.1 Deux problèmes distincts, à ne pas confondre](#91-deux-problemes-distincts-a-ne-pas-confondre)
-  - [9.2 OWASP Top 10 for LLM Applications 2025](#92-owasp-top-10-for-llm-applications-2025)
-  - [9.3 OWASP Agentic Top 10 (2026)](#93-owasp-agentic-top-10-2026)
-  - [9.4 Sécuriser la chaîne d'approvisionnement IA](#94-securiser-la-chaine-dapprovisionnement-ia)
-  - [9.5 IA dans le SDLC : risques et règles d'usage](#95-ia-dans-le-sdlc-risques-et-regles-dusage)
-  - [9.6 Cadre réglementaire IA en décembre 2026](#96-cadre-reglementaire-ia-en-decembre-2026)
-  - [9.7 TP 9 : Modèle de menace et garde-fous d'un agent de code](#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code)
-  - [9.8 Vérifiez votre compréhension](#98-verifiez-votre-comprehension)
-- [Module 10 : Gouvernance, conformité et résilience](#module-10-gouvernance-conformite-et-resilience)
-  - [10.0 Comprendre les concepts](#100-comprendre-les-concepts)
-  - [10.1 La conformité comme conséquence de l'ingénierie](#101-la-conformite-comme-consequence-de-lingenierie)
-  - [10.2 CRA : ce que « produit avec éléments numériques » implique](#102-cra-ce-que-produit-avec-elements-numeriques-implique)
-  - [10.3 NIS2 et DORA : gouvernance, tiers et résilience](#103-nis2-et-dora-gouvernance-tiers-et-resilience)
-  - [10.4 Politique de gestion des vulnérabilités et CVD](#104-politique-de-gestion-des-vulnerabilites-et-cvd)
-  - [10.5 Preuves : le pipeline « audit-ready »](#105-preuves-le-pipeline-audit-ready)
-  - [10.6 Résilience et gestion de crise](#106-resilience-et-gestion-de-crise)
-  - [10.7 TP 10 : Dossier de conformité et politique de vulnérabilités](#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites)
-  - [10.8 Vérifiez votre compréhension](#108-verifiez-votre-comprehension)
-- [Module 11 : Métriques, maturité et feuille de route](#module-11-metriques-maturite-et-feuille-de-route)
-  - [11.0 Comprendre les concepts](#110-comprendre-les-concepts)
-  - [11.1 Mesurer ce qui compte](#111-mesurer-ce-qui-compte)
-  - [11.2 Évaluer la maturité](#112-evaluer-la-maturite)
-  - [11.3 Feuille de route en trois horizons](#113-feuille-de-route-en-trois-horizons)
-  - [11.4 Anti-patterns à bannir](#114-anti-patterns-a-bannir)
-  - [11.5 Conduire le changement](#115-conduire-le-changement)
-  - [11.6 Vérifiez votre compréhension](#116-verifiez-votre-comprehension)
-  - [11.7 Examen final](#117-examen-final)
-- [Annexe A : Glossaire](#annexe-a-glossaire)
-- [Annexe B : Échéances 2026-2028 et veille](#annexe-b-echeances-2026-2028-et-veille)
-  - [B.1 Échéances réglementaires et normatives](#b1-echeances-reglementaires-et-normatives)
-  - [B.2 Jalons cryptographiques (post-quantique)](#b2-jalons-cryptographiques-post-quantique)
-  - [B.3 Sources de veille à suivre](#b3-sources-de-veille-a-suivre)
-- [Annexe C : Checklist d'audit en 60 points](#annexe-c-checklist-daudit-en-60-points)
-  - [Identités et secrets (1-8)](#identites-et-secrets-1-8)
-  - [Code et dépendances (9-16)](#code-et-dependances-9-16)
-  - [CI/CD et build (17-24)](#cicd-et-build-17-24)
-  - [Supply chain et artefacts (25-30)](#supply-chain-et-artefacts-25-30)
-  - [Conteneurs et Kubernetes (31-38)](#conteneurs-et-kubernetes-31-38)
-  - [Cloud et IaC (39-44)](#cloud-et-iac-39-44)
-  - [Runtime, détection et réponse (45-50)](#runtime-detection-et-reponse-45-50)
-  - [IA et agents (51-54)](#ia-et-agents-51-54)
-  - [Gouvernance, conformité et résilience (55-60)](#gouvernance-conformite-et-resilience-55-60)
-- [Annexe D : Snippets réutilisables](#annexe-d-snippets-reutilisables)
-  - [D.1 Workflow de build durci (GitHub Actions)](#d1-workflow-de-build-durci-github-actions)
-  - [D.2 Politique Kyverno : vérification d'image keyless](#d2-politique-kyverno-verification-dimage-keyless)
-  - [D.3 Politique Conftest (Rego v1)](#d3-politique-conftest-rego-v1)
-  - [D.4 Socle Terraform : backend chiffré et verrouillé](#d4-socle-terraform-backend-chiffre-et-verrouille)
-  - [D.5 Fichier security.txt (RFC 9116)](#d5-fichier-securitytxt-rfc-9116)
-- [Annexe E : Modèles prêts à l'emploi](#annexe-e-modeles-prets-a-lemploi)
-  - [E.1 Canvas de modèle de menace (1 page)](#e1-canvas-de-modele-de-menace-1-page)
-  - [E.2 Registre des exceptions](#e2-registre-des-exceptions)
-  - [E.3 Post-mortem sans blâme (structure)](#e3-post-mortem-sans-blame-structure)
-  - [E.4 Politique de divulgation coordonnée (résumé publiable)](#e4-politique-de-divulgation-coordonnee-resume-publiable)
-  - [E.5 Matrice de notification d'incident (à remplir avant incident)](#e5-matrice-de-notification-dincident-a-remplir-avant-incident)
-  - [E.6 Fiche agent IA / AI-BOM](#e6-fiche-agent-ia-ai-bom)
-- [Annexe F : Bibliographie et liens](#annexe-f-bibliographie-et-liens)
-  - [Réglementation et institutions](#reglementation-et-institutions)
-  - [Référentiels et spécifications](#referentiels-et-specifications)
-  - [Outils cités](#outils-cites)
-- [Annexe G : Corrigés](#annexe-g-corriges)
-  - [G.1 Corrigés des travaux pratiques](#g1-corriges-des-travaux-pratiques)
-  - [G.2 Corrigé de l'examen final](#g2-corrige-de-lexamen-final)
-
 # Avant-propos : mode d'emploi
 
 Cette formation s'adresse à des **ingénieures et ingénieurs DevOps, SRE, platform et sécurité de niveau senior** qui connaissent déjà Git, la CI/CD, les conteneurs, Linux et le cloud, et qui veulent passer de « on lance des scanners dans la pipeline » à une **chaîne de valeur logicielle démontrablement sécurisée** : identités éphémères, builds isolés, artefacts signés et vérifiés, politiques exécutées à l'admission, détection à l'exécution, preuves pour l'audit et capacité de réponse à incident.
@@ -6770,3 +6625,81 @@ Acknowledgments: https://acme.example/security/thanks
 - **Garde-fous (8 pts)** : point d'application des politiques entre modèle et outils ; identité propre de l'agent, aucun PAT d'écriture organisationnelle ; jetons par outil, courte durée, émis après décision d'un service de politique ; outils en lecture seule ou ouverts en PR uniquement, merge interdit ; approbation humaine pour commentaires, écriture d'incident, exécution réseau ; bac à sable éphémère sans secrets ni réseau libre, egress allowlist ; RAG : index isolé par tenant/classification, sources signées ou vérifiées, contenu étiqueté non fiable, filtrage à l'ingestion, journalisation des sources ; validation de schéma des appels d'outils et des sorties ; tests d'évaluation d'injection en CI.
 - **Réponse 24 h (6 pts)** : désactiver l'agent et révoquer ses identifiants (PAT, clé d'API, jetons OIDC, sessions) ; retirer les workflows qu'il a ajoutés et bloquer les PR ouvertes par l'agent ; faire tourner les secrets accessibles depuis ses environnements ; préserver les journaux (prompts, appels d'outils, journaux d'audit GitHub, accès au serveur RAG/MCP) ; rechercher les actions exécutées et exfiltrations ; nettoyer/restaurer l'index RAG ; examiner les dépôts piégés ; informer les propriétaires de données ; qualifier l'incident réglementaire (RGPD 72 h, NIS2/CRA selon impact, AI Act selon système) ; corriger le document piégé et la source ; renforcer la surveillance.
 - **Inventaire et gouvernance (5 pts)** : AI-BOM/fiche agent (modèle, version, prompts, MCP, outils, données, propriétaire) ; inventaire des identités non humaines ; politique d'usage (données autorisées, outils approuvés, rétention, interdiction de secrets) ; évaluations adversariales et critères d'acceptation ; rôle AI Act (fournisseur/déployeur, système à haut risque ou non, transparence) ; base légale et AIPD RGPD ; journalisation et procédure de retrait d'urgence ; exigences de sécurité et gestion des vulnérabilités pour le serveur MCP.
+
+# Parcours de révision : devsecops
+
+## 1. Le problème
+
+Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?
+
+## 2. L'intuition
+
+Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.
+
+## 3. La construction mentale
+
+1. **Identité avant tout** : réduisez le nombre de secrets, raccourcissez leur durée de vie, fédérez par OIDC et donnez un propriétaire à chaque identité non humaine.
+2. **Une fuite se traite par la révocation** : révoquer, enquêter, propager, nettoyer ensuite ; un secret exposé est compromis même s'il a été supprimé.
+3. **Le code et les dépendances sont une surface d'exécution** : invariants, moindre privilège, revue humaine et contrôles à l'installation ou au build.
+4. **La CI/CD est une cible** : permissions minimales, actions épinglées, runners isolés, aucun code non fiable avec des secrets, environnements protégés.
+5. **La confiance se prouve** : build une fois, promotion par digest, SBOM, provenance, signature et vérification à l'admission en `Enforce`.
+6. **Ne confondez pas déclaré et appliqué** : une politique réseau, une admission ou une règle d'audit ne protège que si elle est réellement en vigueur et testée.
+7. **L'IaC déplace le risque vers l'état, le plan et la dérive** : protégez le state, relisez le plan, testez les politiques, réconciliez la dérive.
+8. **La détection se corrèle et se prépare** : télémétrie commune, règles à faible bruit, playbooks testés, isolez et préservez avant d'analyser.
+9. **L'agent est un utilisateur privilégié** : moindre agence, point d'application des politiques, approbation avec diff, bac à sable sans secrets, AI-BOM et serveurs MCP inventoriés.
+10. **La conformité et la maturité se prouvent par le fonctionnement** : preuves natives conservées, SLA mesurés, exceptions expirantes, restauration testée, métriques de risque et feuille de route priorisée.
+
+## 4. Le mécanisme réel
+
+Ce parcours reprend le cours sans le relire intégralement. Faites d'abord la checklist de maîtrise sans notes, puis répondez aux questions à l'écrit ou à l'oral en deux ou trois phrases, enfin rejouez l'exercice de synthèse. Un point coché sans exemple concret ni preuve à montrer n'est pas maîtrisé.
+
+### Checklist de maîtrise
+
+- [ ] Identité, secret et autorisation : OIDC, politique de confiance, cycle de vie des identités non humaines, réponse à une fuite.
+- [ ] Code et dépendances : invariants, OWASP Top 10:2025, ASVS, rôles de SAST, SCA, DAST, fuzzing et analyse IaC.
+- [ ] CI/CD : permissions minimales, épinglage, OIDC, runners éphémères, aucun code non fiable avec secrets.
+- [ ] Confiance vérifiable : SBOM, VEX, provenance SLSA, signatures Sigstore, et limites de chaque preuve.
+- [ ] Conteneurs et Kubernetes : PSS, RBAC, NetworkPolicy, admission, GitOps, détection runtime réellement appliqués.
+- [ ] IaC et cloud : state protégé, plan relu, politiques testées, dérive, SCP, journalisation, CBOM post-quantique.
+- [ ] Détection et réponse : corrélation, règles testées, cinq playbooks, horloges NIS2, CRA, DORA, RGPD et AI Act.
+- [ ] IA et agents : moindre agence, PDP/PEP, approbations, bac à sable, risques MCP, AI-BOM, règles d'usage.
+- [ ] Gouvernance et conformité : exigence transformée en contrôle, preuve native, exception expirante, politique de vulnérabilités, CVD.
+- [ ] Résilience : restauration testée, RPO/RTO mesurés, crise hors bande, scénario de perte de la CI.
+- [ ] Métriques et maturité : indicateurs de risque, loi de Goodhart, preuves de maturité, priorisation par impact et effort.
+- [ ] Changement : golden path, champions, preuves visibles, escalade des risques et non des personnes.
+
+### Questions d'auto-évaluation
+
+1. Pourquoi une clé statique cloud est-elle un problème de conception, et comment une politique de confiance OIDC trop large annule-t-elle le bénéfice de l'éphémère ?
+2. Quels contrôles cassent une dépendance compromise à l'installation, et que garantit réellement une provenance SLSA ?
+3. Pourquoi une NetworkPolicy `default-deny` déclarée peut-elle ne rien bloquer ?
+4. Où se situe la fenêtre TOCTOU d'un pipeline Terraform, et comment la fermer ?
+5. Que change le CBOM dans une migration post-quantique, et pourquoi le symétrique n'est-il pas urgent ?
+6. Comment écrire une règle Falco utile sans alerter sur chaque opération légitime ?
+7. Pourquoi les délais DORA partent-ils de la classification alors que le plafond de 24 heures part de la connaissance ?
+8. Qu'est-ce que le « lethal trifecta », et pourquoi une instruction système n'est-elle pas un contrôle ?
+9. Quels risques spécifiques ajoute un serveur MCP lancé par un développeur dans son IDE ?
+10. Pourquoi une preuve collectée en continu vaut-elle mieux qu'une preuve reconstituée avant audit, et quels signes montrent qu'un programme fonctionne en police ?
+
+### Exercice de synthèse
+
+Une entreprise édite un SaaS et une version logicielle installée chez des clients européens. Un assistant de code ajoute une dépendance inconnue, une publication de paquet interne survient hors workflow de release, et un Pod exécute un shell avec accès réseau sortant. Rédigez une page : trois actions immédiates, preuves à préserver, horloges de notification et leur point de départ, contrôles CI, admission et PDP, preuve par exigence CRA, et indicateur de sortie.
+
+## 5. L'application
+
+- Refaire les TP et les ateliers du cours en cachant les corrigés.
+- Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.
+- Répondre aux quiz des chapitres puis à l'examen final sans relire.
+
+## 6. La vérification
+
+- [ ] Je peux expliquer sans notes : **Identité avant tout**.
+- [ ] Je peux expliquer sans notes : **Une fuite se traite par la révocation**.
+- [ ] Je peux expliquer sans notes : **Le code et les dépendances sont une surface d'exécution**.
+- [ ] Je peux expliquer sans notes : **La CI/CD est une cible**.
+- [ ] Je peux expliquer sans notes : **La confiance se prouve**.
+- [ ] Je peux expliquer sans notes : **Ne confondez pas déclaré et appliqué**.
+- [ ] Je peux expliquer sans notes : **L'IaC déplace le risque vers l'état, le plan et la dérive**.
+- [ ] Je peux expliquer sans notes : **La détection se corrèle et se prépare**.
+- [ ] Je peux expliquer sans notes : **L'agent est un utilisateur privilégié**.
+- [ ] Je peux expliquer sans notes : **La conformité et la maturité se prouvent par le fonctionnement**.

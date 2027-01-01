@@ -1,5 +1,41 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cette bibliographie privilégie les sources primaires (spécifications, normes, régulations, documentations officielles) et les références reconnues. Les versions logicielles évoluent : vérifiez toujours la documentation de la version déployée et notez la date de consultation. Les liens ont été sélectionnés pour leur stabilité ; les titres exacts et versions peuvent évoluer. - **RFC 5280** : Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. https://www.rfc-editor.org/rfc/rfc5280
+- **RFC 8446** : The Transport Layer Security (TLS) Protocol Version 1.3. https://www.rfc-editor.org/rfc/rfc8446
+- **RFC 9325** : Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS). https://www.rfc-editor.org/rfc/rfc9325
+- **RFC 6960** : X.509 Internet Public Key Infrastructure Online Certificate Status Protocol (OCSP). https://www.rfc-editor.org/rfc/rfc6960
+- **RFC 8555** : Automatic Certificate Management Environment (ACME). https://www.rfc-editor.org/rfc/rfc8555
+- **RFC 6749** : The OAuth 2.0 Authorization Framework. https://www.rfc-editor.org/rfc/rfc6749
+- **RFC 6750** : The OAuth 2.0 Authorization Framework: Bearer Token Usage. https://www.rfc-editor.org/rfc/rfc6750
+- **RFC 7636** : Proof Key for Code Exchange by OAuth Public Clients (PKCE). https://www.rfc-editor.org/rfc/rfc7636
+- **RFC 7519** : JSON Web Token (JWT). https://www.rfc-editor.org/rfc/rfc7519
+- **RFC 7515 / 7516 / 7517** : JSON Web Signature (JWS), JSON Web Encryption (JWE), JSON Web Key (JWK). https://www.rfc-editor.org/rfc/rfc7515 · https://www.rfc-editor.org/rfc/rfc7516 · https://www.rfc-editor.org/rfc/rfc7517
+- **RFC 9068** : JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens. https://www.rfc-editor.org/rfc/rfc9068
+- **RFC 9449** : OAuth 2.0 Demonstrating Proof of Possession (DPoP). https://www.rfc-editor.org/rfc/rfc9449
+- **RFC 8705** : OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens. https://www.rfc-editor.org/rfc/rfc8705
+- **RFC 8693** : OAuth 2.0 Token Exchange. https://www.rfc-editor.org/rfc/rfc8693
+- **RFC 8414** : OAuth 2.0 Authorization Server Metadata. https://www.rfc-editor.org/rfc/rfc8414
+- **OAuth 2.1** (draft en cours), https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/
+- **OpenID Connect Core 1.0**, https://openid.net/specs/openid-connect-core-1_0.html
+- **OpenID Connect Discovery 1.0**, https://openid.net/specs/openid-connect-discovery-1_0.html
+- **OpenID Connect Federation 1.0**, https://openid.net/specs/openid-connect-federation-1_0.html
+- **FAPI 2.0 Security Profile**, https://openid.net/specs/fapi-2_0-security-profile.html
+
+## Parcours du chapitre
+
+- C.1 Normes et spécifications Internet (IETF)
+- C.2 NIST et référentiels cryptographiques
+- C.3 Identité de charge, SPIFFE et SPIRE
+- C.4 Outils et documentations officielles
+- C.5 Réglementation, normes de management et résilience
+- C.6 Ouvrages et lectures recommandées
+- C.7 Comment utiliser ces sources
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cette bibliographie privilégie les sources primaires (spécifications, normes, régulations, documentations officielles) et les références reconnues. Les versions logicielles évoluent : vérifiez toujours la documentation de la version déployée et notez la date de consultation. Les liens ont été sélectionnés pour leur stabilité ; les titres exacts et versions peuvent évoluer.
 
 ## C.1 Normes et spécifications Internet (IETF)
@@ -96,3 +132,4 @@ Cette bibliographie privilégie les sources primaires (spécifications, normes, 
 2. Pour une décision de sécurité, remontez à la spécification ou à la norme, puis vérifiez comment votre outil l'implémente et quels sont ses écarts documentés.
 3. Pour une obligation réglementaire, lisez le texte et les standards techniques associés (RTS/ITS pour DORA), puis validez avec la conformité et le juridique : ce cours donne des principes d'ingénierie, pas un avis juridique.
 4. Datez vos références et notez les versions dans vos ADR et politiques ; une documentation non datée devient rapidement trompeuse.
+<!-- DETAIL:FIN -->

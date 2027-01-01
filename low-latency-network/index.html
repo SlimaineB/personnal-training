@@ -5,37 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Low-Latency Networking &amp; Kernel Bypass : sommaire par chapitre</title>
-<meta name="description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
+<meta name="description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/low-latency-network/">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Low-Latency Networking &amp; Kernel Bypass : sommaire par chapitre">
-<meta property="og:description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
+<meta property="og:description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/low-latency-network/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Low-Latency Networking &amp; Kernel Bypass : sommaire par chapitre">
-<meta name="twitter:description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
+<meta name="twitter:description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité…">
 <link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=c3cac4e348">
-<script src="../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "description": "Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/", "inLanguage": "fr-FR", "educationalLevel": "Expert", "provider": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT4H"}}</script>
+<link rel="stylesheet" href="../assets/site.css?v=433ad34b6e">
+<script src="../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "description": "Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/", "inLanguage": "fr-FR", "educationalLevel": "Expert", "provider": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT4H"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Low-Latency Networking & Kernel Bypass", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/"}]}</script>
 </head>
 <body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../index.html">Low-Latency Networking &amp; Kernel Bypass <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
-    <a class="btn" href="condense.html">Version condensée (2-4 h)</a>
-    <a class="btn" href="cours-complet.html">Cours complet (une page)</a>
-    <a class="btn" href="pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="essentiel.html">Essentiel</a>
+    <a class="btn" href="cours-complet.html">Cours complet</a>
+    <a class="btn" href="../concepts.html">Concepts</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -43,172 +44,165 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="modules/avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="modules/avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="modules/avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="modules/avant-propos.html#avant-propos--avant-de-commencer--les-idées-simples-qui-portent-tout-le-cours">Avant de commencer : les idées simples qui portent tout le cours</a></li>
+<li><a href="modules/avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="modules/avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
+<li><a href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
 <ul class="toc-sub">
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
-<li><a href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+<li><a href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-01.html">Module 1 : Fondations et budget de latence</a>
 <ul class="toc-sub">
-<li><a href="modules/module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-01.html#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
-<li><a href="modules/module-01.html#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
-<li><a href="modules/module-01.html#13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</a></li>
-<li><a href="modules/module-01.html#14-quiz">1.4 Quiz</a></li>
+<li><a href="modules/module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-02.html">Module 2 : NIC, PCIe, DMA, queues et interruptions</a>
 <ul class="toc-sub">
-<li><a href="modules/module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-02.html#21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</a></li>
-<li><a href="modules/module-02.html#22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 : Audit RSS, IRQ et équilibrage</a></li>
-<li><a href="modules/module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="modules/module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-03.html">Module 3 : TCP/UDP et tuning socket</a>
 <ul class="toc-sub">
-<li><a href="modules/module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-03.html#31-options-et-pieges">3.1 Options et pièges</a></li>
-<li><a href="modules/module-03.html#32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 : Dimensionner le BDP et les buffers</a></li>
-<li><a href="modules/module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="modules/module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-04.html">Module 4 : Kernel bypass et frameworks</a>
 <ul class="toc-sub">
-<li><a href="modules/module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-04.html#41-capacite-et-dimensionnement">4.1 Capacité et dimensionnement</a></li>
-<li><a href="modules/module-04.html#42-tp-4-comparer-des-profils-de-capacite">4.2 TP 4 : Comparer des profils de capacité</a></li>
-<li><a href="modules/module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="modules/module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-05.html">Module 5 : Horodatage, PTP et synchronisation</a>
 <ul class="toc-sub">
-<li><a href="modules/module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-05.html#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
-<li><a href="modules/module-05.html#52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</a></li>
-<li><a href="modules/module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="modules/module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-06.html">Module 6 : Capture, observabilité et diagnostic</a>
 <ul class="toc-sub">
-<li><a href="modules/module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-06.html#61-du-symptome-a-la-mesure">6.1 Du symptôme à la mesure</a></li>
-<li><a href="modules/module-06.html#62-atelier-analyser-une-trace-synthetique">6.2 Atelier : Analyser une trace synthétique</a></li>
-<li><a href="modules/module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="modules/module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-07.html">Module 7 : Architecture du chemin critique</a>
 <ul class="toc-sub">
-<li><a href="modules/module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-07.html#71-modele-de-conception">7.1 Modèle de conception</a></li>
-<li><a href="modules/module-07.html#72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</a></li>
-<li><a href="modules/module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="modules/module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-08.html">Module 8 : Sécurité, isolation et durcissement</a>
 <ul class="toc-sub">
-<li><a href="modules/module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-08.html#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
-<li><a href="modules/module-08.html#82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</a></li>
-<li><a href="modules/module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="modules/module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-09.html">Module 9 : Capacité, benchmarks et validation</a>
 <ul class="toc-sub">
-<li><a href="modules/module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-09.html#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
-<li><a href="modules/module-09.html#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="modules/module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="modules/module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="modules/module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-10.html#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
-<li><a href="modules/module-10.html#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier : Valider un dossier et un runbook</a></li>
-<li><a href="modules/module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="modules/module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/examen.html">Examen final : Low-Latency Networking &amp; Kernel Bypass</a>
 <ul class="toc-sub">
-<li><a href="modules/examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
-<li><a href="modules/examen.html#indications-de-correction">Indications de correction</a></li>
-<li><a href="modules/examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
-<li><a href="modules/examen.html#cas-supplementaires">Cas supplémentaires</a></li>
-<li><a href="modules/examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="modules/examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="modules/examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="modules/examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="modules/examen.html#examen--en-bref">En bref</a></li>
+<li><a href="modules/examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="modules/annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="modules/annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="modules/annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-b.html#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
-<li><a href="modules/annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="modules/annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
-<li><a href="modules/annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="modules/annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
-<li><a href="modules/annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
-<li><a href="modules/annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
-<li><a href="modules/annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
-<li><a href="modules/annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
-<li><a href="modules/annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
+<li><a href="modules/annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="modules/annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-c.html#documents-techniques">Documents techniques</a></li>
-<li><a href="modules/annexe-c.html#livres">Livres</a></li>
-<li><a href="modules/annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
-<li><a href="modules/annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="modules/annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
-<li><a href="modules/annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
+<li><a href="modules/annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="modules/annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-d.html">Annexe D : Aide-mémoire commandes et code</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-d.html#d1-inventaire-reseau">D.1 Inventaire réseau</a></li>
-<li><a href="modules/annexe-d.html#d2-diagnostic-et-performance">D.2 Diagnostic et performance</a></li>
-<li><a href="modules/annexe-d.html#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
-<li><a href="modules/annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
-<li><a href="modules/annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
-<li><a href="modules/annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
-<li><a href="modules/annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
-<li><a href="modules/annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
-<li><a href="modules/annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
-<li><a href="modules/annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
-<li><a href="modules/annexe-d.html#d11-tuning-linux-reseau-lire-regler-verifier">D.11 Tuning Linux réseau : lire, régler, vérifier</a></li>
+<li><a href="modules/annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="modules/annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-e.html#e1-tp-1-budget-et-percentiles">E.1 TP 1 : Budget et percentiles</a></li>
-<li><a href="modules/annexe-e.html#e2-tp-2-audit-rss-irq">E.2 TP 2 : Audit RSS, IRQ</a></li>
-<li><a href="modules/annexe-e.html#e3-tp-3-bdp-et-buffers">E.3 TP 3 : BDP et buffers</a></li>
-<li><a href="modules/annexe-e.html#e4-tp-4-capacite-poll-mode">E.4 TP 4 : Capacité poll-mode</a></li>
-<li><a href="modules/annexe-e.html#e5-tp-5-offsets-et-derive">E.5 TP 5 : Offsets et dérive</a></li>
-<li><a href="modules/annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="modules/annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="modules/annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="modules/annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
-<li><a href="modules/annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires : éléments de corrigé</a></li>
+<li><a href="modules/annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="modules/annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="modules/parcours-revision.html">Parcours de révision : low-latency-network</a>
+<ul class="toc-sub">
+<li><a href="modules/parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
@@ -224,34 +218,35 @@
     <div class="cover-bottom">
       <div><strong>Public</strong>Ingénieurs systèmes et réseau, SRE, platform engineers, quant dev et équipes HFT</div>
       <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 41 h + examen blanc 2 h &middot; par chapitre ou une page</div>
-      <div><strong>Versions</strong><a href="condense.html" style="color:#8fe4ec">Condensée (2-4 h)</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Complète (une page)</a> &middot; <a href="pedagogique/index.html" style="color:#8fe4ec">Formation pédagogique</a></div>
+      <div><strong>Versions</strong><a href="essentiel.html" style="color:#8fe4ec">Parcours essentiel</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Cours complet (une page)</a></div>
     </div>
   </header>
   <section>
-    <p class="small" style="margin-top:20px">Pour une première lecture, commencez par la <a href="condense.html">version condensée</a> : chaque chapitre renvoie aux sections correspondantes du cours complet. Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
-    <h2>Avant-propos et modules</h2>
+    <p class="small" style="margin-top:20px">Commencez par le <a href="essentiel.html">parcours essentiel</a> : il reprend toutes les informations clés des six temps pédagogiques, sans le détail avancé. Chaque chapitre s'ouvre ensuite avec son propre niveau <strong>Approfondir</strong>, et le <a href="cours-complet.html">cours complet</a> rassemble le tout en une page imprimable. Les notions communes sont expliquées dans les <a href="../concepts.html">concepts transversaux</a>.</p>
+    <h2>Avant-propos et chapitres</h2>
 <div class="chapter-grid">
-<a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">2 sections</span></a>
-<a class="chapter-card" href="modules/pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html"><span class="card-kicker">Préliminaires</span><strong>Les bases réseau et kernel indispensables</strong><span class="card-meta">12 sections</span></a>
-<a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Fondations et budget de latence</strong><span class="card-meta">5 sections</span></a>
-<a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>NIC, PCIe, DMA, queues et interruptions</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>TCP/UDP et tuning socket</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-04.html"><span class="card-kicker">Module 4</span><strong>Kernel bypass et frameworks</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-05.html"><span class="card-kicker">Module 5</span><strong>Horodatage, PTP et synchronisation</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-06.html"><span class="card-kicker">Module 6</span><strong>Capture, observabilité et diagnostic</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-07.html"><span class="card-kicker">Module 7</span><strong>Architecture du chemin critique</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-08.html"><span class="card-kicker">Module 8</span><strong>Sécurité, isolation et durcissement</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-09.html"><span class="card-kicker">Module 9</span><strong>Capacité, benchmarks et validation</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/module-10.html"><span class="card-kicker">Module 10</span><strong>Projet réel et runbook</strong><span class="card-meta">4 sections</span></a>
-<a class="chapter-card" href="modules/examen.html"><span class="card-kicker">Examen final</span><strong>Low-Latency Networking &amp; Kernel Bypass</strong><span class="card-meta">8 sections</span></a>
+<a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">3 sections</span></a>
+<a class="chapter-card" href="modules/preliminaires-les-bases-reseau-et-kernel-indispensables.html"><span class="card-kicker">Préliminaires</span><strong>Les bases réseau et kernel indispensables</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Fondations et budget de latence</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>NIC, PCIe, DMA, queues et interruptions</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>TCP/UDP et tuning socket</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-04.html"><span class="card-kicker">Module 4</span><strong>Kernel bypass et frameworks</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-05.html"><span class="card-kicker">Module 5</span><strong>Horodatage, PTP et synchronisation</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-06.html"><span class="card-kicker">Module 6</span><strong>Capture, observabilité et diagnostic</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-07.html"><span class="card-kicker">Module 7</span><strong>Architecture du chemin critique</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-08.html"><span class="card-kicker">Module 8</span><strong>Sécurité, isolation et durcissement</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-09.html"><span class="card-kicker">Module 9</span><strong>Capacité, benchmarks et validation</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-10.html"><span class="card-kicker">Module 10</span><strong>Projet réel et runbook</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/examen.html"><span class="card-kicker">Examen final</span><strong>Low-Latency Networking &amp; Kernel Bypass</strong><span class="card-meta">2 sections</span></a>
 </div>
-<h2>Annexes</h2>
+<h2>Annexes et révision</h2>
 <div class="chapter-grid">
-<a class="chapter-card" href="modules/annexe-a.html"><span class="card-kicker">Annexe A</span><strong>Glossaire</strong><span class="card-meta">1 page</span></a>
-<a class="chapter-card" href="modules/annexe-b.html"><span class="card-kicker">Annexe B</span><strong>Checklists et modèles</strong><span class="card-meta">10 sections</span></a>
-<a class="chapter-card" href="modules/annexe-c.html"><span class="card-kicker">Annexe C</span><strong>Bibliographie et sources</strong><span class="card-meta">6 sections</span></a>
-<a class="chapter-card" href="modules/annexe-d.html"><span class="card-kicker">Annexe D</span><strong>Aide-mémoire commandes et code</strong><span class="card-meta">11 sections</span></a>
-<a class="chapter-card" href="modules/annexe-e.html"><span class="card-kicker">Annexe E</span><strong>Corrigés des TP, ateliers et examen</strong><span class="card-meta">10 sections</span></a>
+<a class="chapter-card" href="modules/annexe-a.html"><span class="card-kicker">Annexe A</span><strong>Glossaire</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-b.html"><span class="card-kicker">Annexe B</span><strong>Checklists et modèles</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-c.html"><span class="card-kicker">Annexe C</span><strong>Bibliographie et sources</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-d.html"><span class="card-kicker">Annexe D</span><strong>Aide-mémoire commandes et code</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-e.html"><span class="card-kicker">Annexe E</span><strong>Corrigés des TP, ateliers et examen</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/parcours-revision.html"><span class="card-kicker">Parcours de révision</span><strong>Low-latency-network</strong><span class="card-meta">6 sections</span></a>
 </div>
   </section>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

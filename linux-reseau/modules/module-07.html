@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 7 : Pare-feu, NAT, conntrack et nftables | Linux &amp; réseau</title>
-<meta name="description" content="Module 7 : Pare-feu, NAT, conntrack et nftables (Linux &amp; réseau) : Durée : 4 h 30 · Prérequis : modules 4 et 5 · TP associé : TP 5.">
+<meta name="description" content="Module 7 : Pare-feu, NAT, conntrack et nftables (Linux &amp; réseau) : Un pare-feu Linux moderne combine trois idées : des points d&#x27;accrochage dans le trajet…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-07.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 7 : Pare-feu, NAT, conntrack et nftables | Linux &amp; réseau">
-<meta property="og:description" content="Module 7 : Pare-feu, NAT, conntrack et nftables (Linux &amp; réseau) : Durée : 4 h 30 · Prérequis : modules 4 et 5 · TP associé : TP 5.">
+<meta property="og:description" content="Module 7 : Pare-feu, NAT, conntrack et nftables (Linux &amp; réseau) : Un pare-feu Linux moderne combine trois idées : des points d&#x27;accrochage dans le trajet…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-07.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 7 : Pare-feu, NAT, conntrack et nftables | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 7 : Pare-feu, NAT, conntrack et nftables (Linux &amp; réseau) : Durée : 4 h 30 · Prérequis : modules 4 et 5 · TP associé : TP 5.">
+<meta name="twitter:description" content="Module 7 : Pare-feu, NAT, conntrack et nftables (Linux &amp; réseau) : Un pare-feu Linux moderne combine trois idées : des points d&#x27;accrochage dans le trajet…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Pare-feu, NAT, conntrack et nftables", "description": "Module 7 : Pare-feu, NAT, conntrack et nftables (Linux & réseau) : Durée : 4 h 30 · Prérequis : modules 4 et 5 · TP associé : TP 5.", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Pare-feu, NAT, conntrack et nftables", "description": "Module 7 : Pare-feu, NAT, conntrack et nftables (Linux & réseau) : Un pare-feu Linux moderne combine trois idées : des points d'accrochage dans le trajet…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 7 : Pare-feu, NAT, conntrack et nftables", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-07.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,180 +46,294 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="#75-quiz">7.5 Quiz</a></li>
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Pare-feu, NAT, conntrack et nftables</span></p>
-<h1 id="module-7-pare-feu-nat-conntrack-et-nftables">Module 7 : Pare-feu, NAT, conntrack et nftables</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="#75-quiz">7.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Pare-feu, NAT, conntrack et nftables</span></p>
+    <h1>Module 7 : Pare-feu, NAT, conntrack et nftables</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--1-le-problème">1. Le problème</h2>
+<p>Un pare-feu Linux moderne combine trois idées : des points d'accrochage dans le trajet des paquets, un suivi d'état des connexions et un langage déclaratif pour exprimer les décisions. Netfilter fournit le cadre, conntrack mémorise les flux et nftables permet d'écrire des règles lisibles, atomiques et efficaces. Ce chapitre montre comment lire un ruleset réel, comprendre pourquoi une règle ne s'applique pas au bon moment, et diagnostiquer un flux bloqué sans vider toutes les règles.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Netfilter place des hooks, nftables exprime des tables, chaînes et verdicts, et conntrack suit les flux pour le retour et le NAT. Un <code>accept</code> n'arrête pas les autres chaînes, un DNAT exige le forwarding et une route de retour, et une table conntrack pleine bloque avant les règles. Ne videz jamais le ruleset en production : ajoutez, testez et remplacez atomiquement.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/07-pare-feu-nftables.svg" alt="Carte du chapitre : Module 7 : Pare-feu, NAT, conntrack et nftables" loading="lazy"><figcaption>Carte du chapitre : Module 7 : Pare-feu, NAT, conntrack et nftables</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>7.1 Netfilter et nftables : hooks, tables, chaînes et verdicts</strong></li>
+<li><strong>7.2 Conntrack : états, timeouts et dimensionnement</strong></li>
+<li><strong>7.3 NAT source, destination et port forwarding</strong></li>
+<li><strong>7.4 Écrire un ruleset sûr et diagnostiquer un flux bloqué</strong></li>
+<li><strong>7.5 Pièges et méthode du pare-feu</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-07--71-netfilter-et-nftables--hooks-tables-chaînes-et-verdicts">7.1 Netfilter et nftables : hooks, tables, chaînes et verdicts</h3>
+<p><strong>Netfilter</strong> est le cadre du noyau qui place des points d'accrochage, les <strong>hooks</strong>, sur le chemin d'un paquet. Cinq hooks structurent tout : <code>prerouting</code> après réception et avant la décision de routage, <code>input</code> pour un paquet destiné à la machine locale, <code>forward</code> pour un paquet routé vers une autre machine, <code>output</code> pour un paquet produit localement et <code>postrouting</code> après routage avant émission. Un paquet entrant traverse donc <code>prerouting</code>, puis <code>input</code> ou <code>forward</code>, puis éventuellement <code>postrouting</code> ; un paquet local traverse <code>output</code> puis <code>postrouting</code>.</p>
+<p><strong>nftables</strong> remplace les anciens outils <code>iptables</code>, <code>ip6tables</code>, <code>arptables</code> et <code>ebtables</code> par une syntaxe unique. Une <strong>table</strong> regroupe des chaînes dans une famille (<code>ip</code>, <code>ip6</code>, <code>inet</code> pour les deux, <code>bridge</code>, <code>netdev</code>). Une <strong>chaîne</strong> possède un hook et une priorité, ou est appelée par une autre chaîne. Les règles sont évaluées dans l'ordre et se terminent par un <strong>verdict</strong> : <code>accept</code>, <code>drop</code>, <code>reject</code>, <code>jump</code>, <code>return</code> ou <code>goto</code>. Un point essentiel est souvent mal compris : un <code>accept</code> termine la chaîne courante mais n'arrête pas le parcours des autres chaînes du même hook ; seule une politique <code>drop</code> ou un <code>drop</code> explicite rejette définitivement.</p>
+<p>Les priorités numériques ordonnent les chaînes d'un même hook : <code>raw</code> (-300), <code>conntrack</code> (-200), <code>mangle</code> (-150), <code>dstnat</code> (-100), <code>filter</code> (0), <code>security</code> (50), <code>srcnat</code> (100). C'est pourquoi une règle de filtrage placée avant le DNAT voit l'adresse de destination d'origine, tandis qu'une règle placée après voit l'adresse traduite. <code>nft list ruleset</code> montre les règles réellement chargées, <code>nft list tables</code> la liste des tables, et <code>nft -a list chain inet filter input</code> affiche les handles utiles pour modifier une règle précise.</p>
+<p>L'<strong>atomicité</strong> est un atout majeur : <code>nft -f fichier.nft</code> charge tout le fichier comme une transaction unique. Si une ligne échoue, l'ancien ruleset reste actif, ce qui évite un état intermédiaire dangereux. En revanche, un <code>flush ruleset</code> placé dans le fichier peut tout effacer si la suite est incomplète. En production, préférez une table dédiée que vous remplacez entièrement, ou une transaction qui construit la nouvelle table avant de supprimer l'ancienne. Les <strong>sets</strong> (ensembles d'adresses ou de ports) sont indexés efficacement et se mettent à jour sans réécrire tout le ruleset ; les <strong>maps</strong> associent une clé à une valeur ou à un verdict, utiles pour les listes noires ou les décisions par source. Les compteurs et les journaux avec <code>limit rate</code> évitent de saturer les logs, et <code>meta nftrace set 1</code> avec <code>nft monitor trace</code> permet de suivre un paquet dans les règles.</p>
+<h3 id="module-07--72-conntrack--états-timeouts-et-dimensionnement">7.2 Conntrack : états, timeouts et dimensionnement</h3>
+<p><strong>conntrack</strong> est la table du noyau qui suit les connexions : elle associe les paquets à un flux et mémorise les tuples original et traduit, l'état et des compteurs. Les états exposés par <code>ct state</code> sont <code>new</code> (premier paquet d'un flux), <code>established</code> (flux vu dans les deux sens), <code>related</code> (flux associé, comme une erreur ICMP ou une connexion de données FTP), <code>invalid</code> (paquet incohérent ou hors fenêtre) et <code>untracked</code> (paquet explicitement non suivi). Une règle qui autorise <code>established,related</code> laisse revenir les réponses d'un flux sortant sans ouvrir de port entrant, mais elle ne remplace pas une règle <code>new</code> explicite pour les flux initiés de l'extérieur.</p>
+<p>Les timeouts par défaut sont généreux et parfois surprenants : <code>nf_conntrack_tcp_timeout_established</code> vaut souvent 432 000 secondes, soit cinq jours, tandis que <code>close</code> est à 10 secondes, <code>syn_sent</code> à 120 secondes, UDP à 30 secondes (120 pour un flux bidirectionnel) et ICMP à 30 secondes. Un serveur qui reçoit beaucoup de connexions courtes ou de scans conserve donc des entrées longtemps après la fin applicative. La table a une capacité <code>nf_conntrack_max</code>, souvent 262 144 sur une machine récente, et chaque entrée coûte quelques centaines d'octets : un million d'entrées représente plusieurs centaines de mégaoctets.</p>
+<p>Quand la table est pleine, le noyau <strong>drop</strong> les nouveaux paquets avant même d'évaluer les règles nftables et journalise <code>table full, dropping packet</code>. Les compteurs <code>conntrack -S</code> (<code>insert_failed</code>, <code>early_drop</code>, <code>drop</code>) qui augmentent sont une alerte plus fiable que le débit. L'asymétrie est l'autre piège : si la réponse ne repasse pas par la machine qui a vu la connexion, conntrack ne peut pas appliquer la traduction inverse et le retour peut être rejeté. En multi-homing, utilisez des marques, des règles de routage cohérentes ou évitez le NAT asymétrique. Pour les flux sans état qui n'ont pas besoin de suivi (DNS récursif interne, load balancer transparent), <code>notrack</code> ou la famille <code>raw</code> réduisent le coût ; pour tout flux NAT, conntrack reste indispensable.</p>
+<p>L'analogie du standard téléphonique est utile : conntrack tient un registre des conversations en cours, avec les numéros d'origine et de sortie. Si un appel arrive par une autre ligne que celle enregistrée au retour, le standard ne reconnaît pas la conversation. <code>conntrack -L</code> affiche les entrées, <code>conntrack -S</code> les statistiques, et <code>conntrack -D</code> supprime des entrées, une opération qui casse les flux concernés et doit rester ciblée et planifiée.</p>
+<h3 id="module-07--73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</h3>
+<p>Le <strong>NAT</strong> (Network Address Translation) réécrit des adresses, et parfois des ports, en s'appuyant sur conntrack. Le <strong>SNAT</strong> modifie l'adresse source à la sortie, dans <code>postrouting</code> ou <code>output</code> ; <strong>masquerade</strong> choisit dynamiquement l'adresse de l'interface de sortie, ce qui convient quand l'adresse publique change. Le <strong>DNAT</strong> modifie la destination à l'entrée, dans <code>prerouting</code>, et permet de publier un service interne ou de faire du port forwarding. Le suivi de connexion applique automatiquement la traduction inverse dans l'autre sens, si bien que le retour retrouve le client d'origine.</p>
+<p>Un exemple courant : un réseau interne en <code>10.10.0.0/24</code> sort par <code>eth0</code> avec <code>masquerade</code>, et un service SSH interne en <code>10.10.0.10:22</code> est publié sur le port <code>2222</code> de l'hôte. La chaîne <code>postrouting</code> traduit la source des paquets sortants, tandis qu'une chaîne <code>prerouting</code> traduit la destination <code>eth0:2222</code> vers <code>10.10.0.10:22</code>. Le DNAT seul ne suffit pas : il faut que la machine route vers la destination réelle, que la chaîne <code>forward</code> autorise le flux, et que le retour soit routé correctement. Si le serveur interne renvoie directement au client sans passer par le routeur NAT, conntrack ne voit jamais la réponse et la connexion reste bloquée.</p>
+<p>Le <strong>hairpin NAT</strong> concerne un client interne qui accède au service via l'adresse publique : le retour doit aussi passer par le routeur NAT, ce qui demande souvent une règle supplémentaire de SNAT pour forcer le chemin. Les règles de NAT s'appliquent une seule fois par flux, à la création de l'entrée conntrack ; modifier le ruleset ne change donc pas la traduction des flux existants, et <code>conntrack -D</code> casse les sessions actives. <code>masquerade</code> alloue un port source dans la plage des ports éphémères et peut changer de port en cas de collision de tuple ; <code>snat to &lt;ip&gt;</code> fige l'adresse pour satisfaire une allowlist distante, mais échoue si l'adresse ou l'interface change.</p>
+<p>En IPv6, le NAT est généralement évité au profit de préfixes routés ; NPTv6 existe pour traduire un préfixe, mais il ne résout pas le problème de routage. En IPv4, gardez les règles NAT dans des chaînes distinctes du filtrage pour la lisibilité et l'audit. Le diagnostic d'un NAT bloqué suit toujours le même ordre : la règle s'applique-t-elle dans le bon hook et avec la bonne priorité ? Le paquet arrive-t-il avec les bonnes adresses source et destination ? Le forwarding est-il actif ? La route de retour existe-t-elle ? conntrack a-t-il bien vu le flux dans les deux sens ?</p>
+<h3 id="module-07--74-écrire-un-ruleset-sûr-et-diagnostiquer-un-flux-bloqué">7.4 Écrire un ruleset sûr et diagnostiquer un flux bloqué</h3>
+<p>Un ruleset de base commence par une politique par défaut restrictive et des autorisations explicites. La boucle locale est acceptée, le trafic <code>established,related</code> est accepté, l'état <code>invalid</code> est rejeté, puis viennent les services nécessaires avec des sources précises et un ensemble d'administration. Un exemple court, à adapter et à tester en laboratoire :</p>
+<pre><code class="language-nft">table inet mon_filtre {
+  set admin_nets { type ipv4_addr; flags interval; elements = { 10.0.0.0/8, 192.168.10.0/24 } }
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname &quot;lo&quot; accept
+    ct state established,related accept
+    ct state invalid drop
+    ip saddr @admin_nets tcp dport 22 accept
+    meta l4proto icmp accept
+  }
+}
+</code></pre>
+<p>Ce ruleset illustre plusieurs bonnes pratiques : une table dédiée, un ensemble pour les sources d'administration, une politique <code>drop</code>, et des règles lisibles. Il reste incomplet pour un serveur réel : il faut autoriser les services applicatifs, limiter les ICMP nécessaires (fragmentation, découverte de chemin) et journaliser avec parcimonie. Un <code>log</code> sans limite ou un <code>reject</code> sur un flux sensible complique le diagnostic ; préférez <code>drop</code> sur les flux externes non sollicités et un <code>reject</code> sur les flux internes où l'on veut un retour immédiat.</p>
+<p>L'application à chaud doit être réversible. Avant de charger un nouveau ruleset, vérifiez-le avec <code>nft -c -f fichier.nft</code> si la version le permet, gardez une session de secours ouverte, et n'utilisez jamais <code>flush ruleset</code> sur une machine distante sans plan de retour. En cas de doute, créez une table temporaire, testez le flux depuis une autre machine, puis basculez. Les tables créées par Docker, Kubernetes, Cilium, libvirt ou fail2ban doivent être identifiées avant toute modification : un nettoyage global casse l'orchestration.</p>
+<p>Pour diagnostiquer un flux bloqué, suivez le paquet : <code>ss -lntp</code> confirme l'écoute, <code>ip route get</code> confirme la route, <code>nft list ruleset</code> montre les règles, <code>ct state</code> dans une règle de trace montre l'état, <code>nft monitor trace</code> suit la décision, <code>tcpdump</code> montre ce qui arrive réellement, et <code>conntrack -L</code> montre le flux suivi. Un <code>SYN</code> qui arrive mais aucune réponse locale oriente vers un <code>drop</code> dans <code>input</code> ou un service absent ; un <code>SYN</code> qui n'arrive pas oriente vers le routage, le pare-feu amont ou le NAT. Un <code>RST</code> immédiat peut venir d'un <code>reject</code> ou d'un port fermé.</p>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Vérification</th>
+<th>Cause probable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SYN</code> sans réponse</td>
+<td><code>tcpdump</code>, <code>nft list ruleset</code></td>
+<td><code>drop</code>, route, NAT</td>
+</tr>
+<tr>
+<td><code>RST</code> immédiat</td>
+<td><code>ss</code>, règle <code>reject</code></td>
+<td>Port fermé ou rejet explicite</td>
+</tr>
+<tr>
+<td>Flux sortant sans retour</td>
+<td><code>conntrack -L</code>, <code>rp_filter</code></td>
+<td>Asymétrie ou NAT incomplet</td>
+</tr>
+<tr>
+<td>Connexions qui échouent en masse</td>
+<td><code>conntrack -S</code>, <code>dmesg</code></td>
+<td>Table conntrack pleine</td>
+</tr>
+<tr>
+<td>Nouveau service inaccessible</td>
+<td><code>nft list ruleset</code>, politique</td>
+<td>Règle <code>new</code> manquante</td>
+</tr>
+</tbody>
+</table>
+<h3 id="module-07--75-pièges-et-méthode-du-pare-feu">7.5 Pièges et méthode du pare-feu</h3>
+<p>Le premier piège est de croire qu'un <code>accept</code> dans une chaîne annule un <code>drop</code> dans une autre chaîne du même hook : ce n'est pas le cas, seule la politique ou un verdict final décide. Le deuxième est d'oublier <code>ct state established,related</code> pour le retour, puis d'ouvrir trop de ports pour compenser. Le troisième est de confondre <code>masquerade</code>, <code>snat</code> et <code>dnat</code> : la première suit l'adresse de l'interface, la deuxième fige une adresse, et la troisième change la destination. Le quatrième est de modifier les règles sans tenir compte des flux déjà établis et des entrées conntrack. Enfin, un <code>flush ruleset</code> en production peut couper l'accès d'administration et effacer des compteurs utiles au diagnostic.</p>
+<p>Une méthode fiable consiste à partir d'un besoin écrit noir sur blanc : quelles sources, quelles destinations, quels ports, dans quel sens ? On traduit ce besoin en règles dans les bonnes chaînes, on teste avec un flux réel depuis une source autorisée et une source refusée, on vérifie les compteurs et on journalise seulement les rejets utiles. Les règles doivent être versionnées, relues et testées avant application. Un pare-feu n'est pas un objectif en soi : c'est une politique explicite qui doit rester compréhensible par la personne qui répondra à l'incident.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre le chemin d'un paquet dans netfilter : hooks, priorités, tables et chaînes.</li>
+<li>Écrire un ensemble de règles <code>nftables</code> lisible, atomique et filtrable (<code>inet</code>), avec compteurs.</li>
+<li>Maîtriser <code>ct state</code> (<code>established</code>, <code>new</code>, <code>related</code>, <code>invalid</code>) et le NAT source/destination.</li>
+<li>Diagnostiquer un flux bloqué sans vider le ruleset de production.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>7.4 TP 5 : Filtrer et NATer un réseau de namespaces</strong> — router deux réseaux de namespaces, n'autoriser que le nécessaire et vérifier le NAT.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une règle <code>accept</code> dans une chaîne <code>input</code> n'empêche-t-elle pas une autre chaîne du même hook de bloquer le paquet ?</li>
+<li>À quoi sert <code>ct state established,related accept</code> ? Pourquoi ne dispense-t-il pas d'une règle pour le trafic <code>new</code> ?</li>
+<li>Pourquoi le DNAT seul ne rend-il pas un service accessible depuis une autre machine ?</li>
+<li>Quelle différence entre <code>masquerade</code> et <code>snat to &lt;ip&gt;</code> ?</li>
+<li>Pourquoi <code>conntrack -L</code> peut-il montrer des flux qui ne correspondent plus à des connexions applicatives actives ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que les chaînes d'un même hook s'exécutent toutes dans l'ordre de priorité ; <code>accept</code> termine la chaîne courante mais continue le parcours, sauf verdict final ou politique. Pour arrêter immédiatement, on utilise un verdict adapté ou on structure les chaînes pour que le <code>drop</code> ne s'applique pas.</li>
+<li>Il autorise les paquets de retour d'une connexion déjà vue et les erreurs associées, ce qui est indispensable pour un pare-feu à politique <code>drop</code>. Il ne couvre pas le premier paquet d'une nouvelle connexion, qui doit être explicitement autorisé sinon elle ne sera jamais créée.</li>
+<li>Parce que le paquet réécrit doit être routé vers la destination réelle, traverser <code>forward</code> et que le retour doit être routé et filtré ; sans ces étapes, le service reste injoignable. Le DNAT ne fait que réécrire la destination à l'entrée.</li>
+<li><code>snat to &lt;ip&gt;</code> fixe l'adresse source à une IP précise ; <code>masquerade</code> utilise l'adresse de l'interface de sortie et convient aux IP dynamiques (PPP, DHCP), avec un peu plus de surcoût.</li>
+<li>Parce que conntrack conserve des entrées selon des timeouts (TCP <code>TIME_WAIT</code>, UDP, ICMP) même après la fin de l'application, et peut garder des flux expirés ou orphelins jusqu'à leur purge.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Politique <code>drop</code> + <code>established,related</code> + règles <code>new</code> explicites</strong> : la base d'un filtrage lisible.</li>
+<li><strong>NAT = conntrack</strong> : vérifiez <code>prerouting</code>/<code>postrouting</code>, le routage et le retour ; <code>masquerade</code> pour les IP dynamiques.</li>
+<li><strong>Ne videz jamais le ruleset en production</strong> : isolez vos tables, appliquez de façon atomique et lisez les compteurs.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre le chemin d'un paquet dans netfilter : hooks, priorités, tables et chaînes.</li>
@@ -228,10 +343,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 4 et 5 · <strong>TP associé</strong> : TP 5.</p>
-<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-07--detail--70-comprendre-les-concepts">7.0 Comprendre les concepts</h3>
+<h4 id="module-07--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 4 et 5, savoir lire une adresse IP, un port, une route et l'état d'une socket ; les hooks netfilter et conntrack sont introduits ci-dessous.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -301,8 +416,8 @@
 <td>Une politique <code>drop</code> est la base d'un filtrage sûr</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-hooks-et-traversee-dun-paquet-route">Schéma : hooks et traversée d'un paquet routé</h3>
+</table>
+<h4 id="module-07--detail--schéma--hooks-et-traversée-dun-paquet-routé">Schéma : hooks et traversée d'un paquet routé</h4>
 <pre><code class="language-text">entrée réseau -&gt; prerouting -&gt; [routage] -&gt; input -&gt; processus local
                                 |
                                 +-&gt; forward -&gt; postrouting -&gt; sortie réseau
@@ -320,9 +435,9 @@ conntrack                 : suit le flux avant les règles ; le retour est &quot
 <p><strong>Netfilter</strong> est le cadre du noyau qui place des points d'accrochage (hooks) sur le chemin d'un paquet : entrée, forwarding, sortie, pré et post-routage. <strong>nftables</strong> est le langage et l'outil qui programment ces hooks sous forme de tables, chaînes et règles. Une table regroupe des chaînes ; une chaîne a un type (filter, nat, route), un hook et une priorité ; les règles sont évaluées dans l'ordre et peuvent accepter, rejeter, abandonner ou sauter vers une autre chaîne. Un paquet peut traverser plusieurs hooks et plusieurs chaînes.</p>
 <p>Le suivi de connexion (<strong>conntrack</strong>) enregistre l'état des flux (nouveau, établi, lié, invalide) et permet des règles stateful : autoriser les réponses d'une connexion sortante sans ouvrir tous les ports. <strong>NAT</strong> source réécrit l'adresse de sortie (masquerade), NAT destination redirige vers un service interne, et le port forwarding combine les deux. Le NAT dépend de conntrack et de l'ordre des hooks : une règle mal placée ou un paquet asymétrique peut casser une connexion.</p>
 <p>Un pare-feu utile combine une politique par défaut restrictive, des règles explicites pour les services nécessaires, du rate limiting, de la journalisation et une procédure de test. Les tables et ensembles nftables permettent de traiter de grands ensembles d'adresses ou de ports efficacement, mais la lisibilité et la réversibilité comptent : une règle appliquée à chaud peut couper l'accès d'administration. Le module montre comment lire les règles réellement chargées, suivre conntrack et diagnostiquer un paquet bloqué sans désactiver tout le filtrage.</p>
-<h2 id="71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</h2>
+<h3 id="module-07--detail--71-netfilter-et-nftables--le-modèle">7.1 Netfilter et nftables : le modèle</h3>
 <p>Netfilter est le cadre du noyau qui place des points d'accroche (<strong>hooks</strong>) sur le chemin des paquets :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Hook</th>
@@ -357,7 +472,7 @@ conntrack                 : suit le flux avant les règles ; le retour est &quot
 <td>SNAT/masquerade, QoS</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><code>nftables</code> remplace <code>iptables</code>/<code>ip6tables</code>/<code>arptables</code>/<code>ebtables</code> par une unique syntaxe. Il utilise des <strong>tables</strong> (famille <code>ip</code>, <code>ip6</code>, <code>inet</code> pour IPv4+IPv6, <code>bridge</code>, <code>netdev</code>), des <strong>chaînes</strong> avec un hook et une priorité (<code>priority filter</code>, <code>mangle</code>, <code>srcnat</code>, <code>dstnat</code> ou un entier), et des <strong>expressions</strong> déclaratives. Un paquet traverse toutes les chaînes du même hook dans l'ordre de priorité. Un <code>accept</code> dans une chaîne n'arrête pas les autres chaînes du même hook ; seule la politique ou un verdict final décide.</p>
 <pre><code class="language-bash">sudo nft list ruleset
 sudo nft list tables
@@ -379,10 +494,10 @@ sudo nft -a list chain inet filter input
 }
 </code></pre>
 <p>Les <strong>sets</strong> (listes, intervalles, adresses) sont indexés en O(1) ou logarithmique et se mettent à jour sans réécrire tout le ruleset (<code>nft add element ...</code>). Les <strong>maps</strong> et <strong>verdict maps</strong> associent une clé à une valeur ou à une décision (<code>accept</code>, <code>drop</code>, <code>jump</code>), utiles pour les listes noires ou les tables de routage par source. Les <strong>compteurs</strong> et le logging avec <code>limit rate</code> évitent de saturer les journaux. <code>nft monitor trace</code> et <code>meta nftrace set 1</code> dans une règle permettent de tracer un paquet.</p>
-<h3 id="711-ordre-reel-des-hooks-verdicts-et-atomicite">7.1.1 Ordre réel des hooks, verdicts et atomicité</h3>
+<h4 id="module-07--detail--711-ordre-réel-des-hooks-verdicts-et-atomicité">7.1.1 Ordre réel des hooks, verdicts et atomicité</h4>
 <p>Les priorités numériques fixent l'ordre dans un même hook : <code>raw</code> (-300), <code>conntrack</code> (-200), <code>mangle</code> (-150), <code>dstnat</code> (-100), <code>filter</code> (0), <code>security</code> (50), <code>srcnat</code> (100). Un paquet entrant traverse ainsi <code>prerouting</code> (où conntrack le suit et où le DNAT peut réécrire la destination), puis la décision de routage choisit <code>input</code> s'il est local ou <code>forward</code> s'il transite, avant de finir en <code>postrouting</code> pour un éventuel SNAT. Un paquet généré localement passe par <code>output</code> puis <code>postrouting</code> ; conntrack voit aussi ce flux dans <code>output</code>. Comprendre cet ordre explique pourquoi une règle de filtrage placée avant le DNAT voit l'adresse d'origine, tandis qu'une règle placée après voit l'adresse traduite selon la chaîne concernée.</p>
 <p>Un verdict <code>accept</code> termine la chaîne courante mais ne stoppe pas le parcours des autres chaînes du même hook ni des hooks suivants : seule une politique <code>drop</code> en fin de chaîne ou un <code>drop</code> explicite rejette définitivement. <code>nft -f</code> charge un fichier comme une transaction unique identifiée par une génération : si une ligne échoue, l'ancien ruleset reste actif, ce qui évite un état intermédiaire ; à l'inverse, <code>flush ruleset</code> dans la même transaction peut tout effacer si le fichier est incomplet. En production, créez une table dédiée et remplacez-la (<code>add table</code> puis <code>delete table</code> dans un fichier atomique) plutôt que de vider l'ensemble. La famille <code>inet</code> compile les règles pour IPv4 et IPv6, mais un <code>ip saddr</code> reste spécifique à IPv4 ; utilisez <code>meta nfproto ipv4</code> ou des expressions adaptées pour un filtrage réellement bi-stack.</p>
-<h2 id="72-conntrack-et-etats">7.2 Conntrack et états</h2>
+<h3 id="module-07--detail--72-conntrack-et-états">7.2 Conntrack et états</h3>
 <p><code>conntrack</code> suit les connexions et permet à <code>ct state</code> d'être efficace : une règle qui n'autorise que <code>established,related</code> laisse revenir les réponses sans ouvrir de port. Les états :</p>
 <ul>
 <li><code>new</code> : premier paquet d'une connexion (SYN TCP, premier UDP/ICMP) ;</li>
@@ -397,10 +512,10 @@ sudo conntrack -S 2&gt;/dev/null | head
 sysctl net.netfilter.nf_conntrack_max 2&gt;/dev/null
 </code></pre>
 <p><strong>Asymétrie</strong> : si la réponse ne repasse pas par la machine qui a vu la connexion, conntrack ne peut pas rétablir le NAT et le <code>forward</code> peut la rejeter. En multi-homing, utilisez des marques (<code>ct mark</code>, <code>meta mark</code>), des règles de routage ou évitez le NAT asymétrique.</p>
-<h3 id="721-taille-timeouts-et-cout-memoire-de-conntrack">7.2.1 Taille, timeouts et coût mémoire de conntrack</h3>
+<h4 id="module-07--detail--721-taille-timeouts-et-coût-mémoire-de-conntrack">7.2.1 Taille, timeouts et coût mémoire de conntrack</h4>
 <p>Une entrée conntrack est indexée par le tuple de la connexion (adresses, protocoles, ports, zone) et stockée dans une table de hachage ; elle contient les tuples original et traduit, l'état, les compteurs et des marqueurs. Les timeouts par défaut sont généreux : <code>nf_conntrack_tcp_timeout_established</code> vaut souvent 432 000 s (5 jours), <code>close</code> 10 s, <code>syn_sent</code> 120 s, <code>udp</code> 30 s (120 s pour un flux UDP bidirectionnel), <code>icmp</code> 30 s. Un serveur qui voit beaucoup de connexions courtes ou de scans garde donc des entrées longtemps alors que l'application a fini ; dimensionnez ces timeouts selon le trafic réel.</p>
 <p>La table a une capacité <code>nf_conntrack_max</code> (souvent 262 144 sur une machine récente) et un nombre de buckets (<code>hashsize</code>) ; quand elle est pleine, le noyau <strong>drop</strong> les paquets nouveaux avant même d'atteindre vos règles nftables et journalise <code>table full, dropping packet</code>. <code>conntrack -S</code> expose <code>insert_failed</code>, <code>early_drop</code> et <code>drop</code> : ces compteurs qui montent sont une alerte plus fiable que le débit. Chaque entrée coûte quelques centaines d'octets : un million d'entrées représente plusieurs centaines de Mio, à arbitrer avec la RAM. Pour les flux sans état (DNS récursif interne, load balancer en mode transparent), <code>notrack</code> évite le coût ; pour les flux à NAT, conntrack reste indispensable.</p>
-<h2 id="73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</h2>
+<h3 id="module-07--detail--73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</h3>
 <p>Le <strong>SNAT</strong> réécrit l'adresse source à la sortie (<code>postrouting</code> ou <code>output</code>) ; <code>masquerade</code> choisit dynamiquement l'adresse de l'interface de sortie, utile quand l'IP publique change. Le <strong>DNAT</strong> réécrit la destination à l'entrée (<code>prerouting</code>), typiquement pour publier un service ou faire du port forwarding. Le suivi conntrack inverse automatiquement la réécriture dans l'autre sens.</p>
 <pre><code class="language-nft">table inet nat {
   chain postrouting {
@@ -415,10 +530,10 @@ sysctl net.netfilter.nf_conntrack_max 2&gt;/dev/null
 }
 </code></pre>
 <p>Le DNAT seul ne suffit pas : il faut que la machine route vers la destination réelle, que le <code>forward</code> l'autorise et que le retour soit routé correctement. Le <strong>hairpin NAT</strong> (un client interne qui accède au service via l'IP publique) exige souvent une règle supplémentaire de SNAT. Les règles de NAT s'appliquent une seule fois par flux, à la création de l'entrée conntrack ; modifier une règle ne casse pas forcément les flux existants (voir <code>conntrack -D</code> avec prudence).</p>
-<h3 id="731-reecriture-ports-et-cas-limites-du-nat">7.3.1 Réécriture, ports et cas limites du NAT</h3>
+<h4 id="module-07--detail--731-réécriture-ports-et-cas-limites-du-nat">7.3.1 Réécriture, ports et cas limites du NAT</h4>
 <p>Quand une règle NAT s'applique, le noyau réécrit l'adresse et parfois le port, ajuste les sommes de contrôle IP/TCP/UDP de façon incrémentale et mémorise la correspondance dans l'entrée conntrack ; au retour, il applique la traduction inverse avant que le paquet n'atteigne le routage ou le filtrage local. Le premier paquet d'un flux crée la correspondance : c'est pourquoi une règle <code>ct state new</code> dans une chaîne NAT ne voit ensuite plus les paquets <code>established</code>, et pourquoi modifier le ruleset laisse les flux existants sur leur ancienne traduction. <code>conntrack -D</code> casse donc les flux actifs ; préférez une purge ciblée et planifiée.</p>
 <p><code>masquerade</code> choisit l'adresse de l'interface de sortie et alloue un port source dans la plage des ports éphémères ; en cas de collision de tuple, le noyau essaie un autre port. <code>snat to &lt;ip&gt;</code> fige l'adresse, utile quand la sortie doit être stable (allowlist distante), mais échoue si l'interface ou l'adresse change. Un retour mal routé est le piège principal : avec un DNAT vers un serveur interne, le serveur doit renvoyer sa réponse via le routeur NAT, sinon conntrack ne voit jamais le paquet retour et la connexion reste bloquée. Le hairpin ajoute un SNAT pour forcer ce retour par le routeur et éviter que le serveur réponde directement au client interne. En IPv6, le NAT est généralement évité au profit de préfixes routés et de NPTv6 pour la traduction de préfixe ; en IPv4, gardez la table NAT dans une chaîne <code>prerouting</code>/<code>postrouting</code> distincte du filtrage pour la lisibilité.</p>
-<h2 id="74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</h2>
+<h3 id="module-07--detail--74-tp-5--filtrer-et-nater-un-réseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</h3>
 <p><strong>Objectif</strong> : router deux réseaux de namespaces, n'autoriser que le nécessaire et vérifier le NAT.</p>
 <ol>
 <li>Créez trois namespaces et deux paires <code>veth</code> :</li>
@@ -524,8 +639,8 @@ sudo ip netns del ns-server || true
 rm -f /tmp/http-lab.log /tmp/lab.nft
 </code></pre>
 <p><strong>Critères de réussite</strong> : le client joint le serveur uniquement sur le port autorisé, le serveur voit l'adresse NATée, et vous savez expliquer le rôle de <code>conntrack</code>, de <code>postrouting</code> et de la politique <code>forward</code>.</p>
-<h3 id="lecture-pas-a-pas-du-tp-5-et-du-ruleset-nftables">Lecture pas à pas du TP 5 et du ruleset nftables</h3>
-<div class="table-wrap"><table>
+<h4 id="module-07--detail--lecture-pas-à-pas-du-tp-5-et-du-ruleset-nftables">Lecture pas à pas du TP 5 et du ruleset nftables</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / commande</th>
@@ -596,9 +711,9 @@ rm -f /tmp/http-lab.log /tmp/lab.nft
 <td>Autoriser un seul sens sans le retour <code>established</code> est l'erreur classique</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Documentez chaque verdict par une preuve : règle relue, compteur, log ou capture. En production, testez un ruleset dans un namespace ou une table séparée avant de l'appliquer, et gardez une règle d'administration explicite pour ne pas vous couper l'accès.</p>
-<h2 id="75-quiz">7.5 Quiz</h2>
+<h3 id="module-07--detail--75-quiz">7.5 Quiz</h3>
 <ol>
 <li>Pourquoi une règle <code>accept</code> dans une chaîne <code>input</code> n'empêche-t-elle pas une autre chaîne du même hook de bloquer le paquet ?</li>
 <li>À quoi sert <code>ct state established,related accept</code> ? Pourquoi ne dispense-t-il pas d'une règle pour le trafic <code>new</code> ?</li>
@@ -606,17 +721,15 @@ rm -f /tmp/http-lab.log /tmp/lab.nft
 <li>Quelle différence entre <code>masquerade</code> et <code>snat to &lt;ip&gt;</code> ?</li>
 <li>Pourquoi <code>conntrack -L</code> peut-il montrer des flux qui ne correspondent plus à des connexions applicatives actives ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce que les chaînes d'un même hook s'exécutent toutes dans l'ordre de priorité ; `accept` termine la chaîne courante mais continue le parcours, sauf verdict final ou politique. Pour arrêter immédiatement, on utilise un verdict adapté ou on structure les chaînes pour que le `drop` ne s'applique pas.
-2. Il autorise les paquets de retour d'une connexion déjà vue et les erreurs associées, ce qui est indispensable pour un pare-feu à politique `drop`. Il ne couvre pas le premier paquet d'une nouvelle connexion, qui doit être explicitement autorisé sinon elle ne sera jamais créée.
-3. Parce que le paquet réécrit doit être routé vers la destination réelle, traverser `forward` et que le retour doit être routé et filtré ; sans ces étapes, le service reste injoignable. Le DNAT ne fait que réécrire la destination à l'entrée.
-4. `snat to <ip>` fixe l'adresse source à une IP précise ; `masquerade` utilise l'adresse de l'interface de sortie et convient aux IP dynamiques (PPP, DHCP), avec un peu plus de surcoût.
-5. Parce que conntrack conserve des entrées selon des timeouts (TCP `TIME_WAIT`, UDP, ICMP) même après la fin de l'application, et peut garder des flux expirés ou orphelins jusqu'à leur purge.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que les chaînes d'un même hook s'exécutent toutes dans l'ordre de priorité ; <code>accept</code> termine la chaîne courante mais continue le parcours, sauf verdict final ou politique. Pour arrêter immédiatement, on utilise un verdict adapté ou on structure les chaînes pour que le <code>drop</code> ne s'applique pas.</li>
+<li>Il autorise les paquets de retour d'une connexion déjà vue et les erreurs associées, ce qui est indispensable pour un pare-feu à politique <code>drop</code>. Il ne couvre pas le premier paquet d'une nouvelle connexion, qui doit être explicitement autorisé sinon elle ne sera jamais créée.</li>
+<li>Parce que le paquet réécrit doit être routé vers la destination réelle, traverser <code>forward</code> et que le retour doit être routé et filtré ; sans ces étapes, le service reste injoignable. Le DNAT ne fait que réécrire la destination à l'entrée.</li>
+<li><code>snat to &lt;ip&gt;</code> fixe l'adresse source à une IP précise ; <code>masquerade</code> utilise l'adresse de l'interface de sortie et convient aux IP dynamiques (PPP, DHCP), avec un peu plus de surcoût.</li>
+<li>Parce que conntrack conserve des entrées selon des timeouts (TCP <code>TIME_WAIT</code>, UDP, ICMP) même après la fin de l'application, et peut garder des flux expirés ou orphelins jusqu'à leur purge.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -624,8 +737,8 @@ rm -f /tmp/http-lab.log /tmp/lab.nft
 <li><strong>NAT = conntrack</strong> : vérifiez <code>prerouting</code>/<code>postrouting</code>, le routage et le retour ; <code>masquerade</code> pour les IP dynamiques.</li>
 <li><strong>Ne videz jamais le ruleset en production</strong> : isolez vos tables, appliquez de façon atomique et lisez les compteurs.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : DNS, TLS et HTTP de bout en bout</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Capture, traçage et analyse réseau →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : DNS, TLS et HTTP de bout en bout</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Capture, traçage et analyse réseau →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

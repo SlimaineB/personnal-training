@@ -1,5 +1,112 @@
 # Préliminaires : Les bases indispensables de la mémoire Linux
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - La mémoire se compte en pages de 4 Kio ; adresse virtuelle et adresse physique sont deux choses distinctes.
+> - La MMU traduit via PGD, PUD, PMD, PTE, avec le TLB comme cache ; la VMA est une règle, pas de la RAM.
+> - Le page fault crée les mappings à la demande : mineur, majeur, allocation, COW.
+> - Quatre familles de pages (anonyme, fichier, shmem, noyau) se comptent et se récupèrent différemment.
+> - `MemAvailable` et la composition priment sur `MemFree` ; RSS surestime le partage, PSS le répartit, USS isole le privé.
+
+## 3. La construction mentale
+
+![Mémoire virtuelle, pages et espaces d'adressage](assets/diagrams/memoire-virtuelle.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 Ce que l'on compte : unités, pages et adresses**
+- **1.2 Traduire une adresse : MMU, tables de pages et TLB**
+- **1.3 Page faults, copy-on-write et familles de pages**
+- **1.4 Comptabilité et lecture des outils de base**
+
+## 4. Le mécanisme réel
+
+### 1.1 Ce que l'on compte : unités, pages et adresses
+
+Tout diagnostic mémoire commence par une question d'unité. Un **bit** vaut 0 ou 1, un **octet** (*byte*) regroupe huit bits, et une adresse mémoire désigne un octet. Le processeur ne manipule pas la RAM octet par octet : il la découpe en **pages**, presque toujours de **4 Kio** (4 096 octets) sur x86-64 et ARM64. Cette page est à la fois l'unité de traduction, d'allocation, de protection et de remplacement. Une page de 4 Kio, c'est 32 768 bits ; 1 Mio représente 256 pages ; 1 Gio en contient 262 144. Une **huge page** de 2 Mio couvre à elle seule 512 pages ordinaires.
+
+Les notations binaires et décimales cohabitent et piègent les calculs. Un **Kio** vaut 1 024 octets, un **Mio** 1 048 576, un **Gio** 1 073 741 824, alors qu'un kilo-octet décimal vaut 1 000 octets. Linux, `/proc/meminfo` et `free` calculent souvent en puissances de 1 024 tout en affichant `kB` ou `M`. En Kubernetes, `512Mi` et `512M` ne désignent pas la même quantité. Pour éviter un dimensionnement faux de quelques pourcents, convertissez en octets bruts ou utilisez les suffixes binaires explicites (`Ki`, `Mi`, `Gi`) ; en cgroup v2, les fichiers `memory.*` attendent des octets et acceptent `K`, `M`, `G` au sens binaire.
+
+Il faut ensuite distinguer trois objets que l'on confond facilement :
+
+- **L'espace virtuel** : l'ensemble des adresses qu'un processus a le droit d'utiliser. Chaque processus possède le sien, et deux processus peuvent afficher la même adresse virtuelle sans partager la donnée.
+- **La mémoire physique** : les octets réellement installés dans les barrettes, numérotés de façon unique sur la machine.
+- **Le bus mémoire** : le chemin matériel qui transporte requêtes et données entre processeur, caches, RAM et périphériques. Ce n'est pas un stockage, seulement une route.
+
+Une analogie tient en une image : chaque service d'une entreprise appelle un client par un numéro interne (« dossier 42 »). C'est l'**adresse virtuelle**. Un annuaire propre au service (**la table de pages**) traduit ce numéro en une étagère physique (« travée 7, casier 12 »), l'**adresse physique**. Le couloir et le chariot qui déplacent les dossiers sont le **bus**. Deux services peuvent avoir chacun leur « dossier 42 », pointant vers le même casier s'ils partagent volontairement un document.
+
+**Piège n°1** : croire que la taille virtuelle (`VmSize`, `VSZ`) mesure la RAM consommée. Un programme qui réserve 10 Gio par `mmap` affiche aussitôt une taille virtuelle de 10 Gio, alors que son RSS peut rester à quelques Mio tant qu'aucune page n'est touchée. La réservation est un droit d'accès, pas une consommation. **Piège n°2** : mélanger Mio et Mo dans un budget, ou comparer un quota Kubernetes décimal avec un `memory.max` binaire.
+
+### 1.2 Traduire une adresse : MMU, tables de pages et TLB
+
+Un programme ne voit jamais d'adresse physique. À chaque accès, la **MMU** (*Memory Management Unit*) traduit l'adresse virtuelle. Elle consulte d'abord le **TLB** (*Translation Lookaside Buffer*), un petit cache matériel de traductions récentes. En cas de succès, l'accès est immédiat ; sinon, la MMU effectue un **page walk** dans les tables de pages, niveau après niveau. Sur x86-64 en mode 48 bits, l'adresse se découpe en cinq champs : index **PGD** (bits 47 à 39), **PUD** (38 à 30), **PMD** (29 à 21), **PTE** (20 à 12), puis offset dans la page (11 à 0). Chaque table contient 512 entrées de 8 octets, soit exactement 4 Kio. Le registre `CR3` pointe vers la table racine du processus courant.
+
+Chaque entrée porte l'adresse de la structure suivante, ou du cadre physique final, accompagnée de bits de contrôle : *present*, *writable*, *user*, *executable*, *accessed*, *dirty*. Une entrée PMD peut aussi pointer directement vers une page de 2 Mio : c'est le mécanisme des grandes pages, qui économise une table PTE entière et 512 entrées. Le TLB ne met en cache que des traductions, pas des données ; lorsqu'une PTE change, le noyau doit invalider les copies des autres cœurs via un **TLB shootdown**, ce qui rend les `munmap` massifs ou les changements de protection coûteux sur les machines multi-cœurs.
+
+Une **VMA** (*Virtual Memory Area*, `vm_area_struct`) est une plage contiguë d'adresses virtuelles partageant protections et origine : fichier, anonyme, tas, pile, segment partagé. Une VMA n'est pas de la mémoire physique, c'est une **règle de mappage**. Le fichier `/proc/<pid>/maps` en affiche une ligne par VMA avec début, fin, permissions, offset, périphérique, inode et nom de fichier. Un `mmap` de 1 Gio crée une VMA de 1 Gio sans allouer une seule page ; le premier accès déclenche le défaut de page qui installe la traduction.
+
+**Exemple chiffré** : 256 Mio d'anonyme en pages de 4 Kio représentent 65 536 pages, donc 128 tables PTE de 4 Kio = 512 Kio, plus les niveaux supérieurs. Le coût des tables est d'environ 0,2 % pour un grand mapping linéaire, mais il grimpe avec des dizaines de milliers de petits mappings dispersés. Les tables de pages sont comptées dans `PageTables` et, en cgroup, dans `pagetables` (inclus dans `kernel`).
+
+**Piège** : confondre nombre de VMA et nombre de pages. Un processus avec 100 000 petits mappings peut consommer peu de RSS mais beaucoup de tables ; une seule VMA de 100 Gio peut ne contenir aucune page résidente.
+
+### 1.3 Page faults, copy-on-write et familles de pages
+
+Un **page fault** (défaut de page) n'est pas une erreur fatale : c'est le mécanisme normal d'allocation paresseuse. Le processeur lève une exception quand la traduction manque ou que la protection interdit l'accès. Le noyau cherche la VMA couvrant l'adresse, vérifie les droits, puis fabrique ou installe la page avant de relancer l'instruction fautive. Si aucune VMA ne couvre l'adresse, le processus reçoit `SIGSEGV` : c'est un vrai bug.
+
+On distingue trois familles principales :
+
+- **Défaut mineur** : la page est déjà en RAM (page cache ou page résidente), il ne manque que l'entrée PTE. Coût typique : autour de la microseconde.
+- **Défaut majeur** : il faut lire la page depuis le stockage ou le swap. Le processus attend l'I/O ; coût de l'ordre de quelques dizaines de microsecondes sur SSD à la milliseconde sur disque.
+- **Défaut d'allocation** : pour une page anonyme touchée en écriture, le noyau alloue une page, la met à zéro et l'installe. Une lecture d'anonyme neuf peut se contenter de la page zéro partagée en lecture seule.
+
+Le **copy-on-write (COW)** explique l'économie du `fork`. Le noyau copie les tables de pages, fait pointer père et fils vers les mêmes pages physiques, retire le droit d'écriture et incrémente le compteur de références. Tant que personne n'écrit, le partage est réel. Au premier accès en écriture, le défaut de protection déclenche une copie de 4 Kio pour le seul fautif. **Exemple** : un père possède 100 Mio ; le fils en écrit 10 Mio. Le RSS du fils inclut les 100 Mio (partagés et privés), mais son USS n'augmente que de 10 Mio. Le COW est donc un partage temporaire, pas une duplication immédiate.
+
+Les quatre grandes familles de pages déterminent tout le reste : **anonyme** (tas, pile, `mmap` privé anonyme, swappable si un swap existe), **fichier** (page cache adossé à un stockage, récupérable), **shmem** (tmpfs, `/dev/shm`, `memfd`, page cache sans fichier disque, swappable), et **noyau/slab** (structures du noyau, partiellement récupérables). À cela s'ajoutent les tables de pages, les piles noyau et les huge pages. Une page shmem mérite une attention particulière : elle est facturée au cgroup qui l'a créée ou allouée, même si un autre cgroup la mappe.
+
+**Piège** : croire qu'il faut supprimer les page faults. Un démarrage de service en génère des milliers, c'est normal ; ce qui compte, c'est leur type, leur fréquence et la page concernée. Des défauts majeurs continus en régime stable signalent un accès disque ou swap subi.
+
+### 1.4 Comptabilité et lecture des outils de base
+
+Toute lecture mémoire commence par trois questions : **de quel type de page parle-t-on ?**, **dans quel périmètre est-elle comptée ?** (processus, cgroup, nœud), **quelle politique de reclaim s'applique ?** (récupérable sans I/O, swappable, verrouillée, non récupérable). Un diagnostic qui saute ces questions accuse le mauvais coupable.
+
+Les indicateurs processus ne mesurent pas la même chose. Le **RSS** (*Resident Set Size*) compte les pages résidentes mappées, pages partagées incluses : additionner les RSS de dix processus qui mappent la même bibliothèque compte dix fois les mêmes pages. Le **PSS** (*Proportional Set Size*) divise chaque page partagée par le nombre de mappeurs ; sa somme approche la mémoire physique réellement utilisée par l'ensemble. L'**USS** (*Unique Set Size*) ne garde que le privé : `Private_Clean + Private_Dirty` dans `smaps_rollup`. Le **working set** d'un cgroup vaut environ l'usage moins le cache fichier inactif.
+
+À l'échelle du système, la jauge **`MemAvailable`** est le meilleur indicateur de marge : elle estime ce qu'une nouvelle charge peut consommer sans swapper, en pondérant le cache récupérable. `MemFree` seul est trompeur, car le noyau utilise la RAM libre pour le page cache. `Cached` contient généralement `Shmem` ; `Slab` se décompose en `SReclaimable` et `SUnreclaim`. Un serveur avec 90 % de RAM occupée mais un `MemAvailable` confortable et une pression nulle est sain.
+
+Un **cgroup** (*control group*) regroupe des processus et expose des compteurs dans `/sys/fs/cgroup` : `memory.current` (hors swap), `memory.stat` (détail `anon`, `file`, `shmem`, `kernel`), `memory.events`, `memory.pressure`. En `memory.stat`, `shmem` est inclus dans `file`, et `slab`, `sock`, `pagetables`, `kernel_stack` sont inclus dans `kernel` : additionner le détail et les totaux double compte.
+
+Quelques commandes de base suffisent : `free -h` et `/proc/meminfo` pour la vue nœud ; `grep -E 'Rss|Pss|Private|Shared|Swap' /proc/<pid>/smaps_rollup` pour un processus ; `cat /proc/<pid>/cgroup`, `systemd-cgls` et `cat /sys/fs/cgroup/<chemin>/memory.stat` pour le cgroup. **Exemple chiffré** : trois processus mappent un segment shmem de 100 Mio et possèdent chacun 20 Mio privés. Chaque RSS vaut 120 Mio (somme 360 Mio), chaque PSS 20 + 100/3 ≈ 53 Mio (somme 160 Mio, exacte), chaque USS 20 Mio. Le cgroup créateur du segment ne compte les 100 Mio qu'une fois.
+
+**Piège majeur** : comparer la somme des RSS d'un serveur à `MemTotal`, ou le RSS d'un processus à `memory.current` de son cgroup. Les périmètres, les pages partagées et la comptabilité du cache diffèrent.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Acquérir le vocabulaire minimal pour lire les modules suivants sans blocage : octets, page, adresse virtuelle, MMU, VMA, table de pages, page fault, page cache, swap, RSS/PSS/USS, cgroup.
+- Comprendre le trajet complet d'un accès mémoire : adresse virtuelle → traduction matérielle → adresse physique → donnée en RAM.
+- Savoir distinguer les types de pages et leur mode de comptabilité, car c'est la clé de tous les diagnostics mémoire.
+- Apprendre à lire les quatre sources de vérité de base : `free`, `/proc/meminfo`, `/proc/<pid>/smaps_rollup` et `memory.current`/`memory.stat` d'un cgroup v2.
+- Servir de socle au reste du cours : chaque notion est d'abord définie simplement, puis illustrée par un schéma, un exemple chiffré et une erreur fréquente.
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Expliquez sans notes : Acquérir le vocabulaire minimal pour lire les modules suivants sans blocage : octets, page, adresse virtuelle, MMU, VMA, table de pages, page fault, page cache, swap, RSS/PSS/USS, cgroup.
+2. Expliquez sans notes : Comprendre le trajet complet d'un accès mémoire : adresse virtuelle → traduction matérielle → adresse physique → donnée en RAM.
+3. Expliquez sans notes : Savoir distinguer les types de pages et leur mode de comptabilité, car c'est la clé de tous les diagnostics mémoire.
+4. Expliquez sans notes : Apprendre à lire les quatre sources de vérité de base : `free`, `/proc/meminfo`, `/proc/<pid>/smaps_rollup` et `memory.current`/`memory.stat` d'un cgroup v2.
+5. Expliquez sans notes : Servir de socle au reste du cours : chaque notion est d'abord définie simplement, puis illustrée par un schéma, un exemple chiffré et une erreur fréquente.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Acquérir le vocabulaire minimal pour lire les modules suivants sans blocage : octets, page, adresse virtuelle, MMU, VMA, table de pages, page fault, page cache, swap, RSS/PSS/USS, cgroup.
@@ -489,3 +596,4 @@ Dans un conteneur, `/proc/<pid>/cgroup` peut afficher `0::/` si un **namespace d
 > - **RSS surestime le partage ; PSS le répartit ; USS isole le privé ; `memory.current` est une autre comptabilité** (cgroup, cache et noyau inclus).
 > - **`free` : regarder `available` et la composition**, pas `free` seul ; **PSI** dit si les tâches souffrent.
 > - **cgroup v2** : hiérarchie unique, contrôleurs distribués via `subtree_control`, pas de processus internes, `max` plafonne, `high` ralentit, `low/min` protègent, `swap.max` borne le swap.
+<!-- DETAIL:FIN -->

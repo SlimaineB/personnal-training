@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 7 : Kyverno : politiques Kubernetes natives | IaC &amp; Policy as Code</title>
-<meta name="description" content="Module 7 : Kyverno : politiques Kubernetes natives (IaC &amp; Policy as Code) : Durée : 4 h · Prérequis : modules 5 et 6, Kubernetes, CEL de base ou curiosité ·…">
+<meta name="description" content="Module 7 : Kyverno : politiques Kubernetes natives (IaC &amp; Policy as Code) : Kyverno est un moteur de politique natif pour Kubernetes. Là où Gatekeeper se…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/iac-policy/modules/module-07.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 7 : Kyverno : politiques Kubernetes natives | IaC &amp; Policy as Code">
-<meta property="og:description" content="Module 7 : Kyverno : politiques Kubernetes natives (IaC &amp; Policy as Code) : Durée : 4 h · Prérequis : modules 5 et 6, Kubernetes, CEL de base ou curiosité ·…">
+<meta property="og:description" content="Module 7 : Kyverno : politiques Kubernetes natives (IaC &amp; Policy as Code) : Kyverno est un moteur de politique natif pour Kubernetes. Là où Gatekeeper se…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/iac-policy/modules/module-07.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 7 : Kyverno : politiques Kubernetes natives | IaC &amp; Policy as Code">
-<meta name="twitter:description" content="Module 7 : Kyverno : politiques Kubernetes natives (IaC &amp; Policy as Code) : Durée : 4 h · Prérequis : modules 5 et 6, Kubernetes, CEL de base ou curiosité ·…">
+<meta name="twitter:description" content="Module 7 : Kyverno : politiques Kubernetes natives (IaC &amp; Policy as Code) : Kyverno est un moteur de politique natif pour Kubernetes. Là où Gatekeeper se…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Kyverno : politiques Kubernetes natives", "description": "Module 7 : Kyverno : politiques Kubernetes natives (IaC & Policy as Code) : Durée : 4 h · Prérequis : modules 5 et 6, Kubernetes, CEL de base ou curiosité ·…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Kyverno : politiques Kubernetes natives", "description": "Module 7 : Kyverno : politiques Kubernetes natives (IaC & Policy as Code) : Kyverno est un moteur de politique natif pour Kubernetes. Là où Gatekeeper se…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Module 7 : Kyverno : politiques Kubernetes natives", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-07.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IaC &amp; Policy as Code <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,162 +46,215 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#avertissement-lab-cloud-etat-et-couts">Avertissement lab : cloud, état et coûts</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
-<li><a href="avant-propos.html#sources-primaires-et-bibliographie">Sources primaires et bibliographie</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-du-script-a-la-plateforme-declarative">1.1 Du script à la plateforme déclarative</a></li>
-<li><a href="module-01.html#12-etat-plan-et-drift-la-source-de-verite-nest-pas-le-code-seul">1.2 État, plan et drift : la source de vérité n&#x27;est pas le code seul</a></li>
-<li><a href="module-01.html#13-environnements-git-et-promotion">1.3 Environnements, Git et promotion</a></li>
-<li><a href="module-01.html#14-policy-as-code-du-reglement-au-controle-executable">1.4 Policy as Code : du règlement au contrôle exécutable</a></li>
-<li><a href="module-01.html#15-modele-de-menace-de-la-chaine-iac">1.5 Modèle de menace de la chaîne IaC</a></li>
-<li><a href="module-01.html#16-anti-patterns-et-echelle-de-maturite">1.6 Anti-patterns et échelle de maturité</a></li>
-<li><a href="module-01.html#17-quiz">1.7 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
-<li><a href="module-02.html#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
-<li><a href="module-02.html#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-concevoir-des-modules-reutilisables">3.1 Concevoir des modules réutilisables</a></li>
-<li><a href="module-03.html#32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</a></li>
-<li><a href="module-03.html#33-etat-avance-backend-distant-verrouillage-et-chiffrement">3.3 État avancé : backend distant, verrouillage et chiffrement</a></li>
-<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécuriser la chaîne IaC</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
-<li><a href="module-04.html#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
-<li><a href="module-04.html#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
-<li><a href="module-04.html#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
-<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-opa-et-rego-mecanismes-et-style">5.1 OPA et Rego : mécanismes et style</a></li>
-<li><a href="module-05.html#52-politiques-pour-iac-ce-quon-verifie-et-a-quel-etage">5.2 Politiques pour IaC : ce qu&#x27;on vérifie et à quel étage</a></li>
-<li><a href="module-05.html#53-opa-cli-conftest-et-integration-ci">5.3 OPA CLI, Conftest et intégration CI</a></li>
-<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-architecture-et-cycle-de-vie-dune-politique">6.1 Architecture et cycle de vie d&#x27;une politique</a></li>
-<li><a href="module-06.html#62-audit-enforcement-et-exploitation">6.2 Audit, enforcement et exploitation</a></li>
-<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 : Gatekeeper : labels, images, audit et exemption</a></li>
-<li><a href="module-06.html#64-quiz">6.4 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 : Kyverno : politiques Kubernetes natives</a>
 <ul class="toc-sub">
-<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
-<li><a href="#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
-<li><a href="#74-quiz">7.4 Quiz</a></li>
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-cible">8.1 Architecture cible</a></li>
-<li><a href="module-08.html#82-cycle-de-vie-des-politiques-et-des-exceptions">8.2 Cycle de vie des politiques et des exceptions</a></li>
-<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds</a></li>
-<li><a href="module-08.html#84-operations-derive-incidents-et-amelioration-continue">8.4 Opérations : dérive, incidents et amélioration continue</a></li>
-<li><a href="module-08.html#85-maturite-et-feuille-de-route">8.5 Maturité et feuille de route</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</a></li>
-<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</a></li>
-<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C : Politique Rego et tests (20 points)</a></li>
-<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</a></li>
-<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E : Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d&#x27;une politique</a></li>
-<li><a href="annexe-b.html#b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d&#x27;exception</a></li>
-<li><a href="annexe-b.html#b5-modele-dadr-architecture-decision-record">B.5 Modèle d&#x27;ADR (Architecture Decision Record)</a></li>
-<li><a href="annexe-b.html#b6-modele-de-menace-simplifie">B.6 Modèle de menace simplifié</a></li>
-<li><a href="annexe-b.html#b7-modele-de-runbook">B.7 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-de-post-mortem-sans-blame">B.8 Modèle de post-mortem sans blâme</a></li>
-<li><a href="annexe-b.html#b9-matrice-raci-type">B.9 Matrice RACI type</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-iac-opentofu-et-terraform">C.1 IaC : OpenTofu et Terraform</a></li>
-<li><a href="annexe-c.html#c2-politiques-opa-rego-et-conftest">C.2 Politiques : OPA, Rego et Conftest</a></li>
-<li><a href="annexe-c.html#c3-admission-kubernetes-gatekeeper-et-kyverno">C.3 Admission Kubernetes : Gatekeeper et Kyverno</a></li>
-<li><a href="annexe-c.html#c4-chaine-dapprovisionnement-identites-et-secrets">C.4 Chaîne d&#x27;approvisionnement, identités et secrets</a></li>
-<li><a href="annexe-c.html#c5-referentiels-et-reglementations">C.5 Référentiels et réglementations</a></li>
-<li><a href="annexe-c.html#c6-lecture-recommandee">C.6 Lecture recommandée</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-opentofu-terraform">D.1 OpenTofu / Terraform</a></li>
-<li><a href="annexe-d.html#d2-opa-rego-et-conftest">D.2 OPA, Rego et Conftest</a></li>
-<li><a href="annexe-d.html#d3-gatekeeper">D.3 Gatekeeper</a></li>
-<li><a href="annexe-d.html#d4-kyverno-120">D.4 Kyverno 1.20+</a></li>
-<li><a href="annexe-d.html#d5-kubernetes-git-et-audit">D.5 Kubernetes, Git et audit</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
-<li><a href="annexe-e.html#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
-<li><a href="annexe-e.html#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
-<li><a href="annexe-e.html#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
-<li><a href="annexe-e.html#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
-<li><a href="annexe-e.html#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : iac-policy</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Kyverno : politiques Kubernetes natives</span></p>
-<h1 id="module-7-kyverno-politiques-kubernetes-natives">Module 7 : Kyverno : politiques Kubernetes natives</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
-<li><a href="#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
-<li><a href="#74-quiz">7.4 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Kyverno : politiques Kubernetes natives</span></p>
+    <h1>Module 7 : Kyverno : politiques Kubernetes natives</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--1-le-problème">1. Le problème</h2>
+<p>Kyverno est un moteur de politique natif pour Kubernetes. Là où Gatekeeper se concentre sur la validation et l'audit avec OPA/Rego, Kyverno couvre aussi la mutation, la génération de ressources et la vérification d'images, avec une orientation croissante vers CEL (Common Expression Language). Le module insiste sur un changement majeur : en version 1.20, les anciens types <code>ClusterPolicy</code> et <code>Policy</code> ne sont plus exécutés.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Kyverno est un moteur Kubernetes natif qui valide, mute, génère et vérifie les images. En 1.20, <code>ClusterPolicy</code> et <code>Policy</code> ne s'exécutent plus : migrez vers les types CEL <code>ValidatingPolicy</code>, <code>MutatingPolicy</code>, <code>GeneratingPolicy</code> et <code>ImageValidatingPolicy</code>. Les exceptions sont désactivées par défaut, doivent vivre dans un namespace sécurité dédié et porter des contrôles compensatoires. Les rapports sont écrasés à chaque évaluation : exportez-les pour la preuve. Choisissez le moteur selon vos besoins de mutation, de génération et de réutilisation de Rego.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/07-kyverno.svg" alt="Carte du chapitre : Module 7 : Kyverno : politiques Kubernetes natives" loading="lazy"><figcaption>Carte du chapitre : Module 7 : Kyverno : politiques Kubernetes natives</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>7.1 Architecture et types de politiques</strong></li>
+<li><strong>7.2 PolicyException, contrôles compensatoires et rapports</strong></li>
+<li><strong>7.3 Comparer Gatekeeper et Kyverno, et dérouler le TP 6</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-07--71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</h3>
+<p>À l'admission, un objet traverse les webhooks de mutation, puis de validation. Kyverno peut ainsi compléter un objet avant de le contrôler, ou le refuser selon une expression CEL. En arrière-plan, un contrôleur de fond gère la génération de ressources et les analyses, tandis qu'un contrôleur de rapports produit des <code>PolicyReport</code> et <code>ClusterPolicyReport</code>. Une <code>PolicyException</code> est évaluée au même moment que la politique référencée pour décider si l'objet doit être sauté. L'ensemble forme une chaîne où chaque type de politique a un rôle distinct.</p>
+<p>Le tournant CEL est structurant. Kyverno 1.19 a déprécié les types historiques <code>ClusterPolicy</code> et <code>Policy</code> (<code>kyverno.io/v1</code>) ainsi que l'ancienne <code>PolicyException</code> ; la version 1.20 les a retirés du moteur, côté contrôleur comme côté CLI. Les types stables sont désormais <code>ValidatingPolicy</code>, <code>MutatingPolicy</code>, <code>GeneratingPolicy</code>, <code>ImageValidatingPolicy</code> et <code>DeletingPolicy</code>, avec des variantes namespacées pour chacun. Un ancien manifeste <code>ClusterPolicy</code> déployé sur un cluster 1.20 est silencieusement inerte : il donne l'illusion d'une politique active alors qu'il ne bloque plus rien. Migrez avec le guide et le CLI de votre version, testez chaque politique CEL séparément, vérifiez les CRD installées, puis supprimez les anciens objets.</p>
+<p>Le type <code>ValidatingPolicy</code> valide des ressources avec des expressions CEL. On y définit <code>validationActions</code> (<code>Deny</code>, <code>Warn</code>, <code>Audit</code>), <code>matchConstraints</code> avec des règles sur les groupes, versions, opérations et ressources, puis une ou plusieurs <code>validations</code>. Par exemple, une règle peut exiger qu'un Deployment porte un label <code>team</code> non vide grâce à <code>has(object.metadata.labels)</code>, à l'opérateur <code>in</code> et à une comparaison de chaîne. Une autre règle vérifie que toutes les images des conteneurs commencent par le registre interne et ne se terminent pas par <code>:latest</code>, avec la macro <code>all</code> sur la liste des conteneurs. <code>has()</code> évite l'erreur quand un champ est absent ; <code>messageExpression</code> permet un message dynamique qui nomme la ressource fautive. Pensez à couvrir les <code>initContainers</code>, les conteneurs éphémères, les <code>CronJob</code> et les pods nus : limiter la règle aux Deployments laisse des angles morts.</p>
+<p>Le type <code>MutatingPolicy</code> modifie un objet à l'admission, par exemple pour ajouter un label <code>managed: kyverno</code> ou compléter un contexte de sécurité. Deux modes existent : <code>ApplyConfiguration</code>, qui fusionne un objet partiel, et <code>JSONPatch</code>, qui applique des opérations précises selon RFC 6902. La mutation s'exécute avant la validation : si une <code>ValidatingPolicy</code> exige le label ajouté, elle le verra. Deux précautions s'imposent. D'abord, la mutation n'est pas visible dans Git : avec GitOps, Argo CD ou Flux peut détecter un écart entre le manifeste et le cluster et tenter de le corriger en boucle ; configurez le diff ou ignorez de façon étroite les champs mutés. Ensuite, ne mutez jamais un champ de sécurité critique sans revue : ajouter <code>privileged: true</code> par erreur serait catastrophique.</p>
+<p>Le type <code>GeneratingPolicy</code> crée des ressources dérivées, par exemple un ConfigMap de références dans chaque nouveau namespace. On capture le nom du namespace dans une variable, on rend un template YAML avec interpolation CEL, et on active <code>synchronize</code> pour lier la durée de vie de la ressource générée à celle du déclencheur : si le namespace disparaît, le ConfigMap disparaît ; si le template change, la ressource est mise à jour. Sans synchronisation, la ressource générée vit sa vie et peut devenir orpheline. L'option <code>generateExisting</code> permet de rattraper des objets existants, à utiliser avec prudence pour ne pas écraser des ressources déjà personnalisées. Une génération mal ciblée peut créer des Secrets ou des ressources en boucle : surveillez les événements et les échecs de synchronisation.</p>
+<p>Le type <code>ImageValidatingPolicy</code> vérifie les signatures et les attestations d'images. Il cible des références par motif, déclare des attestors (par exemple une clé publique Cosign ou une identité keyless avec journal de transparence), configure la mutation des tags vers les digests et la vérification du digest, puis évalue des expressions comme <code>verifyImageSignatures</code> sur toutes les images. Ce type ne se réduit pas à vérifier un préfixe de registre : il contrôle la chaîne de confiance. En production, ne mettez pas de clé privée dans le manifeste, référencez un Secret ou un ConfigMap, épinglez le registre et testez avec une image réellement signée dans un cluster de test. Une politique d'images signées sans accès au registre et aux racines de confiance bloque légitimement tous les déploiements.</p>
+<h3 id="module-07--72-policyexception-contrôles-compensatoires-et-rapports">7.2 PolicyException, contrôles compensatoires et rapports</h3>
+<p>Une <code>PolicyException</code> est une ressource <code>policies.kyverno.io</code> qui exempte certaines ressources d'une politique précise. Elle vit dans un namespace dédié, par exemple <code>policy-exceptions</code>, et référence la politique par son nom et son type (<code>ValidatingPolicy</code>, etc.). Ses <code>matchConditions</code> sélectionnent les ressources exemptées avec des expressions CEL, et ses <code>validations</code> ajoutent des contrôles compensatoires : l'exception n'est accordée que si la ressource satisfait une condition supplémentaire, par exemple la présence d'une annotation de ticket. Si l'annotation manque, la politique reprend son refus. Cette contrepartie empêche qu'une exception soit un contournement permanent.</p>
+<p>Un détail d'exploitation est crucial : dans le chart Helm de Kyverno, les exceptions et contrôles compensatoires sont désactivés par défaut. Il faut activer la fonctionnalité et fixer le namespace autorisé ; éviter <code>*</code> comme namespace, qui permettrait à n'importe qui de créer des exceptions. Seule l'équipe sécurité doit pouvoir modifier ce namespace, chaque création est auditée et chaque exception a une durée de vie, un ticket et une date de revue. Une exception sans contrôle compensatoire doit rester exceptionnelle et justifiée. Rappelez-vous qu'une exception trop facile annule la politique : le but n'est pas de rendre les dérogations impossibles, mais de les rendre rares, visibles et temporaires.</p>
+<p>Les résultats sont publiés dans des <code>PolicyReport</code> (namespacés) ou <code>ClusterPolicyReport</code> (cluster-scoped), au format <code>wgpolicyk8s.io/v1alpha2</code>. Chaque résultat contient la politique, un statut (<code>pass</code>, <code>fail</code>, <code>warn</code>, <code>error</code>, <code>skip</code>), un message et une source ; un <code>skip</code> peut venir d'une exception et indique dans les propriétés l'exception appliquée. Le résumé donne les compteurs par statut. On interroge les rapports avec <code>kubectl get policyreport -A -o wide</code> et on les exporte vers un SIEM ou un tableau de bord. Important : un rapport est écrasé à chaque évaluation ; ce n'est pas une preuve d'audit immuable. Pour l'archivage, collectez périodiquement les rapports, les événements Kubernetes et les métriques vers un stockage d'audit.</p>
+<p>La disponibilité du webhook est un autre point de conception. Si tous les pods Kyverno tombent, la <code>failurePolicy</code> décide si les objets critiques passent (<code>Ignore</code>) ou sont bloqués (<code>Fail</code>). Pour les politiques critiques, on préfère <code>Fail</code> avec plusieurs réplicas, des sondes, un budget d'interruption et des alertes ; pour les politiques de confort, <code>Ignore</code> peut être acceptable. Le délai d'admission (<code>timeoutSeconds</code>, 10 secondes par défaut) borne l'attente et peut déclencher la politique d'échec. On vérifie la valeur effective dans les configurations de webhook générées. Comme pour Gatekeeper, les politiques coûteuses doivent être mesurées et limitées, et les objets créés hors admission échappent au contrôle. Kyverno peut évaluer des payloads JSON, y compris des plans Terraform, mais les politiques Terraform restent mieux placées dans OPA/Conftest avec leurs tests dédiés.</p>
+<h3 id="module-07--73-comparer-gatekeeper-et-kyverno-et-dérouler-le-tp-6">7.3 Comparer Gatekeeper et Kyverno, et dérouler le TP 6</h3>
+<p>Le choix entre Gatekeeper et Kyverno dépend des besoins. Gatekeeper est naturel si l'organisation investit déjà dans OPA/Rego et veut réutiliser le même langage pour Terraform et Kubernetes. Il valide et audite, mais ne mute ni ne génère. Kyverno est plus adapté si l'on a besoin de mutation, de génération, de vérification d'images ou de politiques CEL proches de Kubernetes. Dans les deux cas, la démarche est la même : déployer en mode non bloquant, mesurer les violations, corriger les manifestes, puis passer en refus ; séparer les contrôles critiques des conventions ; limiter les exemptions ; exporter les rapports ; tester hors cluster et dans un cluster de test. Si les deux moteurs coexistent, choisissez un moteur principal ou définissez une matrice claire pour éviter les conflits et les doubles contrôles.</p>
+<p>Un exemple chiffré de migration : un cluster porte 25 anciennes <code>ClusterPolicy</code> couvrant labels, images, sécurité des conteneurs et génération de ConfigMaps. Après passage en Kyverno 1.20, les 25 objets sont inertes. Une migration réussie convertit les règles en 18 <code>ValidatingPolicy</code>, 3 <code>MutatingPolicy</code>, 2 <code>GeneratingPolicy</code> et 2 <code>ImageValidatingPolicy</code>, avec des tests par type et une période d'observation en <code>Audit</code>. Les anciens objets sont supprimés après vérification des CRD et des rapports. Une migration partielle qui laisse cohabiter anciens et nouveaux objets sans contrôle donne une fausse conformité.</p>
+<p>Le TP 6 propose de valider, muter, générer, exempter et observer sur un cluster kind. On y écrit une politique de label, une politique d'images, une mutation qui ajoute un label, une génération de ConfigMap, une exception avec contrôle compensatoire, puis on lit les <code>PolicyReport</code> et on vérifie le comportement en <code>Audit</code>, <code>Warn</code> et <code>Deny</code>. On compare aussi le résultat avec Gatekeeper pour comprendre les différences de modèle. Les pièges du TP sont les mêmes qu'en production : oublier que les anciens types ne s'exécutent plus, oublier <code>autogen</code> ou la couverture des contrôleurs de pods, activer les exceptions sans namespace dédié, laisser <code>failurePolicy</code> en <code>Ignore</code> sur une politique critique, ou confondre un rapport avec un journal immuable.</p>
+<p>Prenons un exemple concret de mutation et de validation combinées. Une <code>MutatingPolicy</code> ajoute le label <code>cost-center: plateforme</code> aux nouveaux Deployments qui ne le déclarent pas, et une <code>ValidatingPolicy</code> exige ensuite que ce label soit présent et non vide. Un Deployment sans label est accepté après mutation : la validation voit l'objet patché. En revanche, si un utilisateur modifie le Deployment plus tard avec un patch qui retire le label, la validation à la mise à jour refuse le patch. Avec GitOps, le manifeste source ne contient pas le label ajouté : le contrôleur peut voir un écart et tenter de le corriger à chaque synchronisation. La solution consiste à déclarer le champ comme géré par la mutation dans la configuration de diff, ou à ne muter que des champs non suivis par Git. Cet exemple montre que mutation et GitOps doivent être conçus ensemble, pas séparément.</p>
+<p>Autre exemple chiffré : un cluster reçoit 400 admissions par heure. Une <code>ValidatingPolicy</code> qui parcourt toutes les images de tous les conteneurs avec des appels de vérification de signature peut ajouter plusieurs centaines de millisecondes par requête si le registre est distant. On mesure la latence avant de passer en <code>Deny</code>, on met en cache les résultats ou on restreint le périmètre aux créations de pods et aux images du registre interne. Pour les politiques de confort, comme l'ajout d'un label informatif, on peut laisser la mutation faire le travail sans validation bloquante. Pour les contrôles critiques, on accepte un coût mesuré et on prévoit la haute disponibilité du webhook. La règle est simple : chaque politique a un coût de calcul, un propriétaire et un mode d'échec explicite.</p>
+<p>Enfin, distinguez clairement les actions. <code>Audit</code> admet l'objet et laisse le rapport signaler l'écart ; <code>Warn</code> admet avec un avertissement visible ; <code>Deny</code> refuse. Une politique en <code>Audit</code> n'est donc pas un contrôle bloquant, même si son rapport affiche de nombreuses violations. Pour un rapport de conformité, indiquez l'action réelle de chaque politique et la date de son dernier test. Un tableau politique / type / action / propriétaire / date de revue évite les illusions d'une conformité affichée mais non appliquée.</p>
+<p>Les commandes utiles restent simples : appliquer les politiques, lire les rapports, décrire les webhooks pour vérifier la politique d'échec, consulter les événements en cas de refus. En cas de blocage inattendu, la première question est : la politique est-elle réellement active, avec le bon type et la bonne action ? La deuxième : l'objet est-il couvert par <code>matchConstraints</code> et <code>autogen</code> ? La troisième : une exception s'applique-t-elle, ou le webhook est-il indisponible ? Ces trois vérifications résolvent la majorité des incidents d'admission.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre le modèle Kyverno et le tournant CEL : <code>ValidatingPolicy</code>, <code>MutatingPolicy</code>, <code>GeneratingPolicy</code>, <code>ImageValidatingPolicy</code>.</li>
+<li>Écrire des politiques avec les types <code>policies.kyverno.io/v1</code> et savoir ce qui a changé avec la suppression de <code>ClusterPolicy</code> en 1.20.</li>
+<li>Maîtriser <code>PolicyException</code>, les contrôles compensatoires, <code>PolicyReport</code>, les actions d'échec et les limites.</li>
+<li>Tester avec le CLI Kyverno et intégrer les politiques dans un pipeline.</li>
+<li>Réaliser le TP 6 : validation, mutation, génération, exception, rapports et comparaison avec Gatekeeper.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</strong> — dans un cluster kind, déployer Kyverno 1.20+, appliquer une politique de validation, une mutation, une génération et une exception avec contrôle compensatoire, vérifier les refus et les <code>PolicyReport</code>, puis comparer avec Gatekeeper.</li>
+<li>Étapes : Étape 1 : Cluster, namespaces et installation · Étape 2 : Appliquer validation, mutation, génération · Étape 3 : Tester validation, mutation, génération et exception · Étape 4 : PolicyReport et observabilité</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une ancienne <code>ClusterPolicy</code> peut-elle donner l'impression de fonctionner après une mise à jour vers Kyverno 1.20 ? Que vérifier immédiatement ?</li>
+<li>Quelle est la différence entre <code>validationActions: [Deny]</code>, <code>Warn</code> et <code>Audit</code> ? Dans quel ordre les déployer ?</li>
+<li>Comment une <code>PolicyException</code> peut-elle être limitée pour ne pas devenir un contournement permanent ? Quels mécanismes d'installation faut-il activer ?</li>
+<li>Pourquoi une mutation Kyverno peut-elle créer un conflit avec Argo CD ou Flux ? Comment le gérer ?</li>
+<li>Citez trois différences structurantes entre Gatekeeper et Kyverno et un critère de choix pour un hedge fund.</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que les CRD legacy peuvent encore être présentes et accepter des objets, mais le moteur Kyverno 1.20 ne les exécute plus et le CLI les rejette : la politique semble déployée mais ne bloque rien. Vérifiez immédiatement les types de politiques utilisés (<code>kubectl get clusterpolicies,validatingpolicies,mutatingpolicies,generatingpolicies -A</code>), les CRD installées, les logs/statuts et le résultat d'un test d'admission sur une ressource non conforme. Migrez vers les types <code>policies.kyverno.io/v1</code> et supprimez les anciens objets.</li>
+<li><code>Deny</code> refuse l'objet à l'admission ; <code>Warn</code> l'admet en renvoyant un avertissement ; <code>Audit</code> l'admet et laisse le résultat dans les rapports. Pour un déploiement progressif, commencez par <code>Audit</code> pour observer l'existant et les tentatives, passez à <code>Warn</code> pour communiquer, puis à <code>Deny</code> pour les contrôles critiques après correction des ressources et tests. Les exceptions et la <code>failurePolicy</code> doivent être alignées avec cette progressivité.</li>
+<li>En activant <code>features.policyExceptions.enabled=true</code> et en limitant <code>features.policyExceptions.namespace</code> à un namespace sécurité dédié ; en exigeant des <code>matchConditions</code> étroites, des contrôles compensatoires (<code>spec.validations</code> : ticket, isolation réseau, etc.), une revue datée, un propriétaire et une expiration. Auditez les créations/modifications d'exceptions et vérifiez les résultats <code>skip</code> dans les rapports. Sans l'activation, les exceptions sont ignorées.</li>
+<li>Parce que la mutation modifie l'objet à l'admission alors que Git contient l'objet non muté : GitOps voit une différence et peut tenter de la corriger à chaque réconciliation. Configurez le diff côté Argo CD/Flux (Server-Side Diff ou <code>ignoreDifferences</code> étroites), ou limitez les mutations aux champs que GitOps sait ignorer ; évitez les mutations qui changent en boucle un champ géré par Git. Documentez la mutation et testez le comportement de reconciliation.</li>
+<li>(1) Langage et écosystème : Gatekeeper s'appuie sur OPA/Rego, réutilisable hors Kubernetes avec Conftest ; Kyverno s'appuie sur CEL et vise Kubernetes. (2) Capacités : Gatekeeper valide et audite (pas de mutation native), Kyverno valide, mute, génère, vérifie les images et gère la suppression. (3) Exceptions et rapports : Gatekeeper utilise <code>Constraint</code>/<code>status.violations</code>, <code>excludedNamespaces</code> et <code>Config</code> ; Kyverno utilise <code>PolicyException</code> avec contrôles compensatoires et <code>PolicyReport</code>. Critère : un fonds déjà investi dans OPA pour Terraform peut choisir Gatekeeper pour l'admission Kubernetes ; s'il a besoin de mutation, de génération ou de vérification d'images, Kyverno est plus adapté, à condition de maîtriser les effets de bord et la migration CEL.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre le modèle Kyverno et le tournant CEL : <code>ValidatingPolicy</code>, <code>MutatingPolicy</code>, <code>GeneratingPolicy</code>, <code>ImageValidatingPolicy</code>.</li>
@@ -211,12 +265,12 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 5 et 6, Kubernetes, CEL de base ou curiosité · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="module-07--detail--70-comprendre-les-concepts">7.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p>Vous savez créer un Deployment, un Namespace et lire un <code>PolicyReport</code> ou un événement d'admission. Le module utilise Kyverno 1.20 ou plus récent : les anciens <code>ClusterPolicy</code> et <code>Policy</code> ne sont plus exécutés et le CLI les rejette. Vérifiez <code>kyverno version</code> et les CRD installées. Les exemples CEL supposent le moteur Kyverno, pas seulement Kubernetes ValidatingAdmissionPolicy.</p>
 </blockquote>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -291,10 +345,10 @@
 <td>Écrire du Rego ou du JMESPath dans une politique CEL</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie</strong> : Kyverno est un portier qui peut à la fois contrôler une entrée (<code>ValidatingPolicy</code>), compléter un formulaire manquant (<code>MutatingPolicy</code>), créer un badge ou une fiche par défaut (<code>GeneratingPolicy</code>) et vérifier les scellés d'un colis (<code>ImageValidatingPolicy</code>). Le <code>PolicyReport</code> est le registre affiché à l'entrée, et la <code>PolicyException</code> est un laissez-passer nominatif qui, idéalement, exige une contrepartie (ticket, isolation réseau). Gatekeeper, lui, est un contrôleur OPA : il contrôle et audite, mais ne complète ni ne crée rien lui-même.</p>
 <p><strong>Enjeu hedge fund</strong> : Kyverno permet de standardiser sans imposer aux équipes de réécrire chaque manifeste : les labels d'équipe et de coût peuvent être ajoutés par mutation, les garde-fous critiques bloqués par validation, les ConfigMaps de référence générés dans chaque namespace. Mais mutation et génération créent des ressources et des comportements « invisibles » dans Git : il faut les tracer, les tester, et éviter que les équipes ne perdent la maîtrise de l'état désiré. Les exceptions doivent rester rares et contrôlées, car une exception trop facile annule la politique.</p>
-<h2 id="71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</h2>
+<h3 id="module-07--detail--71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</h3>
 <pre><code class="language-text">kubectl apply / GitOps / API server
         │
         ├── AdmissionReview ──► [Kyverno admission webhook]
@@ -310,9 +364,9 @@
         └── [Reports controller]   ──► PolicyReport / ClusterPolicyReport
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : à l'admission, l'objet traverse les webhooks de mutation (Kyverno <code>MutatingPolicy</code>) puis les webhooks de validation (<code>ValidatingPolicy</code>, <code>ImageValidatingPolicy</code>). Les politiques en <code>Deny</code> refusent l'objet ; en <code>Warn</code>, elles l'admettent avec un avertissement ; en <code>Audit</code>, elles l'admettent et laissent le rapport signaler l'écart. Les politiques de génération créent des ressources en réaction à un événement, souvent via le contrôleur de fond, et les rapports sont remplis en admission et en arrière-plan. <code>PolicyException</code> est évaluée au même moment que la politique référencée pour décider si l'objet est sauté.</p>
-<h3 id="711-le-tournant-cel-et-la-fin-de-clusterpolicy">7.1.1 Le tournant CEL et la fin de <code>ClusterPolicy</code></h3>
+<h4 id="module-07--detail--711-le-tournant-cel-et-la-fin-de-clusterpolicy">7.1.1 Le tournant CEL et la fin de <code>ClusterPolicy</code></h4>
 <p>Kyverno 1.19 a officiellement déprécié les types historiques <code>ClusterPolicy</code> et <code>Policy</code> (<code>kyverno.io/v1</code>) et l'ancienne <code>PolicyException</code> (<code>kyverno.io</code>). <strong>Kyverno 1.20 les a retirés du moteur</strong> : ils ne s'exécutent plus, dans le contrôleur comme dans le CLI. Les types CEL stables sont :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Type</th>
@@ -347,9 +401,9 @@
 <td><code>NamespacedDeletingPolicy</code></td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Lecture pas à pas</strong> : pour migrer une ancienne politique, utilisez le guide de migration et le CLI (<code>kyverno migrate</code> selon votre version) pour convertir les règles, puis testez chaque type CEL séparément. Ne mélangez pas <code>ClusterPolicy</code> et types CEL dans un même déploiement en espérant une transition progressive : en 1.20, les anciennes règles sont silencieusement inertes, ce qui donne l'illusion d'une politique active alors qu'elle ne bloque plus rien. Vérifiez les CRD présentes et supprimez les anciens objets après migration.</p>
-<h3 id="712-validatingpolicy-labels-et-images">7.1.2 <code>ValidatingPolicy</code> : labels et images</h3>
+<h4 id="module-07--detail--712-validatingpolicy--labels-et-images">7.1.2 <code>ValidatingPolicy</code> : labels et images</h4>
 <pre><code class="language-yaml">apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -392,7 +446,7 @@ spec:
         &quot;Image non autorisée dans le Deployment &quot; + object.metadata.name
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>matchConstraints.resourceRules</code> sélectionne les Deployments créés ou mis à jour. <code>validations[].expression</code> doit être vraie pour que l'objet soit accepté ; <code>has()</code> évite l'erreur si les labels sont absents, <code>in</code> vérifie la présence de la clé et la comparaison refuse la chaîne vide. La seconde politique utilise la macro <code>all</code> pour parcourir les conteneurs ; <code>startsWith</code>/<code>endsWith</code> sont des méthodes CEL sur les chaînes. <code>messageExpression</code> produit un message dynamique, plus utile pour l'équipe que le message statique. Pensez à couvrir <code>initContainers</code>, <code>ephemeralContainers</code>, les <code>CronJob</code> et les pods nus : une politique limitée aux Deployments laisse des angles morts.</p>
-<h3 id="713-mutatingpolicy-completer-plutot-que-bloquer">7.1.3 <code>MutatingPolicy</code> : compléter plutôt que bloquer</h3>
+<h4 id="module-07--detail--713-mutatingpolicy--compléter-plutôt-que-bloquer">7.1.3 <code>MutatingPolicy</code> : compléter plutôt que bloquer</h4>
 <pre><code class="language-yaml">apiVersion: policies.kyverno.io/v1
 kind: MutatingPolicy
 metadata:
@@ -417,7 +471,7 @@ spec:
           }
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>ApplyConfiguration</code> fusionne un objet partiel dans la ressource ; le label <code>managed: "kyverno"</code> est ajouté à la création. <code>JSONPatch</code> est l'autre mode (RFC 6902), utile pour des chemins précis ou conditionnels. La mutation s'exécute avant la validation dans le webhook ; si une <code>ValidatingPolicy</code> exige ce label, elle le verra. Attention aux boucles et aux conflits avec GitOps : Argo CD ou Flux peut voir un écart entre Git et le cluster et tenter de le corriger ; configurez le diff ou ignorez uniquement les champs mutés de façon étroite. Évitez de muter des champs de sécurité critiques sans revue (par exemple ajouter <code>privileged: true</code> serait catastrophique).</p>
-<h3 id="714-generatingpolicy-ressources-derivees">7.1.4 <code>GeneratingPolicy</code> : ressources dérivées</h3>
+<h4 id="module-07--detail--714-generatingpolicy--ressources-dérivées">7.1.4 <code>GeneratingPolicy</code> : ressources dérivées</h4>
 <pre><code class="language-yaml">apiVersion: policies.kyverno.io/v1
 kind: GeneratingPolicy
 metadata:
@@ -448,7 +502,7 @@ spec:
             managed_by: kyverno
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : la politique se déclenche à la création d'un Namespace ; <code>variables.nsName</code> capture son nom ; le template YAML (beta) est rendu avec l'interpolation CEL <code>(( ... ))</code> ; <code>generator.Apply</code> est implicite ici, ou peut être appelé explicitement en mode expression. <code>synchronize.enabled: true</code> lie la ressource générée au déclencheur : si le Namespace est supprimé, le ConfigMap l'est aussi ; si le template change, la ressource est mise à jour. Sans synchronisation, la ressource générée vit sa vie. <code>generateExisting.enabled: true</code> permettrait de rattraper les Namespaces déjà présents ; utilisez-le avec prudence pour ne pas écraser des ressources existantes.</p>
-<h3 id="715-imagevalidatingpolicy-signatures-et-attestations">7.1.5 <code>ImageValidatingPolicy</code> : signatures et attestations</h3>
+<h4 id="module-07--detail--715-imagevalidatingpolicy--signatures-et-attestations">7.1.5 <code>ImageValidatingPolicy</code> : signatures et attestations</h4>
 <pre><code class="language-yaml">apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -482,8 +536,8 @@ spec:
       message: &quot;Image non signée par la clé de la plateforme.&quot;
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>matchImageReferences</code> cible les images du registre interne ; <code>attestors</code> déclare la clé publique Cosign (ou une identité keyless et un journal de transparence) ; <code>validationConfigurations</code> demande la mutation des tags vers les digests, l'exigence de vérification et la vérification par digest ; <code>validations</code> appelle <code>verifyImageSignatures</code> sur toutes les images extraites. Pour les attestations (SBOM, provenance), ajoutez <code>attestations</code> et <code>verifyAttestationSignatures</code>/<code>extractPayload</code>. En production, remplacez la clé inline par une référence à un ConfigMap/Secret, épinglez le registre et testez avec une image réellement signée dans un cluster de test ; ne déployez pas ce type sans accès au registre et aux racines de confiance.</p>
-<h2 id="72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</h2>
-<h3 id="721-policyexception-et-controles-compensatoires">7.2.1 <code>PolicyException</code> et contrôles compensatoires</h3>
+<h3 id="module-07--detail--72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</h3>
+<h4 id="module-07--detail--721-policyexception-et-contrôles-compensatoires">7.2.1 <code>PolicyException</code> et contrôles compensatoires</h4>
 <pre><code class="language-yaml">apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
@@ -501,7 +555,7 @@ spec:
       message: &quot;L'exception exige une annotation de ticket.&quot;
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : l'exception vit dans le namespace autorisé (<code>policy-exceptions</code>) ; <code>policyRefs</code> désigne la politique CEL et son kind ; <code>matchConditions</code> sélectionne les ressources exemptées ; <code>validations</code> ajoute des contrôles compensatoires : si l'annotation de ticket manque, l'exception n'est pas accordée et la politique reprend son refus. Les exceptions et contrôles compensatoires sont <strong>désactivés par défaut</strong> dans le chart Helm : activez <code>features.policyExceptions.enabled=true</code> et fixez <code>features.policyExceptions.namespace</code> à un namespace dédié (ou <code>*</code>, à éviter). Le namespace des exceptions ne doit être modifiable que par l'équipe sécurité ; auditez chaque création et fixez une durée de vie. Une exception sans contrôle compensatoire doit être justifiée par un ticket et une date de revue.</p>
-<h3 id="722-policyreport-et-resultats">7.2.2 <code>PolicyReport</code> et résultats</h3>
+<h4 id="module-07--detail--722-policyreport-et-résultats">7.2.2 <code>PolicyReport</code> et résultats</h4>
 <p>Les politiques CEL produisent des résultats dans des <code>PolicyReport</code> (namespacés) ou <code>ClusterPolicyReport</code> (cluster-scoped), au format <code>wgpolicyk8s.io/v1alpha2</code> :</p>
 <pre><code class="language-yaml">apiVersion: wgpolicyk8s.io/v1alpha2
 kind: PolicyReport
@@ -521,7 +575,7 @@ summary:
   error: 0
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>result</code> vaut <code>pass</code>, <code>fail</code>, <code>warn</code>, <code>error</code> ou <code>skip</code> ; un <code>skip</code> peut venir d'une <code>PolicyException</code> et indique dans les propriétés l'exception appliquée. <code>source</code> identifie le type de politique ; les noms de champs peuvent varier selon la version et le type. Interrogez les rapports avec <code>kubectl get policyreport -A -o wide</code> et exportez-les vers votre SIEM ou tableau de bord. Un rapport n'est pas une preuve d'audit immuable : il est écrasé à chaque évaluation ; pour l'archivage, collectez les événements Kubernetes, les métriques et les exports périodiques.</p>
-<h3 id="723-failurepolicy-haute-disponibilite-et-limites">7.2.3 <code>failurePolicy</code>, haute disponibilité et limites</h3>
+<h4 id="module-07--detail--723-failurepolicy-haute-disponibilité-et-limites">7.2.3 <code>failurePolicy</code>, haute disponibilité et limites</h4>
 <ul>
 <li><strong>Disponibilité</strong> : Kyverno est un webhook d'admission ; si tous ses pods tombent, la <code>failurePolicy</code> décide si les objets critiques passent (<code>Ignore</code>) ou sont bloqués (<code>Fail</code>). Vérifiez la valeur effective dans les <code>ValidatingWebhookConfiguration</code>/<code>MutatingWebhookConfiguration</code> générées (<code>kubectl get validatingwebhookconfigurations | grep kyverno</code>). Pour les politiques critiques, préférez <code>Fail</code> avec une haute disponibilité, des sondes, un PodDisruptionBudget et une alerte ; pour les politiques de confort, <code>Ignore</code> peut être acceptable.</li>
 <li><strong>Timeout</strong> : <code>webhookConfiguration.timeoutSeconds</code> (10 s par défaut, 1 à 30 s selon la documentation) borne l'attente d'admission ; un timeout peut déclencher la <code>failurePolicy</code>.</li>
@@ -535,10 +589,10 @@ summary:
 <p><strong>En production / hedge fund</strong>
 Activez les exceptions uniquement dans un namespace sécurité dédié, avec RBAC strict, contrôles compensatoires et revue datée. Testez chaque politique CEL avec le CLI Kyverno et un cluster de test avant de la passer en <code>Deny</code> ; commencez en <code>Audit</code> pour observer les impacts. Surveillez les webhooks (latence, erreurs, disponibilité), les rapports et les événements d'exception. Documentez la matrice politique / type / action / propriétaire : une politique sans propriétaire ni test devient une boîte noire que personne n'ose modifier.</p>
 </blockquote>
-<h2 id="73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</h2>
+<h3 id="module-07--detail--73-tp-6--kyverno--valider-muter-générer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</h3>
 <p><strong>Objectif</strong> : dans un cluster kind, déployer Kyverno 1.20+, appliquer une politique de validation, une mutation, une génération et une exception avec contrôle compensatoire, vérifier les refus et les <code>PolicyReport</code>, puis comparer avec Gatekeeper.</p>
 <p><strong>Prérequis</strong> : <code>kind</code>, <code>kubectl</code>, <code>helm</code>, accès Internet pour les images ; le CLI <code>kyverno</code> optionnel. Le TP utilise les types CEL ; n'utilisez pas d'anciens manifestes <code>ClusterPolicy</code>.</p>
-<h3 id="etape-1-cluster-namespaces-et-installation">Étape 1 : Cluster, namespaces et installation</h3>
+<h4 id="module-07--detail--étape-1--cluster-namespaces-et-installation">Étape 1 : Cluster, namespaces et installation</h4>
 <pre><code class="language-bash">kind create cluster --name tp6
 kubectl create namespace policy-exceptions
 helm repo add kyverno https://kyverno.github.io/kyverno/
@@ -554,7 +608,7 @@ kubectl -n kyverno get pods
 kubectl get crd | grep policies.kyverno.io
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>helm search</code> affiche les versions disponibles ; adaptez <code>--version</code> à la version que vous avez vérifiée (le chart 3.10.0 correspond à Kyverno 1.20.0 au moment de la rédaction). Les valeurs <code>features.policyExceptions.*</code> activent les exceptions et limitent leur création au namespace <code>policy-exceptions</code>. Vérifiez que les CRD <code>validatingpolicies</code>, <code>mutatingpolicies</code>, <code>generatingpolicies</code>, <code>imagevalidatingpolicies</code> et <code>policyexceptions</code> du groupe <code>policies.kyverno.io</code> sont présentes ; si <code>kubectl get validatingpolicies</code> échoue, l'installation ou la version n'est pas la bonne.</p>
-<h3 id="etape-2-appliquer-validation-mutation-generation">Étape 2 : Appliquer validation, mutation, génération</h3>
+<h4 id="module-07--detail--étape-2--appliquer-validation-mutation-génération">Étape 2 : Appliquer validation, mutation, génération</h4>
 <p>Créez <code>policies/</code> avec les trois politiques des sections 7.1.2, 7.1.3 et 7.1.4 :</p>
 <pre><code class="language-bash">mkdir -p policies manifests
 # Copiez require-team-label, require-trusted-images, add-managed-label, generate-default-config
@@ -562,7 +616,7 @@ kubectl apply -f policies/
 kubectl get validatingpolicies,mutatingpolicies,generatingpolicies
 </code></pre>
 <p><strong>Résultat attendu</strong> : les politiques sont acceptées. Si l'API server signale un schéma inconnu, lisez <code>kubectl explain validatingpolicy.spec</code> pour votre version ; les noms de champs exacts peuvent évoluer entre versions mineures, et les exemples utilisent <code>policies.kyverno.io/v1</code>.</p>
-<h3 id="etape-3-tester-validation-mutation-generation-et-exception">Étape 3 : Tester validation, mutation, génération et exception</h3>
+<h4 id="module-07--detail--étape-3--tester-validation-mutation-génération-et-exception">Étape 3 : Tester validation, mutation, génération et exception</h4>
 <pre><code class="language-bash"># 1) Deployment sans label team : doit être refusé par require-team-label
 kubectl apply -f - &lt;&lt;'EOF'
 apiVersion: apps/v1
@@ -672,7 +726,7 @@ spec:
 EOF
 </code></pre>
 <p><strong>Résultat attendu</strong> : les deux premiers Deployments sont refusés avec un message Kyverno ; le troisième est créé et porte <code>managed=kyverno</code> en plus de <code>team</code> ; le namespace <code>team-alpha</code> contient le ConfigMap généré ; <code>legacy-batch</code> est admis grâce à l'exception et à l'annotation de ticket. Refaites le test avec un Deployment nommé <code>other-legacy</code> sans ticket ou avec <code>legacy-batch</code> sans annotation : le refus doit revenir, et le message doit mentionner le contrôle compensatoire.</p>
-<h3 id="etape-4-policyreport-et-observabilite">Étape 4 : PolicyReport et observabilité</h3>
+<h4 id="module-07--detail--étape-4--policyreport-et-observabilité">Étape 4 : PolicyReport et observabilité</h4>
 <pre><code class="language-bash">sleep 10
 kubectl get policyreport -A
 kubectl get policyreport -n default -o yaml
@@ -680,13 +734,13 @@ kubectl get clusterpolicyreport -o yaml 2&gt;/dev/null || true
 kubectl get validatingwebhookconfigurations | grep kyverno
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>PolicyReport</code> agrège les résultats des politiques pour chaque ressource ; cherchez les <code>fail</code> pour <code>bad-team</code>/<code>bad-image</code> (qui n'ont pas été admis, mais leur tentative peut apparaître selon la configuration) et les <code>skip</code> pour l'exception. Les objets refusés à l'admission ne sont pas persistés : selon les versions et les politiques, le rapport peut porter sur des ressources existantes ou sur des tentatives ; ne déduisez pas d'un rapport vide qu'aucune tentative n'a eu lieu. Inspectez les webhooks Kyverno pour relever la <code>failurePolicy</code> effective et vérifiez que le webhook de validation pointe vers le service Kyverno.</p>
-<h3 id="etape-5-option-image-cli-et-comparaison">Étape 5 : Option image, CLI et comparaison</h3>
+<h4 id="module-07--detail--étape-5--option-image-cli-et-comparaison">Étape 5 : Option image, CLI et comparaison</h4>
 <p>Si vous disposez d'une image signée et de sa clé publique, ajoutez une <code>ImageValidatingPolicy</code> de 7.1.5 et testez un Pod avec l'image signée puis une image non signée ; sinon, lisez la politique, vérifiez <code>kubectl explain imagevalidatingpolicy.spec</code> et documentez le prérequis (clé, registre, racines de confiance). Avec le CLI Kyverno, testez hors cluster :</p>
 <pre><code class="language-bash">kyverno apply policies/ --resource manifests/ 2&gt;/dev/null || true
 kyverno test tests/ 2&gt;/dev/null || true
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>kyverno apply</code> évalue des manifestes contre des politiques sans cluster ; <code>kyverno test</code> exécute des cas de test déclaratifs (voir la documentation CLI pour le schéma <code>cli.kyverno.io/v1alpha1</code> de votre version). Utilisez le CLI dans la CI avant le déploiement, et le cluster pour tester l'admission réelle, les exceptions et les rapports.</p>
-<h3 id="etape-6-comparaison-gatekeeper-et-nettoyage">Étape 6 : Comparaison Gatekeeper et nettoyage</h3>
+<h4 id="module-07--detail--étape-6--comparaison-gatekeeper-et-nettoyage">Étape 6 : Comparaison Gatekeeper et nettoyage</h4>
 <p>Rédigez un tableau comparatif à partir de vos observations : langage (Rego/OPA vs CEL), validation, mutation, génération, vérification d'images, exceptions, rapports, facilité de migration, dépendance à l'écosystème. Discutez le cas d'un fonds qui utilise déjà OPA/Conftest pour Terraform : Gatekeeper réutilise Rego et OPA, Kyverno excelle pour la mutation et la génération Kubernetes. Les deux peuvent coexister, mais imposez un ordre clair, des tests et une matrice de responsabilités pour éviter les conflits et les doubles refus.</p>
 <pre><code class="language-bash">kubectl delete -f policies/ --ignore-not-found
 kubectl delete policyexception allow-legacy-batch -n policy-exceptions --ignore-not-found
@@ -706,7 +760,7 @@ kind delete cluster --name tp6
 <li>[ ] Les <code>PolicyReport</code> sont consultés et les webhooks inspectés.</li>
 <li>[ ] Les limites et la comparaison avec Gatekeeper sont documentées.</li>
 </ul>
-<h2 id="74-quiz">7.4 Quiz</h2>
+<h3 id="module-07--detail--74-quiz">7.4 Quiz</h3>
 <ol>
 <li>Pourquoi une ancienne <code>ClusterPolicy</code> peut-elle donner l'impression de fonctionner après une mise à jour vers Kyverno 1.20 ? Que vérifier immédiatement ?</li>
 <li>Quelle est la différence entre <code>validationActions: [Deny]</code>, <code>Warn</code> et <code>Audit</code> ? Dans quel ordre les déployer ?</li>
@@ -714,16 +768,16 @@ kind delete cluster --name tp6
 <li>Pourquoi une mutation Kyverno peut-elle créer un conflit avec Argo CD ou Flux ? Comment le gérer ?</li>
 <li>Citez trois différences structurantes entre Gatekeeper et Kyverno et un critère de choix pour un hedge fund.</li>
 </ol>
-<details><summary>Réponses</summary>
-
-1. Parce que les CRD legacy peuvent encore être présentes et accepter des objets, mais le moteur Kyverno 1.20 ne les exécute plus et le CLI les rejette : la politique semble déployée mais ne bloque rien. Vérifiez immédiatement les types de politiques utilisés (`kubectl get clusterpolicies,validatingpolicies,mutatingpolicies,generatingpolicies -A`), les CRD installées, les logs/statuts et le résultat d'un test d'admission sur une ressource non conforme. Migrez vers les types `policies.kyverno.io/v1` et supprimez les anciens objets.
-2. `Deny` refuse l'objet à l'admission ; `Warn` l'admet en renvoyant un avertissement ; `Audit` l'admet et laisse le résultat dans les rapports. Pour un déploiement progressif, commencez par `Audit` pour observer l'existant et les tentatives, passez à `Warn` pour communiquer, puis à `Deny` pour les contrôles critiques après correction des ressources et tests. Les exceptions et la `failurePolicy` doivent être alignées avec cette progressivité.
-3. En activant `features.policyExceptions.enabled=true` et en limitant `features.policyExceptions.namespace` à un namespace sécurité dédié ; en exigeant des `matchConditions` étroites, des contrôles compensatoires (`spec.validations` : ticket, isolation réseau, etc.), une revue datée, un propriétaire et une expiration. Auditez les créations/modifications d'exceptions et vérifiez les résultats `skip` dans les rapports. Sans l'activation, les exceptions sont ignorées.
-4. Parce que la mutation modifie l'objet à l'admission alors que Git contient l'objet non muté : GitOps voit une différence et peut tenter de la corriger à chaque réconciliation. Configurez le diff côté Argo CD/Flux (Server-Side Diff ou `ignoreDifferences` étroites), ou limitez les mutations aux champs que GitOps sait ignorer ; évitez les mutations qui changent en boucle un champ géré par Git. Documentez la mutation et testez le comportement de reconciliation.
-5. (1) Langage et écosystème : Gatekeeper s'appuie sur OPA/Rego, réutilisable hors Kubernetes avec Conftest ; Kyverno s'appuie sur CEL et vise Kubernetes. (2) Capacités : Gatekeeper valide et audite (pas de mutation native), Kyverno valide, mute, génère, vérifie les images et gère la suppression. (3) Exceptions et rapports : Gatekeeper utilise `Constraint`/`status.violations`, `excludedNamespaces` et `Config` ; Kyverno utilise `PolicyException` avec contrôles compensatoires et `PolicyReport`. Critère : un fonds déjà investi dans OPA pour Terraform peut choisir Gatekeeper pour l'admission Kubernetes ; s'il a besoin de mutation, de génération ou de vérification d'images, Kyverno est plus adapté, à condition de maîtriser les effets de bord et la migration CEL.
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : OPA Gatekeeper pour Kubernetes</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Projet : plateforme IaC et politiques en production →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que les CRD legacy peuvent encore être présentes et accepter des objets, mais le moteur Kyverno 1.20 ne les exécute plus et le CLI les rejette : la politique semble déployée mais ne bloque rien. Vérifiez immédiatement les types de politiques utilisés (<code>kubectl get clusterpolicies,validatingpolicies,mutatingpolicies,generatingpolicies -A</code>), les CRD installées, les logs/statuts et le résultat d'un test d'admission sur une ressource non conforme. Migrez vers les types <code>policies.kyverno.io/v1</code> et supprimez les anciens objets.</li>
+<li><code>Deny</code> refuse l'objet à l'admission ; <code>Warn</code> l'admet en renvoyant un avertissement ; <code>Audit</code> l'admet et laisse le résultat dans les rapports. Pour un déploiement progressif, commencez par <code>Audit</code> pour observer l'existant et les tentatives, passez à <code>Warn</code> pour communiquer, puis à <code>Deny</code> pour les contrôles critiques après correction des ressources et tests. Les exceptions et la <code>failurePolicy</code> doivent être alignées avec cette progressivité.</li>
+<li>En activant <code>features.policyExceptions.enabled=true</code> et en limitant <code>features.policyExceptions.namespace</code> à un namespace sécurité dédié ; en exigeant des <code>matchConditions</code> étroites, des contrôles compensatoires (<code>spec.validations</code> : ticket, isolation réseau, etc.), une revue datée, un propriétaire et une expiration. Auditez les créations/modifications d'exceptions et vérifiez les résultats <code>skip</code> dans les rapports. Sans l'activation, les exceptions sont ignorées.</li>
+<li>Parce que la mutation modifie l'objet à l'admission alors que Git contient l'objet non muté : GitOps voit une différence et peut tenter de la corriger à chaque réconciliation. Configurez le diff côté Argo CD/Flux (Server-Side Diff ou <code>ignoreDifferences</code> étroites), ou limitez les mutations aux champs que GitOps sait ignorer ; évitez les mutations qui changent en boucle un champ géré par Git. Documentez la mutation et testez le comportement de reconciliation.</li>
+<li>(1) Langage et écosystème : Gatekeeper s'appuie sur OPA/Rego, réutilisable hors Kubernetes avec Conftest ; Kyverno s'appuie sur CEL et vise Kubernetes. (2) Capacités : Gatekeeper valide et audite (pas de mutation native), Kyverno valide, mute, génère, vérifie les images et gère la suppression. (3) Exceptions et rapports : Gatekeeper utilise <code>Constraint</code>/<code>status.violations</code>, <code>excludedNamespaces</code> et <code>Config</code> ; Kyverno utilise <code>PolicyException</code> avec contrôles compensatoires et <code>PolicyReport</code>. Critère : un fonds déjà investi dans OPA pour Terraform peut choisir Gatekeeper pour l'admission Kubernetes ; s'il a besoin de mutation, de génération ou de vérification d'images, Kyverno est plus adapté, à condition de maîtriser les effets de bord et la migration CEL.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : OPA Gatekeeper pour Kubernetes</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Projet : plateforme IaC et politiques en production →</a></nav>
   </main>
   <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -1,5 +1,105 @@
 # Module 3 : Dataclasses et modèles de domaine
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Les dataclasses sont l'outil standard pour porter des valeurs métier en Python : peu de code répétitif, une représentation lisible dans les logs et un contrôle fin de l'immutabilité. Elles ne valident pas les données par défaut et ne remplacent ni Pydantic aux frontières ni une classe de service pour l'infrastructure. Ce chapitre condense le module 3 : ce que le décorateur génère réellement, comment choisir ses options, garantir les invariants et éviter les pièges des valeurs mutables.
+
+## 2. L'intuition
+
+> **À retenir** : le décorateur génère constructeur, affichage et égalité dans l'ordre des champs ; `frozen` protège la réaffectation, pas les objets contenus ; `slots` économise la mémoire au prix de la flexibilité ; les invariants se vérifient dans `__post_init__` ou une fabrique ; l'argent se compte en entiers de centimes ou en `Decimal` avec un arrondi explicite ; Pydantic valide dehors, la dataclass représente le domaine dedans.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Dataclasses et modèles de domaine](assets/parcours/03-dataclasses.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Ce que le décorateur génère réellement**
+- **4.2 frozen, slots, kw_only : les bons compromis**
+- **4.3 Invariants, argent et construction**
+- **4.4 Choisir entre dataclass, NamedTuple, attrs et Pydantic**
+
+## 4. Le mécanisme réel
+
+### 4.1 Ce que le décorateur génère réellement
+
+Une **dataclass** est une classe dont le décorateur lit les annotations de champs dans l'ordre de déclaration et ajoute `__init__`, `__repr__` et `__eq__` (et éventuellement `__lt__` ou `__hash__`). Un **champ** est un attribut déclaré par une annotation dans le corps de la classe, par exemple `quantity: int`. L'ordre des champs détermine la signature du constructeur, l'ordre du `repr`, les comparaisons quand `order=True` et l'itération de `fields()`. En héritage, les champs de la classe mère précèdent ceux de la fille, ce qui explique l'erreur classique « argument non par défaut après argument par défaut » et justifie souvent `kw_only=True`.
+
+Le décorateur ne génère pas de validation : `OrderLine(quantity=-3, unit_price_cents=0)` se construit sans broncher. Pour un objet interne, on peut ajouter un contrôle dans `__post_init__` et lever `ValueError` ; pour des données externes (JSON, CSV, formulaire), il faut d'abord un parseur ou un modèle Pydantic qui vérifie types et contraintes. Mélanger les deux responsabilités conduit soit à des objets internes incohérents, soit à des objets de domaine lourds chargés de sérialisation et de protocole. Une dataclass sert surtout les **valeurs** (`Money`, `Interval`), les **DTO** et les configurations simples ; une entité riche avec cycle de vie ou accès base mérite une classe dédiée.
+
+Les méthodes générées ont des conséquences précises. `__eq__` compare les tuples de champs marqués `compare=True` et exige le même type de classe ; `order=True` compare ces tuples dans l'ordre de déclaration, ce qui peut produire un ordre métier absurde si `id` précède `amount` (trier des commandes par identifiant avant le montant). Avec `frozen=True`, Python remplace `__setattr__` et `__delattr__`, lève `FrozenInstanceError` sur toute réaffectation et autorise le calcul automatique du hash à partir des champs gelés : deux instances égales ont le même hash et peuvent servir de clés. Une dataclass mutable avec `eq=True` a au contraire `__hash__ = None` et n'est volontairement pas hachable, car modifier un champ après insertion casserait la table de hachage. `InitVar` participe au constructeur et à `__post_init__` sans être stocké ; `ClassVar` reste un attribut de classe et sort du protocole généré.
+
+L'analogie du **formulaire pré-imprimé** aide à garder les rôles clairs : le décorateur imprime les cases dans l'ordre, génère le remplissage, l'affichage et la comparaison ; `__post_init__` est le contrôle qualité à la sortie du formulaire ; Pydantic est le guichet qui refuse un formulaire venu de l'extérieur avant de le convertir. Le décorateur ne vérifie pas que les cases ont un sens ; c'est votre code ou votre modèle de frontière qui s'en charge.
+
+### 4.2 frozen, slots, kw_only : les bons compromis
+
+Les options se combinent à la définition de la classe. **`frozen=True`** interdit la réaffectation d'attribut : `order.id = ...` lève `FrozenInstanceError`. C'est une immutabilité **superficielle** : une liste ou un dictionnaire contenu reste modifiable, et `replace` ne fait pas de copie profonde. Pour une vraie valeur gelée, stockez des collections immuables (`tuple`, `frozenset`, `MappingProxyType`) ou copiez défensivement à la construction. **`slots=True`** supprime le dictionnaire `__dict__` par instance et stocke les champs dans des emplacements fixes ; on ne peut plus ajouter d'attribut dynamique, certaines bibliothèques qui inspectent `vars(obj)` peuvent échouer, et l'héritage d'une classe sans slots recrée un `__dict__` chez l'enfant. **`kw_only=True`** impose de passer les champs par mot-clé (`RetryPolicy(attempts=4)`), ce qui évite les inversions d'arguments et les conflits d'ordre en héritage.
+
+| Option | Effet | Quand l'utiliser | Limite |
+|---|---|---|---|
+| `frozen=True` | Interdit la réaffectation | Valeurs métier, clés, partage | Mutable contenu reste modifiable |
+| `slots=True` | Supprime `__dict__` | Nombreuses instances | Pas d'attribut dynamique |
+| `kw_only=True` | Construction par mots-clés | Héritage, paramètres nombreux | Verbeux sur petits objets |
+| `order=True` | Génère les comparaisons | Tri simple de valeurs | Ordre = ordre des champs |
+| `eq=False` | Désactive l'égalité générée | Identité d'objet | À documenter |
+
+L'effet mémoire de `slots=True` est réel. Sans slots, chaque instance porte un `__dict__` qui associe les noms aux valeurs ; pour une petite valeur comme un point à deux entiers, ce dictionnaire pèse souvent plus que les champs eux-mêmes. Avec slots, l'instance stocke directement les références et son empreinte descend typiquement d'un facteur 3 à 7. Sur un million d'objets passant d'environ 300 octets à 56 octets, l'économie atteint environ 244 Mo, sans compter la pression sur le ramasse-miettes. Le gain CPU est secondaire face au choix de l'algorithme ; mesurez avec `sys.getsizeof` ou `tracemalloc` avant de généraliser, car un objet qui contient déjà une grosse liste gagne peu.
+
+Les **valeurs par défaut mutables** sont le piège numéro un. `items: list[str] = []` lève une erreur à la définition ; la bonne forme est `field(default_factory=list)`, qui appelle la fabrique à chaque instance. Pour un objet immuable, préférez un `tuple` à une liste. `replace(obj, **changes)` crée une nouvelle instance en recopiant les champs et en remplaçant ceux indiqués ; sur un objet gelé c'est la façon normale de « modifier » une valeur, mais les champs mutables restent partagés entre l'ancienne et la nouvelle instance. Un champ `init=False` ou une `property` évite aussi de stocker des valeurs dérivées.
+
+### 4.3 Invariants, argent et construction
+
+Un **invariant** est une propriété qui doit rester vraie pour toute instance valide : date de fin postérieure ou égale au début, quantité positive, aucune ligne en double, remise qui ne rend pas un total négatif. Si l'objet ne peut pas garantir cette propriété, il doit refuser de se construire. Placez ces contrôles dans `__post_init__`, qui s'exécute à la fin du constructeur généré et à chaque `replace`. Exemple : un `Interval(start, end)` lève `ValueError` si `end < start`, puis expose `length` comme propriété et `overlaps(other)` comme méthode. Les méthodes dérivées naturelles (`total_cents`, `length`) enrichissent l'objet sans en faire un fourre-tout ; une méthode qui appelle une base, écrit un fichier ou fait une requête HTTP n'a pas sa place dans une dataclass de domaine.
+
+Normaliser dans un objet gelé demande de la prudence : on ne peut pas faire `self.x = ...` dans `__post_init__`. Soit vous validez sans modifier, soit vous utilisez `object.__setattr__(self, "champ", valeur)` avec parcimonie, soit vous calculez la valeur dans une `classmethod` de construction (`Interval.from_bounds(...)`) avant l'instanciation. Préférez la fabrique : la transformation reste lisible et testable hors du constructeur. Pour les valeurs calculées, une `property` est souvent préférable à un champ stocké qui pourrait diverger des champs sources.
+
+L'argent mérite un traitement à part. Un flottant IEEE-754 est un binaire à 53 bits de signification : `0.1` n'a pas de représentation exacte, comme `1/3` en décimal. Additionner cent fois `19.99` accumule une erreur et comparer le résultat à `1999.0` peut échouer ; en revanche, cent fois `1999` centimes vaut exactement `199900`. Choisissez une unité entière documentée (centimes, micro-unités) ou `Decimal` avec un contexte et un mode d'arrondi explicites. `Decimal("0.1")` construit exactement le décimal demandé, mais il faut définir combien de chiffres après la virgule sont conservés et comment les demi-centimes sont arrondis. Le mode par défaut `ROUND_HALF_EVEN` (arrondi bancaire) transforme `2.5` en `2` et `3.5` en `4`, tandis que le commerce utilise souvent `ROUND_HALF_UP`. Sur un million de lignes, un centime d'écart d'arrondi représente 10 000 centimes, soit 100 euros : le choix n'est pas cosmétique.
+
+Pour une remise de `p` pour cent sur un montant positif en centimes, l'arrondi au centime le plus proche avec demi-centimes vers le haut s'écrit `(montant * (100 - p) + 50) // 100` ; pour les avoirs négatifs, cette formule n'est plus symétrique et il faut fixer une convention métier. Testez les bornes `p = 0` et `p = 100`, vérifiez qu'une remise ne crée pas de montant négatif, et documentez si l'arrondi s'applique par ligne ou sur le total : les deux donnent des résultats différents. Un type de domaine `Money` avec devise et centimes entiers évite de faire circuler des nombres nus dont l'unité change entre couches.
+
+### 4.4 Choisir entre dataclass, NamedTuple, attrs et Pydantic
+
+Chaque outil a sa place. Une **dataclass** est standard, lisible, dotée d'options `frozen/slots/kw_only`, mais sans parsing ni JSON Schema intégrés ; elle excelle dans le domaine, les DTO internes, la configuration et les résultats de calcul. Un **NamedTuple** est immuable, compatible avec le déballage et l'indexation d'un tuple, mais moins souple pour les méthodes et parfois ambigu dans l'égalité avec un tuple nu ; il convient aux petites valeurs de retour. **attrs** offre des validateurs, convertisseurs, slots et frozen avec une API riche, au prix d'une dépendance externe ; il est appréciable dans les bibliothèques. **Pydantic** apporte parsing, coercition contrôlée, JSON Schema, sérialisation et erreurs détaillées, mais il est plus lourd et orienté frontières.
+
+| Outil | Points forts | Limites | Usage typique |
+|---|---|---|---|
+| **dataclass** | Standard, lisible, options simples | Pas de validation ni parsing | Domaine, DTO, config interne |
+| **NamedTuple** | Immuable, déballage tuple | Moins flexible, égalité tuple | Petites valeurs retournées |
+| **attrs** | Validateurs, converters, slots | Dépendance externe | Bibliothèques, projets riches |
+| **Pydantic** | Validation, schéma, sérialisation | Plus lourd, coercition à connaître | Frontières API, fichiers, env |
+
+La règle pratique est **Pydantic à l'extérieur, dataclasses à l'intérieur** : un événement JSON devient un modèle Pydantic validé, puis est converti en dataclass de domaine pour le traitement ; les résultats internes et valeurs métier sont des dataclasses. Attention au passage : `MaDataclass(**model.model_dump())` recopie des valeurs brutes sans validation et peut réintroduire des `str` à la place de `datetime`, des `dict` au lieu d'objets imbriqués ou des `None` interdits. Écrivez un convertisseur explicite `to_domain(event) -> Order` qui construit les types riches (`OrderId`, centimes, dates UTC) et laisse `__post_init__` vérifier les invariants. Pour sérialiser vers Pydantic, activez `from_attributes=True` et préférez un modèle de réponse dédié qui contrôle les champs exposés ; pour un log ou une API, écrivez un `to_dict()` explicite au lieu de diffuser `asdict()` partout, qui copie récursivement et expose les champs internes.
+
+**Pièges** : liste par défaut partagée ; croire `frozen=True` profondément immuable ; hériter de champs avec valeurs par défaut dans le désordre ; stocker des montants en flottants ; appeler `replace` en croyant copier les listes internes ; mettre de l'accès réseau ou disque dans le domaine. Testez vos invariants avec des cas limites (zéro, négatif, borne égale, liste vide) et documentez la convention de conversion dans le projet.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Écrire des dataclasses lisibles, immuables et économes en mémoire avec `frozen`, `slots` et `kw_only`.
+- Garantir les invariants du domaine dans `__post_init__` et utiliser `replace`, `field` et `default_factory` à bon escient.
+- Éviter les pièges des valeurs par défaut mutables, de l'héritage et de l'ordre des champs.
+- Choisir entre dataclass, `NamedTuple`, `attrs` et Pydantic selon la couche applicative.
+- Réaliser le TP 3 : modéliser des commandes, lignes et remises avec des objets immuables validés.
+
+**Mise en pratique guidée**
+
+- **3.4 TP 3 : Domaine commande et lignes de commande** — modéliser une commande immuable avec lignes, invariants, total et remise, sans dépendance externe.
+
+## 6. La vérification
+
+1. Pourquoi une dataclass `frozen=True` n'est-elle pas forcément immuable en profondeur ?
+2. Quelle différence entre `default=[]` et `default_factory=list` ?
+3. Quand utiliser `slots=True` et quels effets secondaires peut-il avoir ?
+4. Pourquoi préférer Pydantic à la dataclass pour un JSON entrant ?
+5. Que génère `order=True` et quels risques cela pose-t-il ?
+
+> **À retenir**
+> La dataclass est l'outil idéal pour un **modèle de domaine léger, lisible et immuable**. Mettez les invariants dans `__post_init__`, les types riches dans des valeurs dédiées, et gardez la validation de données externes à la frontière avec Pydantic. `replace` et `frozen` rendent les transformations explicites et sûres.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Écrire des dataclasses lisibles, immuables et économes en mémoire avec `frozen`, `slots` et `kw_only`.
@@ -385,3 +485,4 @@ except ValueError as exc:
 
 > **À retenir**
 > La dataclass est l'outil idéal pour un **modèle de domaine léger, lisible et immuable**. Mettez les invariants dans `__post_init__`, les types riches dans des valeurs dédiées, et gardez la validation de données externes à la frontière avec Pydantic. `replace` et `frozen` rendent les transformations explicites et sûres.
+<!-- DETAIL:FIN -->

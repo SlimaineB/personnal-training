@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="t-tlb-pages-geantes d-tlb-pages-geantes">
+<title id="t-tlb-pages-geantes">TLB, pagination et pages géantes</title>
+<desc id="d-tlb-pages-geantes">Le TLB cache les traductions d&#x27;adresses ; les pages géantes réduisent la pression.</desc>
+<rect width="960" height="300" rx="18" fill="#f8fafc"/>
+<text x="32" y="40" font-family="system-ui, sans-serif" font-size="24" font-weight="700" fill="#0f172a">TLB, pagination et pages géantes</text>
+<text x="32" y="68" font-family="system-ui, sans-serif" font-size="14" fill="#475569">Le TLB cache les traductions d&#x27;adresses ; les pages géantes réduisent la pression.</text>
+<rect x="32" y="96" width="196" height="104" rx="14" fill="#e8f1fb" stroke="#1d4ed8" stroke-width="2"/>
+<text x="48" y="127" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">Adresse virtuelle</text>
+<text x="48" y="152" font-family="system-ui, sans-serif" font-size="13" fill="#334155">PML4 · PUD · PMD · PTE</text>
+<path d="M 232 148.0 H 252 M 246 142.0 L 252 148.0 L 246 154.0" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="256" y="96" width="196" height="104" rx="14" fill="#e8f7f1" stroke="#047857" stroke-width="2"/>
+<text x="272" y="127" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#047857">TLB</text>
+<text x="272" y="152" font-family="system-ui, sans-serif" font-size="13" fill="#334155">Hit ou page walk</text>
+<path d="M 456 148.0 H 476 M 470 142.0 L 476 148.0 L 470 154.0" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="480" y="96" width="196" height="104" rx="14" fill="#fff7e8" stroke="#9a5b06" stroke-width="2"/>
+<text x="496" y="127" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#9a5b06">Page 4 Kio</text>
+<text x="496" y="152" font-family="system-ui, sans-serif" font-size="13" fill="#334155">Une entrée par page</text>
+<path d="M 680 148.0 H 700 M 694 142.0 L 700 148.0 L 694 154.0" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="704" y="96" width="196" height="104" rx="14" fill="#f3e8ff" stroke="#6b21a8" stroke-width="2"/>
+<text x="720" y="127" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#6b21a8">Page 2 Mio / 1 Gio</text>
+<text x="720" y="152" font-family="system-ui, sans-serif" font-size="13" fill="#334155">Beaucoup plus d&#x27;espace</text>
+<text x="720" y="170" font-family="system-ui, sans-serif" font-size="13" fill="#334155">couvert</text>
+<text x="32" y="262" font-family="system-ui, sans-serif" font-size="13" fill="#475569">Mesurer les TLB misses et les page faults ; pré-toucher les buffers du chemin critique.</text>
+</svg>

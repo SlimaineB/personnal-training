@@ -1,5 +1,29 @@
 # Annexe D : Aide-mémoire commandes, PromQL et configuration
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Règles de fenêtre : avec un scrape de 15 s, utilisez au moins `[1m]` pour un `rate`, souvent `[5m]` pour des alertes stables. Pour un SLO de 30 jours, une fenêtre brute `[30d]` coûte cher : préférez des recording rules agrégées. metric_relabel_configs:
+  - source_labels: [__name__]
+    regex: "go_.*|process_.*|promhttp_.*"
+    action: drop
+  - regex: "user_id|request_id|trace_id|url|pod_ip"
+    action: labeldrop
+```
+
+## Parcours du chapitre
+
+- D.1 PromQL essentiel
+- D.2 Relabeling et filtrage
+- D.3 Configuration Prometheus minimale
+- D.4 Alertmanager
+- D.5 OpenTelemetry Collector
+- D.6 Outils en ligne de commande
+- D.7 Formules utiles
+- D.8 Sources de métriques internes à surveiller
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 PromQL essentiel
 
 ```promql
@@ -216,3 +240,4 @@ logcli --addr=http://loki:3100 query '{app="orders-api"} |= "timeout"' --since=1
 - OTel Collector : `otelcol_process_runtime_heap_alloc_bytes`, `otelcol_exporter_queue_size`, `otelcol_exporter_send_failed_*`, `otelcol_processor_refused_*`.
 - Alertmanager : `alertmanager_notifications_total`, `alertmanager_notifications_failed_total`, `alertmanager_alerts`, `alertmanager_silences`.
 - Grafana : erreurs de requête, latence des datasources, nombre d'utilisateurs actifs.
+<!-- DETAIL:FIN -->

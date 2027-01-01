@@ -1,5 +1,50 @@
 # Annexe E : Corrigés des TP, ateliers et examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Unité de référence** (`/etc/systemd/system/mon-app.service`) : [Service]
+Type=simple
+User=app
+Group=app
+ExecStart=/usr/bin/python3 /usr/local/lib/mon-app/app.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/mon-app
+MemoryMax=128M
+TimeoutStopSec=10
+KillSignal=SIGTERM
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Service durci, permissions et diagnostic
+- E.2 TP 2 : Loop device, filesystem, montage persistant et I/O
+- E.3 TP 3 : Réseau virtuel namespaces, veth, bridge
+- E.4 TP 4 : TCP, files, backlog et capture
+- E.5 TP 5 : Filtrer et NATer un réseau de namespaces
+- E.6 TP 6 : Audit et incident simulé
+- E.7 Corrigés des ateliers des modules 2, 6, 8 et 9
+- E.8 Corrigé de l'examen : Partie 1
+- E.9 Corrigé de l'examen : Partie 2
+- E.10 Corrigé de l'examen : Partie 3
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Avertissement** : les corrigés donnent la démarche, les invariants, les preuves attendues et les pièges. Une solution qui atteint le résultat sans nettoyage, sans preuve ni explication du risque n'est pas complète. Adaptez toujours les noms d'interfaces, versions et chemins à votre environnement de test.
 
 ## E.1 TP 1 : Service durci, permissions et diagnostic
@@ -324,3 +369,4 @@ WantedBy=multi-user.target
 - Métriques : disponibilité SSH, latence d'authentification, échecs de connexion, nombre de sessions, commandes sudo, saturation CPU/mémoire/disque/conntrack, certificats, sauvegardes ; alertes actionnables sur échecs répétés, pic d'échecs, compte inattendu, saturation, journal arrêté, expirations.
 - Réponse : runbook de confinement (bloquer une session/compte via `nft`, révoquer clé/certificat, isoler le bastion du réseau de production, préserver journaux/snapshot), procédure de crise, rétablissement depuis image saine, revue des accès trimestrielle et à chaque départ, postmortem après exercice.
 - Angles morts corrigés : fin du compte partagé (traçabilité nominative), suppression de l'exposition SSH directe (réduction de surface et segmentation), journal persistant + export distant (pas de perte au reboot ou compromission), rôles `sudo` explicites (moindre privilège mesurable), métriques/alertes et runbook (détection et réponse), revue des clés et MFA (cycle de vie des identités), sauvegarde/rebond testés (continuité). Les limites restantes (confiance dans l'IdP, poste du prestataire, SIEM) doivent être nommées avec un plan de vérification.
+<!-- DETAIL:FIN -->

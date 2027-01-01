@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 4 : Sécuriser la chaîne IaC | IaC &amp; Policy as Code</title>
-<meta name="description" content="Module 4 : Sécuriser la chaîne IaC (IaC &amp; Policy as Code) : Durée : 5 h · Prérequis : modules 2 et 3, notions IAM, Git et CI · TP associé : TP 3.">
+<meta name="description" content="Module 4 : Sécuriser la chaîne IaC (IaC &amp; Policy as Code) : La chaîne IaC est un système distribué : dépôt, CI, runners, identités cloud, état, plans…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/iac-policy/modules/module-04.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 4 : Sécuriser la chaîne IaC | IaC &amp; Policy as Code">
-<meta property="og:description" content="Module 4 : Sécuriser la chaîne IaC (IaC &amp; Policy as Code) : Durée : 5 h · Prérequis : modules 2 et 3, notions IAM, Git et CI · TP associé : TP 3.">
+<meta property="og:description" content="Module 4 : Sécuriser la chaîne IaC (IaC &amp; Policy as Code) : La chaîne IaC est un système distribué : dépôt, CI, runners, identités cloud, état, plans…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/iac-policy/modules/module-04.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 4 : Sécuriser la chaîne IaC | IaC &amp; Policy as Code">
-<meta name="twitter:description" content="Module 4 : Sécuriser la chaîne IaC (IaC &amp; Policy as Code) : Durée : 5 h · Prérequis : modules 2 et 3, notions IAM, Git et CI · TP associé : TP 3.">
+<meta name="twitter:description" content="Module 4 : Sécuriser la chaîne IaC (IaC &amp; Policy as Code) : La chaîne IaC est un système distribué : dépôt, CI, runners, identités cloud, état, plans…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Sécuriser la chaîne IaC", "description": "Module 4 : Sécuriser la chaîne IaC (IaC & Policy as Code) : Durée : 5 h · Prérequis : modules 2 et 3, notions IAM, Git et CI · TP associé : TP 3.", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Sécuriser la chaîne IaC", "description": "Module 4 : Sécuriser la chaîne IaC (IaC & Policy as Code) : La chaîne IaC est un système distribué : dépôt, CI, runners, identités cloud, état, plans…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Module 4 : Sécuriser la chaîne IaC", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-04.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IaC &amp; Policy as Code <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,164 +46,235 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#avertissement-lab-cloud-etat-et-couts">Avertissement lab : cloud, état et coûts</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
-<li><a href="avant-propos.html#sources-primaires-et-bibliographie">Sources primaires et bibliographie</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-du-script-a-la-plateforme-declarative">1.1 Du script à la plateforme déclarative</a></li>
-<li><a href="module-01.html#12-etat-plan-et-drift-la-source-de-verite-nest-pas-le-code-seul">1.2 État, plan et drift : la source de vérité n&#x27;est pas le code seul</a></li>
-<li><a href="module-01.html#13-environnements-git-et-promotion">1.3 Environnements, Git et promotion</a></li>
-<li><a href="module-01.html#14-policy-as-code-du-reglement-au-controle-executable">1.4 Policy as Code : du règlement au contrôle exécutable</a></li>
-<li><a href="module-01.html#15-modele-de-menace-de-la-chaine-iac">1.5 Modèle de menace de la chaîne IaC</a></li>
-<li><a href="module-01.html#16-anti-patterns-et-echelle-de-maturite">1.6 Anti-patterns et échelle de maturité</a></li>
-<li><a href="module-01.html#17-quiz">1.7 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
-<li><a href="module-02.html#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
-<li><a href="module-02.html#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-concevoir-des-modules-reutilisables">3.1 Concevoir des modules réutilisables</a></li>
-<li><a href="module-03.html#32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</a></li>
-<li><a href="module-03.html#33-etat-avance-backend-distant-verrouillage-et-chiffrement">3.3 État avancé : backend distant, verrouillage et chiffrement</a></li>
-<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 4 : Sécuriser la chaîne IaC</a>
 <ul class="toc-sub">
-<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
-<li><a href="#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
-<li><a href="#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
-<li><a href="#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
-<li><a href="#46-quiz">4.6 Quiz</a></li>
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-opa-et-rego-mecanismes-et-style">5.1 OPA et Rego : mécanismes et style</a></li>
-<li><a href="module-05.html#52-politiques-pour-iac-ce-quon-verifie-et-a-quel-etage">5.2 Politiques pour IaC : ce qu&#x27;on vérifie et à quel étage</a></li>
-<li><a href="module-05.html#53-opa-cli-conftest-et-integration-ci">5.3 OPA CLI, Conftest et intégration CI</a></li>
-<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-architecture-et-cycle-de-vie-dune-politique">6.1 Architecture et cycle de vie d&#x27;une politique</a></li>
-<li><a href="module-06.html#62-audit-enforcement-et-exploitation">6.2 Audit, enforcement et exploitation</a></li>
-<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 : Gatekeeper : labels, images, audit et exemption</a></li>
-<li><a href="module-06.html#64-quiz">6.4 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Kyverno : politiques Kubernetes natives</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
-<li><a href="module-07.html#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
-<li><a href="module-07.html#74-quiz">7.4 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-cible">8.1 Architecture cible</a></li>
-<li><a href="module-08.html#82-cycle-de-vie-des-politiques-et-des-exceptions">8.2 Cycle de vie des politiques et des exceptions</a></li>
-<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds</a></li>
-<li><a href="module-08.html#84-operations-derive-incidents-et-amelioration-continue">8.4 Opérations : dérive, incidents et amélioration continue</a></li>
-<li><a href="module-08.html#85-maturite-et-feuille-de-route">8.5 Maturité et feuille de route</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</a></li>
-<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</a></li>
-<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C : Politique Rego et tests (20 points)</a></li>
-<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</a></li>
-<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E : Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d&#x27;une politique</a></li>
-<li><a href="annexe-b.html#b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d&#x27;exception</a></li>
-<li><a href="annexe-b.html#b5-modele-dadr-architecture-decision-record">B.5 Modèle d&#x27;ADR (Architecture Decision Record)</a></li>
-<li><a href="annexe-b.html#b6-modele-de-menace-simplifie">B.6 Modèle de menace simplifié</a></li>
-<li><a href="annexe-b.html#b7-modele-de-runbook">B.7 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-de-post-mortem-sans-blame">B.8 Modèle de post-mortem sans blâme</a></li>
-<li><a href="annexe-b.html#b9-matrice-raci-type">B.9 Matrice RACI type</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-iac-opentofu-et-terraform">C.1 IaC : OpenTofu et Terraform</a></li>
-<li><a href="annexe-c.html#c2-politiques-opa-rego-et-conftest">C.2 Politiques : OPA, Rego et Conftest</a></li>
-<li><a href="annexe-c.html#c3-admission-kubernetes-gatekeeper-et-kyverno">C.3 Admission Kubernetes : Gatekeeper et Kyverno</a></li>
-<li><a href="annexe-c.html#c4-chaine-dapprovisionnement-identites-et-secrets">C.4 Chaîne d&#x27;approvisionnement, identités et secrets</a></li>
-<li><a href="annexe-c.html#c5-referentiels-et-reglementations">C.5 Référentiels et réglementations</a></li>
-<li><a href="annexe-c.html#c6-lecture-recommandee">C.6 Lecture recommandée</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-opentofu-terraform">D.1 OpenTofu / Terraform</a></li>
-<li><a href="annexe-d.html#d2-opa-rego-et-conftest">D.2 OPA, Rego et Conftest</a></li>
-<li><a href="annexe-d.html#d3-gatekeeper">D.3 Gatekeeper</a></li>
-<li><a href="annexe-d.html#d4-kyverno-120">D.4 Kyverno 1.20+</a></li>
-<li><a href="annexe-d.html#d5-kubernetes-git-et-audit">D.5 Kubernetes, Git et audit</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
-<li><a href="annexe-e.html#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
-<li><a href="annexe-e.html#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
-<li><a href="annexe-e.html#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
-<li><a href="annexe-e.html#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
-<li><a href="annexe-e.html#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : iac-policy</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Sécuriser la chaîne IaC</span></p>
-<h1 id="module-4-securiser-la-chaine-iac">Module 4 : Sécuriser la chaîne IaC</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
-<li><a href="#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
-<li><a href="#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
-<li><a href="#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
-<li><a href="#46-quiz">4.6 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Sécuriser la chaîne IaC</span></p>
+    <h1>Module 4 : Sécuriser la chaîne IaC</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--1-le-problème">1. Le problème</h2>
+<p>La chaîne IaC est un système distribué : dépôt, CI, runners, identités cloud, état, plans, fournisseurs et modules. La sécuriser revient à réduire la surface d'attaque à chaque maillon, à supprimer les secrets longue durée et à produire une preuve pour chaque changement. Ce module décrit les menaces, la protection des secrets, l'identité OIDC, la séparation plan/approbation/apply et la détection de dérive.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : La sécurité de la chaîne IaC repose sur la réduction des privilèges, l'élimination des secrets longue durée et la preuve par le hash du plan. OIDC remplace les clés statiques avec des rôles et des sujets étroits. L'état et les plans sont des secrets à chiffrer, restreindre et purger. L'approbation porte sur un plan exact, pas sur une branche. La dérive se détecte en lecture seule et se réconcilie par le chemin normal.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/04-securite-iac.svg" alt="Carte du chapitre : Module 4 : Sécuriser la chaîne IaC" loading="lazy"><figcaption>Carte du chapitre : Module 4 : Sécuriser la chaîne IaC</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>4.1 Modèle de menace et principes de conception</strong></li>
+<li><strong>4.2 Secrets et état : ce qui fuit, où et comment</strong></li>
+<li><strong>4.3 OIDC en CI : identités courtes et rôles séparés</strong></li>
+<li><strong>4.4 Plan, approbation, apply et dérive</strong></li>
+<li><strong>4.5 Pièges et gestes du TP 3</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-04--concept-oidc-jwt">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>OIDC, OAuth 2.0 et validation JWT</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/oidc-jwt.svg" alt="Schéma du concept : OIDC, OAuth 2.0 et validation JWT" loading="lazy"><figcaption>Schéma du concept : OIDC, OAuth 2.0 et validation JWT</figcaption></figure>
+<p><strong>OAuth 2.0</strong> est un cadre d'autorisation : une application obtient un jeton d'accès limité pour agir sur une ressource, sans connaître le mot de passe de l'utilisateur. <strong>OIDC</strong> (<em>OpenID Connect</em>) ajoute une couche d'identité au-dessus d'OAuth 2.0 : elle délivre un <strong>ID token</strong> signé qui dit qui est l'utilisateur.</p>
+<p>Un <strong>JWT</strong> (<em>JSON Web Token</em>) est un format de jeton signé, pas un protocole de sécurité à lui seul. Un JWT valide n'est pas forcément un JWT acceptable : il faut vérifier sa signature, son émetteur, son audience, sa date d'expiration et ses usages.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Pour un ID token : vérifier la signature avec les clés JWKS de l'émetteur, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code>, <code>iat</code> et le nonce si utilisé.</li>
+<li>Pour un jeton d'accès opaque ou JWT : ne pas confondre authentification de l'utilisateur et autorisation de l'appel ; vérifier les scopes et l'audience côté ressource.</li>
+<li>Ne jamais accepter <code>alg: none</code> ni faire confiance à l'algorithme annoncé dans l'en-tête sans liste blanche.</li>
+<li>Stocker les jetons avec précaution : cookies <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> ou mémoire contrôlée selon le client ; éviter <code>localStorage</code> pour les sessions sensibles.</li>
+<li>Préférer le flux <strong>authorization code + PKCE</strong> pour les applications publiques ; réserver client credentials aux charges de service.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Les erreurs fréquentes sont la validation incomplète (signature oui, audience non), la mauvaise clé (confusion entre émetteurs), la non-vérification de <code>exp</code>, l'acceptation de jetons d'un autre public ou le stockage dans un endroit lisible par XSS. Les jetons doivent être courts, révocables par conception ou par identité de session, et les clés de signature renouvelées. Les bibliothèques bien maintenues valident la chaîne de confiance ; ne réécrivez pas la vérification à la main. Enfin, distinguez la fédération d'identité (qui est l'utilisateur) de la délégation de droits (ce que l'application peut faire) : les deux ne se testent pas avec les mêmes menaces.</p></details>
+</aside>
+<h3 id="module-04--41-modèle-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</h3>
+<p>Les scénarios réalistes sont plus utiles que les catégories abstraites. Un <strong>contributeur compromis</strong> pousse un changement qui ouvre un groupe de sécurité ou crée un rôle administrateur : la réponse combine revue obligatoire, propriétaires de code sur les dossiers sensibles, protection de branche et politiques sur le plan. Une <strong>pull request malveillante</strong> modifie le workflow de CI pour exfiltrer un secret : la réponse passe par la revue des workflows, des permissions minimales par job, des environnements protégés et des actions épinglées par SHA. Un <strong>runner compromis</strong> exécute du code arbitraire et lit l'état : on isole les runners, on n'expose pas de secrets aux jobs de PR non approuvés et on limite l'identité à la lecture.</p>
+<p>D'autres scénarios complètent le tableau. Une <strong>clé statique volée</strong> dans un dépôt ou un journal donne un accès persistant : on la remplace par OIDC, on supprime les clés longue durée et on détecte les usages anormaux. Un <strong>état exfiltré</strong> expose des chaînes de connexion et des secrets : chiffrement, politique de bucket stricte, accès journalisé et détection. Un <strong>plan altéré</strong> avant application contourne l'approbation : hash du plan, stockage restreint, signature ou attestation, application dans un environnement protégé. Une <strong>dérive silencieuse</strong> modifie une règle manuellement : planning de dérive, alerte et rapprochement avec les tickets. Une <strong>supply chain compromise</strong> via un module ou un fournisseur malveillant : épinglage, lock file, miroir interne, revue et vérification des signatures. Un <strong>bypass de politique</strong> consiste à appliquer sans exécuter les contrôles : politique dans un job obligatoire, échec bloquant, séparation des rôles et audit.</p>
+<p>Les principes de conception découlent de ces scénarios. Moindre privilège : chaque job et chaque rôle ne reçoit que les droits nécessaires. Séparation des devoirs : personne ne doit pouvoir écrire, approuver et appliquer seul un changement critique. Défense en profondeur : la protection de branche, la CI, l'identité, les politiques et les garde-fous cloud sont complémentaires. Zéro confiance dans le contenu : tout artefact est vérifié, toute dépendance est épinglée. Traçabilité : chaque changement est relié à une identité, un commit, un plan, une approbation et un résultat. Réponse à incident : les accès temporaires, les workflows et les rôles peuvent être révoqués rapidement.</p>
+<p>Une analogie de salle des marchés aide à mémoriser : le dépôt est le registre des ordres, la CI est le trader, l'état est le portefeuille, les rôles cloud sont les limites de position. Si tout le monde partage le même badge et la même clé, une erreur en recherche peut se propager jusqu'à l'exécution sans barrière. OIDC remet un badge nominatif à durée courte, la séparation plan/apply impose une double validation, et le chiffrement de l'état et des plans protège le portefeuille même si le stockage est compromis.</p>
+<h3 id="module-04--42-secrets-et-état--ce-qui-fuit-où-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</h3>
+<p>Un secret entre dans la chaîne par une variable, un fichier <code>.tfvars</code>, une data source, un coffre ou une sortie de ressource. Il peut ensuite atterrir à cinq endroits : le fichier d'état (attributs, mots de passe générés, résultats de data sources), le plan binaire et le plan JSON, les journaux de plan et d'application (surtout en mode debug ou dans les erreurs de fournisseur), les artefacts de CI (rapports, fichiers temporaires) et le dépôt Git (fichiers <code>.tfvars</code>, exemples, historique). La première bonne pratique est de ne pas faire entrer le secret dans l'état quand c'est possible : références à un coffre, ressources éphémères compatibles avec la version, identités gérées par la plateforme ou génération côté service. Quand le secret doit être géré par IaC, on chiffre l'état, on restreint les lectures et on prévoit la rotation.</p>
+<p>Le marquage <code>sensitive = true</code> réduit l'exposition à l'affichage, mais la valeur reste dans l'état si elle est utilisée par une ressource, et dans le plan binaire. Un fichier généré avec des permissions restreintes (<code>0600</code>) est mieux qu'un fichier lisible par tous, mais il doit aussi être ignoré par Git et jamais affiché dans un job. Un exemple chiffré : une base de données a un mot de passe de 32 caractères généré par IaC. Ce mot de passe apparaît dans l'état, dans le plan, dans la sauvegarde de l'état et peut-être dans les journaux. Faire tourner le mot de passe après une fuite ne suffit pas si d'anciennes versions de l'état restent lisibles avec l'ancienne valeur : il faut aussi purger ou rechiffrer les versions, ou définir une rétention courte et un accès audité.</p>
+<p>Avec Terraform open source, le chiffrement natif de l'état n'existe pas : on s'appuie sur le chiffrement côté backend (S3 SSE-KMS, GCS CMEK, Azure) et on traite le plan comme un secret d'artefact, avec stockage chiffré, rétention courte et accès restreint. Avec OpenTofu, on configure le chiffrement de l'état et du plan avec <code>enforced = true</code>, la clé venant d'un KMS ou d'un coffre. Dans les deux cas, la sauvegarde et les versions de l'état font partie du périmètre de protection, car un ancien état peut contenir un secret retiré depuis du code.</p>
+<p>La détection est utile mais ne remplace pas la prévention. Scanner le dépôt et son historique avec un outil comme gitleaks ou trufflehog permet de repérer des secrets accidentels, mais un secret poussé une fois est considéré comme compromis et doit être tourné. Les erreurs fréquentes sont le fichier <code>.tfvars</code> commité « pour partager la configuration », le plan JSON publié en artefact public pour faciliter le débogage, la sortie de module non sensible qui contient un jeton, et le secret passé en variable de workflow non protégée. La règle opérationnelle est simple : aucun secret en clair dans le dépôt, aucun secret dans un artefact public, et un coffre avec journalisation et rotation pour les secrets que la plateforme doit manipuler.</p>
+<h3 id="module-04--43-oidc-en-ci--identités-courtes-et-rôles-séparés">4.3 OIDC en CI : identités courtes et rôles séparés</h3>
+<p>OIDC (OpenID Connect) permet à un job de CI de présenter un jeton signé, à courte durée, à un fournisseur cloud qui délivre en échange des identifiants temporaires pour un rôle. Sur GitHub Actions, le job demande ce jeton avec la permission <code>id-token: write</code> ; le jeton contient des revendications comme l'émetteur (<code>iss</code>), l'audience (<code>aud</code>), le sujet (<code>sub</code>), la référence Git et l'environnement. Le jeton GitHub Actions a une durée de vie très courte, de l'ordre de cinq minutes (<code>exp - iat</code> vaut 300 secondes) ; la session cloud qui en découle est configurée pour la durée minimale nécessaire, souvent 15 à 60 minutes pour un plan, plus seulement si un apply long l'exige.</p>
+<p>La <strong>trust policy</strong> (politique de confiance) est le cœur de la sécurité. Elle doit restreindre l'émetteur, l'audience et le sujet. Un sujet trop large comme <code>repo:organisation/*</code> ou une condition qui accepte n'importe quelle branche ou pull request permet à un dépôt ou un job compromis d'assumer le rôle. Un bon modèle utilise deux rôles distincts : un rôle de plan en lecture seule sur l'état et les ressources, et un rôle d'application avec des droits d'écriture limités par service et par environnement. Pour le rôle d'application, le sujet cible l'environnement protégé de production et une branche ou un tag autorisé. Les dépôts récents peuvent utiliser des sujets immuables incluant des identifiants : inspectez le jeton réel ou la documentation avant d'écrire la condition, sans recopier un exemple trouvé en ligne.</p>
+<p>Un exemple de politique de confiance commence par autoriser l'action <code>AssumeRoleWithWebIdentity</code> sur le fournisseur OIDC du compte, avec <code>aud</code> égal à l'audience du cloud et <code>sub</code> limité au dépôt et à l'environnement de plan. La politique ne doit pas contenir de joker sur les dépôts ni accepter une PR non approuvée. Côté workflow, on déclare les permissions minimales (<code>contents: read</code>, <code>id-token: write</code>) et on limite <code>id-token: write</code> au seul job qui en a besoin. Un workflow modèle sépare un job <code>plan</code> dans un environnement <code>iac-plan</code> et un job <code>apply</code> dans un environnement protégé <code>iac-prod</code>, avec des rôles différents, un artefact de plan téléchargé et une approbation éventuelle.</p>
+<p>Les erreurs classiques sont instructives. Donner <code>id-token: write</code> à tous les jobs, y compris à un job qui exécute du code d'une pull request non fiable, transforme cette PR en porte d'entrée vers le rôle cloud. Laisser le rôle de plan lire tous les secrets de l'organisation élargit inutilement le blast radius. Utiliser encore une clé d'accès statique stockée dans les secrets du dépôt maintient un secret longue durée à protéger, à tourner et à auditer. Enfin, oublier de vérifier la condition <code>sub</code> sur l'environnement permet à une branche de développement d'assumer le rôle de production. Un scénario chiffré : un jeton compromis d'une durée de 5 minutes donne une fenêtre d'attaque très courte, comparée à une clé statique valable des mois ; la rotation et la révocation deviennent des opérations normales plutôt que des crises.</p>
+<h3 id="module-04--44-plan-approbation-apply-et-dérive">4.4 Plan, approbation, apply et dérive</h3>
+<p>Pour qu'un plan ait valeur de preuve, il faut le produire dans un job sans droit d'écriture, l'analyser automatiquement (politiques sur le JSON de plan), le stocker de façon protégée, lier l'approbation à son empreinte et appliquer ce plan exact dans un job séparé, sans replanifier. Le hash SHA-256 identifie exactement le contenu approuvé. Si l'artefact est remplacé ou si le plan est recalculé, l'empreinte change et l'approbation devient invalide. Le chaînage typique est : plan chiffré et hashé, revue humaine et politiques, approbation enregistrée avec le hash, apply qui vérifie le hash et assume le rôle d'écriture, puis journal d'audit contenant commit, exécution, rôle, hash, approbateur et résultat.</p>
+<p>Un plan est une photo prise à un instant donné. Si l'état ou l'infrastructure change entre le plan et l'application, le plan peut être obsolète. On verrouille l'état, on garde une fenêtre courte entre plan et apply, et si nécessaire on relance un plan et une approbation. Appliquer un plan enregistré ne refait pas un rafraîchissement complet comme un plan frais : c'est précisément ce qui garantit que ce qui est appliqué est ce qui a été revu, mais cela exige une discipline sur la fraîcheur et le verrouillage. Un exemple concret : un plan approuvé à 10 h 00 est appliqué à 10 h 20 ; entre-temps, un autre changement a modifié une règle de pare-feu. L'application du plan ancien peut échouer ou écraser le changement ; la bonne réponse est de relancer le plan et la revue, pas de forcer.</p>
+<p>La <strong>détection de dérive</strong> s'appuie sur un job planifié en lecture seule qui exécute un plan avec <code>-detailed-exitcode</code>. Le code <code>0</code> signifie aucun changement, <code>2</code> signale une dérive ou un changement, <code>1</code> une erreur. L'option <code>-lock=false</code> évite de prendre le verrou pour une planification de lecture, à condition que le backend et le rôle le permettent. Le job n'applique rien automatiquement : il alerte et crée un ticket. Une dérive peut être légitime (action d'urgence documentée) ou dangereuse (modification manuelle non autorisée) ; dans les deux cas, elle est qualifiée, contenue si nécessaire, puis réconciliée par le chemin normal (code, revue, plan, approbation) ou par restauration de l'état désiré. Un drift qui applique tout seul annule les mesures d'urgence et casse la confiance dans le code.</p>
+<p>La chaîne d'approvisionnement complète cette défense. On épingle les fournisseurs par contrainte et lock file, les modules par tag ou commit, les images et actions de CI par empreinte ou SHA. On utilise un miroir interne pour les fournisseurs et modules si la politique l'exige, on vérifie les signatures quand le registre les fournit et on relit les changements de version. Un module communautaire peut contenir des ressources inattendues ou exfiltrer des données via un fournisseur malveillant : préférez des modules internes revus ou des modules publics épinglés après audit. Pour un fonds, la question à poser avant d'accepter une dépendance est simple : que se passe-t-il si elle est compromise demain, et comment le détecte-t-on ?</p>
+<h3 id="module-04--45-pièges-et-gestes-du-tp-3">4.5 Pièges et gestes du TP 3</h3>
+<p>Le TP 3 construit un pipeline local sécurisé : plan chiffré, approbation liée au hash, application du plan exact, détection de dérive et journal d'audit. L'intérêt est de manipuler les mécanismes sans compte cloud payant : on simule les rôles, on hache l'artefact, on vérifie l'approbation et on provoque une dérive contrôlée. Les gestes à acquérir sont la sauvegarde avant manipulation, la vérification du hash, la lecture des codes de sortie et la conservation des journaux sans secrets.</p>
+<p>Les pièges sont nombreux. Committer un fichier <code>.tfvars</code> ou un plan JSON. Croire que <code>sensitive = true</code> chiffre. Donner <code>id-token: write</code> à tous les jobs ou utiliser un sujet OIDC trop large. Replanifier pendant l'apply et croire que l'approbation couvre le nouveau plan. Approuver une branche plutôt qu'un hash de plan. Laisser un rôle unique lire et écrire tous les environnements. Stocker le plan dans un artefact public ou avec une rétention de 90 jours. Détecter la dérive puis lancer un apply correctif sans revue. Enfin, oublier de scanner l'historique Git après une fuite, ou considérer qu'un secret supprimé du dernier commit est sûr.</p>
+<p>Un exemple de bonne pratique : un job de plan s'exécute avec le rôle en lecture, produit <code>tfplan</code> et <code>plan.json</code>, calcule le SHA-256 et publie l'empreinte dans le commentaire de la pull request. Les politiques Rego évaluent <code>plan.json</code> avant l'approbation. Un humain approuve l'empreinte. Le job d'application télécharge l'artefact, recalcule le hash, vérifie qu'il correspond à l'approbation, assume le rôle d'écriture et applique <code>tfplan</code>. Le journal conserve le commit, l'exécution, le hash, l'identité de l'approbateur et le résultat. En cas d'écart, l'application s'arrête et aucune ressource n'est modifiée.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Modéliser les menaces d'une chaîne IaC : dépôt, CI, identités, état, plan, providers et modules.</li>
+<li>Protéger l'état et les secrets, et éviter que des valeurs sensibles fuient dans Git, les logs ou les artifacts.</li>
+<li>Remplacer les clés statiques par OIDC et des sessions courtes, avec des rôles distincts pour plan, apply et drift.</li>
+<li>Séparer plan et apply, approuver l'artifact exact, analyser le plan et détecter la dérive.</li>
+<li>Réaliser le TP 3 : pipeline local avec plan chiffré, approval lié au hash, drift et journal d'audit.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</strong> — simuler localement une chaîne où le plan est chiffré, analysé et approuvé par hash, où l'apply refuse un plan non approuvé, où le drift est détecté et où chaque étape produit une trace d'audit. Le TP n'utilise aucun compte cloud ; les workflows et politiques IAM fournis sont des modèles à adapter.</li>
+<li>Étapes : Étape 1 : Initialiser le lab · Étape 2 : Écrire les scripts de plan, d'apply et de drift · Étape 3 : Exécuter le chemin nominal et les cas négatifs · Étape 4 : Drift et audit</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>sensitive = true</code> ne protège-t-il pas un secret à lui seul ? Citez trois endroits où la valeur peut subsister.</li>
+<li>Un workflow GitHub Actions utilise une clé d'accès AWS stockée dans les secrets du dépôt. Quels risques cela crée-t-il et comment migrer vers OIDC avec deux rôles ?</li>
+<li>Pourquoi l'apply doit-il consommer un plan enregistré plutôt que replanifier, et quelles précautions rendent cette approche fiable ?</li>
+<li>Que signifie le code de sortie 2 de <code>tofu plan -detailed-exitcode</code> ? Un job de drift doit-il appliquer automatiquement ? Justifiez.</li>
+<li>Comment un attaquant pourrait-il modifier un plan entre le job de plan et le job d'apply, et quels contrôles réduisent ce risque ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><code>sensitive = true</code> masque l'affichage mais ne chiffre ni ne supprime la valeur : elle reste dans le fichier d'état (souvent en clair si l'état n'est pas chiffré), dans le plan binaire et le JSON de plan, et potentiellement dans les logs, les artifacts de CI ou les fichiers générés. Elle peut aussi subsister dans d'anciennes versions de l'état ou dans l'historique Git si elle a été commitée. Il faut chiffrer l'état et le plan, éviter de faire entrer le secret dans l'état, restreindre les artefacts et les logs, et tourner le secret s'il a fuité.</li>
+<li>Une clé statique longue durée peut être volée depuis le dépôt, les logs, un job compromis ou un poste, et reste valide jusqu'à révocation ; elle n'est pas liée à un dépôt, une branche ou un environnement. On migre en supprimant la clé, en créant un provider OIDC et deux rôles (plan en lecture, apply en écriture limitée) dont la trust policy restreint <code>aud</code> et <code>sub</code> au dépôt et à l'environnement protégé, puis en donnant <code>id-token: write</code> uniquement aux jobs concernés et en supprimant les secrets AWS statiques.</li>
+<li>Le plan enregistré représente exactement les actions revues et approuvées ; replanifier dans le job d'apply pourrait inclure des changements non revus survenus entre-temps. Pour que ce soit fiable, il faut verrouiller l'état, garder une fenêtre courte, lier l'approbation au hash du plan, protéger l'artifact contre la substitution, vérifier la fraîcheur et relancer un plan et une approbation si l'état ou le code a changé. Le plan ne doit pas être considéré comme une garantie si l'infrastructure a dérivé ; d'où la détection de drift et la surveillance.</li>
+<li>Le code 2 signifie que le plan a trouvé des changements à appliquer (ou une dérive) ; 0 signifie aucun changement, 1 une erreur. Non, un job de drift ne doit pas appliquer automatiquement : une dérive peut être légitime ou provenir d'une action d'urgence, et l'appliquer sans revue peut annuler une mesure ou créer un incident. Il doit alerter, créer un ticket, rapprocher l'écart du code et de l'état, puis suivre le processus normal de plan/approbation/apply.</li>
+<li>L'attaquant peut remplacer l'artifact dans le stockage CI, modifier le job d'apply, injecter un plan différent via un artefact homonyme ou exploiter un job non isolé. Les contrôles sont le hash vérifié dans l'apply (et idéalement une signature/attestation de provenance), un stockage d'artefacts restreint et chiffré, des permissions minimales, des environnements protégés avec approbation, des workflows revus et épinglés par SHA, et l'audit des accès et des téléchargements d'artifacts.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Modéliser les menaces d'une chaîne IaC : dépôt, CI, identités, état, plan, providers et modules.</li>
@@ -213,12 +285,12 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 2 et 3, notions IAM, Git et CI · <strong>TP associé</strong> : TP 3.</p>
-<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="module-04--detail--40-comprendre-les-concepts">4.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p>Vous savez écrire un module, chiffrer un état OpenTofu et lire un plan. Les notions de rôle IAM, de fédération OIDC, de signature d'artifact et de journal d'audit sont supposées connues au niveau conceptuel ; les mécanismes sont détaillés ici. Les exemples cloud sont des modèles : le TP 3 s'exécute localement, sans compte cloud.</p>
 </blockquote>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -288,12 +360,12 @@
 <td>Journaliser le contenu des secrets dans les logs d'audit</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie</strong> : la chaîne IaC est une salle des marchés. Le dépôt est le registre des ordres, la CI est le trader, l'état est le portefeuille, et les rôles cloud sont les limites de position. Si tout le monde partage le même badge et la même clé, une erreur ou une compromission peut passer de la recherche à l'exécution sans barrière. OIDC remet un badge nominatif à durée courte ; la séparation plan/apply impose une double validation ; le chiffrement de l'état et des plans protège le portefeuille même si le local est compromis.</p>
 <p><strong>Enjeu hedge fund</strong> : une fuite d'état peut exposer des chaînes de connexion, des adresses internes et des secrets de trading ; une identité CI trop large peut créer ou supprimer des ressources de production ; un plan non revu peut ouvrir un bucket ou désactiver un contrôle. Les régulateurs et référentiels (DORA pour la résilience opérationnelle, NIS2 pour la sécurité des réseaux et systèmes, CRA pour la cybersécurité des produits, CIS et NIST pour les contrôles) convergent vers des exigences traçables : moindre privilège, séparation des tâches, gestion des secrets, journalisation et capacité de reconstruction. La chaîne IaC doit fournir ces preuves par construction, pas par une capture d'écran.</p>
-<h2 id="41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</h2>
+<h3 id="module-04--detail--41-modèle-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</h3>
 <p>Commençons par les scénarios réalistes, puis associons des contrôles concrets.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Menace</th>
@@ -348,7 +420,7 @@
 <td>Politique exécutée dans un job obligatoire, échec bloquant, séparation des rôles, audit</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Les principes de conception qui en découlent :</p>
 <ol>
 <li><strong>Moindre privilège par étape</strong> : le job de plan lit l'état et les ressources ; il n'a pas besoin de créer ou supprimer. Le job d'apply écrit, mais seulement dans le périmètre de l'environnement. Le job de drift est strictement lecture seule.</li>
@@ -362,8 +434,8 @@
 <p><strong>Erreur de débutant</strong>
 Mettre <code>sensitive = true</code> sur une variable ou une sortie et croire que le secret est protégé. Le marquage masque l'affichage dans la console et dans certains rendus, mais la valeur reste dans l'état, dans le plan et parfois dans le JSON de plan. Sans chiffrement de l'état et protection des artifacts, le secret fuit toujours.</p>
 </blockquote>
-<h2 id="42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</h2>
-<h3 id="421-cycle-de-vie-dun-secret-dans-iac">4.2.1 Cycle de vie d'un secret dans IaC</h3>
+<h3 id="module-04--detail--42-secrets-et-état--ce-qui-fuit-où-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</h3>
+<h4 id="module-04--detail--421-cycle-de-vie-dun-secret-dans-iac">4.2.1 Cycle de vie d'un secret dans IaC</h4>
 <p>Un secret entre dans la chaîne par une variable, un fichier <code>.tfvars</code>, un data source, un coffre ou une sortie de ressource. Il peut atterrir dans :</p>
 <ul>
 <li>le <strong>fichier d'état</strong> (attributs de ressources, valeurs de <code>random_password</code>, résultats de data sources) ;</li>
@@ -390,15 +462,15 @@ resource &quot;local_sensitive_file&quot; &quot;secret&quot; {
 }
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : la variable et la sortie sont marquées sensibles, ce qui réduit l'exposition dans les sorties console ; <code>local_sensitive_file</code> restreint les permissions du fichier. En revanche, la valeur est toujours dans l'état si elle est utilisée par une ressource, et le fichier lui-même doit être protégé. Ne commitez jamais <code>generated-secret.txt</code>, ne l'affichez pas dans un job, et ajoutez-le au <code>.gitignore</code>. Pour un vrai secret de production, préférez une référence à un coffre ou une ressource éphémère : la valeur n'est alors pas persistée dans l'état.</p>
-<h3 id="422-chiffrer-letat-et-les-plans">4.2.2 Chiffrer l'état et les plans</h3>
+<h4 id="module-04--detail--422-chiffrer-létat-et-les-plans">4.2.2 Chiffrer l'état et les plans</h4>
 <p>Pour OpenTofu, reprenez le bloc <code>encryption</code> du module 3 et ajoutez <code>plan</code> avec <code>enforced = true</code>. La clé doit venir d'un KMS ou d'un coffre dans un environnement réel, pas d'un <code>.tfvars</code> commité. Avec Terraform, le chiffrement natif de l'état n'existe pas : utilisez un backend chiffré côté serveur (S3 SSE-KMS, GCS CMEK, Azure), des identités et politiques strictes, et traitez le plan comme un secret d'artefact (stockage chiffré, rétention courte, accès restreint). Ne comparez pas les deux outils sur ce point sans vérifier votre version : les fonctionnalités évoluent.</p>
 <p>Protégez aussi les <strong>sauvegardes et versions</strong> de l'état : un ancien état peut contenir un secret qui a depuis été retiré du code. La rotation du secret ne suffit pas si l'ancien état reste lisible. Définissez une durée de rétention, un accès en lecture audité, et un processus de purge ou de re-chiffrement.</p>
 <blockquote class="pro">
 <p><strong>En production / hedge fund</strong>
 Interdisez les secrets en clair dans les <code>.tfvars</code>, les variables de workflow non protégées et les sorties de module. Scannez le dépôt et l'historique avec un outil comme gitleaks ou trufflehog, mais considérez le scan comme une détection, pas comme une garantie : un secret poussé une fois est compromis et doit être tourné. Stockez les secrets dans un coffre avec journalisation et rotation, et donnez au runner un accès en lecture seule au secret nécessaire au job, pas à tous les secrets de la plateforme.</p>
 </blockquote>
-<h2 id="43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</h2>
-<h3 id="431-mecanisme-oidc-de-bout-en-bout">4.3.1 Mécanisme OIDC de bout en bout</h3>
+<h3 id="module-04--detail--43-oidc-en-ci--identités-courtes-et-rôles-séparés">4.3 OIDC en CI : identités courtes et rôles séparés</h3>
+<h4 id="module-04--detail--431-mécanisme-oidc-de-bout-en-bout">4.3.1 Mécanisme OIDC de bout en bout</h4>
 <pre><code class="language-text">GitHub Actions (ou GitLab CI, Azure DevOps)
    │  jeton signé, courte durée, claims: iss, aud, sub, ref, environment
    ▼
@@ -434,7 +506,7 @@ tofu plan / tofu apply / drift
 }
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>Principal.Federated</code> désigne le provider OIDC du compte ; <code>Action</code> autorise uniquement l'échange de jeton web ; <code>aud</code> restreint l'audience à STS ; <code>sub</code> limite les dépôts et, ici, l'environnement GitHub <code>iac-plan</code>. Utilisez deux rôles distincts : <code>gh-iac-plan</code> avec des permissions de lecture (état, ressources, quelques <code>Describe*</code>) et <code>gh-iac-apply</code> avec les permissions d'écriture limitées par service et par environnement. Pour le rôle apply, le <code>sub</code> doit cibler l'environnement protégé <code>iac-prod</code> et une branche ou un tag autorisé. Évitez <code>repo:acme-hedge/*</code> et les conditions qui acceptent n'importe quelle branche ou pull request. Pour les dépôts récents, GitHub peut utilisé des claims de sujet immuables incluant des identifiants de dépôt : inspectez le jeton réel ou la documentation avant d'écrire la condition, ne recopiez pas un format trouvé en ligne.</p>
-<h3 id="432-workflow-modele-et-permissions-minimales">4.3.2 Workflow modèle et permissions minimales</h3>
+<h4 id="module-04--detail--432-workflow-modèle-et-permissions-minimales">4.3.2 Workflow modèle et permissions minimales</h4>
 <pre><code class="language-yaml">name: iac-delivery
 
 on:
@@ -488,8 +560,8 @@ jobs:
 <p><strong>Erreur de débutant</strong>
 Donner <code>id-token: write</code> à tous les jobs, y compris à un job qui exécute du code d'une PR non fiable, puis laisser le rôle plan lire tous les secrets. Un jeton OIDC est une identité : un job compromis peut l'utiliser pour obtenir le rôle. Limitez-le au job nécessaire, séparez les rôles, exigez une revue pour les environnements de production et n'exécutez pas de code de PR non approuvée avec des identités privilégiées.</p>
 </blockquote>
-<h2 id="44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</h2>
-<h3 id="441-lartifact-de-plan">4.4.1 L'artifact de plan</h3>
+<h3 id="module-04--detail--44-plan-approbation-apply-et-dérive">4.4 Plan, approbation, apply et dérive</h3>
+<h4 id="module-04--detail--441-lartifact-de-plan">4.4.1 L'artifact de plan</h4>
 <p>Le plan est la revue technique du changement : il montre ce qui sera créé, modifié ou détruit. Pour qu'il ait valeur de preuve, il faut :</p>
 <ul>
 <li><strong>le produire dans un job sans droit d'écriture</strong> ;</li>
@@ -513,7 +585,7 @@ Donner <code>id-token: write</code> à tous les jobs, y compris à un job qui ex
 [audit]  commit, run, rôle, hash, approbateur, résultat
 </code></pre>
 <p>Un plan est une <strong>photo</strong> prise à un instant donné. Si l'état ou l'infrastructure change entre le plan et l'apply, le plan peut être obsolète : verrouillez l'état, gardez une fenêtre courte entre plan et apply, et, si nécessaire, relancez un plan et une approbation. L'apply d'un plan enregistré ne refait pas un refresh complet comme un plan frais ; c'est précisément ce qui garantit que ce qui est appliqué est ce qui a été revu, mais cela exige une discipline sur la fraîcheur et le verrouillage.</p>
-<h3 id="442-detecter-la-derive">4.4.2 Détecter la dérive</h3>
+<h4 id="module-04--detail--442-détecter-la-dérive">4.4.2 Détecter la dérive</h4>
 <p>La dérive est un écart entre l'état géré et la réalité. Elle vient d'une modification manuelle en console, d'un autre outil, d'une ressource supprimée ou d'un provider qui change de comportement. Un job planifié en lecture seule exécute un plan et échoue ou alerte si le code de sortie indique des changements :</p>
 <pre><code class="language-bash">tofu plan -input=false -lock=false -detailed-exitcode -out=drift.tfplan
 case $? in
@@ -523,12 +595,12 @@ case $? in
 esac
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>-detailed-exitcode</code> renvoie 0 si aucun changement, 2 s'il y a des changements à appliquer, 1 en cas d'erreur. <code>-lock=false</code> évite de prendre le verrou pour une planification de lecture ; vérifiez que votre backend et votre rôle le permettent. Le résultat n'est pas seulement « appliquer automatiquement » : une dérive peut être légitime (un incident a nécessité une action manuelle) et doit être réconciliée dans le code ou l'état, avec un ticket et une revue. Un job de drift qui applique tout seul casse la confiance dans le code et peut annuler une mesure d'urgence.</p>
-<h3 id="443-epinglage-et-chaine-dapprovisionnement">4.4.3 Épinglage et chaîne d'approvisionnement</h3>
+<h4 id="module-04--detail--443-épinglage-et-chaîne-dapprovisionnement">4.4.3 Épinglage et chaîne d'approvisionnement</h4>
 <p>Épinglez les providers par contrainte et lock file, les modules par tag ou commit, les images et actions de CI par digest ou SHA. Utilisez un miroir interne pour les providers et modules si votre politique l'exige, vérifiez les signatures quand le registre les fournit, et relisez les changements de version. Un module communautaire peut contenir des ressources inattendues ou exfiltrer des données via un provider malveillant ; préférez des modules internes revus ou des modules publics épinglés après audit.</p>
-<h2 id="45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</h2>
+<h3 id="module-04--detail--45-tp-3--pipeline-local-sécurisé--plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</h3>
 <p><strong>Objectif</strong> : simuler localement une chaîne où le plan est chiffré, analysé et approuvé par hash, où l'apply refuse un plan non approuvé, où le drift est détecté et où chaque étape produit une trace d'audit. Le TP n'utilise aucun compte cloud ; les workflows et politiques IAM fournis sont des modèles à adapter.</p>
 <p><strong>Prérequis</strong> : <code>tofu</code> avec chiffrement d'état/plan, <code>jq</code>, <code>sha256sum</code>, Git. Terraform peut suivre le TP pour la séparation plan/apply et le hash, mais le chiffrement natif du plan est OpenTofu : avec Terraform, stockez les artifacts dans un répertoire chiffré ou simulez la protection par permissions et documentez la différence.</p>
-<h3 id="etape-1-initialiser-le-lab">Étape 1 : Initialiser le lab</h3>
+<h4 id="module-04--detail--étape-1--initialiser-le-lab">Étape 1 : Initialiser le lab</h4>
 <pre><code class="language-bash">mkdir -p tp3-secure-pipeline/{infra,scripts,artifacts,.github/workflows,iam}
 cd tp3-secure-pipeline
 cp ../tp2-modules/envs/dev/encryption.tf infra/encryption.tf 2&gt;/dev/null || true
@@ -570,7 +642,7 @@ cd ..
 git init -q &amp;&amp; git add . &amp;&amp; git commit -qm &quot;lab tp3&quot; || true
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>change_id</code> relie le changement à un ticket ; la validation refuse un identifiant mal formé. Le fichier de release contient le ticket pour l'audit, le jeton est un secret stocké dans l'état et dans un fichier sensible. <code>tofu init</code> génère <code>.terraform.lock.hcl</code> ; dans un vrai dépôt, commitez-le et utilisez <code>-lockfile=readonly</code> en CI.</p>
-<h3 id="etape-2-ecrire-les-scripts-de-plan-dapply-et-de-drift">Étape 2 : Écrire les scripts de plan, d'apply et de drift</h3>
+<h4 id="module-04--detail--étape-2--écrire-les-scripts-de-plan-dapply-et-de-drift">Étape 2 : Écrire les scripts de plan, d'apply et de drift</h4>
 <pre><code class="language-bash">cat &gt; scripts/plan.sh &lt;&lt;'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -626,7 +698,7 @@ EOF
 chmod +x scripts/drift.sh
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>plan.sh</code> initialise sans modifier le lock, valide, produit un plan et son JSON, puis calcule les hashes. <code>apply.sh</code> exige une approbation et compare le hash réel du plan à celui fourni : si un octet du plan change, l'apply refuse. <code>sha256sum -c</code> vérifie aussi le JSON. <code>drift.sh</code> ne prend pas le verrou et renvoie le code de <code>plan</code> pour que le job planifié puisse alerter. Les scripts échouent si la passphrase manque.</p>
-<h3 id="etape-3-executer-le-chemin-nominal-et-les-cas-negatifs">Étape 3 : Exécuter le chemin nominal et les cas négatifs</h3>
+<h4 id="module-04--detail--étape-3--exécuter-le-chemin-nominal-et-les-cas-négatifs">Étape 3 : Exécuter le chemin nominal et les cas négatifs</h4>
 <pre><code class="language-bash">export TF_VAR_state_passphrase=&quot;$(openssl rand -base64 48)&quot;
 ./scripts/plan.sh
 ls -l artifacts
@@ -651,7 +723,7 @@ grep 'change=' infra/generated-release.txt
 # Pour appliquer CHG-9999 : refaites plan.sh, faites réapprouver le nouveau hash, puis apply.sh.
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : le premier cas échoue avant tout appel à <code>apply</code> ; le second aussi. Le troisième montre que <code>terraform.tfvars</code> contient désormais <code>CHG-9999</code> alors que le plan approuvé et le fichier de release contiennent <code>CHG-1042</code> : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites <code>plan.sh</code>, faites réapprouver le nouveau hash, puis appliquez. Remettez <code>CHG-1042</code> dans <code>infra/terraform.tfvars</code> avant l'étape 4 ; si vous gardez <code>CHG-9999</code>, refaites d'abord plan + approbation + apply pour que l'état et le fichier de release soient cohérents. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en <code>0600</code>.</p>
-<h3 id="etape-4-drift-et-audit">Étape 4 : Drift et audit</h3>
+<h4 id="module-04--detail--étape-4--drift-et-audit">Étape 4 : Drift et audit</h4>
 <pre><code class="language-bash"># Restaure le ticket nominal après le cas négatif 3
 sed -i 's/CHG-9999/CHG-1042/' infra/terraform.tfvars
 ./scripts/drift.sh; echo &quot;code=$?&quot;
@@ -676,9 +748,9 @@ cat artifacts/audit.log
 </code></pre>
 <p><strong>Résultat attendu</strong> : le drift retourne 0 si aucune dérive. Modifiez manuellement <code>infra/generated-release.txt</code> (ou l'état) puis relancez <code>drift.sh</code> : le plan détecte l'écart et retourne 2. Le journal d'audit ne contient ni passphrase ni jeton. Dans un vrai pipeline, le journal est exporté vers un stockage immuable (journal d'audit cloud, SIEM) et horodaté par une source fiable.</p>
 <p><strong>Attention</strong> : ne mettez jamais la passphrase ou le contenu du jeton dans <code>audit.log</code> ; les hashes et identifiants de ticket suffisent. Si vous devez prouver le contenu exact du plan, conservez l'artifact chiffré et son hash, pas une copie en clair.</p>
-<h3 id="etape-5-modeles-oidc-et-politique-de-roles">Étape 5 : Modèles OIDC et politique de rôles</h3>
+<h4 id="module-04--detail--étape-5--modèles-oidc-et-politique-de-rôles">Étape 5 : Modèles OIDC et politique de rôles</h4>
 <p>Ajoutez le workflow de 4.3.2 dans <code>.github/workflows/iac.yml</code> et la trust policy de 4.3.1 dans <code>iam/trust-plan.json</code> en remplaçant le compte et le dépôt par les vôtres. Pour un rôle apply, créez <code>iam/trust-apply.json</code> avec <code>sub</code> limité à <code>repo:acme-hedge/platform-iac:environment:iac-prod</code> et une politique d'autorisations limitée aux services nécessaires. Vérifiez que l'audience, le claim <code>sub</code> et la durée de session correspondent à votre fournisseur ; ne donnez pas <code>Action: "*"</code> ni <code>Resource: "*"</code>.</p>
-<h3 id="checklist-de-reussite">Checklist de réussite</h3>
+<h4 id="module-04--detail--checklist-de-réussite">Checklist de réussite</h4>
 <ul>
 <li>[ ] Le plan et le JSON sont créés, hashés et protégés ; la passphrase n'est jamais commitée.</li>
 <li>[ ] L'apply refuse un hash erroné, une approbation absente ou un checksum modifié.</li>
@@ -688,13 +760,13 @@ cat artifacts/audit.log
 <li>[ ] Le workflow OIDC utilise des rôles distincts plan/apply et des conditions <code>sub</code>/<code>aud</code> étroites.</li>
 <li>[ ] Providers et actions sont épinglés ; <code>.terraform.lock.hcl</code> est commité.</li>
 </ul>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-04--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash">cd infra &amp;&amp; tofu destroy -auto-approve &amp;&amp; cd ..
 rm -rf infra/.terraform infra/terraform.tfstate* infra/generated-* artifacts \
        infra/.terraform.lock.hcl .git
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : le destroy supprime les fichiers gérés ; la suppression manuelle enlève les résidus du lab. Si vous avez initialisé un dépôt Git, supprimez-le seulement dans ce répertoire de lab. Avec un backend distant, révoquez les rôles de lab et supprimez la clé KMS et le bucket uniquement après avoir vérifié qu'ils ne servent à rien d'autre.</p>
-<h2 id="46-quiz">4.6 Quiz</h2>
+<h3 id="module-04--detail--46-quiz">4.6 Quiz</h3>
 <ol>
 <li>Pourquoi <code>sensitive = true</code> ne protège-t-il pas un secret à lui seul ? Citez trois endroits où la valeur peut subsister.</li>
 <li>Un workflow GitHub Actions utilise une clé d'accès AWS stockée dans les secrets du dépôt. Quels risques cela crée-t-il et comment migrer vers OIDC avec deux rôles ?</li>
@@ -702,16 +774,16 @@ rm -rf infra/.terraform infra/terraform.tfstate* infra/generated-* artifacts \
 <li>Que signifie le code de sortie 2 de <code>tofu plan -detailed-exitcode</code> ? Un job de drift doit-il appliquer automatiquement ? Justifiez.</li>
 <li>Comment un attaquant pourrait-il modifier un plan entre le job de plan et le job d'apply, et quels contrôles réduisent ce risque ?</li>
 </ol>
-<details><summary>Réponses</summary>
-
-1. `sensitive = true` masque l'affichage mais ne chiffre ni ne supprime la valeur : elle reste dans le fichier d'état (souvent en clair si l'état n'est pas chiffré), dans le plan binaire et le JSON de plan, et potentiellement dans les logs, les artifacts de CI ou les fichiers générés. Elle peut aussi subsister dans d'anciennes versions de l'état ou dans l'historique Git si elle a été commitée. Il faut chiffrer l'état et le plan, éviter de faire entrer le secret dans l'état, restreindre les artefacts et les logs, et tourner le secret s'il a fuité.
-2. Une clé statique longue durée peut être volée depuis le dépôt, les logs, un job compromis ou un poste, et reste valide jusqu'à révocation ; elle n'est pas liée à un dépôt, une branche ou un environnement. On migre en supprimant la clé, en créant un provider OIDC et deux rôles (plan en lecture, apply en écriture limitée) dont la trust policy restreint `aud` et `sub` au dépôt et à l'environnement protégé, puis en donnant `id-token: write` uniquement aux jobs concernés et en supprimant les secrets AWS statiques.
-3. Le plan enregistré représente exactement les actions revues et approuvées ; replanifier dans le job d'apply pourrait inclure des changements non revus survenus entre-temps. Pour que ce soit fiable, il faut verrouiller l'état, garder une fenêtre courte, lier l'approbation au hash du plan, protéger l'artifact contre la substitution, vérifier la fraîcheur et relancer un plan et une approbation si l'état ou le code a changé. Le plan ne doit pas être considéré comme une garantie si l'infrastructure a dérivé ; d'où la détection de drift et la surveillance.
-4. Le code 2 signifie que le plan a trouvé des changements à appliquer (ou une dérive) ; 0 signifie aucun changement, 1 une erreur. Non, un job de drift ne doit pas appliquer automatiquement : une dérive peut être légitime ou provenir d'une action d'urgence, et l'appliquer sans revue peut annuler une mesure ou créer un incident. Il doit alerter, créer un ticket, rapprocher l'écart du code et de l'état, puis suivre le processus normal de plan/approbation/apply.
-5. L'attaquant peut remplacer l'artifact dans le stockage CI, modifier le job d'apply, injecter un plan différent via un artefact homonyme ou exploiter un job non isolé. Les contrôles sont le hash vérifié dans l'apply (et idéalement une signature/attestation de provenance), un stockage d'artefacts restreint et chiffré, des permissions minimales, des environnements protégés avec approbation, des workflows revus et épinglés par SHA, et l'audit des accès et des téléchargements d'artifacts.
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Modules, environnements et state avancé</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : OPA et Rego : politiques et tests →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><code>sensitive = true</code> masque l'affichage mais ne chiffre ni ne supprime la valeur : elle reste dans le fichier d'état (souvent en clair si l'état n'est pas chiffré), dans le plan binaire et le JSON de plan, et potentiellement dans les logs, les artifacts de CI ou les fichiers générés. Elle peut aussi subsister dans d'anciennes versions de l'état ou dans l'historique Git si elle a été commitée. Il faut chiffrer l'état et le plan, éviter de faire entrer le secret dans l'état, restreindre les artefacts et les logs, et tourner le secret s'il a fuité.</li>
+<li>Une clé statique longue durée peut être volée depuis le dépôt, les logs, un job compromis ou un poste, et reste valide jusqu'à révocation ; elle n'est pas liée à un dépôt, une branche ou un environnement. On migre en supprimant la clé, en créant un provider OIDC et deux rôles (plan en lecture, apply en écriture limitée) dont la trust policy restreint <code>aud</code> et <code>sub</code> au dépôt et à l'environnement protégé, puis en donnant <code>id-token: write</code> uniquement aux jobs concernés et en supprimant les secrets AWS statiques.</li>
+<li>Le plan enregistré représente exactement les actions revues et approuvées ; replanifier dans le job d'apply pourrait inclure des changements non revus survenus entre-temps. Pour que ce soit fiable, il faut verrouiller l'état, garder une fenêtre courte, lier l'approbation au hash du plan, protéger l'artifact contre la substitution, vérifier la fraîcheur et relancer un plan et une approbation si l'état ou le code a changé. Le plan ne doit pas être considéré comme une garantie si l'infrastructure a dérivé ; d'où la détection de drift et la surveillance.</li>
+<li>Le code 2 signifie que le plan a trouvé des changements à appliquer (ou une dérive) ; 0 signifie aucun changement, 1 une erreur. Non, un job de drift ne doit pas appliquer automatiquement : une dérive peut être légitime ou provenir d'une action d'urgence, et l'appliquer sans revue peut annuler une mesure ou créer un incident. Il doit alerter, créer un ticket, rapprocher l'écart du code et de l'état, puis suivre le processus normal de plan/approbation/apply.</li>
+<li>L'attaquant peut remplacer l'artifact dans le stockage CI, modifier le job d'apply, injecter un plan différent via un artefact homonyme ou exploiter un job non isolé. Les contrôles sont le hash vérifié dans l'apply (et idéalement une signature/attestation de provenance), un stockage d'artefacts restreint et chiffré, des permissions minimales, des environnements protégés avec approbation, des workflows revus et épinglés par SHA, et l'audit des accès et des téléchargements d'artifacts.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Modules, environnements et state avancé</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : OPA et Rego : politiques et tests →</a></nav>
   </main>
   <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 6 : Dashboards, alerting et astreinte | Monitoring &amp; SRE</title>
-<meta name="description" content="Module 6 : Dashboards, alerting et astreinte (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 6.">
+<meta name="description" content="Module 6 : Dashboards, alerting et astreinte (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-06.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 6 : Dashboards, alerting et astreinte | Monitoring &amp; SRE">
-<meta property="og:description" content="Module 6 : Dashboards, alerting et astreinte (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 6.">
+<meta property="og:description" content="Module 6 : Dashboards, alerting et astreinte (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-06.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 6 : Dashboards, alerting et astreinte | Monitoring &amp; SRE">
-<meta name="twitter:description" content="Module 6 : Dashboards, alerting et astreinte (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 6.">
+<meta name="twitter:description" content="Module 6 : Dashboards, alerting et astreinte (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Dashboards, alerting et astreinte", "description": "Module 6 : Dashboards, alerting et astreinte (Monitoring & SRE) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 6.", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Dashboards, alerting et astreinte", "description": "Module 6 : Dashboards, alerting et astreinte (Monitoring & SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Monitoring & SRE", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}, {"@type": "ListItem", "position": 3, "name": "Module 6 : Dashboards, alerting et astreinte", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-06.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Monitoring &amp; SRE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,189 +46,233 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations SRE et monitoring</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-la-fiabilite-se-definit-du-point-de-vue-de-lutilisateur">1.1 La fiabilité se définit du point de vue de l&#x27;utilisateur</a></li>
-<li><a href="module-01.html#12-sli-slo-sla-ecrire-des-objectifs-utiles">1.2 SLI, SLO, SLA : écrire des objectifs utiles</a></li>
-<li><a href="module-01.html#13-budget-derreur-et-politique-derreur">1.3 Budget d&#x27;erreur et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#14-choisir-les-signaux-golden-signals-use-et-red">1.4 Choisir les signaux : golden signals, USE et RED</a></li>
-<li><a href="module-01.html#15-tp-1-definir-sli-slo-et-politique-derreur">1.5 TP 1 : Définir SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Métriques et PromQL</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-de-metriques-et-bonnes-pratiques-dexposition">2.1 Types de métriques et bonnes pratiques d&#x27;exposition</a></li>
-<li><a href="module-02.html#22-promql-selectionner-agreger-correler">2.2 PromQL : sélectionner, agréger, corréler</a></li>
-<li><a href="module-02.html#23-recording-rules-alerting-rules-et-tests">2.3 Recording rules, alerting rules et tests</a></li>
-<li><a href="module-02.html#24-tp-2-requetes-promql-et-quantiles-dhistogramme">2.4 TP 2 : Requêtes PromQL et quantiles d&#x27;histogramme</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Architecture de collecte et stockage</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-collecte-pull-push-exporters-et-opentelemetry">3.1 Collecte : pull, push, exporters et OpenTelemetry</a></li>
-<li><a href="module-03.html#32-stockage-haute-disponibilite-et-longue-duree">3.2 Stockage, haute disponibilité et longue durée</a></li>
-<li><a href="module-03.html#33-tuning-capacite-et-fiabilite-du-pipeline">3.3 Tuning, capacité et fiabilité du pipeline</a></li>
-<li><a href="module-03.html#34-tp-3-dimensionner-un-pipeline-et-ecrire-un-collecteur">3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Panorama des outils du marché</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-les-grandes-familles-doutils">4.1 Les grandes familles d&#x27;outils</a></li>
-<li><a href="module-04.html#42-construire-une-grille-de-selection">4.2 Construire une grille de sélection</a></li>
-<li><a href="module-04.html#43-cout-licences-verrouillage-et-migration">4.3 Coût, licences, verrouillage et migration</a></li>
-<li><a href="module-04.html#44-tp-4-matrice-de-choix-et-tco">4.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Logs, traces et profiling</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</a></li>
-<li><a href="module-05.html#52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</a></li>
-<li><a href="module-05.html#53-profiling-continu-et-evenements">5.3 Profiling continu et événements</a></li>
-<li><a href="module-05.html#54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 6 : Dashboards, alerting et astreinte</a>
 <ul class="toc-sub">
-<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</a></li>
-<li><a href="#62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</a></li>
-<li><a href="#63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</a></li>
-<li><a href="#64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d&#x27;alerte et simulation d&#x27;astreinte</a></li>
-<li><a href="#65-quiz">6.5 Quiz</a></li>
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Synthétique, RUM et SLO de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</a></li>
-<li><a href="module-07.html#72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</a></li>
-<li><a href="module-07.html#73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</a></li>
-<li><a href="module-07.html#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Tuning et performance de la plateforme</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-diagnostiquer-avant-de-tuner">8.1 Diagnostiquer avant de tuner</a></li>
-<li><a href="module-08.html#82-reduire-la-cardinalite-et-le-volume">8.2 Réduire la cardinalité et le volume</a></li>
-<li><a href="module-08.html#83-tuner-prometheus-le-stockage-et-les-collecteurs">8.3 Tuner Prometheus, le stockage et les collecteurs</a></li>
-<li><a href="module-08.html#84-optimiser-les-requetes-et-les-dashboards">8.4 Optimiser les requêtes et les dashboards</a></li>
-<li><a href="module-08.html#85-atelier-auditer-la-cardinalite-et-reduire-le-cout">8.5 Atelier : Auditer la cardinalité et réduire le coût</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-securiser-le-pipeline">9.1 Sécuriser le pipeline</a></li>
-<li><a href="module-09.html#92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</a></li>
-<li><a href="module-09.html#93-finops-de-lobservabilite">9.3 FinOps de l&#x27;observabilité</a></li>
-<li><a href="module-09.html#94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Opérations SRE et maturité</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</a></li>
-<li><a href="module-10.html#102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</a></li>
-<li><a href="module-10.html#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
-<li><a href="module-10.html#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier : Retour d&#x27;incident et plan de maturité</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Monitoring &amp; SRE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-4-exercices-20-points-chacun">Partie 2 : Exercices (4 exercices, 20 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-fiabilite-et-sre">A.1 Fiabilité et SRE</a></li>
-<li><a href="annexe-a.html#a2-metriques-et-promql">A.2 Métriques et PromQL</a></li>
-<li><a href="annexe-a.html#a3-logs-traces-et-profils">A.3 Logs, traces et profils</a></li>
-<li><a href="annexe-a.html#a4-outils-exploitation-et-cout">A.4 Outils, exploitation et coût</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-fiche-de-slo">B.1 Fiche de SLO</a></li>
-<li><a href="annexe-b.html#b2-revue-dun-dashboard">B.2 Revue d&#x27;un dashboard</a></li>
-<li><a href="annexe-b.html#b3-revue-dune-alerte">B.3 Revue d&#x27;une alerte</a></li>
-<li><a href="annexe-b.html#b4-modele-de-runbook">B.4 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b5-modele-de-postmortem">B.5 Modèle de postmortem</a></li>
-<li><a href="annexe-b.html#b6-passation-dastreinte">B.6 Passation d&#x27;astreinte</a></li>
-<li><a href="annexe-b.html#b7-checklist-securite-dun-pipeline-dobservabilite">B.7 Checklist sécurité d&#x27;un pipeline d&#x27;observabilité</a></li>
-<li><a href="annexe-b.html#b8-checklist-finops-de-lobservabilite">B.8 Checklist FinOps de l&#x27;observabilité</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-sre-et-fiabilite">C.1 SRE et fiabilité</a></li>
-<li><a href="annexe-c.html#c2-metriques-prometheus-et-opentelemetry">C.2 Métriques, Prometheus et OpenTelemetry</a></li>
-<li><a href="annexe-c.html#c3-logs-traces-profils-et-visualisation">C.3 Logs, traces, profils et visualisation</a></li>
-<li><a href="annexe-c.html#c4-outils-du-marche">C.4 Outils du marché</a></li>
-<li><a href="annexe-c.html#c5-securite-conformite-et-cout">C.5 Sécurité, conformité et coût</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, PromQL et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-promql-essentiel">D.1 PromQL essentiel</a></li>
-<li><a href="annexe-d.html#d2-relabeling-et-filtrage">D.2 Relabeling et filtrage</a></li>
-<li><a href="annexe-d.html#d3-configuration-prometheus-minimale">D.3 Configuration Prometheus minimale</a></li>
-<li><a href="annexe-d.html#d4-alertmanager">D.4 Alertmanager</a></li>
-<li><a href="annexe-d.html#d5-opentelemetry-collector">D.5 OpenTelemetry Collector</a></li>
-<li><a href="annexe-d.html#d6-outils-en-ligne-de-commande">D.6 Outils en ligne de commande</a></li>
-<li><a href="annexe-d.html#d7-formules-utiles">D.7 Formules utiles</a></li>
-<li><a href="annexe-d.html#d8-sources-de-metriques-internes-a-surveiller">D.8 Sources de métriques internes à surveiller</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 : SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="annexe-e.html#e2-tp-2-promql-et-histogramme">E.2 TP 2 : PromQL et histogramme</a></li>
-<li><a href="annexe-e.html#e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 : Dimensionnement et collecteur</a></li>
-<li><a href="annexe-e.html#e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="annexe-e.html#e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 : Trace et corrélation de logs</a></li>
-<li><a href="annexe-e.html#e6-tp-6-alertes-et-astreinte">E.6 TP 6 : Alertes et astreinte</a></li>
-<li><a href="annexe-e.html#e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 : SLO de parcours « ajout au panier »</a></li>
-<li><a href="annexe-e.html#e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 : Audit de cardinalité</a></li>
-<li><a href="annexe-e.html#e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 : Sécurité, gouvernance et coût</a></li>
-<li><a href="annexe-e.html#e10-atelier-10-incident-et-maturite">E.10 Atelier 10 : Incident et maturité</a></li>
-<li><a href="annexe-e.html#e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l&#x27;examen : Partie 1 (QCM)</a></li>
-<li><a href="annexe-e.html#e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l&#x27;examen : Partie 2</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : monitoring-sre</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Dashboards, alerting et astreinte</span></p>
-<h1 id="module-6-dashboards-alerting-et-astreinte">Module 6 : Dashboards, alerting et astreinte</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</a></li>
-<li><a href="#62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</a></li>
-<li><a href="#63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</a></li>
-<li><a href="#64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d&#x27;alerte et simulation d&#x27;astreinte</a></li>
-<li><a href="#65-quiz">6.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Dashboards, alerting et astreinte</span></p>
+    <h1>Module 6 : Dashboards, alerting et astreinte</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Un dashboard répond à une question pour un public ; une alerte déclenche une action précise avec un propriétaire, un runbook et un critère de fin. On page sur les symptômes et le burn rate, Alertmanager regroupe, route, inhibe et trace les silences, et l'astreinte reste soutenable grâce à des revues régulières et des postmortems dont les actions sont réellement suivies.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/06-dashboards-alerting-oncall.svg" alt="Carte du chapitre : Module 6 : Dashboards, alerting et astreinte" loading="lazy"><figcaption>Carte du chapitre : Module 6 : Dashboards, alerting et astreinte</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>6.1 Concevoir un dashboard de décision</strong></li>
+<li><strong>6.2 Alertes actionnables et Alertmanager</strong></li>
+<li><strong>6.3 Astreinte soutenable, incident et postmortem</strong></li>
+<li><strong>6.4 Revue d'une alerte et pièges de l'astreinte</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-06--61-concevoir-un-dashboard-de-décision">6.1 Concevoir un dashboard de décision</h3>
+<p>Un <strong>dashboard</strong> est un outil de décision, pas une collection de graphiques. Il répond à une question précise pour un public précis : « le service est-il sain ? », « où est la latence ? », « ce déploiement a-t-il dégradé les erreurs ? ». La hiérarchie habituelle comporte trois niveaux : une vue synthétique (SLO, budget d'erreur, golden signals, incidents en cours), une vue de diagnostic par service ou parcours, et une vue détaillée (instances, ressources, files, bases de données). Mélanger les trois niveaux dans un même mur oblige l'œil à chercher l'information pendant un incident.</p>
+<p>La première rangée doit tenir sur un écran et répondre en quelques secondes : disponibilité et budget d'erreur, débit, erreurs, latence, saturation, alertes actives, déploiements récents. Les liens de drilldown doivent conserver la variable de service et la plage temporelle ; perdre le filtre au clic oblige à refaire le tri. Les variables de tableau de bord (service, environnement, région) réduisent le nombre de dashboards à maintenir. Les dashboards sont du <strong>code</strong> : JSON ou configuration versionnée dans Git, revue et déployée par pipeline. Les modifications manuelles non tracées divergent entre environnements et disparaissent à la reconstruction.</p>
+<p>Les distributions comptent plus que les moyennes. Sur 1 000 requêtes dont 950 à 100 ms et 50 à 3 s, la moyenne vaut <code>(950 × 0,1 + 50 × 3) / 1000 = 245 ms</code>, le p50 vaut 100 ms et le p95 vaut 3 s. Un p50 rassurant masque une queue lente, et une moyenne mélange deux populations. Un <strong>heatmap</strong> des buckets d'histogramme montre si la distribution est bimodale, si une route précise dérive ou si la latence a changé de mode après un déploiement. Pour limiter le nombre de séries affichées, agrège par <code>service</code>, <code>route</code> ou <code>code</code> plutôt que d'exposer des milliers de pods.</p>
+<p>Le coût de lecture est réel. Trente panneaux rafraîchis toutes les cinq secondes sur vingt-quatre heures interrogent le moteur en continu. Un rafraîchissement à 30 ou 60 secondes et une plage par défaut d'une à six heures suffisent le plus souvent. Limitez <code>max_data_points</code>, pré-calculez les ratios avec des recording rules, affichez la fraîcheur des données et vérifiez qu'un panneau sans données affiche « pas de données » plutôt qu'un zéro trompeur. Un dashboard entièrement vert peut mentir par filtre : mauvaise variable d'environnement, division par un dénominateur vide, métrique absente. Testez le dashboard sur un incident connu en recette.</p>
+<h3 id="module-06--62-alertes-actionnables-et-alertmanager">6.2 Alertes actionnables et Alertmanager</h3>
+<p>Une <strong>alerte</strong> est une demande d'action adressée à un humain. Chaque alerte doit avoir un <strong>propriétaire</strong>, une <strong>sévérité</strong>, un <strong>runbook</strong>, un lien vers un <strong>dashboard filtré</strong> et un <strong>critère de résolution</strong>. Une alerte qui ne conduit à aucune action doit être supprimée, transformée en ticket ou déplacée vers un tableau de bord de capacité. La <strong>fatigue d'alerte</strong> se mesure : nombre de pages par astreinte, proportion d'alertes sans action, temps d'acquittement, taux de faux positifs, pages nocturnes. Une astreinte réveillée plusieurs fois par nuit pour des causes non actionnables perd sa vigilance et rate les vraies alertes.</p>
+<p>Les alertes primaires reposent sur des <strong>symptômes</strong> : taux d'erreur élevé, latence dégradée, parcours indisponible, budget d'erreur consommé trop vite, ou absence de données quand un heartbeat est attendu. Les alertes de <strong>cause</strong> (CPU, mémoire, redémarrage, disque) servent au diagnostic, à la capacité ou à l'avertissement ; elles ne réveillent que si elles annoncent une panne imminente et actionnable. Un disque à 85 % peut être un ticket ; un disque qui sera plein dans une heure est une page. Une règle de burn rate multi-fenêtres combine un seuil élevé sur une fenêtre courte et un seuil modéré sur une fenêtre longue, avec un ET logique et un garde-fou de volume. Pour un SLO de 99,9 %, un burn de 14,4 sur 5 minutes et 1 heure consomme environ 2 % du budget mensuel ; un seuil plus bas sur 6 heures et 24 heures attrape les dérives lentes. Les seuils se calculent à partir du budget et de la fenêtre, puis se testent sur l'historique.</p>
+<p><strong>Alertmanager</strong> reçoit les alertes de Prometheus et gère le <strong>groupement</strong>, le <strong>routage</strong>, l'<strong>inhibition</strong> et les <strong>silences</strong>. Le groupement (<code>group_by</code>) regroupe les alertes partageant des labels, par exemple <code>alertname</code> et <code>service</code>, pour qu'une panne multi-instances produise une notification plutôt que cinquante. Le routage est un arbre : la première route dont les matchers sont vrais l'emporte, sauf si elle porte <code>continue: true</code>. Une route large placée en premier avale donc les routes spécifiques ; les regex sont ancrées, donc <code>service=~"api"</code> ne correspond pas à <code>api-v2</code>. L'inhibition masque une alerte cible quand une source plus grave est active pour le même service, par exemple <code>ServiceDown</code> qui masque <code>HighLatency</code> et <code>HighErrorRate</code>. Les labels listés dans <code>equal</code> doivent exister des deux côtés et avoir la même valeur, sinon l'inhibition ne s'applique pas.</p>
+<p>Les réglages temporels contrôlent le bruit et le rappel. <code>group_wait</code> retarde le premier envoi d'un nouveau groupe pour laisser d'autres alertes le rejoindre ; <code>group_interval</code> s'applique entre deux lots d'un groupe déjà notifié ; <code>repeat_interval</code> rappelle une alerte toujours active. Un <code>repeat_interval</code> court transforme une panne de deux heures en dizaines de rappels ; trop long, il laisse une panne sans rappel. Les <strong>silences</strong> doivent avoir une durée, un auteur, un motif et une date de fin : un silence permanent est une alerte supprimée que personne n'assume. En haute disponibilité, plusieurs instances Alertmanager partagent silences et journal de notifications par gossip ; un cluster mal appairé peut produire des doublons ou perdre un silence. Testez la chaîne complète avec <code>amtool check-config</code>, <code>amtool config routes test</code> et un webhook de test, y compris les cas limites (label manquant, silence expiré, source qui se résout avant la cible).</p>
+<blockquote class="piege">
+<p><strong>Piège : alerter sur la cause et oublier le volume.</strong> Un CPU à 90 % sans impact utilisateur ne justifie pas une page ; une seule erreur sur dix requêtes crée un ratio énorme mais non significatif. Ajoutez un volume minimal et un garde-fou sur le dénominateur. Vérifiez aussi que le dénominateur inclut les timeouts et exclut les mêmes sondes de santé que le SLO.</p>
+</blockquote>
+<h3 id="module-06--63-astreinte-soutenable-incident-et-postmortem">6.3 Astreinte soutenable, incident et postmortem</h3>
+<p>Une <strong>astreinte</strong> est une organisation : rotation primaire et secondaire, passation, escalade, accès aux outils, documentation, budget de temps et reconnaissance. Une astreinte soutenable se pilote avec quelques ratios. Pour une équipe de six ingénieurs et quinze pages par semaine, cela fait 2,5 pages par personne et par semaine ; si 30 % tombent hors heures ouvrées, environ 4,5 pages nocturnes ou de week-end pour l'équipe. Si la moitié de ces pages ne conduit à aucune action, le bruit devient un risque : les gens coupent les notifications ou acquittent machinalement. Suivez le nombre de pages par rotation, la part d'alertes actionnables, le délai d'acquittement, le taux d'escalade et le temps passé sur incident. Fixez une cible de qualité, par exemple moins de cinq pages par semaine et plus de 80 % d'alertes actionnables, et corrigez les alertes qui la ratent lors de la revue d'astreinte.</p>
+<p>La <strong>passation</strong> est un artefact court et daté : incidents ouverts, silences actifs avec leur expiration, risques connus, changements planifiés, actions de postmortem en retard et liens utiles. « Regarde Slack » n'est pas une passation. Pendant un incident majeur, définissez les rôles : un <strong>commandant d'incident</strong> qui coordonne, décide, timeboxe les hypothèses et protège l'équipe de la pression externe ; un <strong>responsable communication</strong> qui informe les parties prenantes ; des <strong>opérations techniques</strong> qui investiguent et agissent ; un <strong>scribe</strong> qui note la chronologie, les décisions et les pistes écartées. Un canal unique et des mises à jour factuelles à intervalle régulier (impact, services touchés, début, mesures en cours, prochaine mise à jour) évitent les promesses intenables et les doublons d'effort.</p>
+<p>Le <strong>postmortem sans blâme</strong> analyse le système. Il contient un résumé, l'impact (utilisateurs, revenus, conformité), la chronologie, les causes contributives, ce qui a bien fonctionné, ce qui a manqué et des actions préventives avec propriétaire et échéance. Les causes contributives sont multiples : un déploiement, une configuration, une alerte manquante, une procédure ambiguë, une dépendance, une charge. Remplacez « X a oublié » par « aucun garde-fou n'a détecté que la nouvelle route n'émettait pas de métrique d'erreur ». Le postmortem sans blâme n'exonère pas de la responsabilité de corriger : la confiance permet de déclarer une erreur tôt, la rigueur impose que les correctifs soient livrés.</p>
+<p>Le suivi se mesure : délai médian de clôture des actions, taux d'actions en retard, taux de récidive. Un postmortem dont les actions dorment six mois est un document décoratif. Les actions doivent être vérifiables (ajouter un test de règle d'alerte, publier un runbook testé, activer une analyse canari) et non des intentions. Un incident sans action est un incident qui se reproduira.</p>
+<h3 id="module-06--64-revue-dune-alerte-et-pièges-de-lastreinte">6.4 Revue d'une alerte et pièges de l'astreinte</h3>
+<p>La revue d'une alerte se fait avec une grille simple. Quel est le symptôme observé et quel impact utilisateur annonce-t-il ? Qui est propriétaire et qui est réveillé ? Existe-t-il un runbook avec des commandes testées, un dashboard filtré et un critère de résolution ? L'action attendue est-elle claire en moins d'une minute de lecture ? L'alerte s'est-elle déjà déclenchée sans action ? Les seuils et les fenêtres sont-ils justifiés par le budget d'erreur ou par l'historique ? Une alerte qui échoue à plusieurs de ces questions doit être corrigée, déclassée en ticket ou supprimée.</p>
+<p>Les pièges de configuration sont fréquents. Un <code>repeat_interval</code> trop court noie l'astreinte ; trop long, il laisse une panne sans rappel. Une route trop large placée avant les autres masque les alertes spécifiques. Une inhibition fondée sur un label absent ne s'applique jamais. Un silence sans date de fin reste actif des mois. Un <code>group_by</code> trop fin empêche de regrouper les instances d'un même service. Un <code>group_by</code> trop large mélange des alertes sans rapport. Un receiver par défaut qui pointe vers une boîte non lue transforme l'alerting en théâtre. Testez les routes et les inhibitions avec des exemples réels avant de déployer.</p>
+<p>La culture compte autant que la configuration. Une astreinte qui épuise les équipes produit des erreurs, des départs et une culture de silence. Le droit de dire « cette alerte est mauvaise » doit être explicite, et la revue d'astreinte doit déboucher sur des suppressions ou des corrections. Les pages nocturnes doivent être rares et justifiées par un impact réel. Les alertes de capacité et les tickets se traitent en heures ouvrées, pas à trois heures du matin. Enfin, les runbooks doivent être testés pendant les périodes calmes, pas découverts pendant l'incident.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir des dashboards hiérarchisés qui répondent à une question en quelques secondes.</li>
+<li>Écrire des alertes actionnables et configurer Alertmanager : routage, groupement, inhibition, silences et modèles.</li>
+<li>Mettre en place des alertes basées sur les SLO et le burn rate, avec une sévérité justifiée.</li>
+<li>Organiser l'astreinte, l'escalade, la gestion d'incident, les runbooks et les postmortems.</li>
+<li>Réaliser le TP 6 : simuler groupement, inhibition, routage et priorisation d'alertes.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>6.4 TP 6 : Règles d'alerte et simulation d'astreinte</strong> — simuler le groupement, l'inhibition et le routage d'alertes, puis calculer une priorisation par burn rate.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quels éléments sont obligatoires dans une alerte actionnable ?</li>
+<li>Quelle différence entre une alerte de symptôme et une alerte de cause ? Donnez un exemple de chaque.</li>
+<li>À quoi servent <code>group_wait</code>, <code>group_interval</code>, <code>repeat_interval</code> et l'inhibition ?</li>
+<li>Quels indicateurs utilisez-vous pour mesurer la fatigue d'alerte ?</li>
+<li>Pourquoi un postmortem sans blâme est-il plus efficace qu'une recherche de responsable ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+<strong>Alerter, c'est décider d'interrompre quelqu'un.</strong> Chaque page doit être rare, fiable, actionnable et documentée. Les dashboards servent à comprendre, les alertes à agir, les runbooks à agir vite, et les postmortems à ne pas répéter l'incident.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir des dashboards hiérarchisés qui répondent à une question en quelques secondes.</li>
@@ -238,14 +283,14 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 3 · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="module-06--detail--60-comprendre-les-concepts">6.0 Comprendre les concepts</h3>
 <p>Un <strong>dashboard</strong> est un outil de <strong>décision</strong>, pas une collection de graphiques. Il doit répondre à une question précise pour un public précis : « le service est-il sain ? », « où est la latence ? », « le déploiement a-t-il dégradé les erreurs ? ». La hiérarchie habituelle comporte trois niveaux : une vue synthétique (SLO, golden signals, incidents en cours), une vue de diagnostic par service ou par parcours, et une vue détaillée (ressources, instances, files, base de données). Un dashboard qui affiche tout au même niveau force l'œil à chercher l'information pendant l'incident.</p>
 <p>Une <strong>alerte</strong> est une demande d'action adressée à un humain. Chaque alerte doit avoir un <strong>propriétaire</strong>, un <strong>niveau de sévérité</strong>, un <strong>runbook</strong>, un <strong>lien vers le dashboard</strong> et un <strong>critère de résolution</strong>. Toute alerte qui ne conduit pas à une action devrait être supprimée, transformée en ticket ou déplacée dans un dashboard de capacité. La <strong>fatigue d'alerte</strong> est mesurable : nombre de pages par astreinte, proportion d'alertes sans action, temps d'acquittement, taux de faux positifs. Une astreinte réveillée plusieurs fois par nuit pour des causes non actionnables perd sa vigilance et rate les vraies alertes.</p>
 <p><strong>Alertmanager</strong> reçoit les alertes de Prometheus, les <strong>groupe</strong> (par service, par type d'alerte), les <strong>route</strong> vers des receveurs (email, chat, téléphonie, ticketing), les <strong>inhibe</strong> quand une alerte plus grave rend une autre redondante, et gère les <strong>silences</strong> temporaires. La configuration doit être testée et versionnée. Une inhibition typique : si <code>ServiceDown</code> est actif pour un service, ne pas notifier <code>HighLatency</code> et <code>HighErrorRate</code> pour le même service, car la cause racine suffit.</p>
 <p>L'<strong>astreinte</strong> est une organisation : rotation, passation, escalade, accès aux outils, documentation, budget de temps. La gestion d'incident définit les rôles (commandant d'incident, communication, opérations techniques), un canal unique, une chronologie et des points de situation réguliers. Le <strong>postmortem sans blâme</strong> analyse les causes contributives, les détections et les actions correctives ; il se juge à la qualité des actions et à leur suivi, pas à la longueur du document.</p>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h4 id="module-06--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 3, savoir lire un YAML et une requête PromQL, comprendre ce qu'est un service et un SLO. Le TP simule Alertmanager en Python ; savoir lire une boucle et un dictionnaire suffit.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -330,8 +375,8 @@
 <td>Relie une alerte à l'impact et au temps disponible avant épuisement</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</h2>
+</table>
+<h3 id="module-06--detail--61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</h3>
 <p>Les principes de conception les plus utiles :</p>
 <ul>
 <li><strong>Une question par rangée</strong> : la première rangée répond à « est-ce sain ? » avec les SLO et les golden signals ; les suivantes répondent à « pourquoi ? ».</li>
@@ -345,11 +390,11 @@
 </ul>
 <p>Un dashboard de service typique contient : disponibilité et budget d'erreur, taux de requêtes, taux d'erreur, latence p50/p95/p99, saturation des ressources critiques, déploiements, dépendances, et un panneau « alertes actives ». Un dashboard d'infrastructure contient plutôt USE par nœud et par ressource : CPU, mémoire, disque, réseau, pools, files. Un dashboard de parcours utilisateur contient les étapes du parcours (connexion, recherche, panier, paiement) avec taux de succès et latence de bout en bout.</p>
 <p>Les dashboards doivent être <strong>du code</strong> : JSON ou configuration versionnée dans Git, revue, générée ou déployée par un pipeline. Évitez les modifications manuelles non tracées, qui divergent entre environnements et disparaissent à la reconstruction. Les variables de tableau de bord (service, env, région) réduisent le nombre de dashboards à maintenir.</p>
-<h3 id="611-densite-distributions-et-cout-de-lecture">6.1.1 Densité, distributions et coût de lecture</h3>
+<h4 id="module-06--detail--611-densité-distributions-et-coût-de-lecture">6.1.1 Densité, distributions et coût de lecture</h4>
 <p>Un dashboard se juge à la vitesse avec laquelle un ingénieur réveillé à 3 h trouve la réponse, pas au nombre de panneaux. La première rangée doit tenir en un écran : disponibilité et budget d'erreur, débit, erreurs, latence, saturation, alertes actives et déploiements récents. Les panneaux suivants servent au diagnostic et doivent conserver la variable de service et la plage temporelle quand on clique : un lien de drilldown qui perd le filtre force à refaire le tri pendant l'incident.</p>
 <p>Les moyennes et les seuls p50/p95/p99 cachent parfois la forme de la distribution. Sur 1 000 requêtes dont 950 à 100 ms et 50 à 3 s, la moyenne vaut <code>(950 × 0,1 + 50 × 3) / 1000 = 245 ms</code>, le p50 vaut 100 ms et le p95 tombe à 3 s : un p50 rassurant masque une queue lente. Un heatmap des buckets d'histogramme montre si la distribution est bimodale, si une route précise dérive ou si la latence a changé de mode après un déploiement ; le quantile indique l'impact, le heatmap indique où creuser. De même, un panneau qui agrège <code>sum by (service, code)</code> évite de tracer 20 000 séries de pods et de rendre la requête lente au moment où l'on en a le plus besoin.</p>
 <p>Le coût de lecture est réel : 30 panneaux rafraîchis toutes les 5 secondes sur 24 heures interrogent le moteur en continu, alors qu'un rafraîchissement à 30 ou 60 secondes et une plage par défaut de 1 h ou 6 h suffisent. Limitez <code>max_data_points</code>, pré-calculez les ratios avec des recording rules et affichez un panneau de fraîcheur des données. Un dashboard entièrement vert peut aussi mentir par filtre : mauvaise variable <code>env</code>, division par un dénominateur vide, métrique absente ; vérifiez que les panneaux affichent « pas de données » plutôt qu'un zéro trompeur, et testez le dashboard sur un incident connu en recette.</p>
-<h2 id="62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</h2>
+<h3 id="module-06--detail--62-alerting--symptômes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</h3>
 <p>Une bonne alerte primaire est généralement <strong>basée sur un symptôme</strong> : erreurs élevées, latence dégradée, indisponibilité d'un parcours, budget d'erreur consommé trop vite, ou absence de données quand on attend un heartbeat. Les alertes basées sur les causes (CPU, mémoire, redémarrage) sont utiles en <strong>capacité</strong> ou en <strong>avertissement</strong>, mais ne doivent pas réveiller l'astreinte sauf si elles annoncent une panne imminente et actionnable. Un disque à 85 % peut être un ticket ; un disque qui sera plein dans une heure est une page.</p>
 <p>Les alertes SLO multi-fenêtres combinent un <strong>burn rate</strong> élevé sur une fenêtre courte (détection rapide d'une panne aiguë) et un burn rate modéré sur une fenêtre longue (détection d'une dégradation lente). Les seuils doivent être calculés à partir du budget et de la vitesse de consommation, puis testés sur l'historique. Exemple de logique : page si le burn rate dépasse un seuil élevé sur 5 min et 1 h ; ticket si le burn rate dépasse un seuil plus bas sur 6 h et 24 h. Les valeurs exactes dépendent du SLO et de la politique ; l'important est d'éviter les alertes qui se déclenchent sur un pic unique.</p>
 <pre><code class="language-text">Métriques / logs
@@ -387,7 +432,7 @@ inhibit_rules:
 <p><strong>Lecture pas à pas de la configuration</strong> : la route racine pose un receveur par défaut et un groupement par <code>alertname</code> et <code>service</code> ; <code>group_wait: 30s</code> laisse le temps à une alarme voisine de rejoindre le lot ; <code>group_interval: 5m</code> régit les lots suivants ; <code>repeat_interval: 4h</code> rappelle une alerte toujours active. Les routes enfants testent d'abord <code>severity="page"</code> puis <code>severity="ticket"</code> ; <code>continue: false</code> arrête l'évaluation dès qu'une route correspond. L'inhibition masque toute cible <code>page</code> ou <code>ticket</code> lorsque <code>ServiceDown</code> est active pour le même <code>service</code> : le label doit exister des deux côtés, sinon la règle ne s'applique pas. Testez cette configuration avec <code>amtool</code> et un webhook avant de la déployer.</p>
 <p>Les champs <code>group_wait</code>, <code>group_interval</code> et <code>repeat_interval</code> contrôlent le bruit et le rappel. Un <code>repeat_interval</code> court fatigue ; trop long, il laisse une panne sans rappel. Les <strong>silences</strong> doivent avoir une durée, un auteur, un motif et une date de fin ; un silence permanent est une alerte supprimée que personne n'a assumée. Les <strong>inhibitions</strong> évitent les tempêtes d'alertes en aval ; attention à ne pas masquer une panne réelle avec une règle trop large.</p>
 <p>Les <strong>[runbooks]</strong> contiennent : symptôme, impact utilisateur, métriques et logs à consulter, hypothèses fréquentes, étapes de diagnostic, actions de remédiation, rollback, escalade, et critères de résolution. Un runbook sans commandes testées est une checklist inutile. Les alertes peuvent inclure un lien direct vers le runbook et le dashboard filtré sur le service concerné.</p>
-<h3 id="621-burn-rate-calculer-les-seuils-au-lieu-de-les-deviner">6.2.1 Burn rate : calculer les seuils au lieu de les deviner</h3>
+<h4 id="module-06--detail--621-burn-rate--calculer-les-seuils-au-lieu-de-les-deviner">6.2.1 Burn rate : calculer les seuils au lieu de les deviner</h4>
 <p>Pour un SLO de 99,9 % sur 30 jours, le budget est de 0,1 % de 720 heures, soit 43,2 minutes. Le burn rate est le rapport entre le taux d'échec observé et le taux d'échec autorisé : à 1 % d'erreurs il vaut <code>1 % / 0,1 % = 10</code>, à 100 % d'erreurs il vaut 1 000. La part du budget consommée par une fenêtre est <code>burn_rate × durée_fenêtre / durée_SLO</code>. Un burn de 14,4 pendant 1 heure consomme <code>14,4 × 1 / 720 = 2 %</code> du budget mensuel ; un burn de 6 pendant 6 heures en consomme <code>6 × 6 / 720 = 5 %</code> ; un burn de 1 pendant 3 jours en consomme 10 %. Les seuils usuels ne sont donc pas arbitraires : ils transforment une vitesse d'épuisement en délai de réaction. Pour un SLO de 99,95 %, le budget tombe à 21,6 minutes et un burn de 14,4 correspond à <code>14,4 × 0,0005 = 0,72 %</code> d'erreurs observées, pas 1,44 %.</p>
 <pre><code class="language-yaml">groups:
   - name: checkout-slo
@@ -420,22 +465,22 @@ inhibit_rules:
 </code></pre>
 <p>Trois détails changent le comportement de cette règle. Le ratio est calculé en agrégeant d'abord numérateur et dénominateur, sinon une instance à faible trafic pèse autant qu'une instance à fort trafic. Les deux fenêtres sont combinées par ET : une erreur isolée crée une condition vraie quelques secondes sans satisfaire la fenêtre longue, et <code>for: 2m</code> ajoute une confirmation. Enfin, le garde-fou de volume évite de réveiller pour une seule erreur sur dix requêtes ; à 10 requêtes par seconde sur 5 minutes, on a 3 000 événements et un taux de 1,44 % représente environ 43 erreurs, ce qui est significatif, alors qu'à 0,1 requête par seconde une erreur suffit à franchir le ratio. Le dénominateur doit inclure tous les événements valides, y compris les timeouts, et exclure les mêmes sondes de santé que le SLO.</p>
 <p>Une alerte basée sur un SLO n'est utile que si son propriétaire sait quoi faire. Pour chaque palier, écrivez l'action attendue : vérifier le changement récent, basculer le trafic, désactiver une fonctionnalité, ouvrir un incident. Un <code>severity: page</code> pour un burn lent use l'astreinte sans urgence ; inversement, un ticket pour une panne aiguë retarde la réponse. Testez les seuils sur l'historique de production : rejouez les incidents passés et vérifiez combien de pages ils auraient produites et combien de faux positifs ils auraient générés.</p>
-<h3 id="622-lire-et-tester-une-configuration-alertmanager">6.2.2 Lire et tester une configuration Alertmanager</h3>
+<h4 id="module-06--detail--622-lire-et-tester-une-configuration-alertmanager">6.2.2 Lire et tester une configuration Alertmanager</h4>
 <p>Le routage est un arbre : la première route dont les matchers sont vrais l'emporte, sauf si elle porte <code>continue: true</code>, qui poursuit l'évaluation des routes suivantes. Une route large placée en premier avale donc les routes spécifiques ; une route sans receveur ni <code>continue</code> peut aussi masquer une alerte. Les matchers d'une même route se combinent par ET, et les regex sont ancrées : <code>service=~"api"</code> ne correspond pas à <code>api-v2</code>. Utilisez un receveur vide dédié pour les alertes volontairement ignorées plutôt qu'un faux receveur, et gardez un receveur par défaut qui aboutit à une boîte surveillée.</p>
 <p><code>group_wait</code> retarde le premier envoi d'un nouveau groupe pour laisser d'autres alertes le rejoindre ; <code>group_interval</code> s'applique entre deux lots d'un groupe déjà notifié ; <code>repeat_interval</code> rappelle une alerte toujours active. Augmenter <code>repeat_interval</code> réduit le bruit mais peut faire oublier une panne prolongée ; un <code>repeat_interval</code> trop court transforme une panne de 2 heures en dizaines de rappels. Dans une inhibition, les labels listés dans <code>equal</code> doivent exister des deux côtés et avoir la même valeur : si <code>service</code> manque sur la cible, l'inhibition ne s'applique pas. Vérifiez donc les labels ajoutés par les règles et par <code>alert_relabel_configs</code>.</p>
 <p>En haute disponibilité, plusieurs Alertmanager partagent silences et journal de notifications par gossip : un cluster mal appairé peut produire des doublons ou perdre un silence créé sur un autre réplica. Contrôlez <code>alertmanager_cluster_peers_*</code>, <code>alertmanager_notifications_failed_total</code> et testez la chaîne complète avec <code>amtool check-config</code>, <code>amtool config routes test --config.file=... severity=page service=api</code> et un webhook de test. Testez aussi les cas limites : alerte sans label <code>service</code>, silence expiré, inhibition source qui se résout avant la cible. Une règle YAML valide n'est pas une règle qui notifie la bonne personne.</p>
-<h2 id="63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</h2>
+<h3 id="module-06--detail--63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</h3>
 <p>Une astreinte soutenable repose sur : une rotation claire (primaire/secondaire), un budget de pages par équipe, des alertes réellement actionnables, un accès fiable aux outils, une passation écrite, et un droit à l'erreur. Les métriques d'astreinte à suivre : pages par nuit et par semaine, ratio d'alertes acquittées sans action, temps d'acquittement, temps passé sur incident, incidents répétés. Si une alerte se déclenche plus de quelques fois par semaine sans action, elle doit être corrigée ou supprimée.</p>
 <p>Pendant un incident, adoptez une structure simple : un <strong>commandant d'incident</strong> qui coordonne et décide, un <strong>responsable communication</strong> qui informe les parties prenantes, des <strong>opérations techniques</strong> qui investiguent et agissent. Ouvrez un canal dédié, notez la chronologie, annoncez les changements et les hypothèses, et évitez que tout le monde parle en même temps. La communication doit être factuelle : impact, services touchés, début, mesures en cours, prochaine mise à jour. Ne promettez pas de délai de résolution que vous ne pouvez pas tenir.</p>
 <p>Après l'incident, rédigez un <strong>postmortem sans blâme</strong> : résumé, impact (utilisateurs, revenus, conformité), chronologie, causes contributives, ce qui a bien fonctionné, ce qui a manqué, actions préventives avec propriétaire et échéance. Les causes contributives sont multiples : un déploiement, une configuration, une alerte manquante, une procédure ambiguë, une dépendance, une charge. Le postmortem doit être partagé, pas enterré, et les actions doivent être suivies dans un outil visible. Un incident sans action est un incident qui se reproduira.</p>
-<h3 id="631-mesurer-lastreinte-structurer-la-passation-et-juger-un-postmortem">6.3.1 Mesurer l'astreinte, structurer la passation et juger un postmortem</h3>
+<h4 id="module-06--detail--631-mesurer-lastreinte-structurer-la-passation-et-juger-un-postmortem">6.3.1 Mesurer l'astreinte, structurer la passation et juger un postmortem</h4>
 <p>Une astreinte soutenable se pilote avec quelques ratios, pas avec une impression. Pour une équipe de 6 ingénieurs à 15 pages par semaine, cela fait 2,5 pages par personne et par semaine ; si 30 % tombent hors heures ouvrées, environ 4,5 pages nocturnes ou de week-end pour l'équipe. Si la moitié de ces pages ne conduit à aucune action, le bruit devient un risque : les gens coupent les notifications ou acquittent machinalement. Suivez le nombre de pages par rotation, la proportion actionnable, le délai d'acquittement, le taux d'escalade et le temps passé sur incident. Fixez une cible de qualité (par exemple moins de 5 pages par semaine et plus de 80 % actionnables) et corrigez les alertes qui la ratent lors de la revue d'astreinte.</p>
 <p>La passation est un artefact court et daté : incidents ouverts, silences actifs avec leur date d'expiration, risques connus, changements planifiés, actions de postmortem en retard et liens vers les tableaux de bord. « Regarde Slack » n'est pas une passation. Faites-la à l'écrit avant la relève et prévoyez une escalade vers un secondaire joignable ; en cas d'incident majeur, le commandant d'incident coordonne et décide sans déboguer lui-même, ce qui l'empêche de tomber dans le tunnel d'une seule hypothèse. Un scribe horodate les décisions et les changements de piste, y compris les hypothèses écartées, car elles manquent souvent au postmortem.</p>
 <p>Un bon postmortem raconte une chaîne causale système : par exemple « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte portait sur le CPU et non sur le taux d'échec », « le canary n'était pas activé sur ce parcours », « le runbook de rollback référençait un ancien nom de service ». Les actions doivent être vérifiables : ajouter un test de règle d'alerte, publier le runbook testé, activer une analyse canary, pas « être plus attentif ». Suivez le délai médian de clôture des actions, le taux d'actions en retard et la récidive des incidents ; un postmortem dont les actions dorment six mois est un document décoratif. Sans blâme ne veut pas dire sans responsabilité : la responsabilité porte sur la correction du système et le suivi des engagements, pas sur la personne qui a cliqué.</p>
 <blockquote class="pro">
 <p><strong>En production : hedge fund</strong> : pendant les heures de marché, une page doit indiquer le parcours touché, la stratégie ou le desk concerné et l'action de repli. Préparez des runbooks spécifiques (flux de prix, passerelle d'ordres, risque, règlement), testez les silences de maintenance avant l'ouverture et interdissez les déploiements non planifiés pendant les fenêtres critiques. Le postmortem doit inclure le coût de l'incident (perte, exposition, opportunité manquée) et pas seulement la durée.</p>
 </blockquote>
-<h2 id="64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d'alerte et simulation d'astreinte</h2>
+<h3 id="module-06--detail--64-tp-6--règles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d'alerte et simulation d'astreinte</h3>
 <p><strong>Objectif</strong> : simuler le groupement, l'inhibition et le routage d'alertes, puis calculer une priorisation par burn rate.</p>
 <p>Le script suivant reçoit des alertes brutes, déduplique et groupe par <code>(alertname, service)</code>, applique une inhibition <code>ServiceDown</code> -&gt; autres alertes du même service, route les pages vers l'astreinte et les tickets vers la file, puis calcule les burn rates.</p>
 <pre><code class="language-python">from collections import defaultdict
@@ -494,13 +539,13 @@ for w, ratio in windows.items():
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : croire qu'une alerte est bonne parce qu'elle se déclenche souvent, ou qu'un dashboard est bon parce qu'il contient beaucoup de panneaux. Mesurez la part d'alertes actionnables, le nombre de pages par astreinte et le temps pour répondre à la question « quel parcours est touché ? » sur le dashboard.</p>
 </blockquote>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-06--detail--dépannage">Dépannage</h4>
 <ul>
 <li>Si une alerte n'arrive jamais, vérifiez <code>route</code>, les matchers, le receveur, les logs d'Alertmanager et le silence éventuel.</li>
 <li>Des notifications en double viennent souvent de labels différents (instance, pod) non regroupés : ajustez <code>group_by</code>, pas le nombre d'alertes.</li>
 <li>Une inhibition trop large masque des alertes indépendantes : utilisez <code>equal</code> sur un label stable et testez avec <code>amtool</code> ou l'interface Alertmanager.</li>
 </ul>
-<h2 id="65-quiz">6.5 Quiz</h2>
+<h3 id="module-06--detail--65-quiz">6.5 Quiz</h3>
 <ol>
 <li>Quels éléments sont obligatoires dans une alerte actionnable ?</li>
 <li>Quelle différence entre une alerte de symptôme et une alerte de cause ? Donnez un exemple de chaque.</li>
@@ -511,8 +556,8 @@ for w, ratio in windows.items():
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 <strong>Alerter, c'est décider d'interrompre quelqu'un.</strong> Chaque page doit être rare, fiable, actionnable et documentée. Les dashboards servent à comprendre, les alertes à agir, les runbooks à agir vite, et les postmortems à ne pas répéter l'incident.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Logs, traces et profiling</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Synthétique, RUM et SLO de bout en bout →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Logs, traces et profiling</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Synthétique, RUM et SLO de bout en bout →</a></nav>
   </main>
   <p class="print-hint"><strong>Monitoring &amp; SRE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

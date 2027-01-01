@@ -1,5 +1,25 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment sur les articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date. - **Intel 64 and IA-32 Architectures Software Developer's Manual** (SDM), volumes 3A/3B/3C : pagination, caches, cohérence, MSR, performances. Publication et mises à jour régulières sur le site Intel Developer.
+- **Intel Intrinsics Guide** : référence des instructions SIMD et des intrinsics ; utile pour le prefetch, les stores non temporels, `rdtscp`.
+- **AMD64 Architecture Programmer's Manual**, volumes 1-3 : architecture, pagination, caches, `MONITOR`/`MWAIT`, MSR ; les modes NPS et la topologie EPYC sont aussi documentés dans les guides de tuning AMD (EPYC Tuning Guide, selon génération).
+- **ARM Architecture Reference Manual** et *Arm Neoverse* tuning guides, pour les architectures ARM et le modèle mémoire faible.
+- **Documentation des cartes réseau** (Mellanox/NVIDIA ConnectX, Intel E810, Solarflare/Xilinx Onload) : timestamps matériels, RSS/RFS, SR-IOV, VFIO, modes de polling ; les manuels et release notes du pilote sont la référence.
+
+## Parcours du chapitre
+
+- Manuels et documentation constructeur
+- Livres
+- Documentation du noyau Linux et outils
+- Modèle mémoire et langages
+- Articles et conférences
+- Normes, sécurité et conformité
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment sur les articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date.
 
 ## Manuels et documentation constructeur
@@ -57,3 +77,4 @@ Les sources primaires (manuels constructeurs, documentation du noyau, spécifica
 - **PTP/IEEE 1588**, **NTP** : pour la synchronisation d'horloges et la mesure de bout en bout ; les documents de la NIC et du switch précisent les capacités de timestamping matériel.
 
 > **Méthode de lecture** : quand un article et un manuel constructeur se contredisent, le manuel et la mesure sur le matériel cible priment. Notez la date, la version du CPU, du microcode, du noyau et des bibliothèques : une optimisation valable sur une génération peut être contre-productive sur la suivante.
+<!-- DETAIL:FIN -->

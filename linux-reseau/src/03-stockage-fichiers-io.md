@@ -1,5 +1,107 @@
 # Module 3 : Stockage, systèmes de fichiers et I/O
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le stockage est le lieu où les performances et la durabilité se jouent en même temps. Un système peut manquer d'inodes sans manquer d'espace, un fichier supprimé peut continuer d'occuper un disque, et un `write()` réussi ne garantit pas qu'une panne de courant ne perdra pas les données. Ce chapitre suit le chemin d'une écriture du périphérique bloc jusqu'au disque et montre comment diagnostiquer espace, latence et saturation sans se tromper d'indicateur.
+
+## 2. L'intuition
+
+> **À retenir** : `df` et `du` ne parlent pas du même objet, et les inodes peuvent s'épuiser avant les blocs. Un fichier supprimé encore ouvert occupe toujours l'espace. `write()` copie dans le page cache, seul `fsync()` garantit la durabilité, et `iostat` se lit avec le débit, la latence et la profondeur de file ensemble.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Stockage, systèmes de fichiers et I/O](assets/parcours/03-stockage-fichiers-io.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Du périphérique bloc au système de fichiers**
+- **3.2 Espace, inodes, fichiers supprimés et fichiers creux**
+- **3.3 Le chemin d'une écriture : page cache, writeback et fsync**
+- **3.4 Monter proprement et mesurer les I/O**
+- **3.5 Méthode et pièges du stockage**
+
+## 4. Le mécanisme réel
+
+### 3.1 Du périphérique bloc au système de fichiers
+
+Un disque est exposé comme un **périphérique bloc** (`/dev/sda`, `/dev/nvme0n1`, `/dev/vda`), éventuellement découpé en partitions, assemblé par LVM (`/dev/mapper/vg-lv`), chiffré ou transformé en volume RAID. Le noyau adresse des secteurs logiques, souvent 512 octets annoncés ou 4096 octets physiques ; le système de fichiers raisonne en blocs et en inodes. Un point de montage attache ce système de fichiers à l'arbre des noms, et les options de montage modifient son comportement.
+
+Avant toute opération, établissez la topologie : `lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL`, `blkid`, `findmnt --real` et `cat /proc/partitions`. `lsblk` montre l'empilement disque, partition, LVM, montage ; `blkid` donne types et UUID. Dans `/etc/fstab`, référencez les volumes par UUID ou label, jamais par `/dev/sdX` dont l'ordre peut changer au redémarrage. Les systèmes de fichiers ont des profils différents : ext4 est stable et journalisé, XFS performant sur gros volumes mais ne se réduit pas, Btrfs et ZFS apportent snapshots et checksums, tmpfs vit en mémoire, overlayfs compose des couches pour les conteneurs.
+
+Un disque annonce `512` ou `4096` octets par secteur, et une écriture de 100 octets déclenche souvent une lecture-modification-écriture d'un bloc complet, plus la mise à jour de l'inode et du journal. `blockdev --getss` et `dumpe2fs -h` montrent ces tailles. Formater détruit les données : vérifiez toujours le périphérique et son point de montage avant un `mkfs`, et méfiez-vous des montages cachés sous un répertoire déjà rempli.
+
+### 3.2 Espace, inodes, fichiers supprimés et fichiers creux
+
+`df -h` compte les blocs du système de fichiers, tandis que `du` additionne la taille des fichiers visibles. Un écart important s'explique par plusieurs causes : fichiers supprimés encore ouverts (`lsof +L1`), montages cachés sous un répertoire non vide, inodes épuisés alors qu'il reste des blocs (`df -i`), blocs réservés à root (souvent 5 % sur ext4), ou fichiers creux dont la taille logique dépasse les blocs réellement alloués. Diagnostiquez toujours l'espace et les inodes ensemble : des millions de petits fichiers vides peuvent saturer `df -i` sans faire bouger `df -h`.
+
+Un **fichier sparse** (creux) a une grande taille apparente mais peu de blocs réels : `truncate -s 10G fichier` fixe la taille logique sans écrire les blocs, alors que `fallocate -l 10G fichier` réserve réellement l'espace. Comparez `ls -l` ou `du --apparent-size` avec `du -h` : l'écart mesure les blocs non alloués. Pour un ext4 de 100 Gio formaté avec environ un inode par 16 Kio, on obtient à peu près 6,5 millions d'inodes, soit une capacité qui peut être épuisée par une prolifération de fichiers minuscules.
+
+L'analogie du casier est utile : `df` regarde le volume total du local, `du` la taille des cartons visibles, et un carton déjà jeté mais encore tenu par quelqu'un continue d'encombrer. Un montage caché, lui, revient à poser une étagère devant une porte : les fichiers d'origine existent toujours derrière, mais ne sont plus visibles tant que le montage est en place. Utilisez `du -xhd1 /var` pour ne pas traverser d'autres systèmes de fichiers, `find /var -xdev -type f -size +500M` pour localiser les gros fichiers, et `lsof +L1` pour traquer les fichiers supprimés encore ouverts.
+
+### 3.3 Le chemin d'une écriture : page cache, writeback et fsync
+
+Par défaut, `write()` ne copie pas directement sur le disque : il dépose les données dans le **page cache**, la copie mémoire des fichiers tenue par le noyau, et rend la main rapidement. Les pages modifiées deviennent **dirty** ; le **writeback** les écrit plus tard vers le stockage, selon des seuils comme `vm.dirty_background_ratio`, `vm.dirty_ratio` et `vm.dirty_expire_centisecs`. Un crash entre `write()` et le writeback peut donc perdre des données que l'application croyait écrites. Seul `fsync()` (ou `fdatasync()` selon les métadonnées nécessaires) force l'écriture sur le support et attend le résultat.
+
+L'analogie est celle de la lettre déposée dans un bac de sortie : `write()` la met dans le bac et vous rend la main ; le facteur passera plus tard. `fsync()` correspond à attendre que le facteur ait pris la lettre et confirmé. `sync` vide les caches du noyau mais n'ordonne pas une transaction applicative et ne remplace pas `fsync` dans un journal d'écriture (WAL), où il faut synchroniser données et journal dans le bon ordre. `O_DIRECT` contourne le page cache, mais exige des tailles et des offsets alignés et ne dispense pas de raisonner la durabilité.
+
+Les calculs aident à voir l'ordre de grandeur : sur une machine à 8 Gio de RAM, `dirty_background_ratio=10` déclenche le writeback de fond vers 800 Mio de pages sales, et `dirty_ratio=20` freine les écrivains vers 1,6 Gio. Une panne dans cette fenêtre peut perdre jusqu'à ces volumes. En diagnostic, lisez `Dirty` et `Writeback` dans `/proc/meminfo` et ne videz jamais `drop_caches` en production : cela dégrade les performances sans simuler correctement une panne.
+
+### 3.4 Monter proprement et mesurer les I/O
+
+Une entrée `/etc/fstab` fiable utilise un UUID et des options explicites : `defaults,noatime,nofail` pour un volume de données, avec `nosuid`, `nodev` et `noexec` quand le volume ne porte ni binaires ni fichiers spéciaux. `noatime` évite de mettre à jour l'heure d'accès à chaque lecture ; `nofail` évite qu'un disque absent bloque le démarrage, mais doit être réservé aux volumes non critiques. Testez toujours avec `mount -a` et `findmnt` avant de redémarrer, et contrôlez les unités `.mount` si le volume est géré par systemd.
+
+Les I/O se lisent avec plusieurs dimensions : débit (Mio/s), IOPS, taille des requêtes, latence moyenne (`await`), profondeur de file (`aqu-sz`) et taux d'occupation (`%util`). `iostat -xz 1` montre `r/s`, `w/s`, `rkB/s`, `wkB/s`, `await` et `aqu-sz`. Un exemple chiffré : 800 lectures et 1 200 écritures de 4 Kio par seconde donnent 2 000 IOPS et 8 Mio/s ; avec un `await` de 5 ms, la loi de Little donne `aqu-sz = débit × latence = 2000 × 0,005 = 10` requêtes en moyenne. Au même débit avec `await` de 20 ms, la file moyenne monte à 40 : la latence vient surtout de l'attente, pas du temps de service.
+
+`vmstat`, `iotop`, `/proc/pressure/io` et `fio` complètent le tableau. Un `%util` à 100 % sur un disque virtuel ou NVMe ne signifie pas forcément saturation, car plusieurs requêtes peuvent être traitées en parallèle ; croisez-le avec `await`, `aqu-sz` et la latence applicative. Un test `fio` en `--bs=4k --rw=randread --iodepth=32` mesure les IOPS aléatoires, tandis qu'un `--bs=1M --rw=write --iodepth=16` mesure le débit séquentiel ; `--direct=1` évite le cache. Un fichier qui tient dans le page cache fausse toute mesure, et `dd` sans `conv=fdatasync` mesure surtout la vitesse d'écriture en mémoire.
+
+### 3.5 Méthode et pièges du stockage
+
+La séquence de diagnostic est stable : topologie (`lsblk`, `findmnt`), espace et inodes (`df -h`, `df -i`), consommation visible (`du -xhd1`), fichiers supprimés ou tenus ouverts (`lsof +L1`), puis mesures (`iostat -xz`, `vmstat`, pression E/S). Ce n'est qu'après avoir identifié la cause qu'on envisage `logrotate`, une rétention, un quota, une extension de volume ou un changement de système de fichiers. Une augmentation de taille de disque sans correction de la cause (logs non bornés, snapshots accumulés) ne fait que repousser l'incident.
+
+Les pièges classiques : comparer `df` et `du` sans penser aux fichiers supprimés ouverts ; oublier `df -i` ; confondre taille logique et blocs alloués d'un fichier creux ; monter un volume sur un répertoire non vide et croire les données perdues ; croire qu'un `write()` réussi est durable ; ou interpréter un `%util` élevé comme une saturation certaine. Utilisez toujours les UUID dans `fstab`, gardez une sauvegarde avant toute manipulation de partition ou de système de fichiers, et vérifiez l'intégrité physique (`smartctl`, `dmesg`) quand les erreurs précèdent la lenteur.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Relire les périphériques bloc, partitions, LVM, systèmes de fichiers et points de montage.
+- Distinguer espace utilisé, espace réservé, inodes, fichiers supprimés ouverts et sparse files.
+- Comprendre le chemin d'une écriture : page cache, writeback, `fsync`, `O_DIRECT`, files d'attente.
+- Montrer un disque de façon persistante et propre avec `fstab` ou une unité `systemd.mount`.
+- Mesurer les I/O avec `iostat`, `vmstat`, `iotop`, `fio` et diagnostiquer un disque saturé.
+
+**Mise en pratique guidée**
+
+- **3.5 TP 2 : Loop device, filesystem, montage persistant et I/O** — créer un disque de test, le formater, le monter de façon persistante et observer les performances et l'espace.
+
+## 6. La vérification
+
+1. Pourquoi utilise-t-on UUID ou label dans `fstab` plutôt que `/dev/sdb1` ?
+2. Un serveur affiche `No space left on device` alors que `df -h` montre 20 % libres. Citez trois causes.
+3. Quelle différence entre `write()` et `fsync()` ? Pourquoi `sync` seul ne suffit-il pas toujours à garantir une transaction applicative ?
+4. Pourquoi `iostat` peut-il montrer `%util` élevé sans que le disque soit réellement saturé ?
+5. Pourquoi `truncate -s 10G` ne réserve-t-il pas 10 Gio sur le disque ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que l'ordre des lettres `/dev/sdX` peut changer après ajout de disque ou redémarrage ; l'UUID/label identifie le système de fichiers de façon stable.
+2. Inodes épuisés (`df -i`), fichiers supprimés encore ouverts (`lsof +L1`), blocs réservés (`tune2fs -m`), quota, montage caché ou snapshot.
+3. `write()` place les données dans le page cache ; `fsync()` force l'écriture des données et métadonnées du fichier sur le stockage. `sync` agit sur le système global sans garantie de durabilité transactionnelle ; une application doit écrire, `fsync` et ordonner ses journaux selon son protocole.
+4. Sur les périphériques rapides ou virtuels, `%util` est une approximation du temps où la file est non vide, pas de la bande passante ; il faut lire `await`, `aqu-sz`, le débit et la latence applicative.
+5. Parce que `truncate` crée un fichier creux : seule la taille logique est modifiée, les blocs sont alloués à l'écriture.
+
+</details>
+
+> **À retenir**
+>
+> - **`df` pour les blocs, `du` pour les fichiers, `lsof +L1` pour les inodes retenus, `df -i` pour les inodes.**
+> - **UUID/label + `fstab`/systemd mount** : testez avec `mount -a` et `findmnt`, prévoyez le retour arrière.
+> - **Mesurez l'I/O** avec `iostat -xz`, `vmstat` et un test `fio` sur un volume dédié, pas sur un fichier en cache.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Relire les périphériques bloc, partitions, LVM, systèmes de fichiers et points de montage.
@@ -259,3 +361,4 @@ rm -f /tmp/linux-lab.img
 > - **`df` pour les blocs, `du` pour les fichiers, `lsof +L1` pour les inodes retenus, `df -i` pour les inodes.**
 > - **UUID/label + `fstab`/systemd mount** : testez avec `mount -a` et `findmnt`, prévoyez le retour arrière.
 > - **Mesurez l'I/O** avec `iostat -xz`, `vmstat` et un test `fio` sur un volume dédié, pas sur un fichier en cache.
+<!-- DETAIL:FIN -->

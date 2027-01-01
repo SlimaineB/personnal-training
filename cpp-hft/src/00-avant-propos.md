@@ -1,5 +1,19 @@
 # Avant-propos : mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours est un tutoriel complet de **C et C++ orienté performance et trading haute fréquence (HFT)**. Il part de zéro pour les deux langages, puis construit progressivement les compétences d'ingénierie nécessaires à un chemin critique déterministe : maîtrise du modèle mémoire, cache et allocations, concurrence sans verrou, réseau et I/O, décodage binaire, carnet d'ordres, mesure de latence, build reproductible, CI/CD, benchmark, déploiement et exploitation. Le fil rouge est un **moteur de trading didactique** : un flux de market data binaire est décodé sans allocation, mis à jour dans un carnet compact, confronté à des règles de risque, transformé en décision et transmis dans un budget de latence mesuré. Chaque module ajoute une couche au moteur ou à son outillage. Le code présenté est volontairement autonome et compilable avec GCC ou Clang récents, sans dépendre d'un framework propriétaire.
+
+## Parcours du chapitre
+
+- Comment utiliser ce support
+- Parcours et travaux pratiques
+- Les principes directeurs
+- Ce que ce cours n'est pas
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours est un tutoriel complet de **C et C++ orienté performance et trading haute fréquence (HFT)**. Il part de zéro pour les deux langages, puis construit progressivement les compétences d'ingénierie nécessaires à un chemin critique déterministe : maîtrise du modèle mémoire, cache et allocations, concurrence sans verrou, réseau et I/O, décodage binaire, carnet d'ordres, mesure de latence, build reproductible, CI/CD, benchmark, déploiement et exploitation.
 
 Le fil rouge est un **moteur de trading didactique** : un flux de market data binaire est décodé sans allocation, mis à jour dans un carnet compact, confronté à des règles de risque, transformé en décision et transmis dans un budget de latence mesuré. Chaque module ajoute une couche au moteur ou à son outillage. Le code présenté est volontairement autonome et compilable avec GCC ou Clang récents, sans dépendre d'un framework propriétaire.
@@ -53,3 +67,4 @@ Les annexes contiennent un glossaire (A), des checklists de revue et de producti
 ## Ce que ce cours n'est pas
 
 Ce n'est pas un cours de finance quantitative ni une garantie de rentabilité : les stratégies, signaux et règles de risque sont simplifiés pour se concentrer sur l'ingénierie. Ce n'est pas non plus une introduction à un fournisseur de marché ou à une API propriétaire : les exemples utilisent des formats binaires génériques inspirés de SBE/ITCH/FIX et des sockets POSIX. Enfin, ce n'est pas un manuel de « micro-optimisation magique » : les gains durables viennent de la suppression des allocations, défauts de page, copies, verrous, appels système, branches imprévisibles et mesures biaisées.
+<!-- DETAIL:FIN -->

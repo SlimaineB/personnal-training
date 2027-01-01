@@ -1,5 +1,108 @@
 # Module 10 : Concevoir et exploiter un chemin critique HFT
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un chemin critique HFT n'est pas une collection de micro-optimisations : c'est une **architecture** où chaque étage a un propriétaire, un budget de latence, un mode de défaillance et une mesure. Le flux entrant doit arriver avec un horodatage fiable, être décodé sans allocation, mettre à jour un carnet cohérent, déclencher une décision bornée, passer un contrôle de risque, puis sortir avec une latence maîtrisée. Les techniques des chapitres précédents (localité, NUMA, isolation, pages géantes, anneaux sans verrou, fréquence stable) ne prennent leur sens qu'intégrées dans cette chaîne et validées de bout en bout.
+
+## 2. L'intuition
+
+> **À retenir** : un chemin critique se conçoit par budget d'étages mesurés et marges de queue ; le hot path est court, sans allocation ni I/O, avec un écrivain par donnée et des files bornées à politique explicite ; chaud et froid sont séparés par des canaux sans verrou ; le kernel bypass et les optimisations se choisissent par la mesure ; et un audit reproductible, une exploitation supervisée et une revalidation après chaque changement font partie de l'architecture.
+
+## 3. La construction mentale
+
+![Méthode de diagnostic en cinq étapes](assets/diagrams/diagnostic-latence-cpu.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **11.1 Du besoin métier au budget tick-to-trade**
+- **11.2 Architecture de référence et choix techniques**
+- **11.3 Audit serveur, exploitation et validation**
+- **11.4 Pièges et synthèse**
+
+## 4. Le mécanisme réel
+
+### 11.1 Du besoin métier au budget tick-to-trade
+
+Une exigence « nous voulons être rapides » n'est pas une spécification. Il faut des cibles mesurables : latence par exemple p50 ≤ 5 µs, p99 ≤ 20 µs, p99.9 ≤ 100 µs pour le **tick-to-trade** (de la réception d'un message de marché à l'envoi de l'ordre), débit en messages par seconde en pointe, taille des rafales, taux de pics, perte de messages tolérée, reprise après incident, réconciliation, contraintes de coût et de colocation. Ces chiffres sont des exemples : la faisabilité dépend du matériel, du réseau, du venue, du protocole et du budget. Ne confondez pas le tick-to-trade avec l'**order-to-ack**, qui inclut l'aller-retour réseau et la file de la bourse et se compte en dizaines ou centaines de microsecondes.
+
+Décomposons la chaîne en étages budgétés : (1) **réseau physique** : fibre, switch, câblage, distance (la lumière parcourt environ 5 µs par kilomètre dans la fibre, et le switch ajoute sa latence) ; (2) **réception NIC** : DMA, classification, horodatage matériel, PCIe, pilote, coalescence ; (3) **décodage** : parsing du protocole binaire (ITCH/OUCH, SBE, FIX binaire), branches, copies, allocations ; (4) **carnet et état** : mise à jour du carnet, indexation, localité, cohérence ; (5) **signal et décision** : calcul, règles, branches, pré-calcul ; (6) **risque pré-trade** : contrôles en ligne minimaux ; (7) **émission**, encodage dans un buffer pré-alloué, envoi, `sendmmsg`/TX ring ou kernel bypass ; (8) **journalisation**, audit et persistance hors hot path.
+
+Le budget se construit de bas en haut avec des mesures, puis on ajoute des marges. Exemple chiffré : réception médiane 400 ns / p99 900 ns ; décodage 350 ns / 1 200 ns ; carnet 500 ns / 1 500 ns ; décision 250 ns / 600 ns ; risque 100 ns / 300 ns ; émission 450 ns / 1 100 ns. La somme des médianes vaut 2 050 ns ; la somme des p99 vaut 5 600 ns. Cette somme des p99 est une borne pessimiste si les queues sont indépendantes et une borne supérieure si elles sont parfaitement corrélées ; la réalité se mesure de bout en bout. Pour une cible p99.9 de 20 µs, il reste environ 14 µs de marge au-dessus de la somme des p99 pour absorber les événements rares (IRQ, défaut de page, rafale). Si le bout en bout montre 35 µs alors que les étages totalisent 5,6 µs, l'écart désigne un événement non comptabilisé : attente dans une file, réveil, migration, I/O ou biais de mesure. Le budget devient alors un outil de diagnostic.
+
+### 11.2 Architecture de référence et choix techniques
+
+Les principes d'une architecture de référence sont stables. **Un thread propriétaire par flux de données** (par instrument, par livre ou par shard), épinglé sur un cœur isolé, avec ses buffers locaux au bon nœud NUMA. **Pipeline par messages** : chaque étage reçoit, traite et transmet par une file bornée dont la politique de saturation est explicite (bloquer, abandonner le plus ancien, rejeter le nouveau, passer en mode sûr). **Séparation chaud/froid** : le hot path ne fait que le strict nécessaire ; persistance, télémétrie, réconciliation, logs, reprises et calculs lourds vivent sur d'autres cœurs, reliés par des anneaux SPSC. **Pré-allocation et pools** : tout est réservé, initialisé et touché au démarrage ; aucun `malloc`, `mmap`, `munmap`, `fork`, exception ou I/O dans le hot path. **Zéro copie** autant que possible, avec des messages qui pointent dans les buffers reçus ou des pools et une propriété claire. **Un écrivain par donnée** : carnets et positions mis à jour par un seul thread, les autres recevant mises à jour ou snapshots. **Contrôle simple** : branches prévisibles, pas de chaîne de conditions complexes, tables de dispatch si elles sont mesurées. **Dégradation contrôlée** : file pleine, donnée manquante, échec de risque : on sait quoi faire sans bloquer le pipeline. **Reprise et cohérence** : journal d'entrée/sortie, numéros de séquence, snapshots, réconciliation ; la latence ne doit pas sacrifier la correction. **Observabilité hors chemin** : compteurs par cœur agrégés, traces échantillonnées, jamais de log synchrone dans le hot path.
+
+Chaque principe a un coût. Un étage de pipeline ajoute une file, une copie ou un déplacement, et une attente ; si le consommateur poll, cela coûte quelques dizaines à quelques centaines de nanosecondes par étage ; s'il dort et est réveillé, cela monte en microsecondes et devient variable. Gardez donc peu d'étages sur le chemin critique. Augmenter la taille d'une file repousse la saturation mais augmente la latence de queue et l'empreinte cache : préférez une file courte avec une politique de rejet ou de dégradation explicite. La séparation chaud/froid pose la question de l'audit : si l'anneau de log est plein, attendre réintroduit la dépendance à l'I/O ; abandonner accepte une perte d'audit qu'il faut documenter. De même, la réconciliation des positions et la reprise après incident ne sont pas des détails hors performance : un système qui perd un message ou applique deux fois un ordre pour gagner quelques microsecondes crée un risque financier bien supérieur à un pic de latence.
+
+Le **kernel bypass** (DPDK, AF_XDP zéro-copie, Onload/ef_vi, RDMA/RoCE, modes de polling des pilotes) réduit interruptions et copies, mais ajoute des contraintes matérielles (NIC compatible, IOMMU, huge pages, cœurs épinglés), de la complexité et des compétences d'exploitation. Une pile noyau bien réglée (IRQ steering, `SO_BUSY_POLL`, `io_uring`, buffers adaptés) suffit souvent ; le choix se fait par la mesure et la maîtrise opérationnelle, pas par la mode. Une NIC programmable ou un FPGA peut réduire encore, au prix d'un autre cycle de développement et de validation. Enfin, **colocation et temps** : la distance au matching engine et le switch comptent souvent plus que des micro-optimisations logicielles ; synchronisez les horloges (PTP, GPS, PPS), documentez la précision et sachez à quel point du chemin le timestamp est pris.
+
+### 11.3 Audit serveur, exploitation et validation
+
+Le **TP 6** demande un audit reproductible d'un serveur de test et un budget tick-to-trade mesuré. L'audit couvre cinq volets : inventaire matériel et firmware (CPU, cœurs, SMT, sockets, NUMA, PCIe de la NIC, BIOS, microcode, mitigations, `cmdline`) ; configuration système (governor, turbo, C-states, THP, `numa_balancing`, swap, HugePages, IRQ, SMT) avec écarts par rapport à la cible ; isolation et bruit (`/proc/interrupts`, `/proc/softirqs`, `cyclictest`, kthreads par cœur) ; mesure du pipeline par étage et de bout en bout sur trente minutes avec charges calme, nominale et rafale, en corrigeant la coordinated omission ; et rapport de deux à quatre pages avec résumé, topologie, tableau cible/réel, budget, analyse des queues, recommandations priorisées et limites. Le rapport doit être reproductible par un tiers avec les commandes fournies, conserver les données brutes ou les histogrammes, et ne jamais affirmer une optimisation sans mesure.
+
+L'**exploitation** prolonge la conception : déploiement versionné des réglages (BIOS, noyau, `cmdline`, profils `tuned`, affinités, IRQ), supervision hors hot path, alertes sur la queue et les pertes, tests de charge avant mise en production, injection de pannes et procédure de rollback. Un incident de latence se traite avec le runbook : vérifier d'abord la charge et la fréquence, puis les IRQ et kthreads sur le cœur critique, les migrations et context switches, les pertes réseau et les files, les défauts de page et shootdowns, les logs noyau et la télémétrie, avant de modifier la configuration. Chaque changement de BIOS, de microcode, de noyau ou de bibliothèque exige de relire la baseline : les performances ne sont pas une propriété acquise.
+
+### 11.4 Pièges et synthèse
+
+Les pièges de bout en bout : optimiser un étage déjà rapide alors que la file se forme ailleurs ; empiler des réglages sans hypothèse ni mesure ; augmenter les files pour masquer un producteur trop lent ; logger ou allouer dans le hot path « juste pour déboguer » et laisser le code en production ; mesurer le p50 et découvrir un p99.9 catastrophique ; confondre tick-to-trade et order-to-ack ; oublier la coordinated omission ; désactiver une mitigation ou le turbo sans documenter le risque et sans re-mesurer ; croire qu'une architecture rapide est exploitable sans observabilité ni reprise ; ou négliger la réconciliation des positions. Un système HFT réussi est celui dont on peut expliquer chaque microseconde par un mécanisme, mesurer chaque étage, borner la queue, et revenir à un état sûr quand quelque chose dévie.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Traduire une exigence de latence en budget temps par étage (tick-to-trade) et en choix d'architecture.
+- Concevoir un pipeline déterministe : ingestion, décodage, carnet, décision, risque, émission, journalisation.
+- Réaliser un audit serveur complet et un budget tick-to-trade mesuré sur une machine de test.
+- Organiser le déploiement, l'exploitation et la supervision sans polluer le hot path.
+- Préparer la suite : TP 6 (audit + budget), examen final.
+
+**Mise en pratique guidée**
+
+- **10.3 TP 6 : Audit serveur et budget tick-to-trade** — produire un rapport d'audit reproductible d'un serveur de test et un budget de latence tick-to-trade mesuré, avec les commandes et les résultats.
+  - Étapes : Script d'audit et budget prêts à copier
+
+## 6. La vérification
+
+1. Pourquoi un budget de latence doit-il être mesuré étage par étage plutôt que global ?
+2. Quels éléments du hot path doivent être absolument pré-alloués ou pré-touchés, et pourquoi ?
+3. Pourquoi la journalisation synchrone dans le thread critique est-elle une mauvaise idée ?
+4. Quels compromis implique le kernel bypass, et comment décider s'il est pertinent ?
+5. Pourquoi la colocation et le choix du switch peuvent-ils dominer les optimisations logicielles ?
+6. Que doit contenir un rapport d'audit pour être reproductible ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'un budget global ne dit pas où agir :
+    - La décomposition identifie l'étage dominant, les pics et les leviers, et permet de valider chaque hypothèse par la mesure.
+
+2. Buffers, files, structures de carnet, pools, pages de sortie, journaux :
+    - Pour éviter les défauts de page, allocations, `mmap`/`munmap`, TLB shootdowns, compaction et contention au moment critique.
+
+3. Parce que l'I/O, les verrous, les copies et les syscalls introduisent des latences imprévisibles et bloquent le thread critique :
+    - La journalisation doit être asynchrone, bufferisée, hors hot path, avec récupération et durabilité gérées séparément.
+
+4. Il réduit les interruptions, copies et couches noyau, mais impose du matériel/pilotes compatibles, plus de complexité, des contraintes d'isolation (huge pages, IOMMU, CPU pinnés) et des compétences d'exploitation
+    - Il se justifie par un gain mesuré et une maîtrise opérationnelle.
+
+5. Parce que la latence de propagation et de commutation est un plancher physique que le logiciel ne peut pas réduire :
+    - Être plus proche du venue et sur un switch à faible latence peut dominer des gains de quelques microsecondes dans le code.
+
+6. L'inventaire matériel/firmware, la configuration système, la topologie, les commandes exécutées, la charge et la durée, les résultats détaillés (distributions, compteurs), les limites et les recommandations, le tout daté et versionné.
+
+
+> **À retenir**
+> - **Un budget mesuré, pas une intuition** : chaque étage, chaque pic, chaque marge.
+> - **Hot path minimal et pré-alloué** ; tout le reste (logs, supervision, persistance) sur des chemins et des cœurs dédiés.
+> - **La correction et la reprise** font partie du système ; la latence ne justifie pas de perdre des messages ou de fausser les positions.
+> - **Le réseau et la colocation** fixent souvent le plancher ; optimisez le logiciel en connaissance de cause.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Traduire une exigence de latence en budget temps par étage (tick-to-trade) et en choix d'architecture.
@@ -274,3 +377,4 @@ Le TP 6 clôt la partie pratique ; l'examen final propose des études de cas et 
 > - **Hot path minimal et pré-alloué** ; tout le reste (logs, supervision, persistance) sur des chemins et des cœurs dédiés.
 > - **La correction et la reprise** font partie du système ; la latence ne justifie pas de perdre des messages ou de fausser les positions.
 > - **Le réseau et la colocation** fixent souvent le plancher ; optimisez le logiciel en connaissance de cause.
+<!-- DETAIL:FIN -->

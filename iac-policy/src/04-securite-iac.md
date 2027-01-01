@@ -1,5 +1,113 @@
 # Module 4 : Sécuriser la chaîne IaC
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+La chaîne IaC est un système distribué : dépôt, CI, runners, identités cloud, état, plans, fournisseurs et modules. La sécuriser revient à réduire la surface d'attaque à chaque maillon, à supprimer les secrets longue durée et à produire une preuve pour chaque changement. Ce module décrit les menaces, la protection des secrets, l'identité OIDC, la séparation plan/approbation/apply et la détection de dérive.
+
+## 2. L'intuition
+
+> **À retenir** : La sécurité de la chaîne IaC repose sur la réduction des privilèges, l'élimination des secrets longue durée et la preuve par le hash du plan. OIDC remplace les clés statiques avec des rôles et des sujets étroits. L'état et les plans sont des secrets à chiffrer, restreindre et purger. L'approbation porte sur un plan exact, pas sur une branche. La dérive se détecte en lecture seule et se réconcilie par le chemin normal.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Sécuriser la chaîne IaC](assets/parcours/04-securite-iac.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Modèle de menace et principes de conception**
+- **4.2 Secrets et état : ce qui fuit, où et comment**
+- **4.3 OIDC en CI : identités courtes et rôles séparés**
+- **4.4 Plan, approbation, apply et dérive**
+- **4.5 Pièges et gestes du TP 3**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:oidc-jwt -->
+
+### 4.1 Modèle de menace et principes de conception
+
+Les scénarios réalistes sont plus utiles que les catégories abstraites. Un **contributeur compromis** pousse un changement qui ouvre un groupe de sécurité ou crée un rôle administrateur : la réponse combine revue obligatoire, propriétaires de code sur les dossiers sensibles, protection de branche et politiques sur le plan. Une **pull request malveillante** modifie le workflow de CI pour exfiltrer un secret : la réponse passe par la revue des workflows, des permissions minimales par job, des environnements protégés et des actions épinglées par SHA. Un **runner compromis** exécute du code arbitraire et lit l'état : on isole les runners, on n'expose pas de secrets aux jobs de PR non approuvés et on limite l'identité à la lecture.
+
+D'autres scénarios complètent le tableau. Une **clé statique volée** dans un dépôt ou un journal donne un accès persistant : on la remplace par OIDC, on supprime les clés longue durée et on détecte les usages anormaux. Un **état exfiltré** expose des chaînes de connexion et des secrets : chiffrement, politique de bucket stricte, accès journalisé et détection. Un **plan altéré** avant application contourne l'approbation : hash du plan, stockage restreint, signature ou attestation, application dans un environnement protégé. Une **dérive silencieuse** modifie une règle manuellement : planning de dérive, alerte et rapprochement avec les tickets. Une **supply chain compromise** via un module ou un fournisseur malveillant : épinglage, lock file, miroir interne, revue et vérification des signatures. Un **bypass de politique** consiste à appliquer sans exécuter les contrôles : politique dans un job obligatoire, échec bloquant, séparation des rôles et audit.
+
+Les principes de conception découlent de ces scénarios. Moindre privilège : chaque job et chaque rôle ne reçoit que les droits nécessaires. Séparation des devoirs : personne ne doit pouvoir écrire, approuver et appliquer seul un changement critique. Défense en profondeur : la protection de branche, la CI, l'identité, les politiques et les garde-fous cloud sont complémentaires. Zéro confiance dans le contenu : tout artefact est vérifié, toute dépendance est épinglée. Traçabilité : chaque changement est relié à une identité, un commit, un plan, une approbation et un résultat. Réponse à incident : les accès temporaires, les workflows et les rôles peuvent être révoqués rapidement.
+
+Une analogie de salle des marchés aide à mémoriser : le dépôt est le registre des ordres, la CI est le trader, l'état est le portefeuille, les rôles cloud sont les limites de position. Si tout le monde partage le même badge et la même clé, une erreur en recherche peut se propager jusqu'à l'exécution sans barrière. OIDC remet un badge nominatif à durée courte, la séparation plan/apply impose une double validation, et le chiffrement de l'état et des plans protège le portefeuille même si le stockage est compromis.
+
+### 4.2 Secrets et état : ce qui fuit, où et comment
+
+Un secret entre dans la chaîne par une variable, un fichier `.tfvars`, une data source, un coffre ou une sortie de ressource. Il peut ensuite atterrir à cinq endroits : le fichier d'état (attributs, mots de passe générés, résultats de data sources), le plan binaire et le plan JSON, les journaux de plan et d'application (surtout en mode debug ou dans les erreurs de fournisseur), les artefacts de CI (rapports, fichiers temporaires) et le dépôt Git (fichiers `.tfvars`, exemples, historique). La première bonne pratique est de ne pas faire entrer le secret dans l'état quand c'est possible : références à un coffre, ressources éphémères compatibles avec la version, identités gérées par la plateforme ou génération côté service. Quand le secret doit être géré par IaC, on chiffre l'état, on restreint les lectures et on prévoit la rotation.
+
+Le marquage `sensitive = true` réduit l'exposition à l'affichage, mais la valeur reste dans l'état si elle est utilisée par une ressource, et dans le plan binaire. Un fichier généré avec des permissions restreintes (`0600`) est mieux qu'un fichier lisible par tous, mais il doit aussi être ignoré par Git et jamais affiché dans un job. Un exemple chiffré : une base de données a un mot de passe de 32 caractères généré par IaC. Ce mot de passe apparaît dans l'état, dans le plan, dans la sauvegarde de l'état et peut-être dans les journaux. Faire tourner le mot de passe après une fuite ne suffit pas si d'anciennes versions de l'état restent lisibles avec l'ancienne valeur : il faut aussi purger ou rechiffrer les versions, ou définir une rétention courte et un accès audité.
+
+Avec Terraform open source, le chiffrement natif de l'état n'existe pas : on s'appuie sur le chiffrement côté backend (S3 SSE-KMS, GCS CMEK, Azure) et on traite le plan comme un secret d'artefact, avec stockage chiffré, rétention courte et accès restreint. Avec OpenTofu, on configure le chiffrement de l'état et du plan avec `enforced = true`, la clé venant d'un KMS ou d'un coffre. Dans les deux cas, la sauvegarde et les versions de l'état font partie du périmètre de protection, car un ancien état peut contenir un secret retiré depuis du code.
+
+La détection est utile mais ne remplace pas la prévention. Scanner le dépôt et son historique avec un outil comme gitleaks ou trufflehog permet de repérer des secrets accidentels, mais un secret poussé une fois est considéré comme compromis et doit être tourné. Les erreurs fréquentes sont le fichier `.tfvars` commité « pour partager la configuration », le plan JSON publié en artefact public pour faciliter le débogage, la sortie de module non sensible qui contient un jeton, et le secret passé en variable de workflow non protégée. La règle opérationnelle est simple : aucun secret en clair dans le dépôt, aucun secret dans un artefact public, et un coffre avec journalisation et rotation pour les secrets que la plateforme doit manipuler.
+
+### 4.3 OIDC en CI : identités courtes et rôles séparés
+
+OIDC (OpenID Connect) permet à un job de CI de présenter un jeton signé, à courte durée, à un fournisseur cloud qui délivre en échange des identifiants temporaires pour un rôle. Sur GitHub Actions, le job demande ce jeton avec la permission `id-token: write` ; le jeton contient des revendications comme l'émetteur (`iss`), l'audience (`aud`), le sujet (`sub`), la référence Git et l'environnement. Le jeton GitHub Actions a une durée de vie très courte, de l'ordre de cinq minutes (`exp - iat` vaut 300 secondes) ; la session cloud qui en découle est configurée pour la durée minimale nécessaire, souvent 15 à 60 minutes pour un plan, plus seulement si un apply long l'exige.
+
+La **trust policy** (politique de confiance) est le cœur de la sécurité. Elle doit restreindre l'émetteur, l'audience et le sujet. Un sujet trop large comme `repo:organisation/*` ou une condition qui accepte n'importe quelle branche ou pull request permet à un dépôt ou un job compromis d'assumer le rôle. Un bon modèle utilise deux rôles distincts : un rôle de plan en lecture seule sur l'état et les ressources, et un rôle d'application avec des droits d'écriture limités par service et par environnement. Pour le rôle d'application, le sujet cible l'environnement protégé de production et une branche ou un tag autorisé. Les dépôts récents peuvent utiliser des sujets immuables incluant des identifiants : inspectez le jeton réel ou la documentation avant d'écrire la condition, sans recopier un exemple trouvé en ligne.
+
+Un exemple de politique de confiance commence par autoriser l'action `AssumeRoleWithWebIdentity` sur le fournisseur OIDC du compte, avec `aud` égal à l'audience du cloud et `sub` limité au dépôt et à l'environnement de plan. La politique ne doit pas contenir de joker sur les dépôts ni accepter une PR non approuvée. Côté workflow, on déclare les permissions minimales (`contents: read`, `id-token: write`) et on limite `id-token: write` au seul job qui en a besoin. Un workflow modèle sépare un job `plan` dans un environnement `iac-plan` et un job `apply` dans un environnement protégé `iac-prod`, avec des rôles différents, un artefact de plan téléchargé et une approbation éventuelle.
+
+Les erreurs classiques sont instructives. Donner `id-token: write` à tous les jobs, y compris à un job qui exécute du code d'une pull request non fiable, transforme cette PR en porte d'entrée vers le rôle cloud. Laisser le rôle de plan lire tous les secrets de l'organisation élargit inutilement le blast radius. Utiliser encore une clé d'accès statique stockée dans les secrets du dépôt maintient un secret longue durée à protéger, à tourner et à auditer. Enfin, oublier de vérifier la condition `sub` sur l'environnement permet à une branche de développement d'assumer le rôle de production. Un scénario chiffré : un jeton compromis d'une durée de 5 minutes donne une fenêtre d'attaque très courte, comparée à une clé statique valable des mois ; la rotation et la révocation deviennent des opérations normales plutôt que des crises.
+
+### 4.4 Plan, approbation, apply et dérive
+
+Pour qu'un plan ait valeur de preuve, il faut le produire dans un job sans droit d'écriture, l'analyser automatiquement (politiques sur le JSON de plan), le stocker de façon protégée, lier l'approbation à son empreinte et appliquer ce plan exact dans un job séparé, sans replanifier. Le hash SHA-256 identifie exactement le contenu approuvé. Si l'artefact est remplacé ou si le plan est recalculé, l'empreinte change et l'approbation devient invalide. Le chaînage typique est : plan chiffré et hashé, revue humaine et politiques, approbation enregistrée avec le hash, apply qui vérifie le hash et assume le rôle d'écriture, puis journal d'audit contenant commit, exécution, rôle, hash, approbateur et résultat.
+
+Un plan est une photo prise à un instant donné. Si l'état ou l'infrastructure change entre le plan et l'application, le plan peut être obsolète. On verrouille l'état, on garde une fenêtre courte entre plan et apply, et si nécessaire on relance un plan et une approbation. Appliquer un plan enregistré ne refait pas un rafraîchissement complet comme un plan frais : c'est précisément ce qui garantit que ce qui est appliqué est ce qui a été revu, mais cela exige une discipline sur la fraîcheur et le verrouillage. Un exemple concret : un plan approuvé à 10 h 00 est appliqué à 10 h 20 ; entre-temps, un autre changement a modifié une règle de pare-feu. L'application du plan ancien peut échouer ou écraser le changement ; la bonne réponse est de relancer le plan et la revue, pas de forcer.
+
+La **détection de dérive** s'appuie sur un job planifié en lecture seule qui exécute un plan avec `-detailed-exitcode`. Le code `0` signifie aucun changement, `2` signale une dérive ou un changement, `1` une erreur. L'option `-lock=false` évite de prendre le verrou pour une planification de lecture, à condition que le backend et le rôle le permettent. Le job n'applique rien automatiquement : il alerte et crée un ticket. Une dérive peut être légitime (action d'urgence documentée) ou dangereuse (modification manuelle non autorisée) ; dans les deux cas, elle est qualifiée, contenue si nécessaire, puis réconciliée par le chemin normal (code, revue, plan, approbation) ou par restauration de l'état désiré. Un drift qui applique tout seul annule les mesures d'urgence et casse la confiance dans le code.
+
+La chaîne d'approvisionnement complète cette défense. On épingle les fournisseurs par contrainte et lock file, les modules par tag ou commit, les images et actions de CI par empreinte ou SHA. On utilise un miroir interne pour les fournisseurs et modules si la politique l'exige, on vérifie les signatures quand le registre les fournit et on relit les changements de version. Un module communautaire peut contenir des ressources inattendues ou exfiltrer des données via un fournisseur malveillant : préférez des modules internes revus ou des modules publics épinglés après audit. Pour un fonds, la question à poser avant d'accepter une dépendance est simple : que se passe-t-il si elle est compromise demain, et comment le détecte-t-on ?
+
+### 4.5 Pièges et gestes du TP 3
+
+Le TP 3 construit un pipeline local sécurisé : plan chiffré, approbation liée au hash, application du plan exact, détection de dérive et journal d'audit. L'intérêt est de manipuler les mécanismes sans compte cloud payant : on simule les rôles, on hache l'artefact, on vérifie l'approbation et on provoque une dérive contrôlée. Les gestes à acquérir sont la sauvegarde avant manipulation, la vérification du hash, la lecture des codes de sortie et la conservation des journaux sans secrets.
+
+Les pièges sont nombreux. Committer un fichier `.tfvars` ou un plan JSON. Croire que `sensitive = true` chiffre. Donner `id-token: write` à tous les jobs ou utiliser un sujet OIDC trop large. Replanifier pendant l'apply et croire que l'approbation couvre le nouveau plan. Approuver une branche plutôt qu'un hash de plan. Laisser un rôle unique lire et écrire tous les environnements. Stocker le plan dans un artefact public ou avec une rétention de 90 jours. Détecter la dérive puis lancer un apply correctif sans revue. Enfin, oublier de scanner l'historique Git après une fuite, ou considérer qu'un secret supprimé du dernier commit est sûr.
+
+Un exemple de bonne pratique : un job de plan s'exécute avec le rôle en lecture, produit `tfplan` et `plan.json`, calcule le SHA-256 et publie l'empreinte dans le commentaire de la pull request. Les politiques Rego évaluent `plan.json` avant l'approbation. Un humain approuve l'empreinte. Le job d'application télécharge l'artefact, recalcule le hash, vérifie qu'il correspond à l'approbation, assume le rôle d'écriture et applique `tfplan`. Le journal conserve le commit, l'exécution, le hash, l'identité de l'approbateur et le résultat. En cas d'écart, l'application s'arrête et aucune ressource n'est modifiée.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Modéliser les menaces d'une chaîne IaC : dépôt, CI, identités, état, plan, providers et modules.
+- Protéger l'état et les secrets, et éviter que des valeurs sensibles fuient dans Git, les logs ou les artifacts.
+- Remplacer les clés statiques par OIDC et des sessions courtes, avec des rôles distincts pour plan, apply et drift.
+- Séparer plan et apply, approuver l'artifact exact, analyser le plan et détecter la dérive.
+- Réaliser le TP 3 : pipeline local avec plan chiffré, approval lié au hash, drift et journal d'audit.
+
+**Mise en pratique guidée**
+
+- **4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit** — simuler localement une chaîne où le plan est chiffré, analysé et approuvé par hash, où l'apply refuse un plan non approuvé, où le drift est détecté et où chaque étape produit une trace d'audit. Le TP n'utilise aucun compte cloud ; les workflows et politiques IAM fournis sont des modèles à adapter.
+  - Étapes : Étape 1 : Initialiser le lab · Étape 2 : Écrire les scripts de plan, d'apply et de drift · Étape 3 : Exécuter le chemin nominal et les cas négatifs · Étape 4 : Drift et audit
+
+## 6. La vérification
+
+1. Pourquoi `sensitive = true` ne protège-t-il pas un secret à lui seul ? Citez trois endroits où la valeur peut subsister.
+2. Un workflow GitHub Actions utilise une clé d'accès AWS stockée dans les secrets du dépôt. Quels risques cela crée-t-il et comment migrer vers OIDC avec deux rôles ?
+3. Pourquoi l'apply doit-il consommer un plan enregistré plutôt que replanifier, et quelles précautions rendent cette approche fiable ?
+4. Que signifie le code de sortie 2 de `tofu plan -detailed-exitcode` ? Un job de drift doit-il appliquer automatiquement ? Justifiez.
+5. Comment un attaquant pourrait-il modifier un plan entre le job de plan et le job d'apply, et quels contrôles réduisent ce risque ?
+
+<details><summary>Réponses</summary>
+
+1. `sensitive = true` masque l'affichage mais ne chiffre ni ne supprime la valeur : elle reste dans le fichier d'état (souvent en clair si l'état n'est pas chiffré), dans le plan binaire et le JSON de plan, et potentiellement dans les logs, les artifacts de CI ou les fichiers générés. Elle peut aussi subsister dans d'anciennes versions de l'état ou dans l'historique Git si elle a été commitée. Il faut chiffrer l'état et le plan, éviter de faire entrer le secret dans l'état, restreindre les artefacts et les logs, et tourner le secret s'il a fuité.
+2. Une clé statique longue durée peut être volée depuis le dépôt, les logs, un job compromis ou un poste, et reste valide jusqu'à révocation ; elle n'est pas liée à un dépôt, une branche ou un environnement. On migre en supprimant la clé, en créant un provider OIDC et deux rôles (plan en lecture, apply en écriture limitée) dont la trust policy restreint `aud` et `sub` au dépôt et à l'environnement protégé, puis en donnant `id-token: write` uniquement aux jobs concernés et en supprimant les secrets AWS statiques.
+3. Le plan enregistré représente exactement les actions revues et approuvées ; replanifier dans le job d'apply pourrait inclure des changements non revus survenus entre-temps. Pour que ce soit fiable, il faut verrouiller l'état, garder une fenêtre courte, lier l'approbation au hash du plan, protéger l'artifact contre la substitution, vérifier la fraîcheur et relancer un plan et une approbation si l'état ou le code a changé. Le plan ne doit pas être considéré comme une garantie si l'infrastructure a dérivé ; d'où la détection de drift et la surveillance.
+4. Le code 2 signifie que le plan a trouvé des changements à appliquer (ou une dérive) ; 0 signifie aucun changement, 1 une erreur. Non, un job de drift ne doit pas appliquer automatiquement : une dérive peut être légitime ou provenir d'une action d'urgence, et l'appliquer sans revue peut annuler une mesure ou créer un incident. Il doit alerter, créer un ticket, rapprocher l'écart du code et de l'état, puis suivre le processus normal de plan/approbation/apply.
+5. L'attaquant peut remplacer l'artifact dans le stockage CI, modifier le job d'apply, injecter un plan différent via un artefact homonyme ou exploiter un job non isolé. Les contrôles sont le hash vérifié dans l'apply (et idéalement une signature/attestation de provenance), un stockage d'artefacts restreint et chiffré, des permissions minimales, des environnements protégés avec approbation, des workflows revus et épinglés par SHA, et l'audit des accès et des téléchargements d'artifacts.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Modéliser les menaces d'une chaîne IaC : dépôt, CI, identités, état, plan, providers et modules.
@@ -480,3 +588,4 @@ rm -rf infra/.terraform infra/terraform.tfstate* infra/generated-* artifacts \
 5. L'attaquant peut remplacer l'artifact dans le stockage CI, modifier le job d'apply, injecter un plan différent via un artefact homonyme ou exploiter un job non isolé. Les contrôles sont le hash vérifié dans l'apply (et idéalement une signature/attestation de provenance), un stockage d'artefacts restreint et chiffré, des permissions minimales, des environnements protégés avec approbation, des workflows revus et épinglés par SHA, et l'audit des accès et des téléchargements d'artifacts.
 
 </details>
+<!-- DETAIL:FIN -->

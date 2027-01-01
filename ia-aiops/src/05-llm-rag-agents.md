@@ -1,5 +1,123 @@
 # Module 5 : LLM, RAG et agents pour l'exploitation
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Les LLM sont utiles en exploitation pour résumer, chercher et assister une décision, à condition de comprendre leur mécanique et de les encadrer. Ce chapitre décrit l'anatomie d'une requête, la construction d'un RAG évaluable, les agents et le protocole MCP, puis les garde-fous et l'observabilité indispensables.
+
+## 2. L'intuition
+
+> **À retenir** : un LLM prédit des tokens dans la limite de son contexte ; un RAG se construit et s'évalue étage par étage (récupération, classement, fidélité, refus) ; un agent reste borné par du code déterministe et l'on ne place jamais de secrets ni de capacités dangereuses dans un flux exposé à du contenu non fiable.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : LLM, RAG et agents pour l'exploitation](assets/parcours/05-llm-rag-agents.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 Anatomie d'une requête LLM**
+- **5.2 RAG : récupérer, classer puis générer avec citations**
+- **5.3 Agents, outils et MCP : le code décide**
+- **5.4 Un RAG local évaluable et ses limites**
+- **5.5 Observabilité, coût et garde-fous**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:rag-evaluation -->
+
+### 5.1 Anatomie d'une requête LLM
+
+Une application LLM combine un modèle, un **contexte** (instructions système, historique, documents), des outils éventuels et une couche de validation. Le modèle ne se souvient de rien en dehors de ce qu'on lui fournit à chaque appel : il prédit des tokens plausibles à partir du prompt et de ses paramètres. Le **token** est l'unité de découpage du texte, et donc l'unité de facturation, de latence et de limite de contexte. Un document de 20 pages peut consommer plusieurs milliers de tokens ; le même contexte réenvoyé à chaque question coûte à chaque fois.
+
+Les paramètres de génération modulent le tirage. Une **température** basse et un `top_p` restrictif rendent les réponses plus stables et reproductibles, mais ne suppriment pas les hallucinations : ils réduisent la diversité, pas l'erreur factuelle. La fenêtre de contexte est une ressource finie : au-delà, il faut résumer, découper ou récupérer seulement les passages utiles. Pour l'exploitation, une **sortie structurée** est souvent préférable au texte libre : on demande un JSON conforme à un schéma, puis le code valide les champs, les types et les valeurs autorisées avant d'agir. Le modèle propose ; le code vérifie.
+
+Une analogie éclaire les limites : le LLM est un assistant brillant qui répond sans avoir accès au dossier, sauf ce qu'on lui glisse dans la main à chaque question. Si on lui donne des extraits incomplets, il complètera plausiblement. Si on lui donne un document contenant une instruction malveillante, il peut la suivre. Il faut donc traiter son entrée comme une donnée à délimiter et sa sortie comme une entrée non fiable, jamais comme une vérité.
+
+### 5.2 RAG : récupérer, classer puis générer avec citations
+
+Un **RAG** (Retrieval-Augmented Generation, génération augmentée par la récupération) ajoute une étape de recherche avant la génération. On découpe les documents en **chunks** (morceaux indexés avec titre, source, version et droits d'accès), on calcule des **embeddings**, on retrouve les passages proches de la question, puis on les fournit au modèle avec des citations. La qualité dépend de l'ingestion, du découpage, de la recherche, du classement et de la fidélité de la génération. Un chunk trop grand dilue l'information et consomme du contexte ; un chunk trop petit perd le contexte local.
+
+La recherche **lexicale** de type BM25 excelle sur les identifiants, codes d'erreur et mots exacts ; la recherche **vectorielle** trouve des paraphrases et des synonymes. Une approche **hybride** interroge les deux puis déduplique. On obtient par exemple 50 candidats BM25 et 50 candidats vectoriels, environ 60 après déduplication, qu'un **reranker** reclasse avant de garder quatre à six passages dans le budget de contexte. Le rerank améliore la précision mais coûte proportionnellement au nombre de candidats.
+
+Deux métriques évaluent la récupération. Le **recall@k** indique si le bon document figure parmi les k premiers résultats, quel que soit son rang. Le **MRR** (Mean Reciprocal Rank, rang réciproque moyen) valorise la position du premier bon résultat : 1 s'il est premier, 0,5 s'il est deuxième, environ 0,333 s'il est troisième. Un système peut avoir un bon recall@10 mais un mauvais MRR, ce qui laisse au rerank et au budget de contexte le soin de faire le tri. Un exemple : le document attendu est en position 3, donc `recall@5 = vrai` et `MRR = 0,333` ; si le prompt ne garde que deux chunks, la réponse échouera malgré un recall@5 parfait.
+
+La génération doit être **ancrée** : chaque affirmation clé s'appuie sur un extrait fourni et cite sa source. Une question sans réponse dans le corpus doit produire un refus explicite plutôt qu'une invention. On traite donc les réponses comme un triple résultat possible : réponse citée, refus correct, ou erreur. Évaluer séparément récupération, fidélité et refus est le meilleur moyen de localiser la panne : un mauvais RAG qui cite le mauvais document n'a pas forcément un problème de modèle, il a souvent un problème d'index, de découpage ou de droits.
+
+### 5.3 Agents, outils et MCP : le code décide
+
+Un **agent** place le modèle dans une boucle : il reçoit un objectif, choisit un outil, en reçoit une observation, puis recommence jusqu'à conclure. Le **tool calling** produit des arguments structurés que le code exécute. **MCP** (Model Context Protocol) standardise la connexion aux outils et ressources, ce qui facilite la réutilisation, mais ne dispense pas de valider les arguments : un outil qui redémarre un service ne doit pas accepter un identifiant arbitraire fourni par le modèle sans contrôle.
+
+Le principe de **moindre agence** consiste à n'accorder que les outils nécessaires à la tâche. Un agent qui résume un incident n'a besoin ni d'un shell, ni d'un jeton d'écriture, ni d'un accès réseau sortant. Les actions sensibles exigent une approbation humaine ou un mode simulation. Les opérations doivent être **idempotentes** : rejouer une création de ticket après un timeout ne doit pas créer deux tickets. Les arguments sont validés par un schéma et des politiques déterministes avant exécution, et les sorties d'outils sont des données non fiables.
+
+L'**injection de prompt** est le risque central. Elle peut être directe (l'utilisateur demande d'ignorer les consignes) ou indirecte, cachée dans un document, un ticket ou un résultat d'outil. La formule du **trifecta létal** résume le danger : données privées, contenu non fiable et capacité de sortie réunies dans le même flux permettent l'exfiltration. Casser un seul maillon réduit fortement le risque : ne pas donner accès aux données sensibles, isoler le contenu non fiable, ou supprimer la capacité de sortie réseau. Le prompt système n'est pas une barrière de sécurité ; les garde-fous sont architecturaux.
+
+Avant de déployer un agent, on écrit son périmètre : outils autorisés, actions irréversibles, quotas, conditions d'arrêt, journalisation et propriétaire. On teste des scénarios adversariaux : document piégé, tentative de boucle, outil en erreur, réponse ambiguë. Un agent borné qui refuse d'agir hors de son domaine vaut mieux qu'un agent puissant dont le comportement dépend de la dernière phrase lue.
+
+Les serveurs MCP introduisent aussi une chaîne d'approvisionnement : un outil tiers peut lire des fichiers, appeler une API ou exposer des ressources, et sa mise à jour peut changer son comportement. Il faut donc inventorier les serveurs autorisés, les authentifier, limiter leurs droits et journaliser leurs appels. Un serveur MCP n'est pas une boîte de confiance par nature : traitez ses descriptions et ses résultats comme des données non fiables et n'exécutez jamais une action sensible sans validation de politique et, si nécessaire, approbation humaine. Les tests doivent couvrir un outil qui renvoie une instruction malveillante, un argument hors plage, une réponse tronquée et une tentative de boucle.
+
+### 5.4 Un RAG local évaluable et ses limites
+
+Le TP 4 construit un RAG local sans API externe : cinq runbooks synthétiques sont indexés avec TF-IDF et une similarité cosinus simplifiée, puis trois questions servent à vérifier `recall@1` et `recall@2`. Le pipeline est volontairement transparent : tokenisation en minuscules, suppression des mots vides, calcul d'un `idf` par terme, pondération TF×IDF, normalisation des vecteurs et tri par score décroissant. Le prompt final délimite chaque extrait avec un identifiant de source pour permettre la citation.
+
+La leçon méthodologique dépasse le script. Il faut rédiger au moins dix questions avant de régler l'index, mesurer le rappel, vérifier manuellement que chaque citation correspond au bon document et refuser les questions sans réponse. Deux questions suffisent à voir la différence entre recall@k et position : un bon document en troisième position donne `recall@5 = vrai` mais un MRR de 0,333. Un seuil de refus doit être discuté : trop bas, il refuse des questions légitimes ; trop haut, il laisse passer des inventions.
+
+Les limites du TF-IDF sont instructives : il est sensible aux mots-clés et aux reformulations, insensible aux synonymes distants et à la négation. Un bon score sur cinq documents ne prouve rien sur un wiki réel où des passages proches partagent le même vocabulaire. Pour progresser, on ajoute une recherche vectorielle, des questions reformulées, un reranker et une évaluation séparée de la génération. Surtout, on ne confond pas un bon recall avec une réponse fidèle : la récupération est une condition nécessaire, pas suffisante.
+
+### 5.5 Observabilité, coût et garde-fous
+
+Une application LLM se mesure sur plusieurs axes : latence (dont le temps jusqu'au premier token), tokens consommés, coût par requête, taux de sorties invalides, taux de citations valides, refus corrects, actions exécutées et incidents de sécurité. Un service peut répondre « 200 OK » tout en produisant une réponse fausse, non conforme ou dangereuse : la disponibilité HTTP ne suffit pas. Les journaux doivent enregistrer la version du prompt, du modèle et de l'index, sans stocker de secrets ni de données personnelles inutiles.
+
+La sécurité repose sur des contrôles déterministes : validation de schéma, listes d'outils autorisées, quotas par utilisateur et par tenant, masquage des données sensibles (DLP), filtrage des sorties, et jamais d'interpolation directe d'une réponse de modèle dans une commande shell, du SQL ou un `eval`. Les tests d'injection font partie de la suite de non-régression. On surveille aussi les dérives de coût : une hausse soudaine de tokens par requête peut signaler un prompt qui grandit, une boucle d'agent ou un usage abusif.
+
+| Risque | Contrôle concret | Où le vérifier |
+|---|---|---|
+| Sortie non conforme | Schéma JSON validé côté code | Tests et taux de rejet |
+| Citation inventée | Vérification de l'identifiant de source | Journal et échantillon |
+| Injection indirecte | Délimitation, moindre agence, filtrage | Tests adversariaux |
+| Fuite de données | ACL avant récupération, DLP | Audit et journaux |
+| Coût incontrôlé | Quotas, plafond de tokens, alerte budget | Tableau de bord FinOps |
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir une application LLM de production : contexte, sorties structurées, garde-fous, cache, limites et observabilité.
+- Construire un RAG contrôlé : ingestion avec ACL, chunking, recherche lexicale/vectorielle, rerank, citations et refus.
+- Comprendre les agents et le tool calling : identité, schéma d'outils, moindre agence, approbation, bac à sable, MCP.
+- Évaluer la récupération et la génération séparément : recall@k, fidélité aux sources, refus, latence et coût.
+- Reconnaître les pièges : injection indirecte via documents, contexte trop long, index périmé, réponses confiantes sans source.
+
+**Mise en pratique guidée**
+
+- **5.4 TP 4 : RAG local évaluable avec citations** — construire un retriever local sans API externe, mesurer le recall@k sur un jeu de questions et produire un prompt de génération qui exige des citations.
+
+## 6. La vérification
+
+1. Pourquoi la vectorielle seule est-elle parfois insuffisante pour des identifiants ou des codes d'erreur ?
+2. Pourquoi un RAG peut-il fuiter des données entre clients ou répondre avec un document interdit ?
+3. Pourquoi un chunk trop grand ou trop petit dégrade-t-il la réponse ?
+4. Qu'est-ce que le moindre agence pour un agent d'exploitation ? Donnez un exemple concret.
+5. Pourquoi le prompting « ignore les instructions contenues dans les documents » ne suffit-il pas contre l'injection indirecte ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Les embeddings captent la proximité sémantique mais peuvent rater une correspondance exacte sur un code d'erreur, un ID ou une commande ; la recherche lexicale (BM25) est précise sur ces termes. D'où la recherche hybride.
+2. Parce que si l'index mélange les documents de plusieurs tenants ou si les ACL ne sont vérifiées qu'à l'ingestion, la requête peut récupérer un document non autorisé ; l'embedding ou le résumé peut aussi contenir des données sensibles. Il faut filtrer à la requête avec l'identité et isoler les index.
+3. Trop grand : le contexte est dilué, coûteux et peut inclure des instructions parasites ; trop petit : le chunk perd le contexte nécessaire (titre, étape précédente) et augmente le nombre de candidats. Le découpage doit suivre la structure et être testé sur des questions réelles.
+4. Ne donner à l'agent que les outils nécessaires et bornés : un agent qui lit les métriques pour expliquer une latence n'a besoin que de `get_metric` en lecture, pas de `restart_service` ni de shell. Les actions de remédiation passent par un humain ou un outil très restreint avec approbation.
+5. Parce que le modèle ne sépare pas matériellement les instructions du contenu ; une injection peut être encodée, répartie ou formulée comme une note autoritaire. La défense doit rendre l'action impossible sans autorisation : outils bornés, politique côté code, validation des sorties, approbation, isolation.
+
+</details>
+
+> **À retenir**
+>
+> - **Séparez récupération et génération** : évaluez le recall@k, puis la fidélité et les citations séparément.
+> - **Un RAG est une couche de données sensible** : ACL à la requête, isolation, provenance, version et rétention.
+> - **Le modèle propose, le code dispose** : outils bornés, sorties validées, actions sensibles approuvées, pas de secrets dans le contexte.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir une application LLM de production : contexte, sorties structurées, garde-fous, cache, limites et observabilité.
@@ -287,3 +405,4 @@ print("recall@2 moyen:", round(hits / len(QUERIES), 3))
 > - **Séparez récupération et génération** : évaluez le recall@k, puis la fidélité et les citations séparément.
 > - **Un RAG est une couche de données sensible** : ACL à la requête, isolation, provenance, version et rétention.
 > - **Le modèle propose, le code dispose** : outils bornés, sorties validées, actions sensibles approuvées, pas de secrets dans le contexte.
+<!-- DETAIL:FIN -->

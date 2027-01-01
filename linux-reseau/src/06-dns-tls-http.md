@@ -1,5 +1,124 @@
 # Module 6 : DNS, TLS et HTTP de bout en bout
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Une requête web ou API traverse plusieurs couches avant le premier octet utile : résolution de nom, établissement TCP, handshake TLS, requête HTTP, traitement serveur. Confondre ces étapes fait perdre un temps considérable, car un échec DNS, TCP, TLS et HTTP ne se corrige pas au même endroit. Ce chapitre expose le rôle du DNS, les contrôles de TLS, les différences entre versions HTTP et une méthode de diagnostic ordonnée qui s'appuie sur les temps par phase.
+
+## 2. L'intuition
+
+> **À retenir** : diagnostiquez toujours DNS, TCP, TLS puis HTTP, avec une commande qui prouve chaque étape. `NXDOMAIN`, `SERVFAIL` et timeout sont trois échecs différents. TLS vérifie chaîne, SAN, dates et usages ; ne désactivez jamais la vérification en production. `curl -w` localise la phase lente mieux que n'importe quelle supposition.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : DNS, TLS et HTTP de bout en bout](assets/parcours/06-dns-tls-http.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 La résolution de noms sur Linux**
+- **6.2 TLS : identité, chiffrement et vérification**
+- **6.3 HTTP : versions, proxy et timeouts**
+- **6.4 Diagnostiquer DNS, TLS et HTTP dans l'ordre**
+- **6.5 Pièges et bonnes pratiques applicatives**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:pki-mtls -->
+
+### 6.1 La résolution de noms sur Linux
+
+Quand une application appelle `getaddrinfo()`, la glibc consulte `nsswitch.conf` (par exemple `hosts: files dns myhostname`), puis `/etc/hosts`, puis les résolveurs de `/etc/resolv.conf`. Avec systemd-resolved, `resolv.conf` pointe souvent vers `127.0.0.53`, et `resolvectl` montre les serveurs par lien et les domaines de routage. Un conteneur ou un service peut avoir un `resolv.conf` différent de celui de votre shell : vérifiez celui du processus (`/proc/<pid>/root/etc/resolv.conf`) avant de conclure.
+
+Le **DNS** (Domain Name System) est une base distribuée hiérarchique. Un résolveur **récursif** interroge les serveurs racine, puis le serveur du TLD, puis le serveur faisant autorité, et met la réponse en cache pendant le **TTL** (Time To Live). Le client est généralement un simple **stub** qui pose une requête récursive. Les enregistrements principaux sont `A` (IPv4), `AAAA` (IPv6), `CNAME` (alias), `MX` (courrier), `TXT` (textes de vérification ou SPF), `SRV` (service et port), `NS` (serveurs autoritaires), `SOA` (série et TTL négatif) et `CAA` (autorités de certification autorisées). Une réponse négative suit souvent le `minimum` du `SOA`.
+
+Les options de `resolv.conf` ont un effet mesurable : `ndots:5` fait essayer les suffixes de `search` avant un nom absolu, ce qui multiplie les requêtes pour un FQDN sans point final ; `timeout` et `attempts` bornent les essais ; `rotate` répartit la charge. `getent hosts example.com` montre ce que voit la bibliothèque système, tandis que `dig example.com` interroge explicitement un serveur DNS. Les deux peuvent différer à cause d'un cache, d'un `hosts` ou d'un résolveur local. En production, un TTL long ralentit une migration, et un TTL court augmente la charge sur les autorités.
+
+Les codes d'erreur ne sont pas interchangeables : `NXDOMAIN` signifie que le nom n'existe pas selon le serveur autoritaire ; `SERVFAIL` indique que le résolveur n'a pas pu obtenir une réponse valide (DNSSEC invalide, serveur amont injoignable, boucle) ; un **timeout** signifie qu'aucune réponse n'est arrivée à temps, à cause d'un pare-feu, d'un serveur en panne ou d'une perte. `dig +trace` suit la délégation depuis la racine et aide à comprendre une zone mal déléguée. Une réponse UDP trop grande peut porter le bit `TC` (truncated) et forcer un nouvel essai en TCP ; EDNS0 annonce une taille de buffer, souvent autour de 1232 octets pour éviter la fragmentation.
+
+### 6.2 TLS : identité, chiffrement et vérification
+
+**TLS** (Transport Layer Security) fournit confidentialité, intégrité et authentification du serveur. Le handshake négocie la version, les suites cryptographiques et les clés de session ; TLS 1.3 réduit le handshake à un aller-retour, avec une option 0-RTT réservée aux requêtes idempotentes car elle est exposée au rejeu. Les clés de session dérivent d'un échange Diffie-Hellman éphémère, ce qui apporte la confidentialité persistante, et le chiffrement utilise des modes AEAD comme AES-GCM ou ChaCha20-Poly1305.
+
+Le serveur présente un **certificat** qui contient sa clé publique, son nom et les usages autorisés, signé par une autorité de certification (CA). Le client vérifie quatre choses : la chaîne de certification remonte à une racine de confiance présente dans son magasin (`/etc/ssl/certs`), le nom demandé figure dans le **SAN** (Subject Alternative Name), les dates de validité encadrent l'instant présent, et l'usage étendu autorise l'authentification serveur. Le **SNI** (Server Name Indication) permet au client d'indiquer le nom souhaité avant le certificat, ce qui autorise plusieurs sites sur une même adresse IP ; l'**ALPN** négocie le protocole applicatif (`h2`, `http/1.1`).
+
+L'analogie est celle d'une carte d'identité vérifiée à l'entrée : la signature de l'émetteur, la photo (le nom) et la date de validité comptent autant que le chiffrement de la conversation. Un certificat peut être cryptographiquement valide mais refusé parce qu'un intermédiaire manque dans la chaîne envoyée par le serveur, parce que le SAN ne couvre pas `api.example.com` alors que le CN mentionne `www`, ou parce que l'horloge du client est décalée. `openssl s_client -connect example.com:443 -servername example.com -showcerts` montre la chaîne, la version, la suite et le code `Verify return code: 0 (ok)`.
+
+Le **mTLS** (mutual TLS) ajoute un certificat client : le serveur vérifie aussi l'identité du client, ce qui est courant entre services ou pour des accès sensibles. Il exige une gestion rigoureuse de la distribution, de la rotation et de la révocation. Les listes de révocation (CRL) et le protocole OCSP sont souvent en échec ouvert ; des certificats courts avec renouvellement automatisé réduisent le risque. Ne désactivez jamais la vérification TLS en production (`curl -k`) pour « faire passer » une requête : cela masque une attaque de l'homme du milieu et empêche de détecter une expiration.
+
+### 6.3 HTTP : versions, proxy et timeouts
+
+HTTP est un protocole requête-réponse avec méthodes (`GET`, `POST`, etc.), en-têtes, codes de statut et corps. HTTP/1.1 réutilise une connexion **keep-alive** mais traite une requête à la fois ; HTTP/2 multiplexe plusieurs flux sur une connexion TCP, compresse les en-têtes avec HPACK et applique un contrôle de flux par flux, mais peut souffrir du blocage en tête de file lorsque TCP perd un segment ; HTTP/3 déplace le multiplexage sur QUIC/UDP avec des flux indépendants et des handshakes plus courts. `curl --http2` et le champ `%{http_version}` de `curl -w` montrent la version réellement négociée.
+
+Un **proxy** ou un équilibreur de charge ajoute un saut, des timeouts et parfois du buffering. Un proxy HTTPS établit un tunnel `CONNECT hôte:443` : il voit la cible et le SNI, mais TLS reste de bout en bout. Les variables `http_proxy`, `https_proxy`, `no_proxy` et `ALL_PROXY` changent le chemin ; un proxy mal configuré produit des erreurs de connexion ou un `407 Proxy Authentication Required`. Les codes HTTP orientent le diagnostic : `401`/`403` concernent l'authentification ou l'autorisation, `404` la ressource, `429` une limite de débit, `502`/`503`/`504` un problème de proxy ou d'amont, et un timeout peut venir du réseau, du DNS, d'un pare-feu ou d'une application bloquée.
+
+`curl -w` décompose le temps par phase : `time_namelookup` (DNS), `time_connect` (TCP), `time_appconnect` (TLS), `time_pretransfer` et `time_starttransfer` (premier octet). C'est l'outil le plus direct pour localiser la lenteur. Si `time_connect` domine, cherchez un routage, un SYN perdu ou un pare-feu ; si `time_appconnect` domine, inspectez TLS, la chaîne et les certificats ; si `time_starttransfer` domine, l'application ou une dépendance en amont est lente. Un exemple chiffré : avec un RTT de 20 ms, un handshake TCP coûte un RTT, TLS 1.3 un autre RTT, soit 40 ms avant la requête ; une API qui répond en 150 ms côté serveur perçoit donc environ 190 ms de latence totale si la connexion n'est pas réutilisée.
+
+Les timeouts doivent être bornés explicitement : `--connect-timeout` limite l'établissement, `--max-time` la requête complète. Un client sans timeout peut attendre indéfiniment sur un flux bloqué. `--resolve example.com:443:203.0.113.10` force une adresse IP sans modifier le DNS, ce qui permet d'isoler un cache ou une répartition. `-L` suit les redirections, `-D -` affiche les en-têtes, et `-o /dev/null` ne conserve pas le corps. Pour un diagnostic, activez `-v` ou `--trace-time` et comparez plusieurs résolutions ou plusieurs backends.
+
+### 6.4 Diagnostiquer DNS, TLS et HTTP dans l'ordre
+
+La règle est de suivre les couches dans l'ordre : nom, TCP, TLS, HTTP. On vérifie d'abord ce que voit l'application avec `getent hosts <nom>` ou `resolvectl query <nom>`, puis on interroge un serveur précis avec `dig @<serveur> <nom>`. On teste ensuite le port avec `nc -vz <ip> <port>` ou `curl` avec un court `--connect-timeout`, puis TLS avec `openssl s_client`, et seulement ensuite la requête HTTP complète. Sauter une étape fait accuser TLS alors que le port est filtré, ou accuser le DNS alors que le certificat est expiré.
+
+Un scénario chiffré : `curl -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total}'` retourne `0.002 1.020 1.080 1.090 1.100`. Le DNS est rapide, le TCP prend environ une seconde : le SYN est probablement perdu ou filtré, ou le serveur met du temps à répondre. Si le résultat est plutôt `0.002 0.040 1.060 1.070 1.080`, le TCP est sain et le TLS est lent, ce qui oriente vers une chaîne de certificats, une révocation lente ou un algorithme coûteux. Si `time_starttransfer` domine, le réseau et TLS sont hors de cause et il faut regarder l'application, la base ou le proxy.
+
+Les erreurs typiques se classent par couche. DNS : `NXDOMAIN`, `SERVFAIL`, timeout, cache périmé, `ndots` et suffixes de recherche. TCP : `Connection refused` (port fermé ou `RST`), `No route to host`, timeout (pare-feu `drop`, routage, MTU). TLS : chaîne incomplète, nom absent du SAN, certificat expiré, horloge décalée, `SNI` incorrect, échec mTLS. HTTP : code d'erreur, redirection en boucle, proxy mal configuré, en-tête trop grand, réponse tronquée. Pour chaque couche, préférez une commande qui prouve l'étape suivante : `nc` prouve le port, `openssl s_client` prouve le handshake, `curl` prouve la réponse applicative.
+
+| Étape | Commande de preuve | Échec observé |
+|---|---|---|
+| Résolution | `getent hosts`, `dig`, `resolvectl query` | `NXDOMAIN`, `SERVFAIL`, timeout |
+| Port TCP | `nc -vz`, `ss -tn` | Refus, timeout, route |
+| TLS | `openssl s_client -showcerts` | Chaîne, SAN, date, mTLS |
+| Requête HTTP | `curl -sS -D - -o /dev/null` | Code, redirection, proxy |
+| Temps par phase | `curl -w`, `--trace-time` | Phase dominante |
+
+### 6.5 Pièges et bonnes pratiques applicatives
+
+Le piège principal est de désactiver la vérification TLS ou de forcer un en-tête `Host` pour masquer une erreur de nom. Un autre est de conclure « DNS cassé » parce que `curl` échoue, sans distinguer les phases ; `dig` peut répondre parfaitement alors que le port est filtré. Les caches sont une source fréquente de confusion : un changement d'enregistrement reste invisible jusqu'à l'expiration du TTL, et un cache négatif peut prolonger une panne après correction. Les proxys ajoutent des variables d'environnement invisibles dans les scripts ; vérifiez le proxy effectif avant de déboguer une connexion directe.
+
+La performance se travaille aussi par couches : réutiliser les connexions et les sessions TLS réduit les RTT, un pool bien dimensionné évite les handshakes inutiles, et un cache DNS local bien configuré réduit les temps de résolution. Attention aux timeouts désynchronisés entre client, proxy et serveur : si le proxy ferme une connexion inactive au bout de 60 secondes alors que le client la garde plus longtemps, la réutilisation échoue en `RST` et les requêtes non idempotentes ne doivent pas être rejouées à l'aveugle.
+
+Enfin, distinguez ce que TLS protège de ce qu'il ne protège pas : il chiffre le transport et authentifie le serveur, mais ne remplace ni l'autorisation applicative, ni la validation des entrées, ni la rotation des secrets. Un certificat valide ne prouve pas que l'application est saine. De même, HTTP/2 et HTTP/3 améliorent le multiplexage mais ne suppriment pas les limites du serveur ni la latence applicative.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre la résolution de noms Linux : `nsswitch.conf`, `resolv.conf`, `systemd-resolved`, cache et TTL.
+- Lire les enregistrements DNS et diagnostiquer NXDOMAIN, SERVFAIL, timeouts et boucles de résolution.
+- Expliquer TLS 1.3, chaîne de certification, SNI, ALPN, mTLS et vérification d'un certificat.
+- Diagnostiquer une requête HTTP avec `curl`, `openssl s_client`, `tcpdump` et les logs du serveur.
+
+**Mise en pratique guidée**
+
+- **6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l'ordre** — suivre une panne de bout en bout avec des preuves.
+
+## 6. La vérification
+
+1. Pourquoi `getent hosts` et `dig` peuvent-ils donner des résultats différents ?
+2. Quelle différence entre `NXDOMAIN`, `SERVFAIL` et un timeout DNS ?
+3. Pourquoi un certificat valide pour `www.example.com` est-il refusé pour `api.example.com` ? Quel champ le contrôle ?
+4. À quoi servent SNI et ALPN lors d'un handshake TLS ?
+5. Pourquoi HTTP/2 peut-il être plus lent qu'HTTP/3 sur un réseau avec perte de paquets ?
+
+<details>
+<summary>Réponses</summary>
+
+1. `getent` suit `nsswitch.conf` (`/etc/hosts`, DNS, résolveur système) tandis que `dig` interroge directement un serveur DNS et ne consulte pas `/etc/hosts` par défaut ; leurs caches et options diffèrent.
+2. `NXDOMAIN` est une réponse autoritaire indiquant que le nom n'existe pas ; `SERVFAIL` indique un échec de résolution (DNSSEC, upstream, boucle) ; un timeout signifie qu'aucune réponse n'est revenue dans le délai.
+3. Parce que le nom demandé n'est pas dans le `subjectAltName` du certificat. `CN` seul n'est plus suffisant pour les navigateurs modernes ; il faut un SAN `DNS:api.example.com`.
+4. SNI indique au serveur quel nom de site le client cherche à joindre avant de présenter le certificat ; ALPN négocie le protocole applicatif (`h2`, `http/1.1`, `h3`) pendant le handshake.
+5. Parce que HTTP/2 multiplexe sur une seule connexion TCP : une perte de paquet bloque la livraison de tous les flux (head-of-line TCP), alors que QUIC/HTTP/3 gère chaque flux indépendamment au-dessus d'UDP.
+
+</details>
+
+> **À retenir**
+>
+> - **Séparez DNS, TCP, TLS et HTTP** : à chaque couche sa commande et sa preuve (`dig`/`getent`, `nc`/`ss`, `openssl s_client`, `curl -v`).
+> - **TLS vérifie une chaîne, un SAN et une date** ; `-k` ou `verify=False` masquent le problème au lieu de le résoudre.
+> - **`resolv.conf` et `nsswitch.conf`** varient selon le processus et le conteneur ; vérifiez ceux du service concerné.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre la résolution de noms Linux : `nsswitch.conf`, `resolv.conf`, `systemd-resolved`, cache et TTL.
@@ -210,3 +329,4 @@ Dans l'atelier, commencez par vérifier que l'horloge est correcte avant d'incri
 > - **Séparez DNS, TCP, TLS et HTTP** : à chaque couche sa commande et sa preuve (`dig`/`getent`, `nc`/`ss`, `openssl s_client`, `curl -v`).
 > - **TLS vérifie une chaîne, un SAN et une date** ; `-k` ou `verify=False` masquent le problème au lieu de le résoudre.
 > - **`resolv.conf` et `nsswitch.conf`** varient selon le processus et le conteneur ; vérifiez ceux du service concerné.
+<!-- DETAIL:FIN -->

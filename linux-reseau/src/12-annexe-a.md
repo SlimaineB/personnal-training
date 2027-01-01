@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition opérationnelle |
 |---|---|
 | **ACL** | Liste de contrôle d'accès étendant les permissions POSIX classiques à des utilisateurs/groupes nommés (`getfacl`/`setfacl`). Les ACL sont évaluées après les bits de base et avant les masks. |
@@ -38,3 +49,4 @@
 | **XFS / ext4 / Btrfs / ZFS** | Systèmes de fichiers : ext4 (stable, réservation root, `fsck`), XFS (gros volumes, `xfs_repair`, pas de shrink), Btrfs/ZFS (snapshots, checksums, sous-volumes). Le choix impacte réparation, snapshots et performances. |
 | **Auditd** | Démon d'audit noyau traçant les événements (`execve`, accès fichiers, identités) via des règles `auditctl`/`augenrules` ; consultable avec `ausearch`/`aureport`. Ne remplace ni LSM ni collecte distante. |
 | **Chaîne de custody** | Ensemble des preuves et métadonnées (heure, source, empreinte SHA-256, personne, transferts) prouvant qu'un artefact d'incident n'a pas été modifié. |
+<!-- DETAIL:FIN -->

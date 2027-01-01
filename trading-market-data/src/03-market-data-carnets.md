@@ -1,5 +1,128 @@
 # Module 3 : Market data, multicast et carnets d'ordres
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Un carnet valide est un triplet (snapshot, incréments, séquence) reconstruit de façon atomique. Un seul gap suffit à rendre l'état suspect : on gèle la décision, on récupère, on reprend à la bonne séquence. Le multicast est économique mais non fiable par construction ; la conflation détruit de l'information ; MBO donne le détail au prix du volume. La qualité se mesure (gaps, fraîcheur, drops) et l'arbitrage de sources obéit à une politique explicite, jamais à l'improvisation.
+
+## 3. La construction mentale
+
+![Market data, multicast et carnet d'ordres](assets/diagrams/market-data-carnets.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Snapshot, incréments et séquence : la mécanique de synchronisation**
+- **3.2 Canaux, protocoles et types de flux**
+- **3.3 Multicast : adhésion, pertes et observabilité**
+- **3.4 MBP, MBO, conflation et algorithmes de carnet**
+- **Pièges fréquents du market data**
+
+## 4. Le mécanisme réel
+
+### 3.1 Snapshot, incréments et séquence : la mécanique de synchronisation
+
+Le market data n'est pas une suite de cotations indépendantes : c'est un **état complet** (le **snapshot**) accompagné de **changements** (les **incréments**), numérotés par une **séquence** croissante. Le snapshot donne le carnet à un instant et à une séquence de référence `S_snap` ; chaque incrément décrit un ajout, une modification, une suppression ou une exécution. Le **gap de séquence** est un saut dans la numérotation attendue : le carnet est alors incomplet ou incohérent, même si chaque message reçu est syntaxiquement valide. Un **carnet croisé** (best bid supérieur ou égal au best ask) est un autre symptôme d'incohérence : il rend toute décision dangereuse.
+
+La procédure correcte de synchronisation tient en six gestes. D'abord, **s'abonner aux incréments** (ou les mettre en buffer) avant de demander le snapshot, sinon la fenêtre entre l'image et l'abonnement est perdue. Ensuite, recevoir le snapshot avec sa séquence `S_snap`. Puis bufferiser les incréments arrivés pendant le transfert, écarter ceux de séquence inférieure ou égale à `S_snap` (déjà inclus), et appliquer strictement ceux de `S_snap+1` à la suite. Vérifier qu'aucun trou ne sépare le snapshot du premier incrément : sinon le snapshot est périmé ou le flux a un gap, et il faut recommencer. Valider l'état (spread non croisé, quantités positives, niveaux cohérents, checksum si fourni). Enfin, **basculer atomiquement** le carnet reconstruit vers les consommateurs, sans jamais exposer un état intermédiaire.
+
+```text
+flux: snapshot(100) -> inc(101) -> inc(102) -> [103 perdu] -> inc(104)
+carnet:    valide       valide      valide      GAP détecté
+                                                  |
+                       geler la décision, marquer INCOMPLET,
+                       demander un snapshot ou un replay, reprendre >= 104
+```
+
+Le **replay** (rediffusion d'un flux ou d'un historique) sert à la fois à récupérer et à tester. Un snapshot de secours (un snapshot plus ancien complété par le journal local des incréments) est souvent plus rapide et plus fiable qu'un snapshot à chaud en pleine rafale. Conservez donc un journal local numéroté et sachez jusqu'où vous pouvez remonter. Le piège classique est de reconstruire le carnet uniquement à partir d'incréments depuis le démarrage : sans snapshot initial, l'état de départ est faux, et rien ne le signale.
+
+### 3.2 Canaux, protocoles et types de flux
+
+Un flux de production combine plusieurs **canaux** qui n'ont ni la même cadence, ni la même sémantique, ni le même mode de défaillance. Les confondre conduit à des erreurs subtiles : mélanger des trades confl atés avec des incréments complets fausse un VWAP ; ignorer un flux de statut de session conduit à envoyer un ordre sur un marché en pause.
+
+| Canal | Contenu | Cadence | Rôle critique |
+| --- | --- | --- | --- |
+| Snapshot | État complet, statuts, références | À la demande / périodique | Amorçage et récupération |
+| Incréments L2 | Meilleures limites et niveaux agrégés | Événementiel | Top-of-book et profondeur |
+| Incréments MBO | Ordres individuels (ajout, modification, suppression) | Événementiel | File d'attente et simulation d'exécution |
+| Trades et exécutions | Prix, quantité, côté agresseur, identifiants | Événementiel | VWAP, TCA, marquage |
+| Statuts de session | Ouverture, pause, reprise, clôture | Rare | Autorisation d'envoi, gestion des ordres |
+| Données de référence | Tick size, lot, devise, calendrier | Journalière / à chaud | Validation des ordres |
+| News et événements | Annonces, suspensions, corporate actions | Ad hoc | Contexte et risque |
+
+Le choix du protocole n'est pas neutre : **FIX** convient aux snapshots et aux flux lents, **SBE** aux flux binaires à schéma, **ITCH** ou des protocoles propriétaires au multicast haut débit, **WebSocket/HTTP** à la distribution externe et aux tableaux de bord. Un flux WebSocket pratique pour un écran n'a pas sa place dans le chemin de décision d'une stratégie sensible à la latence. Les contraintes contractuelles : droits de redistribution, niveau de service, capacité de rejeu, observabilité : pèsent autant que la performance brute. Vérifiez aussi les **licences** : un flux acheté pour l'affichage n'est pas toujours utilisable pour du trading automatisé ou revendu. L'**équité d'accès** et les règles de marché (limites de débit, bandes de prix, disjoncteurs) font partie du contrat au même titre que la spécification technique.
+
+### 3.3 Multicast : adhésion, pertes et observabilité
+
+Le **multicast IP** permet à un émetteur de diffuser un paquet vers un groupe d'abonnés sans dupliquer le trafic à la source. L'adhésion se fait côté hôte par **IGMP** (Internet Group Management Protocol) en IPv4, ou MLD en IPv6, et dans le réseau par **PIM** (Protocol Independent Multicast) qui construit l'arbre de distribution. Les routeurs ne dupliquent les paquets que vers les branches où des récepteurs sont inscrits. C'est efficace pour l'émetteur, mais cela crée des modes de panne spécifiques.
+
+D'abord la **perte** : UDP ne retransmet pas, et un paquet perdu crée un gap de séquence, parfois plusieurs messages dans une rafale. Ensuite le **désordre** : plusieurs chemins ou mécanismes de réplication peuvent livrer les paquets hors ordre ; le récepteur doit bufferiser par séquence. Vient la **duplication** : un paquet peut arriver deux fois, il faut dédupliquer. Le **fan-out** joue aussi : un abonné qui rejoint le groupe tard ne reçoit pas l'historique et doit demander un snapshot. La **fragmentation** IP est dangereuse : un message plus grand que la MTU est découpé et la perte d'un fragment perd tout le datagramme ; préférez des messages bornés et testez la taille maximale. Enfin les **buffers** : un consommateur trop lent fait déborder le buffer noyau ou le ring de la carte réseau, et les paquets disparaissent silencieusement.
+
+Analogie : le multicast ressemble à une diffusion radio. L'émetteur parle une fois, tout le monde entend, mais celui qui branche son poste en retard a manqué le début et celui qui a du bruit perd des mots. La responsabilité de la récupération appartient à l'auditeur, pas à la station. D'où l'importance de l'**observabilité** : compteurs de paquets par flux, gaps par séquence, drops NIC (Network Interface Card, carte réseau) et socket, latence de réception, débit par canal. Un flux multicast sans métriques de perte est ingérable : vous ne découvrirez le problème que le jour où un carnet sera faux.
+
+```bash
+# Diagnostiquer l'adhésion et les pertes côté hôte
+ip maddr show dev eth0          # groupes multicast rejoints
+ip -s link show eth0            # compteurs RX/TX et erreurs
+ethtool -S eth0 | grep -i drop  # drops détaillés par la carte
+cat /proc/net/igmp              # adhésions IGMP vues par le noyau
+```
+
+### 3.4 MBP, MBO, conflation et algorithmes de carnet
+
+Deux niveaux de détail coexistent. Le **MBP** (Market By Price) agrège les ordres par niveau de prix : c'est la **profondeur** L2, compacte et suffisante pour le top-of-book. Le **MBO** (Market By Order) conserve chaque ordre individuellement avec son identifiant, sa quantité, sa priorité et son horodatage ; il permet de reconstituer la file d'attente à un prix, de simuler des exécutions et d'étudier la microstructure, au prix d'un volume et d'une sensibilité aux gaps bien plus élevés. La **conflation** consiste à ne garder que la dernière valeur d'un symbole ou d'un niveau sur une fenêtre, réduisant le débit mais supprimant les états intermédiaires. Elle est acceptable pour un tableau de bord, inacceptable pour un calcul de file d'attente ou de market making. Si la venue conflate, l'information est perdue avant vous ; si vous conflatez localement, vous maîtrisez la politique mais payez le débit d'entrée. Dans tous les cas, la conflation doit être déclarée : fenêtre, clé, timestamp conservé, effet sur les séquences.
+
+Un carnet **L2** se représente par deux tables `prix -> quantité` (bid et ask) avec accès au meilleur niveau, mise à jour, suppression et itération des `k` meilleurs niveaux. En Python, un dictionnaire donne un accès O(1) mais le meilleur niveau exige un tri ou une structure ordonnée ; en C++ ou Rust, une carte ordonnée, un arbre ou un tas indexé donne O(log n) ou O(1) amorti. Un carnet **MBO** ajoute une table `order_id -> (prix, côté, quantité, priorité, timestamp)` et des index par prix. Les événements doivent être validés : un `delete` sur un ordre inconnu, une exécution supérieure à la quantité restante, un `add` avec un identifiant déjà présent sont des signaux d'incohérence à journaliser et à traiter.
+
+| Erreur courante | Conséquence | Remède |
+| --- | --- | --- |
+| Prix en flottant binaire | Arrondis, égalités fausses | Entiers en ticks ou décimaux exacts |
+| Niveau à quantité zéro non supprimé | Meilleur niveau fantôme | Supprimer dès la quantité nulle |
+| `modify` traité comme delete + add | Perte de priorité | Appliquer la sémantique de modification |
+| Unités mélangées (centimes, ticks, unités) | Prix ou quantité faux | Normaliser à l'ingestion, documenter l'unité |
+| Carnet partagé sans isolation | Mutation concurrente | Copie immuable ou structure dédiée par consommateur |
+
+Enfin, la **redondance de sources** (flux A et flux B, ou primaire et secours) ne doit pas être un mélange aveugle. Une politique robuste combine **santé** (fraîcheur, gaps, débit, erreurs de parsing), **cohérence** (comparaison des meilleures limites et des séquences), **hystérésis** (ne pas basculer sur un écart transitoire), **hystérésis de retour** (attendre la stabilité avant de revenir au primaire) et **journalisation** de chaque bascule. Deux sources peuvent différer légitimement (latence, conflation, périmètre, horaire de session) ; comparez ce qui est comparable, ne mélangez jamais les incréments de deux sources dans un même carnet, et préférez un état **dégradé** explicite à un carnet construit sur deux histoires incohérentes.
+
+### Pièges fréquents du market data
+
+- **Décider sur un carnet incomplet** ou croisé parce que « le prix est encore plausible » : c'est le scénario type de perte silencieuse.
+- **Appliquer un incrément deux fois** après une bascule de snapshot non atomique, ou exposer un carnet partiellement reconstruit aux consommateurs.
+- **Oublier de s'abonner avant de demander le snapshot** et perdre les incréments de la fenêtre de recouvrement.
+- **Utiliser une donnée fraîche mais sans âge borné** : un cadencement irrégulier rend un prix exact inutilisable s'il a trop de retard.
+- **Basculer entre sources sans hystérésis** : oscillations, carnets mélangés, décisions instables.
+- **Ignorer les messages de statut de session** : un carnet correct pendant une pause ou un halt n'autorise pas l'envoi.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre les flux de market data : snapshots, incréments, trades, statuts et données de référence.
+- Gérer les séquences, les gaps, le désordre et la récupération par snapshot ou replay.
+- Reconstruire un carnet d'ordres à partir d'événements et calculer les meilleures limites.
+- Réaliser le TP 3 : reconstruire un carnet et détecter un gap.
+
+**Mise en pratique guidée**
+
+- **3.2 TP 3 : Reconstruire un carnet** — appliquer des événements synthétiques, calculer le meilleur bid/ask et le spread, puis détecter un trou de séquence.
+  - Étapes : Complément : carnet MBO, exécution partielle et détection d'incohérence
+
+## 6. La vérification
+
+1. Quelle différence entre snapshot et incrément ?
+2. Pourquoi la séquence est-elle aussi importante que le contenu ?
+3. Quels risques présente le multicast pour la récupération ?
+4. Pourquoi faut-il éviter les flottants pour les prix ?
+5. Que doit faire un consommateur face à un gap non récupérable ?
+
+> **À retenir**
+> Un carnet est un **état dérivé** d'un flux ordonné. Sans séquence, sans récupération et sans gestion des gaps, il devient une source de décisions fausses. Préférez un état explicitement incomplet à un état silencieusement faux.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre les flux de market data : snapshots, incréments, trades, statuts et données de référence.
@@ -297,3 +420,4 @@ Le TP 3 illustre la règle centrale du market data : **un message valide n'est p
 
 > **À retenir**
 > Un carnet est un **état dérivé** d'un flux ordonné. Sans séquence, sans récupération et sans gestion des gaps, il devient une source de décisions fausses. Préférez un état explicitement incomplet à un état silencieusement faux.
+<!-- DETAIL:FIN -->

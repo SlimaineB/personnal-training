@@ -1,5 +1,90 @@
 # Module 3 : Architecture de collecte et stockage
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Le pull simplifie la découverte et le débogage ; le push répond aux contraintes réseau et aux jobs batch, mais transfère la responsabilité de la livraison. Prometheus stocke en blocs immuables après un WAL en mémoire ; le dimensionnement part des séries actives, de l'intervalle et de la rétention. Réduire le volume à la source avant d'ajouter des ressources, et toujours connaître le budget de latence entre une panne et sa notification.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Architecture de collecte et stockage](assets/parcours/03-architecture-collecte.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Pull, push, exporters et OpenTelemetry**
+- **3.2 Stockage, haute disponibilité et longue durée**
+- **3.3 Tuning, capacité et fiabilité du pipeline**
+
+## 4. Le mécanisme réel
+
+### 3.1 Pull, push, exporters et OpenTelemetry
+
+Une plateforme d'observabilité est une **chaîne de traitement** : les sources produisent des signaux, des exporters ou agents les exposent, des collecteurs les récupèrent ou les reçoivent, des processeurs les filtrent, les enrichissent ou les échantillonnent, un stockage les conserve, un moteur de requête les interroge, et des consommateurs (dashboards, alertes, API) les utilisent. Chaque étage a un coût, une latence et un mode de panne. Un collecteur saturé peut perdre des données sans que l'application soit en panne ; un stockage plein peut bloquer les écritures ; une requête trop large peut faire tomber le serveur de métriques au pire moment.
+
+Le choix **pull** ou **push** structure l'architecture. En pull, Prometheus découvre les cibles via un fichier, DNS ou l'API Kubernetes, puis vient lire leur endpoint `/metrics` à intervalle régulier. Le serveur maîtrise le rythme et le timeout, détecte naturellement les cibles absentes (`up == 0`) et simplifie le débogage avec un simple appel HTTP. En push, l'application ou un agent envoie ses données vers une passerelle : c'est nécessaire pour les jobs batch, les réseaux sortants uniquement, les environnements où les cibles ne sont pas joignables, ou certaines données d'événements. Le push transfère au client la responsabilité de la livraison et du contrôle de cardinalité : il faut prévoir authentification, limite de débit, file d'attente et idempotence.
+
+Le **Pushgateway** mérite une mise en garde. Il stocke la dernière valeur poussée par un job batch et la sert aux scrapes suivants, mais il ne convient pas à un service permanent : les valeurs restent visibles après l'arrêt du job et peuvent induire en erreur. Pour un job périodique, poussez à la fin du job avec un timestamp ou un label de run, et nettoyez les anciennes séries. Pour les métriques applicatives, préférez l'exposition pull ou un agent local.
+
+Un **exporter** traduit les métriques d'un système tiers (base de données, serveur web, équipement réseau, système d'exploitation) au format Prometheus. Sa santé compte autant que celle de la cible : un exporter lent ou bloqué fait échouer le scrape et crée des trous. Surveillez `up`, la durée de scrape et les erreurs. Le **service discovery** fournit les cibles dynamiques et des labels temporaires (`__meta_*`) que le **relabeling** transforme ou filtre avant le scrape. Distinguez le relabeling de découverte (`relabel_configs`, avant le scrape) du **metric relabeling** (`metric_relabel_configs`, après le scrape et le parsing) : le second économise le stockage et la cardinalité, pas la bande passante ni le coût de parsing à la source.
+
+**OpenTelemetry** standardise la collecte avec un pipeline `receivers → processors → exporters`. Un collecteur déployé en agent par nœud ou en passerelle centrale reçoit OTLP, filtre, enrichit, échantillonne et exporte vers un backend de métriques, de traces ou de logs. L'ordre des processeurs est critique : `memory_limiter` se place au début pour protéger la mémoire, `batch` regroupe avant l'export, et `tail_sampling` doit tourner sur une passerelle qui voit la trace complète, pas sur un agent qui n'en voit qu'un fragment. Un collecteur qui redémarre vide ses files en mémoire ; une file persistante ou une perte explicitement acceptée doit être un choix documenté.
+
+### 3.2 Stockage, haute disponibilité et longue durée
+
+Prometheus n'est pas une base relationnelle. Il stocke les échantillons récents dans un **head block** en mémoire alimenté par un **WAL** (journal d'écriture anticipée), puis les scelle en blocs immuables de deux heures qui sont compactés et supprimés selon la rétention. Le WAL est rejoué au redémarrage : un disque lent rallonge la reprise. Le compactage fusionne les blocs, réduit l'espace et consomme de l'IOPS. La rétention peut être exprimée en temps ou en taille ; dans tous les cas, il faut garder de l'espace libre pour la compaction et les pics.
+
+La **haute disponibilité** de Prometheus repose souvent sur deux instances identiques qui scrapent les mêmes cibles. Elles produisent des séries en double, avec un label `replica` ; la **déduplication** se fait à la requête ou dans une couche de stockage de longue durée. Pour conserver les métriques au-delà de la rétention locale et interroger plusieurs clusters, on ajoute du **remote write** vers Thanos, Grafana Mimir ou VictoriaMetrics. Ces systèmes s'appuient sur du stockage objet, du sharding, de la compression et du **downsampling** (agrégats moins fins pour l'historique ancien). Le remote write introduit une file locale, des retries et un risque de perte ou de retard si le backend ne suit pas.
+
+Le **dimensionnement** se calcule à partir du nombre de séries actives `S`, de l'intervalle de scrape `Δ` et de la rétention `R`. Le débit d'échantillons vaut `S / Δ` ; le disque approximatif `S × (86 400 / Δ) × 1,7 octet × R` ; la mémoire du head block environ `3 à 4 Ko` par série active. Avec 500 000 séries scrapées toutes les 15 secondes, on ingère environ 33 333 échantillons par seconde, soit 2,88 milliards par jour ; à 1,7 octet compressé, cela fait environ 4,9 Go par jour et 147 Go sur trente jours, avec un head de l'ordre de 1,75 Go. Passer à un scrape de 60 secondes divise le disque et le CPU par quatre (1,22 Go par jour, 37 Go sur trente jours), mais ne réduit ni le nombre de séries actives ni la mémoire du head. Réduire la cardinalité agit sur les trois à la fois.
+
+La **latence de bout en bout** de la chaîne s'additionne. Une panne survenue à l'instant `t` n'est visible dans Prometheus qu'après le prochain scrape (jusqu'à 15 secondes), n'est évaluée par la règle qu'à l'intervalle du groupe (par exemple 30 secondes), puis doit rester active pendant `for` (par exemple deux minutes) avant qu'Alertmanager ne groupe et n'envoie la notification (`group_wait` 30 secondes). Le pire cas dépasse trois minutes. On choisit où gagner du temps : `for` plus court sur un signal peu bruité, règle plus fréquente pour les signaux critiques, `group_wait` réduit pour les pages. Ce budget de latence doit être connu avant de promettre un délai de détection à la direction.
+
+### 3.3 Tuning, capacité et fiabilité du pipeline
+
+Le tuning d'un pipeline suit une règle simple : réduire ce qui est collecté et stocké avant d'augmenter ce qui le traite. Les ressources sont finies et coûteuses ; une cardinalité mal maîtrisée, des scrapes trop fréquents, des logs verbeux et des traces non échantillonnées créent une demande qui croît plus vite que le trafic applicatif. Un plan de tuning commence par mesurer : nombre de séries actives, échantillons ingérés par seconde, taille et durée des blocs, latence de requête, profondeur des files, taux d'erreur des exports, coût par service. Sans ligne de base, on ne sait pas si une action a amélioré ou dégradé la situation.
+
+Les **leviers de conception** sont connus. Supprimer les labels à forte cardinalité (`user_id`, `trace_id`, `request_id`, URL brute, `pod_ip`, `container_id` quand il n'est pas nécessaire) et les remplacer par des labels agrégés (`route`, `service`, `status_class`, `region`). Flitre les métriques inutiles avec `metric_relabel_configs`, en vérifiant d'abord qu'aucun tableau de bord, aucune alerte et aucune jointure ne les utilise. Réduire les buckets d'histogrammes aux seuils utiles du SLO. Allonger l'intervalle de scrape pour les métriques lentes ou les environnements de test. Agréger à la source pour les compteurs très cardinalux. Échantillonner logs et traces selon leur valeur, en conservant toutes les erreurs et les requêtes lentes.
+
+Le **dimensionnement des files et des collecteurs** est un point de panne fréquent. Pour Prometheus, un million de séries à 3,5 Ko pèsent environ 3,5 Go de head, avant les buffers de requête et le runtime : un nœud prévu pour deux millions de séries doit être dimensionné bien au-delà de 7 Go. Côté remote write, si les nouvelles données arrivent à 66 667 échantillons par seconde et que le backend n'en accepte que 20 000, l'arriéré croît de 46 667 par seconde ; une file de 5 millions se remplit en 107 secondes. Augmenter la file sans borne retarde seulement la détection de la perte et consomme la mémoire. Surveillez la profondeur de file, le timestamp du dernier envoi et les erreurs du backend.
+
+Pour OpenTelemetry Collector, `memory_limiter` fixe une limite souple et une limite dure qui doivent rester sous la limite du conteneur, avec une marge pour le runtime ; `batch` garde des données en mémoire jusqu'à un seuil de taille ou de temps ; `sending_queue` et `retry_on_failure` bornent les tentatives. Un collecteur tué par OOM avant que le limiteur n'agisse perd ses données ; un `max_elapsed_time` trop long retarde la détection d'une panne aval. Le `tail_sampling` exige une décision cohérente par trace : derrière un équilibreur naïf qui répartit les spans d'une même trace entre plusieurs réplicas, les décisions deviennent incohérentes et les traces incomplètes. Utilisez un exportateur qui route par `trace_id` ou une passerelle unique correctement dimensionnée.
+
+Pour Loki et Tempo, les labels de flux doivent rester très peu cardinalux ; les identifiants vont dans le corps ou les métadonnées structurées. Limitez la taille des chunks, la rétention, le parallélisme des requêtes et les plages maximales par utilisateur. Pour tous les composants, isolez les collecteurs des charges applicatives saturées, surveillez disque, IOPS, DNS et fichiers ouverts, et testez les montées en charge. Un collecteur qui partage un nœud saturé peut perdre des données même avec une configuration correcte.
+
+> **Piège : agrandir la file au lieu de corriger la cause.** Une file remote write ou OTel qui grossit signale un aval trop lent, une cardinalité excessive ou une panne réseau. Doubler la file achète du temps mais masque le problème et retarde l'alerte. Corrigez d'abord la source ou le backend, puis dimensionnez la file avec une borne et une alerte sur son remplissage.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décrire le pipeline complet : collecte, traitement, stockage, requête, visualisation et alerting.
+- Choisir entre pull, push, agent et passerelle selon le contexte réseau et de sécurité.
+- Concevoir une haute disponibilité Prometheus et une conservation longue durée avec Thanos, Mimir ou VictoriaMetrics.
+- Dimensionner stockage, mémoire et bande passante, puis tuner les collecteurs et le TSDB.
+- Réaliser le TP 3 : estimer les séries actives, le disque et la mémoire, puis écrire une configuration OpenTelemetry Collector.
+
+**Mise en pratique guidée**
+
+- **3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur** — estimer les séries actives, le stockage et la mémoire, puis rédiger un pipeline OpenTelemetry Collector avec garde-fous.
+
+## 6. La vérification
+
+1. Pourquoi le pull simplifie-t-il la détection d'une cible absente ?
+2. Dans quels cas le Pushgateway est-il approprié, et quels sont ses risques ?
+3. Quelle est la différence entre un agent et une passerelle OpenTelemetry Collector ?
+4. Pourquoi la déduplication est-elle nécessaire avec deux Prometheus qui scrapent les mêmes cibles ?
+5. Quels indicateurs surveillez-vous pour le monitoring lui-même ?
+
+> **À retenir**
+> Un pipeline fiable est **simple, limité et observable**. Réduisez la cardinalité et le volume avant d'ajouter des machines ; prévoyez la haute disponibilité à chaque étage critique ; et surveillez les collecteurs, le stockage et les files d'attente comme n'importe quel service de production.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décrire le pipeline complet : collecte, traitement, stockage, requête, visualisation et alerting.
@@ -212,3 +297,4 @@ else:
 
 > **À retenir**
 > Un pipeline fiable est **simple, limité et observable**. Réduisez la cardinalité et le volume avant d'ajouter des machines ; prévoyez la haute disponibilité à chaque étage critique ; et surveillez les collecteurs, le stockage et les files d'attente comme n'importe quel service de production.
+<!-- DETAIL:FIN -->

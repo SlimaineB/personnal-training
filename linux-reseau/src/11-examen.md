@@ -1,5 +1,19 @@
 # Examen final : Linux & réseau
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Durée conseillée** : 2 h · Partie 1 sans documents ; parties 2 et 3 avec l'accès à une machine de test ou la documentation des commandes si possible. **Corrigés détaillés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du diagnostic, la justification des commandes et la capacité à préserver l'existant, pas la mémorisation de options exotiques. Répondez en 3 à 6 lignes par question, avec une commande ou un mécanisme à l'appui.
+
+## Parcours du chapitre
+
+- Partie 1 : Questions de compréhension (30 points)
+- Partie 2 : Analyse et exercices pratiques (30 points)
+- Partie 3 : Études de cas (40 points)
+- Grille d'évaluation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée conseillée** : 2 h · Partie 1 sans documents ; parties 2 et 3 avec l'accès à une machine de test ou la documentation des commandes si possible. **Corrigés détaillés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du diagnostic, la justification des commandes et la capacité à préserver l'existant, pas la mémorisation de options exotiques.
 
 ## Partie 1 : Questions de compréhension (30 points)
@@ -98,3 +112,4 @@ Une équipe doit donner accès à des serveurs de production à plusieurs presta
 | Communication | Confus | Structuré | Priorisé, daté, actionnable et vérifiable |
 
 > **Consigne** : toute réponse qui recommande `flush ruleset` en production, `curl -k`, `chmod 777`, de désactiver SELinux/AppArmor ou de supprimer les journaux pour « aller plus vite » ne peut pas obtenir la note maximale.
+<!-- DETAIL:FIN -->

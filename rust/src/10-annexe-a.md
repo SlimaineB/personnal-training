@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition opérationnelle |
 |---|---|
 | **Allocation** | Réservation de mémoire sur le tas (par exemple `Box::new`, `Vec::push` quand la capacité est dépassée, `String`, `format!`). Coût non nul : allocateur, initialisation, cache. |
@@ -35,3 +46,4 @@
 | **`transmute`** | Conversion brute entre types de même taille ; peut produire des valeurs invalides (UB) ; à éviter au profit de conversions explicites/`bytemuck`. |
 | **`unsafe`** | Autorise des opérations non vérifiées (pointeurs bruts, FFI, traits `unsafe`) ; contrat d'invariants à documenter et tester. |
 | **Zéro-copie** | Technique qui évite de dupliquer les données en empruntant le buffer d'entrée (slices/`Bytes`/`Cow`) ; attention aux durées de vie, échappements et validations. |
+<!-- DETAIL:FIN -->

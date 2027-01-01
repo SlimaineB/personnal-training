@@ -1,5 +1,127 @@
 # Module 7 : Fréquence, énergie, BIOS et politiques CPU
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le temps d'un programme vaut `cycles / fréquence`. Passer de 3,6 GHz à 2,4 GHz rend donc chaque cycle 50 % plus cher, sans qu'une ligne de code ait changé. Or un processeur ne tourne pas à fréquence fixe : il ajuste tension et fréquence par paliers (**P-states**), entre en veille profonde (**C-states**) quand il est inactif, monte en **turbo** selon le nombre de cœurs actifs, la température et les limites de puissance, et applique des **mitigations** de sécurité qui taxent certaines transitions. Ce chapitre explique ces mécanismes, les réglages BIOS/UEFI et les governors, et la façon de mesurer la fréquence et la stabilité réelles. En HFT, une fréquence stable et prévisible vaut souvent mieux qu'un pic de turbo qui varie au fil de la journée.
+
+## 2. L'intuition
+
+> **À retenir** : la latence est proportionnelle aux cycles et inversement proportionnelle à la fréquence réelle ; le turbo dépend de la charge, de la température et des limites de puissance ; les C-states profonds ajoutent une latence de réveil et des caches froids ; governor, HWP/EPP, BIOS et mitigations forment un ensemble à mesurer et à documenter ; et seule une mesure matérielle (`turbostat`, `cycles/ref-cycles`) dit la vérité sur la fréquence pendant le traitement.
+
+## 3. La construction mentale
+
+![P-states, C-states, turbo et impact sur la latence](assets/diagrams/frequence-energie.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 P-states, C-states et turbo**
+- **8.2 Governors, HWP et stabilité de fréquence**
+- **8.3 BIOS/UEFI, virtualisation et arbitrage sécurité/latence**
+- **8.4 Mesurer, stabiliser et pièges**
+
+## 4. Le mécanisme réel
+
+### 8.1 P-states, C-states et turbo
+
+Un **P-state** est un couple fréquence/tension. P0 est le plus rapide et le plus gourmand ; les états plus élevés sont plus lents et économes. Le **DVFS** (*Dynamic Voltage and Frequency Scaling*) ajuste dynamiquement tension et fréquence : une fréquence plus haute exige une tension plus haute, et la puissance dynamique croît approximativement comme $C \times V^2 \times f$. Une transition passe par une séquence de changement de tension, de verrouillage de la **PLL** (*Phase-Locked Loop*) et de stabilisation, qui prend des microsecondes à quelques dizaines de microsecondes. Le budget de puissance du paquet est partagé : un cœur seul peut atteindre un turbo élevé, mais quand tous les cœurs travaillent, les limites **PL1** (puissance soutenue) et **PL2** (rafale) côté Intel, ou **PPT/TDC/EDC** côté AMD, imposent une fréquence plus basse. Un benchmark mono-thread à 4,5 GHz ne prédit donc pas la fréquence d'une charge qui occupe seize cœurs.
+
+Exemple chiffré : un chemin de 1 000 cycles dure 278 ns à 3,6 GHz, 312 ns à 3,2 GHz (soit 34 ns de plus, 12 %), et 333 ns à 3,0 GHz. Si une rafale de marché déclenche le turbo à 4,0 GHz puis que la limite de puissance ramène le paquet à 3,0 GHz après trente secondes, le même chemin passe de 250 ns à 333 ns : une mesure faite à froid ne prédit pas la latence soutenue. De même, `scaling_cur_freq` ou `lscpu` montrent souvent une fréquence demandée ou estimée ; seule une mesure matérielle comme `turbostat` (compteurs `APERF`/`MPERF`, colonne `Bzy_MHz`) ou le rapport `cycles / ref-cycles` de `perf` révèle la fréquence effective pendant la charge. `Avg_MHz` inclut l'inactivité et ne doit pas être confondu avec la fréquence de traitement.
+
+Un **C-state** est un état de veille : C0 actif, C1 *halt* léger (sortie en quelques dizaines de cycles, caches et état conservés), C2/C3 plus profonds, C6 très profond (une partie des unités et parfois des caches est éteinte, la sortie coûte des centaines de cycles à quelques microsecondes et la fréquence repart parfois d'un P-state bas). Quand aucun thread n'est prêt, la boucle d'inactivité du noyau choisit un état via les heuristiques `menu` ou `teo`, qui estiment la durée d'inactivité probable. Ces heuristiques se trompent sur des charges irrégulières : un thread qui traite un événement toutes les 100 µs et s'endort entre deux peut entrer en C6 et payer une sortie de 2 µs, soit 2 % du temps par événement, plus des caches froids. S'il reste en C1, la sortie est négligeable. À l'inverse, pour des événements espacés de 100 ms, le C6 économise beaucoup d'énergie pour un coût amorti.
+
+La politique raisonnable est donc de limiter les C-states profonds sur les cœurs critiques (`processor.max_cstate=1`, `intel_idle.max_cstate=1`, ou réglage BIOS), tout en laissant les autres cœurs utiliser les états profonds pour réduire consommation et chaleur du paquet. Laisser tous les cœurs en C0 gaspille de l'énergie et peut déclencher du throttling thermique, ce qui dégraderait justement les cœurs critiques. `cpupower idle-info` expose pour chaque état sa latence de sortie et son temps de résidence : un état à forte latence et faible résidence sur vos cœurs est probablement inutile, tandis qu'un C1 à résidence élevée et latence faible est un bon compromis. Le **busy-poll** maintient naturellement le cœur en C0/C1 et supprime la latence de réveil, au prix d'une consommation à 100 %.
+
+### 8.2 Governors, HWP et stabilité de fréquence
+
+Les **governors** `cpufreq` choisissent le P-state. `performance` demande la fréquence maximale autorisée ; il ne garantit ni une fréquence constante ni l'absence de throttling, car turbo, température et limites de puissance restent maîtres. `powersave` peut rester à la fréquence minimale selon le pilote : le nom est trompeur, il n'« adapte » pas intelligemment partout. `schedutil` pilote la fréquence à partir de la charge et des signaux de l'ordonnanceur, bon compromis pour une charge générale mais fluctuant. `ondemand` et `conservative` sont historiques et souvent déconseillés sur les serveurs modernes, avec une réaction plus lente et une dépendance au tick.
+
+Les pilotes diffèrent : `intel_pstate` en mode `active` utilise **HWP** (*Hardware P-States*, Intel Speed Shift), où le matériel gère les transitions et où l'on règle une préférence via `energy_performance_preference` (EPP : `performance`, `balance_performance`, `balance_power`, `power`) et `no_turbo` ; en mode `passive`, un governor logiciel pilote. `amd-pstate` a des modes comparables selon les générations. `acpi-cpufreq` ou `intel_cpufreq` offrent d'autres réglages et une réactivité différente. Commencez toujours par lire `scaling_driver`, `scaling_governor`, `scaling_available_governors` et `scaling_available_frequencies` par CPU, car un réglage global peut être ignoré ou arrondi sur certains cœurs. Une fréquence fixe n'est possible que si le pilote l'autorise et ne protège pas du throttling si le refroidissement est insuffisant.
+
+```bash
+cpupower frequency-info
+cpupower frequency-set -g performance
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2>/dev/null
+turbostat --interval 1
+```
+
+Pour un serveur HFT, l'arbitrage est explicite : on privilégie souvent une fréquence haute et **stable**, governor `performance`, turbo éventuellement plafonné ou désactivé, EPP orienté performance, C-states limités sur les cœurs critiques, plutôt qu'un turbo agressif qui oscille avec la charge et la température. Mais un turbo désactivé réduit le débit maximal : mesurez le compromis sur votre charge réelle. Pour rendre les réglages persistants, utilisez `tuned` (profil personnalisé), une unité systemd, ou la configuration BIOS, et versionnez la configuration dans votre dépôt d'exploitation. Évitez les scripts ad hoc non documentés : après une mise à jour ou un redémarrage, vérifiez que la politique est toujours appliquée.
+
+Il faut aussi surveiller la **fréquence uncore** (anneau, LLC, contrôleur mémoire) : sur certaines plateformes elle se règle séparément et une valeur basse augmente la latence LLC et DRAM sans que la fréquence des cœurs ne bouge. Sur les CPU hybrides, vérifiez que le thread critique ne migre pas vers un E-core (Module 3). Enfin, la température et la puissance comptent : `turbostat` montre les résidences C-states, la fréquence active, la puissance si RAPL est exposé (`/sys/class/powercap/`). Un cœur qui passe 60 % de son temps en C6 ne se comporte pas comme un cœur actif, et ses IRQ paient la sortie de veille.
+
+### 8.3 BIOS/UEFI, virtualisation et arbitrage sécurité/latence
+
+Le **BIOS/UEFI** fixe des comportements que Linux ne peut pas corriger. Les réglages qui comptent le plus pour la latence et le jitter : **SMT** (activé ou non), **turbo** et profil de puissance (performance, équilibré, économie), **C-states** (limiter C6 ou les états de paquet), **ASPM** (gestion d'énergie des liens PCIe, qui met le lien en veille et paie un réveil au premier transfert), **IOMMU/VT-d** (indispensable pour la sécurité et l'assignation de périphériques ; attention au mode et à son coût, `iommu=pt` utilise une traduction d'identité pour les périphériques assignés), **SR-IOV**, **NPS/SNC** (découpage NUMA), **NMI watchdog**, gestion du **BMC/SMI** (surveillance, gestion thermique, mises à jour firmware qui gèlent les cœurs), et l'ordre de démarrage ou les options d'économie d'énergie. Chaque option a un compromis entre latence, jitter, énergie, sécurité et stabilité ; un réglage « max performance » qui chauffe trop peut déclencher du throttling et empirer la queue.
+
+Les **mitigations** CPU contre Meltdown, Spectre, MDS/TAA, Retbleed, BHI et GDS sont appliquées par le microcode, le BIOS et le noyau. Leur coût dépend du profil d'activité : **KPTI** taxe les transitions noyau/utilisateur et changements de contexte (atténué par **PCID**), **retpoline** taxe les branches indirectes, **IBRS/eIBRS** et **STIBP** ajoutent des coûts selon le mode, les vidages de buffers L1D pèsent à chaque commutation. Un programme qui reste en espace utilisateur et fait peu d'appels système paie peu de KPTI ; un serveur réseau qui bascule souvent entre noyau et application paie davantage. Les états sont lisibles dans `/sys/devices/system/cpu/vulnerabilities/*` et les paramètres de démarrage dans `/proc/cmdline` (`mitigations=off`, `pti=off`, `spectre_v2=...`). Désactiver une mitigation peut gagner des microsecondes mais change le profil de risque : c'est un arbitrage à documenter, à compenser par d'autres contrôles, et à réévaluer à chaque mise à jour de microcode.
+
+La **virtualisation** complique tout : le vCPU peut partager un cœur physique, les MSR et compteurs PMU sont souvent partiels, les réglages de fréquence et de C-states sont contrôlés par l'hôte, et le **steal time** ajoute des pauses invisibles. En HFT, on préfère le métal nu ou une configuration d'hôte où les vCPU critiques sont épinglés, isolés et sans sursouscription. Le **microcode** doit être tenu à jour et sa version notée : une mise à jour de BIOS ou de microcode peut modifier à la fois les performances et la sécurité, et donc invalider une baseline. Relisez la baseline après chaque changement de firmware.
+
+### 8.4 Mesurer, stabiliser et pièges
+
+La mesure de référence combine `turbostat` (fréquence active `Bzy_MHz`, fréquence moyenne `Avg_MHz`, `Busy%`, résidences C-states, puissance, throttling), `perf stat -e cycles,instructions,ref-cycles` (le rapport `cycles/ref-cycles` donne la fréquence relative par rapport au TSC), `cpupower frequency-info` et `idle-info`, et une mesure applicative de latence par événement. Un protocole simple : fixer la charge, relever la fréquence et les C-states au repos puis sous charge, exécuter au moins trente minutes pour voir le throttling thermique et les limites de puissance, et comparer plusieurs réglages en alternant A/B/B/A. Si `Bzy_MHz` reste proche de la fréquence de base avec un governor `performance`, cherchez une limite de puissance, un throttling thermique ou un turbo désactivé ; si `Bzy_MHz` dépasse la fréquence de base, le turbo agit ; si les résidences C6 sont élevées sur un cœur critique, la latence de réveil sera dégradée.
+
+Le **TP 1** et le **TP 6** du cours demandent précisément de documenter la fréquence effective et la stabilité dans une baseline. Les pièges fréquents : croire que `governor=performance` garantit le turbo maximal ; croire que `scaling_cur_freq` est une mesure ; confondre `Avg_MHz` et fréquence d'exécution ; désactiver les C-states sur tous les cœurs et déclencher du throttling ; oublier la fréquence uncore ; oublier `no_turbo` ou l'EPP ; changer plusieurs réglages BIOS à la fois sans mesure ; ne pas vérifier après redémarrage ou mise à jour ; et désactiver les mitigations sans évaluer le risque. Documentez chaque décision dans un « profil de machine » : modèle, BIOS, microcode, noyau, `cmdline`, governor, EPP, turbo, C-states, SMT, IOMMU, NPS/SNC, THP, productions associées et résultats mesurés.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre P-states, C-states, turbo, avenants de fréquence et leur impact sur la latence et l'incertitude.
+- Choisir un governor et des réglages de fréquence adaptés à un serveur HFT, avec les bons outils.
+- Lire et régler les politiques BIOS/UEFI : C-states, turbo, SMT, VT-d/IOMMU, SR-IOV, NPS/SNC, profil énergétique.
+- Comprendre les mitigations CPU (Spectre/Meltdown, etc.) et leur coût sur les changements de contexte, appels système et transitions.
+- Mesurer le throttling thermique, la fréquence effective et la stabilité avec `turbostat`, `cpupower`, `perf`.
+- Intégrer ces réglages dans une politique reproductible et sécurisée.
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Pourquoi la fréquence observée peut-elle différer de la fréquence demandée ? Quels facteurs la font varier ?
+2. Pourquoi un busy-poll réduit-il l'importance des C-states profonds, sans les rendre inutiles pour les autres cœurs ?
+3. Pourquoi désactiver SMT peut-il améliorer la latence d'un cœur critique, et que faut-il vérifier si on le garde ?
+4. Pourquoi faut-il se méfier d'un serveur qui « turbo » au démarrage puis throttle sous charge ?
+5. Que change `iommu=pt` et dans quel cas est-il utilisé ?
+6. Pourquoi les mitigations CPU augmentent-elles le coût des appels système, et quelle est la bonne approche pour un système HFT ?
+
+<details>
+<summary>Réponses</summary>
+
+1. La fréquence dépend du governor, de HWP, du turbo (nombre de cœurs actifs, température, limites de puissance PL1/PL2/PPT), du throttling thermique et de la qualité du silicium
+    - Un cœur seul peut atteindre une fréquence supérieure à tous les cœurs chargés.
+
+2. Un cœur qui poll reste actif en C0/C1 et n'a pas de réveil depuis un sommeil profond :
+    - Mais les autres cœurs (IRQ, noyau, autres services) bénéficient toujours des C-states, et un thread non poll qui dort subit leur coût.
+
+3. Parce que SMT partage L1/L2, TLB et unités d'exécution entre threads frères :
+    - Un thread frère non contrôlé crée de la contention et des fuites de cache.
+    - Si SMT est conservé, il faut isoler et contrôler les deux threads frères ou accepter la variabilité.
+
+4. Parce que les limites de puissance et la température réduisent la fréquence soutenue :
+    - Les mesures à froid ne représentent pas la charge continue, et la latence augmente quand la fréquence baisse.
+
+5. Il active l'IOMMU en mode passthrough : les traductions DMA utilisent l'identité pour les périphériques assignés, ce qui réduit le surcoût tout en gardant l'isolation
+    - Utilisé pour VFIO, DPDK, AF_XDP et l'assignation de périphériques, selon la plateforme et la politique de sécurité.
+
+6. Parce que KPTI et les autres mitigations ajoutent du travail aux transitions utilisateur/noyau et aux changements de contexte :
+    - La bonne approche est de réduire les appels système sur le hot path, de garder les mitigations activées par défaut, et de n'évaluer une désactivation que sur un système strictement dédié avec analyse de risque documentée.
+
+
+> **À retenir**
+> - **Fréquence stable > fréquence maximale** : préférez un governor `performance`, un turbo maîtrisé ou une fréquence fixe, et surveillez le throttling.
+> - **C-states profonds** = latence de réveil ; busy-poll ou limitation des C-states sur les cœurs critiques.
+> - **SMT** partage les ressources : isolez les deux threads frères ou désactivez-le pour le critique.
+> - **BIOS/UEFI** fait partie de la configuration de performance et de sécurité : versionnez, mesurez, documentez.
+> - **Gardez les mitigations** sauf décision de sécurité explicite et validée ; réduisez plutôt les transitions.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre P-states, C-states, turbo, avenants de fréquence et leur impact sur la latence et l'incertitude.
@@ -327,3 +449,4 @@ Dans un autre terminal, lancez `turbostat --quiet --interval 1 --show Core,CPU,A
 > - **SMT** partage les ressources : isolez les deux threads frères ou désactivez-le pour le critique.
 > - **BIOS/UEFI** fait partie de la configuration de performance et de sécurité : versionnez, mesurez, documentez.
 > - **Gardez les mitigations** sauf décision de sécurité explicite et validée ; réduisez plutôt les transitions.
+<!-- DETAIL:FIN -->

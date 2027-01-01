@@ -1,5 +1,124 @@
 # Module 8 : Dimensionner, exploiter, sécuriser et auditer
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - Un budget mémoire part du working set mesuré, du pic soutenu et de la composition ; il sépare récupérable et non récupérable.
+> - `memory.max` au-dessus du pic avec marge, `memory.high` entre régime et `max`, `low/min` pour les charges protégées, `swap.max` selon la latence acceptée.
+> - L'overcommit des limites est normal ; le risque vient des pics corrélés, des requests trop serrées, des DaemonSets et de la mémoire noyau.
+> - Alertez sur le ratio working set/limite, la PSI, les deltas de `memory.events` et la dérive, pas sur `used` ou `MemFree`.
+> - L'audit mémoire et sécurité se fait par scénarios, avec preuves horodatées, tests négatifs et remédiations réversibles.
+
+## 3. La construction mentale
+
+![Budget mémoire, alertes et audit](assets/diagrams/budget-alertes.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **9.1 Construire un budget mémoire**
+- **9.2 Alertes et supervision**
+- **9.3 Exploitation, sécurité mémoire et audit**
+
+## 4. Le mécanisme réel
+
+### 9.1 Construire un budget mémoire
+
+Dimensionner n'est pas « prendre le pic observé et ajouter 20 % ». Il faut partir d'un **working set** mesuré sous charge, sur un cycle complet (journée, semaine, batch), et distinguer ce qui est récupérable de ce qui ne l'est pas. Pour chaque service, décomposez le budget en postes : **anonyme privé** (working set, base du dimensionnement), **anonyme partagé / shmem** (borné par `size` et par la limite), **page cache utile** (récupérable, mais à inclure si la performance en dépend), **page cache sale** (dépend du writeback et du stockage), **noyau attribué** (`slab`, `sock`, `pagetables`, `kernel_stack`, souvent sous-estimé), **huge pages** (granularité 2 Mio/1 Gio, non récupérable comme du cache), **pics de rafale et de traitement** (test de charge, benchmark, replay), et **fragmentation/compaction** (`compact_stall`, échecs THP).
+
+**Exemple chiffré complet.** Service en régime : 400 Mio d'anonyme (working set), pic de rafale à 700 Mio, 200 Mio de cache utile à la latence, 40 Mio de shmem, 30 Mio de noyau attribué, sidecar de 80 Mio. Le pic du conteneur principal vaut `700 + 200 + 40 + 30 = 970 Mio` ; avec 20 % de marge, la limite se place vers 1 164 Mio, arrondie à 1 200 Mio. La request se calcule sur le régime soutenu et les besoins de planification : `(400 + 200 + 40 + 30) × 1,10 ≈ 737 Mio`, soit environ 750 Mio. Le sidecar a son propre cgroup : ajoutez sa request et sa limite au pod, pas au conteneur principal. Le cache utile mérite une décision explicite : le retirer de la request sous-estime la mémoire nécessaire à la performance ; le retirer de la limite laisse le noyau l'évincer sous pression, ce qui peut faire chuter le débit sans OOM. Ne comptez jamais deux fois le même cache (dans le working set et dans une ligne « cache » séparée).
+
+**Choisir `max`, `high`, `low/min`, `swap.max`.** `memory.max` se place au-dessus du pic soutenu, avec une marge explicite pour les rafales et les fuites lentes ; trop bas, il provoque des OOM ; trop haut, il laisse un service envahir le nœud et déclencher l'éviction des autres. `memory.high` se place entre le régime soutenu et `max` (par exemple 80 à 90 % de `max`) pour déclencher reclaim et throttling avant la limite dure, sans étrangler le service en régime normal. `memory.low`/`min` servent aux charges importantes ou critiques, avec une somme de `min` réellement garantissable sur le nœud. `memory.swap.max` borne le swap du service : `0` rapproche l'OOM, une valeur non nulle ajoute de la latence ; choisissez selon la sensibilité du service. En Kubernetes, les **requests** doivent refléter le besoin réel (working set moyen/pic raisonnable) pour que le scheduler réserve la bonne capacité et que la QoS protège correctement ; ne les sous-estimez pas pour « faire tenir plus de pods ».
+
+**Le piège de l'overcommit.** La somme des limites des pods dépasse souvent la capacité du nœud parce que les pics ne sont pas simultanés : sur un nœud de 8 Gio, des pods totalisant 12 Gio de limites peuvent tenir si leurs working sets restent sous la capacité disponible et si le reclaim fonctionne. Le risque apparaît quand les pics sont **corrélés** ou quand la somme des requests remplit déjà le nœud sans laisser de marge de reclaim. Vérifiez donc trois choses séparément : les requests du scheduler, la somme des limites, et le scénario de pic simultané. Ajoutez les DaemonSets, la mémoire noyau et les réservations système : un nœud peut manquer de mémoire sans qu'aucun pod n'ait atteint sa limite.
+
+**Tests et boucle de réglage.** Éprouvez les scénarios de rafale, de fuite simulée, de fichier géant, de saturation de `/dev/shm` et de charge multi-tenant ; vérifiez les seuils, les alertes, le comportement de redémarrage et la récupération. Après chaque changement, mesurez `memory.events` (`high`, `max`, `oom`, `oom_kill`), la PSI et la latence applicative sur un cycle complet ; une baisse de RSS obtenue par une éviction agressive du cache n'est pas un gain si le p99 se dégrade.
+
+**Piège** : baser une limite sur un RSS moyen ou sur le pic d'un incident sans marge. **Piège** : additionner les `max` des enfants sans vérifier le parent et le nœud. **Piège** : oublier huge pages, shmem, noyau attribué et sidecars dans le budget. **Piège** : considérer `memory.high` comme une seconde limite dure ; c'est un frein qui peut throttler en permanence sans jamais déclencher d'OOM.
+
+### 9.2 Alertes et supervision
+
+Une alerte « mémoire > 80 % » est presque toujours mauvaise parce qu'elle mélange trois signaux : le cache récupérable, la pression réelle et la croissance lente. Séparez-les : le **ratio working set / limite** répond à « le service approche-t-il de son plafond ? » ; la **PSI** (`some` et `full`) répond à « les tâches perdent-elles du temps à attendre ? » ; `memory.events` (`high`, `max`, `oom`, `oom_kill`) répond à « le noyau a-t-il déjà dû intervenir ? » ; la **dérive** du working set sur une fenêtre longue répond à « le service fuit-il ou grossit-il ? ». Un service à 85 % d'usage mais 40 % de working set avec une PSI nulle est probablement sain ; un service à 60 % avec une PSI `some` élevée et des `memory.events` qui montent souffre déjà.
+
+**Indicateurs à suivre.** Par service : `working_set`, `memory.current`/`memory.max`, `memory.peak`, composition `memory.stat` (`anon`, `file`, `shmem`, `slab`), `memory.events`, `memory.pressure`. Par nœud : `MemAvailable`, PSI global, `Dirty`/`Writeback`, `SUnreclaim`, `PageTables`, `numa_*`, `compact_stall`, usage et I/O de swap, évictions Kubernetes, `MemoryPressure`. Par application : latence p99/p99.9, erreurs, GC, files d'attente, taux de cache, redémarrages `OOMKilled`. Par stockage : capacité et inodes de `emptyDir`/`/dev/shm`, latence si le service écrit beaucoup ou swappe.
+
+**Compteurs monotones.** `memory.events` et les compteurs d'OOM ne font que croître : une alerte sur leur valeur absolue se déclencherait indéfiniment après un incident. Utilisez une variation (`increase`/`delta`) sur une fenêtre courte pour l'incident aigu, et une fenêtre plus longue pour la fuite lente. Combinez un seuil maintenu quelques minutes avec un second seuil de confirmation, et testez l'alerte par injection de charge ou de pression : une règle qui ne s'est jamais déclenchée en test est une hypothèse, pas un garde-fou.
+
+**Exemple de politique lisible.** Alerte **page** si `working_set / limite > 0,90` pendant 5 minutes, ou si `PSI some > 0,20` pendant 10 minutes, ou si `oom_kill` augmente sur 5 minutes. Alerte **ticket** si le working set croît de plus de 10 % par heure pendant 6 heures sans hausse de charge, ou si le ratio dépasse 0,75 sur 7 jours. Chaque alerte nomme le service, le pod, la version, le nœud et le runbook. Ajoutez un indicateur de **marge du nœud** (working sets agrégés + réservations + DaemonSets comparés à l'allocatable) et une alerte `MemoryPressure`/`Evicted`, car un pod peut être tué par le nœud sans avoir atteint sa limite.
+
+**Vérifier la définition des métriques.** `container_memory_working_set_bytes` et `container_memory_usage_bytes` ne comptent pas la même chose ; les conteneurs `POD` (pause) et les sidecars sont parfois agrégés ou exclus selon la requête ; `kubectl top` est échantillonné et arrondi. Écrivez la formule dans le tableau de bord et testez-la sur un pod connu. Une alerte correcte sur une métrique mal définie produit soit du bruit, soit un silence dangereux.
+
+Pour le **capacity planning**, suivez la tendance du working set par service (p95/p99 sur 7 et 30 jours), la croissance liée aux données (cache, index, sessions, fuites), la marge du nœud, le nombre de pods par nœud, les réservations et les évictions. Prévoyez la capacité avant que le ratio working set/limite ou la pression ne devienne critique, n'attendez pas l'OOM.
+
+**Piège** : alerter sur `used` ou sur `MemFree` au lieu du working set, de la PSI et de la dérive. **Piège** : poser un seuil sur un compteur cumulatif. **Piège** : surveiller le pod sans surveiller la marge du nœud et les réservations. **Piège** : faire confiance à un dashboard sans connaître la définition de la métrique.
+
+### 9.3 Exploitation, sécurité mémoire et audit
+
+**Gestion des changements.** Toute modification de limite, de paramètre noyau, de swap, de THP, de KSM ou de `/dev/shm` doit être testée, mesurée et réversible. Versionnez les manifestes et les paramètres (Ansible, Helm, GitOps), documentez les valeurs et les raisons. Pour les **incidents**, un runbook doit dire : collecter métriques, événements kubelet, logs applicatifs, `dmesg`, `memory.events` et `memory.stat` avant de redémarrer ; identifier le niveau (conteneur, pod, nœud) ; mitiguer (augmenter temporairement la limite si le nœud a de la marge, déplacer la charge, redémarrer proprement, ajuster `/dev/shm`) ; faire un post-mortem avec cause racine et actions de prévention. Pour les **fuites**, une croissance lente et monotone du working set non expliquée par la charge est suspecte : profilez le tas (`pprof`, `valgrind massif`, `heaptrack`, profils jemalloc), comparez `smaps_rollup` dans le temps, redémarrez de façon planifiée comme mitigation temporaire seulement, et identifiez la cause (objets, caches non bornés, connexions, buffers, shmem).
+
+**Audit de sécurité par scénarios.** Un audit concret part de trois scénarios d'attaque plutôt que d'une liste de cases à cocher. **Scénario 1 : un pod compromis lit la mémoire d'un voisin.** Il tente `/proc/<pid>/mem`, `ptrace`, un montage de `/sys/fs/cgroup` ou `/dev/shm` de l'hôte, ou un conteneur privilégié. Contrôles : utilisateur non root, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`, `hostPID`/`hostIPC` à false, pas de `hostPath` vers `/proc`, `/sys` ou `/dev/shm`, seccomp et AppArmor/SELinux actifs, `cgroupns` privé, aucun accès en écriture aux cgroups de l'hôte. **Scénario 2 : un secret fuit par un fichier ou un canal mémoire.** Il peut partir dans un core dump, un log de crash, un volume `emptyDir` mémoire, `/dev/shm`, le swap, un snapshot de VM ou une image de conteneur ; contrôlez `core_pattern`, `RLIMIT_CORE`, `systemd-coredump`, swap chiffré ou désactivé, droits de `/dev/shm`, durée de vie des volumes, et mode d'injection des secrets. **Scénario 3 : un locataire dégrade ou observe les autres.** KSM, THP, zswap et partage de pages sont des mécanismes globaux qui créent des canaux auxiliaires ou des effets de bord ; un locataire peut aussi déclencher de la pression pour évincer les autres ou saturer le nœud. Contrôles : nœuds dédiés pour les charges sensibles, quotas et limites par locataire, `priorityClass` et protections Guaranteed, surveillance PSI par pod et par nœud, politiques d'éviction testées, KSM limité ou désactivé sur les nœuds multi-tenant hostiles.
+
+**Collecter des preuves.** Un audit reproductible collecte les manifestes YAML des pods et sidecars, `kubectl get pod -o yaml`, la configuration du runtime, les paramètres noyau et cgroup, les droits des volumes et les résultats de tests négatifs (un pod non privilégié doit échouer à monter `/dev/shm` de l'hôte). Horodatez, calculez un hash ou conservez les fichiers, et limitez la collecte aux métadonnées : ne copiez jamais de secrets ni de contenu de `/proc` dans le rapport. Classez les écarts par risque (accès direct à la mémoire de l'hôte, secret exposé, absence d'isolation) et proposez une remédiation réversible : supprimer le privilège, restreindre le volume, activer seccomp, déplacer la charge sur un nœud dédié.
+
+**Hygiène noyau et plateforme.** Maintenez les mises à jour de sécurité, durcissez `unprivileged_bpf_disabled`, `kptr_restrict`, `dmesg_restrict`, `perf_event_paranoid` ; un conteneur compromis ne doit pas pouvoir lire la mémoire d'autres locataires ni charger du code noyau. Vérifiez la délégation cgroup (`Delegate=`), l'absence d'accès en écriture au `/sys/fs/cgroup` de l'hôte dans les conteneurs, et les volumes `hostPath`. Les volumes mémoire ne sont pas sauvegardés (sauf snapshot applicatif) : ne placez pas de données critiques durables dans tmpfs.
+
+**Piège** : auditer en cochant « non-root : oui » sans tester les montages, les capacités et les volumes. **Piège** : collecter des dumps contenant des secrets dans le rapport d'audit. **Piège** : croire que les cgroups suffisent à isoler la sécurité ; ils isolent la consommation, pas le noyau, les canaux auxiliaires ni les privilèges. **Piège** : corriger un incident OOM sans post-mortem ni test de non-régression ; la même cause reviendra au prochain pic.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Construire un budget mémoire par service et par nœud : working set, pics, cache, noyau, marges.
+- Choisir les limites (`high`, `max`, `low/min`, `swap.max`), les alertes et les indicateurs (PSI, `events`, working set).
+- Organiser l'exploitation : changements, tests de pression, incidents, fuites, redémarrages.
+- Auditer la sécurité mémoire : secrets, core dumps, swap, KSM, privilèges, isolation, tmpfs.
+- Réaliser le TP 6 : audit mémoire complet et dimensionnement multi-tenant, avec rapport reproductible.
+
+**Mise en pratique guidée**
+
+- **8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant** — produire un rapport d'audit reproductible d'un serveur ou d'un cluster de test, et un dimensionnement argumenté pour 2-3 services.
+  - Étapes : Script d'audit prêt à copier · Calculateur de budget prêt à copier · Rapport minimal prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi une limite `memory.max` égale au pic mesuré est-elle risquée ?
+2. Pourquoi le working set est-il un meilleur indicateur que `memory.current` pour un SLO ?
+3. Pourquoi les requests ne doivent-elles pas être sous-estimées pour « caser plus de pods » ?
+4. Pourquoi un audit mémoire doit-il inclure la sécurité ?
+5. Quels tests de pression faut-il prévoir avant de mettre un service en production ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que les pics futurs varient (rafales, cache, fuites, traitements batch) :
+    - Sans marge, le premier dépassement déclenche reclaim/OOM, et la limite ne laisse aucun espace pour la variabilité.
+
+2. Parce que `memory.current` inclut le page cache récupérable, qui peut être élevé sans impact sur la performance :
+    - Le working set mesure la mémoire réellement engagée pour le fonctionnement du service.
+
+3. Parce que les requests servent à la planification et à la protection :
+    - Les sous-estimer conduit à surcharger les nœuds, à déclencher de la pression, des évictions et des OOM, même si les limites semblent tenir sur le papier.
+
+4. Parce que la mémoire contient des secrets, des données d'autres locataires et des mécanismes partagés (KSM, shmem, cgroups, swap, core dumps)
+    - Un audit qui ignore la sécurité peut recommander des réglages qui exposent des données ou augmentent la surface d'attaque.
+
+5. Une montée progressive jusqu'à la saturation/OOM dans un cgroup, des rafales, un traitement de gros fichier en streaming, une saturation de `/dev/shm`/volumes mémoire, une pression multi-tenant sur le nœud, et la vérification des alertes, du redémarrage et de la récupération.
+
+
+> **À retenir**
+> - **Dimensionner avec le working set et les pics, pas avec une moyenne** ; garder des marges et tester la rafale.
+> - **Alerter sur PSI, `events`, working set et tendance**, pas sur le seul pourcentage d'occupation.
+> - **L'audit mémoire inclut la sécurité** : secrets, cgroups, KSM, swap, core dumps, privilèges, /dev/shm.
+> - **Un rapport reproductible** vaut plus qu'une capture d'écran : commandes, périodes, définitions, limites.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Construire un budget mémoire par service et par nœud : working set, pics, cache, noyau, marges.
@@ -287,3 +406,4 @@ EOF
 > - **Alerter sur PSI, `events`, working set et tendance**, pas sur le seul pourcentage d'occupation.
 > - **L'audit mémoire inclut la sécurité** : secrets, cgroups, KSM, swap, core dumps, privilèges, /dev/shm.
 > - **Un rapport reproductible** vaut plus qu'une capture d'écran : commandes, périodes, définitions, limites.
+<!-- DETAIL:FIN -->

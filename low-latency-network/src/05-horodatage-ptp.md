@@ -1,5 +1,128 @@
 # Module 5 : Horodatage, PTP et synchronisation
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+Deux ordinateurs ne mesurent une durée correctement que s'ils partagent le même temps. **PTP** synchronise les horloges en échangeant quatre timestamps :
+
+- `t1` : départ de la référence ; `t2` : arrivée chez vous ;
+- `t3` : départ de votre retour ; `t4` : arrivée chez la référence ;
+- `offset = ((t2 − t1) − (t4 − t3)) / 2`.
+
+Trois pièges : l'**offset** (décalage constant), la **dérive** (l'écart grandit, exprimé en ppm) et le **jitter** (variation rapide). Et ne mélangez jamais deux horloges non converties : `CLOCK_REALTIME` peut sauter, `CLOCK_MONOTONIC` mesure une durée locale, la **PHC** de la carte date les paquets au plus près du fil.
+
+![Échange PTP entre un Grandmaster et un serveur : timestamps t1 à t4, offset et délai aller-retour](assets/05-ptp.svg)
+
+## 3. La construction mentale
+
+![Échange PTP et domaines d'horloge](assets/diagrams/ptp.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 Quatre domaines de temps à ne jamais mélanger**
+- **5.2 PTP, BMCA et le rôle des switches**
+- **5.3 Offset, dérive, jitter et holdover : lire les chiffres**
+- **5.4 Mettre en œuvre, surveiller et sécuriser le temps**
+
+## 4. Le mécanisme réel
+
+### 5.1 Quatre domaines de temps à ne jamais mélanger
+
+Une mesure de latence n'a de sens que si l'on sait **quelle horloge** date chaque événement. Sur une machine de trading cohabitent plusieurs domaines de temps, qui ne reculent pas au même rythme et ne partagent pas la même origine. Le **TSC** (*Time Stamp Counter*) est un compteur de cycles du processeur : il offre une résolution de quelques nanosecondes et un coût de lecture très faible, mais sa fréquence varie avec le turbo et les états de veille, et il n'est pas nécessairement synchronisé entre sockets ou entre machines. Il faut donc vérifier sa constance (`constant_tsc`, `nonstop_tsc` dans `/proc/cpuinfo`) et ne l'utiliser que pour des durées locales, jamais pour comparer deux serveurs. **`CLOCK_MONOTONIC`** est une horloge qui ne recule jamais depuis le démarrage : elle convient aux mesures de durée et aux délais internes. **`CLOCK_REALTIME`** suit l'heure murale UTC et peut sauter lors d'un ajustement NTP ou PTP : utile pour corréler des journaux, dangereuse pour mesurer un intervalle pendant un rattrapage d'heure. Enfin, la **PHC** (*PTP Hardware Clock*) est l'horloge matérielle intégrée à la carte réseau, visible sous `/dev/ptpN` ; elle peut être asservie par PTP et sert de référence au **timestamping matériel**.
+
+Le **timestamping matériel** (*hardware timestamping*) date une trame au plus près de la carte réseau, à l'émission ou à la réception. Le **timestamping logiciel**, lui, date le paquet lorsqu'il atteint la pile ou la socket : il inclut mécaniquement le réveil, l'ordonnanceur, les interruptions et les copies. La différence est considérable sur un flux de market data : un timestamp matériel situe l'arrivée du paquet à quelques dizaines de nanosecondes du fil, tandis qu'un timestamp applicatif mesure tout le chemin parcouru jusqu'à la lecture. Attention toutefois : un timestamp matériel n'est pas magique. Il suppose que la PHC est elle-même synchronisée sur une référence commune, que le pilote et la NIC exposent le bon point de référence (MAC, PHY ou SerDes), et que l'application convertit correctement ce temps dans son domaine. Un timestamp NIC comparé directement à un timestamp applicatif sans conversion produit des latences négatives ou des distributions absurdes ; c'est le premier symptôme d'un mélange de domaines.
+
+| Source de temps | Origine | Résolution / portée | Usage typique | Piège |
+|---|---|---|---|---|
+| TSC | Cycles CPU | ns, local au cœur/socket | Durées très courtes | Turbo, migration de cœur, non synchronisé entre machines |
+| `CLOCK_MONOTONIC` | Noyau, depuis le boot | ns, local à la machine | Mesure de durées, timeouts | Ne se compare pas entre machines |
+| `CLOCK_REALTIME` | Noyau, UTC | ns, ajustable | Journaux, corrélation | Peut sauter lors d'un ajustement NTP/PTP |
+| PHC | Carte réseau | ns, matériel | Horodatage paquet, PTP | Doit être synchronisée et convertie |
+| Horloge exchange | Fournisseur de marché | ns/µs, externe | Latence de bout en bout | Incertitude de synchronisation à documenter |
+
+Une bonne règle est de **déclarer le domaine de chaque timestamp** dans les structures et les logs : `ts_nic_phc`, `ts_app_monotonic`, `ts_exchange_utc`, avec la conversion et l'incertitude associées. Pour la latence d'ingestion, comparez le timestamp NIC converti et le timestamp applicatif dans le même domaine ; entre deux sites, ajoutez l'incertitude des deux horloges. Une latence apparente de 10 µs avec des horloges connues à ±5 µs est une mesure de 10 µs ± 10 µs : cette honnêteté évite de fausses conclusions avant/après.
+
+### 5.2 PTP, BMCA et le rôle des switches
+
+**PTP** (*Precision Time Protocol*, norme IEEE 1588 / IEC 61588) synchronise des horloges sur un réseau local avec une précision allant de la sous-microseconde à la nanoseconde selon le matériel et la configuration. Il s'appuie sur un **grandmaster** (GM), source de temps de référence, et sur un échange de messages horodatés entre maître et esclaves. Le maître envoie un **Sync** à l'instant `t1` ; l'esclave le reçoit à `t2`. En mode *one-step*, le timestamp `t1` est inséré dans le paquet à la volée ; en mode *two-step*, il part dans un message **Follow_Up** ultérieur, car le matériel ne peut souvent pas réécrire la trame en cours d'émission. L'esclave envoie ensuite un **Delay_Req** à `t3` et reçoit un **Delay_Resp** contenant `t4`, l'instant de réception côté maître. En supposant le chemin symétrique, on calcule :
+
+```text
+offset = ((t2 - t1) - (t4 - t3)) / 2
+délai  = ((t2 - t1) + (t4 - t3)) / 2
+```
+
+Le **BMCA** (*Best Master Clock Algorithm*) élit le grandmaster à partir des **Announce** en comparant `priority1`, `clockClass`, `clockAccuracy`, `offsetScaledLogVariance`, `priority2`, puis `clockIdentity`. Forcez le GM attendu via les priorités et filtrez les `Announce` indésirables, sinon une VM ou un switch peut devenir grandmaster. Les messages circulent en Ethernet L2 (EtherType `0x88F7`) ou en UDP/IPv4 (ports `319` et `320`), sur le multicast `224.0.1.129`, TTL 1. Les **domaines PTP** (`domainNumber`) isolent les instances ; un mauvais domaine ou un profil différent (IEEE 1588, G.8275.1/.2, 802.1AS) produit des messages ignorés ou des corrections incohérentes.
+
+Le point crucial est le comportement des **switches**. Un **transparent clock** (TC) mesure le temps de résidence d'un message PTP et l'ajoute au champ **`correctionField`** ; en E2E il corrige maître-esclave, en P2P il mesure aussi le délai de chaque lien. Sans cette correction, la résidence dans les files : des dizaines de microsecondes à quelques millisecondes sous charge : s'ajoute à l'erreur de synchronisation. Une **boundary clock** (BC) termine PTP sur chaque port et régénère le temps : plus précis, plus complexe à exploiter. Vérifiez que le switch « PTP aware » date réellement dans le matériel et corrige la résidence sous charge ; un `correctionField` ignoré ou erroné introduit des microsecondes d'erreur invisibles.
+
+### 5.3 Offset, dérive, jitter et holdover : lire les chiffres
+
+Trois grandeurs décrivent l'état d'une horloge. L'**offset** est l'écart instantané entre l'horloge locale et la référence. La **dérive** (*drift*) est la vitesse de variation de cet écart, exprimée en **ppm** (parties par million) : `1 ppm = 1 µs/s = 3,6 ms/h = 86,4 ms/jour`. Le **jitter** est la dispersion rapide de l'offset autour de sa tendance. Ces trois grandeurs appellent des actions différentes : un offset constant se compense si on le connaît, une dérive lente est corrigée par l'asservissement (*servo*) de `ptp4l` ou `phc2sys`, tandis qu'un saut brutal doit alerter et être corrélé à un événement PTP ou NTP. Une dérive résiduelle de seulement 1 ppm sur une heure décale les horloges de 3,6 ms, soit plusieurs ordres de grandeur au-delà d'un budget de latence de trading : la synchronisation doit être continue, pas ponctuelle.
+
+Le calcul d'offset du TP 5 illustre la lecture attendue. Avec la série `[12, 9, 7, 4, 2, -1, -3, -6]` µs échantillonnée sur 60 secondes, on obtient une moyenne de 3,0 µs, un écart maximal absolu de 12 µs et une pente de `(-6 − 12) / 60 = -0,30 ppm`. Le verdict est `OK` si le seuil d'offset (par exemple 50 µs) est respecté et si la dérive reste sous le seuil (par exemple 1 ppm). Remarquez qu'une moyenne faible peut cacher un jitter ou un saut : il faut regarder la série, le maximum et la tendance, pas seulement la moyenne. Un offset de ±10 µs sur deux machines peut créer jusqu'à ±20 µs d'erreur sur un aller-retour ; une latence négative est presque toujours le signe d'un mauvais domaine, d'un signe inversé ou d'une conversion erronée.
+
+| Critère | PTP | NTP |
+|---|---|---|
+| Précision typique | Sous-µs à ns avec matériel et TC/BC | Milliseconde en LAN, quelques ms en WAN |
+| Horodatage | Matériel NIC/switch, PHC | Logiciel (parfois matériel côté noyau) |
+| Infrastructure | GM, switches PTP-aware, domaines, profils | Serveurs NTP/chrony, routeurs |
+| Intervalle de synchronisation | Souvent 1 s, ou 125 ms en telecom | 64 s et plus, adaptatif |
+| Robustesse WAN | Sensible à la topologie et aux files | Éprouvé, tolère latence et pertes |
+| Usage trading | Référence commune pour mesures et logs | Supervision, secours, machines non équipées |
+
+PTP n'est pas « NTP en mieux » en toutes circonstances : sans switches transparents, sans matériel compatible et sans supervision, PTP peut être moins fiable que NTP. En pratique, on exploite souvent les deux : PTP pour la précision et l'horodatage matériel, NTP/chrony pour la supervision et le repli, avec une détection claire du domaine utilisé par chaque mesure. La **seconde intercalaire** (*leap second*) et le **smearing** compliquent les comparaisons : deux systèmes peuvent être « à l'heure » avec des conventions différentes (UTC, TAI, smeared UTC). Documentez la convention et évitez toute comparaison naïve autour d'un saut.
+
+Le **holdover** désigne la capacité de l'horloge locale à continuer de donner l'heure quand la référence disparaît. La qualité de l'oscillateur (TCXO, OCXO, rubidium) et la stabilité thermique déterminent la dérive pendant cette période. Un résidu de 0,3 ppm accumule 1,08 ms par heure ; un oscillateur à 0,01 ppm n'accumule que 36 µs par heure. Définissez une durée maximale de holdover, surveillez l'offset prévu par rapport au budget et dégradez explicitement le comportement (avertir, élargir l'incertitude, suspendre les décisions dépendant de la latence) au lieu de continuer silencieusement. Un pas de rattrapage après holdover doit être identifiable dans les mesures, sinon une latence apparente devient ininterprétable.
+
+### 5.4 Mettre en œuvre, surveiller et sécuriser le temps
+
+Le timestamping matériel s'active côté socket (`SO_TIMESTAMPING` avec les options matérielles) et côté pilote (`SIOCSHWTSTAMP` ou configuration `ptp4l`). Vérifiez d'abord ce que la NIC déclare savoir faire : `ethtool -T <interface>` liste les capacités (`hardware-transmit`, `hardware-receive`, `hardware-raw-clock`) et l'index de la PHC. Un support déclaré ne garantit pas la précision réelle : mesurez-la sur votre plateforme, avec et sans charge. Ensuite, `ptp4l -i <interface> -m -s` fait fonctionner l'esclave et affiche l'offset maître, le délai de chemin et l'état du servo ; `phc2sys -s <interface> -c CLOCK_REALTIME -m` aligne l'horloge système sur la PHC. Attention au sens de synchronisation : inverser `phc2sys` ou l'asservir sur une mauvaise source crée une boucle ou masque une dérive. Après un démarrage, un pas initial est normal ; un pas en pleine session est un incident à journaliser et à corréler avec les mesures.
+
+```bash
+timedatectl
+chronyc tracking
+ethtool -T eth0
+ptp4l -i eth0 -m -s
+phc2sys -s eth0 -c CLOCK_REALTIME -m
+pmc -u -b 0 'GET TIME_STATUS_NP'
+```
+
+Les modes de défaillance à couvrir dans le runbook : perte du GM ou des `Announce` (bascule BMCA, holdover), dérive de l'oscillateur, asymétrie ou `correctionField` erroné, switch non PTP, VLAN/PCP qui filtre PTP, mauvais domaine ou profil, congestion ou CPU saturé, `tx_timestamp_timeout` dépassé, arrêt de `phc2sys`, seconde intercalaire, virtualisation sans `/dev/ptp`, ou NTP activé en parallèle. Chaque mode a un symptôme mesurable, `master offset` qui grandit, `freq` qui sature, `gmPresent=0`, `timeTraceable=0`, et une action associée.
+
+Le temps est aussi une **dépendance de sécurité**. PTP est un protocole de confiance par défaut : un équipement malveillant ou mal configuré peut annoncer un meilleur grandmaster et décaler toute la salle, faussant journaux, signatures et décisions. Mesures : ACL et filtrage des messages PTP, ports inutilisés désactivés, VLAN de management séparé, authentification (TLV d'intégrité, 802.1AS), alerte sur tout changement de GM, accès privilégié restreint et journalisé, protection des récepteurs GNSS contre brouillage et spoofing, mises à jour de firmware. Journalisez l'offset et la qualité de synchronisation **avec** vos mesures de latence : un p99 de 50 µs n'a pas la même valeur si l'horloge dérive de 100 µs. Le TP 5 se conclut par une décision (corriger le servo, alerter, basculer en mode dégradé) et non par un simple chiffre.
+
+> **À retenir** : Une mesure de latence n'est fiable que si les horloges le sont. Déclarez le domaine de chaque timestamp, convertissez vers un référentiel commun, activez l'horodatage matériel quand la NIC le permet, et surveillez séparément offset, dérive et jitter. PTP n'est précis que si les switches corrigent la résidence et si le grandmaster est maîtrisé ; prévoyez la redondance, le holdover et la sécurité du temps.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre les sources de temps (TSC, horloge système, PHC, timestamping NIC) et leurs domaines.
+- Distinguer offset, dérive, jitter et erreur de mesure, et interpréter PTP/NTP correctement.
+- Configurer et vérifier l'horodatage matériel sans casser la mesure.
+- Réaliser le TP 5 : analyser des offsets, calculer une dérive et décider d'une action.
+
+**Mise en pratique guidée**
+
+- **5.2 TP 5 : Offsets, dérive et décision** — analyser une série d'offsets, calculer la dérive et appliquer un seuil d'alerte.
+
+## 6. La vérification
+
+1. Quelles sont les différences entre TSC, horloge système et PHC ?
+2. Pourquoi le timestamping matériel réduit-il l'incertitude ?
+3. Quelle différence entre offset, dérive et jitter ?
+4. Pourquoi PTP est-il plus adapté que NTP à la mesure de latence locale ?
+5. Que faire si la synchronisation est perdue pendant une session de trading ?
+
+> **À retenir**
+> Une mesure de latence n'est fiable que si les **horloges** le sont. Utilisez le timestamping matériel quand c'est possible, surveillez offset et dérive, et documentez la convention de temps avant de comparer des événements.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre les sources de temps (TSC, horloge système, PHC, timestamping NIC) et leurs domaines.
@@ -227,3 +350,4 @@ Dans le TP 5, séparez toujours l'analyse en trois questions : l'offset est-il d
 
 > **À retenir**
 > Une mesure de latence n'est fiable que si les **horloges** le sont. Utilisez le timestamping matériel quand c'est possible, surveillez offset et dérive, et documentez la convention de temps avant de comparer des événements.
+<!-- DETAIL:FIN -->

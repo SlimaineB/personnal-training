@@ -1,5 +1,142 @@
 # Module 3 : Allocateurs, fragmentation et grandes pages
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - `malloc` ne touche le noyau que pour les gros blocs ou à l'extension du tas ; `free` rend souvent le bloc à l'allocateur, pas à l'OS.
+> - Fragmentation interne (arrondi), externe (allocateur), physique (contiguïté) : trois problèmes, trois jeux d'outils.
+> - `buddyinfo`/`pagetypeinfo` mesurent la contiguïté ; `compact_stall` et `thp_fault_fallback` mesurent le coût de la compaction.
+> - THP est automatique et opportuniste ; hugetlbfs est pré-réservé et déterministe ; `mlock` sort les pages du reclaim.
+> - Un RSS qui monte n'est pas une fuite : distinguez cache, arènes, fragmentation et objets vivants avec `smaps`, les stats d'allocateur et `slabinfo`.
+
+## 3. La construction mentale
+
+![Allocateurs et fragmentation mémoire](assets/diagrams/allocateurs-fragmentation.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Le chemin d'une allocation en espace utilisateur**
+- **4.2 Fragmentation : trois niveaux**
+- **4.3 THP, hugetlbfs et compaction**
+- **4.4 Mesurer et diagnostiquer la mémoire d'un allocateur**
+
+## 4. Le mécanisme réel
+
+### 4.1 Le chemin d'une allocation en espace utilisateur
+
+Un appel `malloc(size)` ne se traduit pas toujours par un appel système. Dans glibc (`ptmalloc2`), les petites tailles sont servies par des **chunks** pris dans le tas (`brk`/`sbrk`), avec des caches par thread (**tcache**) et des listes de blocs libres (**bins**) ; les tailles moyennes et grandes dépassent le seuil `M_MMAP_THRESHOLD` (souvent 128 Kio, dynamique jusqu'à 32 Mio) et partent en `mmap` anonyme privé, rendu au noyau par `munmap` au `free`. Un chunk porte un en-tête de 8 à 16 octets et sa taille est arrondie à un multiple de 16 octets : une demande de 24 octets occupe ainsi 32 octets utiles, ce qui illustre la fragmentation interne.
+
+**Trois `malloc` très différents.** `malloc(24)` consomme un petit chunk dans une page déjà mappée ; après `free`, le bloc reste dans le tcache et la page reste résidente. `malloc(4096)` utilise environ 4 Kio plus en-tête, reste dans le tas, et ne baisse pas forcément le RSS après libération. `malloc(4 MiB)` dépasse le seuil et déclenche un `mmap` dédié : les pages ne deviennent résidentes qu'au premier toucher, et `free` appelle `munmap`, qui rend réellement la mémoire au noyau (au prix de TLB shootdowns). C'est pourquoi un service qui alloue et libère beaucoup de petits objets peut garder un RSS élevé après un pic sans qu'il s'agisse d'une fuite : l'allocateur retient de la mémoire pour éviter de redemander des pages.
+
+Les **arènes** compliquent le tableau. Pour réduire la contention entre threads, glibc crée des arènes secondaires, chacune réservant un grand segment par `mmap` (souvent 64 Mio sur 64 bits, jusqu'à 8 × nombre de CPU, plafonné par `MALLOC_ARENA_MAX`). Un programme multi-thread qui libère une rafale peut donc conserver un RSS élevé alors que ses structures vivantes sont petites : les pages libres sont dispersées entre plusieurs arènes et tcache. `malloc_trim(0)` force le retour des pages libres du tas principal ; `MALLOC_ARENA_MAX`, `MALLOC_TRIM_THRESHOLD_` et `MALLOC_MMAP_THRESHOLD_` permettent de régler ces comportements sans recompiler. `malloc_info()` et `malloc_stats()` aident à séparer mémoire allouée, résidente et rendue.
+
+Les **allocateurs alternatifs** (jemalloc, tcmalloc, mimalloc) reposent sur des arènes, classes de taille et caches par thread, avec des politiques de retour au noyau (`dirty_decay_ms`, `muzzy_decay_ms`). Ils réduisent la fragmentation et la latence de pointe, mais leur mémoire retenue ne correspond plus au `malloc` applicatif et leur compatibilité avec `fork()` doit être vérifiée. Validez tout changement par une mesure de RSS sous charge.
+
+Côté noyau, les objets (descripteurs de fichiers, dentries, inodes, sockets, `task_struct`) sont servis par des **slab caches** visibles dans `/proc/slabinfo` (`active_objs`, `num_objs`, `objsize`) et `/proc/meminfo` (`Slab`, `SReclaimable`, `SUnreclaim`). Une partie est récupérable (dentries, inodes inactifs), le reste non. En cgroup v2, les allocations `SLAB_ACCOUNT` sont facturées au cgroup et apparaissent dans `slab`, `slab_reclaimable`, `slab_unreclaimable`, `sock`. Une croissance de `SUnreclaim` (sockets en `TIME_WAIT`, conntrack) explique parfois une pression noyau sans processus coupable.
+
+**Piège** : comparer le RSS au nombre d'octets vivants de l'application et crier à la fuite alors que l'allocateur retient. Testez avec `malloc_trim(0)` ou `MALLOC_ARENA_MAX=1` : si le RSS baisse, c'était de la rétention. **Piège** : oublier que `free()` rend un bloc à l'allocateur, pas nécessairement à l'OS.
+
+### 4.2 Fragmentation : trois niveaux
+
+La **fragmentation interne** est l'espace perdu à l'intérieur d'un bloc alloué : arrondi à une classe de taille, en-tête, objets plus petits que la page ou le slab. Elle est inévitable et proportionnelle ; on la réduit par des classes plus fines ou des pools adaptés. La **fragmentation externe** concerne l'allocateur : des blocs libres existent, mais aucun n'est assez grand pour la demande suivante. Elle est moins fréquente avec les allocateurs modernes qui fusionnent et étendent les blocs, mais reste visible dans `malloc_info` quand le RSS est élevé avec peu d'objets vivants. La **fragmentation physique** est propre au noyau : il n'existe plus de plage de pages physiquement contiguës de l'ordre demandé (par exemple 2 Mio pour une THP), même si beaucoup de pages sont libres séparément.
+
+Le noyau distribue la RAM via le **buddy allocator**, en blocs de `2^order` pages : ordre 0 = 4 Kio, ordre 9 = 2 Mio, ordre 10 = 4 Mio. `/proc/buddyinfo` affiche, par zone NUMA, le nombre de blocs libres à chaque ordre. Une colonne 0 élevée avec une colonne 9 à zéro signifie « beaucoup de mémoire libre, aucune plage de 2 Mio contiguë ». Les **page blocks** (souvent 2 Mio) portent un type de migration (`UNMOVABLE`, `RECLAIMABLE`, `MOVABLE`) pour que les allocations noyau non déplaçables ne se retrouvent pas au milieu d'une zone à compacter ; `/proc/pagetypeinfo` montre cette répartition. Un page block `UNMOVABLE` rempli d'objets noyau peut bloquer la compaction d'un voisin.
+
+La **compaction** déplace les pages mobiles (anonymes, page cache) pour rassembler un bloc contigu, via `kcompactd` en arrière-plan ou la compaction directe dans le contexte de l'allocation. Elle consomme du CPU, peut attendre des I/O et échouer si les pages non déplaçables sont trop dispersées. Les compteurs `/proc/vmstat` racontent l'histoire : `compact_stall` (compaction directe déclenchée par une allocation), `compact_fail`, `compact_success`, `pgmigrate_success`. Une compaction réussie reste locale et temporaire : les allocations suivantes peuvent la défaire.
+
+**Analogie du parking.** Un parking de 16 places rangées en ligne accueille quatre voitures de 4 places (A, B, C, D). Vous libérez B et D : 8 places sont libres, mais en deux blocs de 4 non adjacents. Une camionnette de 8 places ne peut pas se garer, c'est la fragmentation externe physique. Si chaque voiture réservait 4,5 places pour n'en utiliser que 3, les demi-places perdues sont la fragmentation interne. Si le gestionnaire gardait des places « réservées » ou refusait de fusionner les blocs, c'est la fragmentation de l'allocateur.
+
+**Exemple chiffré et diagnostic.** 500 pages libres séparées en deux groupes de 250 par une page non déplaçable ne suffisent pas pour un bloc d'ordre 9 (512 pages contiguës). L'allocation THP échoue ou déclenche une compaction coûteuse alors que `MemFree` paraît confortable. Observez `buddyinfo`, `pagetypeinfo`, `compact_stall`/`compact_fail`, `pgmigrate_success` et `thp_fault_fallback` en delta avant et après l'allocation. **Piège** : conclure que « la RAM est suffisante pour une huge page » à partir de `MemAvailable` ou `MemFree` seul ; il faut regarder la distribution des ordres et les types de migration. **Piège** : confondre les trois niveaux : une fragmentation d'allocateur (utilisateur) ne se voit pas dans `buddyinfo`, et une fragmentation physique n'explique pas un `malloc` qui échoue alors que l'allocateur a des trous.
+
+### 4.3 THP, hugetlbfs et compaction
+
+Les **THP** (*Transparent Huge Pages*) sont des pages de 2 Mio allouées automatiquement par le noyau pour les mappings anonymes ou shmem éligibles. Le mode global (`enabled`) vaut `always`, `madvise` ou `never` ; la politique `defrag` contrôle la compaction (`always`, `madvise`, `defer`, `never`). En mode `always`, chaque défaut éligible tente un folio d'ordre 9 ; si aucun bloc contigu n'est disponible et que `defrag` authorise la compaction, le noyau tente de migrer des pages, ce qui peut bloquer l'application pendant des millisecondes. En cas d'échec, il retombe sur une page de 4 Kio et incrémente `thp_fault_fallback` : l'application ne voit qu'une latence supplémentaire, sans bénéfice de THP. En mode `madvise`, seules les VMA marquées `MADV_HUGEPAGE` sont candidates, ce qui est plus prévisible. Le thread `khugepaged` replie en arrière-plan des pages de 4 Kio déjà peuplées ; `MADV_COLLAPSE` (noyau 6.1+) demande ce repliement de façon synchrone, à réserver au démarrage ou hors hot path. Les noyaux récents ajoutent les **mTHP** (64 Kio, 128 Kio, 256 Kio, etc.) pour réduire le gaspillage du tout-ou-rien 2 Mio.
+
+**Exemple chiffré.** 1 Gio touché en 4 Kio représente 262 144 pages et autant de défauts mineurs sans agrégation ; avec THP de 2 Mio, cela tombe à 512 défauts et 512 entrées PMD au lieu de 262 144 PTE. Mais si le mode est `madvise` et la VMA non annotée, ou si la compaction échoue, vous payez le coût de compaction sans obtenir les 512 grandes pages. `AnonHugePages` dans `smaps_rollup`, `thp_fault_alloc`, `thp_fault_fallback`, `thp_collapse_alloc` et `thp_split` disent ce qui s'est réellement passé. `AnonHugePages` est un sous-ensemble d'`AnonPages`, pas une quantité supplémentaire.
+
+**HugeTLB / hugetlbfs** est un contrat différent : les pages géantes (2 Mio ou 1 Gio) sont **pré-réservées** dans un pool (`nr_hugepages`, `nr_overcommit_hugepages`, `HugePages_Total/Free/Rsvd/Surp`) et mappées explicitement par `mmap(MAP_HUGETLB)` ou un fichier hugetlbfs. Il n'y a pas de compaction à la demande : si le pool est vide, l'allocation échoue (ou puise dans l'overcommit). Le placement NUMA est contrôlable. En conteneur, il faut que l'hôte ait réservé les pages et que le cgroup ait le droit d'en consommer (`hugetlb.<taille>.max`). `HugetlbPages` dans `smaps_rollup` et le compteur `hugetlb` du cgroup montrent l'empreinte.
+
+| Critère | THP | HugeTLB / hugetlbfs |
+|---|---|---|
+| Déclenchement | Automatique (défaut ou `khugepaged`), selon mode | Explicite, par l'application ou l'admin |
+| Réservation préalable | Aucune | Pool pré-réservé, souvent au boot |
+| Fragmentation | Compaction possible, repli sur 4 Kio | Échec immédiat si le pool est vide |
+| Latence | Variable (succès ou compaction) | Déterministe à l'accès |
+| Comptabilité | `AnonHugePages`, `thp_*` | `HugePages_*`, `HugetlbPages`, `hugetlb` |
+| Bon usage | Grands tableaux anonymes ou shmem best-effort | Bases de données exigeant des pages garanties |
+
+Les pages verrouillées (`mlock`, `mlockall`, hugetlb) vont sur la liste **unevictable** : le reclaim ne les examine plus, le swap ne peut pas les sortir. `mlock` échoue si la quantité dépasse `RLIMIT_MEMLOCK` (sauf `CAP_IPC_LOCK`). `mlockall(MCL_FUTURE)` transforme chaque allocation future en mémoire non récupérable : une fuite devient beaucoup plus dangereuse. `mlock2(MLOCK_ONFAULT)` verrouille paresseusement. `Locked` dans `smaps_rollup` et `unevictable` dans `memory.stat` mesurent cette empreinte.
+
+**Piège** : croire que `enabled=always` signifie « toutes les pages sont en THP » ; vérifiez `AnonHugePages` et les compteurs `thp_*`. **Piège** : additionner `AnonHugePages` à `AnonPages`. **Piège** : un `HugePages_Free` à zéro avec un `mmap(MAP_HUGETLB)` qui échoue n'est pas un manque de RAM libre mais un pool non réservé. **Piège** : verrouiller trop de pages dans un cgroup réduit la marge de reclaim et peut précipiter l'OOM.
+
+### 4.4 Mesurer et diagnostiquer la mémoire d'un allocateur
+
+Le diagnostic utile combine plusieurs vues : `smaps` pour localiser la croissance (`[heap]`, mappings anonymes séparés, shmem), les statistiques de l'allocateur (`malloc_info`, `malloc_stats`, profils jemalloc/tcmalloc) pour distinguer alloué et résident, `/proc/buddyinfo` et `pagetypeinfo` pour la contiguïté, `/proc/slabinfo` et `slabtop` pour le noyau, et `smaps_rollup` pour l'évolution dans le temps. Un RSS qui monte n'est pas automatiquement une fuite : il faut distinguer cache, arènes, fragmentation et objets réellement retenus.
+
+**Arbre de décision simplifié.** Le RSS croît-il de façon monotone et corrélée à la charge ? Si oui, cherchez une fuite applicative (objets, caches non bornés, connexions) avec un profilage de tas. S'il croît puis se stabilise après un pic, c'est souvent de la rétention d'allocateur : testez `malloc_trim(0)`, `MALLOC_ARENA_MAX`, ou lisez les statistiques de l'allocateur. Si les temps d'allocation de gros blocs piquent sans changement de charge, corrélez avec `compact_stall` et `thp_fault_fallback` : c'est de la compaction. Si `SUnreclaim` grimpe, regardez les sockets, conntrack et caches noyau. Si `Shmem` grimpe, cherchez dans `/dev/shm`, les `memfd` et les volumes mémoire.
+
+**Exemple de lecture.** Un processus affiche un RSS de 600 Mio alors que le profilage indique 150 Mio d'objets vivants. `smaps` montre une croissance dans des arènes anonymes du tas ; `malloc_info` révèle de grands espaces libres répartis entre plusieurs arènes ; `malloc_trim(0)` rend 50 Mio et `MALLOC_ARENA_MAX=1` stabilise le RSS à 300 Mio. Ce n'était pas une fuite, mais une rétention d'allocateur multi-thread. À l'inverse, un mapping anonyme croissant linéairement sans lien avec les arènes oriente vers une vraie fuite.
+
+**Piège** : redémarrer un service parce que le RSS est haut, sans avoir distingué rétention, cache et fuite. **Piège** : changer d'allocateur ou activer THP sans mesure avant/après. **Piège** : oublier que `RssAnon`/`RssFile`/`RssShmem` et `Private_*`/`Shared_*` répondent à des questions différentes ; un RSS élevé peut n'être que du page cache mappé ou du shmem.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le chemin d'une allocation : glibc malloc, arènes, mmap, brk, allocateurs alternatifs, slab noyau.
+- Distinguer fragmentation interne, externe et fragmentation physique de la mémoire ; mesurer leurs effets.
+- Comprendre THP, hugetlbfs, HugeTLB, compaction, `khugepaged` et leurs pièges en conteneur.
+- Utiliser `mlock`, `madvise`, `MAP_HUGETLB`, pools et arènes pour des charges à forte mémoire.
+- Réaliser le TP 3 : observer fragmentation, THP et hugetlbfs sur une machine de test.
+
+**Mise en pratique guidée**
+
+- **3.4 TP 3 : Fragmentation, THP et hugetlbfs** — observer l'effet de la fragmentation et des grandes pages sur un programme, et vérifier le comportement de THP vs hugetlbfs dans un cgroup limité.
+  - Étapes : Programme complet prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi une libération `free()` ne réduit-elle pas toujours le RSS ?
+2. Quelle différence entre fragmentation de l'allocateur et fragmentation physique ?
+3. Pourquoi THP peut-il provoquer des pics de latence alors qu'il réduit les TLB misses ?
+4. Pourquoi hugetlbfs échoue-t-il si le pool est vide, et comment le dimensionner ?
+5. Pourquoi `mlock` ne protège-t-il pas du risque d'OOM ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que l'allocateur garde des arènes/bins pour réutiliser la mémoire, ou que `munmap` n'est pas appelé :
+    - Le RSS reste élevé même si la mémoire est libre pour le processus.
+
+2. La première concerne les blocs gérés par l'allocateur (interne/externe) :
+    - La seconde concerne l'incapacité du noyau à trouver des pages physiques contiguës d'un ordre donné, même avec de la mémoire libre fragmentée.
+
+3. Parce que l'allocation de 2 Mo peut exiger une compaction synchrone, `khugepaged`, ou être scindée/reformée, ce qui introduit des blocages et de la variabilité
+    - En conteneur, la limite et la fragmentation aggravent le phénomène.
+
+4. Parce que le pool est pré-réservé et fixe :
+    - Sans pages libres de la bonne taille, `mmap` échoue (ou recourt à l'overcommit si activé).
+    - On le dimensionne selon le pic d'usage, par nœud, avec une marge, et on surveille `HugePages_Free`.
+
+5. Parce que `mlock` empêche le swap/l'expulsion mais les pages restent comptées dans la limite du cgroup et dans la mémoire du nœud :
+    - Si la limite est dépassée, l'OOM cgroup peut tuer le processus (et des pages verrouillées ne sont pas récupérables).
+
+
+> **À retenir**
+> - **Allocation = arènes, mmap, slab** : le RSS apparent ne dit pas tout ; libérez et réglez selon votre charge.
+> - **Fragmentation physique et compaction** expliquent les échecs de huge pages et les pics.
+> - **THP** : pratique mais variable ; **hugetlbfs** : prévisible mais à réserver et dimensionner.
+> - **`mlock` verrouille, ne protège pas de l'OOM.**
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le chemin d'une allocation : glibc malloc, arènes, mmap, brk, allocateurs alternatifs, slab noyau.
@@ -354,3 +491,4 @@ sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 > - **Fragmentation physique et compaction** expliquent les échecs de huge pages et les pics.
 > - **THP** : pratique mais variable ; **hugetlbfs** : prévisible mais à réserver et dimensionner.
 > - **`mlock` verrouille, ne protège pas de l'OOM.**
+<!-- DETAIL:FIN -->

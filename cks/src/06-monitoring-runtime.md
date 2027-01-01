@@ -1,5 +1,139 @@
 # Module 6 : Monitoring, logging et sécurité runtime
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+>
+> Le module 6 complète la prévention par la preuve. L'audit de l'apiserver dit qui a fait quoi via l'API, avec un niveau choisi et des règles ordonnées ; Falco voit le comportement réel mais ne bloque pas par défaut ; l'investigation préserve d'abord les preuves et isole sans supprimer ; la réponse à incident révoque les identités, reconstruit depuis une source saine et corrige la cause. Un cluster sûr est un cluster qui sait aussi raconter et prouver ce qui lui est arrivé.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : Monitoring, logging et sécurité runtime](assets/parcours/06-monitoring-runtime.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 Journal d'audit de l'apiserver**
+- **6.2 Falco : détecter le comportement réel**
+- **6.3 Enquêter sans détruire les preuves : analyse comportementale**
+- **6.4 Réponse à incident et immuabilité**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:ebpf -->
+
+### 6.1 Journal d'audit de l'apiserver
+
+Le journal d'audit Kubernetes enregistre les requêtes adressées à l'apiserver : qui (utilisateur, groupes, ServiceAccount), quoi (verbe, ressource, namespace, nom), quand, depuis quelle adresse (`sourceIPs`) et avec quel résultat (`responseStatus`). C'est un registre des visites au guichet, pas une caméra dans les couloirs : il ne voit ni l'intérieur des conteneurs, ni les commandes exécutées directement via le runtime, ni un accès SSH au nœud, ni une lecture directe d'etcd. Pour une vue complète, corrélez-le avec les journaux applicatifs, l'audit Linux (`auditd`), les journaux du runtime et les alertes de détection.
+
+Le pipeline d'audit émet des événements à plusieurs étapes : `RequestReceived`, puis `ResponseStarted` et/ou `ResponseComplete` selon la politique. Chaque événement traverse les règles dans l'ordre ; la **première règle qui correspond** détermine le niveau et les champs enregistrés, puis le traitement s'arrête. L'ordre des règles est donc critique : une règle générale `level: Metadata` placée avant une règle spécifique `level: Request` pour les Secrets ou les Pods l'emportera et empêchera la règle spécifique de s'appliquer. Les niveaux se cumulent en détail : `None` ignore l'événement, `Metadata` enregistre l'identité et les métadonnées sans corps, `Request` ajoute le corps de la requête, `RequestResponse` ajoute le corps de la réponse.
+
+`RequestResponse` est tentant pour l'investigation mais dangereux : sur les Secrets et les `serviceaccounts/token`, il écrirait les valeurs et les jetons en clair dans les journaux. Le journal d'audit est lui-même une source sensible à protéger : même en `Metadata`, les noms de Secrets et les identités qui les lisent y figurent. Pour `pods/exec`, le contenu de la session interactive passe par un flux SPDY ou websocket et peut ne pas être intégralement présent dans l'événement : ne comptez pas sur l'audit seul pour reconstituer une session. Configurez plutôt `Metadata` par défaut, `Request` pour les écritures sensibles hors Secrets, et jamais `RequestResponse` sur les objets porteurs de secrets.
+
+Les événements sont envoyés vers un backend fichier (`--audit-log-path`) et/ou webhook (`--audit-webhook-config-file`). Le fichier doit être protégé contre la modification, tourné (rotation) et dimensionné : `--audit-log-maxage`, `--audit-log-maxbackup`, `--audit-log-maxsize`. Un disque plein peut empêcher l'apiserver de démarrer ou de fonctionner. Le tampon d'événements a une taille limitée : si le backend est lent ou indisponible, des événements peuvent être perdus ou des requêtes retardées selon la configuration (`--audit-webhook-batch-max-wait`, mode). Surveillez les erreurs de backend, la taille des fichiers et l'espace disque. Pour un cluster exposé, exportez les journaux hors du cluster vers un stockage en écriture seule, avec une horloge fiable, sinon un attaquant qui obtient un accès au nœud peut effacer ses traces.
+
+Exemple de flags à connaître sur un manifeste statique d'apiserver :
+
+```yaml
+- --audit-policy-file=/etc/kubernetes/audit/policy.yaml
+- --audit-log-path=/var/log/kubernetes/audit.log
+- --audit-log-maxage=7
+- --audit-log-maxsize=100
+```
+
+Vérifiez que le volume de la politique et le répertoire des journaux sont montés dans le Pod de l'apiserver ; sinon, le composant ne démarre pas ou écrit à un endroit inattendu. Après activation, testez avec une action connue (`kubectl get secrets`, `kubectl exec`, création d'un RoleBinding) et retrouvez-la dans le journal : identité, verbe, ressource, code de réponse. Un audit activé mais muet est pire qu'une absence d'audit, car il donne une fausse assurance. Enfin, définissez qui peut lire et supprimer les journaux d'audit : ce sont des données sensibles et des preuves potentielles.
+
+### 6.2 Falco : détecter le comportement réel
+
+Les contrôles statiques réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. La **sécurité runtime** observe ce qui se passe réellement : processus lancés, appels système, connexions réseau, écritures de fichiers, montages, chargements de modules. **Falco** est l'outil de référence pour cette détection : un agent par nœud (DaemonSet) capture les événements du noyau via **eBPF** (programmes filtrés dans le noyau), un module noyau ou une sonde en espace utilisateur, puis un moteur de règles évalue chaque événement et émet une alerte avec ses champs (conteneur, Pod, namespace, commande, utilisateur).
+
+Le pipeline comporte deux parties : le **driver** et les **règles**. Le driver est la partie la plus sensible au déploiement : `ebpf` ou `modern_ebpf` demande un noyau récent et des permissions adaptées ; `kmod` charge un module noyau ; `nodriver` n'observe rien et ne sert qu'à tester la syntaxe des règles. Vérifiez dans les logs du DaemonSet le driver réellement chargé et les erreurs de sonde : un Falco qui démarre sans driver ne détecte aucun comportement. Les règles combinent une condition sur les champs de l'événement et une sortie formatée, avec une priorité. Exemple simplifié pour un shell lancé dans un conteneur :
+
+```yaml
+- rule: Shell dans un conteneur
+  condition: spawned_process and container and proc.name in (bash, sh, dash, zsh)
+  output: "shell container=%container.name pod=%k8s.pod.name cmd=%proc.cmdline"
+  priority: WARNING
+```
+
+Les règles par défaut couvrent de nombreux comportements suspects : shell dans un conteneur, écriture dans `/etc` ou `/bin`, connexion sortante inhabituelle, montage, élévation de privilèges, accès au socket Docker, lecture de `/etc/shadow`. Elles produisent aussi du bruit sur des workloads légitimes : un debugger, un agent de télémétrie, un conteneur qui lance un shell au démarrage, un script de sauvegarde qui écrit dans `/etc`. La méthode saine est de déployer en mode observation, mesurer le volume, créer des exceptions ciblées par namespace, image ou processus, puis élever les règles à fort signal en alertes. Une exception trop large (`k8s.ns.name=production`) annule la détection ; préférez une condition sur le binaire ou le chemin exact, avec une date de revue.
+
+Falco **détecte et alerte**, il ne bloque pas par défaut. Pour bloquer, il faut une réponse automatisée (webhook vers un orchestrateur, Tetragon, isolation réseau, politique d'admission) ou un runtime qui refuse l'action. Ne confondez pas détection et prévention : une alerte non traitée n'a aucun effet préventif. Les alertes doivent être routées, dédupliquées et corrélées avec l'audit Kubernetes, les journaux applicatifs et les métriques de flux ; sinon, le bruit les rend inutiles. Testez régulièrement la chaîne de bout en bout : lancer un shell ou `curl` dans un Pod de test doit produire une alerte visible dans le backend, avec le bon Pod et le bon nœud. Un test qui ne déclenche rien signale un driver, une règle ou une sortie cassés.
+
+Falco est lui-même un composant à surveiller. Vérifiez que le DaemonSet tourne sur tous les nœuds, que les règles et la configuration n'ont pas été modifiées ou désactivées, que le driver est chargé et que la sortie n'est pas saturée, tronquée ou supprimée. Un attaquant qui désactive Falco ou bouche son canal de sortie obtient le silence. Protégez la configuration par RBAC et audit, et comparez-la à une baseline connue.
+
+### 6.3 Enquêter sans détruire les preuves : analyse comportementale
+
+La détection d'une anomalie n'est pas une conclusion. Un shell dans un conteneur peut être un débogage légitime ; une écriture dans `/tmp` peut venir d'une application normale. L'**analyse comportementale** consiste à établir une **baseline** par type de workload : processus attendus au démarrage, ports en écoute, chemins écrits, destinations sortantes, utilisateurs. Une déviation (shell, `curl`, écriture dans `/usr/bin`, écoute sur un port inconnu, connexion vers une IP rare) devient suspecte. Cette approche détecte des comportements inconnus sans dépendre d'une signature, mais elle a ses limites : une baseline apprise sur un environnement déjà compromis peut intégrer l'attaquant, une nouvelle version de l'application génère des faux positifs, et un attaquant patient peut imiter le comportement normal. Combinez plusieurs signaux et gardez un jugement humain.
+
+Les événements runtime sont **volatils** : un processus terminé, une connexion fermée ou un fichier supprimé disparaît rapidement. Collectez les alertes et les journaux en continu vers un stockage centralisé, synchronisez les horloges (NTP ou chrony) pour corréler entre nœuds et avec l'audit, et horodatez les preuves dès leur collecte. Sans horloge fiable, une chronologie d'incident est difficile à reconstituer et contestable. Les sources de signaux se complètent : audit API (actions, `exec`, création de rôles, accès aux Secrets), Falco ou Tetragon (syscalls, processus, réseau), journaux applicatifs et système, métriques et flux réseau (NetFlow, Cilium Hubble), intégrité de l'hôte (binaires, unités systemd, configuration).
+
+Le réflexe des trois premières minutes structure l'investigation : **qualifier et corréler** (Pod, nœud, identité, heure), **préserver** (journaux, audit, snapshot, événements), **contenir sans détruire** (isoler réseau ou service), puis seulement **remédier**. Un `kubectl exec` crée un processus supplémentaire dans le conteneur, peut écrire dans `/tmp` ou dans les logs, et un attaquant peut détecter la session ou effacer des fichiers. Un `kubectl delete pod` détruit l'état en mémoire et peut laisser l'attaquant persister ailleurs (DaemonSet, CronJob, webhook, ServiceAccount, image). Privilégiez les copies : `kubectl get pod -o yaml`, journaux, audit, snapshot du volume ou du conteneur, capture réseau, inspection du nœud avec `crictl`, `ps`, `ss`, `lsof`. Utilisez `kubectl debug` ou une copie de l'image plutôt que d'exécuter des binaires dans le conteneur suspect.
+
+Quelques commandes de collecte encadrent la démarche :
+
+```bash
+kubectl -n prod get pod suspect -o yaml > /tmp/suspect.yaml
+kubectl -n prod get events --sort-by=.lastTimestamp | tail
+crictl ps -a
+tcpdump -ni any 'host 10.244.1.37' -w /tmp/suspect.pcap -c 200
+```
+
+La première fige la définition du Pod, la deuxième conserve les événements (éphémères), la troisième identifie les conteneurs et leurs identifiants côté nœud, la quatrième capture les échanges réseau. Pour la **chaîne de custody**, notez qui a collecté quoi, quand, depuis quel nœud, et calculez une empreinte (SHA-256) des fichiers de preuve. Une capture sans hash ni journal n'est pas une preuve fiable. Analysez ensuite hors ligne ou dans un environnement de test isolé, pas sur le cluster de production.
+
+L'isolement sans suppression est un art : appliquer une NetworkPolicy de quarantaine qui coupe tout sauf l'accès de collecte, retirer le Pod d'un Service ou de l'Ingress, cordonner le nœud pour éviter de nouveaux Pods, mais ne pas supprimer tant que les preuves ne sont pas sécurisées. Vérifiez aussi la persistance dans le cluster et hors du cluster : rôles et bindings créés récemment, webhooks ajoutés, ServiceAccounts ou Secrets modifiés, DaemonSets et CronJobs inconnus, images tirées, clés SSH ou unités systemd sur les nœuds. Un Pod compromis reconstruit sans rotation des identités ni correction de la cause sera compromis à nouveau.
+
+### 6.4 Réponse à incident et immuabilité
+
+La réponse à incident suit un cycle que l'on peut résumer en six étapes : **préparer** (procédures, contacts, journaux centralisés, horloges synchronisées, sauvegardes, accès de secours) ; **détecter et trier** (alerte, périmètre, gravité, faux positif) ; **confiner** (cordonner ou drainer un nœud, appliquer une NetworkPolicy de quarantaine, révoquer les ServiceAccounts et Secrets compromis, retirer un nœud du load balancer) sans détruire les preuves ; **éradiquer** (reconstruire les nœuds et Pods à partir d'images saines plutôt que nettoyer, corriger la cause, faire tourner les identifiants) ; **récupérer** (redéployer, vérifier l'intégrité, surveiller étroitement) ; **apprendre** (chronologie, postmortem sans blâme, détections ajoutées, contrôles renforcés). Chaque étape laisse une trace et évite de détruire des preuves utiles à la compréhension ou à la conformité.
+
+La révocation est souvent oubliée. Si un jeton de ServiceAccount a fui, supprimer le Pod ne suffit pas : le jeton projeté reste valide jusqu'à expiration, et un jeton durable ou un Secret peut rester utilisable. Supprimez ou faites tourner le Secret, recréez le ServiceAccount ou révoquez ses droits, changez les identifiants de base de données et les clés d'API concernés, retirez les clés SSH et les certificats émis pour l'incident. Vérifiez que l'attaquant n'a pas créé de nouveau ServiceAccount, de ClusterRoleBinding ou de webhook pour se maintenir. Un incident de supply chain peut nécessiter de retirer une image de tous les clusters et de reconstruire depuis un commit sain.
+
+L'**immuabilité** et l'**intégrité** réduisent la persistance et rendent les altérations détectables. Au niveau du conteneur, `readOnlyRootFilesystem: true` empêche l'écriture dans la couche éphémère, mais laisse les volumes inscriptibles : limitez les montages et fixez des `defaultMode` restrictifs pour les Secrets et ConfigMaps. Au niveau du nœud, `chattr +i` protège un binaire critique contre la modification ou la suppression, même par root, mais un root compromis peut le retirer ; les images système immuables (ostree, Bottlerocket, Talos) rendent la modification persistante plus difficile et facilitent la reconstruction. **IMA** (Integrity Measurement Architecture) et dm-verity vérifient l'intégrité des fichiers au chargement, au prix de complexité et de performance. Au niveau Kubernetes, les politiques d'admission et les ValidatingAdmissionPolicies protègent certains objets ; les webhooks eux-mêmes sont sensibles, car un webhook compromis peut modifier toutes les créations ou désactiver un contrôle. Surveillez leur configuration, leurs certificats et leur `failurePolicy`.
+
+Les journaux doivent être centralisés, en écriture seule pour les composants du cluster, avec une rétention suffisante et un horodatage fiable. Vérifiez aussi les composants de surveillance eux-mêmes : un Falco désactivé, un DaemonSet de logs supprimé ou un webhook modifié peuvent aveugler la détection. Comparez périodiquement l'état observé à l'état désiré (GitOps), surveillez les ressources système créées ou modifiées (`kubectl get events`, audit, diff), et testez la restauration des sauvegardes. Une réponse à incident réussie ne se mesure pas au temps de suppression du Pod, mais à la capacité de prouver ce qui s'est passé, de couper la propagation et d'empêcher le retour.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- activer l'audit, déclencher une détection runtime et mener une enquête.
+
+**Mise en pratique guidée**
+
+- **6.5 TP 6 : Détecter et répondre** — activer l'audit, déclencher une détection runtime et mener une enquête.
+  - Étapes : Préparation · Étape 1 : Activer le journal d'audit · Étape 2 : Simuler un `exec` et identifier l'identité · Étape 3 : Installer Falco et détecter un shell et une écriture dans `/etc`
+
+## 6. La vérification
+
+1. Quels champs du journal d'audit permettent de savoir **qui** a fait **quoi** et avec quel résultat ?
+2. Pourquoi `RequestResponse` est-il déconseillé pour les Secrets ?
+3. Que se passe-t-il si la politique d'audit ou ses volumes sont mal configurés sur l'apiserver ?
+4. Pourquoi Falco ne suffit-il pas à empêcher une attaque ?
+5. Pourquoi `kubectl exec` peut-il compromettre une enquête forensique ?
+6. Citez quatre mécanismes de persistance d'un attaquant dans un cluster.
+7. Pourquoi faut-il sauvegarder l'audit, les logs et les images avant de supprimer un Pod suspect ?
+8. Pourquoi un conteneur en lecture seule n'empêche-t-il pas toutes les attaques ?
+
+<details>
+<summary>Réponses</summary>
+
+1. `user.username` (et `user.groups`, `impersonatedUser`), `verb`, `objectRef.resource`/`namespace`/`name`, `requestURI`, `sourceIPs`, `stageTimestamp`, `responseStatus.code`. Le contenu dépend du niveau (`Metadata`, `Request`, `RequestResponse`).
+2. Il enregistre le corps de la réponse, c'est-à-dire la valeur du Secret en clair, ce qui contredit la protection du secret et peut le diffuser dans les journaux, sauvegardes et SIEM. Utilisez `Metadata` ou `Request` sans réponse.
+3. L'apiserver peut échouer à démarrer (fichier de politique introuvable/invalide, volume manquant), rendant le cluster indisponible. Sauvegardez et testez ; vérifiez les logs et l'état du Pod apiserver.
+4. Falco observe et alerte ; il ne bloque pas nécessairement l'action et ne couvre pas tout (couches absentes, règles non écrites, contournement, accès direct au nœud). Il faut des contrôles préventifs, un sandbox, des politiques et une réponse automatisée ou humaine.
+5. `exec` crée des processus et fichiers, modifie l'état et peut alerter l'attaquant. Il faut privilégier des copies/snapshots, ou analyser une copie hors ligne ; l'exec reste utile pour un premier tri mais doit être documenté.
+6. DaemonSet, CronJob, webhook d'admission, ServiceAccount/RoleBinding, Secret, ConfigMap systemd sur l'hôte, image de conteneur piégée, modification de l'audit/Falco, clé SSH ajoutée. Vérifiez aussi les objets créés récemment et les CRD.
+7. Ils disparaissent avec le Pod ou le nœud (logs éphémères, état mémoire) et l'attaquant peut les effacer ; sans preuves, pas de chronologie, pas de périmètre, pas d'apprentissage. Le snapshot du disque et les journaux centralisés permettent l'analyse ultérieure.
+8. Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 4 h · **Objectif** : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
 **Prérequis** : modules 1 à 5, Linux (processus, `/proc`, `strace`), notions de réponse à incident.
 
@@ -736,3 +870,4 @@ kubectl delete ns falco --ignore-not-found
 7. Ils disparaissent avec le Pod ou le nœud (logs éphémères, état mémoire) et l'attaquant peut les effacer ; sans preuves, pas de chronologie, pas de périmètre, pas d'apprentissage. Le snapshot du disque et les journaux centralisés permettent l'analyse ultérieure.
 8. Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.
 </details>
+<!-- DETAIL:FIN -->

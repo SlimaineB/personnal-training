@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : Page cache, mmap, writeback et swap | Mémoire Linux &amp; cgroups</title>
-<meta name="description" content="Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.">
+<meta name="description" content="Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : Page cache, mmap, writeback et swap | Mémoire Linux &amp; cgroups">
-<meta property="og:description" content="Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.">
+<meta property="og:description" content="Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : Page cache, mmap, writeback et swap | Mémoire Linux &amp; cgroups">
-<meta name="twitter:description" content="Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.">
+<meta name="twitter:description" content="Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Page cache, mmap, writeback et swap", "description": "Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux & cgroups) : Durée : 4 h · Prérequis : Module 1 · TP associé : TP 2.", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Page cache, mmap, writeback et swap", "description": "Module 2 : Page cache, mmap, writeback et swap (Mémoire Linux & cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : Page cache, mmap, writeback et swap", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Mémoire Linux &amp; cgroups <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,162 +46,265 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#mode-demploi">Mode d&#x27;emploi</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Modèle mémoire Linux et comptabilité</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
-<li><a href="module-01.html#12-lire-la-memoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
-<li><a href="module-01.html#14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 : Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : Page cache, mmap, writeback et swap</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
-<li><a href="#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
-<li><a href="#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
-<li><a href="#24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 : mmap, page cache, madvise et pression</a></li>
-<li><a href="#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Allocateurs, fragmentation et grandes pages</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
-<li><a href="module-03.html#32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
-<li><a href="module-03.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
-<li><a href="module-03.html#34-tp-3-fragmentation-thp-et-hugetlbfs">3.4 TP 3 : Fragmentation, THP et hugetlbfs</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : cgroups v2 : architecture, délégation et contrôleurs</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
-<li><a href="module-04.html#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
-<li><a href="module-04.html#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
-<li><a href="module-04.html#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Limites mémoire, reclaim, pression et OOM</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
-<li><a href="module-05.html#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
-<li><a href="module-05.html#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
-<li><a href="module-05.html#54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
-<li><a href="module-05.html#55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 : Pression et OOM dans un cgroup</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Mémoire partagée, tmpfs, shmem et secrets</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
-<li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
-<li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
-<li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="module-06.html#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique : segment partagé et inspection</a></li>
-<li><a href="module-06.html#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Conteneurs, Kubernetes et isolation mémoire</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
-<li><a href="module-07.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
-<li><a href="module-07.html#73-isolation-multi-tenant-et-pieges">7.3 Isolation multi-tenant et pièges</a></li>
-<li><a href="module-07.html#74-tp-associe-exercice-de-dimensionnement">7.4 TP associé / exercice de dimensionnement</a></li>
-<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Dimensionner, exploiter, sécuriser et auditer</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
-<li><a href="module-08.html#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
-<li><a href="module-08.html#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
-<li><a href="module-08.html#84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Mémoire Linux &amp; cgroups</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-memoire-dun-hote">B.1 Audit mémoire d&#x27;un hôte</a></li>
-<li><a href="annexe-b.html#b2-audit-dun-workload-conteneurise">B.2 Audit d&#x27;un workload conteneurisé</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-dimensionnement">B.3 Checklist de dimensionnement</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident-oom">B.4 Modèle de rapport d&#x27;incident OOM</a></li>
-<li><a href="annexe-b.html#b5-modele-de-dimensionnement-multi-tenant">B.5 Modèle de dimensionnement multi-tenant</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-formules-et-ordres-de-grandeur">D.1 Formules et ordres de grandeur</a></li>
-<li><a href="annexe-d.html#d2-aide-memoire-des-commandes">D.2 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d3-fichiers-cles">D.3 Fichiers clés</a></li>
-<li><a href="annexe-d.html#d4-regles-de-decision-rapides">D.4 Règles de décision rapides</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-attribuer-la-memoire-dun-processus">E.1 TP 1 : Attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="annexe-e.html#e2-tp-2-mmap-page-cache-et-reclaim">E.2 TP 2 : mmap, page cache et reclaim</a></li>
-<li><a href="annexe-e.html#e3-tp-3-fragmentation-thp-hugetlbfs">E.3 TP 3 : Fragmentation, THP, hugetlbfs</a></li>
-<li><a href="annexe-e.html#e4-tp-4-cgroups-v2">E.4 TP 4 : cgroups v2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-pression-et-oom">E.5 TP 5 : Pression et OOM</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-dimensionnement">E.6 TP 6 : Audit et dimensionnement</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : memoire-cgroups</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Page cache, mmap, writeback et swap</span></p>
-<h1 id="module-2-page-cache-mmap-writeback-et-swap">Module 2 : Page cache, mmap, writeback et swap</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
-<li><a href="#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
-<li><a href="#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
-<li><a href="#24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 : mmap, page cache, madvise et pression</a></li>
-<li><a href="#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Page cache, mmap, writeback et swap</span></p>
+    <h1>Module 2 : Page cache, mmap, writeback et swap</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Une page de fichier propre s'évince sans I/O ; une page sale attend le writeback ; le shmem attend le swap.
+- <code>read</code>/<code>write</code> copient, <code>mmap</code> supprime les copies mais multiplie les défauts, <code>O_DIRECT</code> et <code>io_uring</code> répondent à des besoins spécifiques.
+- <code>madvise</code> et <code>posix_fadvise</code> sont des indices dont l'effet dépend du type de mapping ; <code>drop_caches</code> n'est pas une solution de production.
+- Le swap, zswap et zram ajoutent de la latence et une comptabilité propre ; <code>swap.max=0</code> rapproche l'OOM.
+- La PSI dit si les tâches souffrent : <code>some</code>, <code>full</code>, fenêtres 10/60/300 s, <code>total</code> en delta.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/page-cache-mmap.svg" alt="Page cache, mmap, writeback et swap" loading="lazy"><figcaption>Page cache, mmap, writeback et swap</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>3.1 Le cycle de vie d'une page de fichier</strong></li>
+<li><strong>3.2 read/write, mmap, O_DIRECT et io_uring</strong></li>
+<li><strong>3.3 madvise, posix_fadvise et pièges de mesure</strong></li>
+<li><strong>3.4 Swap, zswap, zram et PSI</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--31-le-cycle-de-vie-dune-page-de-fichier">3.1 Le cycle de vie d'une page de fichier</h3>
+<p>Le <strong>page cache</strong> est la mémoire que le noyau consacre aux fichiers et aux shmem pour éviter de relire le stockage. Quand un programme lit un fichier, le noyau tente de servir la demande depuis ce cache ; s'il manque des pages, il lit le stockage, souvent en anticipant plusieurs pages voisines (<strong>readahead</strong>). Les pages lues sont <strong>propres</strong> (<em>clean</em>) : elles correspondent exactement au contenu du disque et peuvent être évincées sans aucune I/O. Une écriture via <code>write</code> ou <code>mmap</code> les rend <strong>sales</strong> (<em>dirty</em>) ; elles doivent alors passer par le <strong>writeback</strong> (écriture asynchrone vers le stockage) avant de pouvoir partir proprement.</p>
+<p>Le cycle complet d'une page de 4 Kio comporte six états : absente du cache → propre et inactive après lecture → propre et active après réutilisation → sale après écriture → en cours de writeback → propre à nouveau après écriture, puis éventuellement évincée sous pression. Chaque transition a une signature observable : <code>pgmajfault</code> et <code>pgpgin</code> augmentent à la lecture froide, <code>Dirty</code>/<code>nr_dirty</code> à l'écriture, <code>Writeback</code> pendant l'écriture, <code>pgpgout</code> à la fin, <code>pgscan</code>/<code>pgsteal</code> à l'éviction. Un refault (<code>workingset_refault</code>) signale une page évincée puis rechargée trop vite : le working set dépasse la mémoire disponible.</p>
+<p>Le noyau ordonne ces pages sur des listes <strong>LRU</strong> (<em>Least Recently Used</em>) séparées : <code>active_anon</code>, <code>inactive_anon</code>, <code>active_file</code>, <code>inactive_file</code>, plus <code>unevictable</code>. Une page référencée est promue ; une page froide est candidate à l'éviction. L'éviction d'un fichier propre non mappé est presque gratuite : on retire l'entrée du cache et on rend la page au buddy allocator. Une page sale attend son écriture ; une page anonyme attend le swap. <strong>Exemple chiffré</strong> : avec <code>dirty_ratio=20</code> sur 32 Gio, le plafond global de pages sales est de 6,4 Gio. Si un service écrit à 1 Gio/s sur un stockage qui encaisse 200 Mio/s, <code>Dirty</code> monte environ huit secondes, puis les écrivains sont bridés dans <code>balance_dirty_pages()</code> et la latence explose. Un <code>fsync</code> dans ce contexte peut attendre des centaines de millisecondes.</p>
+<p><strong>Piège</strong> : lire <code>Cached</code> comme « mémoire disponible » ou comme « mémoire perdue ». La bonne lecture est ternaire : <code>Cached</code> propre et non mappé ≈ récupérable ; <code>Cached</code> sale ≈ récupérable après writeback, donc dépendant du disque ; <code>Shmem</code> inclus dans <code>Cached</code> ≈ récupérable seulement via swap. <strong>Piège</strong> : croire qu'un <code>write()</code> est durable. Il copies les octets dans le page cache puis retourne ; seule la fin du writeback ou un <code>fsync</code>/<code>msync</code> garantit la persistance. Un fichier supprimé (<code>unlink</code>) mais encore ouvert garde ses pages jusqu'à la fermeture des descripteurs (<code>lsof +L1</code> les révèle).</p>
+<p><strong>Réglages utiles</strong> : <code>dirty_background_ratio</code>/<code>dirty_background_bytes</code> déclenche le writeback asynchrone ; <code>dirty_ratio</code>/<code>dirty_bytes</code> ralentit les écrivains ; <code>dirty_expire_centisecs</code> borne l'âge des pages sales ; <code>vfs_cache_pressure</code> oriente la récupération des dentries et inodes ; <code>swappiness</code> pondère anonyme contre fichier. Ces seuils sont des bornes de fraîcheur et de débit, pas des garanties de performance.</p>
+<h3 id="module-02--32-readwrite-mmap-o_direct-et-io_uring">3.2 read/write, mmap, O_DIRECT et io_uring</h3>
+<p>Quatre approches principales s'offrent pour lire ou écrire un fichier, avec des compromis mémoire différents. <strong><code>read</code>/<code>write</code></strong> passent par le page cache et copient entre le noyau et le buffer utilisateur : simple, sûr, mais coûteux en copies et en appels système pour de gros volumes. <strong><code>mmap</code></strong> crée une VMA qui projette le fichier dans l'espace du processus : aucune copie, mais chaque premier accès à une page déclenche un défaut (mineur si la page est déjà en cache, majeur sinon), et il faut gérer le cycle de vie du mapping. <strong><code>O_DIRECT</code></strong> contourne le page cache et impose des alignements stricts (512 octets ou 4 Kio) sur les tailles, offsets et adresses ; il ne dispense pas d'un <code>fsync</code> pour la persistance. <strong><code>io_uring</code></strong> soumet et récupère de nombreuses I/O de façon asynchrone via des anneaux partagés (SQ/CQ) ; les buffers enregistrés sont épinglés et comptent dans la mémoire du processus, parfois sous <code>RLIMIT_MEMLOCK</code>.</p>
+<p>Pour <code>mmap</code>, le drapeau change tout. <strong><code>MAP_SHARED</code></strong> fait passer les écritures par les pages du page cache : un autre processus qui mappe le même fichier voit les modifications, et le contenu finit sur le stockage via writeback ou <code>msync</code>. <strong><code>MAP_PRIVATE</code></strong> partage les pages en lecture, mais la première écriture déclenche un COW vers une page anonyme privée : les modifications ne touchent jamais le fichier et les autres mappeurs ne les voient pas. <code>MAP_SHARED|MAP_ANONYMOUS</code> et <code>shm_open</code> donnent du <strong>shmem</strong> partagé sans fichier disque. Une page de fichier mappée en lecture reste dans le page cache ; elle apparaît dans le RSS du processus sans être « possédée » par lui au sens de la limite cgroup.</p>
+<p><strong>Ordre de grandeur.</strong> Lire 1 Gio séquentiellement avec <code>read</code> et un buffer de 1 Mio demande environ 1 024 appels système et jusqu'à 2 Gio de copies mémoire. Avec <code>mmap</code>, le même parcours peut générer de 16 384 à 262 144 défauts mineurs selon le fault-around et les THP. Un défaut mineur coûte typiquement 0,5 à 2 µs ; un défaut majeur dépend de l'I/O, souvent plus de 100 µs sur SSD et plusieurs millisecondes sur disque. Les tables de pages pour 1 Gio représentent 512 tables PTE = 2 Mio. Conclusion : <code>mmap</code> n'est pas « plus rapide par principe » ; il déplace le coût vers les défauts de page et la gestion des VMA.</p>
+<p><strong>Choisir en quatre questions.</strong> Fichier lu une seule fois et séquentiellement ? <code>read</code> avec un buffer réutilisé suffit. Accès répétés ou aléatoires sur des pages chaudes ? <code>mmap</code> évite les copies. Plusieurs processus doivent partager les pages ou écrire dedans ? <code>MAP_SHARED</code>, en acceptant la cohérence et le writeback. Cache applicatif hors page cache ou I/O asynchrones massifs ? <code>O_DIRECT</code> ou <code>io_uring</code>, en mesurant la complexité. <strong>Piège</strong> : un <code>SIGBUS</code> survient si le fichier mappé est tronqué pendant l'accès ; gérez-le. <strong>Piège</strong> : <code>msync(MS_SYNC)</code> est nécessaire pour garantir la persistance d'un mapping partagé ; <code>MAP_PRIVATE</code> ne propage rien au fichier.</p>
+<h3 id="module-02--33-madvise-posix_fadvise-et-pièges-de-mesure">3.3 madvise, posix_fadvise et pièges de mesure</h3>
+<p>Les appels <code>madvise</code> et <code>posix_fadvise</code> sont des <strong>indices</strong>, pas des ordres absolus, et leur contrat diffère selon le type de mapping. Sur une VMA <strong>anonyme privée</strong>, <code>MADV_DONTNEED</code> retire les PTE et rend les pages au noyau immédiatement : la prochaine lecture verra zéro, le RSS baisse. Sur un <strong>fichier mappé</strong>, <code>MADV_DONTNEED</code> retire seulement les PTE du processus : le RSS baisse, mais les pages restent dans le page cache pour les autres mappeurs. <code>MADV_FREE</code> marque des pages anonymes comme paresseusement libérables : une lecture voit encore l'ancienne valeur tant que la page n'est pas récupérée ; sous pression, elle peut disparaître et la lecture suivante verra zéro. C'est acceptable pour un cache applicatif, dangereux pour une structure persistante. <code>MADV_PAGEOUT</code> demande le reclaim (swap) de pages et peut réveiller de la latence ; <code>MADV_WILLNEED</code> prélecture ; <code>MADV_SEQUENTIAL</code>/<code>MADV_RANDOM</code> orientent le readahead ; <code>MADV_DONTFORK</code> exclut une zone du <code>fork</code> ; <code>MADV_UNMERGEABLE</code> la soustrait à KSM.</p>
+<p><code>posix_fadvise</code> s'applique au fichier, pas au mapping. <code>POSIX_FADV_DONTNEED</code> demande l'éviction des pages propres d'une plage : pour un batch qui lit 50 Gio une seule fois, l'appeler par blocs après traitement évite de chasser le working set chaud des autres services. <code>POSIX_FADV_WILLNEED</code> est une prélecture indicielle. Ces appels sont souvent plus utiles que <code>drop_caches</code>, qui est un instrument de test et non d'exploitation.</p>
+<p><strong><code>drop_caches</code> en détail.</strong> Écrire <code>1</code> dans <code>/proc/sys/vm/drop_caches</code> libère uniquement les pages propres, non mappées et non épinglées : les pages sales restent, les pages mappées restent, et le shmem n'est pas concerné de la même manière. Écrire <code>2</code> libère les objets slab récupérables (dentries, inodes). Écrire <code>3</code> combine les deux. Conséquence contre-intuitive : sur un système chargé en <code>Dirty</code> ou en <code>mlock</code>, l'opération rend très peu de mémoire. En production, elle vide le cache chaud, provoque une salve de défauts majeurs et peut aggraver une tempête d'I/O. Pour comparer un service à cache froid, utilisez une VM neuve ou un <code>posix_fadvise(DONTNEED)</code> ciblé.</p>
+<p><strong>Lire les compteurs en delta.</strong> <code>pgpgin</code>/<code>pgpgout</code> sont des cumuls depuis le boot, en pages de 4 Kio ; <code>nr_dirty</code>, <code>nr_writeback</code>, <code>nr_file_pages</code> sont des jauges ; <code>pgscan</code>/<code>pgsteal</code> comptent les pages examinées et récupérées. Un <code>Dirty</code> élevé avec <code>Writeback</code> faible signifie que le débit d'écriture dépasse le stockage. Un <code>pgsteal/pgscan</code> qui s'effondre avec <code>allocstall</code> qui monte annonce un thrashing. Un <code>pgscan</code> élevé avec peu de <code>pgsteal</code> et un <code>MemAvailable</code> qui ne remonte pas indique que le working set ne tient plus.</p>
+<p><strong>Piège</strong> : boucler sur <code>MADV_DONTNEED</code> ou <code>drop_caches</code> « pour libérer de la RAM ». La mémoire n'est pas perdue, elle est récupérable ; forcer son éviction dégrade les performances sans régler une pression réelle. <strong>Piège</strong> : croire qu'un page cache élevé est un gaspillage ; c'est le comportement normal d'un système qui utilise sa RAM libre.</p>
+<h3 id="module-02--34-swap-zswap-zram-et-psi">3.4 Swap, zswap, zram et PSI</h3>
+<p>Le <strong>swap</strong> est un espace d'échange (partition, fichier ou périphérique compressé) où le noyau écrit les pages anonymes ou shmem pour libérer de la RAM. La PTE devient une entrée de swap non présente contenant un couple <code>(type, offset)</code> ; la page passe par un <strong>swap cache</strong> transitoire (<code>SwapCached</code>), puis la physique est libérée. Au défaut suivant, le noyau relit la page (<strong>swap-in</strong>, défaut majeur), souvent avec un readahead. Une page shmem (tmpfs, <code>/dev/shm</code>) suit le même chemin : un fichier « en RAM » peut donc finir sur le disque de swap, ce qui surprend pour le dimensionnement et pose un problème de confidentialité pour les secrets.</p>
+<p><strong><code>vm.swappiness</code></strong> (0 à 200, souvent 60) n'est pas un interrupteur. Il pondère la préférence relative entre récupérer de l'anonyme et du fichier dans le reclaim. À 0, le noyau évite le swap tant qu'il reste du cache fichier propre, mais peut encore swapper sous pression aiguë ou si le cgroup n'a plus de fichier à évincer. Un <code>swappiness</code> élevé ne déclenche aucun swap sans pression : le noyau ne swappe pas « pour remplir le disque ». <strong><code>zswap</code></strong> est un cache compressé devant le disque de swap : les pages évincées sont compressées en RAM, et écrites sur le vrai swap seulement si le cache débord. <strong><code>zram</code></strong> expose un périphérique bloc compressé en RAM monté comme swap : les pages ne quittent jamais la RAM, mais sous forme compressée. Les deux réduisent les I/O, mais le pool consommé est de la mémoire noyau (ou facturée au cgroup selon la configuration). Un OOM peut donc survenir alors que <code>SwapFree</code> affiche de l'espace libre.</p>
+<p><strong>Exemple chiffré.</strong> Un cgroup avec <code>memory.max=50M</code> et <code>memory.swap.max=50M</code> peut garder 100 Mio d'anonyme vivant : 50 Mio en RAM et 50 Mio en swap. Si la charge touche les 100 Mio en boucle, le noyau passe son temps en swap-out/swap-in : <code>memory.current</code> reste collé à 50 Mio, <code>memory.swap.current</code> à 50 Mio, <code>pgmajfault</code> et <code>memory.pressure</code> montent, la latence explose. Avec <code>memory.swap.max=0</code>, la même charge déclenche un OOM de cgroup dès que l'anonyme dépasse 50 Mio. Conclusion : <code>swap.max=0</code> « pour éviter le swap » n'est pas une protection universelle, cela rapproche l'OOM.</p>
+<p>La <strong>PSI</strong> (<em>Pressure Stall Information</em>) mesure le temps perdu à attendre la mémoire, pas le taux d'occupation. Dans <code>/proc/pressure/memory</code> et <code>memory.pressure</code>, <code>some</code> indique le pourcentage de temps où au moins une tâche a été retardée ; <code>full</code>, celui où toutes les tâches non inactives ont été bloquées (notion qui n'existe pas pour le CPU). <code>avg10</code>, <code>avg60</code>, <code>avg300</code> lissent le signal ; <code>total</code> est un cumul en microsecondes. Un système à 90 % d'occupation avec <code>full=0</code> peut bien fonctionner ; un système à 60 % avec un <code>full</code> élevé souffre réellement (reclaim, compaction, swap). Un <code>avg10</code> très supérieur à <code>avg300</code> signale un épisode récent.</p>
+<p><strong>Piège</strong> : citer <code>total</code> comme un pourcentage instantané ; calculez <code>delta(total) / durée_en_µs</code>. <strong>Piège</strong> : regarder le PSI du nœud seulement ; comparez-le à celui du cgroup : une pression élevée au nœud mais nulle dans le cgroup oriente vers un voisin bruyant, l'inverse vers la limite du cgroup. <strong>Piège</strong> : oublier que le swap d'un service sensible peut coûter plus cher que la RAM économisée.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre le cycle de vie d'une page dans le page cache : lecture, readahead, dirty, writeback, reclaim, éviction.</li>
+<li>Choisir entre <code>read</code>/<code>write</code>, <code>mmap</code>, <code>O_DIRECT</code>, <code>io_uring</code> et leurs implications mémoire.</li>
+<li>Utiliser <code>madvise</code>, <code>posix_fadvise</code>, <code>MADV_PAGEOUT</code>, <code>MADV_FREE</code>, <code>MAP_POPULATE</code>, <code>mlock</code> à bon escient.</li>
+<li>Comprendre swap, zswap/zram, <code>swappiness</code>, la pression (PSI) et les pièges de <code>/proc/sys/vm/drop_caches</code>.</li>
+<li>Réaliser le TP 2 : comparer <code>mmap</code> et <code>read</code>, observer le page cache et le reclaim sous pression.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.4 TP 2 : <code>mmap</code>, page cache, <code>madvise</code> et pression</strong> — comparer les comportements mémoire de <code>read</code> et <code>mmap</code>, observer le page cache, et voir l'effet du reclaim sous pression.</li>
+<li>Étapes : Programme complet prêt à copier</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>mmap</code> sur un fichier ne garantit-il pas que le contenu est en RAM après l'appel ?</li>
+<li>Que fait <code>write</code> sur un fichier, et que garantit <code>fsync</code> ?</li>
+<li>Pourquoi les pages de <code>/dev/shm</code> peuvent-elles être swappées, et quel impact pour un secret ?</li>
+<li>Quelle différence entre <code>MADV_DONTNEED</code>, <code>MADV_FREE</code> et <code>posix_fadvise(DONTNEED)</code> ?</li>
+<li>Pourquoi <code>drop_caches</code> est-il un mauvais outil de diagnostic en production ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que <code>mmap</code> crée seulement un mapping virtuel :</p>
+<ul>
+<li>Les pages sont lues à la demande lors des défauts de page (sauf <code>MAP_POPULATE</code>, et encore, sans garantie de non-éviction ultérieure).</li>
+</ul>
+</li>
+<li>
+<p><code>write</code> copie les données dans le page cache et marque les pages sales :</p>
+<ul>
+<li><code>fsync</code> force leur écriture et la mise à jour des métadonnées (selon le FS), garantissant la persistance.</li>
+</ul>
+</li>
+<li>
+<p>Parce que shmem/tmpfs utilise le page cache et est éligible au swap sous pression :</p>
+<ul>
+<li>Un secret en <code>/dev/shm</code> peut finir sur le disque de swap, ce qui impose de le chiffrer ou d'utiliser des mécanismes dédiés (<code>mlock</code>, <code>memfd_secret</code>, swap chiffré).</li>
+</ul>
+</li>
+<li>
+<p><code>MADV_DONTNEED</code> sur anon privé libère immédiatement les pages (contenu perdu, remis à zéro) :</p>
+<ul>
+<li>Sur fichier, il réduit la résidence sans supprimer le page cache</li>
+<li><code>MADV_FREE</code> marque les pages anonymes libérables paresseusement (contenu non garanti après pression)</li>
+<li><code>posix_fadvise(DONTNEED)</code> libère le cache d'un fichier après usage (indice, pas garanti).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il détruit les caches utiles, ne libère pas les pages sales, fausse les mesures de performance, peut créer des pics et n'adresse pas la cause de la pression mémoire.</p>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Page cache = vitesse, pas gaspillage</strong> ; il est récupérable, mais les pages sales et le writeback ont un coût.
+- <strong><code>mmap</code> échange des copies contre des défauts de page</strong> ; choisissez selon le motif d'accès et mesurez.
+- <strong><code>madvise</code>/<code>fadvise</code> sont des indices</strong> ; ne bouclez pas sur des opérations coûteuses dans le hot path.
+- <strong>PSI, <code>memory.current</code> et <code>memory.stat</code></strong> racontent la pression mieux que le seul <code>free</code>.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre le cycle de vie d'une page dans le page cache : lecture, readahead, dirty, writeback, reclaim, éviction.</li>
@@ -211,8 +315,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
+<h4 id="module-02--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p>Ce module reprend les notions du chapitre 0 (P.3, P.5, P.6, P.8, P.9) et du module 1. Avant de commencer, vérifiez que vous savez définir :</p>
 <ul>
 <li><strong>Page propre / page sale</strong> (<em>clean</em> / <em>dirty</em>) : une page propre correspond exactement au contenu du stockage et peut être évincée sans écriture ; une page sale a été modifiée en RAM et doit être écrite par le <strong>writeback</strong> avant d'être libérée proprement.</li>
@@ -229,7 +333,7 @@
 <p>Le <strong>page cache</strong> est la mémoire que le noyau consacre aux fichiers : quand un programme lit un fichier, le noyau garde les pages lues pour servir les accès suivants sans repasser par le disque. Ce cache n'est pas « perdu » : une page propre peut être évincée immédiatement si de la mémoire est nécessaire, tandis qu'une page <strong>dirty</strong> (modifiée en mémoire) doit d'abord être écrite sur le stockage par le <strong>writeback</strong>. C'est pourquoi <code>fsync</code> et les politiques de writeback ont un coût direct sur la latence et la durabilité.</p>
 <p><code>read</code>/<code>write</code> passent par le page cache et copient les données entre l'espace noyau et l'espace utilisateur. <code>mmap</code> mappe directement les pages du fichier dans l'espace du processus : il évite une copie, mais il expose le programme aux défauts de page, au writeback et aux signaux <code>SIGBUS</code> si le fichier est tronqué. <code>O_DIRECT</code> contourne le page cache et impose des contraintes d'alignement ; <code>io_uring</code> permet de soumettre plusieurs I/O de façon asynchrone. Aucun mode n'est universellement meilleur : tout dépend de la taille des accès, du partage et de la latence acceptable.</p>
 <p>Quand la RAM manque, le noyau récupère d'abord les pages propres, puis peut écrire les pages anonymes dans le <strong>swap</strong> ou les compresser avec <strong>zswap</strong>/<strong>zram</strong>. Ces mécanismes évitent l'OOM mais ajoutent de la latence et de la pression ; la <strong>PSI</strong> (<em>pressure stall information</em>) mesure le temps perdu à attendre la mémoire, ce qui est souvent plus parlant qu'un taux d'occupation. Le module apprend à lire ces signaux sans confondre cache utile, mémoire récupérable et fuite réelle.</p>
-<h2 id="21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d'une page de fichier</h2>
+<h3 id="module-02--detail--21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d'une page de fichier</h3>
 <p>Quand un processus lit un fichier, le noyau tente de servir la demande depuis le <strong>page cache</strong>. S'il manque des pages, il déclenche des lectures (et souvent un <strong>readahead</strong> prédictif). Les pages lues deviennent propres (<em>clean</em>) ; une écriture via <code>write</code> ou <code>mmap</code> les marque <em>dirty</em>. Le noyau les écrit sur le stockage selon des seuils (<code>dirty_background_ratio</code>, <code>dirty_ratio</code>, <code>dirty_bytes</code>, <code>dirty_background_bytes</code>, <code>dirty_expire_centisecs</code>, <code>dirty_writeback_centisecs</code>) par les threads de writeback (flusher) et les filesystems. Une fois écrites, les pages restent dans le cache jusqu'à ce qu'elles soient évincées (<strong>reclaim</strong>) ou que le fichier soit tronqué.</p>
 <p><strong>Reclaim</strong> : sous pression mémoire, le noyau récupère d'abord les pages propres (cache fichier) sans I/O ; les pages anonymes nécessitent du swap (ou de la compression zswap/zram) ; les pages shmem suivent le même chemin que l'anonyme (swap) ; les pages sales doivent être écrites avant d'être libérées. Si aucune page récupérable ne suffit, le noyau peut déclencher compaction, reclaim direct, puis OOM.</p>
 <p>Le paramètre <code>vm.vfs_cache_pressure</code> influence la tendance à récupérer les caches de métadonnées (dentry/inode) ; <code>vm.swappiness</code> (0-200, défaut souvent 60) module la propension à swapper l'anonyme par rapport au cache fichier. Un <code>swappiness</code> à 0 ne interdit pas totalement le swap (reclaim d'urgence), et un <code>swappiness</code> élevé ne force pas le swap s'il n'y a pas de pression.</p>
@@ -275,7 +379,7 @@ vmtouch /some/dir 2&gt;/dev/null || true
       v
 [en page cache, propre]             pgmajfault↑, workingset_refault↑
 </code></pre>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Étape</th>
@@ -328,7 +432,7 @@ vmtouch /some/dir 2&gt;/dev/null || true
 <td>Beaucoup de refaults = working set plus grand que la mémoire disponible</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Pourquoi c'est important.</strong> Le même chiffre <code>Cached</code> peut signifier « le serveur a chaud » ou « le serveur va swapper » selon la pression et la composition. De même, une page sale n'est pas libérable sans I/O : sous <code>memory.max</code>, un cgroup peut être bloqué en reclaim alors que son cache paraît abondant. Enfin, une page évincée puis immédiatement relue génère un défaut majeur et un refault : c'est le signe que le cache ne sert plus à rien parce qu'il est trop petit pour le working set.</p>
 <p><strong>Erreur fréquente.</strong> Lire <code>Cached</code> comme « mémoire disponible » et conclure qu'un serveur avec <code>free</code> bas est en détresse, ou inversement lire <code>Cached</code> comme « mémoire perdue ». La bonne lecture est ternaire : <code>Cached</code> propre et non mappé ≈ récupérable ; <code>Cached</code> sale ≈ récupérable après writeback (donc dépend du disque) ; <code>Shmem</code> dans <code>Cached</code> ≈ récupérable seulement via swap. <strong>Lien avec le diagnostic réel</strong> : avant d'augmenter une limite, regardez si le cgroup est bloqué sur du <code>file_dirty</code>, du <code>shmem</code> ou de l'<code>anon</code>, et comparez <code>pgscan</code>/<code>pgsteal</code> sur une fenêtre. Un ratio <code>pgsteal/pgscan</code> élevé avec beaucoup de <code>file</code> est souvent un fonctionnement normal du cache sous limite, pas une fuite.</p>
 <p>Les folios nouvellement introduits sont placés sur la liste LRU <strong>inactive</strong>. Un accès ultérieur marque le bit <em>referenced</em> (<code>mark_page_accessed()</code>) ; lors du passage du scanner de reclaim, les pages référencées sont promues vers la liste <strong>active</strong>, les autres sont candidates à l'éviction. C'est le même mécanisme à deux mains qui gère l'anonyme et le fichier, avec des listes séparées (<code>active_anon</code>, <code>inactive_anon</code>, <code>active_file</code>, <code>inactive_file</code>). Un folio de fichier propre et non mappé est le candidat idéal : il suffit de retirer son entrée de l'xarray et de rendre sa page au buddy allocator, sans aucune I/O. Un folio sale doit d'abord passer par le writeback ; un folio anonyme doit d'abord être écrit en swap (ou compressé) pour être libéré. C'est pourquoi le mélange « beaucoup d'écritures + pression mémoire » est bien plus dangereux que « beaucoup de lectures + pression mémoire ».</p>
@@ -355,8 +459,8 @@ pgsteal       524288        # pages effectivement récupérées
 </ol>
 <p><code>pgscan</code>/<code>pgsteal</code> qui augmentent sans que <code>MemAvailable</code> remonte signalent un thrashing : le noyau parcourt les LRU et ne trouve presque rien à libérer, ou les pages récupérées sont immédiatement rechargées (voir <code>workingset_refault</code> au Module 5). Un <code>nr_dirty</code> élevé avec <code>Writeback</code> faible indique un débit d'écriture supérieur à la capacité du stockage, pas un bug du noyau. Toujours lire ces compteurs en delta sur une fenêtre, jamais comme des valeurs absolues : <code>pgpgin</code> est un cumul depuis le boot.</p>
 <p><strong>Fichiers supprimés mais ouverts</strong> : un <code>unlink</code> ne libère pas les pages/blocs tant qu'un descripteur est ouvert ; <code>lsof +L1</code> révèle ces fichiers, cause classique de saturation disque ou de mémoire (tmpfs). Un processus qui écrit dans un fichier supprimé peut aussi maintenir des pages sales.</p>
-<h2 id="22-readwrite-mmap-o_direct-io_uring">2.2 <code>read</code>/<code>write</code>, <code>mmap</code>, <code>O_DIRECT</code>, <code>io_uring</code></h2>
-<div class="table-wrap"><table>
+<h3 id="module-02--detail--22-readwrite-mmap-o_direct-io_uring">2.2 <code>read</code>/<code>write</code>, <code>mmap</code>, <code>O_DIRECT</code>, <code>io_uring</code></h3>
+<table>
 <thead>
 <tr>
 <th>Approche</th>
@@ -397,7 +501,7 @@ pgsteal       524288        # pages effectivement récupérées
 <td>Cas d'usage spécifiques</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Lecture pas à pas du tableau : ce que chaque ligne implique en mémoire.</strong></p>
 <ul>
 <li><code>read</code>/<code>write</code> : le noyau lit/écrit dans le <strong>page cache</strong> puis copie entre la page du cache et votre buffer utilisateur. Vous payez donc une copie mémoire (souvent ~2 Gio de copies pour lire 1 Gio) et des appels système, mais vous gardez le contrôle du rythme et du buffer, et vous ne créez pas de VMA persistante. C'est le choix par défaut pour un flux séquentiel ponctuel.</li>
@@ -444,7 +548,7 @@ tables de pages pour 1 Gio       : 512 tables PTE de 4 Kio = 2 Mio, plus les niv
 </ul>
 <p><strong><code>posix_fadvise</code></strong> : <code>POSIX_FADV_WILLNEED</code> (prélecture), <code>POSIX_FADV_DONTNEED</code> (libérer le cache d'un fichier après usage), <code>POSIX_FADV_SEQUENTIAL</code>, <code>POSIX_FADV_RANDOM</code>. Pour les sauvegardes/lectures massives qui ne seront pas relues, <code>DONTNEED</code> évite de polluer le cache et d'évincer les données chaudes des autres services ; c'est souvent plus utile que <code>drop_caches</code>.</p>
 <p><strong><code>io_uring</code> et mémoire</strong> : les buffers et anneaux SQ/CQ sont en mémoire partagée avec le noyau ; pour les opérations I/O, le noyau peut épingler les pages des buffers (<code>io_uring</code> registered buffers) et les compter. Un usage massif de buffers enregistrés ou de files profondes consomme de la mémoire non anon et peut être limité par <code>RLIMIT_MEMLOCK</code> ou les paramètres du noyau. Vérifiez la configuration et les compteurs de votre pile.</p>
-<h2 id="23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</h2>
+<h3 id="module-02--detail--23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</h3>
 <p><strong>Swap</strong> : espace d'échange sur disque ou fichier. Il permet de récupérer des pages anonymes sous pression, au prix d'I/O et de latence. Les pages shmem (tmpfs) peuvent aussi être swappées, ce qui surprend parfois : un <code>/dev/shm</code> « en RAM » peut être écrit sur swap en cas de pression, et son contenu reste accessible. Le swap n'est pas toujours un ennemi : dans un système avec beaucoup de mémoire froide, il évite l'OOM ; pour une base de données ou un système à faible latence, il est généralement indésirable ou strictement dimensionné.</p>
 <p><strong>Swap, de la PTE au disque.</strong> Le sous-système swap découpe l'espace d'échange en pages indexées par un couple <code>(type, offset)</code> stocké directement dans la PTE du processus : la page n'est plus résidente, la PTE devient une entrée de swap non présente, et la page physique est libérée. La page reste aussi, transitoirement, dans un <strong>swap cache</strong> (une page du page cache adossée au swap) tant que des mappeurs la référencent ou qu'une I/O est en cours, ce qui permet un partage propre en cas de remappage rapide et explique le compteur <code>SwapCached</code> de <code>/proc/meminfo</code>. Au défaut suivant, le noyau relit la page depuis le swap (<code>swapin_readahead</code>), réinstalle la PTE et incrémente <code>pgmajfault</code>. Une page shmem suit exactement ce chemin : tmpfs est adossé au page cache et au swap, et son contenu peut donc finir sur disque. Sur une machine où le swap est un fichier ordinaire sur le même disque que les données, une pression mémoire se traduit en I/O aléatoires qui concurrencent les lectures applicatives : c'est souvent pire qu'un OOM contrôlé pour un service sensible.</p>
 <p>Le paramètre <code>vm.swappiness</code> (0-200) ne décide pas « swapper ou ne pas swapper » ; il pondère le coût relatif du scan de l'anonyme par rapport au fichier dans le reclaim. Le noyau calcule une pression de scan pour chaque liste LRU : le fichier est scanné en priorité tant qu'il a des pages propres récupérables ; quand l'anonyme et le fichier sont tous deux sous pression, <code>swappiness</code> détermine combien l'anonyme est recyclé plutôt que le fichier. Même à <code>swappiness=0</code>, le reclaim peut swapper s'il ne reste rien d'autre, en particulier sous pression aiguë ou dans un cgroup dont le fichier est épuisé. À l'inverse, un <code>swappiness</code> élevé n'a aucun effet sans pression : le noyau ne swappe pas pour occuper le disque.</p>
@@ -472,7 +576,7 @@ full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
 <p><code>some avg10=12.40</code> signifie que, sur les 10 dernières secondes (moyenne exponentielle), 12,4 % du temps au moins une tâche a été retardée par un manque de mémoire ; <code>full avg10=3.10</code> signifie que pendant 3,1 % du temps, <strong>toutes</strong> les tâches non inactives étaient bloquées. <code>total</code> est un cumul en microsecondes depuis le démarrage : <code>184 320 000 µs</code> représentent environ 184 secondes cumulées où au moins une tâche a attendu, ce qui n'a de sens qu'en delta entre deux relevés. Un <code>full</code> à 3 % sur un nœud de production est déjà un signal sérieux, même si <code>MemAvailable</code> paraît confortable : le manque vient souvent du reclaim direct, de la compaction, d'une limite cgroup ou d'une I/O de swap, pas d'une absence totale de pages libres. À l'inverse, un <code>some</code> modéré avec <code>full=0</code> peut refléter un pic ponctuel absorbé. Les fenêtres 10/60/300 s servent à distinguer un incident soudain d'une dégradation chronique ; les seuils d'alerte doivent être posés sur l'évolution et corrélés avec la latence applicative, pas sur une valeur magique isolée.</p>
 <p><strong><code>drop_caches</code></strong> : écrire dans <code>/proc/sys/vm/drop_caches</code> (1 = page cache propre, 2 = slab récupérable, 3 = les deux) libère des caches pour un test ou une mesure. <strong>À ne pas utiliser en production</strong> : cela dégrade les performances, ne libère pas les pages sales, ne règle pas une pression réelle, et rend les mesures non représentatives. Pour évaluer un service avec un cache froid, préférez un test dédié ou <code>posix_fadvise(DONTNEED)</code> ciblé.</p>
 <p><strong>Ce que <code>drop_caches</code> fait exactement.</strong> Écrire <code>1</code> parcourt les superblocs et appelle <code>invalidate_mapping_pages()</code> sur le page cache : seules les pages propres, non mappées et non épinglées sont libérées. Les pages sales restent, les pages mappées restent, les pages de shmem ne sont pas concernées de la même façon (et peuvent avoir des mappeurs). Écrire <code>2</code> demande au slab de libérer ses objets récupérables (dentries, inodes, certains caches), pas les objets actifs. L'écriture <code>3</code> combine les deux. Conséquence contre-intuitive : sur un système avec beaucoup de <code>Dirty</code> ou de <code>mlock</code>, <code>drop_caches</code> rend très peu de mémoire et donne l'illusion que « le noyau refuse de libérer ». En production, il vide le cache chaud, provoque une salve de défauts majeurs et de lectures disque, et peut aggraver une tempête d'I/O. Pour un test de dimensionnement, partez d'une VM ou d'un conteneur neuf, ou utilisez <code>posix_fadvise(POSIX_FADV_DONTNEED)</code> sur les seuls fichiers du scénario.</p>
-<h2 id="24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 : <code>mmap</code>, page cache, <code>madvise</code> et pression</h2>
+<h3 id="module-02--detail--24-tp-2--mmap-page-cache-madvise-et-pression">2.4 TP 2 : <code>mmap</code>, page cache, <code>madvise</code> et pression</h3>
 <p><strong>Objectif</strong> : comparer les comportements mémoire de <code>read</code> et <code>mmap</code>, observer le page cache, et voir l'effet du reclaim sous pression.</p>
 <p><strong>Étape 1</strong>. Créez un fichier de 1 Go sur un système de test (stockage assez rapide). Mesurez avec <code>/usr/bin/time -v</code> ou des compteurs de temps/faults :</p>
 <ul>
@@ -492,7 +596,7 @@ full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
 <li><strong>Étape 4</strong> : comprendre la différence entre « libérer immédiatement » (<code>MADV_DONTNEED</code> sur anonyme privé), « libérer paresseusement » (<code>MADV_FREE</code>, contenu encore lisible jusqu'à ce que le noyau récupère, puis remis à zéro) et « forcer le swap » (<code>MADV_PAGEOUT</code>, coûteux, dépend du swap disponible). Après <code>MADV_FREE</code>, le RSS ne baisse pas tout de suite : c'est normal, le noyau marque les pages comme récupérables sans les reprendre tant qu'il n'a pas besoin de RAM. Après <code>MADV_PAGEOUT</code>, <code>VmSwap</code> et <code>SwapCached</code> doivent bouger si le swap est actif ; sinon l'appel échoue ou ne fait rien d'utile.</li>
 </ul>
 <p><strong>Grille d'observation des résultats.</strong> Consignez pour chaque scénario le temps, les défauts et l'état du cache, puis expliquez l'écart par le mécanisme plutôt que par un « c'est plus rapide » :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Scénario</th>
@@ -546,9 +650,9 @@ full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
 <td>Working set &gt; limite : reclaim continu, pas de fuite</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Critères de réussite</strong> : vous savez expliquer les défauts de page, le rôle du page cache et du writeback, et pourquoi <code>madvise</code>/<code>fadvise</code> sont des indices et non des ordres absolus.</p>
-<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<h4 id="module-02--detail--programme-complet-prêt-à-copier">Programme complet prêt à copier</h4>
 <p>Ce programme compare <code>read()</code> séquentiel, <code>mmap()</code> séquentiel et des accès aléatoires <code>pread()</code>/<code>mmap()</code> sur un fichier existant. Il affiche le temps et un débit approximatif.</p>
 <pre><code class="language-c">#define _GNU_SOURCE
 #include &lt;fcntl.h&gt;
@@ -659,8 +763,8 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches
 <li>Deuxième exécution : vous devez voir les défauts majeurs augmenter et les temps se dégrader, surtout pour <code>mmap</code> aléatoire et <code>read</code> séquentiel à froid. L'écart entre les deux passes mesure le coût du cache et du read-ahead.</li>
 <li><code>systemd-run --scope ... -p MemoryMax=512M</code> exécute le benchmark dans un cgroup limité à 512 Mio (sans swap ou avec le swap par défaut du parent). Pendant l'exécution, <code>memory.current</code> suit la limite, <code>file</code> monte puis est évincé par le reclaim, <code>inactive_file</code>/<code>active_file</code> montrent les pages candidates ; si le fichier de 256 Mio tient, il n'y a pas de pression ; avec un fichier plus gros que la limite, observez <code>pgscan</code>/<code>pgsteal</code> dans <code>memory.stat</code> et <code>memory.pressure</code>. Piège : le scope systemd peut hériter de limites du parent <code>user.slice</code>/<code>system.slice</code> ; vérifiez le chemin dans <code>/proc/self/cgroup</code> du processus.</li>
 </ul>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-02--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -700,8 +804,8 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches
 <td>Lire PSI (<code>some</code>/<code>full</code>), <code>memory.high</code>, réduire la charge ou la limite</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-02--detail--25-vérifiez-votre-compréhension">2.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi <code>mmap</code> sur un fichier ne garantit-il pas que le contenu est en RAM après l'appel ?</li>
 <li>Que fait <code>write</code> sur un fichier, et que garantit <code>fsync</code> ?</li>
@@ -747,8 +851,8 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches
 - <strong><code>mmap</code> échange des copies contre des défauts de page</strong> ; choisissez selon le motif d'accès et mesurez.
 - <strong><code>madvise</code>/<code>fadvise</code> sont des indices</strong> ; ne bouclez pas sur des opérations coûteuses dans le hot path.
 - <strong>PSI, <code>memory.current</code> et <code>memory.stat</code></strong> racontent la pression mieux que le seul <code>free</code>.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Modèle mémoire Linux et comptabilité</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Allocateurs, fragmentation et grandes pages →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Modèle mémoire Linux et comptabilité</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Allocateurs, fragmentation et grandes pages →</a></nav>
   </main>
   <p class="print-hint"><strong>Mémoire Linux &amp; cgroups &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

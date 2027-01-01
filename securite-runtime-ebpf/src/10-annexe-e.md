@@ -1,5 +1,30 @@
 # Annexe E : Corrigés des TP et de l'examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cette annexe fournit des corrigés détaillés pour les six travaux pratiques et pour l'examen blanc du module 9. Elle privilégie la **démarche**, les **preuves attendues** et l'**analyse des limites** plutôt qu'une sortie unique. Les résultats numériques, les noms de règles, les champs JSON et les options des outils varient selon les versions de Falco, Tetragon, Cilium, `bpftrace`, de la chart Helm et du noyau : notez toujours les versions utilisées et justifiez vos écarts. - **Preuve avant outil** : une commande sans sortie observée, sans test négatif ou sans interprétation ne rapporte pas tous les points. Le correcteur cherche une preuve reproductible, pas une capture d'écran isolée.
+- **Nommage et périmètre** : les noms de pods, namespaces et politiques utilisés ici sont des exemples. Adaptez-les à votre cluster et conservez-les dans vos manifestes.
+- **Horodatage** : les rapports d'incident sont rédigés en **UTC** avec le format `AAAA-MM-JJTHH:MM:SSZ`. Les heures locales, les décalages NTP et les anomalies de collecte doivent être explicités, pas masqués.
+- **Versions** : documentez au minimum `uname -r`, la version de `bpftrace`, les versions des charts et les versions des images. Un résultat valable sur un noyau donné peut échouer sur un autre.
+- **Barème de l'examen** : partie 1, 10 questions × 2 points = 20 ; partie 2, 5 exercices × 12 points = 60 ; partie 3, cas d'incident = 20. Total 100, seuil de réussite 67/100.
+
+## Parcours du chapitre
+
+- E.1 Conventions de correction et barème
+- E.2 Corrigé du TP 1 : BTF, `bpftool`, `bpftrace`, coût et nettoyage
+- E.3 Corrigé du TP 2 : Observabilité, appels système, cgroup et réseau
+- E.4 Corrigé du TP 3 : Falco, règle, exception et non-blocage
+- E.5 Corrigé du TP 4 : Tetragon : observation et enforcement
+- E.6 Corrigé du TP 5 : Cilium, Hubble, L3/L4, L7/DNS et WireGuard
+- E.7 Corrigé du TP 6 : Chaîne d'attaque, détection croisée, confinement et rapport
+- E.8 Examen : Partie 1 : corrigé des questions courtes
+- E.9 Examen : Partie 2 : corrigés des exercices pratiques
+- E.10 Examen : Partie 3 : corrigé du cas d'incident (20 points)
+- E.11 Barème synthétique et pièges de notation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cette annexe fournit des corrigés détaillés pour les six travaux pratiques et pour l'examen blanc du module 9. Elle privilégie la **démarche**, les **preuves attendues** et l'**analyse des limites** plutôt qu'une sortie unique. Les résultats numériques, les noms de règles, les champs JSON et les options des outils varient selon les versions de Falco, Tetragon, Cilium, `bpftrace`, de la chart Helm et du noyau : notez toujours les versions utilisées et justifiez vos écarts.
 
 > **Avertissement**
@@ -1749,3 +1774,4 @@ La complétude de la détection est **dégradée** : les exports OTel échouent 
 - publier un jeton ou un secret dans le rapport.
 
 Les corrigés des TP et de l'examen sont des références pédagogiques : adaptez les commandes, les versions et les manifestes à votre environnement, et documentez systématiquement les écarts. La qualité d'une réponse se mesure autant à la preuve produite qu'à la lucidité sur ses limites.
+<!-- DETAIL:FIN -->

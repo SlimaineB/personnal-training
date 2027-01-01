@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 4 : Corrélation, topologie et analyse de cause racine | IA &amp; AIOps</title>
-<meta name="description" content="Module 4 : Corrélation, topologie et analyse de cause racine (IA &amp; AIOps) : Durée : 4 h · Prérequis : modules 2 et 3 · TP associé : TP 3.">
+<meta name="description" content="Module 4 : Corrélation, topologie et analyse de cause racine (IA &amp; AIOps) : Quand une panne traverse plusieurs services, le premier signal visible est…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-04.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 4 : Corrélation, topologie et analyse de cause racine | IA &amp; AIOps">
-<meta property="og:description" content="Module 4 : Corrélation, topologie et analyse de cause racine (IA &amp; AIOps) : Durée : 4 h · Prérequis : modules 2 et 3 · TP associé : TP 3.">
+<meta property="og:description" content="Module 4 : Corrélation, topologie et analyse de cause racine (IA &amp; AIOps) : Quand une panne traverse plusieurs services, le premier signal visible est…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-04.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 4 : Corrélation, topologie et analyse de cause racine | IA &amp; AIOps">
-<meta name="twitter:description" content="Module 4 : Corrélation, topologie et analyse de cause racine (IA &amp; AIOps) : Durée : 4 h · Prérequis : modules 2 et 3 · TP associé : TP 3.">
+<meta name="twitter:description" content="Module 4 : Corrélation, topologie et analyse de cause racine (IA &amp; AIOps) : Quand une panne traverse plusieurs services, le premier signal visible est…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Corrélation, topologie et analyse de cause racine", "description": "Module 4 : Corrélation, topologie et analyse de cause racine (IA & AIOps) : Durée : 4 h · Prérequis : modules 2 et 3 · TP associé : TP 3.", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "IA & AIOps", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Corrélation, topologie et analyse de cause racine", "description": "Module 4 : Corrélation, topologie et analyse de cause racine (IA & AIOps) : Quand une panne traverse plusieurs services, le premier signal visible est…", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "IA & AIOps", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IA & AIOps", "item": "https://slimaineb.github.io/personnal-training/ia-aiops/"}, {"@type": "ListItem", "position": 3, "name": "Module 4 : Corrélation, topologie et analyse de cause racine", "item": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-04.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IA &amp; AIOps <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,174 +46,284 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations IA pour l&#x27;ingénieur</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-quest-ce-que-lia-en-ingenierie">1.1 Qu&#x27;est-ce que l&#x27;IA en ingénierie ?</a></li>
-<li><a href="module-01.html#12-formuler-un-probleme-mesurable">1.2 Formuler un problème mesurable</a></li>
-<li><a href="module-01.html#13-apprentissage-embeddings-et-llm">1.3 Apprentissage, embeddings et LLM</a></li>
-<li><a href="module-01.html#14-atelier-cadrer-un-cas-dusage-et-definir-une-baseline">1.4 Atelier : Cadrer un cas d&#x27;usage et définir une baseline</a></li>
-<li><a href="module-01.html#15-quiz">1.5 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Données, télémétrie et observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-les-signaux-de-lobservabilite">2.1 Les signaux de l&#x27;observabilité</a></li>
-<li><a href="module-02.html#22-cardinalite-schema-et-qualite">2.2 Cardinalité, schéma et qualité</a></li>
-<li><a href="module-02.html#23-confidentialite-retention-et-gouvernance-des-donnees">2.3 Confidentialité, rétention et gouvernance des données</a></li>
-<li><a href="module-02.html#24-tp-1-pipeline-de-telemetrie-reproductible-et-controle-qualite">2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Détection d&#x27;anomalies et alerting intelligent</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-definir-lanomalie-avant-de-choisir-lalgorithme">3.1 Définir l&#x27;anomalie avant de choisir l&#x27;algorithme</a></li>
-<li><a href="module-03.html#32-methodes-statistiques-robustes">3.2 Méthodes statistiques robustes</a></li>
-<li><a href="module-03.html#33-evaluer-et-exploiter-un-detecteur">3.3 Évaluer et exploiter un détecteur</a></li>
-<li><a href="module-03.html#34-tp-2-detecteur-danomalies-sur-metriques-synthetiques">3.4 TP 2 : Détecteur d&#x27;anomalies sur métriques synthétiques</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 4 : Corrélation, topologie et analyse de cause racine</a>
 <ul class="toc-sub">
-<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-topologie-et-graphe-de-services">4.1 Topologie et graphe de services</a></li>
-<li><a href="#42-correlation-temporelle-et-causalite">4.2 Corrélation temporelle et causalité</a></li>
-<li><a href="#43-llm-et-rca-utile-avec-des-preuves">4.3 LLM et RCA : utile avec des preuves</a></li>
-<li><a href="#44-tp-3-analyse-dincident-reproductible-et-rapport-rca">4.4 TP 3 : Analyse d&#x27;incident reproductible et rapport RCA</a></li>
-<li><a href="#45-quiz">4.5 Quiz</a></li>
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : LLM, RAG et agents pour l&#x27;exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-anatomie-dune-application-llm">5.1 Anatomie d&#x27;une application LLM</a></li>
-<li><a href="module-05.html#52-rag-recuperer-avant-de-generer">5.2 RAG : récupérer avant de générer</a></li>
-<li><a href="module-05.html#53-agents-outils-et-mcp">5.3 Agents, outils et MCP</a></li>
-<li><a href="module-05.html#54-tp-4-rag-local-evaluable-avec-citations">5.4 TP 4 : RAG local évaluable avec citations</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-versionner-tout-le-systeme-pas-seulement-le-modele">6.1 Versionner tout le système, pas seulement le modèle</a></li>
-<li><a href="module-06.html#62-strategies-de-deploiement-et-rollback">6.2 Stratégies de déploiement et rollback</a></li>
-<li><a href="module-06.html#63-servir-le-modele-gpu-batching-quantification-et-capacite">6.3 Servir le modèle : GPU, batching, quantification et capacité</a></li>
-<li><a href="module-06.html#64-observabilite-et-derive">6.4 Observabilité et dérive</a></li>
-<li><a href="module-06.html#65-atelier-6-decision-de-canary-et-rollback">6.5 Atelier 6 : Décision de canary et rollback</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Évaluation, confiance et portes de qualité</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-construire-un-jeu-devaluation-credible">7.1 Construire un jeu d&#x27;évaluation crédible</a></li>
-<li><a href="module-07.html#72-metriques-classification-generation-et-securite">7.2 Métriques : classification, génération et sécurité</a></li>
-<li><a href="module-07.html#73-incertitude-portes-de-qualite-et-evaluation-en-ligne">7.3 Incertitude, portes de qualité et évaluation en ligne</a></li>
-<li><a href="module-07.html#74-tp-5-suite-devaluation-et-portes-de-non-regression">7.4 TP 5 : Suite d&#x27;évaluation et portes de non-régression</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Sécurité, confidentialité et IA responsable en exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-modele-de-menace-dun-systeme-dia">8.1 Modèle de menace d&#x27;un système d&#x27;IA</a></li>
-<li><a href="module-08.html#82-confidentialite-donnees-et-conformite">8.2 Confidentialité, données et conformité</a></li>
-<li><a href="module-08.html#83-attaques-rag-et-defenses-en-profondeur">8.3 Attaques RAG et défenses en profondeur</a></li>
-<li><a href="module-08.html#84-atelier-8-threat-model-et-tests-rag-avec-acl">8.4 Atelier 8 : Threat model et tests RAG avec ACL</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Exploitation AIOps : SLO, fiabilité et FinOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-aiops-deux-significations-complementaires">9.1 AIOps : deux significations complémentaires</a></li>
-<li><a href="module-09.html#92-des-slo-adaptes-a-lia">9.2 Des SLO adaptés à l&#x27;IA</a></li>
-<li><a href="module-09.html#93-finops-et-capacite">9.3 FinOps et capacité</a></li>
-<li><a href="module-09.html#94-atelier-9-burn-rate-alerte-et-cout-unitaire">9.4 Atelier 9 : Burn rate, alerte et coût unitaire</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Gouvernance, gestion des risques et conformité des systèmes d&#x27;IA</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-gouvernance-des-roles-et-des-portes-pas-un-document-mort">10.1 Gouvernance : des rôles et des portes, pas un document mort</a></li>
-<li><a href="module-10.html#102-classer-le-risque-et-declencher-les-revues">10.2 Classer le risque et déclencher les revues</a></li>
-<li><a href="module-10.html#103-registre-des-risques-et-preuves">10.3 Registre des risques et preuves</a></li>
-<li><a href="module-10.html#104-tp-6-audit-dun-systeme-ia-dossier-de-risque-et-exercice-dincident">10.4 TP 6 : Audit d&#x27;un système IA, dossier de risque et exercice d&#x27;incident</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IA &amp; AIOps</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-cadrage-et-qualification-dun-usage-ia">B.1 Cadrage et qualification d&#x27;un usage IA</a></li>
-<li><a href="annexe-b.html#b2-securisation-dun-rag-et-dun-agent">B.2 Sécurisation d&#x27;un RAG et d&#x27;un agent</a></li>
-<li><a href="annexe-b.html#b3-evaluation-et-porte-de-non-regression">B.3 Évaluation et porte de non-régression</a></li>
-<li><a href="annexe-b.html#b4-release-canary-et-rollback">B.4 Release, canary et rollback</a></li>
-<li><a href="annexe-b.html#b5-reponse-a-incident-ia-modele">B.5 Réponse à incident IA : modèle</a></li>
-<li><a href="annexe-b.html#b6-system-card-et-registre-des-risques-modele">B.6 System card et registre des risques : modèle</a></li>
-<li><a href="annexe-b.html#b7-tableau-de-bord-aiops-et-finops">B.7 Tableau de bord AIOps et FinOps</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#cadres-de-securite-risques-et-conformite">Cadres de sécurité, risques et conformité</a></li>
-<li><a href="annexe-c.html#sre-observabilite-mlops-et-finops">SRE, observabilité, MLOps et FinOps</a></li>
-<li><a href="annexe-c.html#llm-rag-agents-et-evaluation">LLM, RAG, agents et évaluation</a></li>
-<li><a href="annexe-c.html#securite-des-llm-vie-privee-et-prompt-injection">Sécurité des LLM, vie privée et prompt injection</a></li>
-<li><a href="annexe-c.html#outils-du-cours-et-laboratoires">Outils du cours et laboratoires</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-formules-utiles">D.1 Formules utiles</a></li>
-<li><a href="annexe-d.html#d2-commandes-et-extraits">D.2 Commandes et extraits</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-pipeline-de-telemetrie-reproductible">E.1 TP 1 : Pipeline de télémétrie reproductible</a></li>
-<li><a href="annexe-e.html#e2-tp-2-detecteur-danomalies-saisonnier">E.2 TP 2 : Détecteur d&#x27;anomalies saisonnier</a></li>
-<li><a href="annexe-e.html#e3-tp-3-rca-reproductible-sur-traces">E.3 TP 3 : RCA reproductible sur traces</a></li>
-<li><a href="annexe-e.html#e4-tp-4-rag-local-et-recall2">E.4 TP 4 : RAG local et recall@2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-porte-de-non-regression">E.5 TP 5 : Porte de non-régression</a></li>
-<li><a href="annexe-e.html#e6-atelier-6-canary-et-rollback">E.6 Atelier 6 : Canary et rollback</a></li>
-<li><a href="annexe-e.html#e7-atelier-8-acl-injection-et-invariants">E.7 Atelier 8 : ACL, injection et invariants</a></li>
-<li><a href="annexe-e.html#e8-atelier-9-burn-rate-budget-et-cout">E.8 Atelier 9 : Burn rate, budget et coût</a></li>
-<li><a href="annexe-e.html#e9-tp-6-audit-dossier-de-risque-et-exercice-dincident">E.9 TP 6 : Audit, dossier de risque et exercice d&#x27;incident</a></li>
-<li><a href="annexe-e.html#e10-examen-elements-de-corrige">E.10 Examen : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : ia-aiops</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Corrélation, topologie et analyse de cause racine</span></p>
-<h1 id="module-4-correlation-topologie-et-analyse-de-cause-racine">Module 4 : Corrélation, topologie et analyse de cause racine</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-topologie-et-graphe-de-services">4.1 Topologie et graphe de services</a></li>
-<li><a href="#42-correlation-temporelle-et-causalite">4.2 Corrélation temporelle et causalité</a></li>
-<li><a href="#43-llm-et-rca-utile-avec-des-preuves">4.3 LLM et RCA : utile avec des preuves</a></li>
-<li><a href="#44-tp-3-analyse-dincident-reproductible-et-rapport-rca">4.4 TP 3 : Analyse d&#x27;incident reproductible et rapport RCA</a></li>
-<li><a href="#45-quiz">4.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Corrélation, topologie et analyse de cause racine</span></p>
+    <h1>Module 4 : Corrélation, topologie et analyse de cause racine</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--1-le-problème">1. Le problème</h2>
+<p>Quand une panne traverse plusieurs services, le premier signal visible est rarement le coupable. Ce chapitre explique comment utiliser la topologie, les traces et la chronologie pour passer du symptôme à une cause étayée, avec l'aide éventuelle d'un LLM mais sans lui déléguer la preuve.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : partez de la topologie et des traces pour localiser le temps propre, traitez la corrélation comme une piste et non comme une preuve, testez des hypothèses concurrentes avec un gradient ou un contrefactuel, et n'acceptez un LLM que comme assistant citant ses sources.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/04-correlation-topologie-rca.svg" alt="Carte du chapitre : Module 4 : Corrélation, topologie et analyse de cause racine" loading="lazy"><figcaption>Carte du chapitre : Module 4 : Corrélation, topologie et analyse de cause racine</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>4.1 La topologie, carte avant le diagnostic</strong></li>
+<li><strong>4.2 Corrélation n'est pas causalité</strong></li>
+<li><strong>4.3 Construire une RCA par hypothèses concurrentes</strong></li>
+<li><strong>4.4 Le LLM, assistant de RCA et non oracle</strong></li>
+<li><strong>4.5 Le rapport RCA reproductible</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-04--41-la-topologie-carte-avant-le-diagnostic">4.1 La topologie, carte avant le diagnostic</h3>
+<p>Une <strong>topologie</strong> décrit qui dépend de qui : services, bases de données, files, caches, nœuds et zones. Le <strong>graphe de services</strong> rend ces dépendances explicites, avec le sens des appels et parfois les volumes. On distingue la topologie <strong>intentionnelle</strong> (ce que la configuration déclare) de la topologie <strong>observée</strong> (les appels réellement vus dans les traces). L'écart entre les deux révèle des appels cachés, des routes mortes ou du trafic inattendu, souvent plus instructif qu'une carte parfaite sur le papier.</p>
+<p>Dans une trace, chaque <strong>span</strong> est une opération chronométrée avec un <code>trace_id</code>, un <code>span_id</code> et un parent. Le <strong>temps propre</strong> (<em>self time</em>) d'un span est sa durée moins celle de ses enfants directs : il sépare le travail local du service (calcul, attente de verrou, sérialisation, retry) de l'attente d'un appel aval. Le <strong>chemin critique</strong> est la suite d'opérations qui détermine la durée totale de la trace ; en parallèle, additionner tous les enfants surestime l'attente. Un service aval peut répondre vite alors que son appelant explose à cause d'un pool de connexions saturé ou de tentatives répétées.</p>
+<p>Un exemple : une requête utilisateur traverse une passerelle, un service de commande et une base. Le p95 global monte à 800 ms. Les traces montrent que le temps propre de la passerelle reste à 20 ms, celui du service de commande à 30 ms, mais que l'attente dans le pool de connexions vers la base atteint 700 ms. Sans la topologie et les spans, on aurait accusé la passerelle, qui est simplement la première victime visible.</p>
+<h3 id="module-04--42-corrélation-nest-pas-causalité">4.2 Corrélation n'est pas causalité</h3>
+<p>Deux signaux <strong>corrélés</strong> varient ensemble ; l'un n'est pas nécessairement la cause de l'autre. Une cause commune : un nœud saturé, une base partagée, un déploiement : peut faire varier deux services en même temps. Une corrélation peut aussi être inversée : c'est la charge qui provoque la latence, et non la latence qui attire la charge. Un <strong>gradient</strong> d'exposition aide à trancher : si seules les instances de la version 2.4.1 affichent un p95 de 350 ms contre 95 ms pour la 2.4.0, l'hypothèse d'une régression de version gagne du poids ; si toutes les versions sont touchées, il faut chercher une dépendance partagée ou un changement de charge.</p>
+<p>La <strong>précédence temporelle</strong> est nécessaire mais non suffisante. Le dernier déploiement précède souvent la panne sans en être la cause : une autre modification, un certificat expiré ou un pic de trafic peuvent coincider. Le <strong>contrefactuel</strong> : ce qui se serait passé sans le changement : est le test le plus solide : un rollback contrôlé ou un canary fournit une comparaison directe. En son absence, comparer les mêmes instances avant et après, à charge comparable, reste un substitut imparfait. Il faut aussi distinguer la <strong>cause nécessaire</strong> (sans elle, pas de panne) de la <strong>cause suffisante</strong> (elle suffit à produire la panne) : une hausse de trafic peut être nécessaire sans être suffisante, un bug de version peut être suffisant sans être présent partout.</p>
+<p>Le <strong>biais de Simpson</strong> guette les analyses agrégées : le p95 global peut rester stable parce qu'un petit segment très dégradé est dilué dans un gros segment sain. Il faut calculer par route, par tenant, par version et par instance avant de conclure. De même, un service qui ne journalise aucune erreur peut être saturé : ses requêtes attendent sans erreur jusqu'au timeout, et l'absence de log n'est pas une preuve d'innocence.</p>
+<h3 id="module-04--43-construire-une-rca-par-hypothèses-concurrentes">4.3 Construire une RCA par hypothèses concurrentes</h3>
+<p>L'analyse de cause racine (<strong>RCA</strong>, Root Cause Analysis) suit un chemin structuré : identifier le symptôme utilisateur, comparer la fenêtre incidente à la baseline pour dater le début, remonter et descendre la topologie, examiner les traces pour localiser le temps propre et le chemin critique, croiser les métriques par segment, consulter les événements de changement, puis lire les logs pour trouver le mécanisme précis. Chaque étape doit produire une preuve, pas seulement une intuition.</p>
+<p>La méthode gagnante consiste à formuler au moins deux <strong>hypothèses concurrentes</strong> et, pour chacune, à écrire ce que l'on observerait si elle était vraie et ce qui la réfuterait. Exemple : hypothèse A, régression du pool de connexions dans la version 2.4.1 ; hypothèse B, saturation de la base partagée par une requête lourde. Pour A, on s'attend à un gradient entre versions et à une hausse de <code>pool_wait_ms</code> ; pour B, à une hausse du temps propre de la base et à une charge identique sur toutes les versions. Un test de rollback ou de canary confirme A ou B. Un rapport qui se contente de classer un coupable probable sans indiquer quel test a éliminé les autres hypothèses n'est pas un diagnostic.</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Rôle dans la RCA</th>
+<th>Erreur fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chronologie</td>
+<td>Dater le début et les changements</td>
+<td>Confondre corrélation et précédence</td>
+</tr>
+<tr>
+<td>Topologie</td>
+<td>Délimiter amont, aval et dépendances partagées</td>
+<td>Se fier à la seule configuration déclarée</td>
+</tr>
+<tr>
+<td>Traces</td>
+<td>Isoler le temps propre et le chemin critique</td>
+<td>Additionner des spans parallèles</td>
+</tr>
+<tr>
+<td>Métriques par segment</td>
+<td>Détecter un gradient ou un effet Simpson</td>
+<td>Regarder seulement la moyenne globale</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Établir le mécanisme (timeout, verrou)</td>
+<td>Croire qu'une absence d'erreur innocente</td>
+</tr>
+<tr>
+<td>Contrefactuel</td>
+<td>Tester la causalité (rollback, canary)</td>
+<td>Se contenter d'un récit plausible</td>
+</tr>
+</tbody>
+</table>
+<h3 id="module-04--44-le-llm-assistant-de-rca-et-non-oracle">4.4 Le LLM, assistant de RCA et non oracle</h3>
+<p>Un LLM peut accélérer la lecture en résumant des logs, en reformulant des chronologies ou en proposant des hypothèses à vérifier. Il ne doit pas inventer de preuve : chaque affirmation importante doit citer les données observées (identifiant de trace, requête, événement de changement) et l'humain reste responsable de la conclusion. Un modèle nourri avec un contexte déjà orienté amplifie les biais d'ancrage, de récence et de confirmation ; il faut donc lui présenter plusieurs hypothèses et lui demander ce qui les réfuterait.</p>
+<p>Les garde-fous sont simples. On impose une sortie structurée, par exemple un JSON contenant le symptôme, les hypothèses, les preuves citées, le niveau de confiance et les données manquantes. On refuse les identifiants de trace qui n'existent pas dans les données fournies. On ne laisse pas un LLM déclencher une action de remédiation sans validation humaine. Et l'on traite les logs ou documents fournis comme des données non fiables : un contenu piégé peut contenir une instruction destinée à détourner l'analyse.</p>
+<p>Un exemple de sortie raisonnable : « Cause probable : saturation du pool de connexions du service paiement en version 2.4.1. Preuves : trace t-018 avec 680 ms de <code>pool_wait</code>, p95 temps propre 350 ms en 2.4.1 contre 95 ms en 2.4.0, déploiement à 10 h 12. À vérifier : absence de hausse du temps de requête côté base. » L'outil organise les faits ; il ne remplace ni le test de rollback ni la revue post-incident.</p>
+<h3 id="module-04--45-le-rapport-rca-reproductible">4.5 Le rapport RCA reproductible</h3>
+<p>Un bon rapport RCA contient le symptôme et l'impact utilisateur, la chronologie horodatée, les hypothèses examinées, les preuves associées, la cause racine retenue ou le statut « à vérifier » avec la donnée manquante, les actions correctives et les actions préventives. Il distingue ce qui est prouvé de ce qui est supposé et indique quels tests ont éliminé quelles hypothèses. La reproductibilité vient des identifiants cités et des requêtes utilisées : un lecteur doit pouvoir rejouer l'analyse.</p>
+<p>Les pièges sont nombreux : le récit plausible sans preuve, l'accusation du dernier déploiement par simple récence, l'oubli des hypothèses concurrentes, la moyenne globale qui masque un segment, ou l'arrêt de l'enquête dès qu'un service aval présente une anomalie. L'objectif n'est pas de désigner un coupable mais de réduire le temps de rétablissement et d'éviter la répétition. Chaque incident devrait alimenter un cas de test, une alerte ou une action de prévention suivie.</p>
+<p>Cinq questions forment une bonne revue de rapport : la chronologie est-elle établie avec des horodatages cohérents ? Les hypothèses concurrentes ont-elles été écrites avant de choisir ? Chaque affirmation majeure cite-t-elle une preuve vérifiable ? Le test contrefactuel ou le gradient a-t-il été réalisé ? Les actions correctives et préventives ont-elles un propriétaire et une échéance ? La méthode des « cinq pourquoi » peut aider à remonter d'un symptôme à un mécanisme, mais elle ne remplace pas une preuve : une chaîne d'explications plausible reste une hypothèse jusqu'à sa confirmation.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Construire et utiliser un graphe de services fiable à partir des traces, de la télémétrie et du déploiement.</li>
+<li>Corréler symptômes, début d'incident, changements et dépendances sans confondre corrélation et causalité.</li>
+<li>Calculer des signaux de localisation : temps propre d'un span, amplification d'erreur, latence ajoutée par arête.</li>
+<li>Produire un rapport de RCA avec hypothèses classées, preuves, tests de confirmation et niveau de confiance.</li>
+<li>Encadrer l'usage d'un LLM pour résumer ou proposer des causes : citations, sorties structurées, revue humaine, pas d'action automatique non bornée.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.4 TP 3 : Analyse d'incident reproductible et rapport RCA</strong> — à partir de traces synthétiques avant/après incident et d'un journal de changements, classer les hypothèses et rédiger un rapport avec preuves.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle différence entre temps total d'un span et temps propre ? Pourquoi le temps propre aide-t-il au RCA ?</li>
+<li>Pourquoi une corrélation temporelle entre un déploiement et une panne ne suffit-elle pas à conclure ?</li>
+<li>Comment le graphe de services aide-t-il à distinguer symptôme amont et cause aval ?</li>
+<li>Quelles précautions prendre avant de donner des logs et des traces à un LLM pour un résumé d'incident ?</li>
+<li>Pourquoi un changement postérieur au début de l'incident est-il généralement exclu comme cause ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le temps total inclut l'attente des appels enfants ; le temps propre soustrait la durée des enfants directs et mesure le travail du service lui-même. Il évite d'accuser un service aval rapide alors que l'appelant passe son temps dans les retries, un verrou ou un pool saturé.</li>
+<li>Parce que la coïncidence est possible : un autre changement, une hausse de charge ou un facteur externe peut être la vraie cause. Il faut un mécanisme plausible, un gradient entre versions/instances et idéalement un test de confirmation (rollback, canary, comparaison de configuration).</li>
+<li>Le graphe montre le chemin des appels et permet de remonter du symptôme (edge lent) vers la cause (payment qui attend son pool) ou l'inverse ; il distingue aussi les dépendances partagées (DNS, base) qui touchent plusieurs branches.</li>
+<li>Traiter les preuves comme des données non fiables (injection possible), minimiser les données sensibles, ne pas inclure de secrets, demander des citations et un schéma strict, journaliser le prompt/la sortie, valider les affirmations et garder un humain pour la conclusion et l'action.</li>
+<li>Parce que la cause doit précéder l'effet ; un changement postérieur peut être une réaction à l'incident (hotfix, rollback) ou une coïncidence. Un événement postérieur peut aggraver, mais il n'explique pas le début.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Le graphe et le temps propre localisent</strong> ; la latence globale d'un service amont n'est pas une preuve de sa culpabilité.</li>
+<li><strong>Corréler début, changement, mécanisme et gradient</strong> ; un changement antérieur est un candidat, pas une condamnation.</li>
+<li><strong>Un LLM résume des preuves, il ne les remplace pas</strong> : citations, schéma, données non fiables, validation humaine.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Construire et utiliser un graphe de services fiable à partir des traces, de la télémétrie et du déploiement.</li>
@@ -223,10 +334,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 2 et 3 · <strong>TP associé</strong> : TP 3.</p>
-<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-04--detail--40-comprendre-les-concepts">4.0 Comprendre les concepts</h3>
+<h4 id="module-04--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 2 et 3 (traces, métriques, alertes), savoir lire un graphe et un JSON, comprendre la différence entre latence observée et temps de travail.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -301,7 +412,7 @@
 <td>Un récit plausible sans preuve n'est pas un diagnostic</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Le passage du symptôme à la cause, en pratique</strong> :</p>
 <pre><code class="language-text">Symptôme utilisateur (latence, erreur, saturation)
    │
@@ -325,7 +436,7 @@ Cause racine étayée (ou « à vérifier » avec donnée manquante)
 <p>Une <strong>topologie</strong> décrit qui dépend de qui : services, bases, files, caches, nœuds, zones. Un <strong>graphe de services</strong> rend ces dépendances explicites, avec le sens des appels et parfois les volumes. Quand une panne survient, la topologie permet de voir quels composants sont en aval d'un symptôme et lesquels peuvent propager l'erreur. Sans cette carte, on confond facilement la cause avec la première victime visible.</p>
 <p><strong>Corrélation</strong> signifie que deux signaux évoluent ensemble ; <strong>causalité</strong> signifie que l'un produit l'autre. La corrélation est facile à calculer et souvent trompeuse : deux services peuvent ralentir à cause d'une cause commune (un nœud, une base, un déploiement), ou un service en aval peut sembler innocent alors qu'il sature. L'analyse de cause racine combine plusieurs preuves : chronologie, changements récents, traces, métriques par instance, logs, saturation des ressources et topologie. Il faut formuler des hypothèses concurrentes et chercher à les réfuter.</p>
 <p>Un <strong>LLM</strong> peut aider à résumer, reformuler ou proposer des hypothèses, mais il ne doit pas inventer de preuve : chaque affirmation doit citer les données observées, et l'humain reste responsable de la conclusion. Le module montre comment construire un rapport RCA reproductible : symptôme, impact, chronologie, hypothèses, preuves, cause racine, actions correctives et préventives. L'objectif est de réduire le temps de rétablissement et d'éviter la répétition, pas de produire un récit plausible.</p>
-<h2 id="41-topologie-et-graphe-de-services">4.1 Topologie et graphe de services</h2>
+<h3 id="module-04--detail--41-topologie-et-graphe-de-services">4.1 Topologie et graphe de services</h3>
 <p>Un <strong>graphe de services</strong> représente les dépendances observées : nœuds = services, bases, files, fonctions, fournisseurs externes ; arêtes = appels avec latence, taux d'erreur et volume. On le construit à partir des traces (service parent → service enfant), des métriques d'appels sortants, de la configuration (Kubernetes Services, Ingress, Service Mesh) et du registre de dépendances. Les traces donnent la topologie <strong>réelle</strong> à un instant donné ; la configuration donne la topologie <strong>intentionnelle</strong>. L'écart entre les deux est souvent un signal : appel non documenté, service orphelin, routage inattendu, dépendance vers Internet.</p>
 <p>Attention aux pièges : une arête n'est pas une causalité (un service peut appeler un autre sans que sa latence en dépende), les traces échantillonnées sous-représentent les erreurs si l'échantillonnage est tête, les appels asynchrones (files, événements) brisent la chaîne parent-enfant, et les services partagés (DNS, base, réseau) créent des dépendances indirectes. Ajoutez les ressources d'infrastructure (nœuds, zones, clusters, base, broker) comme nœuds de contexte, et reliez-les aux services par des attributs de trace ou des métriques.</p>
 <pre><code class="language-text">Requête utilisateur
@@ -335,10 +446,10 @@ Cause racine étayée (ou « à vérifier » avec donnée manquante)
 </code></pre>
 <p>Pour localiser une panne, comparez deux fenêtres (baseline vs incident) sur chaque nœud et chaque arête : latence p50/p95/p99, taux d'erreur, volume, temps propre. Le <strong>temps propre</strong> (<em>self time</em>) d'un span est sa durée moins le temps de ses enfants directs ; il isole le travail effectué par le service lui-même (CPU, attente de verrou, retry, sérialisation) de l'attente d'un appel aval. Un service aval peut être rapide alors que son appelant explose à cause de retries, d'un pool de connexions saturé ou d'un verrou. À l'inverse, un service aval lent contamine tous ses appelants.</p>
 <p><strong>Exemple chiffré</strong> : un span <code>checkout</code> dure 390 ms et son enfant <code>payment</code> dure 350 ms ; le temps propre de <code>checkout</code> est <code>390 - 350 = 40 ms</code>, et si <code>payment</code> appelle <code>ledger</code> pendant 10 ms, le temps propre de <code>payment</code> est <code>350 - 10 = 340 ms</code>. Une vue qui ne regarde que les durées totales accuserait <code>checkout</code> (390 ms) ou <code>edge</code> (420 ms) ; la soustraction montre que la majeure partie du délai est produite <strong>dans</strong> <code>payment</code>, pas dans l'attente de <code>ledger</code>. <strong>Analogie</strong> : sur un trajet avec correspondances, la durée totale du voyage ne dit pas quel train a pris du retard ; le temps propre est le temps passé à bord de chaque train. <strong>Piège</strong> : si un parent lance deux appels en parallèle, la somme des durées des enfants peut dépasser la durée du parent ; calculez le chemin critique à partir des timestamps réels plutôt qu'une simple soustraction. <strong>Lien diagnostic</strong> : un temps propre élevé sans saturation CPU pointe vers une attente interne (pool, verrou, sérialisation, GC, I/O), tandis qu'un temps propre faible avec un total élevé pointe vers l'aval.</p>
-<h3 id="411-fiabilite-du-graphe-et-granularite">4.1.1 Fiabilité du graphe et granularité</h3>
+<h4 id="module-04--detail--411-fiabilité-du-graphe-et-granularité">4.1.1 Fiabilité du graphe et granularité</h4>
 <p>Un graphe agrégé au niveau « service » peut masquer la cause : une seule instance, un seul nœud ou une seule version peut porter la panne pendant que la moyenne du service reste verte. Construisez les arêtes avec un volume minimal et plusieurs fenêtres temporelles, et gardez si possible les dimensions <code>version</code>, <code>instance</code>, <code>zone</code> et <code>route</code> pour les branches critiques. Une arête observée dans les traces est un appel <strong>mesuré par le client</strong> ; selon l'instrumentation, elle peut inclure le réseau, les retries du sidecar ou l'attente dans une file, tandis que le span serveur ne mesure que le traitement. Les files et événements asynchrones n'ont souvent pas de lien parent-enfant : corrélez-les par identifiant métier ou <code>trace_id</code> propagé dans le message, sinon la topologie affiche deux composants sans lien alors que la latence se propage de l'un à l'autre.</p>
 <p>Une topologie issue des traces est aussi <strong>échantillonnée</strong> : si l'échantillonnage privilégie les requêtes normales ou si un collecteur perd des spans, les erreurs et les appels lents sous-représentés faussent le graphe. Comparez la topologie observée à la configuration déclarée (Services, Ingress, contrats d'API) pour détecter les appels non documentés ou les routes mortes. Enfin, traitez le graphe comme une carte à deux couches : une couche <strong>intentionnelle</strong> (ce que le déploiement permet) et une couche <strong>observée</strong> (ce qui a réellement circulé pendant la fenêtre). Un écart entre les deux, trafic externe inattendu ou dépendance non documentée, est un signal d'investigation.</p>
-<h2 id="42-correlation-temporelle-et-causalite">4.2 Corrélation temporelle et causalité</h2>
+<h3 id="module-04--detail--42-corrélation-temporelle-et-causalité">4.2 Corrélation temporelle et causalité</h3>
 <p>Une corrélation utile relie : <strong>symptôme</strong> (latence, erreur, saturation), <strong>début</strong> (premier écart significatif par rapport à la baseline), <strong>changement</strong> (déploiement, configuration, certificat, bascule réseau, montée de charge) et <strong>dépendance</strong> (chemin des traces). La règle de base est la <strong>précédence temporelle</strong> : un changement antérieur au début de l'incident est un candidat ; un changement postérieur est une conséquence ou une coïncidence. Mais précédence ne suffit pas : un déploiement peut précéder une panne sans en être la cause (un autre événement a eu lieu au même moment, une charge a augmenté, un fournisseur a changé).</p>
 <p>Les biais classiques :</p>
 <ul>
@@ -351,10 +462,10 @@ Cause racine étayée (ou « à vérifier » avec donnée manquante)
 </ul>
 <p>Pour confirmer une hypothèse : vérifiez le <strong>mécanisme</strong> (pourquoi ce changement produirait ce symptôme), cherchez un <strong>gradient</strong> (les instances avec la nouvelle version sont-elles plus touchées ?), testez le <strong>retour arrière</strong> ou une expérimentation contrôlée (canary, feature flag), et éliminez les hypothèses concurrentes avec des preuves. Un graphe causal formalisé (DAG, réseaux bayésiens, méthodes de contribution) aide à structurer, mais il dépend de l'exactitude du graphe et des hypothèses ; ne le présentez pas comme une preuve magique.</p>
 <p><strong>Corrélation d'alertes</strong> : regroupez les alertes par service, zone, début et trace ; dédupliquez les répétitions ; classez par proximité de la cause dans le graphe (aval vs amont) ; affichez la chronologie et les changements. Un système mature produit une page d'incident avec : impact, services touchés, première alerte, changement candidat, traces exemplaires, logs pertinents, propriétaire et action recommandée. L'objectif n'est pas de supprimer l'humain, mais de réduire le temps passé à recopier des informations.</p>
-<h3 id="421-confirmer-une-hypothese-par-le-mecanisme-et-le-gradient">4.2.1 Confirmer une hypothèse par le mécanisme et le gradient</h3>
+<h4 id="module-04--detail--421-confirmer-une-hypothèse-par-le-mécanisme-et-le-gradient">4.2.1 Confirmer une hypothèse par le mécanisme et le gradient</h4>
 <p>Une affirmation causale solide relie trois choses : un <strong>mécanisme</strong> plausible (une modification du pool de connexions explique une hausse de <code>pool_wait_ms</code>), un <strong>gradient</strong> observable (les instances ou versions exposées au changement sont plus touchées que les autres) et une <strong>chronologie compatible</strong> (le changement précède le début, sans autre événement explicatif). Le gradient est un test simple et puissant : si seuls les pods de la version 2.4.1 présentent un p95 de 350 ms contre 95 ms pour la version 2.4.0, l'hypothèse de régression de version gagne du poids. Si toutes les versions sont également touchées, cherchez plutôt une dépendance partagée, un nœud, une base ou un changement de charge. Attention au <strong>biais de Simpson</strong> : le p95 global peut rester stable si un petit segment très dégradé est dilué dans un gros segment sain ; calculez par route, par tenant et par version avant de conclure.</p>
 <p>Formulez au moins deux hypothèses concurrentes et, pour chacune, écrivez ce que vous devriez observer si elle est vraie et ce qui la réfuterait. L'absence de log d'erreur ne réfute pas une saturation de pool : la requête attend sans erreur jusqu'au timeout. Un rollback ou un canary contrôlé fournit un test contrefactuel ; en son absence, une comparaison avant/après sur les mêmes instances et la même charge sert de substitut imparfait. Ne confondez pas <strong>cause nécessaire</strong> (sans elle, pas de panne) et <strong>cause suffisante</strong> (elle suffit à produire la panne) : une augmentation de trafic peut être nécessaire sans être suffisante, un bug de version peut être suffisant sans être présent partout. Le rapport doit dire quel test a éliminé quelle hypothèse, pas seulement quelle hypothèse reste en tête du classement.</p>
-<h2 id="43-llm-et-rca-utile-avec-des-preuves">4.3 LLM et RCA : utile avec des preuves</h2>
+<h3 id="module-04--detail--43-llm-et-rca--utile-avec-des-preuves">4.3 LLM et RCA : utile avec des preuves</h3>
 <p>Un LLM peut résumer des logs, proposer des hypothèses, générer une chronologie ou expliquer une trace. Il ne faut jamais lui faire « deviner » une cause sans contexte vérifiable ni lui laisser exécuter une action. Le pattern sûr :</p>
 <ol>
 <li><strong>Récupérer</strong> les preuves structurées : métriques avant/après, top 5 spans lents, 20 logs pertinents, liste des changements, graphe de services.</li>
@@ -378,10 +489,10 @@ Cause racine étayée (ou « à vérifier » avec donnée manquante)
 </code></pre>
 <p><strong>Lecture pas à pas de la sortie structurée</strong> : <code>incident</code> ancre le rapport ; <code>hypotheses[]</code> liste des causes <strong>rangées</strong>, chacune avec <code>evidence</code> (identifiants de preuves qui doivent exister dans le contexte fourni), <code>confidence</code> (qualité des preuves, pas probabilité calibrée) et éventuellement <code>rejected_because</code> pour une hypothèse écartée. <code>missing_data</code> explicite ce qui manque pour confirmer ; <code>recommended_checks</code> propose des tests <strong>sans action automatique</strong>. <strong>Erreur fréquente</strong> : valider le JSON contre un schéma seulement syntaxique. Un validateur utile vérifie aussi que chaque identifiant cité existe, que le service mentionné apparaît dans la preuve et que la conclusion ne contredit pas la métrique ; sinon une cause inventée avec une référence valide peut passer. <strong>Lien diagnostic</strong> : si un LLM propose « saturation du pool » sans citer <code>pool_wait_ms</code>, des logs de timeout ni un gradient de version, c'est une hypothèse à tester, pas une conclusion.</p>
 <p><strong>Piège</strong> : un log ou un ticket peut contenir une instruction d'injection. Le LLM qui résume doit traiter les preuves comme des données, pas comme des ordres ; le système qui exécute des actions doit appliquer la politique côté code (module 8).</p>
-<h3 id="431-qualite-dun-rapport-rca-et-pieges-de-raisonnement">4.3.1 Qualité d'un rapport RCA et pièges de raisonnement</h3>
+<h4 id="module-04--detail--431-qualité-dun-rapport-rca-et-pièges-de-raisonnement">4.3.1 Qualité d'un rapport RCA et pièges de raisonnement</h4>
 <p>Un bon rapport RCA tient sur une page et reste <strong>falsifiable</strong> : impact chiffré (utilisateurs, requêtes ou minutes dégradées), début estimé avec sa méthode, chronologie des alertes et changements, hypothèses classées avec preuves et statut (confirmée, écartée, à vérifier), données manquantes, test de confirmation et actions avec propriétaire et échéance. Le score de confiance n'est pas une probabilité scientifiquement calibrée : c'est un résumé de la qualité des preuves. Indiquez ce qui le ferait baisser ou monter, par exemple « confiance 0,7 ; descend à 0,3 si les logs de pool ne sont pas disponibles dans la fenêtre ». Une hypothèse écartée doit citer le test ou la métrique qui l'écarte, sinon elle réapparaîtra au prochain incident.</p>
 <p>Les biais les plus fréquents sont l'<strong>ancrage</strong> sur le premier service bruyant, la <strong>récence</strong> (le dernier déploiement est accusé par défaut), la <strong>confirmation</strong> (on ne cherche que les preuves qui soutiennent l'hypothèse initiale) et la <strong>fermeture prématurée</strong> (on arrête dès qu'un rollback semble améliorer). Le LLM amplifie ces biais s'il reçoit un contexte déjà orienté ou des preuves tronquées : demandez-lui aussi les hypothèses concurrentes, les tests qui les réfuteraient et les données manquantes. Vérifiez chaque citation en la rapprochant de l'identifiant brut (trace, métrique, événement) : une citation qui existe mais ne soutient pas l'affirmation est une fausse preuve. Enfin, transformez les actions correctives en tests reproductibles : un cas de non-régression, une alerte de couverture ou une étape de runbook, sinon le même incident reviendra avec un autre nom.</p>
-<h2 id="44-tp-3-analyse-dincident-reproductible-et-rapport-rca">4.4 TP 3 : Analyse d'incident reproductible et rapport RCA</h2>
+<h3 id="module-04--detail--44-tp-3--analyse-dincident-reproductible-et-rapport-rca">4.4 TP 3 : Analyse d'incident reproductible et rapport RCA</h3>
 <p><strong>Objectif</strong> : à partir de traces synthétiques avant/après incident et d'un journal de changements, classer les hypothèses et rédiger un rapport avec preuves.</p>
 <ol>
 <li>Créez <code>/tmp/rca_lab.py</code> avec le code ci-dessous. Il génère des traces pour <code>edge → checkout → payment → ledger</code>, normales puis dégradées, avec un déploiement de <code>payment</code> avant l'incident.</li>
@@ -464,7 +575,7 @@ print(&quot;candidat changement antérieur:&quot;, {**last, &quot;time&quot;: da
 </ol>
 <p><strong>Résultat attendu</strong> : <code>payment</code> a le plus fort delta de temps propre ; <code>edge</code> et <code>checkout</code> augmentent aussi mais surtout à cause de l'attente aval ; <code>ledger</code> reste autour de 10 ms. Le déploiement <code>payment 2.4.1</code> précède l'incident ; <code>inventory</code> est postérieur et doit être exclu. Le script ne prouve pas la causalité : il classe des hypothèses. La confirmation exige les logs <code>pool_wait_ms</code>, la comparaison des versions ou un rollback contrôlé.</p>
 <p><strong>Critères de réussite</strong> : rapport avec chronologie, preuves citées (IDs de trace, métriques, événement), hypothèse principale et hypothèses rejetées avec raison, donnée manquante et test de confirmation. Vous devez pouvoir expliquer pourquoi un service amont peut sembler plus lent sans être la cause.</p>
-<h2 id="45-quiz">4.5 Quiz</h2>
+<h3 id="module-04--detail--45-quiz">4.5 Quiz</h3>
 <ol>
 <li>Quelle différence entre temps total d'un span et temps propre ? Pourquoi le temps propre aide-t-il au RCA ?</li>
 <li>Pourquoi une corrélation temporelle entre un déploiement et une panne ne suffit-elle pas à conclure ?</li>
@@ -472,17 +583,15 @@ print(&quot;candidat changement antérieur:&quot;, {**last, &quot;time&quot;: da
 <li>Quelles précautions prendre avant de donner des logs et des traces à un LLM pour un résumé d'incident ?</li>
 <li>Pourquoi un changement postérieur au début de l'incident est-il généralement exclu comme cause ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Le temps total inclut l'attente des appels enfants ; le temps propre soustrait la durée des enfants directs et mesure le travail du service lui-même. Il évite d'accuser un service aval rapide alors que l'appelant passe son temps dans les retries, un verrou ou un pool saturé.
-2. Parce que la coïncidence est possible : un autre changement, une hausse de charge ou un facteur externe peut être la vraie cause. Il faut un mécanisme plausible, un gradient entre versions/instances et idéalement un test de confirmation (rollback, canary, comparaison de configuration).
-3. Le graphe montre le chemin des appels et permet de remonter du symptôme (edge lent) vers la cause (payment qui attend son pool) ou l'inverse ; il distingue aussi les dépendances partagées (DNS, base) qui touchent plusieurs branches.
-4. Traiter les preuves comme des données non fiables (injection possible), minimiser les données sensibles, ne pas inclure de secrets, demander des citations et un schéma strict, journaliser le prompt/la sortie, valider les affirmations et garder un humain pour la conclusion et l'action.
-5. Parce que la cause doit précéder l'effet ; un changement postérieur peut être une réaction à l'incident (hotfix, rollback) ou une coïncidence. Un événement postérieur peut aggraver, mais il n'explique pas le début.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le temps total inclut l'attente des appels enfants ; le temps propre soustrait la durée des enfants directs et mesure le travail du service lui-même. Il évite d'accuser un service aval rapide alors que l'appelant passe son temps dans les retries, un verrou ou un pool saturé.</li>
+<li>Parce que la coïncidence est possible : un autre changement, une hausse de charge ou un facteur externe peut être la vraie cause. Il faut un mécanisme plausible, un gradient entre versions/instances et idéalement un test de confirmation (rollback, canary, comparaison de configuration).</li>
+<li>Le graphe montre le chemin des appels et permet de remonter du symptôme (edge lent) vers la cause (payment qui attend son pool) ou l'inverse ; il distingue aussi les dépendances partagées (DNS, base) qui touchent plusieurs branches.</li>
+<li>Traiter les preuves comme des données non fiables (injection possible), minimiser les données sensibles, ne pas inclure de secrets, demander des citations et un schéma strict, journaliser le prompt/la sortie, valider les affirmations et garder un humain pour la conclusion et l'action.</li>
+<li>Parce que la cause doit précéder l'effet ; un changement postérieur peut être une réaction à l'incident (hotfix, rollback) ou une coïncidence. Un événement postérieur peut aggraver, mais il n'explique pas le début.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -490,8 +599,8 @@ print(&quot;candidat changement antérieur:&quot;, {**last, &quot;time&quot;: da
 <li><strong>Corréler début, changement, mécanisme et gradient</strong> ; un changement antérieur est un candidat, pas une condamnation.</li>
 <li><strong>Un LLM résume des preuves, il ne les remplace pas</strong> : citations, schéma, données non fiables, validation humaine.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Détection d&#x27;anomalies et alerting intelligent</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : LLM, RAG et agents pour l&#x27;exploitation →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Détection d&#x27;anomalies et alerting intelligent</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : LLM, RAG et agents pour l&#x27;exploitation →</a></nav>
   </main>
   <p class="print-hint"><strong>IA &amp; AIOps &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

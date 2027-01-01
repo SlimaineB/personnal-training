@@ -1,5 +1,101 @@
 # Module 7 : Kyverno : politiques Kubernetes natives
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Kyverno est un moteur de politique natif pour Kubernetes. Là où Gatekeeper se concentre sur la validation et l'audit avec OPA/Rego, Kyverno couvre aussi la mutation, la génération de ressources et la vérification d'images, avec une orientation croissante vers CEL (Common Expression Language). Le module insiste sur un changement majeur : en version 1.20, les anciens types `ClusterPolicy` et `Policy` ne sont plus exécutés.
+
+## 2. L'intuition
+
+> **À retenir** : Kyverno est un moteur Kubernetes natif qui valide, mute, génère et vérifie les images. En 1.20, `ClusterPolicy` et `Policy` ne s'exécutent plus : migrez vers les types CEL `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy` et `ImageValidatingPolicy`. Les exceptions sont désactivées par défaut, doivent vivre dans un namespace sécurité dédié et porter des contrôles compensatoires. Les rapports sont écrasés à chaque évaluation : exportez-les pour la preuve. Choisissez le moteur selon vos besoins de mutation, de génération et de réutilisation de Rego.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Kyverno : politiques Kubernetes natives](assets/parcours/07-kyverno.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Architecture et types de politiques**
+- **7.2 PolicyException, contrôles compensatoires et rapports**
+- **7.3 Comparer Gatekeeper et Kyverno, et dérouler le TP 6**
+
+## 4. Le mécanisme réel
+
+### 7.1 Architecture et types de politiques
+
+À l'admission, un objet traverse les webhooks de mutation, puis de validation. Kyverno peut ainsi compléter un objet avant de le contrôler, ou le refuser selon une expression CEL. En arrière-plan, un contrôleur de fond gère la génération de ressources et les analyses, tandis qu'un contrôleur de rapports produit des `PolicyReport` et `ClusterPolicyReport`. Une `PolicyException` est évaluée au même moment que la politique référencée pour décider si l'objet doit être sauté. L'ensemble forme une chaîne où chaque type de politique a un rôle distinct.
+
+Le tournant CEL est structurant. Kyverno 1.19 a déprécié les types historiques `ClusterPolicy` et `Policy` (`kyverno.io/v1`) ainsi que l'ancienne `PolicyException` ; la version 1.20 les a retirés du moteur, côté contrôleur comme côté CLI. Les types stables sont désormais `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `ImageValidatingPolicy` et `DeletingPolicy`, avec des variantes namespacées pour chacun. Un ancien manifeste `ClusterPolicy` déployé sur un cluster 1.20 est silencieusement inerte : il donne l'illusion d'une politique active alors qu'il ne bloque plus rien. Migrez avec le guide et le CLI de votre version, testez chaque politique CEL séparément, vérifiez les CRD installées, puis supprimez les anciens objets.
+
+Le type `ValidatingPolicy` valide des ressources avec des expressions CEL. On y définit `validationActions` (`Deny`, `Warn`, `Audit`), `matchConstraints` avec des règles sur les groupes, versions, opérations et ressources, puis une ou plusieurs `validations`. Par exemple, une règle peut exiger qu'un Deployment porte un label `team` non vide grâce à `has(object.metadata.labels)`, à l'opérateur `in` et à une comparaison de chaîne. Une autre règle vérifie que toutes les images des conteneurs commencent par le registre interne et ne se terminent pas par `:latest`, avec la macro `all` sur la liste des conteneurs. `has()` évite l'erreur quand un champ est absent ; `messageExpression` permet un message dynamique qui nomme la ressource fautive. Pensez à couvrir les `initContainers`, les conteneurs éphémères, les `CronJob` et les pods nus : limiter la règle aux Deployments laisse des angles morts.
+
+Le type `MutatingPolicy` modifie un objet à l'admission, par exemple pour ajouter un label `managed: kyverno` ou compléter un contexte de sécurité. Deux modes existent : `ApplyConfiguration`, qui fusionne un objet partiel, et `JSONPatch`, qui applique des opérations précises selon RFC 6902. La mutation s'exécute avant la validation : si une `ValidatingPolicy` exige le label ajouté, elle le verra. Deux précautions s'imposent. D'abord, la mutation n'est pas visible dans Git : avec GitOps, Argo CD ou Flux peut détecter un écart entre le manifeste et le cluster et tenter de le corriger en boucle ; configurez le diff ou ignorez de façon étroite les champs mutés. Ensuite, ne mutez jamais un champ de sécurité critique sans revue : ajouter `privileged: true` par erreur serait catastrophique.
+
+Le type `GeneratingPolicy` crée des ressources dérivées, par exemple un ConfigMap de références dans chaque nouveau namespace. On capture le nom du namespace dans une variable, on rend un template YAML avec interpolation CEL, et on active `synchronize` pour lier la durée de vie de la ressource générée à celle du déclencheur : si le namespace disparaît, le ConfigMap disparaît ; si le template change, la ressource est mise à jour. Sans synchronisation, la ressource générée vit sa vie et peut devenir orpheline. L'option `generateExisting` permet de rattraper des objets existants, à utiliser avec prudence pour ne pas écraser des ressources déjà personnalisées. Une génération mal ciblée peut créer des Secrets ou des ressources en boucle : surveillez les événements et les échecs de synchronisation.
+
+Le type `ImageValidatingPolicy` vérifie les signatures et les attestations d'images. Il cible des références par motif, déclare des attestors (par exemple une clé publique Cosign ou une identité keyless avec journal de transparence), configure la mutation des tags vers les digests et la vérification du digest, puis évalue des expressions comme `verifyImageSignatures` sur toutes les images. Ce type ne se réduit pas à vérifier un préfixe de registre : il contrôle la chaîne de confiance. En production, ne mettez pas de clé privée dans le manifeste, référencez un Secret ou un ConfigMap, épinglez le registre et testez avec une image réellement signée dans un cluster de test. Une politique d'images signées sans accès au registre et aux racines de confiance bloque légitimement tous les déploiements.
+
+### 7.2 PolicyException, contrôles compensatoires et rapports
+
+Une `PolicyException` est une ressource `policies.kyverno.io` qui exempte certaines ressources d'une politique précise. Elle vit dans un namespace dédié, par exemple `policy-exceptions`, et référence la politique par son nom et son type (`ValidatingPolicy`, etc.). Ses `matchConditions` sélectionnent les ressources exemptées avec des expressions CEL, et ses `validations` ajoutent des contrôles compensatoires : l'exception n'est accordée que si la ressource satisfait une condition supplémentaire, par exemple la présence d'une annotation de ticket. Si l'annotation manque, la politique reprend son refus. Cette contrepartie empêche qu'une exception soit un contournement permanent.
+
+Un détail d'exploitation est crucial : dans le chart Helm de Kyverno, les exceptions et contrôles compensatoires sont désactivés par défaut. Il faut activer la fonctionnalité et fixer le namespace autorisé ; éviter `*` comme namespace, qui permettrait à n'importe qui de créer des exceptions. Seule l'équipe sécurité doit pouvoir modifier ce namespace, chaque création est auditée et chaque exception a une durée de vie, un ticket et une date de revue. Une exception sans contrôle compensatoire doit rester exceptionnelle et justifiée. Rappelez-vous qu'une exception trop facile annule la politique : le but n'est pas de rendre les dérogations impossibles, mais de les rendre rares, visibles et temporaires.
+
+Les résultats sont publiés dans des `PolicyReport` (namespacés) ou `ClusterPolicyReport` (cluster-scoped), au format `wgpolicyk8s.io/v1alpha2`. Chaque résultat contient la politique, un statut (`pass`, `fail`, `warn`, `error`, `skip`), un message et une source ; un `skip` peut venir d'une exception et indique dans les propriétés l'exception appliquée. Le résumé donne les compteurs par statut. On interroge les rapports avec `kubectl get policyreport -A -o wide` et on les exporte vers un SIEM ou un tableau de bord. Important : un rapport est écrasé à chaque évaluation ; ce n'est pas une preuve d'audit immuable. Pour l'archivage, collectez périodiquement les rapports, les événements Kubernetes et les métriques vers un stockage d'audit.
+
+La disponibilité du webhook est un autre point de conception. Si tous les pods Kyverno tombent, la `failurePolicy` décide si les objets critiques passent (`Ignore`) ou sont bloqués (`Fail`). Pour les politiques critiques, on préfère `Fail` avec plusieurs réplicas, des sondes, un budget d'interruption et des alertes ; pour les politiques de confort, `Ignore` peut être acceptable. Le délai d'admission (`timeoutSeconds`, 10 secondes par défaut) borne l'attente et peut déclencher la politique d'échec. On vérifie la valeur effective dans les configurations de webhook générées. Comme pour Gatekeeper, les politiques coûteuses doivent être mesurées et limitées, et les objets créés hors admission échappent au contrôle. Kyverno peut évaluer des payloads JSON, y compris des plans Terraform, mais les politiques Terraform restent mieux placées dans OPA/Conftest avec leurs tests dédiés.
+
+### 7.3 Comparer Gatekeeper et Kyverno, et dérouler le TP 6
+
+Le choix entre Gatekeeper et Kyverno dépend des besoins. Gatekeeper est naturel si l'organisation investit déjà dans OPA/Rego et veut réutiliser le même langage pour Terraform et Kubernetes. Il valide et audite, mais ne mute ni ne génère. Kyverno est plus adapté si l'on a besoin de mutation, de génération, de vérification d'images ou de politiques CEL proches de Kubernetes. Dans les deux cas, la démarche est la même : déployer en mode non bloquant, mesurer les violations, corriger les manifestes, puis passer en refus ; séparer les contrôles critiques des conventions ; limiter les exemptions ; exporter les rapports ; tester hors cluster et dans un cluster de test. Si les deux moteurs coexistent, choisissez un moteur principal ou définissez une matrice claire pour éviter les conflits et les doubles contrôles.
+
+Un exemple chiffré de migration : un cluster porte 25 anciennes `ClusterPolicy` couvrant labels, images, sécurité des conteneurs et génération de ConfigMaps. Après passage en Kyverno 1.20, les 25 objets sont inertes. Une migration réussie convertit les règles en 18 `ValidatingPolicy`, 3 `MutatingPolicy`, 2 `GeneratingPolicy` et 2 `ImageValidatingPolicy`, avec des tests par type et une période d'observation en `Audit`. Les anciens objets sont supprimés après vérification des CRD et des rapports. Une migration partielle qui laisse cohabiter anciens et nouveaux objets sans contrôle donne une fausse conformité.
+
+Le TP 6 propose de valider, muter, générer, exempter et observer sur un cluster kind. On y écrit une politique de label, une politique d'images, une mutation qui ajoute un label, une génération de ConfigMap, une exception avec contrôle compensatoire, puis on lit les `PolicyReport` et on vérifie le comportement en `Audit`, `Warn` et `Deny`. On compare aussi le résultat avec Gatekeeper pour comprendre les différences de modèle. Les pièges du TP sont les mêmes qu'en production : oublier que les anciens types ne s'exécutent plus, oublier `autogen` ou la couverture des contrôleurs de pods, activer les exceptions sans namespace dédié, laisser `failurePolicy` en `Ignore` sur une politique critique, ou confondre un rapport avec un journal immuable.
+
+Prenons un exemple concret de mutation et de validation combinées. Une `MutatingPolicy` ajoute le label `cost-center: plateforme` aux nouveaux Deployments qui ne le déclarent pas, et une `ValidatingPolicy` exige ensuite que ce label soit présent et non vide. Un Deployment sans label est accepté après mutation : la validation voit l'objet patché. En revanche, si un utilisateur modifie le Deployment plus tard avec un patch qui retire le label, la validation à la mise à jour refuse le patch. Avec GitOps, le manifeste source ne contient pas le label ajouté : le contrôleur peut voir un écart et tenter de le corriger à chaque synchronisation. La solution consiste à déclarer le champ comme géré par la mutation dans la configuration de diff, ou à ne muter que des champs non suivis par Git. Cet exemple montre que mutation et GitOps doivent être conçus ensemble, pas séparément.
+
+Autre exemple chiffré : un cluster reçoit 400 admissions par heure. Une `ValidatingPolicy` qui parcourt toutes les images de tous les conteneurs avec des appels de vérification de signature peut ajouter plusieurs centaines de millisecondes par requête si le registre est distant. On mesure la latence avant de passer en `Deny`, on met en cache les résultats ou on restreint le périmètre aux créations de pods et aux images du registre interne. Pour les politiques de confort, comme l'ajout d'un label informatif, on peut laisser la mutation faire le travail sans validation bloquante. Pour les contrôles critiques, on accepte un coût mesuré et on prévoit la haute disponibilité du webhook. La règle est simple : chaque politique a un coût de calcul, un propriétaire et un mode d'échec explicite.
+
+Enfin, distinguez clairement les actions. `Audit` admet l'objet et laisse le rapport signaler l'écart ; `Warn` admet avec un avertissement visible ; `Deny` refuse. Une politique en `Audit` n'est donc pas un contrôle bloquant, même si son rapport affiche de nombreuses violations. Pour un rapport de conformité, indiquez l'action réelle de chaque politique et la date de son dernier test. Un tableau politique / type / action / propriétaire / date de revue évite les illusions d'une conformité affichée mais non appliquée.
+
+Les commandes utiles restent simples : appliquer les politiques, lire les rapports, décrire les webhooks pour vérifier la politique d'échec, consulter les événements en cas de refus. En cas de blocage inattendu, la première question est : la politique est-elle réellement active, avec le bon type et la bonne action ? La deuxième : l'objet est-il couvert par `matchConstraints` et `autogen` ? La troisième : une exception s'applique-t-elle, ou le webhook est-il indisponible ? Ces trois vérifications résolvent la majorité des incidents d'admission.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le modèle Kyverno et le tournant CEL : `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `ImageValidatingPolicy`.
+- Écrire des politiques avec les types `policies.kyverno.io/v1` et savoir ce qui a changé avec la suppression de `ClusterPolicy` en 1.20.
+- Maîtriser `PolicyException`, les contrôles compensatoires, `PolicyReport`, les actions d'échec et les limites.
+- Tester avec le CLI Kyverno et intégrer les politiques dans un pipeline.
+- Réaliser le TP 6 : validation, mutation, génération, exception, rapports et comparaison avec Gatekeeper.
+
+**Mise en pratique guidée**
+
+- **7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer** — dans un cluster kind, déployer Kyverno 1.20+, appliquer une politique de validation, une mutation, une génération et une exception avec contrôle compensatoire, vérifier les refus et les `PolicyReport`, puis comparer avec Gatekeeper.
+  - Étapes : Étape 1 : Cluster, namespaces et installation · Étape 2 : Appliquer validation, mutation, génération · Étape 3 : Tester validation, mutation, génération et exception · Étape 4 : PolicyReport et observabilité
+
+## 6. La vérification
+
+1. Pourquoi une ancienne `ClusterPolicy` peut-elle donner l'impression de fonctionner après une mise à jour vers Kyverno 1.20 ? Que vérifier immédiatement ?
+2. Quelle est la différence entre `validationActions: [Deny]`, `Warn` et `Audit` ? Dans quel ordre les déployer ?
+3. Comment une `PolicyException` peut-elle être limitée pour ne pas devenir un contournement permanent ? Quels mécanismes d'installation faut-il activer ?
+4. Pourquoi une mutation Kyverno peut-elle créer un conflit avec Argo CD ou Flux ? Comment le gérer ?
+5. Citez trois différences structurantes entre Gatekeeper et Kyverno et un critère de choix pour un hedge fund.
+
+<details><summary>Réponses</summary>
+
+1. Parce que les CRD legacy peuvent encore être présentes et accepter des objets, mais le moteur Kyverno 1.20 ne les exécute plus et le CLI les rejette : la politique semble déployée mais ne bloque rien. Vérifiez immédiatement les types de politiques utilisés (`kubectl get clusterpolicies,validatingpolicies,mutatingpolicies,generatingpolicies -A`), les CRD installées, les logs/statuts et le résultat d'un test d'admission sur une ressource non conforme. Migrez vers les types `policies.kyverno.io/v1` et supprimez les anciens objets.
+2. `Deny` refuse l'objet à l'admission ; `Warn` l'admet en renvoyant un avertissement ; `Audit` l'admet et laisse le résultat dans les rapports. Pour un déploiement progressif, commencez par `Audit` pour observer l'existant et les tentatives, passez à `Warn` pour communiquer, puis à `Deny` pour les contrôles critiques après correction des ressources et tests. Les exceptions et la `failurePolicy` doivent être alignées avec cette progressivité.
+3. En activant `features.policyExceptions.enabled=true` et en limitant `features.policyExceptions.namespace` à un namespace sécurité dédié ; en exigeant des `matchConditions` étroites, des contrôles compensatoires (`spec.validations` : ticket, isolation réseau, etc.), une revue datée, un propriétaire et une expiration. Auditez les créations/modifications d'exceptions et vérifiez les résultats `skip` dans les rapports. Sans l'activation, les exceptions sont ignorées.
+4. Parce que la mutation modifie l'objet à l'admission alors que Git contient l'objet non muté : GitOps voit une différence et peut tenter de la corriger à chaque réconciliation. Configurez le diff côté Argo CD/Flux (Server-Side Diff ou `ignoreDifferences` étroites), ou limitez les mutations aux champs que GitOps sait ignorer ; évitez les mutations qui changent en boucle un champ géré par Git. Documentez la mutation et testez le comportement de reconciliation.
+5. (1) Langage et écosystème : Gatekeeper s'appuie sur OPA/Rego, réutilisable hors Kubernetes avec Conftest ; Kyverno s'appuie sur CEL et vise Kubernetes. (2) Capacités : Gatekeeper valide et audite (pas de mutation native), Kyverno valide, mute, génère, vérifie les images et gère la suppression. (3) Exceptions et rapports : Gatekeeper utilise `Constraint`/`status.violations`, `excludedNamespaces` et `Config` ; Kyverno utilise `PolicyException` avec contrôles compensatoires et `PolicyReport`. Critère : un fonds déjà investi dans OPA pour Terraform peut choisir Gatekeeper pour l'admission Kubernetes ; s'il a besoin de mutation, de génération ou de vérification d'images, Kyverno est plus adapté, à condition de maîtriser les effets de bord et la migration CEL.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le modèle Kyverno et le tournant CEL : `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `ImageValidatingPolicy`.
@@ -500,3 +596,4 @@ kind delete cluster --name tp6
 5. (1) Langage et écosystème : Gatekeeper s'appuie sur OPA/Rego, réutilisable hors Kubernetes avec Conftest ; Kyverno s'appuie sur CEL et vise Kubernetes. (2) Capacités : Gatekeeper valide et audite (pas de mutation native), Kyverno valide, mute, génère, vérifie les images et gère la suppression. (3) Exceptions et rapports : Gatekeeper utilise `Constraint`/`status.violations`, `excludedNamespaces` et `Config` ; Kyverno utilise `PolicyException` avec contrôles compensatoires et `PolicyReport`. Critère : un fonds déjà investi dans OPA pour Terraform peut choisir Gatekeeper pour l'admission Kubernetes ; s'il a besoin de mutation, de génération ou de vérification d'images, Kyverno est plus adapté, à condition de maîtriser les effets de bord et la migration CEL.
 
 </details>
+<!-- DETAIL:FIN -->

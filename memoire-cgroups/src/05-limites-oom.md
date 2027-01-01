@@ -1,5 +1,148 @@
 # Module 5 : Limites mémoire, reclaim, pression et OOM
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - Le reclaim libère d'abord le fichier propre, puis les pages sales après writeback, puis l'anonyme via swap ; l'OOM est le dernier recours.
+> - `kswapd` agit en arrière-plan ; le reclaim direct bloque l'allocateur et fait grimper `allocstall` et la latence.
+> - `memory.max` plafonne et peut tuer ; `high` ralentit sans tuer ; `low` protège au mieux ; `min` protège durement ; `swap.max=0` rapproche l'OOM.
+> - La PSI et `memory.events` lus en delta disent si le service souffre vraiment ; la composition `anon`/`file`/`shmem` dit pourquoi.
+> - L'OOM de cgroup se distingue de l'OOM global par `CONSTRAINT_MEMCG`/`CONSTRAINT_NODE` ; `oom.group=1` tue tout le cgroup et `oom_score_adj=-1000` ne protège que de l'OOM global.
+
+## 3. La construction mentale
+
+![Reclaim, pression et OOM killer](assets/diagrams/reclaim-oom.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 Ce que fait le noyau quand la mémoire manque**
+- **6.2 Sémantique exacte des limites de cgroup**
+- **6.3 PSI, memory.events et lecture du working set**
+- **6.4 OOM : qui est tué, pourquoi et comment le prévenir**
+
+## 4. Le mécanisme réel
+
+### 6.1 Ce que fait le noyau quand la mémoire manque
+
+Quand une allocation ne trouve pas de page libre, le noyau ne tue pas immédiatement : il **réclame** (*reclaim*). L'ordre général est : éviction du page cache propre (coût quasi nul, pas d'I/O), puis pages sales après writeback, puis pages anonymes et shmem vers le swap si disponible (écriture + compression éventuelle), puis slab récupérable (dentries, inodes) selon `vfs_cache_pressure`. Si le reclaim ne suffit pas : **compaction** pour les allocations d'ordre élevé, **reclaim direct** dans le processus alloueur, puis **OOM killer** en dernier recours. Le mot « récupérer » signifie rendre une page physique disponible, pas détruire la donnée.
+
+Deux modes de reclaim coexistent. **`kswapd`**, thread noyau par nœud NUMA, travaille en arrière-plan pour maintenir des marges de pages libres : il est réveillé quand une zone passe sous le watermark `low` et s'endort au-dessus de `high`. Le **reclaim direct** s'exécute dans le contexte du processus qui alloue lorsqu'une allocation ne peut être satisfaite immédiatement : il scanne les LRU de son cgroup et/ou du nœud, attend les I/O de writeback ou de swap, incrémente `allocstall`, et explique qu'un `malloc` ou un `read` puisse durer des dizaines de millisecondes. Les **watermarks** sont calculés depuis `vm.min_free_kbytes` : `low` vaut environ 1,25 × `min`, `high` 1,5 × `min`. En dessous de `min`, seules les allocations d'urgence et le reclaim direct progressent. Augmenter `min_free_kbytes` « pour avoir de la marge » réduit en réalité la mémoire utilisable et déclenche du reclaim plus tôt.
+
+**Chronologie d'une allocation sous pression.** Tant que la zone est au-dessus de `low`, le buddy allocator sert la page. Sous `low`, `kswapd` est réveillé ; `pgscan`/`pgsteal` augmentent sans bloquer. Si le besoin est immédiat, le processus entre en reclaim direct : fichier propre d'abord, puis pages sales avec attente de writeback, puis anonyme vers le swap si autorisé. Pour un ordre élevé, la compaction ajoute un pic de CPU et de latence (`compact_stall`). Si le reclaim ne libère plus rien, l'allocation échoue ou l'OOM intervient.
+
+**Exemple chiffré.** Sur un nœud de 8 Gio, un service lit 2 Gio de fichiers en boucle et alloue 5 Gio d'anonyme sans swap. Le cache est d'abord évincé sans douleur ; quand il ne reste que de l'anonyme et du noyau non récupérable, `pgscan` continue mais `pgsteal` stagne, `allocstall` explose, puis l'OOM tranche.
+
+Le noyau maintient aussi les listes **LRU** visibles dans `memory.stat` : `active_anon`, `inactive_anon`, `active_file`, `inactive_file`, `unevictable`. Un gros `inactive_file` est généralement sain (cache froid récupérable) ; un `unevictable` élevé (`mlock`, hugetlb) réduit la marge de reclaim. Les **shadow entries** du page cache permettent depuis Linux 4.8 de détecter les **refaults** : une page évincée puis rechargée rapidement incrémente `workingset_refault_file`/`workingset_refault_anon`, signe d'un working set trop grand pour la mémoire disponible ou d'une protection insuffisante (`memory.low`/`min`).
+
+**Piège** : conclure « il reste 1 Gio de cache, donc pas de problème » sans distinguer cache propre, sale et shmem non swappable. **Piège** : croire que le reclaim direct est réservé aux serveurs surchargés ; il frappe aussi un cgroup à `memory.max` quand le cache propre s'épuise. **Piège** : confondre watermarks du nœud (globaux, par zone NUMA) et limites de cgroup (par groupe). **Piège** : lire `pgscan`/`pgsteal` en valeur absolue alors qu'ils sont cumulatifs.
+
+### 6.2 Sémantique exacte des limites de cgroup
+
+Les fichiers du contrôleur mémoire ont des rôles distincts qu'il ne faut pas confondre. **`memory.max`** est le plafond dur : quand `memory.current` l'atteint, le noyau tente un reclaim dans le cgroup (cache propre, puis anonyme/shmem si le swap est autorisé) ; s'il ne peut pas assez libérer, il déclenche l'**OOM du cgroup** (un processus, ou tout le cgroup avec `memory.oom.group=1`). Les événements `max` peuvent s'incrémenter plusieurs fois pendant la lutte de reclaim avant `oom`/`oom_kill`. `memory.max` inclut la page candidate à l'allocation : un `current` exactement égal à `max` signifie généralement que la limite a été atteinte. **`memory.high`** est un frein : au-dessus, le noyau réclame agressivement puis endort les tâches qui chargent (`mem_cgroup_handle_over_high()`) jusqu'à ce que la pression retombe. Aucun OOM direct, mais un débit et une latence dégradés : un `high` placé sous le working set normal produit un throttling permanent, invisible sur les dashboards CPU/mémoire mais visible dans `memory.events high` et la latence.
+
+**`memory.low`** protège *au mieux* contre le reclaim exercé par les frères et les ancêtres : le cgroup est épargné tant que la pression reste modérée ; si plusieurs protégés dépassent le budget, la protection peut céder. **`memory.min`** est une protection dure : le reclaim ne descend pas sous ce seuil tant que le parent peut honorer tous les `min` de ses enfants ; si la somme des `min` excède la mémoire garantie, le noyau peut tuer des processus pour tenir les engagements. Ni `low` ni `min` ne protègent contre le propre `memory.max` du cgroup ni contre un OOM du nœud. **`memory.swap.max`** plafonne le swap ; `0` l'interdit, ce qui rend l'anonyme non récupérable et rapproche l'OOM. **`memory.oom.group=1`** tue toutes les tâches du cgroup au lieu d'une seule, comportement attendu pour un conteneur ou un pod dont tous les processus partagent le même cycle de vie. **`memory.reclaim`** (noyau 6.1+) permet de demander un reclaim proactif best-effort, coûteux et à ne pas boucler sur le hot path. **`memory.peak`** garde le pic depuis la création.
+
+**Tableau de synthèse.**
+
+| Réglage | Effet | Observable | Erreur fréquente | Bon usage |
+|---|---|---|---|---|
+| `memory.max` | Limite dure : reclaim puis OOM de cgroup | `events` `max`/`oom`/`oom_kill`, `current` plafonne | Fixer au régime sans marge de pic | Pic soutenu + marge testé sous charge |
+| `memory.high` | Frein : reclaim agressif, endormissement des allocations | `events high`, PSI, latence | Le placer sous le working set | Lisser sous `max` avec marge |
+| `memory.low` | Protection best-effort entre frères | Reclaim épargne le groupe | Croire à une garantie absolue | Charges importantes |
+| `memory.min` | Protection dure | Pages protégées sous pression | Somme des `min` > RAM garantie | Charges critiques, somme bornée |
+| `memory.swap.max` | Plafond de swap (`0` = aucun) | `memory.swap.current` | Croire que `0` évite l'OOM | Dimensionner le swap selon la latence |
+| `memory.oom.group` | Tue tout le cgroup | `events oom_group_kill` | Laisser survivre un sidecar | Conteneurs/pods unitaires |
+| `memory.reclaim` | Reclaim proactif | `current`/`stat` après écriture | Boucler dessus | Après un batch ou pour tester |
+
+**Mécanique de la charge (`try_charge`).** Chaque page facturée incrémente la charge du cgroup. Au dépassement de `max`, un reclaim ciblé est déclenché ; s'il échoue, l'OOM intervient. Les pages sales (`file_dirty`, `file_writeback`) ne pouvant pas être évincées avant écriture, un cgroup peut rester bloqué sous `max` avec « du cache » simplement parce que ce cache est sale.
+
+**Dimensionner `high` et `max`.** Mesurez le working set réel et le pic soutenu sur un cycle complet, placez `max` au-dessus du pic avec une marge explicite, puis `high` entre le régime et `max` (par exemple 160-180 Mio pour un régime à 120 Mio et un pic à 180 Mio). Testez avec une charge et lisez `memory.events` et `memory.pressure` : un `high` qui s'incrémente au repos est trop bas.
+
+**Exemple chiffré.** Pour 120 Mio d'anonyme en régime, un pic à 180 Mio et 200 Mio de cache utile, dimensionnez surtout l'anonyme non swappable : `high` vers 160-180 Mio, `max` au-dessus du pic avec marge, comportement vérifié avec `swap.max=0`. **Piège** : fixer `max` au pic de l'incident sans marge. **Piège** : additionner les `max` des enfants sans vérifier la capacité du parent. **Piège** : croire que `high` protège d'un OOM ; il ralentit seulement. **Piège** : confondre `memory.events` (agrégé) et `memory.events.local`.
+
+### 6.3 PSI, memory.events et lecture du working set
+
+La **PSI** répond à « les tâches perdent-elles du temps à cause de la mémoire ? », là où `memory.current` répond à « combien est utilisé ? ». `/proc/pressure/memory` donne la vue nœud, `memory.pressure` la vue cgroup. `some` = temps où au moins une tâche a été retardée ; `full` = temps où toutes les tâches non inactives ont été bloquées. `avg10`, `avg60`, `avg300` lissent le signal ; `total` est un cumul en microsecondes. Un système à 90 % d'occupation avec `full=0` peut être sain ; à 60 % avec un `full` élevé, il souffre réellement. La PSI monte souvent avant l'OOM.
+
+**Lire `memory.pressure` et `memory.events` ensemble.** Relevez les deux fichiers sur un intervalle connu, calculez les deltas (`high`, `max`, `oom`, `oom_kill`) et `delta(total) / delta(t)` pour la PSI. `high` seul = frein actif, le service ralentit mais survit ; `max` = limite dure et reclaim ; `oom`/`oom_kill` = victime choisie ; `some` sans `full` = certaines tâches attendent ; `full` non nul = toutes les tâches non inactives sont bloquées. Corrélez avec `memory.stat` (`anon`, `file`, `file_dirty`, `inactive_file`) et `vmstat` (`allocstall`, `pgscan`, `pgsteal`) pour identifier la cause, puis agissez : cache propre → rien si la latence reste bonne ; cache sale → stockage ou lissage des écritures ; anonyme sans swap → réduire le working set ou augmenter `max` ; `high` trop bas → le remonter.
+
+**Scénario comparatif.** Cgroup `memory.max=512M`, `swap.max=0`. Cas A : 300 Mio d'anonyme et 212 Mio de cache lu en boucle ; `pgsteal` porte sur `file`, `oom` reste à 0, le débit est plafonné par le reclaim. Cas B : 500 Mio d'anonyme et 12 Mio de fichier ; le reclaim ne trouve presque plus de pages propres, `max` s'incrémente, puis `oom`/`oom_kill` apparaissent. À limite égale, la composition et la pression décident de l'issue.
+
+**Indicateurs complémentaires.** `workingset_refault_file` et `workingset_refault_anon` comptent les pages évincées puis rechargées : un refault élevé signifie que le working set dépasse la limite ou que le reclaim évince des pages encore utiles. `pgmajfault` élevé indique des I/O de pages (swap ou fichier). `allocstall` élevé indique du reclaim direct. `memory.swap.current` et `memory.swap.peak` montrent la pression sortie en swap. Tous les compteurs de cgroup sont **cumulatifs depuis la création** ; un cgroup recréé à chaque redémarrage de conteneur repart à zéro, ce qui peut masquer un incident récurrent. Corrélez toujours avec `dmesg` et les événements de redémarrage.
+
+**Piège** : alerter sur la valeur absolue de `memory.events` ; utilisez des dérivées sur fenêtre. **Piège** : regarder `memory.current` seul et manquer un `full` élevé qui explique la latence. **Piège** : confondre `memory.events` agrégé et `memory.events.local`. **Piège** : croire que `total` de la PSI est un pourcentage instantané ; c'est un cumul depuis le démarrage.
+
+### 6.4 OOM : qui est tué, pourquoi et comment le prévenir
+
+Il existe deux OOM. L'**OOM global** survient quand un nœud NUMA n'a plus de mémoire récupérable (`CONSTRAINT_NODE` dans `dmesg`) ; le noyau choisit une victime parmi toutes les tâches éligibles du nœud. L'**OOM de cgroup** survient quand un cgroup atteint `memory.max` sans reclaim possible (`CONSTRAINT_MEMCG`) ; la victime est choisie parmi les tâches du cgroup et de ses descendants. Un processus d'un sous-cgroup enfant peut être tué parce que le parent a atteint sa limite, ce qui explique qu'un conteneur semble « sous sa limite » alors que le pod ou la racine a déclenché l'OOM : dans le rapport noyau, `oom_memcg` désigne le cgroup dont la limite a été franchie et `task_memcg` celui où réside la victime.
+
+**Comment le noyau choisit la victime.** Pour chaque tâche éligible du domaine, `oom_badness()` calcule un score à partir des pages résidentes (anon, fichier, shmem), du swap et des tables de pages, normalisé par la taille du domaine, puis applique `oom_score_adj` (de -1000 à +1000). Un ajustement de -1000 annule le score et rend la tâche inéligible à l'OOM global ; il ne la protège ni d'un OOM de cgroup, ni de `oom.group`, ni d'un `SIGKILL`. La tâche au score le plus élevé est retenue. Si `memory.oom.group=1`, le noyau tue toutes les tâches du cgroup et incrémente `oom_group_kill` ; sinon il tue une seule tâche et incrémente `oom_kill`. Le thread `oom_reaper` libère ensuite le `mm` de la victime sans attendre la fin complète de sa mort : un processus bloqué en état `D` peut donc produire un second OOM dans les instants qui suivent. Le processus meurt avec `SIGKILL` (code 137).
+
+**Chronologie typique.** `memory.current` monte vers `memory.max` ; le reclaim s'intensifie (`pgscan`, `pgsteal`, `workingset_refault`, `allocstall`) et `memory.events max` augmente. Si le reclaim échoue (anon sans swap, `mlock`, `unevictable`, slab non récupérable, cache sale bloqué), le noyau tue : `oom`/`oom_kill` s'incrémentent, `dmesg`/`journalctl -k` trace `oom-kill:constraint=CONSTRAINT_MEMCG,...` avec `anon-rss`, `file-rss`, `shmem-rss`, `pgtables` et `oom_score_adj`, et le processus disparaît avec le code 137.
+
+**Exemple chiffré.** Un pod contient un principal (200 Mio d'anonyme), un sidecar (60 Mio) et un helper (10 Mio). Sans `oom.group`, l'OOM tue probablement le principal et laisse le pod incohérent ; avec `oom.group=1`, les trois meurent ensemble et le conteneur redémarre proprement, mais le sidecar critique est aussi tué. Un sidecar qui doit survivre ne doit pas partager le même cgroup de cycle de vie. **Piège** : croire que `oom_score_adj=-1000` protège d'un OOM de cgroup ; cela ne protège que de l'OOM global.
+
+**Facteurs qui rendent l'OOM surprenant** : page cache facturé au cgroup (récupérable, sauf s'il est sale) ; shmem de `/dev/shm` ou d'`emptyDir` mémoire ; slab et sockets ; `mlock`/huge pages ; limite d'un parent plus restrictive ; THP qui arrondit par blocs de 2 Mio ; `oom_score_adj` mal placé. La prévention combine dimensionnement avec profil de charge, `memory.high` avec marge sous `memory.max`, `memory.max` au-dessus du pic soutenu, `memory.oom.group=1` pour les pods, `memory.min`/`low` pour les charges garanties, surveillance de la PSI et de `memory.events`, limitation du cache sale et des shmem, test de saturation, et redémarrage/éviction contrôlés.
+
+**Piège** : augmenter `memory.max` sans lire `memory.events`, le pic et la composition. Si la cause est une fuite, vous ne gagnez que quelques heures ; si la cause est un cache sale bloqué, augmenter la limite ne règle pas le stockage. **Piège** : conclure à un OOM à partir du seul code 137 ; une sonde, un `kubectl delete` ou une préemption produisent aussi 137. **Piège** : lire `memory.events` d'un conteneur recréé : ses compteurs repartent de zéro.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre comment le noyau applique `memory.high`, `memory.max`, `memory.low/min`, `swap.max` et la hiérarchie des cgroups.
+- Suivre le reclaim : listes LRU, scanners, `kswapd`, reclaim direct, `allocstall`, compaction, PSI.
+- Analyser et prévenir l'OOM : sélection de la victime, OOM global vs cgroup, `oom.group`, `oom_score_adj`, pièges en conteneur.
+- Utiliser `memory.reclaim`, `memory.pressure`, `memory.events`, `memory.stat` et les bons seuils d'alerte.
+- Réaliser le TP 5 : provoquer une pression contrôlée et un OOM dans un cgroup, puis diagnostiquer.
+
+**Mise en pratique guidée**
+
+- **5.5 TP 5 : Pression et OOM dans un cgroup** — provoquer une pression contrôlée et un OOM dans un cgroup de test, lire les compteurs et expliquer la chronologie.
+  - Étapes : Programme et commandes prêts à copier
+
+## 6. La vérification
+
+1. Quelle est la différence de comportement entre `memory.high` et `memory.max` ?
+2. Pourquoi `memory.current` peut-il augmenter alors que le processus n'alloue pas de mémoire anonyme ?
+3. Pourquoi PSI est-il un meilleur signal d'alerte que le taux d'occupation mémoire ?
+4. Pourquoi `memory.oom.group=1` est-il recommandé pour un pod ?
+5. Pourquoi un processus peut-il être tué par un OOM alors que son propre cgroup a de la marge ?
+
+<details>
+<summary>Réponses</summary>
+
+1. `high` déclenche du throttling et un reclaim plus agressif sans tuer directement :
+    - `max` est une limite dure qui déclenche reclaim puis OOM du cgroup si la mémoire ne peut être récupérée.
+
+2. Parce que `memory.current` inclut le page cache, shmem, slab, sockets, tables de pages et piles comptabilisés dans le cgroup :
+    - Lire ou mapper un fichier augmente le cache compté dans le groupe.
+
+3. Parce que PSI mesure le temps réel perdu à cause de la pression (reclaim, attentes), alors que le taux d'occupation ne dit pas si le système souffre : un cache élevé peut être sain, une pression élevée est un problème direct.
+
+4. Parce qu'un pod est une unité de vie :
+    - Laisser survivre un processus secondaire après la mort du processus principal crée un état incohérent.
+    - Tuer tout le groupe simplifie le redémarrage et la cohérence.
+
+5. Parce que les limites du parent ou du nœud peuvent être atteintes, ou un OOM global peut survenir :
+    - Les pages comptées dans d'autres cgroups (shmem partagé) ou la contrainte de nœud peuvent aussi affecter le processus.
+
+
+> **À retenir**
+> - **`high` lisse et throttlé, `max` tue, `low/min` protègent, `swap.max` borne le swap, `oom.group` tue le groupe.**
+> - **Le reclaim direct et le writeback créent des pics ; PSI (`some`/`full`) est le signal d'alerte.**
+> - **L'OOM n'est pas seulement une question de RSS** : page cache, shmem, slab, hiérarchie et nœud comptent.
+> - **Dimensionnez avec les pics, testez la saturation, surveillez les événements.**
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre comment le noyau applique `memory.high`, `memory.max`, `memory.low/min`, `swap.max` et la hiérarchie des cgroups.
@@ -330,3 +473,4 @@ Le compteur `oom_kill` de `memory.events` augmente et le service finit en échec
 > - **Le reclaim direct et le writeback créent des pics ; PSI (`some`/`full`) est le signal d'alerte.**
 > - **L'OOM n'est pas seulement une question de RSS** : page cache, shmem, slab, hiérarchie et nœud comptent.
 > - **Dimensionnez avec les pics, testez la saturation, surveillez les événements.**
+<!-- DETAIL:FIN -->

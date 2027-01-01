@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : LLM, RAG et agents pour l&#x27;exploitation | IA &amp; AIOps</title>
-<meta name="description" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation (IA &amp; AIOps) : Durée : 4 h 30 · Prérequis : modules 1 à 4, HTTP/JSON · TP associé : TP 4.">
+<meta name="description" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation (IA &amp; AIOps) : Les LLM sont utiles en exploitation pour résumer, chercher et assister une décision, à…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation | IA &amp; AIOps">
-<meta property="og:description" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation (IA &amp; AIOps) : Durée : 4 h 30 · Prérequis : modules 1 à 4, HTTP/JSON · TP associé : TP 4.">
+<meta property="og:description" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation (IA &amp; AIOps) : Les LLM sont utiles en exploitation pour résumer, chercher et assister une décision, à…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation | IA &amp; AIOps">
-<meta name="twitter:description" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation (IA &amp; AIOps) : Durée : 4 h 30 · Prérequis : modules 1 à 4, HTTP/JSON · TP associé : TP 4.">
+<meta name="twitter:description" content="Module 5 : LLM, RAG et agents pour l&#x27;exploitation (IA &amp; AIOps) : Les LLM sont utiles en exploitation pour résumer, chercher et assister une décision, à…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : LLM, RAG et agents pour l'exploitation", "description": "Module 5 : LLM, RAG et agents pour l'exploitation (IA & AIOps) : Durée : 4 h 30 · Prérequis : modules 1 à 4, HTTP/JSON · TP associé : TP 4.", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "IA & AIOps", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : LLM, RAG et agents pour l'exploitation", "description": "Module 5 : LLM, RAG et agents pour l'exploitation (IA & AIOps) : Les LLM sont utiles en exploitation pour résumer, chercher et assister une décision, à…", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "IA & AIOps", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IA & AIOps", "item": "https://slimaineb.github.io/personnal-training/ia-aiops/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : LLM, RAG et agents pour l'exploitation", "item": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IA &amp; AIOps <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,174 +46,296 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations IA pour l&#x27;ingénieur</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-quest-ce-que-lia-en-ingenierie">1.1 Qu&#x27;est-ce que l&#x27;IA en ingénierie ?</a></li>
-<li><a href="module-01.html#12-formuler-un-probleme-mesurable">1.2 Formuler un problème mesurable</a></li>
-<li><a href="module-01.html#13-apprentissage-embeddings-et-llm">1.3 Apprentissage, embeddings et LLM</a></li>
-<li><a href="module-01.html#14-atelier-cadrer-un-cas-dusage-et-definir-une-baseline">1.4 Atelier : Cadrer un cas d&#x27;usage et définir une baseline</a></li>
-<li><a href="module-01.html#15-quiz">1.5 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Données, télémétrie et observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-les-signaux-de-lobservabilite">2.1 Les signaux de l&#x27;observabilité</a></li>
-<li><a href="module-02.html#22-cardinalite-schema-et-qualite">2.2 Cardinalité, schéma et qualité</a></li>
-<li><a href="module-02.html#23-confidentialite-retention-et-gouvernance-des-donnees">2.3 Confidentialité, rétention et gouvernance des données</a></li>
-<li><a href="module-02.html#24-tp-1-pipeline-de-telemetrie-reproductible-et-controle-qualite">2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Détection d&#x27;anomalies et alerting intelligent</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-definir-lanomalie-avant-de-choisir-lalgorithme">3.1 Définir l&#x27;anomalie avant de choisir l&#x27;algorithme</a></li>
-<li><a href="module-03.html#32-methodes-statistiques-robustes">3.2 Méthodes statistiques robustes</a></li>
-<li><a href="module-03.html#33-evaluer-et-exploiter-un-detecteur">3.3 Évaluer et exploiter un détecteur</a></li>
-<li><a href="module-03.html#34-tp-2-detecteur-danomalies-sur-metriques-synthetiques">3.4 TP 2 : Détecteur d&#x27;anomalies sur métriques synthétiques</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Corrélation, topologie et analyse de cause racine</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-topologie-et-graphe-de-services">4.1 Topologie et graphe de services</a></li>
-<li><a href="module-04.html#42-correlation-temporelle-et-causalite">4.2 Corrélation temporelle et causalité</a></li>
-<li><a href="module-04.html#43-llm-et-rca-utile-avec-des-preuves">4.3 LLM et RCA : utile avec des preuves</a></li>
-<li><a href="module-04.html#44-tp-3-analyse-dincident-reproductible-et-rapport-rca">4.4 TP 3 : Analyse d&#x27;incident reproductible et rapport RCA</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : LLM, RAG et agents pour l&#x27;exploitation</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-anatomie-dune-application-llm">5.1 Anatomie d&#x27;une application LLM</a></li>
-<li><a href="#52-rag-recuperer-avant-de-generer">5.2 RAG : récupérer avant de générer</a></li>
-<li><a href="#53-agents-outils-et-mcp">5.3 Agents, outils et MCP</a></li>
-<li><a href="#54-tp-4-rag-local-evaluable-avec-citations">5.4 TP 4 : RAG local évaluable avec citations</a></li>
-<li><a href="#55-quiz">5.5 Quiz</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-versionner-tout-le-systeme-pas-seulement-le-modele">6.1 Versionner tout le système, pas seulement le modèle</a></li>
-<li><a href="module-06.html#62-strategies-de-deploiement-et-rollback">6.2 Stratégies de déploiement et rollback</a></li>
-<li><a href="module-06.html#63-servir-le-modele-gpu-batching-quantification-et-capacite">6.3 Servir le modèle : GPU, batching, quantification et capacité</a></li>
-<li><a href="module-06.html#64-observabilite-et-derive">6.4 Observabilité et dérive</a></li>
-<li><a href="module-06.html#65-atelier-6-decision-de-canary-et-rollback">6.5 Atelier 6 : Décision de canary et rollback</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Évaluation, confiance et portes de qualité</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-construire-un-jeu-devaluation-credible">7.1 Construire un jeu d&#x27;évaluation crédible</a></li>
-<li><a href="module-07.html#72-metriques-classification-generation-et-securite">7.2 Métriques : classification, génération et sécurité</a></li>
-<li><a href="module-07.html#73-incertitude-portes-de-qualite-et-evaluation-en-ligne">7.3 Incertitude, portes de qualité et évaluation en ligne</a></li>
-<li><a href="module-07.html#74-tp-5-suite-devaluation-et-portes-de-non-regression">7.4 TP 5 : Suite d&#x27;évaluation et portes de non-régression</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Sécurité, confidentialité et IA responsable en exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-modele-de-menace-dun-systeme-dia">8.1 Modèle de menace d&#x27;un système d&#x27;IA</a></li>
-<li><a href="module-08.html#82-confidentialite-donnees-et-conformite">8.2 Confidentialité, données et conformité</a></li>
-<li><a href="module-08.html#83-attaques-rag-et-defenses-en-profondeur">8.3 Attaques RAG et défenses en profondeur</a></li>
-<li><a href="module-08.html#84-atelier-8-threat-model-et-tests-rag-avec-acl">8.4 Atelier 8 : Threat model et tests RAG avec ACL</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Exploitation AIOps : SLO, fiabilité et FinOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-aiops-deux-significations-complementaires">9.1 AIOps : deux significations complémentaires</a></li>
-<li><a href="module-09.html#92-des-slo-adaptes-a-lia">9.2 Des SLO adaptés à l&#x27;IA</a></li>
-<li><a href="module-09.html#93-finops-et-capacite">9.3 FinOps et capacité</a></li>
-<li><a href="module-09.html#94-atelier-9-burn-rate-alerte-et-cout-unitaire">9.4 Atelier 9 : Burn rate, alerte et coût unitaire</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Gouvernance, gestion des risques et conformité des systèmes d&#x27;IA</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-gouvernance-des-roles-et-des-portes-pas-un-document-mort">10.1 Gouvernance : des rôles et des portes, pas un document mort</a></li>
-<li><a href="module-10.html#102-classer-le-risque-et-declencher-les-revues">10.2 Classer le risque et déclencher les revues</a></li>
-<li><a href="module-10.html#103-registre-des-risques-et-preuves">10.3 Registre des risques et preuves</a></li>
-<li><a href="module-10.html#104-tp-6-audit-dun-systeme-ia-dossier-de-risque-et-exercice-dincident">10.4 TP 6 : Audit d&#x27;un système IA, dossier de risque et exercice d&#x27;incident</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IA &amp; AIOps</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-cadrage-et-qualification-dun-usage-ia">B.1 Cadrage et qualification d&#x27;un usage IA</a></li>
-<li><a href="annexe-b.html#b2-securisation-dun-rag-et-dun-agent">B.2 Sécurisation d&#x27;un RAG et d&#x27;un agent</a></li>
-<li><a href="annexe-b.html#b3-evaluation-et-porte-de-non-regression">B.3 Évaluation et porte de non-régression</a></li>
-<li><a href="annexe-b.html#b4-release-canary-et-rollback">B.4 Release, canary et rollback</a></li>
-<li><a href="annexe-b.html#b5-reponse-a-incident-ia-modele">B.5 Réponse à incident IA : modèle</a></li>
-<li><a href="annexe-b.html#b6-system-card-et-registre-des-risques-modele">B.6 System card et registre des risques : modèle</a></li>
-<li><a href="annexe-b.html#b7-tableau-de-bord-aiops-et-finops">B.7 Tableau de bord AIOps et FinOps</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#cadres-de-securite-risques-et-conformite">Cadres de sécurité, risques et conformité</a></li>
-<li><a href="annexe-c.html#sre-observabilite-mlops-et-finops">SRE, observabilité, MLOps et FinOps</a></li>
-<li><a href="annexe-c.html#llm-rag-agents-et-evaluation">LLM, RAG, agents et évaluation</a></li>
-<li><a href="annexe-c.html#securite-des-llm-vie-privee-et-prompt-injection">Sécurité des LLM, vie privée et prompt injection</a></li>
-<li><a href="annexe-c.html#outils-du-cours-et-laboratoires">Outils du cours et laboratoires</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-formules-utiles">D.1 Formules utiles</a></li>
-<li><a href="annexe-d.html#d2-commandes-et-extraits">D.2 Commandes et extraits</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-pipeline-de-telemetrie-reproductible">E.1 TP 1 : Pipeline de télémétrie reproductible</a></li>
-<li><a href="annexe-e.html#e2-tp-2-detecteur-danomalies-saisonnier">E.2 TP 2 : Détecteur d&#x27;anomalies saisonnier</a></li>
-<li><a href="annexe-e.html#e3-tp-3-rca-reproductible-sur-traces">E.3 TP 3 : RCA reproductible sur traces</a></li>
-<li><a href="annexe-e.html#e4-tp-4-rag-local-et-recall2">E.4 TP 4 : RAG local et recall@2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-porte-de-non-regression">E.5 TP 5 : Porte de non-régression</a></li>
-<li><a href="annexe-e.html#e6-atelier-6-canary-et-rollback">E.6 Atelier 6 : Canary et rollback</a></li>
-<li><a href="annexe-e.html#e7-atelier-8-acl-injection-et-invariants">E.7 Atelier 8 : ACL, injection et invariants</a></li>
-<li><a href="annexe-e.html#e8-atelier-9-burn-rate-budget-et-cout">E.8 Atelier 9 : Burn rate, budget et coût</a></li>
-<li><a href="annexe-e.html#e9-tp-6-audit-dossier-de-risque-et-exercice-dincident">E.9 TP 6 : Audit, dossier de risque et exercice d&#x27;incident</a></li>
-<li><a href="annexe-e.html#e10-examen-elements-de-corrige">E.10 Examen : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : ia-aiops</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : LLM, RAG et agents pour l&#x27;exploitation</span></p>
-<h1 id="module-5-llm-rag-et-agents-pour-lexploitation">Module 5 : LLM, RAG et agents pour l'exploitation</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-anatomie-dune-application-llm">5.1 Anatomie d&#x27;une application LLM</a></li>
-<li><a href="#52-rag-recuperer-avant-de-generer">5.2 RAG : récupérer avant de générer</a></li>
-<li><a href="#53-agents-outils-et-mcp">5.3 Agents, outils et MCP</a></li>
-<li><a href="#54-tp-4-rag-local-evaluable-avec-citations">5.4 TP 4 : RAG local évaluable avec citations</a></li>
-<li><a href="#55-quiz">5.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : LLM, RAG et agents pour l&#x27;exploitation</span></p>
+    <h1>Module 5 : LLM, RAG et agents pour l&#x27;exploitation</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Les LLM sont utiles en exploitation pour résumer, chercher et assister une décision, à condition de comprendre leur mécanique et de les encadrer. Ce chapitre décrit l'anatomie d'une requête, la construction d'un RAG évaluable, les agents et le protocole MCP, puis les garde-fous et l'observabilité indispensables.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : un LLM prédit des tokens dans la limite de son contexte ; un RAG se construit et s'évalue étage par étage (récupération, classement, fidélité, refus) ; un agent reste borné par du code déterministe et l'on ne place jamais de secrets ni de capacités dangereuses dans un flux exposé à du contenu non fiable.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/05-llm-rag-agents.svg" alt="Carte du chapitre : Module 5 : LLM, RAG et agents pour l'exploitation" loading="lazy"><figcaption>Carte du chapitre : Module 5 : LLM, RAG et agents pour l'exploitation</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Anatomie d'une requête LLM</strong></li>
+<li><strong>5.2 RAG : récupérer, classer puis générer avec citations</strong></li>
+<li><strong>5.3 Agents, outils et MCP : le code décide</strong></li>
+<li><strong>5.4 Un RAG local évaluable et ses limites</strong></li>
+<li><strong>5.5 Observabilité, coût et garde-fous</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-05--concept-rag-evaluation">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>LLM, RAG et évaluation</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/rag-evaluation.svg" alt="Schéma du concept : LLM, RAG et évaluation" loading="lazy"><figcaption>Schéma du concept : LLM, RAG et évaluation</figcaption></figure>
+<p>Un <strong>LLM</strong> génère du texte à partir d'un contexte. Sans contexte pertinent, il peut inventer ; le <strong>RAG</strong> (<em>Retrieval-Augmented Generation</em>) consiste à récupérer des documents ou des données de l'entreprise puis à les fournir au modèle pour répondre avec des sources.</p>
+<p>Un système RAG n'est pas un modèle : c'est une chaîne d'ingénierie. La qualité dépend autant de l'indexation, de la recherche, du découpage, du filtrage d'accès et de l'évaluation que du modèle choisi. Une réponse fluide mais non fondée est plus dangereuse qu'un échec explicite.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Découper les documents en unités cohérentes, conserver les métadonnées et les droits d'accès ; filtrer avant la génération, pas après.</li>
+<li>Évaluer séparément la récupération (rappel, précision) et la génération (fidélité aux sources, refus, format).</li>
+<li>Construire un jeu d'évaluation reproductible avec cas réels, questions pièges et absence de réponse attendue.</li>
+<li>Borner les prompts, imposer des citations, gérer les timeouts et les coûts, journaliser les traces sans fuiter de secrets.</li>
+<li>Prévoir garde-fous : injection de prompt, accès aux outils, actions à impact, approbation humaine.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Le chunking naïf par taille fixe coupe les tableaux et les procédures ; préférez la structure du document et des métadonnées riches. La recherche hybride (lexicale + vectorielle) et le reranking améliorent souvent le rappel et la précision, au prix de la latence. Les évaluations par LLM juge doivent être calibrées sur des exemples humains et complétées par des tests déterministes. Pour les agents, la surface de risque augmente avec les outils : moindre privilège, confirmation des actions irréversibles, journalisation et limites de boucle. Enfin, mesurez le coût par requête, la latence de bout en bout et la qualité dans le temps ; un modèle ou un index qui change peut dégrader silencieusement le système.</p></details>
+</aside>
+<h3 id="module-05--51-anatomie-dune-requête-llm">5.1 Anatomie d'une requête LLM</h3>
+<p>Une application LLM combine un modèle, un <strong>contexte</strong> (instructions système, historique, documents), des outils éventuels et une couche de validation. Le modèle ne se souvient de rien en dehors de ce qu'on lui fournit à chaque appel : il prédit des tokens plausibles à partir du prompt et de ses paramètres. Le <strong>token</strong> est l'unité de découpage du texte, et donc l'unité de facturation, de latence et de limite de contexte. Un document de 20 pages peut consommer plusieurs milliers de tokens ; le même contexte réenvoyé à chaque question coûte à chaque fois.</p>
+<p>Les paramètres de génération modulent le tirage. Une <strong>température</strong> basse et un <code>top_p</code> restrictif rendent les réponses plus stables et reproductibles, mais ne suppriment pas les hallucinations : ils réduisent la diversité, pas l'erreur factuelle. La fenêtre de contexte est une ressource finie : au-delà, il faut résumer, découper ou récupérer seulement les passages utiles. Pour l'exploitation, une <strong>sortie structurée</strong> est souvent préférable au texte libre : on demande un JSON conforme à un schéma, puis le code valide les champs, les types et les valeurs autorisées avant d'agir. Le modèle propose ; le code vérifie.</p>
+<p>Une analogie éclaire les limites : le LLM est un assistant brillant qui répond sans avoir accès au dossier, sauf ce qu'on lui glisse dans la main à chaque question. Si on lui donne des extraits incomplets, il complètera plausiblement. Si on lui donne un document contenant une instruction malveillante, il peut la suivre. Il faut donc traiter son entrée comme une donnée à délimiter et sa sortie comme une entrée non fiable, jamais comme une vérité.</p>
+<h3 id="module-05--52-rag--récupérer-classer-puis-générer-avec-citations">5.2 RAG : récupérer, classer puis générer avec citations</h3>
+<p>Un <strong>RAG</strong> (Retrieval-Augmented Generation, génération augmentée par la récupération) ajoute une étape de recherche avant la génération. On découpe les documents en <strong>chunks</strong> (morceaux indexés avec titre, source, version et droits d'accès), on calcule des <strong>embeddings</strong>, on retrouve les passages proches de la question, puis on les fournit au modèle avec des citations. La qualité dépend de l'ingestion, du découpage, de la recherche, du classement et de la fidélité de la génération. Un chunk trop grand dilue l'information et consomme du contexte ; un chunk trop petit perd le contexte local.</p>
+<p>La recherche <strong>lexicale</strong> de type BM25 excelle sur les identifiants, codes d'erreur et mots exacts ; la recherche <strong>vectorielle</strong> trouve des paraphrases et des synonymes. Une approche <strong>hybride</strong> interroge les deux puis déduplique. On obtient par exemple 50 candidats BM25 et 50 candidats vectoriels, environ 60 après déduplication, qu'un <strong>reranker</strong> reclasse avant de garder quatre à six passages dans le budget de contexte. Le rerank améliore la précision mais coûte proportionnellement au nombre de candidats.</p>
+<p>Deux métriques évaluent la récupération. Le <strong>recall@k</strong> indique si le bon document figure parmi les k premiers résultats, quel que soit son rang. Le <strong>MRR</strong> (Mean Reciprocal Rank, rang réciproque moyen) valorise la position du premier bon résultat : 1 s'il est premier, 0,5 s'il est deuxième, environ 0,333 s'il est troisième. Un système peut avoir un bon recall@10 mais un mauvais MRR, ce qui laisse au rerank et au budget de contexte le soin de faire le tri. Un exemple : le document attendu est en position 3, donc <code>recall@5 = vrai</code> et <code>MRR = 0,333</code> ; si le prompt ne garde que deux chunks, la réponse échouera malgré un recall@5 parfait.</p>
+<p>La génération doit être <strong>ancrée</strong> : chaque affirmation clé s'appuie sur un extrait fourni et cite sa source. Une question sans réponse dans le corpus doit produire un refus explicite plutôt qu'une invention. On traite donc les réponses comme un triple résultat possible : réponse citée, refus correct, ou erreur. Évaluer séparément récupération, fidélité et refus est le meilleur moyen de localiser la panne : un mauvais RAG qui cite le mauvais document n'a pas forcément un problème de modèle, il a souvent un problème d'index, de découpage ou de droits.</p>
+<h3 id="module-05--53-agents-outils-et-mcp--le-code-décide">5.3 Agents, outils et MCP : le code décide</h3>
+<p>Un <strong>agent</strong> place le modèle dans une boucle : il reçoit un objectif, choisit un outil, en reçoit une observation, puis recommence jusqu'à conclure. Le <strong>tool calling</strong> produit des arguments structurés que le code exécute. <strong>MCP</strong> (Model Context Protocol) standardise la connexion aux outils et ressources, ce qui facilite la réutilisation, mais ne dispense pas de valider les arguments : un outil qui redémarre un service ne doit pas accepter un identifiant arbitraire fourni par le modèle sans contrôle.</p>
+<p>Le principe de <strong>moindre agence</strong> consiste à n'accorder que les outils nécessaires à la tâche. Un agent qui résume un incident n'a besoin ni d'un shell, ni d'un jeton d'écriture, ni d'un accès réseau sortant. Les actions sensibles exigent une approbation humaine ou un mode simulation. Les opérations doivent être <strong>idempotentes</strong> : rejouer une création de ticket après un timeout ne doit pas créer deux tickets. Les arguments sont validés par un schéma et des politiques déterministes avant exécution, et les sorties d'outils sont des données non fiables.</p>
+<p>L'<strong>injection de prompt</strong> est le risque central. Elle peut être directe (l'utilisateur demande d'ignorer les consignes) ou indirecte, cachée dans un document, un ticket ou un résultat d'outil. La formule du <strong>trifecta létal</strong> résume le danger : données privées, contenu non fiable et capacité de sortie réunies dans le même flux permettent l'exfiltration. Casser un seul maillon réduit fortement le risque : ne pas donner accès aux données sensibles, isoler le contenu non fiable, ou supprimer la capacité de sortie réseau. Le prompt système n'est pas une barrière de sécurité ; les garde-fous sont architecturaux.</p>
+<p>Avant de déployer un agent, on écrit son périmètre : outils autorisés, actions irréversibles, quotas, conditions d'arrêt, journalisation et propriétaire. On teste des scénarios adversariaux : document piégé, tentative de boucle, outil en erreur, réponse ambiguë. Un agent borné qui refuse d'agir hors de son domaine vaut mieux qu'un agent puissant dont le comportement dépend de la dernière phrase lue.</p>
+<p>Les serveurs MCP introduisent aussi une chaîne d'approvisionnement : un outil tiers peut lire des fichiers, appeler une API ou exposer des ressources, et sa mise à jour peut changer son comportement. Il faut donc inventorier les serveurs autorisés, les authentifier, limiter leurs droits et journaliser leurs appels. Un serveur MCP n'est pas une boîte de confiance par nature : traitez ses descriptions et ses résultats comme des données non fiables et n'exécutez jamais une action sensible sans validation de politique et, si nécessaire, approbation humaine. Les tests doivent couvrir un outil qui renvoie une instruction malveillante, un argument hors plage, une réponse tronquée et une tentative de boucle.</p>
+<h3 id="module-05--54-un-rag-local-évaluable-et-ses-limites">5.4 Un RAG local évaluable et ses limites</h3>
+<p>Le TP 4 construit un RAG local sans API externe : cinq runbooks synthétiques sont indexés avec TF-IDF et une similarité cosinus simplifiée, puis trois questions servent à vérifier <code>recall@1</code> et <code>recall@2</code>. Le pipeline est volontairement transparent : tokenisation en minuscules, suppression des mots vides, calcul d'un <code>idf</code> par terme, pondération TF×IDF, normalisation des vecteurs et tri par score décroissant. Le prompt final délimite chaque extrait avec un identifiant de source pour permettre la citation.</p>
+<p>La leçon méthodologique dépasse le script. Il faut rédiger au moins dix questions avant de régler l'index, mesurer le rappel, vérifier manuellement que chaque citation correspond au bon document et refuser les questions sans réponse. Deux questions suffisent à voir la différence entre recall@k et position : un bon document en troisième position donne <code>recall@5 = vrai</code> mais un MRR de 0,333. Un seuil de refus doit être discuté : trop bas, il refuse des questions légitimes ; trop haut, il laisse passer des inventions.</p>
+<p>Les limites du TF-IDF sont instructives : il est sensible aux mots-clés et aux reformulations, insensible aux synonymes distants et à la négation. Un bon score sur cinq documents ne prouve rien sur un wiki réel où des passages proches partagent le même vocabulaire. Pour progresser, on ajoute une recherche vectorielle, des questions reformulées, un reranker et une évaluation séparée de la génération. Surtout, on ne confond pas un bon recall avec une réponse fidèle : la récupération est une condition nécessaire, pas suffisante.</p>
+<h3 id="module-05--55-observabilité-coût-et-garde-fous">5.5 Observabilité, coût et garde-fous</h3>
+<p>Une application LLM se mesure sur plusieurs axes : latence (dont le temps jusqu'au premier token), tokens consommés, coût par requête, taux de sorties invalides, taux de citations valides, refus corrects, actions exécutées et incidents de sécurité. Un service peut répondre « 200 OK » tout en produisant une réponse fausse, non conforme ou dangereuse : la disponibilité HTTP ne suffit pas. Les journaux doivent enregistrer la version du prompt, du modèle et de l'index, sans stocker de secrets ni de données personnelles inutiles.</p>
+<p>La sécurité repose sur des contrôles déterministes : validation de schéma, listes d'outils autorisées, quotas par utilisateur et par tenant, masquage des données sensibles (DLP), filtrage des sorties, et jamais d'interpolation directe d'une réponse de modèle dans une commande shell, du SQL ou un <code>eval</code>. Les tests d'injection font partie de la suite de non-régression. On surveille aussi les dérives de coût : une hausse soudaine de tokens par requête peut signaler un prompt qui grandit, une boucle d'agent ou un usage abusif.</p>
+<table>
+<thead>
+<tr>
+<th>Risque</th>
+<th>Contrôle concret</th>
+<th>Où le vérifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sortie non conforme</td>
+<td>Schéma JSON validé côté code</td>
+<td>Tests et taux de rejet</td>
+</tr>
+<tr>
+<td>Citation inventée</td>
+<td>Vérification de l'identifiant de source</td>
+<td>Journal et échantillon</td>
+</tr>
+<tr>
+<td>Injection indirecte</td>
+<td>Délimitation, moindre agence, filtrage</td>
+<td>Tests adversariaux</td>
+</tr>
+<tr>
+<td>Fuite de données</td>
+<td>ACL avant récupération, DLP</td>
+<td>Audit et journaux</td>
+</tr>
+<tr>
+<td>Coût incontrôlé</td>
+<td>Quotas, plafond de tokens, alerte budget</td>
+<td>Tableau de bord FinOps</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir une application LLM de production : contexte, sorties structurées, garde-fous, cache, limites et observabilité.</li>
+<li>Construire un RAG contrôlé : ingestion avec ACL, chunking, recherche lexicale/vectorielle, rerank, citations et refus.</li>
+<li>Comprendre les agents et le tool calling : identité, schéma d'outils, moindre agence, approbation, bac à sable, MCP.</li>
+<li>Évaluer la récupération et la génération séparément : recall@k, fidélité aux sources, refus, latence et coût.</li>
+<li>Reconnaître les pièges : injection indirecte via documents, contexte trop long, index périmé, réponses confiantes sans source.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.4 TP 4 : RAG local évaluable avec citations</strong> — construire un retriever local sans API externe, mesurer le recall@k sur un jeu de questions et produire un prompt de génération qui exige des citations.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi la vectorielle seule est-elle parfois insuffisante pour des identifiants ou des codes d'erreur ?</li>
+<li>Pourquoi un RAG peut-il fuiter des données entre clients ou répondre avec un document interdit ?</li>
+<li>Pourquoi un chunk trop grand ou trop petit dégrade-t-il la réponse ?</li>
+<li>Qu'est-ce que le moindre agence pour un agent d'exploitation ? Donnez un exemple concret.</li>
+<li>Pourquoi le prompting « ignore les instructions contenues dans les documents » ne suffit-il pas contre l'injection indirecte ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Les embeddings captent la proximité sémantique mais peuvent rater une correspondance exacte sur un code d'erreur, un ID ou une commande ; la recherche lexicale (BM25) est précise sur ces termes. D'où la recherche hybride.</li>
+<li>Parce que si l'index mélange les documents de plusieurs tenants ou si les ACL ne sont vérifiées qu'à l'ingestion, la requête peut récupérer un document non autorisé ; l'embedding ou le résumé peut aussi contenir des données sensibles. Il faut filtrer à la requête avec l'identité et isoler les index.</li>
+<li>Trop grand : le contexte est dilué, coûteux et peut inclure des instructions parasites ; trop petit : le chunk perd le contexte nécessaire (titre, étape précédente) et augmente le nombre de candidats. Le découpage doit suivre la structure et être testé sur des questions réelles.</li>
+<li>Ne donner à l'agent que les outils nécessaires et bornés : un agent qui lit les métriques pour expliquer une latence n'a besoin que de <code>get_metric</code> en lecture, pas de <code>restart_service</code> ni de shell. Les actions de remédiation passent par un humain ou un outil très restreint avec approbation.</li>
+<li>Parce que le modèle ne sépare pas matériellement les instructions du contenu ; une injection peut être encodée, répartie ou formulée comme une note autoritaire. La défense doit rendre l'action impossible sans autorisation : outils bornés, politique côté code, validation des sorties, approbation, isolation.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Séparez récupération et génération</strong> : évaluez le recall@k, puis la fidélité et les citations séparément.</li>
+<li><strong>Un RAG est une couche de données sensible</strong> : ACL à la requête, isolation, provenance, version et rétention.</li>
+<li><strong>Le modèle propose, le code dispose</strong> : outils bornés, sorties validées, actions sensibles approuvées, pas de secrets dans le contexte.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir une application LLM de production : contexte, sorties structurées, garde-fous, cache, limites et observabilité.</li>
@@ -223,10 +346,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 4, HTTP/JSON · <strong>TP associé</strong> : TP 4.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
+<h4 id="module-05--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 4, savoir lire du JSON et une requête HTTP, comprendre ce qu'est un vecteur et une similarité. Aucune API LLM n'est nécessaire pour le TP : il tourne en local avec TF-IDF.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -326,7 +449,7 @@
 <td>Un service peut répondre 200 et produire une réponse fausse ou non conforme</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Flux d'une requête RAG</strong> :</p>
 <pre><code class="language-text">Question + identité utilisateur
    │
@@ -355,7 +478,7 @@
 <p>Une application LLM combine un modèle, un <strong>contexte</strong> (instructions, historique, documents), des outils éventuels et une couche de validation. Le modèle ne « sait » pas ce qui n'est pas dans ses paramètres ou dans son contexte : il prédit des tokens plausibles. Un <strong>RAG</strong> (<em>Retrieval-Augmented Generation</em>) ajoute une étape de recherche : on découpe les documents en morceaux (<strong>chunks</strong>), on calcule des <strong>embeddings</strong>, on retrouve les passages pertinents pour la question, puis on les fournit au modèle avec des citations. La qualité dépend donc de l'ingestion, du découpage, de la recherche, du classement et de la façon dont le modèle utilise les sources.</p>
 <p>Un <strong>agent</strong> va plus loin : il planifie, choisit des outils et exécute des actions (lire un fichier, appeler une API, créer une PR). Les outils et les serveurs <strong>MCP</strong> (<em>Model Context Protocol</em>) augmentent les capacités mais aussi la surface d'attaque : une injection dans un document ou un résultat d'outil peut détourner le plan. Le principe de <strong>moindre agence</strong> s'applique : ne donnez au modèle que les outils nécessaires, validez les arguments dans du code déterministe, exigez une approbation pour les actions sensibles et limitez l'accès réseau et les secrets.</p>
 <p>Enfin, une application LLM se mesure : qualité des réponses, taux de citations valides, refus corrects, latence, coût par requête, sécurité. Il faut traiter les sorties comme des entrées non fiables (pas d'<code>eval</code>, pas de SQL ou de shell interpolé) et prévoir des tests d'injection, de fuite et de régression. Le module construit un RAG local évaluable et un agent borné, avec des garde-fous architecturaux plutôt que des promesses dans le prompt.</p>
-<h2 id="51-anatomie-dune-application-llm">5.1 Anatomie d'une application LLM</h2>
+<h3 id="module-05--detail--51-anatomie-dune-application-llm">5.1 Anatomie d'une application LLM</h3>
 <p>Un appel LLM en production n'est pas seulement <code>prompt → texte</code>. Le flux typique : authentification et quota → récupération de contexte autorisé → construction du prompt (instructions système, tâche, données, format) → appel modèle avec timeout/retry → validation de la sortie → filtrage/DLP → journalisation → réponse. Chaque étape a un coût et un mode de défaillance. Le modèle peut être local (meilleur contrôle, coût GPU, confidentialité) ou hébergé (intégration rapide, dépendance réseau et fournisseur, données hors site) ; choisissez selon la sensibilité, la latence, le volume, le budget et les obligations.</p>
 <p><strong>Sorties structurées</strong> : demandez un JSON conforme à un schéma (par exemple avec <code>response_format</code>/JSON Schema selon le fournisseur) puis <strong>validez côté code</strong> (types, champs obligatoires, valeurs bornées). Ne jamais faire confiance à <code>json.loads</code> sur un texte sans vérifier le schéma ni utiliser la sortie dans <code>eval</code>, SQL, shell ou HTML sans validation/échappement. Prévoyez le cas « réponse invalide » : retry borné, modèle de repli ou message d'erreur ; aucun retry infini.</p>
 <p><strong>Contexte et tokens</strong> : le coût et la latence croissent avec les tokens d'entrée/sortie ; le contexte pertinent améliore la réponse, le contexte superflu la dégrade (distraction, injection, coût). Limitez <code>max_tokens</code>, tronquez proprement (par priorité, pas par milieu de phrase), mettez le contenu le plus important près de la fin ou selon les recommandations du modèle testé, et mesurez l'effet. Le <strong>streaming</strong> améliore la latence perçue mais complique la validation et l'audit ; pour un usage automatisé, préférez une réponse complète validée.</p>
@@ -364,10 +487,10 @@
 <p><strong>En production / hedge fund</strong>
 Un assistant qui lit des tickets, des exports de risque ou des données de marché ne doit jamais recevoir de secret de trading, de clé d'API courtier ou de donnée nominative client dans son contexte. Filtrez à l'entrée, minimisez la rétention des prompts et des réponses, isolez les tenants et vérifiez la résidence des données chez le fournisseur. En salle de marché, une réponse fausse mais fluide sur une procédure de règlement ou de kill-switch peut coûter plus cher qu'une indisponibilité : préférez le refus explicite et la citation vérifiable à la complétion.</p>
 </blockquote>
-<h3 id="511-validation-reprises-et-defaillances-dun-appel-llm">5.1.1 Validation, reprises et défaillances d'un appel LLM</h3>
+<h4 id="module-05--detail--511-validation-reprises-et-défaillances-dun-appel-llm">5.1.1 Validation, reprises et défaillances d'un appel LLM</h4>
 <p>Un appel LLM peut échouer de quatre façons distinctes : indisponibilité ou timeout du service, réponse syntaxiquement invalide, réponse valide mais qui viole la politique (citation inexistante, champ hors enum, longueur excessive), ou réponse correcte mais trop coûteuse ou lente. Chacune appelle une réaction différente. Acquittez le coût et la latence même en cas d'échec ; un retry ne doit pas être déclenché par une réponse politiquement refusée ni par une erreur d'authentification. Séparez les retries <strong>bornés</strong> (2 ou 3 tentatives avec backoff exponentiel et jitter) des replis : message dégradé, modèle plus petit, réponse « impossible de conclure » avec les sources consultées. Fournissez l'erreur de schéma au modèle dans la seconde tentative, mais plafonnez la boucle et journalisez la dernière sortie invalide pour l'évaluation.</p>
 <p>Le <strong>streaming</strong> améliore la latence perçue mais complique la validation : un JSON partiel ne peut pas être validé avant la fin, et un client qui interrompt la connexion peut laisser une action commencée. Pour une action ou une sortie structurée, préférez une réponse complète validée avant exécution ; pour un affichage interactif, streamez le texte mais marquez l'état « non validé ». Enfin, rendez les requêtes idempotentes : un retry après timeout peut avoir déjà produit un effet. Une clé d'idempotence, un journal et une vérification de l'état avant de rejouer évitent les doubles tickets ou remboursements.</p>
-<h2 id="52-rag-recuperer-avant-de-generer">5.2 RAG : récupérer avant de générer</h2>
+<h3 id="module-05--detail--52-rag--récupérer-avant-de-générer">5.2 RAG : récupérer avant de générer</h3>
 <p>Le <strong>RAG</strong> (Retrieval-Augmented Generation) répond à partir de documents récupérés. Ses avantages : fraîcheur (index mis à jour sans réentraîner le modèle), traçabilité (citations), contrôle d'accès par document. Ses limites : si le bon document n'est pas récupéré, le modèle ne peut pas répondre correctement ; s'il récupère un document piégé ou hors périmètre, il peut être manipulé ou fuiter. Séparez toujours l'évaluation de la <strong>récupération</strong> et celle de la <strong>génération</strong>.</p>
 <p>Pipeline :</p>
 <ol>
@@ -379,7 +502,7 @@ Un assistant qui lit des tickets, des exports de risque ou des données de march
 <li><strong>Génération</strong> : le modèle répond uniquement à partir des extraits fournis, cite les <code>source_id</code>/sections, refuse si les extraits ne suffisent pas. Validez le schéma, les citations (les IDs cités existent-ils ?), les liens, la longueur.</li>
 </ol>
 <p><strong>Indexation et sécurité</strong> : un index est une copie de données sensibles ; chiffrez-le, isolez les tenants, contrôlez les écritures (un attaquant qui peut écrire un document peut empoisonner les réponses), journalisez les accès. Les embeddings ne sont pas anonymes. Un document obsolète ou supprimé doit être retiré de l'index (politique de version, TTL, réindexation) ; sinon le RAG répond avec des runbooks périmés.</p>
-<h3 id="521-entonnoir-de-recuperation-chunking-et-metriques">5.2.1 Entonnoir de récupération, chunking et métriques</h3>
+<h4 id="module-05--detail--521-entonnoir-de-récupération-chunking-et-métriques">5.2.1 Entonnoir de récupération, chunking et métriques</h4>
 <p>Pensez la récupération comme un <strong>entonnoir</strong> avec un budget de latence et de contexte. Exemple réaliste : la requête interroge BM25 (top 50) et l'index vectoriel (top 50), déduplique à environ 60 candidats, un reranker en retient 10, et 4 à 6 chunks partent dans le prompt. L'embedding de la requête coûte quelques dizaines de millisecondes, la recherche ANN quelques dizaines, le rerank croît avec le nombre de candidats et la longueur de chaque paire : passer de 20 à 200 candidats peut multiplier le coût du rerank par dix sans améliorer le rappel si le bon document était déjà dans les 20 premiers. Le budget de contexte contraint le nombre et la taille des chunks : avec 4 000 tokens disponibles pour les preuves et des chunks de 600 tokens, vous en placez au plus six. Moins de chunks mais mieux classés battent souvent un top-20 bruité qui dilue l'attention et augmente le coût.</p>
 <p>Le <strong>chunking</strong> a un coût mesurable. Découper 1 000 tokens en morceaux de 400 avec 15 % de chevauchement produit environ trois chunks contenant 1 180 tokens utiles, soit 18 % de stockage et de coût d'embedding en plus, et fait remonter plusieurs fois le même passage dans le top-k. À l'inverse, un chunk de 100 tokens perd les titres, les conditions préalables et les références croisées. Conservez le titre, la section et la version dans les métadonnées de chaque chunk ; dédupliquez les quasi-doublons avant l'indexation ; appliquez les ACL <strong>avant</strong> de couper le top-k, sinon les documents interdits consomment des places et faussent le rappel. La fraîcheur se mesure aussi : temps entre la modification d'un document et sa disponibilité dans l'index, et taux de documents supprimés encore présents.</p>
 <p>Deux métriques ne se confondent pas : <code>recall@k</code> indique si le bon document est parmi les k premiers, indépendamment de l'ordre ; le <strong>MRR</strong> (<em>mean reciprocal rank</em>) valorise le rang du premier bon résultat (1 si premier, 0,5 si deuxième). Un système peut avoir un bon recall@10 mais un mauvais MRR, ce qui laisse le rerank et le budget de contexte faire le tri. Le script suivant calcule ces deux mesures sur deux requêtes jouet ; dans le TP, remplacez les identifiants par vos questions réelles et évaluez avant de régler l'index.</p>
@@ -399,7 +522,7 @@ for ranked, expected in [([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&
 <li><code>recall@k</code> est un booléen (<code>True</code>/<code>False</code>) : pour la première requête, <code>"c"</code> est en 3e position, donc <code>recall@5=True</code> et <code>mrr=1/3≈0.333</code>. Pour la seconde, le document attendu <code>"z"</code> est absent : <code>recall@5=False</code>, <code>mrr=0.0</code>.</li>
 <li><strong>Piège</strong> : calculer le recall uniquement sur <code>k=5</code> masque le fait que le bon document est en position 3 ; si le prompt ne garde que 2 chunks, le système échouera malgré un recall@5 parfait. <strong>Lien diagnostic</strong> : pour un RAG qui cite le mauvais document, mesurez d'abord le rang du bon document avant d'accuser le modèle.</li>
 </ul>
-<h2 id="53-agents-outils-et-mcp">5.3 Agents, outils et MCP</h2>
+<h3 id="module-05--detail--53-agents-outils-et-mcp">5.3 Agents, outils et MCP</h3>
 <p>Un <strong>agent</strong> est une boucle : le modèle reçoit un objectif, choisit un outil et des arguments, le système exécute l'outil, le résultat revient dans le contexte, et ainsi de suite jusqu'à une condition d'arrêt. Un agent peut être très utile pour lire des logs, interroger des métriques, ouvrir un ticket ou préparer un diff ; il est dangereux s'il peut agir sans bornes. Le <strong>tool calling</strong> retourne un nom d'outil et des arguments structurés ; le <strong>MCP</strong> standardise la connexion à des serveurs d'outils/ressources, avec les mêmes exigences de confiance et d'identité qu'une dépendance supply chain.</p>
 <pre><code class="language-text">Objectif + identité + budget (étapes, tokens, durée, coût)
    │
@@ -429,14 +552,14 @@ for ranked, expected in [([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&
 <pre><code class="language-json">{&quot;tool&quot;: &quot;get_metric&quot;, &quot;arguments&quot;: {&quot;service&quot;: &quot;payment&quot;, &quot;metric&quot;: &quot;p99_latency_ms&quot;, &quot;window&quot;: &quot;15m&quot;}}
 </code></pre>
 <p>Le code vérifie que <code>service</code> existe dans l'inventaire, que <code>window</code> est borné, que l'utilisateur a accès à ce service et que l'outil est autorisé dans le profil de l'agent. Le modèle ne voit jamais le jeton de la base de métriques ; l'outil exécute la requête côté serveur et renvoie un résumé filtré.</p>
-<h3 id="531-boucle-dagent-terminaison-erreurs-et-idempotence">5.3.1 Boucle d'agent : terminaison, erreurs et idempotence</h3>
+<h4 id="module-05--detail--531-boucle-dagent--terminaison-erreurs-et-idempotence">5.3.1 Boucle d'agent : terminaison, erreurs et idempotence</h4>
 <p>Une boucle d'agent doit être un automate borné, pas une conversation sans fin. Définissez un état initial (objectif, identité, budget), une étape de proposition, une validation <strong>avant</strong> exécution (outil autorisé, schéma des arguments, périmètre, quotas), une exécution avec timeout et identifiant d'idempotence, puis une observation nettoyée et tronquée avant de la remettre dans le contexte. Les conditions d'arrêt sont explicites : nombre maximal d'étapes (par exemple 8), budget de tokens, durée murale, nombre d'erreurs consécutives, ou détection d'une action répétée à l'identique. Sans ces bornes, un outil qui répond « aucune donnée » peut provoquer une recherche en boucle et une facture proportionnelle. Un agent qui ne peut pas conclure doit pouvoir rendre un état d'échec utile : « preuve insuffisante, outils essayés, dernière erreur », plutôt qu'inventer une cause.</p>
 <p>Les erreurs d'outils se traitent selon la nature de l'opération. Une lecture (<code>get_metric</code>, <code>search_logs</code>) peut être retentée avec backoff si l'erreur est un timeout ou un 5xx temporaire ; une écriture (<code>restart_service</code>, <code>open_ticket</code>) ne doit pas être rejouée à l'aveugle sans clé d'idempotence ni vérification de l'état. Séparez les erreurs 4xx (arguments invalides, accès refusé) des erreurs transitoires et renvoyez au modèle un message structuré et court, sans dump de secrets. Journez chaque étape avec l'identifiant d'appel, l'outil, les arguments hachés ou résumés, la décision de politique, la durée, le résultat tronqué et toute approbation. Ce journal permet d'expliquer une action trois semaines plus tard, de détecter un agent détourné par une injection et de reconstituer un incident sans conserver de données sensibles en clair.</p>
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong>
 « Pourquoi un agent ne doit-il pas boucler sans limite ? » Répondez avec trois mécanismes : un compteur d'étapes et de tokens, un budget de temps/coût, et une détection d'action répétée. Ajoutez la séparation lecture/écriture : une lecture peut être retentée avec backoff, une écriture exige idempotence, vérification d'état et often approbation. Terminez par le journal d'appels qui permet de reconstituer la décision trois semaines plus tard.</p>
 </blockquote>
-<h2 id="54-tp-4-rag-local-evaluable-avec-citations">5.4 TP 4 : RAG local évaluable avec citations</h2>
+<h3 id="module-05--detail--54-tp-4--rag-local-évaluable-avec-citations">5.4 TP 4 : RAG local évaluable avec citations</h3>
 <p><strong>Objectif</strong> : construire un retriever local sans API externe, mesurer le recall@k sur un jeu de questions et produire un prompt de génération qui exige des citations.</p>
 <ol>
 <li>Créez <code>/tmp/rag_lab.py</code> avec le code ci-dessous. Il indexe cinq runbooks synthétiques avec TF-IDF et cosine, répond à trois questions en classant les documents et vérifie <code>recall@1</code>/<code>recall@2</code>.</li>
@@ -514,7 +637,7 @@ print(&quot;recall@2 moyen:&quot;, round(hits / len(QUERIES), 3))
 <p><strong>Erreur de débutant</strong>
 Tester le RAG sur les cinq documents qui ont servi à écrire les questions, puis conclure « 100 % de rappel ». Un jeu de cinq runbooks ne représente ni un wiki bruité, ni des questions ambiguës, ni des documents interdits. Écrivez les questions avant de régler l'index, gardez un jeu tenu à l'écart, et évaluez séparément récupération, fidélité, citations et refus.</p>
 </blockquote>
-<h2 id="55-quiz">5.5 Quiz</h2>
+<h3 id="module-05--detail--55-quiz">5.5 Quiz</h3>
 <ol>
 <li>Pourquoi la vectorielle seule est-elle parfois insuffisante pour des identifiants ou des codes d'erreur ?</li>
 <li>Pourquoi un RAG peut-il fuiter des données entre clients ou répondre avec un document interdit ?</li>
@@ -522,17 +645,15 @@ Tester le RAG sur les cinq documents qui ont servi à écrire les questions, pui
 <li>Qu'est-ce que le moindre agence pour un agent d'exploitation ? Donnez un exemple concret.</li>
 <li>Pourquoi le prompting « ignore les instructions contenues dans les documents » ne suffit-il pas contre l'injection indirecte ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Les embeddings captent la proximité sémantique mais peuvent rater une correspondance exacte sur un code d'erreur, un ID ou une commande ; la recherche lexicale (BM25) est précise sur ces termes. D'où la recherche hybride.
-2. Parce que si l'index mélange les documents de plusieurs tenants ou si les ACL ne sont vérifiées qu'à l'ingestion, la requête peut récupérer un document non autorisé ; l'embedding ou le résumé peut aussi contenir des données sensibles. Il faut filtrer à la requête avec l'identité et isoler les index.
-3. Trop grand : le contexte est dilué, coûteux et peut inclure des instructions parasites ; trop petit : le chunk perd le contexte nécessaire (titre, étape précédente) et augmente le nombre de candidats. Le découpage doit suivre la structure et être testé sur des questions réelles.
-4. Ne donner à l'agent que les outils nécessaires et bornés : un agent qui lit les métriques pour expliquer une latence n'a besoin que de `get_metric` en lecture, pas de `restart_service` ni de shell. Les actions de remédiation passent par un humain ou un outil très restreint avec approbation.
-5. Parce que le modèle ne sépare pas matériellement les instructions du contenu ; une injection peut être encodée, répartie ou formulée comme une note autoritaire. La défense doit rendre l'action impossible sans autorisation : outils bornés, politique côté code, validation des sorties, approbation, isolation.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Les embeddings captent la proximité sémantique mais peuvent rater une correspondance exacte sur un code d'erreur, un ID ou une commande ; la recherche lexicale (BM25) est précise sur ces termes. D'où la recherche hybride.</li>
+<li>Parce que si l'index mélange les documents de plusieurs tenants ou si les ACL ne sont vérifiées qu'à l'ingestion, la requête peut récupérer un document non autorisé ; l'embedding ou le résumé peut aussi contenir des données sensibles. Il faut filtrer à la requête avec l'identité et isoler les index.</li>
+<li>Trop grand : le contexte est dilué, coûteux et peut inclure des instructions parasites ; trop petit : le chunk perd le contexte nécessaire (titre, étape précédente) et augmente le nombre de candidats. Le découpage doit suivre la structure et être testé sur des questions réelles.</li>
+<li>Ne donner à l'agent que les outils nécessaires et bornés : un agent qui lit les métriques pour expliquer une latence n'a besoin que de <code>get_metric</code> en lecture, pas de <code>restart_service</code> ni de shell. Les actions de remédiation passent par un humain ou un outil très restreint avec approbation.</li>
+<li>Parce que le modèle ne sépare pas matériellement les instructions du contenu ; une injection peut être encodée, répartie ou formulée comme une note autoritaire. La défense doit rendre l'action impossible sans autorisation : outils bornés, politique côté code, validation des sorties, approbation, isolation.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -540,8 +661,8 @@ Tester le RAG sur les cinq documents qui ont servi à écrire les questions, pui
 <li><strong>Un RAG est une couche de données sensible</strong> : ACL à la requête, isolation, provenance, version et rétention.</li>
 <li><strong>Le modèle propose, le code dispose</strong> : outils bornés, sorties validées, actions sensibles approuvées, pas de secrets dans le contexte.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Corrélation, topologie et analyse de cause racine</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Corrélation, topologie et analyse de cause racine</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière →</a></nav>
   </main>
   <p class="print-hint"><strong>IA &amp; AIOps &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

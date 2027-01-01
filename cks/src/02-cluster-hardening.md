@@ -1,5 +1,154 @@
 # Module 2 : Cluster Hardening
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+>
+> Le module 2 se résume en trois réflexes. Distinguez AuthN (`401`), AuthZ (`403`) et admission pour corriger au bon endroit. Traitez RBAC comme un système additif : cherchez tous les chemins, y compris `create pods`, `pods/exec`, `serviceaccounts/token`, `impersonate`, `escalate` et `bind`, et testez avec `auth can-i --as`. Enfin, désactivez l'automount inutile, donnez des jetons courts et dédiés, et fermez l'apiserver comme le kubelet (anonyme, `AlwaysAllow`, port 10255).
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : Cluster Hardening](assets/parcours/02-cluster-hardening.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Les trois portes d'une requête API**
+- **2.2 RBAC : additif, portée et chemins d'escalade**
+- **2.3 ServiceAccounts et jetons : l'identité des Pods**
+- **2.4 Durcir l'apiserver et le kubelet**
+- **2.5 Mises à niveau et réponse aux vulnérabilités**
+
+## 4. Le mécanisme réel
+
+### 2.1 Les trois portes d'une requête API
+
+Chaque requête adressée au kube-apiserver franchit trois contrôles successifs, et chacun échoue avec un code différent. L'**authentification** (AuthN) répond à « qui parle ? » : certificat client X.509, jeton de ServiceAccount, jeton **OIDC** (OpenID Connect), jeton statique ou webhook. Un échec renvoie `401 Unauthorized` : l'identité n'a pas été acceptée. L'**autorisation** (AuthZ) répond à « cette identité a-t-elle le droit de faire ce verbe sur cette ressource dans ce périmètre ? ». Un échec renvoie `403 Forbidden`, même si l'identité est valide. L'**admission** intervient en dernier : la requête est déjà authentifiée et autorisée, mais un contrôleur peut la rejeter parce qu'elle viole Pod Security, une politique Kyverno ou un webhook de validation.
+
+Cette séparation évite de chercher la panne au mauvais endroit. Un `Forbidden` ne se corrige pas en réémettant un certificat : il faut ajuster un binding ou le rôle. Un Pod refusé par PSA échoue avec un message de validation alors que le compte possède bien `create pods`, et modifier le Role n'y changera rien. Symétriquement, un échec d'admission ne prouve pas que l'identité est puissante ou faible : c'est une couche indépendante.
+
+Côté technique, l'apiserver construit un `user.Info` à partir de la requête : un nom, un UID, des groupes et parfois des champs `extra`. Un utilisateur humain n'est pas un objet Kubernetes ; il vit dans un certificat ou dans un fournisseur d'identité, et ses groupes viennent des claims du certificat (`O=...`) ou du jeton OIDC. Un **ServiceAccount** (SA), lui, est un objet namespacé ; son nom d'utilisateur est toujours `system:serviceaccount:<namespace>:<nom>`, et il appartient notamment aux groupes `system:serviceaccounts` et `system:serviceaccounts:<namespace>`. Relier un ClusterRole à ce dernier groupe donne donc des droits à tous les ServiceAccounts du namespace, ce qui est rarement voulu. Les groupes `system:authenticated`, `system:unauthenticated` et surtout `system:masters` sont également sensibles ; `system:masters` contourne RBAC et ne doit jamais être accordé à une application.
+
+L'autorisation combine des modules configurables par `--authorization-mode`. En pratique, `Node,RBAC` est la base : le module `Node` traite les identités de kubelet (`system:node:...`) et limite chaque kubelet à ses propres Pods, tandis que `RBAC` traite le reste. `AlwaysAllow` est inacceptable en production. L'admission s'exécute ensuite : d'abord les contrôleurs **mutating**, qui peuvent modifier l'objet (injecter un sidecar, appliquer des valeurs par défaut), puis les contrôleurs **validating**, qui acceptent ou refusent. Un webhook mutating peut donc réintroduire un champ que vous croyiez absent, par exemple un jeton monté ou un `securityContext` permissif.
+
+Une requête d'exemple aide à fixer les idées. Une application monte un fichier de configuration dans un volume partagé, un attaquant y dépose un script, puis lance `kubectl exec`. L'`exec` passe par l'API : authentification par jeton du ServiceAccount, autorisation par RBAC sur `pods/exec`, admission par le webhook éventuel. Si le Pod a `automountServiceAccountToken: false` et que le RBAC n'accorde rien, l'attaquant peut rester dans le conteneur mais ne peut pas appeler l'API avec cette identité. Si le SA dispose de `get secrets`, il peut lire les identifiants du namespace ; si le token est projeté avec une audience et une durée courtes, la fenêtre d'exploitation se réduit, sans disparaître pour autant.
+
+L'outil `kubectl auth can-i` interroge les API `SelfSubjectAccessReview` ou `SubjectAccessReview`. Il évalue donc l'autorisation RBAC, pas l'authentification réelle d'un tiers, pas l'admission, et pas ce qu'un webhook fera de la requête. Avec `--as=system:serviceaccount:app:app`, vous simulez un ServiceAccount à condition d'avoir vous-même le droit `impersonate`. `kubectl auth can-i --list` montre les règles effectives pour le contexte courant, ce qui est plus fiable que la lecture rapide de dix bindings, mais ne détecte pas les chemins indirects : créer un Pod qui monte un Secret, créer un RoleBinding vers un rôle plus puissant, ou utiliser `pods/exec` pour entrer dans un Pod qui détient un jeton.
+
+### 2.2 RBAC : additif, portée et chemins d'escalade
+
+Le **RBAC** (Role-Based Access Control) associe des règles (`apiGroups`, `resources`, `verbs`, éventuellement `resourceNames`) à des rôles, puis relie ces rôles à des sujets par des bindings. Un `Role` vit dans un namespace ; un `ClusterRole` est global ou sert de modèle réutilisable. Un `RoleBinding` projette les règles dans son namespace, même s'il référence un ClusterRole ; un `ClusterRoleBinding` accorde les droits dans tout le cluster, y compris sur les ressources namespacées de chaque namespace. Pour les ressources cluster-scoped (`nodes`, `persistentvolumes`, `customresourcedefinitions`, `storageclasses`), seul un ClusterRoleBinding peut accorder l'accès.
+
+RBAC est **exclusivement additif** : il n'existe pas de règle `deny`. Les droits sont l'union de tous les bindings applicables, et supprimer un RoleBinding ne révoque rien si un autre binding ou une agrégation continue d'accorder le même droit. Cherchez donc les droits par sujet et par ressource, puis remontez chaque binding qui y contribue. Les rôles agrégés (`aggregationRule`) combinent automatiquement les règles d'autres ClusterRoles ; ils rendent les droits effectifs difficiles à lire sans inspecter les rôles sources. Lors d'un audit, ne vous arrêtez pas au fichier que vous venez de supprimer.
+
+Les erreurs les plus fréquentes tiennent à la portée et aux verbes. `get secrets` dans un namespace permet de lire tous les Secrets de ce namespace, et `list secrets` permet d'en découvrir les noms. `create pods` n'est jamais anodin : un Pod peut monter n'importe quel Secret, utiliser un ServiceAccount plus privilégié, ou exposer un volume `hostPath` si l'admission le permet. `create pods/exec`, `create pods/portforward`, `create serviceaccounts/token`, `impersonate`, `escalate` et `bind` sont des chemins d'escalade indirects. `resourceNames` restreint `get`, `update`, `patch` et `delete` à des noms précis, mais ne peut pas restreindre `list`, `watch` ou `create`, car ces opérations ne portent pas sur un objet nommé existant. Une règle `verbs: ["get","list"]` avec `resourceNames: ["mon-secret"]` autorise donc `list` sur tous les Secrets.
+
+Un rôle de lecture minimal dans un namespace illustre la bonne granularité :
+
+```yaml
+rules:
+- apiGroups: [""]
+  resources: ["pods", "pods/log"]
+  verbs: ["get", "list", "watch"]
+```
+
+Le sujet du binding doit être précis. Pour un ServiceAccount, indiquez toujours `kind: ServiceAccount`, le `name` et le `namespace` ; un binding qui omet le namespace vise le namespace du binding, ce qui crée parfois une identité inattendue. Les noms de ressources sont au pluriel (`pods`, `secrets`, `networkpolicies`) et les sous-ressources s'écrivent `pods/log`, `pods/exec`, `deployments/scale`. Évitez `*` dans `verbs`, `resources` ou `apiGroups`, qui élargit généralement beaucoup trop.
+
+Méthode d'audit : listez d'abord les `cluster-admin`, puis les ClusterRoleBindings qui donnent `*` ou des droits d'écriture sur `nodes`, `secrets`, `pods/exec` ou `serviceaccounts/token`. Vérifiez ensuite les bindings applicatifs namespace par namespace. Pour chaque ServiceAccount, demandez quels verbes sont réellement nécessaires à l'application : souvent `get` sur un ConfigMap nommé ou aucun droit du tout. Enfin, testez avec `kubectl auth can-i --as=system:serviceaccount:<ns>:<sa> <verbe> <ressource> -n <ns>` et lisez le résultat. Un audit qui se limite à grep `cluster-admin` rate les escalades indirectes et les rôles agrégés.
+
+Deux commandes utiles pour retrouver les sujets sensibles :
+
+```bash
+kubectl get clusterrolebindings -o json | jq -r '.items[] | select(.roleRef.name=="cluster-admin") | .subjects[]? | [.kind,.namespace,.name] | @tsv'
+kubectl auth can-i create pods/exec -n app --as=system:serviceaccount:app:app
+```
+
+### 2.3 ServiceAccounts et jetons : l'identité des Pods
+
+Un **ServiceAccount** donne une identité aux Pods qui appellent l'API ou un service externe. Chaque namespace possède un SA `default`, et tout Pod qui ne déclare pas `serviceAccountName` l'utilise. Le jeton est un **JWT** (JSON Web Token) signé par l'apiserver, dont les claims portent le namespace, le nom du SA, l'audience et l'expiration. Dans les versions modernes, le kubelet projette un jeton à durée limitée via le volume `serviceAccountToken` et l'API `TokenRequest`, puis le renouvelle ; l'ancien jeton stocké dans un Secret `type: kubernetes.io/service-account-token` n'est plus monté par défaut et ne doit pas être recréé pour contourner le mécanisme.
+
+La règle de précédence de l'automount mérite d'être mémorisée : si le Pod définit explicitement `automountServiceAccountToken`, sa valeur l'emporte dans les deux sens ; sinon, la valeur du ServiceAccount s'applique ; si ni l'un ni l'autre n'est défini, le contrôleur d'admission monte le jeton. Attention aux contrôleurs : dans un Deployment, le champ doit être dans le `podTemplate`, pas seulement au niveau du Deployment, et un webhook mutating peut le réintroduire. Vérifiez toujours le Pod effectivement créé. Une application qui n'appelle pas l'API doit avoir `automountServiceAccountToken: false` ; si elle a besoin de l'API, donnez-lui un SA dédié avec un RBAC minimal et un jeton projeté à audience et durée courtes.
+
+Un jeton monté reste un **bearer token** : quiconque lit `/var/run/secrets/kubernetes.io/serviceaccount/token` dans le Pod peut appeler l'API avec cette identité jusqu'à expiration. Un `exec`, une lecture de volume partagé, une application qui logue son environnement ou une page de diagnostic suffisent à le récupérer. Le jeton projeté réduit la fenêtre mais ne change pas la nature du risque. Ne partagez jamais un SA entre applications de privilèges différents : compromettre l'une donne les droits de l'autre, et faire tourner le jeton de l'une casse l'autre. Ne donnez aucun rôle au SA `default` ; si une application n'a besoin de rien, laissez-le sans droits et désactivez l'automount.
+
+Pour inspecter l'existant :
+
+```bash
+kubectl -n app get sa
+kubectl -n app get pod web -o jsonpath='{.spec.serviceAccountName} {.spec.automountServiceAccountToken}{"\n"}'
+kubectl -n app get rolebindings,clusterrolebindings -o json | jq -r '.items[] | select(.subjects[]? | .kind=="ServiceAccount") | .metadata.name'
+```
+
+La deuxième commande révèle la valeur effective sur le Pod, pas sur le template ; la troisième liste les bindings qui mentionnent un ServiceAccount. Complétez par `kubectl auth can-i --list --as=system:serviceaccount:app:web -n app` pour voir les droits réels. En examen, vérifiez systématiquement que le Pod créé après correction a bien le champ attendu et que les droits ont disparu, sans casser l'accès légitime.
+
+### 2.4 Durcir l'apiserver et le kubelet
+
+L'apiserver est la porte d'entrée principale du cluster ; son fichier de manifeste statique (sur kubeadm, `/etc/kubernetes/manifests/kube-apiserver.yaml`) et ses drapeaux doivent être connus. Les réglages de base : `--anonymous-auth=false` pour ne pas créer d'identité `system:anonymous` ; `--authorization-mode=Node,RBAC` pour combiner la limitation des kubelets et RBAC ; `--tls-min-version=VersionTLS12` au minimum ; `--client-ca-file` pour valider les certificats clients ; `--service-account-issuer` et les clés associées pour les jetons de SA ; `--audit-policy-file` et `--audit-log-path` pour la traçabilité ; `--enable-admission-plugins=NodeRestriction` pour limiter ce qu'un kubelet peut modifier. Vérifiez aussi que les anciens ports non sécurisés n'écoutent plus et que l'API n'est pas exposée directement à Internet sans pare-feu ni liste d'autorisations.
+
+Chaque drapeau ferme une porte précise. `--anonymous-auth=false` empêche qu'une requête sans identifiants obtienne l'identité anonyme et, si un binding trop généreux existe, lise des informations ou déclenche une action. `Node` dans le mode d'autorisation limite chaque kubelet à ses propres Pods et aux objets nécessaires ; il ne remplace pas RBAC pour les humains et les applications. `--client-ca-file` doit contenir la CA qui a signé les certificats clients, pas une liste de certificats feuilles. Changer l'issuer des jetons de ServiceAccount casse les jetons existants et les projections OIDC : planifiez la rotation. Les flags varient selon les versions et les distributions : lisez la commande réelle et les logs du composant avant de conclure.
+
+Le kubelet possède sa propre chaîne d'authentification et d'autorisation, indépendante de celle de l'apiserver. Son serveur HTTPS sur 10250 accepte les certificats clients signés par `authentication.x509.clientCAFile`, les jetons de ServiceAccount validés par webhook, et éventuellement l'anonyme si `anonymous.enabled` est vrai. Côté autorisation, `authorization.mode: Webhook` délègue les décisions à l'apiserver ; `AlwaysAllow` ouvre l'API du nœud à toute identité authentifiée et est inacceptable. `readOnlyPort: 0` supprime le port HTTP 10255 qui exposait Pods, logs et métriques sans authentification. Comme le kubelet écoute sur l'interface du nœud, protégez 10250 par pare-feu ou groupe de sécurité : une NetworkPolicy ne filtre pas les ports de l'hôte et ne protège pas un Pod en `hostNetwork`.
+
+Les **kubeconfigs** sont des portes d'entrée négligées. Un `admin.conf` contient un certificat client dans le groupe `system:masters`, qui contourne RBAC ; le copier sur un poste, dans une image ou dans un dépôt revient à donner les clés du cluster. Utilisez des identités nominatives via OIDC ou des certificats par personne, des contextes séparés par cluster, et `--kubeconfig` explicite dans les scripts pour éviter de dépendre du contexte courant. Vérifiez régulièrement les permissions des fichiers sensibles (`/etc/kubernetes/pki`, kubeconfigs, configuration de chiffrement, journaux d'audit) : `600` ou `700` selon le cas, propriétaire dédié.
+
+Quelques vérifications rapides :
+
+```bash
+sudo grep -n -- '--' /etc/kubernetes/manifests/kube-apiserver.yaml | head -40
+sudo ss -lntp | grep -E '6443|8080|10250|2379|2380'
+curl -sk https://127.0.0.1:6443/api
+curl -sk https://127.0.0.1:6443/api -H "Authorization: Bearer <token>"
+```
+
+La première commande montre les drapeaux effectifs ; la deuxième vérifie qu'aucun port oublié n'écoute ; les deux dernières comparent un accès anonyme (qui doit échouer) et un accès authentifié. Sur un kubelet, testez `curl -k https://<node>:10250/pods` et l'ancien `http://<node>:10255/pods` : le second doit être refusé. Si vous devez modifier un manifeste statique, le kubelet redémarre le composant : faites-le de façon contrôlée et vérifiez la reprise des Pods système, des webhooks et des charges critiques.
+
+### 2.5 Mises à niveau et réponse aux vulnérabilités
+
+Une mise à niveau Kubernetes est une opération distribuée : l'apiserver, etcd, les contrôleurs, le scheduler, le kubelet, kube-proxy et le runtime évoluent ensemble, avec une fenêtre pendant laquelle les versions diffèrent. La règle de **skew de version** encadre cette fenêtre : le kubelet ne doit jamais être plus récent que l'apiserver, et l'écart maximal entre composants est documenté par version. En pratique, on monte d'abord le plan de contrôle, puis les nœuds de travail un par un, puis les composants additionnels (CNI, CoreDNS, Ingress, opérateurs) qui ont leurs propres matrices de compatibilité. Sauter un minor n'est pas supporté par kubeadm : passez de `1.36` à `1.37`, puis à `1.38`, avec une vérification à chaque étape.
+
+Avant toute montée, sauvegardez etcd avec `etcdctl snapshot save` sur un support hors du nœud, notez les versions et les drapeaux actuels, lisez les notes de version et les dépréciations (pluto, kubent, `kubectl api-resources`), et vérifiez que les manifestes statiques ne contiennent pas de flag supprimé. Le drain d'un nœud évince les Pods, sauf les DaemonSets ; assurez-vous que les charges ont une réplication suffisante ou un `PodDisruptionBudget`. `--delete-emptydir-data` supprime les données éphémères : utilisez-le en connaissance de cause. Après la montée, contrôlez `kubectl get nodes`, les Pods système, les certificats, les webhooks, le DNS et les charges critiques. Un retour arrière n'est pas une simple remise à la version précédente : etcd et les API peuvent avoir été migrés. La vraie protection reste la sauvegarde et un test en préproduction.
+
+La gestion des vulnérabilités fait partie du durcissement. Surveillez les avis Kubernetes et CNCF, les CVE des composants (CNI, Ingress, runtime, images), utilisez des versions supportées et supprimez les fonctionnalités dangereuses inutiles. Scannez les images et les configurations, priorisez les vulnérabilités exploitables et les privilèges. En cas de compromission, isolez (cordon, drain, NetworkPolicy de quarantaine), révoquez les identités (jetons, certificats, Secrets), conservez les preuves, puis remédiez et reconstruisez. Un cluster durci n'est pas seulement bien configuré le jour de l'installation : il est maintenu, observé et capable de dire qui a fait quoi.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- réduire les droits et vérifier les accès.
+
+**Mise en pratique guidée**
+
+- **2.6 TP 2 : Durcir les identités et l'API** — réduire les droits et vérifier les accès.
+  - Étapes : Préparation · Étape 1 : Vérifier les droits avec `auth can-i` · Étape 2 : Prouver l'accès réel à un Secret, puis le retirer · Étape 3 : Automount des jetons et précédence
+
+## 6. La vérification
+
+1. Pourquoi `create pods` est-il un droit dangereux, même sans accès aux Secrets ?
+2. Quelle différence entre `RoleBinding` vers un `ClusterRole` et `ClusterRoleBinding` ?
+3. Comment simuler les droits d'un ServiceAccount avec `kubectl` ?
+4. Pourquoi le SA `default` ne doit-il pas avoir de rôles ?
+5. Quels flags de l'apiserver empêchent l'accès anonyme et l'autorisation trop permissive ?
+6. Pourquoi le kubelet en mode `AlwaysAllow` est-il critique ?
+7. Que faut-il vérifier avant et après une montée de version Kubernetes ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Un Pod peut monter des volumes, utiliser un ServiceAccount, `hostPath`, `hostNetwork`, ou exécuter une image qui appelle l'API avec le jeton monté ; selon les admissions, cela peut mener à l'évasion ou à l'élévation de privilèges. Un droit `create pods` doit être traité comme sensible.
+2. Un `RoleBinding` vers un `ClusterRole` accorde les rules du ClusterRole **dans le namespace** du binding. Un `ClusterRoleBinding` accorde les règles au niveau du cluster à tous les namespaces et aux ressources cluster-scoped.
+3. `kubectl auth can-i <verbe> <ressource> -n <ns> --as=system:serviceaccount:<ns>:<sa>` ; `--list` pour la liste.
+4. Le SA `default` est monté par défaut dans de nombreux Pods ; lui donner des droits élargit la surface à toutes les charges qui ne spécifient pas de SA. Utilisez des SA dédiés et sans droits par défaut.
+5. `--anonymous-auth=false` et `--authorization-mode=Node,RBAC` (ou mieux, sans `AlwaysAllow`) ; `--insecure-port` doit être absent/désactivé.
+6. Le kubelet peut exécuter des Pods, lire des Secrets montés, exposer des logs ; `AlwaysAllow` permet à quiconque atteint le port 10250 (ou 10255) d'agir sans authentification. Utilisez `Webhook` + TLS, et `readOnlyPort: 0`.
+7. Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 5 h · **Objectif** : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
 **Prérequis** : module 1, notions d'authentification et d'autorisation, TLS.
 
@@ -685,3 +834,4 @@ kubectl delete job kube-bench -n default --ignore-not-found
 6. Le kubelet peut exécuter des Pods, lire des Secrets montés, exposer des logs ; `AlwaysAllow` permet à quiconque atteint le port 10250 (ou 10255) d'agir sans authentification. Utilisez `Webhook` + TLS, et `readOnlyPort: 0`.
 7. Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.
 </details>
+<!-- DETAIL:FIN -->

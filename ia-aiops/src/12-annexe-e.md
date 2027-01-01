@@ -1,5 +1,30 @@
 # Annexe E : Corrigés des TP, ateliers et examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Sortie attendue du second script** : - Le premier script itère 30 fois, saute i=12 (trou), duplique i=5 (29 + 1 = 30 lignes), met `None` à i=20 et décale i=17 de 7 minutes. Le second script écarte la valeur nulle, détecte le doublon sur `(timestamp, service, metric)`, compte 29 lignes valides, 28 `user_id` distincts, un désordre temporel et 3 écarts > 6 min (l'écart attendu du trou plus les écarts créés par le point décalé).
+- **Cardinalité** : `user_id` est un label à cardinalité égale au nombre d'utilisateurs, donc un nombre de séries qui croît avec le trafic. Il doit aller dans les traces/logs ou un exemplaire, pas dans les labels d'une métrique. Pour la télémétrie métrique, gardez `service`, `route` normalisée, `status_class`, `region`, `environment`.
+- **Déduplication** : l'ingestion « au moins une fois » crée des doublons. Utilisez une clé d'événement stable (ou `timestamp + service + metric` pour ce lab) et une politique de comptage explicite. Un doublon qui porte une valeur extrême fausse p95 et moyenne.
+- **Contrôles à ajouter** : `0 ≤ valeur < 60_000 ms`, `timestamp` parseable, `now_ref - max(timestamp) < 15 min`. Pour un jeu historique, `now_ref` doit être injecté (date de référence du test) ; comparer au mur de l'horloge ferait échouer les tests rejoués.
+- **Provenance** : version du collecteur et du schéma, `received_at`, source, tenant, identifiant de run, hash du lot brut et du lot nettoyé, décisions de suppression/déduplication. Sans cela, une anomalie de pipeline est indétectable.
+- **Après nettoyage** : triez, dédupliquez et supprimez les invalidités, puis recalculez p95 ; notez aussi le nombre de lignes exclues. Ne « réparez » pas une valeur manquante en l'interpolant sans le journaliser.
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Pipeline de télémétrie reproductible
+- E.2 TP 2 : Détecteur d'anomalies saisonnier
+- E.3 TP 3 : RCA reproductible sur traces
+- E.4 TP 4 : RAG local et recall@2
+- E.5 TP 5 : Porte de non-régression
+- E.6 Atelier 6 : Canary et rollback
+- E.7 Atelier 8 : ACL, injection et invariants
+- E.8 Atelier 9 : Burn rate, budget et coût
+- E.9 TP 6 : Audit, dossier de risque et exercice d'incident
+- E.10 Examen : éléments de corrigé
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Avertissement** : les corrigés donnent la démarche, les invariants et les pièges. Une solution qui obtient le bon chiffre sans expliquer le risque ni nettoyer ses artefacts n'est pas complète. Adaptez chemins, versions de modèles et prix à votre environnement ; les sorties ci-dessous correspondent aux scripts des modules avec Python 3.
 
 ## E.1 TP 1 : Pipeline de télémétrie reproductible
@@ -321,3 +346,4 @@ coût/ticket sans cache: 0.08 €
     - Revue périodique des risques et critères de retrait (qualité, coût, risques juridiques, fournisseur, sécurité).
     - Auditabilité : journal immuable des décisions (qui a approuvé, version, preuves, heure), registre des risques, preuves de tests et rapports d'incident
     - Un auditeur doit reconstituer une décision de bout en bout.
+<!-- DETAIL:FIN -->

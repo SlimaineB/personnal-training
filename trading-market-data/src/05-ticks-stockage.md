@@ -1,5 +1,116 @@
 # Module 5 : Stockage et traitement des ticks
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Un tick est un contrat versionné : identifiant d'événement, unités entières, horodatages explicités et séquence. Parquet est colonnaire et immutable ; le partitionnement accélère mais fragmente, donc compactez et dimensionnez la rétention. Kafka garantit ce que sa configuration et le sink permettent : raisonnez de bout en bout et dédupliquez par identifiant stable. Un VWAP reproductible exige une définition écrite (événements, fenêtre, timestamp, corrections), et un rejeu n'est déterministe que si toutes les entrées et versions sont figées et isolées.
+
+## 3. La construction mentale
+
+![Ticks, Parquet et Kafka](assets/diagrams/ticks-parquet-kafka.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 Le tick comme contrat de données**
+- **5.2 Parquet, partitionnement et coût de stockage**
+- **5.3 Kafka, garanties de livraison et déduplication**
+- **5.4 Qualité, quarantaine et VWAP reproductible**
+- **5.5 Rejeu déterministe, lineage et gouvernance**
+- **Pièges fréquents du stockage de ticks**
+
+## 4. Le mécanisme réel
+
+### 5.1 Le tick comme contrat de données
+
+Un **tick** n'est pas une ligne de fichier, c'est un événement de marché daté et attribué. Sa définition minimale comporte la venue, l'instrument, le type d'événement, l'horodatage de la venue, l'horodatage de réception, la séquence, le prix, la quantité, le côté, un identifiant d'événement et la version du schéma. Tant qu'un de ces champs manque, on ne peut ni dédupliquer, ni ordonner, ni rejouer proprement. Le **schéma versionné** est le contrat qui rend ces champs explicites : il fixe les types, les unités, les champs obligatoires et la sémantique de chaque colonne. Un changement de schéma non documenté casse le rejeu des mois plus tard, quand le producteur a évolué et que plus personne ne se souvient de l'unité d'un prix.
+
+Trois colonnes concentrent la plupart des erreurs de conception. D'abord les **horodatages** : il faut distinguer `exchange_ts` (temps événementiel décidé par la venue), `receive_ts` (temps d'arrivée dans notre collecteur) et `process_ts` (temps de traitement applicatif). Mélanger ces temps dans un même agrégat produit des chiffres qui ne décrivent ni le marché ni le système. Ensuite les **prix** : stockez-les en entier dans l'unité minimale (ticks ou centimes) avec le `tick_size` de référence, ou en décimal sérialisé. Un flottant binaire rend les égalités et les sommes inexactes, ce qui est inacceptable pour un moteur de prix ou une réconciliation. Enfin les **quantités** : précisez l'unité (actions, lots, contrats, notionnel) et refusez les valeurs nulles ou négatives selon le type d'événement.
+
+Un schéma réel ajoute des champs de service : `event_id` stable pour la déduplication, `source` pour arbitrer plusieurs alimentations, `instrument_id` indépendant du ticker, `order_id` pour les événements MBO, `trade_id` pour les exécutions, `currency` pour le multi-devises et éventuellement un `payload_hash` pour prouver l'intégrité du message brut. Chaque champ a un propriétaire et une règle de compatibilité. Une évolution additive (nouveau champ optionnel avec valeur par défaut) reste lisible ; un changement de sémantique (par exemple passer du centime au tick) exige une nouvelle version majeure et une migration explicite. Un tick sans `schema_version` est une dette de reproductibilité : on ne saura pas dire avec quelle grammaire il a été écrit.
+
+### 5.2 Parquet, partitionnement et coût de stockage
+
+**Parquet** est un format colonnaire compressé : un fichier est découpé en **row groups** (blocs de lignes), puis en **column chunks** (données d'une colonne dans un row group), eux-mêmes organisés en **pages** encodées et compressées. Un **footer** en fin de fichier porte le schéma et les métadonnées (min/max, nombre de valeurs, encodages). Cette structure explique trois propriétés utiles en trading : la **projection de colonnes** (ne lire que le prix et la quantité évite de décoder le reste), le **predicate pushdown** (les min/max par row group permettent d'ignorer des blocs entiers sur un filtre de date ou d'instrument) et une bonne compression sur des colonnes à faible cardinalité comme le symbole, la venue ou le type d'événement.
+
+Parquet a aussi des limites qui surprennent. Un fichier est **immutable** : on ne le met pas à jour en place. Corriger un tick impose d'écrire un nouveau fichier ou de passer par une table transactionnelle (Delta, Iceberg, Hudi) qui gère snapshots, mises à jour et évolution de schéma, au prix de la compaction. Parquet ne garantit pas l'ordre de lecture : si l'ordre temporel est critique, triez explicitement à l'écriture ou lors de la lecture. Les statistiques min/max servent peu sur des chaînes à forte cardinalité comme les identifiants ; un tri ou un partitionnement adapté est souvent plus efficace qu'un index secondaire.
+
+Le **partitionnement** découpe les données en répertoires, typiquement `date=AAAA-MM-JJ/venue=.../`. Il accélère les requêtes par élagage de partitions et simplifie la rétention (supprimer une journée revient à supprimer un répertoire). Mais chaque combinaison crée des fichiers : un partitionnement par symbole sur des milliers d'instruments produit des milliers de petits fichiers, ralentit les lectures globales et coûte cher en métadonnées. Les schémas courants sont par date (simple, adapté à la rétention), par date et venue (comparaison et isolement d'incident), par date et symbole (instruments très liquides uniquement) ou par hash (parallélisme, au prix de la localité par instrument). La règle pratique est de viser des fichiers de taille significative (souvent quelques centaines de mégaoctets) et de planifier une **compaction** régulière.
+
+Le coût total mêle volume brut, compression, réplication, index, snapshots et lectures. On le réduit par `zstd`, le partitionnement, la déduplication, la compaction et le **tiering** (données chaudes sur stockage rapide, archives froides pour la conformité). Chaque niveau a un coût de restauration et une latence de lecture. La **rétention** se définit par type de donnée et par obligation légale, et sa suppression doit être prouvable ; ne supprimez une partition que si les agrégats dérivés et les preuves d'audit restent reconstructibles.
+
+### 5.3 Kafka, garanties de livraison et déduplication
+
+**Kafka** est un journal distribué partitionné et répliqué. Un **topic** est découpé en **partitions** ; chaque partition est un journal ordonné et immuable identifié par un **offset** croissant. Les producteurs écrivent à la fin, les consommateurs lisent à leur rythme et committent leur position. La **clé de message** choisit la partition : utiliser `instrument_id` garantit l'ordre par instrument mais peut créer des partitions chaudes ; utiliser `event_id` répartit la charge mais détruit l'ordre par instrument, qu'il faut alors reconstruire côté consommateur.
+
+Les garanties dépendent entièrement de la configuration. Côté durabilité, `replication.factor >= 3`, `min.insync.replicas >= 2` et `acks=all` évitent de perdre un message pourtant acquitté, ce que `acks=1` ne garantit pas. `enable.idempotence=true` supprime les doublons liés aux retries du producteur, mais ne rend pas un sink externe exactly-once. Côté consommation, committer l'offset **avant** de traiter peut perdre des messages en cas de crash ; committer **après** peut en dupliquer. Il faut donc choisir explicitement sa sémantique et rendre le traitement idempotent. Les **transactions** Kafka avec `isolation.level=read_committed` donnent un exactly-once à l'intérieur de Kafka, à condition que les offsets soient commités dans la transaction et que le sink soit transactionnel ou idempotent.
+
+| Garantie | Comportement en cas de panne | Risque | Usage typique |
+| --- | --- | --- | --- |
+| At-most-once | Commit avant traitement | Perte silencieuse | Métriques, données tolérantes |
+| At-least-once | Traitement puis commit | Doublons | Ticks et exécutions avec déduplication |
+| Exactly-once Kafka | Transactions + offsets | Complexité, limites de sink | Pipeline Kafka vers Kafka |
+| Exactly-once effectif | Déduplication par clé stable | Stockage d'état et identifiant unique | Positions, soldes, ticks critiques |
+
+Pour les ticks, l'approche pragmatique consiste à combiner producteur idempotent, consommation at-least-once et **déduplication** par `event_id` à l'écriture (clé primaire ou upsert), puis à contrôler les compteurs (messages lus, acceptés, rejetés, doublons). Un consommateur qui traite avant de committer mais écrit dans un stockage non idempotent crée des doublons à chaque redémarrage. Pour les ordres et les positions, l'idempotence doit être forte et persistante : un fill dupliqué fausse la position et le PnL. Les topics de type **compacté** (`cleanup.policy=compact`) conservent la dernière valeur par clé et conviennent aux états, pas aux flux d'événements complets.
+
+### 5.4 Qualité, quarantaine et VWAP reproductible
+
+La **qualité des données** se contrôle sur six dimensions : **complétude** (champs obligatoires présents, journées sans trou), **validité** (types, plages, énumérations), **unicité** (pas deux fois le même `event_id`), **fraîcheur** (âge du dernier événement), **cohérence** (spread non croisé, séquence continue, quantité compatible avec le type) et **exactitude** (concordance avec une source de référence ou un échantillon). Chaque règle reçoit un identifiant, une expression exécutable, une sévérité (`warn`, `reject`, `quarantine`) et une action documentée. Les violations ne sont jamais supprimées en silence : elles partent en **quarantaine** avec le message brut, la règle déclenchée et le contexte (topic, partition, offset, horodatage). Un volume de quarantaine qui dérive est un signal d'incident, pas un détail.
+
+L'**agrégat** le plus courant est le **VWAP** (Volume-Weighted Average Price, prix moyen pondéré par les volumes), défini par `Σ(prix × quantité) / Σ(quantité)`. Sa formule est simple, mais sa définition ne l'est pas : inclut-on les trades exécutés seulement ou aussi les quotes ? Quelle fenêtre (session, horaire, glissante) ? Comment traiter les enchères, les blocs, les corrections et les trades tardifs ? Un VWAP calculé sur des quotes mesure un prix affiché, pas un prix exécutable, et ne doit pas être comparé à un VWAP de trades. Le **TWAP** (Time-Weighted Average Price) moyenne le prix dans le temps et ignore les volumes : il est utile pour un ordre réparti régulièrement, mais biaisé en marché directionnel.
+
+Prenons un exemple chiffré. Trois trades : 100 actions à 100,10 €, 50 actions à 100,20 € et 200 actions à 100,15 €. La somme des quantités vaut 350 et la somme des montants `100×100,10 + 50×100,20 + 200×100,15 = 10010 + 5010 + 20030 = 35050` ; le VWAP vaut `35050 / 350 = 100,142857…`, arrondi à 100,14 € au centime. Un calcul naïf sur les prix seuls donnerait `100,15 €` (moyenne arithmétique), soit un écart de 0,007 € par action qui, sur un million d'actions, représente 7 000 €. D'où la nécessité de documenter la fenêtre, l'unité, l'arrondi (interne en décimal, arrondi seulement à l'affichage) et le traitement des doublons.
+
+Le choix du timestamp de rattachement change aussi le résultat. Un agrégat sur `exchange_ts` reflète le marché mais dépend des événements tardifs ; un agrégat sur `receive_ts` reflète ce que le système a vu et inclut la latence. Utilisez des **watermarks** ou une tolérance pour décider qu'une fenêtre est complète, et autorisez son recalcul si un événement tardif arrive. Pour les jointures entre flux, une jointure **as-of** sur le temps événementiel avec une tolérance explicite évite d'associer un prix à la mauvaise seconde. Stockez en UTC, convertissez à l'affichage et utilisez un calendrier de marché explicite (sessions, demi-journées, fériés, changements d'heure). Une seule unité de durée par colonne, jamais un mélange de millisecondes et de nanosecondes.
+
+### 5.5 Rejeu déterministe, lineage et gouvernance
+
+Le **replay** consiste à relire un journal d'événements pour reconstruire un état, tester une stratégie ou corriger un pipeline. Il exige cinq conditions. D'abord un **journal brut conservé** avec schéma, source, séquence et horodatages : un journal qui ne garde que des agrégats ne permet pas de rejouer les décisions. Ensuite des **transformations déterministes** : mêmes entrées, même code, même référentiel donnent la même sortie ; bannissez l'heure courante, l'aléatoire non seedé, les ensembles non ordonnés et les appels réseau non enregistrés. Puis des **versions figées** (schéma, code, référentiel, paramètres), retrouvables par date grâce au lineage. Ensuite l'**isolation** : le rejeu écrit dans un topic, une table ou un répertoire séparés pour ne pas polluer la production. Enfin des **contrôles de cohérence** : comparer nombre d'événements, checksums, agrégats et positions rejoués aux sorties historiques, et expliquer chaque écart.
+
+Le **registre de schémas** (Avro, Protobuf, JSON Schema) impose des règles de compatibilité : *backward* (un nouveau lecteur lit les anciens messages), *forward* (un ancien lecteur lit les nouveaux), *full* (les deux). En pratique : ajouter des champs optionnels, ne pas supprimer un champ sans période de dépréciation, ne pas changer le type d'un champ existant, versionner les énumérations de façon additive. Le **lineage** relie chaque table à ses sources, transformations et versions de code, ce qui répond à « d'où vient ce chiffre et que faut-il rejouer après correction ? ». Le **catalogue** documente propriétaire, schéma, sensibilité, fréquence, SLO et contacts.
+
+Un ordre de grandeur : 1 million de ticks par jour à 64 octets utiles fait environ 64 Mo bruts, souvent 8 à 15 Mo compressés, mais un flux consolidé multi-venues multiplie facilement par dix. Mesurez le ratio réel de compression et n'oubliez pas que la réplication triple le coût physique. Enfin, un carnet ou un historique d'ordres peut révéler positions et stratégies : il mérite le même contrôle d'accès que les données de trading.
+
+### Pièges fréquents du stockage de ticks
+
+- **Prix stockés en flottant** ou unités mélangées : un VWAP et une réconciliation ne tombent jamais juste.
+- **Horodatage sans fuseau ni domaine** ou champs `exchange_ts` et `receive_ts` confondus : agrégats et latences faux.
+- **Partitionnement par symbole** sur tout l'univers : des milliers de petits fichiers et des lectures lentes.
+- **Kafka en at-least-once sans déduplication** : doublons comptés dans les volumes et le PnL.
+- **Rejouer un fichier modifié sur place** ou sans version de code : le rejeu n'est plus une preuve.
+- **Supprimer les violations en silence** : volumes et VWAP faussés sans explication.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir un schéma de tick data stable, versionné et rejouable.
+- Choisir un format et un partitionnement adaptés au volume, à la latence et aux requêtes.
+- Comprendre les garanties de Kafka, du batch et du streaming, et les pièges de la réconciliation.
+- Réaliser le TP 5 : écrire des ticks en Parquet, les relire et calculer un VWAP.
+
+**Mise en pratique guidée**
+
+- **5.2 TP 5 : Écrire, relire et agréger des ticks** — créer un DataFrame de ticks, l'écrire en Parquet partitionné, le relire et calculer un VWAP par symbole.
+  - Étapes : Complément : déduplication, quarantaine et VWAP reproductible
+
+## 6. La vérification
+
+1. Quels champs minimaux composer un tick ?
+2. Pourquoi Parquet est-il adapté au rejeu ?
+3. Quelles garanties Kafka choisir pour un flux d'ordres ?
+4. Pourquoi les petits fichiers sont-ils un problème ?
+5. Comment documenter un VWAP pour qu'il soit reproductible ?
+
+> **À retenir**
+> Un tick est un **événement versionné et horodaté**. Le stockage doit préserver le schéma, la séquence et la source ; le streaming doit choisir explicitement ses garanties. Un agrégat n'est reproductible que si sa définition et ses filtres le sont.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir un schéma de tick data stable, versionné et rejouable.
@@ -324,3 +435,4 @@ Dans le complément, testez la déduplication avec un identifiant stable `(venue
 
 > **À retenir**
 > Un tick est un **événement versionné et horodaté**. Le stockage doit préserver le schéma, la séquence et la source ; le streaming doit choisir explicitement ses garanties. Un agrégat n'est reproductible que si sa définition et ses filtres le sont.
+<!-- DETAIL:FIN -->

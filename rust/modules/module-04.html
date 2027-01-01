@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 4 : Async, runtimes et I/O | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.">
+<meta name="description" content="Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : L&#x27;asynchrone permet de faire attendre des milliers de tâches sans consacrer un thread à…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-04.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 4 : Async, runtimes et I/O | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.">
+<meta property="og:description" content="Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : L&#x27;asynchrone permet de faire attendre des milliers de tâches sans consacrer un thread à…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-04.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 4 : Async, runtimes et I/O | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.">
+<meta name="twitter:description" content="Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : L&#x27;asynchrone permet de faire attendre des milliers de tâches sans consacrer un thread à…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Async, runtimes et I/O", "description": "Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-3 · TP associé : TP 4.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Async, runtimes et I/O", "description": "Module 4 : Async, runtimes et I/O (Rust pour ingénieurs systèmes) : L'asynchrone permet de faire attendre des milliers de tâches sans consacrer un thread à…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 4 : Async, runtimes et I/O", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-04.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,170 +46,272 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Async, runtimes et I/O</span></p>
-<h1 id="module-4-async-runtimes-et-io">Module 4 : Async, runtimes et I/O</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Async, runtimes et I/O</span></p>
+    <h1>Module 4 : Async, runtimes et I/O</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--1-le-problème">1. Le problème</h2>
+<p>L'asynchrone permet de faire attendre des milliers de tâches sans consacrer un thread à chacune. En Rust, cela repose sur une séparation nette : le langage fournit les <code>Future</code> et <code>async</code>/<code>.await</code>, mais un <strong>runtime</strong> (Tokio, async-std, smol) fournit l'exécuteur, le réacteur d'I/O et les timers. Comprendre cette frontière évite les blocages d'exécuteur et les serveurs qui s'effondrent sous la charge.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Un <code>Future</code> est une machine à états paresseuse : sans runtime et sans <code>poll</code>, rien ne se passe.
+- Ne bloquez jamais un worker async : <code>spawn_blocking</code>, timers et opérations non bloquantes.
+- Annulation = <code>drop</code> coopératif : rendez les effets de bord idempotents et testez les timeouts.
+- Bornez tout : messages, files, connexions, concurrence et échéances.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/04-async.svg" alt="Carte du chapitre : Module 4 : Async, runtimes et I/O" loading="lazy"><figcaption>Carte du chapitre : Module 4 : Async, runtimes et I/O</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Future, poll et waker</strong></li>
+<li><strong>Tokio : utilisation</strong></li>
+<li><strong>Annulation, timeouts et budgets</strong></li>
+<li><strong>Backpressure, limites et serveur robuste</strong></li>
+<li><strong>Pièges transversaux et TP</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-04--future-poll-et-waker">Future, poll et waker</h3>
+<p><strong>Définitions.</strong> Un <code>Future</code> est une valeur <strong>paresseuse</strong> qui représente un calcul non terminé ; elle n'avance que lorsqu'on appelle <code>poll</code>. <code>poll</code> retourne <code>Poll::Ready(valeur)</code> quand c'est fini, ou <code>Poll::Pending</code> quand il faut attendre. Un <strong>waker</strong> est le mécanisme par lequel une ressource (socket, timer, canal) prévient le runtime qu'un futur en attente peut être repollé. Un <strong>runtime</strong> est l'exécuteur qui poll les tâches prêtes, fournit le réacteur d'I/O, les timers et un pool de threads bloquants. <code>async fn</code> est compilé en <strong>machine à états</strong> ; chaque <code>.await</code> est un point de suspension où la tâche rend la main. <code>Pin</code> garantit qu'un futur auto-référent ne bouge plus en mémoire ; <code>Unpin</code> indique qu'un type peut être déplacé sans casser ses références internes, ce qui est le cas de la plupart des types ordinaires.</p>
+<p><strong>Analogie.</strong> Un <code>Future</code> est une <strong>recette en plusieurs étapes</strong> posée sur un comptoir. Le runtime est le cuisinier qui lit une étape (<code>poll</code>) ; si un ingrédient manque (<code>Pending</code>), il pose un minuteur (le waker) et passe à une autre recette au lieu de rester planté devant le four. Un serveur qui appelle une fonction bloquante dans une tâche async est un cuisinier qui s'endort devant le four : tout le comptoir attend.</p>
+<p><strong>Pourquoi <code>Pin</code>.</strong> Un <code>async fn</code> peut contenir des références vers ses propres variables locales ; la machine à états est donc <strong>auto-référente</strong>. Si on la déplaçait après avoir pris ces références, celles-ci deviendraient invalides. <code>Pin&lt;&amp;mut T&gt;</code> promet que la valeur ne bougera plus jusqu'à sa destruction. En pratique, on manipule rarement <code>Pin</code> directement : les macros <code>async</code> et les runtimes s'en chargent, sauf dans les cas avancés (futurs manuels, FFI).</p>
+<p><strong>Taille et récursion.</strong> La taille d'un futur est la somme de ses états et des valeurs vivantes à travers les <code>.await</code>. Une fonction <code>async</code> récursive doit passer par <code>Box::pin</code> pour donner une taille connue, sinon le compilateur signale un futur de taille infinie. Un futur énorme dans une boucle ou un <code>Vec</code> peut aussi coûter cher : découpez les grosses fonctions async en sous-fonctions.</p>
+<p><strong>Pièges.</strong> Créer un futur sans jamais <code>.await</code> ni le passer à <code>spawn</code> ne fait rien : c'est la paresse. Un <code>async fn</code> n'est pas un thread ; il ne consomme du temps CPU que lorsqu'il est pollé. Enfin, un futur ne doit pas être pollé après avoir renvoyé <code>Ready</code> (contrat de l'API), ce que les runtimes respectent.</p>
+<h3 id="module-04--tokio--utilisation">Tokio : utilisation</h3>
+<p><code>#[tokio::main]</code> transforme une fonction <code>main</code> async en construction de runtime et exécution de la tâche principale. Les runtimes offrent plusieurs saveurs : mono-thread (<code>current_thread</code>) pour les tests ou les charges simples, multi-thread pour le parallélisme. Une <strong>tâche</strong> (<code>tokio::spawn</code>) est une unité indépendante confiée au runtime ; elle exige <code>Send + 'static</code> et retourne un <code>JoinHandle</code>, qu'il faut awaited (ou surveillé) pour récupérer le résultat et les paniques.</p>
+<p><strong>Définitions.</strong> <code>join!</code> attend plusieurs futurs sur la même tâche et renvoie tous leurs résultats ; <code>try_join!</code> s'arrête à la première erreur. <code>JoinSet</code> supervise un ensemble borné de tâches et récupère leurs résultats ou paniques au fur et à mesure ; c'est le bon outil quand le nombre de tâches grandit dynamiquement. <code>spawn_blocking</code> déporte une opération bloquante vers un pool de threads dédié. Les timers (<code>tokio::time::sleep</code>, <code>timeout</code>) sont des futurs et ne bloquent pas le worker.</p>
+<p><strong>Analogie.</strong> Le runtime est un <strong>standard téléphonique</strong> : les appels prêts sont traités par un opérateur ; un appel en attente est mis en attente avec un rappel (waker). <code>spawn_blocking</code> envoie les appels qui nécessitent un déplacement physique à une équipe dédiée, pour que les opérateurs du standard ne quittent pas leur poste.</p>
+<p><strong>Règles d'or.</strong> Ne bloquez jamais un worker async : pas de <code>std::fs</code> lourd, pas de <code>.wait()</code>, pas de boucle CPU de plusieurs centaines de millisecondes, pas de mutex <code>std</code> tenu à travers un <code>.await</code>. Utilisez les équivalents Tokio (<code>tokio::fs</code>, <code>tokio::net</code>), <code>spawn_blocking</code> pour le CPU ou les bibliothèques bloquantes, et un <code>tokio::sync::Mutex</code> si un verrou doit réellement être tenu pendant une suspension (garder un <code>std::sync::Mutex</code> à travers un <code>.await</code> est refusé par le compilateur car le garde n'est pas <code>Send</code>). Les limites de concurrence s'obtiennent avec un <code>Semaphore</code>.</p>
+<p><strong>Exemple chiffré.</strong> Un serveur à 1 000 requêtes/s où chaque requête fait un <code>sleep</code> de 50 ms ne nécessite qu'environ 50 requêtes simultanées en vol (<code>L = λ × W</code> = 1 000 × 0,05). Un seul worker peut suffire si le travail est surtout de l'attente ; en revanche, 50 ms de calcul CPU par requête imposeraient 50 cœurs ou une réduction du débit. Le dimensionnement se fait avec Little, pas au hasard.</p>
+<p><strong>Pièges.</strong> <code>tokio::spawn</code> sur une tâche qui panique ne fait pas tomber le runtime, mais l'erreur n'apparaît que si le <code>JoinHandle</code> est inspecté ; les tâches détachées peuvent donc échouer en silence. <code>select!</code> sans <code>biased</code> choisit de façon aléatoire parmi les branches prêtes, ce qui est souvent souhaitable pour l'équité, mais pas pour la reproductibilité. Évitez d'abriter un <code>RefCell</code> ou un <code>Rc</code> dans une tâche multidimensionnelle : préférez <code>Arc</code> et les types <code>Send</code>.</p>
+<h3 id="module-04--annulation-timeouts-et-budgets">Annulation, timeouts et budgets</h3>
+<p>En Rust, annuler un futur revient à le <strong>drop</strong> : <code>tokio::time::timeout</code>, <code>select!</code> ou l'abandon d'un <code>JoinHandle</code> détruisent le futur et libèrent ses ressources par <code>Drop</code>. C'est une <strong>annulation coopérative</strong> : le code n'est pas interrompu à n'importe quelle instruction, il est simplement abandonné à un point de suspension, ce qui laisse les opérations partielles possibles. Toute action non atomique (écriture réseau, commit, incrément) doit donc être <strong>idempotente</strong> ou nettoyée.</p>
+<p><strong>Analogie.</strong> Annuler, c'est retirer une commande du comptoir : si le cuisinier a déjà commencé à couper les légumes, il faut soit jeter proprement, soit pouvoir reprendre la recette. Un timeout n'est pas une garantie que l'opération distante s'est arrêtée ; le serveur d'en face peut avoir traité la requête. Les API de paiement le savent bien : une requête annulée côté client peut avoir réussi côté serveur, d'où les clés d'idempotence.</p>
+<p><strong>Budgets.</strong> Un <strong>budget de temps</strong> est une échéance globale propagée à travers les appels : au lieu d'un timeout de 30 s par étape (qui laisse 3 minutes à une requête), on fixe une échéance de bout en bout (par exemple 1 s) et chaque étape reçoit le temps restant. Tokio fournit <code>timeout</code>, <code>timeout_at</code> ; on peut aussi calculer <code>Instant::now() + Duration</code>. Un budget court protège les ressources et la latence, mais un budget trop court transforme des charges normales en erreurs : mesurez la distribution des latences (p50, p95, p99), pas seulement la moyenne.</p>
+<p><strong>Timeout et <code>select!</code>.</strong> <code>select!</code> attend le premier des futurs ; pensez à l'équité et à l'annulation : les branches non retenues sont droppées. Si une branche a des effets de bord, assurez-vous qu'ils sont sans conséquence. Un <code>JoinHandle</code> abandonné continue de tourner (la tâche n'est pas annulée par le drop du handle, sauf si <code>abort()</code> est appelé) ; c'est une source classique de travail « fantôme ».</p>
+<p><strong>Pièges.</strong> Ne mettez pas un timeout uniquement côté client en espérant limiter le serveur : le serveur doit aussi borner ses traitements. Ne confondez pas annulation et rollback ; si une transaction doit être annulée, gérez-le explicitement (garde scopée, compensation, journal). Testez les chemins d'annulation : un test qui ne vérifie que le succès ne verra jamais les états partiels.</p>
+<h3 id="module-04--backpressure-limites-et-serveur-robuste">Backpressure, limites et serveur robuste</h3>
+<p>Un serveur robuste se fixe des bornes à chaque étage : taille de message, nombre de connexions, requêtes en vol, taille de file, durée de traitement. Ces limites transforment une surcharge incontrôlée en refus explicite ou en ralentissement, ce qui est préférable à un épuisement mémoire. Les canaux bornés appliquent la backpressure en amont ; un <code>Semaphore</code> limite la concurrence des opérations coûteuses ; un <code>timeout</code> borne l'attente ; le <strong>load shedding</strong> rejette tôt quand le système est saturé (par exemple HTTP 503 avec <code>Retry-After</code>).</p>
+<p><strong>Analogie.</strong> La salle d'embarquement d'un aéroport a un nombre de places limité : au-delà, on fait attendre en amont ou on refuse, plutôt que d'empiler les passagers sur la piste. Un serveur qui accepte tout sans limite est un aéroport qui laisse entrer tout le monde jusqu'à l'effondrement des portiques.</p>
+<p><strong>Framing TCP.</strong> TCP est un <strong>flux d'octets</strong>, pas une suite de messages : une lecture peut renvoyer un morceau de ligne, deux lignes ou un octet. Le <strong>framing</strong> définit la frontière (délimiteur <code>\n</code>, préfixe de longueur, en-tête fixe) et impose un tampon borné. Un serveur <strong>line-based</strong> lit dans un buffer de taille maximale (par exemple 64 Kio), cherche le délimiteur, refuse une ligne trop longue et traite chaque ligne complète. Les lectures partielles (<code>partial reads</code>) sont la norme, pas l'exception ; un <code>read</code> renvoyant 0 signifie la fin de flux.</p>
+<p><strong>Checklist de robustesse.</strong> Borner la taille des messages et des files ; borner le nombre de connexions et de tâches ; appliquer des timeouts d'inactivité et d'échéance globale ; gérer proprement la fermeture (fin de flux, <code>shutdown</code>, libération des tâches) ; journaliser sans secrets ; exposer des métriques peu cardinales (nombre de connexions, latence, files, erreurs par catégorie) ; prévoir un signal d'arrêt (SIGTERM) qui cesse d'accepter, draine les requêtes en cours avec un délai maximal, puis sort.</p>
+<p><strong>Pièges.</strong> Une <code>String</code> grandissant sans limite à chaque lecture est une bombe à retardement : une seule connexion peut consommer toute la mémoire. Un <code>Mutex</code> partagé entre toutes les connexions crée un point de sérialisation. Un <code>spawn</code> par connexion sans sémaphore explose sous une attaque de connexions. Enfin, un serveur qui tolère les erreurs de parsing mais ne journalise pas leur catégorie prive l'exploitation du signal nécessaire.</p>
+<h3 id="module-04--pièges-transversaux-et-tp">Pièges transversaux et TP</h3>
+<p>Le TP type est un serveur TCP <strong>line-based</strong> avec limites : accepter une connexion, lire des lignes bornées, traiter (écho, calcul ou routage), écrire une réponse, gérer les erreurs et l'arrêt. Il combine le framing, les tokens, l'<code>async</code>, les canaux et les limites. Mesurez le nombre de requêtes en vol, la taille maximale d'un message et le comportement quand un client est lent (slowloris) ; un client qui n'envoie jamais la fin de ligne doit être coupé par un timeout.</p>
+<p><strong>Définitions.</strong> Le <strong>slowloris</strong> est une attaque qui ouvre des connexions et envoie très lentement pour épuiser les connexions ou la mémoire. Un <strong>drain</strong> est la phase d'arrêt pendant laquelle on refuse les nouvelles requêtes et on laisse finir les requêtes en cours dans un délai borné. Une <strong>métrique</strong> est une mesure agrégée dans le temps (compteur, jauge, histogramme) ; une <strong>trace</strong> suit une requête précise à travers les couches.</p>
+<p><strong>Test.</strong> Écrivez des tests d'intégration qui lancent le serveur sur un port éphémère, envoient une ligne géante, une ligne valide, un flux coupé en deux, une connexion oisive ; vérifiez les réponses et l'absence de panique. Utilisez un timeout dans les tests pour éviter qu'un test bloqué ne gèle la CI. Vérifiez que le serveur s'arrête proprement et libère le port.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre <code>Future</code>, le polling, les wakers, <code>async</code>/<code>await</code> et le rôle d'un runtime.</li>
+<li>Utiliser Tokio avec discernement : tâches, <code>spawn</code>, <code>select!</code>, timers, timeouts, annulation, <code>spawn_blocking</code>.</li>
+<li>Concevoir des serveurs réseau avec limites, backpressure, gestion de la concurrence et arrêt propre.</li>
+<li>Éviter les pièges : blocage du runtime, futures non pollés, cancellation non sûre, files non bornées, panics.</li>
+<li>Réaliser le TP 4 : un serveur TCP line-based avec limites, timeouts et instrumentation.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.4 TP 4 : Serveur TCP line-based avec limites</strong> — implémenter un serveur TCP qui lit des lignes, répond, et reste robuste face aux clients lents, aux lignes trop longues et aux arrêts.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un <code>async fn</code> sans <code>.await</code> ne s'exécute-t-il pas ?</li>
+<li>Pourquoi une opération bloquante dans une tâche Tokio peut-elle bloquer tout le runtime ?</li>
+<li>Comment fonctionne l'annulation d'un futur en Rust, et quels pièges cela crée-t-il ?</li>
+<li>Pourquoi préférer un canal borné pour un serveur ?</li>
+<li>Quand utiliser <code>tokio::sync::Mutex</code> plutôt que <code>std::sync::Mutex</code> ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce qu'un <code>async fn</code> retourne un <code>Future</code> paresseux : il ne fait rien tant qu'un runtime ne le poll pas :</p>
+<ul>
+<li>Sans <code>.await</code> ou <code>spawn</code>, le futur est simplement droppé sans exécution.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le runtime exécute de nombreuses tâches sur un pool limité de threads :</p>
+<ul>
+<li>Une opération bloquante (sleep, I/O bloquante, calcul long) occupe un thread worker et empêche les autres tâches de progresser.</li>
+<li>Il faut <code>spawn_blocking</code> ou un pool dédié.</li>
+</ul>
+</li>
+<li>
+<p>L'annulation est le drop du futur : le runtime cesse de le poller et Drop libère les ressources :</p>
+<ul>
+<li>Pièges : opérations partielles (écritures, transactions) laissées dans un état intermédiaire, ressources non libérées si mal gérées, futurs non annulables ou partagés, <code>select!</code> qui annule des branches déjà avancées.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il applique la backpressure : le producteur attend quand la file est pleine, ce qui borne la mémoire et régule le débit :</p>
+<ul>
+<li>Un canal non borné peut accumuler indéfiniment si le consommateur est plus lent.</li>
+</ul>
+</li>
+<li>
+<p>Quand le verrou doit être tenu à travers un <code>.await</code> (par exemple pour protéger un état utilisé pendant une I/O asynchrone) :</p>
+<ul>
+<li>Sinon <code>std::sync::Mutex</code> est plus rapide et suffit, à condition de ne pas le tenir à travers un point d'attente async.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Future = machine à états paresseuse ; le runtime poll et réveille via wakers.</strong>
+- <strong>Ne bloquez jamais le runtime</strong> : <code>spawn_blocking</code>, timers Tokio, découpage CPU.
+- <strong>Annulation = drop coopératif</strong> : concevez des opérations annulables et testez les timeouts/<code>select!</code>.
+- <strong>Backpressure et limites</strong> (Semaphore, canaux bornés, taille de message, timeouts) sont obligatoires pour un serveur robuste.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre <code>Future</code>, le polling, les wakers, <code>async</code>/<code>await</code> et le rôle d'un runtime.</li>
@@ -219,8 +322,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 4.</p>
-<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-04--detail--40-comprendre-les-concepts">4.0 Comprendre les concepts</h3>
+<h4 id="module-04--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : comprendre les threads, <code>Send</code>/<code>Sync</code>, les canaux et <code>Result</code> (modules 2 et 3). Aucune expérience préalable de Tokio n'est nécessaire ; le module explique d'abord ce que fait <code>poll</code> avant de montrer <code>#[tokio::main]</code>.</p>
 <p>Avant d'écrire <code>async fn</code>, fixez ces mots :</p>
 <ul>
@@ -248,7 +351,7 @@
 <p>Un <code>Future</code> n'est pas une tâche qui tourne en arrière-plan : c'est une <strong>machine à états</strong> qui ne fait rien tant qu'on ne la poll pas. Le runtime (Tokio, async-std, smol, etc.) appelle <code>poll()</code> sur les futures prêts, et le future enregistre un <strong>Waker</strong> pour être réveillé lorsqu'une ressource (socket, timer, canal) devient prête. Cette coopération signifie qu'un future qui bloque le thread (calcul long, I/O bloquante, verrou tenu longtemps) empêche les autres tâches du même runtime d'avancer : il faut déléguer à <code>spawn_blocking</code> ou à un pool dédié.</p>
 <p><code>async</code> décrit donc un <strong>modèle d'exécution</strong>, pas seulement une syntaxe. Le runtime fournit un ordonnanceur, des timers, des I/O non bloquantes et parfois plusieurs threads de travail ; spawner une tâche crée une unité indépendante que l'on peut annuler, attendre ou abandonner. L'<strong>annulation</strong> en Rust est coopérative et se produit quand un future est abandonné : toute opération partiellement commencée doit être conçue pour être interrompue sans laisser d'état incohérent (utiliser <code>select!</code> avec prudence, fermer les ressources dans <code>Drop</code>, éviter les effets de bord non idempotents).</p>
 <p>Enfin, l'asynchrone ne supprime pas la <strong>backpressure</strong> : si un producteur va plus vite que le consommateur, les buffers et les canaux grossissent jusqu'à épuiser la mémoire. Les canaux bornés, les sémaphores, les limites de concurrence et les timeouts font partie du contrat. Le module aide à choisir entre threads, async et parallélisme CPU (Rayon), et à mesurer ce que l'on gagne réellement.</p>
-<h2 id="41-ce-quest-un-future">4.1 Ce qu'est un <code>Future</code></h2>
+<h3 id="module-04--detail--41-ce-quest-un-future">4.1 Ce qu'est un <code>Future</code></h3>
 <p>Un <code>Future</code> est une valeur qui représente un calcul qui n'est pas encore terminé. Son trait central (simplifié) :</p>
 <pre><code class="language-rust">pub trait Future {
     type Output;
@@ -261,7 +364,7 @@
 <p><strong>Pourquoi async</strong> : gérer un grand nombre de connexions concurrentes avec peu de threads, sans bloquer par I/O. Ce n'est pas une baguette magique : le CPU-bound reste à paralléliser avec des threads/Rayon, et une opération bloquante dans une tâche async bloque un worker (et donc toutes les tâches qui y sont planifiées). Utilisez <code>spawn_blocking</code> (Tokio) pour les appels bloquants (fichiers, <code>std::sync</code> long, bibliothèques C) ou un pool dédié.</p>
 <p><strong>Pinning</strong> : un futur peut contenir des références à lui-même (générateurs), donc il doit rester à une adresse stable une fois pollé ; <code>Pin&lt;Box&lt;...&gt;&gt;</code> ou <code>Box::pin</code> pour les futurs dynamiques, <code>tokio::spawn</code> exige <code>Send + 'static</code>. En pratique, avec <code>async</code>/<code>await</code> et Tokio, vous utilisez rarement <code>Pin</code> directement, mais vous le rencontrez dans les API bas niveau (Module 6).</p>
 <p>Pour comprendre le coût d'un <code>async fn</code>, il faut voir ce que le compilateur génère : une <code>struct</code> anonyme qui contient l'état courant (les variables locales vivantes au point de suspension) et une implémentation de <code>Future</code> dont <code>poll</code> avance la machine à états jusqu'au prochain <code>.await</code> non prêt. Chaque <code>.await</code> est un point de suspension : le futur retourne <code>Poll::Pending</code> et rend la main au runtime, qui pourra poller d'autres tâches sur le même thread. Il n'y a pas de pile dédiée par tâche comme pour un thread OS : les variables vivantes sont stockées dans le futur, qui est souvent alloué sur le tas par <code>tokio::spawn</code> ou <code>Box::pin</code>. Un futur très gros (beaucoup de variables locales, gros tableaux) produit une tâche coûteuse à déplacer et à stocker ; découper en fonctions <code>async</code> plus petites ou <code>Box::pin</code> les parties lourdes peut aider, mais la vraie réponse est de mesurer et d'éviter les buffers inutiles dans les fonctions <code>async</code>.</p>
-<h3 id="411-taille-dun-futur-et-recursion-asynchrone">4.1.1 Taille d'un futur et récursion asynchrone</h3>
+<h4 id="module-04--detail--411-taille-dun-futur-et-récursion-asynchrone">4.1.1 Taille d'un futur et récursion asynchrone</h4>
 <p>Le futur généré par un <code>async fn</code> est un <code>enum</code> implicite dont chaque variante correspond à un point de suspension <code>.await</code> et contient les variables locales encore vivantes à cet endroit. Sa taille est donc dominée par le <strong>maximum</strong> de la taille des variables vivantes sur tous les états, plus le discriminant, et non par la somme des variables de la fonction. Une fonction <code>async</code> qui déclare un <code>[u8; 64 * 1024]</code> avant un <code>.await</code> produit un futur d'au moins 64 Kio, même si ce buffer n'est plus utilisé après ; <code>tokio::spawn</code> réservera alors cette taille sur le tas pour chaque tâche. Écrire <code>let buf = Box::new([0u8; 64 * 1024]);</code> réduit le futur à la taille d'un pointeur et déplace le coût vers une allocation explicite, ce qui peut être préférable pour des milliers de connexions. À l'inverse, découper les variables dans des blocs ou des fonctions <code>async</code> plus petites permet au compilateur de ne garder que ce qui traverse réellement un <code>.await</code>. Mesurez <code>size_of_val(&amp;future)</code> quand une tâche est créée en masse : c'est un indicateur direct de la mémoire par connexion.</p>
 <p>La récursion <code>async</code> illustre une contrainte de taille : <code>async fn f(n: u64) { if n &gt; 0 { f(n - 1).await; } }</code> ne compile pas (<code>recursion in an async fn requires boxing</code>), car le futur contiendrait un futur de même type, de taille infinie. Il faut une indirection (<code>Box::pin(f(n - 1)).await</code>) ou une boucle <code>while</code>. Le même phénomène explique pourquoi les futurs ne sont pas <code>Unpin</code> en général : ils peuvent contenir des références à leurs propres champs, et <code>Pin</code> garantit qu'ils ne bougeront plus une fois pollés. Reconnaître cette structure aide à comprendre les erreurs de taille, de <code>Pin</code> et la nécessité de <code>Box::pin</code> dans les API récursives ou les types effacés (<code>Pin&lt;Box&lt;dyn Future&lt;Output = T&gt; + Send&gt;&gt;</code>).</p>
 <p>Le runtime n'est pas un détail interchangeable : Tokio fournit un réacteur I/O basé sur <code>epoll</code>/<code>kqueue</code>/IOCP, des timers, un pool de threads de travail et un pool <code>spawn_blocking</code>. Un <code>async fn</code> qui appelle <code>std::fs::read</code> ou <code>std::thread::sleep</code> bloque le thread de travail, pas seulement la tâche : les autres tâches assignées à ce thread attendent. <code>spawn_blocking</code> déplace l'opération vers un thread dédié et retourne un <code>JoinHandle</code> asynchrone ; utilisez-le pour les fichiers bloquants, les bibliothèques C synchrones, les calculs longs ou les verrous standard tenus longtemps. À l'inverse, <code>tokio::sync::Mutex</code> est conçu pour être tenu à travers un <code>.await</code>, mais il est plus coûteux qu'un <code>std::sync::Mutex</code> ; n'utilisez un mutex async que si vous devez réellement garder le verrou pendant une attente asynchrone. Pour un calcul CPU long, <code>spawn_blocking</code> ou un pool Rayon dédié est préférable à une boucle qui appelle <code>yield_now().await</code> : le <code>yield</code> laisse le runtime respirer mais ne rend pas le calcul parallèle.</p>
@@ -269,7 +372,7 @@
 <p><strong>Erreur de débutant</strong> : appeler <code>std::thread::sleep</code>, <code>std::fs::read</code>, une requête HTTP bloquante ou un calcul de plusieurs centaines de millisecondes directement dans une <code>async fn</code>. Le runtime ne peut pas préempter ce code : tous les workers occupés restent bloqués et la latence des autres connexions explose. Utilisez <code>tokio::time::sleep</code>, les API Tokio pour l'I/O, <code>spawn_blocking</code> pour les bibliothèques synchrones et un pool CPU dédié pour les calculs longs. Vérifiez aussi qu'un futur n'est pas stocké sans être attendu : sans <code>.await</code> ni <code>spawn</code>, il ne s'exécute jamais.</p>
 </blockquote>
 <p>L'annulation est un autre point de conception : quand un <code>timeout</code> ou un <code>select!</code> abandonne une branche, le futur est simplement <code>drop</code>. Les destructeurs s'exécutent, mais une opération partielle (écriture commencée, transaction ouverte, fichier créé) peut rester dans un état intermédiaire. Un <code>TcpStream::read</code> annulé peut avoir consommé une partie des données ; un <code>write_all</code> annulé peut avoir écrit un préfixe. Pour les opérations critiques, préférez une tâche détachée avec un canal de résultat, une transaction idempotente, ou un protocole qui permet de reprendre. Les paniques dans une tâche <code>tokio::spawn</code> sont capturées dans le <code>JoinHandle</code> ; si vous ne l'attendez jamais, la panique peut passer inaperçue ou être seulement journalisée. Pour un serveur, surveillez les tâches, utilisez <code>JoinSet</code> pour attendre et collecter les erreurs, et prévoyez un arrêt propre sur SIGTERM : arrêter d'accepter, laisser un délai aux requêtes en cours, puis quitter.</p>
-<h2 id="42-tokio-utilisation">4.2 Tokio : utilisation</h2>
+<h3 id="module-04--detail--42-tokio--utilisation">4.2 Tokio : utilisation</h3>
 <pre><code class="language-rust">use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::time::{timeout, Duration};
@@ -307,11 +410,11 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 <li><strong>Mutex async</strong> : <code>tokio::sync::Mutex</code> si vous devez tenir le verrou à travers un <code>.await</code> ; sinon <code>std::sync::Mutex</code> est plus rapide et suffit (ne le tenez pas à travers <code>.await</code>). Les verrous std ne sont pas conscients du runtime ; les tenir trop longtemps bloque le worker.</li>
 <li><strong>Arrêt propre</strong> : <code>tokio::signal::ctrl_c()</code> ou signaux Unix, <code>CancellationToken</code> (Tokio util), arrêt du <code>TcpListener</code>, attente des tâches en cours avec un timeout, fermeture des canaux. Un serveur bien élevé répond à SIGTERM, finit les requêtes en cours et libère les ressources.</li>
 </ul>
-<h3 id="421-join-spawn-et-concurrence-structuree">4.2.1 <code>join!</code>, <code>spawn</code> et concurrence structurée</h3>
+<h4 id="module-04--detail--421-join-spawn-et-concurrence-structurée">4.2.1 <code>join!</code>, <code>spawn</code> et concurrence structurée</h4>
 <p><code>tokio::join!(a, b)</code> poll les deux futurs sur la <strong>même tâche</strong> et rend un tuple de résultats ; pas de nouveau worker, pas d'exigence <code>Send + 'static</code>, et l'annulation de la tâche annule les deux branches. C'est l'outil adapté à deux appels I/O indépendants : les latences se recouvrent (<code>max(t1, t2)</code> au lieu de <code>t1 + t2</code>). En revanche, si l'un des futurs calcule longtemps ou bloque, l'autre ne progresse pas puisqu'ils partagent le thread. <code>tokio::try_join!</code> s'arrête à la première erreur et annule les branches restantes, avec les précautions d'annulation de <code>select!</code>.</p>
 <p><code>tokio::spawn</code> crée une tâche indépendante qui peut s'exécuter sur n'importe quel worker ; elle exige <code>Send + 'static</code> car le runtime peut la déplacer et la conserver après le retour de la fonction qui l'a lancée. Une panique dans une tâche <code>spawn</code> ne tue pas le runtime : elle est stockée dans le <code>JoinHandle</code> (<code>Err(JoinError)</code>) et, si personne ne l'attend, elle est généralement journalisée puis oubliée. <code>JoinSet</code> permet de lancer un nombre borné de tâches, d'attendre la première terminée (<code>join_next().await</code>) et de récupérer les erreurs ou paniques au fil de l'eau ; c'est le bon outil pour un fan-out contrôlé (par exemple interroger 20 shards avec au plus 8 requêtes en vol). Pour un serveur, la règle est de toujours savoir qui attend et qui supervise chaque tâche : une tâche détachée sans <code>JoinSet</code>, sans canal de résultat ni journal d'erreur est invisible en exploitation.</p>
 <p>Le dimensionnement se calcule avec le temps de séjour : si chaque requête occupe un worker pendant 200 ms et que le runtime a 8 threads, le débit maximal théorique est <code>8 / 0,2 = 40</code> requêtes/s. Déporter l'opération dans <code>spawn_blocking</code> la retire du pool async, mais le pool bloquant a lui aussi une limite (<code>max_blocking_threads</code>, 512 par défaut dans Tokio), au-delà de laquelle les appels attendent. Si 1 000 requêtes/s appellent une fonction C bloquante de 100 ms, il faut environ <code>1000 × 0,1 = 100</code> threads bloquants simultanés : <code>spawn_blocking</code> n'est pas une ressource infinie.</p>
-<h2 id="43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</h2>
+<h3 id="module-04--detail--43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</h3>
 <p>Un serveur async sans limites peut accepter des milliers de connexions, accumuler des buffers et consommer toute la mémoire. Limitez :</p>
 <ul>
 <li><strong>Connexions simultanées</strong> : <code>Semaphore</code> (Tokio) avec un nombre de permits ; acceptez puis attendez un permit avant de traiter, ou fermez/différez.</li>
@@ -320,7 +423,7 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 <li><strong>Temps de traitement</strong> : timeouts par requête, limites de concurrence par client, budget de CPU.</li>
 <li><strong>Tâches</strong> : nombre borné de tâches ou <code>JoinSet</code> avec limites ; ne spawn pas une tâche par message sans contrôle.</li>
 </ul>
-<h3 id="431-budgets-de-temps-et-propagation">4.3.1 Budgets de temps et propagation</h3>
+<h4 id="module-04--detail--431-budgets-de-temps-et-propagation">4.3.1 Budgets de temps et propagation</h4>
 <p>Un timeout par appel ne borne pas la latence d'une requête : trois services avec un timeout de 500 ms et deux essais atteignent 3 s au pire. Il faut raisonner en <strong>budget global</strong> : une échéance (<code>tokio::time::Instant::now() + Duration::from_secs(2)</code>) est fixée à l'entrée, chaque appel reçoit la durée restante (<code>deadline.saturating_duration_since(Instant::now())</code>), et les appels suivants sont abandonnés dès qu'elle est dépassée. Cette propagation évite qu'un service en difficulté ne consomme tous les workers de ses appelants ; on la combine avec un contexte de requête portant l'échéance et un identifiant de corrélation. <code>tokio::time::timeout</code> retourne <code>Elapsed</code> et <strong>drop</strong> le futur en cours : il ne tue pas une opération déjà partie sur un autre thread, comme un <code>spawn_blocking</code> ou une écriture réseau partielle. Une écriture critique doit donc s'appuyer sur une tâche supervisée ou accepter et journaliser une exécution après expiration.</p>
 <p>Pour des tests déterministes, <code>tokio::test</code> avec <code>start_paused = true</code> et <code>tokio::time::advance</code> fait avancer l'horloge virtuelle sans attendre : un timeout de 30 s se teste en quelques millisecondes, à condition d'utiliser les primitives Tokio et non <code>std::thread::sleep</code>. Comptez les timeouts séparément des erreurs applicatives : leur hausse précède souvent les erreurs 500 et signale une saturation de queue.</p>
 <p><strong>Erreurs</strong> : distinguez les erreurs d'I/O transitoires (réessayer) des erreurs de protocole (fermer la connexion) ; journalisez sans secrets ; ne paniquez pas sur une entrée réseau invalide. Pour les tâches, surveillez les <code>JoinError</code> (panique ou annulation) et comptez-les.</p>
@@ -328,7 +431,7 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 <blockquote class="pro">
 <p><strong>En production / DevOps</strong> : un serveur async se juge sur trois courbes sous charge : mémoire par connexion, latence p99 et nombre de tâches en vol. Bornez toujours la taille d'une ligne/trame, le nombre de connexions et la profondeur des canaux ; sans cela, un client lent suffit à épuiser la RAM. À l'arrêt, passez la readiness à échec, cessez d'accepter, drainez les requêtes dans le budget puis quittez : un <code>SIGTERM</code> qui tue le processus au milieu d'une écriture laisse des états partiels.</p>
 </blockquote>
-<h2 id="44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</h2>
+<h3 id="module-04--detail--44-tp-4--serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</h3>
 <p><strong>Objectif</strong> : implémenter un serveur TCP qui lit des lignes, répond, et reste robuste face aux clients lents, aux lignes trop longues et aux arrêts.</p>
 <p><strong>Lecture pas à pas du TP.</strong> Commencez par le cas nominal : un client envoie <code>ping\n</code>, le serveur répond <code>echo: ping\n</code> puis attend la ligne suivante. Ajoutez ensuite <code>read_until(b'\n')</code> avec un buffer plafonné à 4 Kio et vérifiez qu'une ligne de 1 Mio est rejetée sans que la RSS augmente durablement. Ajoutez un <code>Semaphore</code> avant de lancer la tâche de connexion : la 101e connexion doit attendre ou être refusée selon votre politique, pas créer une tâche de plus. Terminez par un test d'arrêt sous charge : le listener s'arrête, les requêtes en cours ont leur budget, puis le processus quitte avec un code propre.</p>
 <p><strong>Étape 1</strong>. Implémentez le serveur avec Tokio : <code>TcpListener</code>, une tâche par connexion, <code>BufReader</code> avec <code>read_until(b'\n')</code> limité à 4 Ko, réponse <code>echo</code>, timeout de lecture (par exemple 30 s d'inactivité) et d'écriture (2 s). Comptez les connexions actives avec un <code>AtomicUsize</code> ou un <code>Semaphore</code> de 100 permits ; refusez ou attendez au-delà.</p>
@@ -339,8 +442,8 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi un <code>async fn</code> non attendu ne s'exécute pas, pourquoi une opération bloquante gèle les autres tâches du même worker, comment <code>timeout</code> annule un futur, et pourquoi un canal non borné peut faire exploser la mémoire malgré l'asynchrone.</p>
 </blockquote>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-04--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -380,8 +483,8 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 <td><code>CancellationToken</code>, fermeture listener, drain avec timeout</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-04--detail--45-vérifiez-votre-compréhension">4.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi un <code>async fn</code> sans <code>.await</code> ne s'exécute-t-il pas ?</li>
 <li>Pourquoi une opération bloquante dans une tâche Tokio peut-elle bloquer tout le runtime ?</li>
@@ -429,8 +532,8 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 - <strong>Ne bloquez jamais le runtime</strong> : <code>spawn_blocking</code>, timers Tokio, découpage CPU.
 - <strong>Annulation = drop coopératif</strong> : concevez des opérations annulables et testez les timeouts/<code>select!</code>.
 - <strong>Backpressure et limites</strong> (Semaphore, canaux bornés, taille de message, timeouts) sont obligatoires pour un serveur robuste.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Concurrence : threads, canaux, verrous et atomiques</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : Mémoire, performance et programmation systèmes →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Concurrence : threads, canaux, verrous et atomiques</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : Mémoire, performance et programmation systèmes →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

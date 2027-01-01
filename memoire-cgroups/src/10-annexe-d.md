@@ -1,5 +1,27 @@
 # Annexe D : Formulaire et aide-mémoire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- **Mémoire d'un processus** : RSS = pages résidentes (partagées incluses) ; PSS = RSS avec pages partagées divisées par le nombre de mappeurs ; USS = pages privées seulement.
+- **Somme PSS d'un ensemble de processus** ≈ mémoire physique utilisée par ces processus (hors page cache non mappé, noyau, etc.).
+- **Capacité d'un cgroup** : limite dure `memory.max` ; avec swap, budget effectif approximatif `memory.max + memory.swap.max` pour les pages swappables (anon/shmem), hors noyau non swappable.
+- **Ratio d'utilisation** : `memory.current / memory.max`, `memory.swap.current / memory.swap.max` ; préférer le working set pour un SLO.
+- **PSI** : `some` = au moins une tâche retardée ; `full` = toutes les tâches non inactives retardées ; en pourcentage du temps (moyennes 10/60/300 s). `full` n'existe que pour mémoire et I/O.
+- **Page** : 4 Ko (standard), 64 lignes de cache de 64 octets ; 2 Mo = 512 pages de 4 Ko ; 1 Go = 512 pages de 2 Mo.
+- **Ordres de grandeur** (variables) : page fault mineur ≈ centaines de ns à µs ; page fault majeur ≈ dizaines de µs à ms selon stockage ; reclaim direct/écriture de page sale ≈ µs à ms ; OOM ≈ immédiat après échec du reclaim.
+- **Kubernetes** : `requests <= limits` (sinon refus/ajustement) ; QoS Guaranteed si requests = limits pour tous les conteneurs (CPU + mémoire) ; working set ≈ usage - page cache inactif (selon métrique).
+- **Seuil d'éviction kubelet** : `memory.available` (par défaut souvent 100Mi) comparé à la quantité disponible ; les valeurs par défaut sont à réviser. **Vue système**
+
+## Parcours du chapitre
+
+- D.1 Formules et ordres de grandeur
+- D.2 Aide-mémoire des commandes
+- D.3 Fichiers clés
+- D.4 Règles de décision rapides
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Formules et ordres de grandeur
 
 - **Mémoire d'un processus** : RSS = pages résidentes (partagées incluses) ; PSS = RSS avec pages partagées divisées par le nombre de mappeurs ; USS = pages privées seulement.
@@ -137,3 +159,4 @@ node_pressure_memory_waiting_seconds_total  (selon exportateur)
 - **Latence sous charge** → regarder PSI, reclaim direct, compaction, swap, dirty pages, pas seulement le CPU.
 - **Secrets** → swap chiffré, `mlock`/`memfd_secret`, pas de core dump, pas de logs, KSM maîtrisé, `dev/shm` limité.
 - **Multi-tenant** → `memory.low/min` pour les charges garanties, `high/max` pour les autres, `oom.group` pour les pods, limites de nœud et éviction, isolation des namespaces.
+<!-- DETAIL:FIN -->

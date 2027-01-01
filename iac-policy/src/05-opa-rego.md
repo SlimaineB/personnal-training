@@ -1,5 +1,115 @@
 # Module 5 : OPA et Rego : politiques et tests
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+OPA (Open Policy Agent) est un moteur de politique générique : il évalue des règles écrites dans le langage déclaratif Rego sur une entrée JSON et des données. Conftest applique ces politiques à des fichiers de configuration. L'intérêt pour l'IaC est direct : on transforme des exigences en contrôles exécutables, testés et versionnés, appliqués au plan Terraform avant toute création de ressource.
+
+## 2. L'intuition
+
+> **À retenir** : OPA sépare la décision de l'application ; `input` est le dossier évalué, `data` le référentiel. En Rego v1, on décrit des règles et des compréhensions, avec `default allow := false` et `deny contains` pour accumuler les refus. Le plan JSON est le meilleur point de contrôle Terraform ; l'admission complète pour Kubernetes. Une politique se teste avec des cas positifs, négatifs et limites, et s'intègre dans un job CI obligatoire.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : OPA et Rego : politiques et tests](assets/parcours/05-opa-rego.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 OPA, Rego et le modèle d'évaluation**
+- **5.2 Ce que l'on vérifie et à quel étage**
+- **5.3 OPA CLI, Conftest et intégration continue**
+- **5.4 Écrire et maintenir une politique lisible**
+- **5.5 Pièges et gestes du TP 4**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:policy-as-code -->
+
+### 5.1 OPA, Rego et le modèle d'évaluation
+
+OPA sépare la décision de l'application. L'appelant fournit un document `input` (plan JSON, manifeste Kubernetes, requête), OPA charge les politiques et les données dans `data`, puis évalue une requête comme `data.main.deny` ou `data.main.allow`. `input` est en lecture seule. Les fichiers `.rego` sont regroupés en paquets : `package main` devient `data.main`. Une règle complète produit une seule valeur (`allow := true`), une règle partielle produit un ensemble (`deny contains msg if ...`), et une règle booléenne est vraie si son corps est satisfait. En Rego v1, on importe `import rego.v1` et on utilise `if` et `contains`.
+
+La grande différence avec un langage impératif est l'absence de boucles et de `return`. On décrit des conditions et des compréhensions. Par exemple, `deny contains msg if { some r in input.resource_changes; r.type == "aws_s3_bucket"; r.change.after.acl == "public-read"; msg := sprintf("bucket public : %s", [r.address]) }` accumule un message par ressource non conforme. Une règle `default allow := false` garantit le refus par défaut : si aucune règle positive ne s'applique, la décision reste sûre. Une fonction pouvant retourner une valeur indéfinie (par exemple une tag absente) doit être maniée avec prudence, car `not` considère comme vrai aussi bien le faux que l'indéfini.
+
+Les pièges de Rego sont spécifiques. `not tags[t]` est vrai si la clé est absente, mais aussi si elle vaut `false` ou si `tags` est absent ; pour exiger une chaîne non vide, on écrit une fonction `valid_tag` qui vérifie le type et la valeur. Si `after` vaut `null` lors d'une destruction, `after.tags` est indéfini : on filtre sur les actions `create` ou `update` et on vérifie `is_object(after)` avant de lire des attributs. Mélanger `deny := "..."` et `deny contains ...` dans le même paquet casse la règle ; pour accumuler plusieurs messages, on utilise uniquement `contains`. Enfin, les compréhensions sur de très gros plans peuvent coûter cher : on cible les types et les actions utiles.
+
+Une analogie : OPA est un contrôleur des risques. `input` est le dossier de l'opération, `data` est le recueil des règles et des référentiels (régions autorisées, registres approuvés, liste d'exceptions), et chaque règle Rego est une clause vérifiée indépendamment. `deny` rassemble les motifs de refus, `allow` indique si le dossier est acceptable. Un dossier incomplet ne rend pas une clause fausse de façon bénigne : elle est indéfinie, ce qui peut rendre un `not` vrai. D'où l'importance de traiter explicitement les champs absents et de tester les cas négatifs. En CI, Conftest évalue le paquet `main` par défaut ; un paquet nommé autrement est ignoré silencieusement si l'on ne précise pas `--namespace` ou `--all-namespaces`.
+
+### 5.2 Ce que l'on vérifie et à quel étage
+
+Le choix de l'entrée détermine ce que la politique peut voir. Sur les fichiers **HCL statiques**, on observe la structure, les valeurs littérales et les modules, mais pas les variables résolues ni les valeurs par défaut du fournisseur : pratique pour un retour rapide en pré-commit, insuffisant pour un contrôle de sécurité complet. Sur le **plan JSON** produit par `tofu show -json`, on voit les actions, les valeurs effectives et les attributs après valeurs par défaut : c'est le point de contrôle le plus riche avant l'application, même s'il peut contenir des secrets et dépendre de la version du fournisseur. À l'**admission Kubernetes**, on voit l'objet final après mutation et valeurs par défaut, mais pas les ressources cloud sous-jacentes. En **audit ou runtime**, on observe la dérive réelle et l'usage effectif, trop tard pour bloquer mais utile pour corriger.
+
+Pour Terraform, la politique typique vérifie quatre familles de règles : les tags obligatoires (environnement, propriétaire, centre de coût), le chiffrement des stockages, les régions ou zones autorisées et les images ou modules autorisés. Une politique complète définit les tags requis dans un ensemble, les régions permises dans un autre, une fonction `valid_tag` qui exige une chaîne non vide, une fonction `missing_required_tags` qui retourne les tags absents, et une règle `deny` qui parcourt les changements de type `create` ou `update`. On ajoute des règles ciblées : un volume non chiffré, un bucket avec un ACL public, une image qui se termine par `:latest` ou un préfixe de registre inconnu. Chaque message doit indiquer l'adresse de la ressource et ce qui manque, par exemple `aws_s3_bucket.audit : tags obligatoires manquants`.
+
+Un exemple chiffré montre l'écart entre les étages. Un plan contient 60 changements de ressources, dont 14 créations et 3 mises à jour. Une politique sur HCL brut ne voit pas que le module `storage` reçoit par défaut `encrypted = false` dans cet appel ; une politique sur plan JSON le voit et refuse les 2 volumes concernés. À l'inverse, une politique sur HCL peut détecter un `acl = "public-read"` écrit en dur avant même que le plan soit calculé, sans credentials cloud. Les deux étages sont complémentaires : pré-commit pour le feedback immédiat, plan JSON pour la décision bloquante. Pour Kubernetes, l'admission complète en temps réel ce que le plan Terraform ne couvre pas.
+
+Les exceptions ne doivent pas être codées comme une liste d'exemptions sans fin dans la politique. Elles vivent dans des données versionnées et revues (`data`), avec un identifiant de ticket, un propriétaire et une date d'expiration. Un test CI peut vérifier qu'aucune exception n'est expirée. Une exception liée à un namespace entier ou à un motif trop large est un trou de sécurité : elle doit cibler une ressource précise, pour une durée limitée, avec un contrôle compensatoire lorsque c'est possible. Enfin, les politiques doivent être versionnées et relues par les équipes sécurité et conformité : on doit pouvoir expliquer pourquoi un plan a été refusé et avec quelle version de politique.
+
+### 5.3 OPA CLI, Conftest et intégration continue
+
+Les commandes essentielles tournent autour de quatre verbes : formater, vérifier, tester, évaluer. `opa fmt -w` normalise le style. `opa check --strict` signale les imports et variables inutiles. `opa test -v policy/` exécute les règles dont le nom commence par `test_` et renvoie un code non nul en cas d'échec. `opa eval --data policy/policy.rego --input fixtures/valid_plan.json 'data.main.deny'` évalue directement une requête sur une entrée. Côté Conftest, `conftest verify --policy policy/` exécute les tests des politiques, puis `conftest test --policy policy plan.json` applique les politiques à un fichier et échoue si un `deny` est produit.
+
+Conftest choisit le parseur selon l'extension (`.json`, `.yaml`, `.tf`) ou avec `--parser`. Pour du HCL2, on utilise `conftest parse --parser hcl2 infra/main.tf` pour observer la forme exacte de `input` avant d'écrire une politique : la structure diffère de celle du plan JSON et les variables ne sont pas résolues. On garde donc des politiques séparées pour le HCL brut et pour le plan JSON, dans des dossiers et des paquets distincts. Pour un contrôle bloquant de Terraform, on préfère le JSON issu de `tofu show -json tfplan`.
+
+Les tests de politiques sont la partie la plus souvent négligée. Un test Rego vérifie un cas valide et un cas invalide, avec des fixtures réalistes et anonymisées. Par exemple, une fixture `valid_plan.json` doit produire `deny` vide et `allow` vrai ; une fixture `insecure_plan.json` doit produire un ou plusieurs messages contenant l'adresse de la ressource fautive. On teste aussi les cas limites : ressource en destruction (`after` nul), tags présents mais vides, image sans tag, champ absent. Un test de non-régression peut vérifier le nombre exact de messages ou le motif du message. Sans cas négatif, une politique pourrait accepter tout et passer tous les tests.
+
+L'intégration en CI doit rendre le contrôle obligatoire. Un job de politiques commence par `conftest verify`, puis teste les fixtures valides et le plan réel. Le job doit échouer si une règle `deny` est produite, et ce job doit être requis dans la protection de branche ou dans l'environnement d'approbation. En production, l'image de conteneur est épinglée par empreinte plutôt que `latest`, et les résultats sont publiés en artefact sans exposer le plan complet s'il contient des secrets. On évite aussi de dupliquer les politiques dans plusieurs dépôts : une bibliothèque versionnée, testée et relue, consommée par les pipelines, limite la dérive entre équipes.
+
+Un exemple de flux : une pull request modifie un module de stockage. Le job `policy` s'exécute en 20 secondes sur le plan JSON, refuse deux volumes non chiffrés et un tag de coût manquant, et affiche les trois messages. Le développeur corrige, relance, obtient un plan conforme, puis demande la revue humaine. Les politiques ont joué leur rôle de garde-fou rapide et explicable, sans bloquer sur autre chose que ce qui est écrit dans le code.
+
+### 5.4 Écrire et maintenir une politique lisible
+
+Une politique maintenable a un périmètre clair et un propriétaire. On évite les paquets fourre-tout qui mélangent conformité, sécurité, nommage et coût. On nomme les règles et les fonctions explicitement, on factorise les listes de référence dans des données versionnées, et on sépare les règles qui s'appliquent aux créations, aux mises à jour et aux suppressions. Les messages doivent être actionnables : au lieu de « configuration invalide », écrire « le volume `aws_ebs_volume.data` doit être chiffré (encrypted = true) ». L'équipe qui reçoit le refus doit savoir quoi corriger sans lire le code Rego.
+
+La performance compte sur les gros plans. On filtre d'abord par type de ressource et par action, puis on regarde les attributs. On évite de parcourir plusieurs fois tout `input` pour chaque règle. On mesure sur un plan réaliste, pas sur une fixture de trois ressources. Enfin, on teste la politique contre des plans générés par les versions réelles des fournisseurs, car les noms de champs et les structures changent. Une politique testée uniquement sur un exemple écrit à la main peut casser silencieusement après une montée de version.
+
+Les politiques de sécurité critiques et les politiques de convention n'ont pas le même régime de dérogation. Une règle de chiffrement ou d'exposition publique doit être bloquante et son exception exceptionnelle, tracée et compensée. Une règle de nommage ou d'annotation peut rester en avertissement. Cette distinction évite de créer des procédures d'exception pour tout et de banaliser le contournement. On documente pour chaque politique : objectif, périmètre, niveau de blocage, propriétaire, date de revue et procédure d'exception.
+
+Un exemple de conception : la politique `main` regroupe les tags, le chiffrement, les régions et les images autorisées. Les régions et les registres vivent dans des fichiers de données JSON chargés avec `-d`. Une fonction `valid_image` vérifie le préfixe de registre, refuse `:latest` et exige un tag ou un digest. Deux règles `deny` distinctes produisent des messages différents pour les tags manquants et pour les images non autorisées. Les tests couvrent un plan conforme, un plan avec tags manquants, un plan avec image publique et un plan de destruction. Cette structure reste lisible quand on ajoute des règles.
+
+### 5.5 Pièges et gestes du TP 4
+
+Le TP 4 demande d'écrire des politiques de tags, de chiffrement, de régions et d'images, avec des tests positifs et négatifs, puis de les exécuter sur un plan Terraform et des manifestes Kubernetes avec Conftest. C'est le moment de vérifier que l'on sait écrire des fixtures, lire la sortie de `opa eval`, corriger un paquet que Conftest ignore et intégrer le tout dans une CI.
+
+Les pièges classiques : oublier `import rego.v1` ou mélanger syntaxe v0 et v1 ; utiliser `not` sur un champ absent sans distinguer absence et valeur vide ; oublier `is_object(after)` et faire échouer la politique sur les suppressions ; nommer le paquet autre chose que `main` et croire que Conftest l'évalue ; tester seulement le cas conforme ; laisser une image sans tag passer parce que la règle ne vérifie que le suffixe `:latest` ; oublier les `initContainers` dans une politique Kubernetes ; stocker des secrets dans les fixtures ; ou rendre le job de politique non bloquant dans la CI.
+
+Un bon réflexe de revue : ouvrir le rapport de refus et se demander si un développeur pressé peut comprendre l'action à faire en moins d'une minute. Si ce n'est pas le cas, améliorer le message avant d'ajouter une nouvelle règle. Une politique qui produit dix messages redondants pour le même problème est aussi nuisible qu'une politique qui n'en produit aucun : elle noie le signal et pousse à ignorer les résultats.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le modèle OPA : documents `input`/`data`, paquets, règles complètes, règles partielles et décisions `deny`/`allow`.
+- Écrire du Rego v1 lisible et sûr : `if`, `contains`, `in`, compréhensions, fonctions, gestion de l'undefined.
+- Tester les politiques avec `opa test` et `conftest verify`, puis les exécuter sur un plan Terraform et des manifestes Kubernetes avec `conftest test`.
+- Concevoir des politiques maintenables : périmètre, messages actionnables, exceptions datées, versionnement et intégration CI.
+- Réaliser le TP 4 : politiques de tags, chiffrement, régions et images, avec tests positifs et négatifs.
+
+**Mise en pratique guidée**
+
+- **5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes** — écrire les politiques de tags, chiffrement, région et images, les tester avec `opa test` et `conftest verify`, puis les exécuter avec `conftest test` sur un plan Terraform simulé et des manifestes Kubernetes.
+  - Étapes : Étape 1 : Créer l'arborescence et les politiques · Étape 2 : Créer les fixtures · Étape 3 : Exécuter OPA et Conftest · Étape 4 : Test négatif de la politique elle-même
+
+## 6. La vérification
+
+1. Quelle est la différence entre une règle complète, une règle partielle et une règle booléenne en Rego ? Donnez un exemple de chaque.
+2. Pourquoi `not input.tags.owner` est-il dangereux pour vérifier qu'un tag est présent et non vide ? Comment corriger ?
+3. Pourquoi `conftest test` peut-il ignorer une politique sans message d'erreur ? Comment s'en assurer ?
+4. Pourquoi faut-il tester les politiques avec des cas positifs et négatifs, et que révèle un test de mutation ?
+5. Pourquoi le plan JSON est-il souvent un meilleur point de contrôle que le HCL brut pour les politiques IaC ? Quelles précautions prendre avec le plan JSON ?
+
+<details><summary>Réponses</summary>
+
+1. Une règle complète produit une seule valeur (par exemple `default allow := false; allow if { ... }`) ; plusieurs définitions doivent être cohérentes. Une règle partielle accumule des éléments dans un ensemble ou un objet, par exemple `deny contains msg if { ... }` ou `warn[msg]` ; chaque combinaison satisfaite ajoute un élément. Une règle booléenne est vraie si son corps est satisfait (`is_prod if { input.env == "prod" }`) et indéfinie sinon ; avec `default`, elle a une valeur par défaut. En Rego v1, `contains` est requis pour les ensembles, `if` pour les corps de règle.
+2. Parce que `not` est vrai quand l'expression est fausse **ou indéfinie** : si `tags` ou `owner` est absent, `not input.tags.owner` est vrai, ce qui peut laisser croire que le tag est « mauvais » ou au contraire faire passer une condition mal écrite. Pour exiger une chaîne non vide, définissez `valid_tag(tags, tag) if { value := tags[tag]; is_string(value); trim_space(value) != "" }` et testez `not valid_tag(tags, "owner")`. La fonction rend explicitement la notion de tag valide et évite les erreurs de type.
+3. Parce que Conftest n'évalue par défaut que le paquet `main` (ou le namespace demandé) : une politique placée dans `package kubernetes` sans `--namespace kubernetes` ou `--all-namespaces` est ignorée. Vérifiez le paquet, utilisez `--namespace`/`--all-namespaces` si nécessaire, et gardez `package main` pour les règles attendues par défaut. Ajoutez un test CI qui vérifie qu'une entrée invalide échoue, pour détecter une politique silencieusement ignorée.
+4. Les cas positifs vérifient qu'une configuration conforme passe ; les cas négatifs vérifient qu'une violation est bien refusée. Sans cas négatif, une politique vide ou trop permissive passe tous les tests ; sans cas positif, une politique qui refuse tout passe aussi. Le test de mutation consiste à affaiblir volontairement une règle dans une copie : si les tests restent verts, ils ne couvrent pas ce contrôle ; ils doivent échouer, puis repasser après restauration.
+5. Le HCL brut contient des variables non résolues, des modules et des valeurs par défaut du provider inconnues ; le plan JSON expose les actions et les valeurs effectives après calcul, ce qui permet de contrôler ce qui sera réellement appliqué. Mais le plan dépend de la version du provider et peut contenir des secrets ; il faut vérifier le schéma réel, protéger l'artifact, ne pas journaliser son contenu sensible et tester la politique sur des plans réalistes avant de la rendre bloquante.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le modèle OPA : documents `input`/`data`, paquets, règles complètes, règles partielles et décisions `deny`/`allow`.
@@ -597,3 +707,4 @@ cd .. && rm -rf tp4-policy
 5. Le HCL brut contient des variables non résolues, des modules et des valeurs par défaut du provider inconnues ; le plan JSON expose les actions et les valeurs effectives après calcul, ce qui permet de contrôler ce qui sera réellement appliqué. Mais le plan dépend de la version du provider et peut contenir des secrets ; il faut vérifier le schéma réel, protéger l'artifact, ne pas journaliser son contenu sensible et tester la politique sur des plans réalistes avant de la rendre bloquante.
 
 </details>
+<!-- DETAIL:FIN -->

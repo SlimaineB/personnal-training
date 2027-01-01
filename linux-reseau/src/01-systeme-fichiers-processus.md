@@ -1,5 +1,116 @@
 # Module 1 : Fichiers, permissions, processus et systemd
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un serveur Linux se comprend d'abord comme un ensemble d'objets nommés, de droits et de processus qui survivent parfois à leurs noms. Ce chapitre relie trois questions que l'on croit séparées : où vivent réellement les fichiers, qui a le droit d'y accéder, et comment un service est lancé, arrêté et observé. La plupart des incidents « mystérieux » de disque plein, d'accès refusé ou de service qui redémarre en boucle trouvent leur explication dans ces mécanismes de base.
+
+## 2. L'intuition
+
+> **À retenir** : un nom pointe vers un inode, un processus tient un descripteur, et supprimer le nom ne libère les blocs qu'à la fermeture du dernier descripteur. Les droits se lisent sur tout le chemin, pas seulement sur le fichier final. Un signal demande, un `kill -9` impose, et systemd reste la meilleure source de vérité sur le cycle de vie d'un service.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 1 : Fichiers, permissions, processus et systemd](assets/parcours/01-systeme-fichiers-processus.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 Le nom, l'inode et le descripteur**
+- **1.2 Permissions, umask, ACL et bits spéciaux**
+- **1.3 Processus, signaux, sessions et limites**
+- **1.4 Unités systemd, journalisation et diagnostic d'un service**
+- **1.5 Méthode de diagnostic et pièges du module**
+
+## 4. Le mécanisme réel
+
+### 1.1 Le nom, l'inode et le descripteur
+
+Un fichier n'est pas son nom. Le nom est une entrée dans un répertoire qui pointe vers un **inode**, structure qui contient les métadonnées (type, propriétaire, groupe, permissions, taille, dates, nombre de liens) et les pointeurs vers les blocs de données. Un **lien physique** est simplement un second nom vers le même inode : les deux noms partagent les mêmes données et le même compteur de liens. Un **lien symbolique**, lui, est un fichier distinct dont le contenu est un chemin textuel ; il peut devenir pendant si la cible disparaît.
+
+Un processus n'accède pas aux fichiers par leur nom mais par des **descripteurs de fichiers** (`fd`), entiers qui désignent une entrée de sa table d'objets ouverts : fichier, socket, tube, terminal. Les descripteurs `0`, `1` et `2` correspondent respectivement à l'entrée standard, la sortie standard et la sortie d'erreur. Supprimer un nom avec `rm` décrémente le compteur de liens de l'inode, mais le noyau ne libère l'inode et ses blocs que lorsque ce compteur est nul **et** qu'aucun descripteur ne le référence encore.
+
+L'analogie utile est celle d'un annuaire téléphonique : effacer une ligne ne coupe pas une communication déjà établie. Un service qui écrit dans un fichier de log supprimé mais gardé ouvert continue donc de remplir le disque sans qu'aucun fichier visible ne corresponde. `lsof +L1` révèle ces fichiers au compteur de liens nul, et `ls -l /proc/<pid>/fd` montre ce que tient réellement un processus. Pour observer la mécanique, comparez `stat -c 'inode=%i liens=%h'` puis `ls -li` avant et après un `ln` : les deux noms affichent le même numéro d'inode. Un million de fichiers vides peuvent aussi épuiser les inodes d'un ext4 avant d'épuiser ses blocs.
+
+### 1.2 Permissions, umask, ACL et bits spéciaux
+
+Les permissions **POSIX** s'appliquent à trois classes : le propriétaire (`u`), le groupe propriétaire (`g`) et les autres (`o`), avec les bits lire (`r`), écrire (`w`) et exécuter (`x`). Le noyau évalue ces classes dans l'ordre : si l'UID effectif est le propriétaire, seuls les bits `u` comptent, même si le groupe ou les autres accordent davantage ; sinon il vérifie l'appartenance au groupe, puis les bits `o`. Pour un répertoire, `x` permet de traverser, `r` de lister les noms et `w` de créer ou supprimer des entrées. Supprimer un fichier dépend donc des droits sur le répertoire parent, pas des droits sur le fichier lui-même.
+
+L'**umask** est un masque de bits retirés aux permissions demandées à la création. Un fichier part de `0666` et un répertoire de `0777` ; avec un umask `027`, on obtient `0640` et `0750`. Aucun umask n'ajoute le bit `x` à un fichier ordinaire. Les **ACL** (Access Control Lists) ajoutent des permissions pour des utilisateurs ou groupes nommés sans modifier les bits POSIX ; un **masque** plafonne les droits effectifs de ces entrées. Les bits spéciaux complètent le tableau : `setuid` exécute un binaire avec l'UID de son propriétaire (cas de `passwd`), `setgid` avec son GID ou force l'héritage du groupe dans un répertoire, et le bit **sticky** empêche un utilisateur de supprimer dans `/tmp` le fichier d'un autre.
+
+| Bit ou mécanisme | Effet principal | Risque ou piège |
+|---|---|---|
+| `setuid` | Exécution avec l'UID du propriétaire | Binaire modifiable = escalade de privilèges |
+| `setgid` | GID du fichier, ou héritage de groupe | Partage de groupe trop large |
+| Sticky | Suppression réservée au propriétaire | Ne protège pas la lecture du fichier |
+| ACL | Droits fins par utilisateur ou groupe | Masque ACL qui réduit les droits annoncés |
+| `umask` | Retire des bits à la création | Ne peut pas ajouter `x` à un fichier |
+
+Les répertoires de service en `777` sont un piège classique : n'importe qui peut remplacer un fichier exécuté par le service. `namei -l /chemin/complet` affiche les droits de chaque composant du chemin, et `find / -xdev -perm -4000 -type f` recense les binaires setuid. Les attributs étendus comme `chattr +i` (immuable) ou `+a` (ajout seul) bloquent même root sur un volume compatible, mais restent modifiables par un processus disposant de la capability adaptée.
+
+### 1.3 Processus, signaux, sessions et limites
+
+Un processus possède un espace d'adressage, des descripteurs, un contexte de sécurité, un parent et un état visible dans `ps`. Les états importants sont `R` (exécutable), `S` (sommeil interruptible), `D` (attente d'entrée/sortie non interruptible), `T` (arrêté) et `Z` (zombie, terminé mais non récolté par son parent). Un processus en `D` ne traite aucun signal tant que l'appel d'E/S n'a pas rendu la main : `kill -9` semble alors sans effet, et un stockage bloqué fige souvent tous les processus qui l'attendent. Un zombie a libéré sa mémoire mais conserve son entrée dans la table des processus jusqu'au `wait()` du parent.
+
+Les **signaux** sont des notifications asynchrones. `SIGTERM` (15) demande un arrêt propre : le processus peut fermer ses fichiers, vider ses tampons et terminer. `SIGKILL` (9) tue immédiatement sans nettoyage. `SIGHUP` (1) sert souvent à recharger une configuration, et `SIGUSR1`/`SIGUSR2` sont libres selon l'application. `SIGKILL` et `SIGSTOP` ne peuvent pas être interceptés ; les autres peuvent être ignorés ou traités. La bonne pratique est d'envoyer `SIGTERM`, d'attendre un délai raisonnable, puis seulement d'escalader vers `SIGKILL`. Un `kill -9` réflexe masque la cause d'une panne et peut laisser verrous, sockets ou fichiers temporaires incohérents.
+
+Les **limites** (`ulimit`, `prlimit`, `limits.conf`, directives systemd) encadrent le nombre de descripteurs ouverts, les processus, la mémoire verrouillée et la taille des fichiers. Un message `Too many open files` vient souvent d'une fuite de descripteurs ou d'une limite `nofile` trop basse : augmentez la limite seulement après avoir identifié la fuite. Les **sessions** et terminaux expliquent la propagation des signaux : fermer un terminal envoie `SIGHUP` aux tâches non détachées, d'où `nohup`, `setsid` ou, mieux, une unité systemd. `cat /proc/<pid>/limits` et `ps -eo pid,ppid,stat,wchan:24,comm` donnent une vue concrète de l'état d'un processus.
+
+### 1.4 Unités systemd, journalisation et diagnostic d'un service
+
+systemd modélise un service comme une **unité** déclarative : commande de lancement, utilisateur, dépendances, redémarrage, limites et isolation. Le modèle le plus simple et le plus robuste est un processus **au premier plan** qui écrit sur stdout/stderr : systemd capture ces flux dans **journald** et gère l'arrêt. `Type=exec` attend le chargement effectif de l'exécutable et détecte un chemin invalide ; `Type=simple` considère le service lancé dès `exec()` ; `Type=notify` attend que l'application signale sa disponibilité.
+
+Le redémarrage obéit à `Restart=on-failure` ou `always`, avec `RestartSec=` pour éviter une boucle agressive. `StartLimitIntervalSec` et `StartLimitBurst` font passer l'unité en échec `start-limit-hit` au-delà d'un nombre de départs. Les codes de sortie sont parlants : `143` vaut `128 + 15`, donc un arrêt par `SIGTERM` ; `137` vaut `128 + 9`, donc un `SIGKILL`, souvent après un dépassement de délai ou de mémoire. `systemctl status`, `systemctl show -p ExecMainStatus,Result,Restart` et `journalctl -u <unite> -b` forment la séquence de diagnostic de base. Sans persistance du journal (`Storage=persistent`), les entrées volatiles disparaissent au redémarrage.
+
+Les directives de durcissement réduisent la surface d'attaque sans changer le code : `User=` non privilégié, `NoNewPrivileges=yes`, `PrivateTmp=yes`, `ProtectSystem=strict`, `ProtectHome=yes`, `ReadWritePaths=` pour les seuls chemins modifiables, `ProtectKernelModules=yes`, `RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX`, `CapabilityBoundingSet=` vide. Attention : un service durci peut voir un autre arborescence que votre shell, notamment avec `PrivateTmp` ou `ProtectSystem`. Avant de conclure qu'un fichier « n'existe pas », vérifiez le namespace de montage et le chemin réellement vu par le service. `systemd-analyze verify` valide la syntaxe et `systemd-analyze security <unite>` donne un score et des pistes. Utilisez `systemctl edit` pour créer un override dans `/etc/systemd/system/<unite>.d/`, plutôt que de modifier un fichier livré par un paquet.
+
+### 1.5 Méthode de diagnostic et pièges du module
+
+Face à un fichier introuvable, un disque plein ou un service en échec, procédez du plus volatile au plus stable. Pour un service : lisez d'abord `systemctl status` et `journalctl -u` avant de redémarrer ; relevez le code de sortie et le dernier signal ; vérifiez `systemctl cat` et les overrides ; inspectez le processus principal (`ps`, `/proc/<pid>/fd`, `cgroup`) ; seulement ensuite modifiez la configuration et relancez. Pour un problème de fichier : `namei -l` montre les droits de chaque répertoire parent, `stat` montre l'inode et les dates, `lsof` montre qui tient le fichier ouvert, `findmnt --target` montre le montage effectif.
+
+Les pièges fréquents sont de croire qu'un `rm` libère toujours l'espace, de raisonner sur les droits du fichier sans regarder ceux du répertoire, de tuer un service sans lire ses journaux, de considérer `SIGTERM` comme un échec alors qu'il s'agit d'un arrêt normal, et d'oublier que `ProtectSystem` ou `PrivateTmp` change la vue du service. Un autre piège est de modifier `/etc/systemd/system` sans `daemon-reload`, ou de déboguer un service via un shell interactif alors que systemd lance le processus dans un cgroup, avec un environnement et des limites différents.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Relier chemins, inodes, descripteurs, permissions et espaces de noms de montage.
+- Lire et durcir les permissions POSIX, ACL, `umask`, bits spéciaux et attributs étendus.
+- Comprendre processus, signaux, sessions, `/proc`, limites et états `systemd`.
+- Écrire une unité `systemd` robuste, journaliser et diagnostiquer un service qui échoue.
+
+**Mise en pratique guidée**
+
+- **1.5 TP 1 : Service durci, permissions et diagnostic d'un processus** — créer un service non privilégié, lui donner juste les droits nécessaires, le lancer avec `systemd`, puis diagnostiquer un échec volontaire.
+
+## 6. La vérification
+
+1. Pourquoi supprimer un gros fichier peut-il ne pas libérer d'espace disque ? Quelle commande le montre ?
+2. Quelle différence entre un lien physique et un lien symbolique vis-à-vis des inodes et des permissions ?
+3. Pourquoi `chmod 777` sur un répertoire de données est-il dangereux même si les fichiers ont des permissions restrictives ?
+4. Que faire avant `kill -9` et pourquoi `SIGKILL` peut-il aggraver un incident ?
+5. Pourquoi `ProtectSystem=strict` nécessite-t-il souvent `ReadWritePaths=` ?
+6. Quelles commandes utiliseriez-vous pour comprendre pourquoi un service `systemd` redémarre en boucle ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'un processus garde un descripteur ouvert vers l'inode : les blocs restent alloués jusqu'à la fermeture. `lsof +L1` liste ces fichiers supprimés encore ouverts.
+2. Un lien physique partage le même inode et les mêmes métadonnées ; un lien symbolique est un fichier séparé qui contient un chemin et possède ses propres permissions. Supprimer la cible d'un lien symbolique le casse.
+3. Parce que supprimer ou renommer une entrée dépend des droits sur le répertoire : un utilisateur peut remplacer un fichier légitime par un autre et perturber le service.
+4. Envoyer d'abord `SIGTERM`, attendre un délai raisonnable, vérifier les logs et l'état du processus. `SIGKILL` empêche le nettoyage des fichiers temporaires, verrous, connexions et tampons ; le processus peut de plus rester bloqué en `D` et ignorer le signal.
+5. Parce que `ProtectSystem=strict` monte `/usr`, `/boot`, `/etc` et le reste en lecture seule ; `ReadWritePaths=` rouvre explicitement uniquement les chemins nécessaires, ce qui limite les dégâts en cas de compromission.
+6. `systemctl status`, `journalctl -u <unité> -b`, `systemctl cat`, `systemd-analyze verify`, `systemctl show -p Result -p ExecMainStatus`, puis lecture de `/proc/<MainPID>` et `strace` si le processus meurt trop vite.
+
+</details>
+
+> **À retenir**
+>
+> - **Nom ≠ inode ≠ descripteur** : un fichier supprimé peut rester ouvert ; un répertoire `777` permet de substituer des entrées.
+> - **Les privilèges se réduisent** avec `systemd`, utilisateur dédié, capabilities et chemins en lecture seule ; testez avec `systemd-analyze security`.
+> - **`systemd` + `journald`** donnent l'état, le code de sortie et les logs ; diagnostiquez avant de redémarrer en boucle.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Relier chemins, inodes, descripteurs, permissions et espaces de noms de montage.
@@ -295,3 +406,4 @@ ps -T -p $PID -o pid,tid,stat,wchan:24,comm
 > - **Nom ≠ inode ≠ descripteur** : un fichier supprimé peut rester ouvert ; un répertoire `777` permet de substituer des entrées.
 > - **Les privilèges se réduisent** avec `systemd`, utilisateur dédié, capabilities et chemins en lecture seule ; testez avec `systemd-analyze security`.
 > - **`systemd` + `journald`** donnent l'état, le code de sortie et les logs ; diagnostiquez avant de redémarrer en boucle.
+<!-- DETAIL:FIN -->

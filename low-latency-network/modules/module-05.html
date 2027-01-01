@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : Horodatage, PTP et synchronisation | Low-Latency Networking &amp; Kernel Bypass</title>
-<meta name="description" content="Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 4, notions d&#x27;horloges · TP…">
+<meta name="description" content="Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : Horodatage, PTP et synchronisation | Low-Latency Networking &amp; Kernel Bypass">
-<meta property="og:description" content="Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 4, notions d&#x27;horloges · TP…">
+<meta property="og:description" content="Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : Horodatage, PTP et synchronisation | Low-Latency Networking &amp; Kernel Bypass">
-<meta name="twitter:description" content="Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 4, notions d&#x27;horloges · TP…">
+<meta name="twitter:description" content="Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Horodatage, PTP et synchronisation", "description": "Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking & Kernel Bypass) : Durée : 4 h · Prérequis : modules 1 à 4, notions d'horloges · TP…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Horodatage, PTP et synchronisation", "description": "Module 5 : Horodatage, PTP et synchronisation (Low-Latency Networking & Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Low-Latency Networking & Kernel Bypass", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : Horodatage, PTP et synchronisation", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Low-Latency Networking &amp; Kernel Bypass <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,185 +46,344 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--avant-de-commencer--les-idées-simples-qui-portent-tout-le-cours">Avant de commencer : les idées simples qui portent tout le cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations et budget de latence</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
-<li><a href="module-01.html#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
-<li><a href="module-01.html#13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</a></li>
-<li><a href="module-01.html#14-quiz">1.4 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : NIC, PCIe, DMA, queues et interruptions</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</a></li>
-<li><a href="module-02.html#22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 : Audit RSS, IRQ et équilibrage</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : TCP/UDP et tuning socket</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-options-et-pieges">3.1 Options et pièges</a></li>
-<li><a href="module-03.html#32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 : Dimensionner le BDP et les buffers</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Kernel bypass et frameworks</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-capacite-et-dimensionnement">4.1 Capacité et dimensionnement</a></li>
-<li><a href="module-04.html#42-tp-4-comparer-des-profils-de-capacite">4.2 TP 4 : Comparer des profils de capacité</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : Horodatage, PTP et synchronisation</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
-<li><a href="#52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</a></li>
-<li><a href="#53-quiz">5.3 Quiz</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Capture, observabilité et diagnostic</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-du-symptome-a-la-mesure">6.1 Du symptôme à la mesure</a></li>
-<li><a href="module-06.html#62-atelier-analyser-une-trace-synthetique">6.2 Atelier : Analyser une trace synthétique</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Architecture du chemin critique</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-modele-de-conception">7.1 Modèle de conception</a></li>
-<li><a href="module-07.html#72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Sécurité, isolation et durcissement</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
-<li><a href="module-08.html#82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Capacité, benchmarks et validation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
-<li><a href="module-09.html#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
-<li><a href="module-10.html#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier : Valider un dossier et un runbook</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Low-Latency Networking &amp; Kernel Bypass</a>
 <ul class="toc-sub">
-<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
-<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
-<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
-<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
-<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
-<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
-<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
-<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
-<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documents-techniques">Documents techniques</a></li>
-<li><a href="annexe-c.html#livres">Livres</a></li>
-<li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
-<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes et code</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-inventaire-reseau">D.1 Inventaire réseau</a></li>
-<li><a href="annexe-d.html#d2-diagnostic-et-performance">D.2 Diagnostic et performance</a></li>
-<li><a href="annexe-d.html#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
-<li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
-<li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
-<li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
-<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
-<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
-<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
-<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
-<li><a href="annexe-d.html#d11-tuning-linux-reseau-lire-regler-verifier">D.11 Tuning Linux réseau : lire, régler, vérifier</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-budget-et-percentiles">E.1 TP 1 : Budget et percentiles</a></li>
-<li><a href="annexe-e.html#e2-tp-2-audit-rss-irq">E.2 TP 2 : Audit RSS, IRQ</a></li>
-<li><a href="annexe-e.html#e3-tp-3-bdp-et-buffers">E.3 TP 3 : BDP et buffers</a></li>
-<li><a href="annexe-e.html#e4-tp-4-capacite-poll-mode">E.4 TP 4 : Capacité poll-mode</a></li>
-<li><a href="annexe-e.html#e5-tp-5-offsets-et-derive">E.5 TP 5 : Offsets et dérive</a></li>
-<li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
-<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : low-latency-network</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Horodatage, PTP et synchronisation</span></p>
-<h1 id="module-5-horodatage-ptp-et-synchronisation">Module 5 : Horodatage, PTP et synchronisation</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
-<li><a href="#52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</a></li>
-<li><a href="#53-quiz">5.3 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Horodatage, PTP et synchronisation</span></p>
+    <h1>Module 5 : Horodatage, PTP et synchronisation</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<p>Deux ordinateurs ne mesurent une durée correctement que s'ils partagent le même temps. <strong>PTP</strong> synchronise les horloges en échangeant quatre timestamps :</p>
+<ul>
+<li><code>t1</code> : départ de la référence ; <code>t2</code> : arrivée chez vous ;</li>
+<li><code>t3</code> : départ de votre retour ; <code>t4</code> : arrivée chez la référence ;</li>
+<li><code>offset = ((t2 − t1) − (t4 − t3)) / 2</code>.</li>
+</ul>
+<p>Trois pièges : l'<strong>offset</strong> (décalage constant), la <strong>dérive</strong> (l'écart grandit, exprimé en ppm) et le <strong>jitter</strong> (variation rapide). Et ne mélangez jamais deux horloges non converties : <code>CLOCK_REALTIME</code> peut sauter, <code>CLOCK_MONOTONIC</code> mesure une durée locale, la <strong>PHC</strong> de la carte date les paquets au plus près du fil.</p>
+<figure class="illus"><img src="../assets/05-ptp.svg" alt="Échange PTP entre un Grandmaster et un serveur : timestamps t1 à t4, offset et délai aller-retour" loading="lazy"><figcaption>Échange PTP entre un Grandmaster et un serveur : timestamps t1 à t4, offset et délai aller-retour</figcaption></figure>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/ptp.svg" alt="Échange PTP et domaines d'horloge" loading="lazy"><figcaption>Échange PTP et domaines d'horloge</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Quatre domaines de temps à ne jamais mélanger</strong></li>
+<li><strong>5.2 PTP, BMCA et le rôle des switches</strong></li>
+<li><strong>5.3 Offset, dérive, jitter et holdover : lire les chiffres</strong></li>
+<li><strong>5.4 Mettre en œuvre, surveiller et sécuriser le temps</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-05--51-quatre-domaines-de-temps-à-ne-jamais-mélanger">5.1 Quatre domaines de temps à ne jamais mélanger</h3>
+<p>Une mesure de latence n'a de sens que si l'on sait <strong>quelle horloge</strong> date chaque événement. Sur une machine de trading cohabitent plusieurs domaines de temps, qui ne reculent pas au même rythme et ne partagent pas la même origine. Le <strong>TSC</strong> (<em>Time Stamp Counter</em>) est un compteur de cycles du processeur : il offre une résolution de quelques nanosecondes et un coût de lecture très faible, mais sa fréquence varie avec le turbo et les états de veille, et il n'est pas nécessairement synchronisé entre sockets ou entre machines. Il faut donc vérifier sa constance (<code>constant_tsc</code>, <code>nonstop_tsc</code> dans <code>/proc/cpuinfo</code>) et ne l'utiliser que pour des durées locales, jamais pour comparer deux serveurs. <strong><code>CLOCK_MONOTONIC</code></strong> est une horloge qui ne recule jamais depuis le démarrage : elle convient aux mesures de durée et aux délais internes. <strong><code>CLOCK_REALTIME</code></strong> suit l'heure murale UTC et peut sauter lors d'un ajustement NTP ou PTP : utile pour corréler des journaux, dangereuse pour mesurer un intervalle pendant un rattrapage d'heure. Enfin, la <strong>PHC</strong> (<em>PTP Hardware Clock</em>) est l'horloge matérielle intégrée à la carte réseau, visible sous <code>/dev/ptpN</code> ; elle peut être asservie par PTP et sert de référence au <strong>timestamping matériel</strong>.</p>
+<p>Le <strong>timestamping matériel</strong> (<em>hardware timestamping</em>) date une trame au plus près de la carte réseau, à l'émission ou à la réception. Le <strong>timestamping logiciel</strong>, lui, date le paquet lorsqu'il atteint la pile ou la socket : il inclut mécaniquement le réveil, l'ordonnanceur, les interruptions et les copies. La différence est considérable sur un flux de market data : un timestamp matériel situe l'arrivée du paquet à quelques dizaines de nanosecondes du fil, tandis qu'un timestamp applicatif mesure tout le chemin parcouru jusqu'à la lecture. Attention toutefois : un timestamp matériel n'est pas magique. Il suppose que la PHC est elle-même synchronisée sur une référence commune, que le pilote et la NIC exposent le bon point de référence (MAC, PHY ou SerDes), et que l'application convertit correctement ce temps dans son domaine. Un timestamp NIC comparé directement à un timestamp applicatif sans conversion produit des latences négatives ou des distributions absurdes ; c'est le premier symptôme d'un mélange de domaines.</p>
+<table>
+<thead>
+<tr>
+<th>Source de temps</th>
+<th>Origine</th>
+<th>Résolution / portée</th>
+<th>Usage typique</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSC</td>
+<td>Cycles CPU</td>
+<td>ns, local au cœur/socket</td>
+<td>Durées très courtes</td>
+<td>Turbo, migration de cœur, non synchronisé entre machines</td>
+</tr>
+<tr>
+<td><code>CLOCK_MONOTONIC</code></td>
+<td>Noyau, depuis le boot</td>
+<td>ns, local à la machine</td>
+<td>Mesure de durées, timeouts</td>
+<td>Ne se compare pas entre machines</td>
+</tr>
+<tr>
+<td><code>CLOCK_REALTIME</code></td>
+<td>Noyau, UTC</td>
+<td>ns, ajustable</td>
+<td>Journaux, corrélation</td>
+<td>Peut sauter lors d'un ajustement NTP/PTP</td>
+</tr>
+<tr>
+<td>PHC</td>
+<td>Carte réseau</td>
+<td>ns, matériel</td>
+<td>Horodatage paquet, PTP</td>
+<td>Doit être synchronisée et convertie</td>
+</tr>
+<tr>
+<td>Horloge exchange</td>
+<td>Fournisseur de marché</td>
+<td>ns/µs, externe</td>
+<td>Latence de bout en bout</td>
+<td>Incertitude de synchronisation à documenter</td>
+</tr>
+</tbody>
+</table>
+<p>Une bonne règle est de <strong>déclarer le domaine de chaque timestamp</strong> dans les structures et les logs : <code>ts_nic_phc</code>, <code>ts_app_monotonic</code>, <code>ts_exchange_utc</code>, avec la conversion et l'incertitude associées. Pour la latence d'ingestion, comparez le timestamp NIC converti et le timestamp applicatif dans le même domaine ; entre deux sites, ajoutez l'incertitude des deux horloges. Une latence apparente de 10 µs avec des horloges connues à ±5 µs est une mesure de 10 µs ± 10 µs : cette honnêteté évite de fausses conclusions avant/après.</p>
+<h3 id="module-05--52-ptp-bmca-et-le-rôle-des-switches">5.2 PTP, BMCA et le rôle des switches</h3>
+<p><strong>PTP</strong> (<em>Precision Time Protocol</em>, norme IEEE 1588 / IEC 61588) synchronise des horloges sur un réseau local avec une précision allant de la sous-microseconde à la nanoseconde selon le matériel et la configuration. Il s'appuie sur un <strong>grandmaster</strong> (GM), source de temps de référence, et sur un échange de messages horodatés entre maître et esclaves. Le maître envoie un <strong>Sync</strong> à l'instant <code>t1</code> ; l'esclave le reçoit à <code>t2</code>. En mode <em>one-step</em>, le timestamp <code>t1</code> est inséré dans le paquet à la volée ; en mode <em>two-step</em>, il part dans un message <strong>Follow_Up</strong> ultérieur, car le matériel ne peut souvent pas réécrire la trame en cours d'émission. L'esclave envoie ensuite un <strong>Delay_Req</strong> à <code>t3</code> et reçoit un <strong>Delay_Resp</strong> contenant <code>t4</code>, l'instant de réception côté maître. En supposant le chemin symétrique, on calcule :</p>
+<pre><code class="language-text">offset = ((t2 - t1) - (t4 - t3)) / 2
+délai  = ((t2 - t1) + (t4 - t3)) / 2
+</code></pre>
+<p>Le <strong>BMCA</strong> (<em>Best Master Clock Algorithm</em>) élit le grandmaster à partir des <strong>Announce</strong> en comparant <code>priority1</code>, <code>clockClass</code>, <code>clockAccuracy</code>, <code>offsetScaledLogVariance</code>, <code>priority2</code>, puis <code>clockIdentity</code>. Forcez le GM attendu via les priorités et filtrez les <code>Announce</code> indésirables, sinon une VM ou un switch peut devenir grandmaster. Les messages circulent en Ethernet L2 (EtherType <code>0x88F7</code>) ou en UDP/IPv4 (ports <code>319</code> et <code>320</code>), sur le multicast <code>224.0.1.129</code>, TTL 1. Les <strong>domaines PTP</strong> (<code>domainNumber</code>) isolent les instances ; un mauvais domaine ou un profil différent (IEEE 1588, G.8275.1/.2, 802.1AS) produit des messages ignorés ou des corrections incohérentes.</p>
+<p>Le point crucial est le comportement des <strong>switches</strong>. Un <strong>transparent clock</strong> (TC) mesure le temps de résidence d'un message PTP et l'ajoute au champ <strong><code>correctionField</code></strong> ; en E2E il corrige maître-esclave, en P2P il mesure aussi le délai de chaque lien. Sans cette correction, la résidence dans les files : des dizaines de microsecondes à quelques millisecondes sous charge : s'ajoute à l'erreur de synchronisation. Une <strong>boundary clock</strong> (BC) termine PTP sur chaque port et régénère le temps : plus précis, plus complexe à exploiter. Vérifiez que le switch « PTP aware » date réellement dans le matériel et corrige la résidence sous charge ; un <code>correctionField</code> ignoré ou erroné introduit des microsecondes d'erreur invisibles.</p>
+<h3 id="module-05--53-offset-dérive-jitter-et-holdover--lire-les-chiffres">5.3 Offset, dérive, jitter et holdover : lire les chiffres</h3>
+<p>Trois grandeurs décrivent l'état d'une horloge. L'<strong>offset</strong> est l'écart instantané entre l'horloge locale et la référence. La <strong>dérive</strong> (<em>drift</em>) est la vitesse de variation de cet écart, exprimée en <strong>ppm</strong> (parties par million) : <code>1 ppm = 1 µs/s = 3,6 ms/h = 86,4 ms/jour</code>. Le <strong>jitter</strong> est la dispersion rapide de l'offset autour de sa tendance. Ces trois grandeurs appellent des actions différentes : un offset constant se compense si on le connaît, une dérive lente est corrigée par l'asservissement (<em>servo</em>) de <code>ptp4l</code> ou <code>phc2sys</code>, tandis qu'un saut brutal doit alerter et être corrélé à un événement PTP ou NTP. Une dérive résiduelle de seulement 1 ppm sur une heure décale les horloges de 3,6 ms, soit plusieurs ordres de grandeur au-delà d'un budget de latence de trading : la synchronisation doit être continue, pas ponctuelle.</p>
+<p>Le calcul d'offset du TP 5 illustre la lecture attendue. Avec la série <code>[12, 9, 7, 4, 2, -1, -3, -6]</code> µs échantillonnée sur 60 secondes, on obtient une moyenne de 3,0 µs, un écart maximal absolu de 12 µs et une pente de <code>(-6 − 12) / 60 = -0,30 ppm</code>. Le verdict est <code>OK</code> si le seuil d'offset (par exemple 50 µs) est respecté et si la dérive reste sous le seuil (par exemple 1 ppm). Remarquez qu'une moyenne faible peut cacher un jitter ou un saut : il faut regarder la série, le maximum et la tendance, pas seulement la moyenne. Un offset de ±10 µs sur deux machines peut créer jusqu'à ±20 µs d'erreur sur un aller-retour ; une latence négative est presque toujours le signe d'un mauvais domaine, d'un signe inversé ou d'une conversion erronée.</p>
+<table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>PTP</th>
+<th>NTP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Précision typique</td>
+<td>Sous-µs à ns avec matériel et TC/BC</td>
+<td>Milliseconde en LAN, quelques ms en WAN</td>
+</tr>
+<tr>
+<td>Horodatage</td>
+<td>Matériel NIC/switch, PHC</td>
+<td>Logiciel (parfois matériel côté noyau)</td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td>GM, switches PTP-aware, domaines, profils</td>
+<td>Serveurs NTP/chrony, routeurs</td>
+</tr>
+<tr>
+<td>Intervalle de synchronisation</td>
+<td>Souvent 1 s, ou 125 ms en telecom</td>
+<td>64 s et plus, adaptatif</td>
+</tr>
+<tr>
+<td>Robustesse WAN</td>
+<td>Sensible à la topologie et aux files</td>
+<td>Éprouvé, tolère latence et pertes</td>
+</tr>
+<tr>
+<td>Usage trading</td>
+<td>Référence commune pour mesures et logs</td>
+<td>Supervision, secours, machines non équipées</td>
+</tr>
+</tbody>
+</table>
+<p>PTP n'est pas « NTP en mieux » en toutes circonstances : sans switches transparents, sans matériel compatible et sans supervision, PTP peut être moins fiable que NTP. En pratique, on exploite souvent les deux : PTP pour la précision et l'horodatage matériel, NTP/chrony pour la supervision et le repli, avec une détection claire du domaine utilisé par chaque mesure. La <strong>seconde intercalaire</strong> (<em>leap second</em>) et le <strong>smearing</strong> compliquent les comparaisons : deux systèmes peuvent être « à l'heure » avec des conventions différentes (UTC, TAI, smeared UTC). Documentez la convention et évitez toute comparaison naïve autour d'un saut.</p>
+<p>Le <strong>holdover</strong> désigne la capacité de l'horloge locale à continuer de donner l'heure quand la référence disparaît. La qualité de l'oscillateur (TCXO, OCXO, rubidium) et la stabilité thermique déterminent la dérive pendant cette période. Un résidu de 0,3 ppm accumule 1,08 ms par heure ; un oscillateur à 0,01 ppm n'accumule que 36 µs par heure. Définissez une durée maximale de holdover, surveillez l'offset prévu par rapport au budget et dégradez explicitement le comportement (avertir, élargir l'incertitude, suspendre les décisions dépendant de la latence) au lieu de continuer silencieusement. Un pas de rattrapage après holdover doit être identifiable dans les mesures, sinon une latence apparente devient ininterprétable.</p>
+<h3 id="module-05--54-mettre-en-œuvre-surveiller-et-sécuriser-le-temps">5.4 Mettre en œuvre, surveiller et sécuriser le temps</h3>
+<p>Le timestamping matériel s'active côté socket (<code>SO_TIMESTAMPING</code> avec les options matérielles) et côté pilote (<code>SIOCSHWTSTAMP</code> ou configuration <code>ptp4l</code>). Vérifiez d'abord ce que la NIC déclare savoir faire : <code>ethtool -T &lt;interface&gt;</code> liste les capacités (<code>hardware-transmit</code>, <code>hardware-receive</code>, <code>hardware-raw-clock</code>) et l'index de la PHC. Un support déclaré ne garantit pas la précision réelle : mesurez-la sur votre plateforme, avec et sans charge. Ensuite, <code>ptp4l -i &lt;interface&gt; -m -s</code> fait fonctionner l'esclave et affiche l'offset maître, le délai de chemin et l'état du servo ; <code>phc2sys -s &lt;interface&gt; -c CLOCK_REALTIME -m</code> aligne l'horloge système sur la PHC. Attention au sens de synchronisation : inverser <code>phc2sys</code> ou l'asservir sur une mauvaise source crée une boucle ou masque une dérive. Après un démarrage, un pas initial est normal ; un pas en pleine session est un incident à journaliser et à corréler avec les mesures.</p>
+<pre><code class="language-bash">timedatectl
+chronyc tracking
+ethtool -T eth0
+ptp4l -i eth0 -m -s
+phc2sys -s eth0 -c CLOCK_REALTIME -m
+pmc -u -b 0 'GET TIME_STATUS_NP'
+</code></pre>
+<p>Les modes de défaillance à couvrir dans le runbook : perte du GM ou des <code>Announce</code> (bascule BMCA, holdover), dérive de l'oscillateur, asymétrie ou <code>correctionField</code> erroné, switch non PTP, VLAN/PCP qui filtre PTP, mauvais domaine ou profil, congestion ou CPU saturé, <code>tx_timestamp_timeout</code> dépassé, arrêt de <code>phc2sys</code>, seconde intercalaire, virtualisation sans <code>/dev/ptp</code>, ou NTP activé en parallèle. Chaque mode a un symptôme mesurable, <code>master offset</code> qui grandit, <code>freq</code> qui sature, <code>gmPresent=0</code>, <code>timeTraceable=0</code>, et une action associée.</p>
+<p>Le temps est aussi une <strong>dépendance de sécurité</strong>. PTP est un protocole de confiance par défaut : un équipement malveillant ou mal configuré peut annoncer un meilleur grandmaster et décaler toute la salle, faussant journaux, signatures et décisions. Mesures : ACL et filtrage des messages PTP, ports inutilisés désactivés, VLAN de management séparé, authentification (TLV d'intégrité, 802.1AS), alerte sur tout changement de GM, accès privilégié restreint et journalisé, protection des récepteurs GNSS contre brouillage et spoofing, mises à jour de firmware. Journalisez l'offset et la qualité de synchronisation <strong>avec</strong> vos mesures de latence : un p99 de 50 µs n'a pas la même valeur si l'horloge dérive de 100 µs. Le TP 5 se conclut par une décision (corriger le servo, alerter, basculer en mode dégradé) et non par un simple chiffre.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Une mesure de latence n'est fiable que si les horloges le sont. Déclarez le domaine de chaque timestamp, convertissez vers un référentiel commun, activez l'horodatage matériel quand la NIC le permet, et surveillez séparément offset, dérive et jitter. PTP n'est précis que si les switches corrigent la résidence et si le grandmaster est maîtrisé ; prévoyez la redondance, le holdover et la sécurité du temps.</p>
+</blockquote>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre les sources de temps (TSC, horloge système, PHC, timestamping NIC) et leurs domaines.</li>
+<li>Distinguer offset, dérive, jitter et erreur de mesure, et interpréter PTP/NTP correctement.</li>
+<li>Configurer et vérifier l'horodatage matériel sans casser la mesure.</li>
+<li>Réaliser le TP 5 : analyser des offsets, calculer une dérive et décider d'une action.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.2 TP 5 : Offsets, dérive et décision</strong> — analyser une série d'offsets, calculer la dérive et appliquer un seuil d'alerte.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelles sont les différences entre TSC, horloge système et PHC ?</li>
+<li>Pourquoi le timestamping matériel réduit-il l'incertitude ?</li>
+<li>Quelle différence entre offset, dérive et jitter ?</li>
+<li>Pourquoi PTP est-il plus adapté que NTP à la mesure de latence locale ?</li>
+<li>Que faire si la synchronisation est perdue pendant une session de trading ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Une mesure de latence n'est fiable que si les <strong>horloges</strong> le sont. Utilisez le timestamping matériel quand c'est possible, surveillez offset et dérive, et documentez la convention de temps avant de comparer des événements.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre les sources de temps (TSC, horloge système, PHC, timestamping NIC) et leurs domaines.</li>
@@ -233,8 +393,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 4, notions d'horloges · <strong>TP associé</strong> : TP 5.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
-<div class="clair"><h3 id="vue-densemble">Vue d'ensemble</h3>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
+<div class="clair"><h4 id="module-05--detail--vue-densemble">Vue d'ensemble</h4>
 <p>Synchroniser des horloges, c'est faire en sorte que deux personnes qui comptent les secondes dans deux pièces différentes comptent <strong>le même chiffre au même moment</strong>. Trois problèmes distincts se cachent derrière :</p>
 <ul>
 <li><strong>l'offset</strong> : votre montre est en retard de deux secondes (écart constant) ;</li>
@@ -251,9 +411,9 @@
 </code></pre>
 <figure class="illus"><img src="../assets/05-ptp.svg" alt="Échange PTP entre un Grandmaster et un serveur : timestamps t1 à t4, offset et délai aller-retour" loading="lazy"><figcaption>Échange PTP entre un Grandmaster et un serveur : timestamps t1 à t4, offset et délai aller-retour</figcaption></figure>
 <p>La formule suppose que le chemin aller et le chemin retour sont symétriques : d'où l'importance des switches compatibles PTP et de l'asymétrie du réseau. Ce module distingue aussi <strong>horodatage logiciel</strong> (dans le noyau ou l'application, qui inclut réveil et copies) et <strong>horodatage matériel</strong> (dans la NIC, au plus près du fil). Sans conversion entre l'horloge de la NIC (PHC) et celle de l'application, les timestamps des deux domaines ne se comparent pas.</p>
-</div><h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+</div><h4 id="module-05--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 4, savoir convertir µs/ns et ppm, lire une date UTC et comprendre qu'une horloge peut dériver ; les messages PTP sont expliqués ci-dessous.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -328,8 +488,8 @@
 <td>Le timestamp logiciel inclut réveil, ordonnanceur et copies</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-lechange-ptp-et-le-calcul">Schéma : l'échange PTP et le calcul</h3>
+</table>
+<h4 id="module-05--detail--schéma--léchange-ptp-et-le-calcul">Schéma : l'échange PTP et le calcul</h4>
 <pre><code class="language-text">Master (GM)                                   Esclave (serveur)
     | t1 : Sync (ou timestamp matériel) -------------&gt;
     |     Follow_Up(t1) ----------------------------&gt;
@@ -349,7 +509,7 @@ délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
 <p>Le <strong>timestamping matériel</strong> date un paquet au plus près de la NIC, à la réception ou à l'émission. Il réduit l'incertitude liée au réveil, à l'ordonnanceur et aux copies. Le timestamping logiciel du kernel est plus disponible mais inclut davantage de chemin. <code>SO_TIMESTAMPING</code> expose plusieurs modes ; vérifiez le support avec <code>ethtool -T</code> et testez la précision réelle. Un timestamp matériel non converti vers l'horloge applicative reste inutilisable pour une latence de bout en bout.</p>
 <p><strong>PTP</strong> (<em>Precision Time Protocol</em>, IEEE 1588) synchronise des horloges sur un réseau local avec une précision de l'ordre de la sous-microseconde à la nanoseconde selon le matériel et la configuration. <strong>NTP</strong> est plus simple et convient à la synchronisation générale, mais sa précision est généralement de l'ordre de la milliseconde. PTP dépend de la topologie, des switches transparents, du grandmaster et de la qualité des timestamps ; un switch non compatible peut dégrader la précision.</p>
 <p><strong>Offset</strong> : écart entre l'horloge locale et la référence. <strong>Dérive</strong> (<em>drift</em>) : variation de cet écart dans le temps, souvent exprimée en ppm. <strong>Jitter</strong> : variation rapide de l'offset. Une dérive lente peut être corrigée par l'asservissement ; un saut brutal doit alerter. <strong>Leap seconds</strong> et <strong>smearing</strong> compliquent les comparaisons : deux systèmes peuvent être « à l'heure » avec des conventions différentes. Documentez la convention et évitez les comparaisons naïves autour d'un saut.</p>
-<h3 id="501-la-pile-ptp-messages-transports-et-calcul">5.0.1 La pile PTP : messages, transports et calcul</h3>
+<h4 id="module-05--detail--501-la-pile-ptp--messages-transports-et-calcul">5.0.1 La pile PTP : messages, transports et calcul</h4>
 <p>PTP (IEEE 1588 / IEC 61588) échange des messages horodatés entre un maître (ou grandmaster) et des esclaves :</p>
 <ul>
 <li><strong>Sync</strong> : le maître annonce son temps d'émission ; en mode <em>two-step</em>, le timestamp exact d'émission part dans un <strong>Follow_Up</strong> (le matériel ne peut souvent pas insérer le timestamp dans le paquet en cours). En mode <em>one-step</em>, le timestamp est inséré à la volée.</li>
@@ -361,7 +521,7 @@ délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
 <p>Le calcul classique, en supposant le chemin symétrique, est :</p>
 <p><code>offset = ((t2 − t1) − (t4 − t3)) / 2</code> et <code>delay = ((t2 − t1) + (t4 − t3)) / 2</code>.</p>
 <p>Le terme <code>correctionField</code> transporte les corrections des transparent clocks et des one-step ; ignorez-le et vous introduisez jusqu'à des microsecondes d'erreur. Les transports sont Ethernet L2 (EtherType <code>0x88F7</code>), UDP/IPv4 (<code>319</code> pour les événements, <code>320</code> pour le général) ou IPv6 ; le multicast standard est <code>224.0.1.129</code> avec TTL 1, ce qui limite le domaine au lien local. Les <strong>domain numbers</strong> isolent plusieurs instances PTP sur le même réseau : un mauvais domaine est une cause fréquente de « pas de synchronisation ». Les profils imposent des contraintes : IEEE 1588 default, telecom G.8275.1 (P2P, L2, transparent clocks), G.8275.2 (UDP unicast), 802.1AS/gPTP (bridges et audio/vidéo). Un profil mal aligné entre l'esclave et le réseau produit des messages ignorés ou des corrections incohérentes.</p>
-<h3 id="502-bmca-election-du-grandmaster-et-topologie">5.0.2 BMCA : élection du grandmaster et topologie</h3>
+<h4 id="module-05--detail--502-bmca--élection-du-grandmaster-et-topologie">5.0.2 BMCA : élection du grandmaster et topologie</h4>
 <p>Le <strong>BMCA</strong> (<em>Best Master Clock Algorithm</em>) compare les <code>Announce</code> reçus selon une hiérarchie d'attributs : <code>priority1</code>, <code>clockClass</code>, <code>clockAccuracy</code>, <code>offsetScaledLogVariance</code>, <code>priority2</code>, puis <code>clockIdentity</code> (départage). Chaque port décide s'il est maître, esclave ou passif ; dans un réseau correct, tous convergent vers le même grandmaster, et un changement de GM se traduit par une courte période de reconfiguration, potentiellement un pas ou une dérive temporaire. En pratique :</p>
 <ul>
 <li><code>priority1</code> et <code>priority2</code> servent à forcer un GM préféré (par exemple un récepteur GNSS) ; <code>clockClass</code> encode la qualité (par exemple 6 pour une horloge verrouillée GNSS, valeurs dégradées en holdover).</li>
@@ -369,15 +529,15 @@ délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
 <li>Les boucles ou les topologies redondantes exigent des boundary clocks/transparent clocks bien configurés ; un mauvais port peut créer des oscillations de rôle.</li>
 <li>Les événements normaux (bascule GM, perte d'<code>Announce</code>, changement de qualité) doivent être alertés : la synchro peut rester « verte » en offset courant alors que la traceabilité (<code>timeTraceable</code>, <code>frequencyTraceable</code>) a chuté.</li>
 </ul>
-<h3 id="503-transparent-clocks-boundary-clocks-et-switches">5.0.3 Transparent clocks, boundary clocks et switches</h3>
+<h4 id="module-05--detail--503-transparent-clocks-boundary-clocks-et-switches">5.0.3 Transparent clocks, boundary clocks et switches</h4>
 <p>Un <strong>transparent clock</strong> (TC) mesure le temps de résidence d'un message PTP dans le switch et ajoute cette valeur au <code>correctionField</code>. En <strong>E2E</strong>, il corrige les messages entre maître et esclaves ; en <strong>P2P</strong>, il fournit aussi la mesure du délai de chaque lien. Sans TC, la résidence dans les files du switch (souvent des dizaines de µs à quelques ms sous charge) se retrouve intégralement dans l'erreur de synchronisation. Une <strong>boundary clock</strong> (BC) termine PTP sur chaque port et régénère le temps, ce qui segmente les domaines et isole les délais ; c'est plus précis mais plus complexe à opérer.</p>
 <p>Points de vigilance : la précision du timestamping du switch (souvent au niveau MAC/PCS, avec un point de référence différent de celui de la NIC), l'<strong>asymétrie</strong> des chemins (fibres, queues, VLAN, nombres de sauts), la prise en charge matérielle réelle (un switch « PTP aware » peut n'être qu'un TC logiciel limité), la priorité/QoS des messages PTP (VLAN avec PCP élevé), et la stabilité sous charge : un <code>correctionField</code> précis ne sert à rien si le switch émet parfois des résidences erratiques ou perd des paquets PTP. Vérifiez la configuration du switch (TC/BC, profil, domain, VLAN, PTP priority) et mesurez l'offset <strong>à travers</strong> le switch, pas seulement sur la liaison directe.</p>
-<h3 id="504-timestamping-materiel-phc-et-servomecanisme">5.0.4 Timestamping matériel, PHC et servomécanisme</h3>
+<h4 id="module-05--detail--504-timestamping-matériel-phc-et-servomécanisme">5.0.4 Timestamping matériel, PHC et servomécanisme</h4>
 <p>Une NIC compatible expose une <strong>PHC</strong> (<em>PTP Hardware Clock</em>), visible sous <code>/dev/ptpN</code> et souvent liée à <code>CLOCK_REALTIME</code> par le kernel ; <code>ethtool -T &lt;if&gt;</code> indique le <code>PHC index</code> et les capacités (<code>hardware-transmit</code>, <code>hardware-receive</code>, <code>hardware-raw-clock</code>). Pour dater un paquet au plus près de la ligne, activez le timestamping matériel côté socket (<code>SO_TIMESTAMPING</code> avec <code>RAW_HARDWARE</code>/<code>SYS_HARDWARE</code>) et côté driver (<code>SIOCSHWTSTAMP</code> ou outillage <code>ptp4l</code>). Le point de timestamp est important : MAC, PHY ou SerDes ; deux NICs de constructeurs différents n'ont pas le même point de référence, donc une latence « matérielle » peut inclure un délai fixe d'interface.</p>
 <p>L'asservissement (servo) ne se contente pas de lire l'offset : il pilote la fréquence de l'horloge locale (et parfois la phase) pour converger sans sauts permanents. <code>ptp4l</code> implémente un PI (voire <code>linreg</code>) avec un pas initial ou un slew ; <code>phc2sys</code> asservit <code>CLOCK_REALTIME</code> (ou <code>CLOCK_MONOTONIC</code>) à la PHC, ou inverse ; <code>ts2phc</code> cale la PHC sur une source externe (GNSS 1PPS). Réglez les gains et les taux de poll avec prudence : trop agressif, le servo amplifie le bruit de mesure et la charge ; trop lent, il ne suit pas la dérive thermique. Après un démarrage, un step initial est normal ; un step en pleine session est un incident à journaliser et à corréler avec les mesures. Surveillez <code>offset</code>, <code>freq</code> (en ppb/ppm selon l'outil), <code>path delay</code>, et l'état du servo. Vérifiez la convention d'échelle : TAI vs UTC et le nombre de secondes intercalaires ; mélanger les deux fausse toute comparaison temporelle.</p>
-<h3 id="505-offset-derive-jitter-et-ptp-face-a-ntp">5.0.5 Offset, dérive, jitter et PTP face à NTP</h3>
+<h4 id="module-05--detail--505-offset-dérive-jitter-et-ptp-face-à-ntp">5.0.5 Offset, dérive, jitter et PTP face à NTP</h4>
 <p>Les unités doivent être explicites : <code>1 ppm = 1 µs/s = 3,6 ms/h = 86,4 ms/jour</code>. Une dérive résiduelle de 1 ppm sur une heure décale les horloges de 3,6 ms, bien au-delà de tout budget de latence de trading ; c'est pourquoi la synchronisation doit être continue, pas ponctuelle. L'<strong>offset</strong> est l'écart instantané ; la <strong>dérive</strong> (fréquence) est la pente de l'offset ; le <strong>jitter</strong> est la dispersion rapide autour de la tendance (important pour la reproductibilité des mesures et pour la stabilité du servo). Sur une mesure de latence, l'erreur d'horloge s'ajoute directement : un offset de ±10 µs sur deux machines peut créer ±20 µs d'erreur sur un aller-retour, et une latence négative est le signe d'un offset ou d'une conversion de domaine erronée.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Critère</th>
@@ -417,14 +577,14 @@ délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
 <td>Synchronisation générale, journaux, secours</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>PTP n'est pas « NTP en mieux » dans tous les contextes : sans switches transparents, sans matériel compatible et sans surveillance, PTP peut être moins fiable que NTP. Souvent, on exploite les deux : PTP pour la précision et les timestamps matériels, NTP/chrony pour la supervision, le fallback et les machines non équipées, avec une détection claire du domaine utilisé par chaque mesure.</p>
-<h3 id="506-architecture-modes-de-defaillance-securite-et-holdover">5.0.6 Architecture, modes de défaillance, sécurité et holdover</h3>
+<h4 id="module-05--detail--506-architecture-modes-de-défaillance-sécurité-et-holdover">5.0.6 Architecture, modes de défaillance, sécurité et holdover</h4>
 <p><strong>Architecture de référence</strong> : une ou deux sources GNSS (redondées) alimentent un grandmaster ; des boundary clocks ou transparent clocks distribuent le temps ; chaque NIC de trading possède sa PHC synchronisée, et <code>phc2sys</code>/<code>ts2phc</code> aligne l'horloge système ; les applications comparent des timestamps convertis dans un domaine documenté. Prévoyez la redondance (deux GMs, deux chemins, deux récepteurs GNSS) et une supervision qui compare les sources, pas seulement l'offset local.</p>
 <p><strong>Modes de défaillance</strong> : perte du GM ou de l'<code>Announce</code> (bascule BMCA, holdover) ; dérive de l'oscillateur en holdover ; asymétrie de chemin ou erreur de <code>correctionField</code> ; switch non PTP ou mal configuré (résidence non corrigée) ; VLAN/PCP qui perd les messages PTP ; mauvais domaine ou profil ; perte de messages par congestion ou CPU saturé ; <code>tx_timestamp_timeout</code> dépassé (timestamp matériel non récupéré) ; dérive entre PHC et horloge système si <code>phc2sys</code> s'arrête ; step inattendu ; seconde intercalaire ; virtualisation (horloge PTP émulée, <code>/dev/ptp</code> absent) ; NTP activé sur la même machine qui « corrige » l'horloge en parallèle de PTP. Chaque mode doit avoir un symptôme mesurable (<code>master offset</code> qui grandit, <code>freq</code> qui sature, <code>gmPresent=0</code>, <code>timeTraceable=0</code>) et une action associée dans le runbook.</p>
 <p><strong>Sécurité</strong> : PTP est un protocole de confiance par défaut ; un équipement malveillant ou mal configuré peut annoncer un meilleur GM et décaler toute la salle. Mesures : ACL et filtrage des messages PTP sur les ports, désactivation des ports non utilisés, VLAN de management séparé, authentification (TLV d'intégrité, 802.1AS), contrôle des <code>Announce</code> et surveillance des changements de GM, accès privilégié restreint aux équipements réseau et aux fichiers de configuration, journalisation des commandes de management, protection physique des récepteurs GNSS (attaque par brouillage ou spoofing), mises à jour de firmware. Le temps est une dépendance de sécurité : une horloge compromise peut fausser les logs, les signatures et les décisions de trading.</p>
 <p><strong>Holdover</strong> : à la perte de la référence, l'oscillateur local continue sur sa dernière fréquence connue. La qualité de l'oscillateur (TCXO, OCXO, rubidium) et la stabilité thermique déterminent la dérive pendant cette période. Exemple : un résidu de 0,3 ppm accumule 1,08 ms par heure ; un oscillateur à 0,01 ppm n'accumule que 36 µs par heure. Définissez une durée maximale de holdover, surveillez l'offset prévu par rapport au budget, et dégradez explicitement le comportement (avertir, élargir l'incertitude, suspendre les décisions basées sur la latence) au lieu de continuer silencieusement. Un step de rattrapage après holdover doit être identifiable dans les mesures : sinon une latence apparente devient ininterprétable.</p>
-<h2 id="51-mesurer-et-verifier">5.1 Mesurer et vérifier</h2>
+<h3 id="module-05--detail--51-mesurer-et-vérifier">5.1 Mesurer et vérifier</h3>
 <p>Vérifications de base :</p>
 <pre><code class="language-bash">timedatectl
 chronyc tracking
@@ -436,7 +596,7 @@ phc2sys -s eth0 -c CLOCK_REALTIME -m
 </code></pre>
 <p>Ne comparez pas des timestamps pris sur des machines non synchronisées. Pour une latence de bout en bout, utilisez une source de temps commune (PTP) ou mesurez des segments séparés avec leurs propres horloges. Pour un flux de market data, distinguez le timestamp exchange, le timestamp NIC à la réception et le timestamp applicatif ; la différence entre les deux derniers est votre latence d'ingestion, pas la latence exchange.</p>
 <p>Une bonne pratique est de <strong>journaliser l'offset et la qualité de synchronisation</strong> avec les mesures. Une latence p99 de 50 µs n'a pas la même valeur si l'horloge dérive de 100 µs. Ajoutez des alertes sur l'offset maximal, la perte de grandmaster et la qualité des sources.</p>
-<h2 id="52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</h2>
+<h3 id="module-05--detail--52-tp-5--offsets-dérive-et-décision">5.2 TP 5 : Offsets, dérive et décision</h3>
 <p><strong>Objectif</strong> : analyser une série d'offsets, calculer la dérive et appliquer un seuil d'alerte.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -465,8 +625,8 @@ print(
 <li>Un saut d'offset de 2 ms est observé. Est-ce un problème de dérive ou un saut d'horloge ? Quelles vérifications ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>n=8 mean_us=3.0 max_abs_us=12 derive_ppm=-0.30 statut=OK</code>. Le seuil de 50 µs est un exemple ; adaptez-le à votre budget et à votre matériel.</p>
-<h3 id="lecture-pas-a-pas-du-tp-5-et-des-commandes">Lecture pas à pas du TP 5 et des commandes</h3>
-<div class="table-wrap"><table>
+<h4 id="module-05--detail--lecture-pas-à-pas-du-tp-5-et-des-commandes">Lecture pas à pas du TP 5 et des commandes</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / commande</th>
@@ -525,15 +685,15 @@ print(
 <td>Le seuil de 50 µs est un exemple : adaptez-le au budget et au matériel</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Dans le TP 5, séparez toujours l'analyse en trois questions : l'offset est-il dans le budget, dérive-t-il lentement, ou saute-t-il ? Une dérive lente se corrige par l'asservissement ; un saut brutal déclenche une alerte et doit être corrélé aux événements PTP/NTP. Ne comparez jamais des timestamps de domaines différents avant conversion.</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-05--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong>Latences négatives</strong> : timestamps de domaines différents ou ordre de capture inversé.</li>
 <li><strong>Offset instable</strong> : congestion du réseau PTP, switch non transparent, source de temps mauvaise, ou charge CPU excessive.</li>
 <li><strong>Timestamp matériel absent</strong> : pilote/NIC non compatible, ou option non activée dans l'application.</li>
 </ul>
-<h2 id="53-quiz">5.3 Quiz</h2>
+<h3 id="module-05--detail--53-quiz">5.3 Quiz</h3>
 <ol>
 <li>Quelles sont les différences entre TSC, horloge système et PHC ?</li>
 <li>Pourquoi le timestamping matériel réduit-il l'incertitude ?</li>
@@ -544,8 +704,8 @@ print(
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Une mesure de latence n'est fiable que si les <strong>horloges</strong> le sont. Utilisez le timestamping matériel quand c'est possible, surveillez offset et dérive, et documentez la convention de temps avant de comparer des événements.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Kernel bypass et frameworks</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Capture, observabilité et diagnostic →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Kernel bypass et frameworks</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Capture, observabilité et diagnostic →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

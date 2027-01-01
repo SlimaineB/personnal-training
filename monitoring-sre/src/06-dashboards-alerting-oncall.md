@@ -1,5 +1,95 @@
 # Module 6 : Dashboards, alerting et astreinte
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Un dashboard répond à une question pour un public ; une alerte déclenche une action précise avec un propriétaire, un runbook et un critère de fin. On page sur les symptômes et le burn rate, Alertmanager regroupe, route, inhibe et trace les silences, et l'astreinte reste soutenable grâce à des revues régulières et des postmortems dont les actions sont réellement suivies.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : Dashboards, alerting et astreinte](assets/parcours/06-dashboards-alerting-oncall.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 Concevoir un dashboard de décision**
+- **6.2 Alertes actionnables et Alertmanager**
+- **6.3 Astreinte soutenable, incident et postmortem**
+- **6.4 Revue d'une alerte et pièges de l'astreinte**
+
+## 4. Le mécanisme réel
+
+### 6.1 Concevoir un dashboard de décision
+
+Un **dashboard** est un outil de décision, pas une collection de graphiques. Il répond à une question précise pour un public précis : « le service est-il sain ? », « où est la latence ? », « ce déploiement a-t-il dégradé les erreurs ? ». La hiérarchie habituelle comporte trois niveaux : une vue synthétique (SLO, budget d'erreur, golden signals, incidents en cours), une vue de diagnostic par service ou parcours, et une vue détaillée (instances, ressources, files, bases de données). Mélanger les trois niveaux dans un même mur oblige l'œil à chercher l'information pendant un incident.
+
+La première rangée doit tenir sur un écran et répondre en quelques secondes : disponibilité et budget d'erreur, débit, erreurs, latence, saturation, alertes actives, déploiements récents. Les liens de drilldown doivent conserver la variable de service et la plage temporelle ; perdre le filtre au clic oblige à refaire le tri. Les variables de tableau de bord (service, environnement, région) réduisent le nombre de dashboards à maintenir. Les dashboards sont du **code** : JSON ou configuration versionnée dans Git, revue et déployée par pipeline. Les modifications manuelles non tracées divergent entre environnements et disparaissent à la reconstruction.
+
+Les distributions comptent plus que les moyennes. Sur 1 000 requêtes dont 950 à 100 ms et 50 à 3 s, la moyenne vaut `(950 × 0,1 + 50 × 3) / 1000 = 245 ms`, le p50 vaut 100 ms et le p95 vaut 3 s. Un p50 rassurant masque une queue lente, et une moyenne mélange deux populations. Un **heatmap** des buckets d'histogramme montre si la distribution est bimodale, si une route précise dérive ou si la latence a changé de mode après un déploiement. Pour limiter le nombre de séries affichées, agrège par `service`, `route` ou `code` plutôt que d'exposer des milliers de pods.
+
+Le coût de lecture est réel. Trente panneaux rafraîchis toutes les cinq secondes sur vingt-quatre heures interrogent le moteur en continu. Un rafraîchissement à 30 ou 60 secondes et une plage par défaut d'une à six heures suffisent le plus souvent. Limitez `max_data_points`, pré-calculez les ratios avec des recording rules, affichez la fraîcheur des données et vérifiez qu'un panneau sans données affiche « pas de données » plutôt qu'un zéro trompeur. Un dashboard entièrement vert peut mentir par filtre : mauvaise variable d'environnement, division par un dénominateur vide, métrique absente. Testez le dashboard sur un incident connu en recette.
+
+### 6.2 Alertes actionnables et Alertmanager
+
+Une **alerte** est une demande d'action adressée à un humain. Chaque alerte doit avoir un **propriétaire**, une **sévérité**, un **runbook**, un lien vers un **dashboard filtré** et un **critère de résolution**. Une alerte qui ne conduit à aucune action doit être supprimée, transformée en ticket ou déplacée vers un tableau de bord de capacité. La **fatigue d'alerte** se mesure : nombre de pages par astreinte, proportion d'alertes sans action, temps d'acquittement, taux de faux positifs, pages nocturnes. Une astreinte réveillée plusieurs fois par nuit pour des causes non actionnables perd sa vigilance et rate les vraies alertes.
+
+Les alertes primaires reposent sur des **symptômes** : taux d'erreur élevé, latence dégradée, parcours indisponible, budget d'erreur consommé trop vite, ou absence de données quand un heartbeat est attendu. Les alertes de **cause** (CPU, mémoire, redémarrage, disque) servent au diagnostic, à la capacité ou à l'avertissement ; elles ne réveillent que si elles annoncent une panne imminente et actionnable. Un disque à 85 % peut être un ticket ; un disque qui sera plein dans une heure est une page. Une règle de burn rate multi-fenêtres combine un seuil élevé sur une fenêtre courte et un seuil modéré sur une fenêtre longue, avec un ET logique et un garde-fou de volume. Pour un SLO de 99,9 %, un burn de 14,4 sur 5 minutes et 1 heure consomme environ 2 % du budget mensuel ; un seuil plus bas sur 6 heures et 24 heures attrape les dérives lentes. Les seuils se calculent à partir du budget et de la fenêtre, puis se testent sur l'historique.
+
+**Alertmanager** reçoit les alertes de Prometheus et gère le **groupement**, le **routage**, l'**inhibition** et les **silences**. Le groupement (`group_by`) regroupe les alertes partageant des labels, par exemple `alertname` et `service`, pour qu'une panne multi-instances produise une notification plutôt que cinquante. Le routage est un arbre : la première route dont les matchers sont vrais l'emporte, sauf si elle porte `continue: true`. Une route large placée en premier avale donc les routes spécifiques ; les regex sont ancrées, donc `service=~"api"` ne correspond pas à `api-v2`. L'inhibition masque une alerte cible quand une source plus grave est active pour le même service, par exemple `ServiceDown` qui masque `HighLatency` et `HighErrorRate`. Les labels listés dans `equal` doivent exister des deux côtés et avoir la même valeur, sinon l'inhibition ne s'applique pas.
+
+Les réglages temporels contrôlent le bruit et le rappel. `group_wait` retarde le premier envoi d'un nouveau groupe pour laisser d'autres alertes le rejoindre ; `group_interval` s'applique entre deux lots d'un groupe déjà notifié ; `repeat_interval` rappelle une alerte toujours active. Un `repeat_interval` court transforme une panne de deux heures en dizaines de rappels ; trop long, il laisse une panne sans rappel. Les **silences** doivent avoir une durée, un auteur, un motif et une date de fin : un silence permanent est une alerte supprimée que personne n'assume. En haute disponibilité, plusieurs instances Alertmanager partagent silences et journal de notifications par gossip ; un cluster mal appairé peut produire des doublons ou perdre un silence. Testez la chaîne complète avec `amtool check-config`, `amtool config routes test` et un webhook de test, y compris les cas limites (label manquant, silence expiré, source qui se résout avant la cible).
+
+> **Piège : alerter sur la cause et oublier le volume.** Un CPU à 90 % sans impact utilisateur ne justifie pas une page ; une seule erreur sur dix requêtes crée un ratio énorme mais non significatif. Ajoutez un volume minimal et un garde-fou sur le dénominateur. Vérifiez aussi que le dénominateur inclut les timeouts et exclut les mêmes sondes de santé que le SLO.
+
+### 6.3 Astreinte soutenable, incident et postmortem
+
+Une **astreinte** est une organisation : rotation primaire et secondaire, passation, escalade, accès aux outils, documentation, budget de temps et reconnaissance. Une astreinte soutenable se pilote avec quelques ratios. Pour une équipe de six ingénieurs et quinze pages par semaine, cela fait 2,5 pages par personne et par semaine ; si 30 % tombent hors heures ouvrées, environ 4,5 pages nocturnes ou de week-end pour l'équipe. Si la moitié de ces pages ne conduit à aucune action, le bruit devient un risque : les gens coupent les notifications ou acquittent machinalement. Suivez le nombre de pages par rotation, la part d'alertes actionnables, le délai d'acquittement, le taux d'escalade et le temps passé sur incident. Fixez une cible de qualité, par exemple moins de cinq pages par semaine et plus de 80 % d'alertes actionnables, et corrigez les alertes qui la ratent lors de la revue d'astreinte.
+
+La **passation** est un artefact court et daté : incidents ouverts, silences actifs avec leur expiration, risques connus, changements planifiés, actions de postmortem en retard et liens utiles. « Regarde Slack » n'est pas une passation. Pendant un incident majeur, définissez les rôles : un **commandant d'incident** qui coordonne, décide, timeboxe les hypothèses et protège l'équipe de la pression externe ; un **responsable communication** qui informe les parties prenantes ; des **opérations techniques** qui investiguent et agissent ; un **scribe** qui note la chronologie, les décisions et les pistes écartées. Un canal unique et des mises à jour factuelles à intervalle régulier (impact, services touchés, début, mesures en cours, prochaine mise à jour) évitent les promesses intenables et les doublons d'effort.
+
+Le **postmortem sans blâme** analyse le système. Il contient un résumé, l'impact (utilisateurs, revenus, conformité), la chronologie, les causes contributives, ce qui a bien fonctionné, ce qui a manqué et des actions préventives avec propriétaire et échéance. Les causes contributives sont multiples : un déploiement, une configuration, une alerte manquante, une procédure ambiguë, une dépendance, une charge. Remplacez « X a oublié » par « aucun garde-fou n'a détecté que la nouvelle route n'émettait pas de métrique d'erreur ». Le postmortem sans blâme n'exonère pas de la responsabilité de corriger : la confiance permet de déclarer une erreur tôt, la rigueur impose que les correctifs soient livrés.
+
+Le suivi se mesure : délai médian de clôture des actions, taux d'actions en retard, taux de récidive. Un postmortem dont les actions dorment six mois est un document décoratif. Les actions doivent être vérifiables (ajouter un test de règle d'alerte, publier un runbook testé, activer une analyse canari) et non des intentions. Un incident sans action est un incident qui se reproduira.
+
+### 6.4 Revue d'une alerte et pièges de l'astreinte
+
+La revue d'une alerte se fait avec une grille simple. Quel est le symptôme observé et quel impact utilisateur annonce-t-il ? Qui est propriétaire et qui est réveillé ? Existe-t-il un runbook avec des commandes testées, un dashboard filtré et un critère de résolution ? L'action attendue est-elle claire en moins d'une minute de lecture ? L'alerte s'est-elle déjà déclenchée sans action ? Les seuils et les fenêtres sont-ils justifiés par le budget d'erreur ou par l'historique ? Une alerte qui échoue à plusieurs de ces questions doit être corrigée, déclassée en ticket ou supprimée.
+
+Les pièges de configuration sont fréquents. Un `repeat_interval` trop court noie l'astreinte ; trop long, il laisse une panne sans rappel. Une route trop large placée avant les autres masque les alertes spécifiques. Une inhibition fondée sur un label absent ne s'applique jamais. Un silence sans date de fin reste actif des mois. Un `group_by` trop fin empêche de regrouper les instances d'un même service. Un `group_by` trop large mélange des alertes sans rapport. Un receiver par défaut qui pointe vers une boîte non lue transforme l'alerting en théâtre. Testez les routes et les inhibitions avec des exemples réels avant de déployer.
+
+La culture compte autant que la configuration. Une astreinte qui épuise les équipes produit des erreurs, des départs et une culture de silence. Le droit de dire « cette alerte est mauvaise » doit être explicite, et la revue d'astreinte doit déboucher sur des suppressions ou des corrections. Les pages nocturnes doivent être rares et justifiées par un impact réel. Les alertes de capacité et les tickets se traitent en heures ouvrées, pas à trois heures du matin. Enfin, les runbooks doivent être testés pendant les périodes calmes, pas découverts pendant l'incident.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir des dashboards hiérarchisés qui répondent à une question en quelques secondes.
+- Écrire des alertes actionnables et configurer Alertmanager : routage, groupement, inhibition, silences et modèles.
+- Mettre en place des alertes basées sur les SLO et le burn rate, avec une sévérité justifiée.
+- Organiser l'astreinte, l'escalade, la gestion d'incident, les runbooks et les postmortems.
+- Réaliser le TP 6 : simuler groupement, inhibition, routage et priorisation d'alertes.
+
+**Mise en pratique guidée**
+
+- **6.4 TP 6 : Règles d'alerte et simulation d'astreinte** — simuler le groupement, l'inhibition et le routage d'alertes, puis calculer une priorisation par burn rate.
+
+## 6. La vérification
+
+1. Quels éléments sont obligatoires dans une alerte actionnable ?
+2. Quelle différence entre une alerte de symptôme et une alerte de cause ? Donnez un exemple de chaque.
+3. À quoi servent `group_wait`, `group_interval`, `repeat_interval` et l'inhibition ?
+4. Quels indicateurs utilisez-vous pour mesurer la fatigue d'alerte ?
+5. Pourquoi un postmortem sans blâme est-il plus efficace qu'une recherche de responsable ?
+
+> **À retenir**
+> **Alerter, c'est décider d'interrompre quelqu'un.** Chaque page doit être rare, fiable, actionnable et documentée. Les dashboards servent à comprendre, les alertes à agir, les runbooks à agir vite, et les postmortems à ne pas répéter l'incident.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir des dashboards hiérarchisés qui répondent à une question en quelques secondes.
@@ -261,3 +351,4 @@ for w, ratio in windows.items():
 
 > **À retenir**
 > **Alerter, c'est décider d'interrompre quelqu'un.** Chaque page doit être rare, fiable, actionnable et documentée. Les dashboards servent à comprendre, les alertes à agir, les runbooks à agir vite, et les postmortems à ne pas répéter l'incident.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,22 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce glossaire regroupe les termes employés dans le cours. Les définitions sont volontairement opérationnelles : elles visent à éviter les confusions fréquentes en environnement régulé.
+
+## Parcours du chapitre
+
+- A.1 Identités, accès et gouvernance
+- A.2 Cryptographie et PKI
+- A.3 Gestion des secrets et chiffrement
+- A.4 Identités de charge et SPIRE
+- A.5 OAuth 2.0, OIDC et jetons
+- A.6 Exploitation, audit et incident
+- A.7 Architecture et exploitation Kubernetes
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce glossaire regroupe les termes employés dans le cours. Les définitions sont volontairement opérationnelles : elles visent à éviter les confusions fréquentes en environnement régulé.
 
 ## A.1 Identités, accès et gouvernance
@@ -177,3 +194,4 @@ Ce glossaire regroupe les termes employés dans le cours. Les définitions sont 
 | GitOps | Gestion déclarative des configurations et politiques dans Git, appliquées par un contrôleur avec revue et traçabilité. |
 | Blue/green / canary | Stratégies de déploiement progressif pour tester une rotation ou une version sans impact global. |
 | SLO / error budget | Objectif de niveau de service et marge d'erreur tolérée pour guider les décisions d'exploitation. |
+<!-- DETAIL:FIN -->

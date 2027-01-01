@@ -1,5 +1,115 @@
 # Module 2 : NIC, PCIe, DMA, queues et interruptions
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+Vous savez déjà qu'un paquet « arrive ». En réalité, la carte réseau est une petite usine :
+
+- le **PHY** transforme le signal électrique ou optique en bits ;
+- le **MAC** vérifie la trame, le CRC et les adresses ;
+- le **DMA** écrit le paquet directement dans la RAM, sans le CPU ;
+- le **ring** est un tableau de fiches (*descripteurs*) qui disent « le paquet est là » ;
+- une **IRQ** (ou le polling) prévient le CPU ;
+- **RSS** choisit la file (et donc le cœur) selon un hash des adresses et des ports.
+
+Retenez deux choses : **le paquet est déjà en mémoire avant que le CPU soit prévenu**, et **un flux unique reste sur un seul cœur**. Si le CPU ne vide pas le ring assez vite, la carte jette les paquets suivants : c'est un *drop* souvent invisible pour l'application.
+
+![Ring Rx, buffers et DMA : la carte écrit la trame en RAM et met à jour un descripteur](assets/02-ring-dma.svg)
+
+![RSS, RETA, files et IRQ : un flux reste sur une file et un cœur](assets/03-rss-irq.svg)
+
+## 3. La construction mentale
+
+![Ring de réception, DMA et interruptions](assets/diagrams/ring-rx.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 La carte réseau est un pipeline, pas une prise**
+- **2.2 Rings, descripteurs et drops : le bon dimensionnement**
+- **2.3 RSS, RPS, RFS, XPS et aRFS : qui traite quel flux**
+- **2.4 IRQ, MSI-X, NAPI, coalescing et polling**
+- **2.5 NUMA, PCIe et pièges d'audit**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:numa -->
+
+### 2.1 La carte réseau est un pipeline, pas une prise
+
+La **NIC** (Network Interface Card, carte réseau) moderne est un système à part entière : un émetteur physique (**PHY**) qui sérialise et désérialise les signaux, une logique de trame (**MAC**) qui vérifie le CRC et traite les en-têtes, un moteur de **DMA** (Direct Memory Access, accès direct à la mémoire) qui écrit les données sans passer par le processeur, des **rings** de descripteurs, des filtres, un moteur de répartition et une horloge matérielle. Comprendre ce pipeline est indispensable, car un paquet arrive en mémoire **avant** toute interruption : le temps passé dans le DMA et le ring fait partie de la latence, et les drops matériels sont souvent silencieux pour l'application.
+
+La première étape est la réception physique. Sur un lien 25 Gbit/s, une trame de 64 octets, préambule et intervalle inter-trame inclus, occupe le fil pendant environ `84 × 8 / 25 Gbit/s ≈ 27 ns` ; sur 10 Gbit/s, comptez environ 67 ns. En mode *store-and-forward*, la NIC attend la trame complète avant de la présenter au pipeline ; en *cut-through*, elle commence à transmettre après quelques dizaines d'octets, ce qui réduit la latence sur les gros paquets mais expose aux erreurs de trame. Vient ensuite l'analyse des en-têtes : calcul du hash pour la répartition, filtres (MAC, VLAN, règles ntuple), compteurs, priorité, et éventuellement horodatage matériel.
+
+La troisième étape est le **DMA** vers les buffers en mémoire, accompagné de l'écriture d'un descripteur de complétion. Les écritures PCIe sont dites *posted* : le processeur ne les attend pas, mais leur cohérence est garantie par des barrières et le *writeback* du descripteur. La quatrième étape est le signalement : une interruption **MSI-X** (Message Signaled Interrupts Extended) peut réveiller un cœur par file, ou la NIC peut attendre un délai de regroupement. La cinquième étape, à l'émission, voit l'application remplir un buffer, le pilote construire un descripteur, puis sonner une porte (*doorbell*) pour que la NIC lise les données par DMA et les transmette.
+
+Le **PCIe** (Peripheral Component Interconnect Express) qui relie la NIC au processeur est un lien commuté : chaque transaction a un coût et la bande utile dépend de la génération et de la largeur. Un lien Gen3 x8 offre environ 7,9 Go/s utiles, un Gen4 x16 environ 31,5 Go/s. À 100 Gbit/s plein duplex, soit 12,5 Go/s par direction, il faut au moins du Gen4 x8 ou du Gen5 x4, et le trafic de descripteurs et de *writebacks* s'ajoute aux données. Vérifiez la largeur et la vitesse réellement négociées (`LnkSta` dans `lspci -vv`) plutôt que la capacité théorique du slot, et évitez de partager la même racine PCIe avec un GPU ou du stockage bavard.
+
+### 2.2 Rings, descripteurs et drops : le bon dimensionnement
+
+Un **ring** est un tableau circulaire de **descripteurs**, chacun décrivant un buffer où lire ou écrire un paquet. Deux index gèrent le cycle : un producteur (la NIC en réception, le pilote en émission) et un consommateur (le pilote en réception, la NIC en émission). Un bit de propriété et une porte (*doorbell*) synchronisent les deux côtés. Un descripteur courant fait 16 ou 32 octets ; avec 4 096 entrées, le ring pèse 64 à 128 Ko, ce qui commence à compter pour le cache et la TLB (Translation Lookaside Buffer, cache des traductions d'adresses).
+
+Le dimensionnement du ring est un compromis direct entre **drops** et **latence de file**. Trop petit, le ring se remplit dès qu'une rafale arrive et la NIC jette des paquets : les compteurs `rx_no_buffer_count`, `rx_missed_errors` ou `rx_out_of_buffer` augmentent selon le pilote. Trop grand, le ring stocke des paquets pendant que le processeur les traite, ce qui ajoute de l'attente et masque la congestion : c'est le mécanisme du *bufferbloat*, où des files surdimensionnées transforment une perte franche et visible en latence rampante. Un ring de 4 096 descripteurs de 2 Ko représente 8 Mo ; rempli à moitié à 1,3 Go/s, il contient environ 3 ms de paquets, ce qui est énorme face à un budget de quelques centaines de microsecondes.
+
+Côté réception, les buffers sont souvent séparés des descripteurs. Un MTU (Maximum Transmission Unit, taille maximale d'une unité de transmission) de 1 500 octets tient dans une page de 2 Ko, tandis qu'une trame jumbo de 9 000 octets exige environ 16 Ko ou des buffers composés, ce qui complique le chemin et peut perturber l'horodatage ou l'agrégation. Le **refill** (rendre rapidement les descripteurs consommés au pilote) est critique : un refill trop lent vide le ring et provoque des drops, un refill trop agressif consomme du CPU. Les *page pools* et le recyclage de buffers amortissent ce coût. Avec un **IOMMU** (Input-Output Memory Management Unit, unité de gestion mémoire pour les entrées-sorties), des mappings courts et nombreux remplissent l'IOTLB et provoquent des défauts coûteux ; réutiliser des buffers pré-mappés est souvent plus efficace qu'un réglage de coalescing. Enfin, aligner les rings sur les lignes de cache évite le *false sharing* entre producteur et consommateur.
+
+### 2.3 RSS, RPS, RFS, XPS et aRFS : qui traite quel flux
+
+Quand une NIC a plusieurs files, il faut décider quelle file et quel cœur traitent chaque paquet. **RSS** (Receive Side Scaling) est la mécanique matérielle : la NIC calcule un hash (souvent Toeplitz) sur les en-têtes du paquet, par exemple le quadruplet adresse source, adresse destination, port source, port destination, puis choisit une file via une table d'indirection appelée **RETA**. Un flux TCP ou UDP conserve la même file tant que la table ne change pas, ce qui préserve l'ordre de ses paquets. Vérifiez la table avec `ethtool -x <interface>` et le nombre de files avec `ethtool -l <interface>`. Une RETA biaisée ou un nombre de files inférieur au nombre de cœurs concentre les flux sur quelques cœurs.
+
+**RPS** (Receive Packet Steering) fait le même travail en logiciel lorsque la NIC n'a pas assez de files : le pilote répartit les paquets vers les cœurs via les fichiers `rps_cpus`. RPS coûte une **IPI** (Inter-Processor Interrupt, interruption entre processeurs) et un passage de paquet entre cœurs. C'est utile pour le débit, souvent nuisible pour la latence d'un flux critique ; sur ce type de flux, préférez régler RSS et l'affinité des interruptions plutôt que d'empiler RPS. **RFS** (Receive Flow Steering) oriente RPS vers le cœur qui a traité le flux, ce qui améliore la localité du cache applicatif ; c'est pertinent sur un serveur multi-flux, inutile ou contre-productif sur un flux unique. **aRFS** (accelerated RFS) est la variante matérielle de RFS, dépendante du couple NIC/pilote.
+
+À l'émission, **XPS** (Transmit Packet Steering) choisit la file et le cœur en fonction du socket émetteur, via les fichiers `xps_cpus`. Sur un flux d'ordres, XPS évite qu'un thread du nœud NUMA 0 utilise une file d'émission rattachée au nœud 1. Vérifiez que les tables XPS correspondent aux cœurs réels et ne se recouvrent pas. Un dernier piège est le **hash et sa polarisation** : plusieurs flux peuvent tomber sur la même file par collision, ou parce que leurs quadruplets sont identiques après un NAT (Network Address Translation). Mesurez la distribution par file, pas seulement le total. Si le pilote le permet, une règle ntuple ou *flow director* peut épingler un flux critique, avec un plan de repli si la règle ne s'applique pas.
+
+### 2.4 IRQ, MSI-X, NAPI, coalescing et polling
+
+Chaque file de réception peut disposer d'un vecteur **MSI-X** visible dans `/proc/interrupts` sous des noms comme `eth0-TxRx-0` ou `mlx5_comp0@pci:...`. L'**IRQ** (Interrupt Request, demande d'interruption) est le signal matériel qui réveille un processeur. Trois vérifications s'imposent : l'interruption est-elle dirigée vers le bon cœur (`smp_affinity_list` et affinité effective), ce cœur est-il sur le même nœud NUMA que la NIC et la mémoire, et le taux d'interruptions par seconde est-il compatible avec le budget CPU. Attention à `irqbalance` : ce service déplace périodiquement les interruptions pour équilibrer la charge et peut défaire un placement soigneusement construit en pleine session. Sur un chemin critique, on le désactive ou on le maîtrise, puis on épingle les interruptions à la main et on teste sous charge.
+
+Le regroupement, ou **coalescing** (interrupt coalescing), consiste à attendre plusieurs paquets avant de déclencher une interruption. Il réduit le coût CPU et le nombre d'interruptions, mais ajoute de la latence au premier paquet d'un lot. Sur un flux de trading, on le réduit ou on le désactive sur les files critiques, au prix d'un CPU plus sollicité. La commande `ethtool -c <interface>` montre les paramètres, `ethtool -C` permet de les ajuster. Le **busy polling** (`SO_BUSY_POLL` côté socket, ou polling mode côté pilote) fait tourner un thread ou le noyau qui vérifie les descripteurs sans attendre d'interruption : la latence de réveil baisse, mais un cœur est consommé en permanence et la consommation énergétique grimpe.
+
+Le **NAPI** (New API) alterne interruption et interrogation bornée du ring pour éviter les tempêtes d'interruptions. Une fois réveillé, le noyau traite les paquets dans un budget limité (`net.core.netdev_budget` paquets et `net.core.netdev_budget_usecs` microsecondes). Si le budget est épuisé avant que le ring soit vide, le compteur **time_squeeze** de `/proc/net/softnet_stat` augmente : le cœur ne vide pas les files assez vite. On peut ajuster le budget avec prudence, mais la vraie solution est souvent de réduire la charge par file ou de répartir les flux. Les compteurs `dropped` et `cpu_collision` du même fichier indiquent respectivement des paquets perdus faute de budget et des collisions de traitement.
+
+Un tableau de diagnostic simple relie symptôme et première hypothèse. `rx_out_of_buffer` ou `rx_missed_errors` en hausse évoque un ring trop petit ou un cœur trop lent. `time_squeeze` en hausse évoque un budget NAPI insuffisant ou une rafale. Un CPU à 100 % sur un seul cœur avec les autres presque vides évoque une IRQ ou une RETA mal répartie. Des `tx_dropped` ou `tx_timeout` évoquent un ring d'émission plein ou un nettoyage de complétions trop tardif.
+
+### 2.5 NUMA, PCIe et pièges d'audit
+
+La **NUMA** (Non-Uniform Memory Access) désigne une architecture où chaque processeur accède plus vite à la mémoire de son nœud qu'à celle des autres. La NIC est rattachée à un nœud PCIe, et les accès à la mémoire distante coûtent des dizaines de nanosecondes de plus que la mémoire locale. La règle est simple : la NIC, la file, le cœur qui traite l'interruption, le thread applicatif et les buffers doivent rester sur le même nœud. Vérifiez avec `lstopo`, `numactl -H` et la lecture de `/sys/class/net/<interface>/device/numa_node`. Un placement NUMA incorrect ne provoque pas d'erreur visible, seulement une latence et un jitter accrus.
+
+L'**IOMMU** protège la mémoire des accès DMA arbitraires et rend possible **VFIO** (Virtual Function I/O), l'accès contrôlé à un périphérique depuis l'espace utilisateur. Il ajoute parfois de la latence à cause des traductions et des défauts d'IOTLB, mais on ne le désactive jamais sans analyse de sécurité : sans IOMMU, un pilote ou un périphérique peut lire et écrire n'importe quelle mémoire. Ici encore, mesurez avant et après, et documentez l'exception si elle existe.
+
+Les pièges fréquents de ce module se lisent presque tous dans les deltas : désactiver `irqbalance` sans répartir les IRQ, agrandir les rings pour masquer un CPU trop lent, empiler RPS sur un flux critique, laisser le coalescing par défaut sur une file temps réel, ou oublier de vérifier la largeur PCIe réellement négociée. Lisez `ethtool -S`, `/proc/interrupts` et `/proc/net/softnet_stat` **en variation corrélée au débit** : un drop isolé peut être bénin, un `time_squeeze` qui croît pendant chaque rafale est déjà un incident. Un upgrade de pilote ou de firmware peut renommer les files et déplacer les compteurs : revalidez la configuration après chaque changement.
+
+> **À retenir** : La NIC écrit les paquets en mémoire par DMA avant de réveiller le processeur. Rings, RSS, affinité des IRQ, NAPI et coalescing forment une chaîne où chaque réglage échange latence contre CPU ou débit. Dimensionnez les rings sans créer de bufferbloat, placez flux, IRQ, cœurs et mémoire sur le même nœud NUMA, et lisez les compteurs en deltas corrélés à la charge.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le trajet d'un paquet de la NIC à l'application et le rôle des rings, DMA et interruptions.
+- Configurer RSS, RPS/RFS/XPS, l'affinité des IRQ et le placement NUMA sans créer de goulot.
+- Diagnostiquer les drops, le coalescing excessif et le jitter lié aux interruptions.
+- Réaliser le TP 2 : auditer la répartition des queues et des IRQ et proposer une correction.
+
+**Mise en pratique guidée**
+
+- **2.2 TP 2 : Audit RSS, IRQ et équilibrage** — à partir d'un relevé synthétique, calculer la charge par CPU, détecter un déséquilibre et proposer une nouvelle affinité.
+
+## 6. La vérification
+
+1. Quel est le rôle de RSS, et en quoi diffère-t-il de RPS/RFS ?
+2. Pourquoi le coalescing est-il un compromis débit/latence ?
+3. Quels compteurs regarder pour détecter des drops ?
+4. Pourquoi le placement NUMA d'une NIC et d'un thread compte-t-il ?
+5. Que risque-t-on en désactivant l'IOMMU pour gagner quelques microsecondes ?
+
+> **À retenir**
+> Le chemin NIC est un pipeline de **rings, DMA, IRQ et queues**. Le bon réglage est un placement cohérent : une queue, une IRQ, un cœur et une NUMA, avec des compteurs de drops et une mesure de tail latency.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le trajet d'un paquet de la NIC à l'application et le rôle des rings, DMA et interruptions.
@@ -309,3 +419,4 @@ En incident réel, la séquence est : constater le symptôme (drops, p99, latenc
 
 > **À retenir**
 > Le chemin NIC est un pipeline de **rings, DMA, IRQ et queues**. Le bon réglage est un placement cohérent : une queue, une IRQ, un cœur et une NUMA, avec des compteurs de drops et une mesure de tail latency.
+<!-- DETAIL:FIN -->

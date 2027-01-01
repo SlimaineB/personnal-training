@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : Données, télémétrie et observabilité | IA &amp; AIOps</title>
-<meta name="description" content="Module 2 : Données, télémétrie et observabilité (IA &amp; AIOps) : Durée : 3 h 30 · Prérequis : module 1, Linux et HTTP/JSON · TP associé : TP 1.">
+<meta name="description" content="Module 2 : Données, télémétrie et observabilité (IA &amp; AIOps) : Un diagnostic ne vaut que par la qualité des signaux qui le nourrissent. Ce chapitre montre…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : Données, télémétrie et observabilité | IA &amp; AIOps">
-<meta property="og:description" content="Module 2 : Données, télémétrie et observabilité (IA &amp; AIOps) : Durée : 3 h 30 · Prérequis : module 1, Linux et HTTP/JSON · TP associé : TP 1.">
+<meta property="og:description" content="Module 2 : Données, télémétrie et observabilité (IA &amp; AIOps) : Un diagnostic ne vaut que par la qualité des signaux qui le nourrissent. Ce chapitre montre…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : Données, télémétrie et observabilité | IA &amp; AIOps">
-<meta name="twitter:description" content="Module 2 : Données, télémétrie et observabilité (IA &amp; AIOps) : Durée : 3 h 30 · Prérequis : module 1, Linux et HTTP/JSON · TP associé : TP 1.">
+<meta name="twitter:description" content="Module 2 : Données, télémétrie et observabilité (IA &amp; AIOps) : Un diagnostic ne vaut que par la qualité des signaux qui le nourrissent. Ce chapitre montre…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Données, télémétrie et observabilité", "description": "Module 2 : Données, télémétrie et observabilité (IA & AIOps) : Durée : 3 h 30 · Prérequis : module 1, Linux et HTTP/JSON · TP associé : TP 1.", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "IA & AIOps", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Données, télémétrie et observabilité", "description": "Module 2 : Données, télémétrie et observabilité (IA & AIOps) : Un diagnostic ne vaut que par la qualité des signaux qui le nourrissent. Ce chapitre montre…", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "IA & AIOps", "url": "https://slimaineb.github.io/personnal-training/ia-aiops/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IA & AIOps", "item": "https://slimaineb.github.io/personnal-training/ia-aiops/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : Données, télémétrie et observabilité", "item": "https://slimaineb.github.io/personnal-training/ia-aiops/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IA &amp; AIOps <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,174 +46,317 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations IA pour l&#x27;ingénieur</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-quest-ce-que-lia-en-ingenierie">1.1 Qu&#x27;est-ce que l&#x27;IA en ingénierie ?</a></li>
-<li><a href="module-01.html#12-formuler-un-probleme-mesurable">1.2 Formuler un problème mesurable</a></li>
-<li><a href="module-01.html#13-apprentissage-embeddings-et-llm">1.3 Apprentissage, embeddings et LLM</a></li>
-<li><a href="module-01.html#14-atelier-cadrer-un-cas-dusage-et-definir-une-baseline">1.4 Atelier : Cadrer un cas d&#x27;usage et définir une baseline</a></li>
-<li><a href="module-01.html#15-quiz">1.5 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : Données, télémétrie et observabilité</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-les-signaux-de-lobservabilite">2.1 Les signaux de l&#x27;observabilité</a></li>
-<li><a href="#22-cardinalite-schema-et-qualite">2.2 Cardinalité, schéma et qualité</a></li>
-<li><a href="#23-confidentialite-retention-et-gouvernance-des-donnees">2.3 Confidentialité, rétention et gouvernance des données</a></li>
-<li><a href="#24-tp-1-pipeline-de-telemetrie-reproductible-et-controle-qualite">2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité</a></li>
-<li><a href="#25-quiz">2.5 Quiz</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Détection d&#x27;anomalies et alerting intelligent</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-definir-lanomalie-avant-de-choisir-lalgorithme">3.1 Définir l&#x27;anomalie avant de choisir l&#x27;algorithme</a></li>
-<li><a href="module-03.html#32-methodes-statistiques-robustes">3.2 Méthodes statistiques robustes</a></li>
-<li><a href="module-03.html#33-evaluer-et-exploiter-un-detecteur">3.3 Évaluer et exploiter un détecteur</a></li>
-<li><a href="module-03.html#34-tp-2-detecteur-danomalies-sur-metriques-synthetiques">3.4 TP 2 : Détecteur d&#x27;anomalies sur métriques synthétiques</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Corrélation, topologie et analyse de cause racine</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-topologie-et-graphe-de-services">4.1 Topologie et graphe de services</a></li>
-<li><a href="module-04.html#42-correlation-temporelle-et-causalite">4.2 Corrélation temporelle et causalité</a></li>
-<li><a href="module-04.html#43-llm-et-rca-utile-avec-des-preuves">4.3 LLM et RCA : utile avec des preuves</a></li>
-<li><a href="module-04.html#44-tp-3-analyse-dincident-reproductible-et-rapport-rca">4.4 TP 3 : Analyse d&#x27;incident reproductible et rapport RCA</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : LLM, RAG et agents pour l&#x27;exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-anatomie-dune-application-llm">5.1 Anatomie d&#x27;une application LLM</a></li>
-<li><a href="module-05.html#52-rag-recuperer-avant-de-generer">5.2 RAG : récupérer avant de générer</a></li>
-<li><a href="module-05.html#53-agents-outils-et-mcp">5.3 Agents, outils et MCP</a></li>
-<li><a href="module-05.html#54-tp-4-rag-local-evaluable-avec-citations">5.4 TP 4 : RAG local évaluable avec citations</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-versionner-tout-le-systeme-pas-seulement-le-modele">6.1 Versionner tout le système, pas seulement le modèle</a></li>
-<li><a href="module-06.html#62-strategies-de-deploiement-et-rollback">6.2 Stratégies de déploiement et rollback</a></li>
-<li><a href="module-06.html#63-servir-le-modele-gpu-batching-quantification-et-capacite">6.3 Servir le modèle : GPU, batching, quantification et capacité</a></li>
-<li><a href="module-06.html#64-observabilite-et-derive">6.4 Observabilité et dérive</a></li>
-<li><a href="module-06.html#65-atelier-6-decision-de-canary-et-rollback">6.5 Atelier 6 : Décision de canary et rollback</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Évaluation, confiance et portes de qualité</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-construire-un-jeu-devaluation-credible">7.1 Construire un jeu d&#x27;évaluation crédible</a></li>
-<li><a href="module-07.html#72-metriques-classification-generation-et-securite">7.2 Métriques : classification, génération et sécurité</a></li>
-<li><a href="module-07.html#73-incertitude-portes-de-qualite-et-evaluation-en-ligne">7.3 Incertitude, portes de qualité et évaluation en ligne</a></li>
-<li><a href="module-07.html#74-tp-5-suite-devaluation-et-portes-de-non-regression">7.4 TP 5 : Suite d&#x27;évaluation et portes de non-régression</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Sécurité, confidentialité et IA responsable en exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-modele-de-menace-dun-systeme-dia">8.1 Modèle de menace d&#x27;un système d&#x27;IA</a></li>
-<li><a href="module-08.html#82-confidentialite-donnees-et-conformite">8.2 Confidentialité, données et conformité</a></li>
-<li><a href="module-08.html#83-attaques-rag-et-defenses-en-profondeur">8.3 Attaques RAG et défenses en profondeur</a></li>
-<li><a href="module-08.html#84-atelier-8-threat-model-et-tests-rag-avec-acl">8.4 Atelier 8 : Threat model et tests RAG avec ACL</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Exploitation AIOps : SLO, fiabilité et FinOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-aiops-deux-significations-complementaires">9.1 AIOps : deux significations complémentaires</a></li>
-<li><a href="module-09.html#92-des-slo-adaptes-a-lia">9.2 Des SLO adaptés à l&#x27;IA</a></li>
-<li><a href="module-09.html#93-finops-et-capacite">9.3 FinOps et capacité</a></li>
-<li><a href="module-09.html#94-atelier-9-burn-rate-alerte-et-cout-unitaire">9.4 Atelier 9 : Burn rate, alerte et coût unitaire</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Gouvernance, gestion des risques et conformité des systèmes d&#x27;IA</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-gouvernance-des-roles-et-des-portes-pas-un-document-mort">10.1 Gouvernance : des rôles et des portes, pas un document mort</a></li>
-<li><a href="module-10.html#102-classer-le-risque-et-declencher-les-revues">10.2 Classer le risque et déclencher les revues</a></li>
-<li><a href="module-10.html#103-registre-des-risques-et-preuves">10.3 Registre des risques et preuves</a></li>
-<li><a href="module-10.html#104-tp-6-audit-dun-systeme-ia-dossier-de-risque-et-exercice-dincident">10.4 TP 6 : Audit d&#x27;un système IA, dossier de risque et exercice d&#x27;incident</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IA &amp; AIOps</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-cadrage-et-qualification-dun-usage-ia">B.1 Cadrage et qualification d&#x27;un usage IA</a></li>
-<li><a href="annexe-b.html#b2-securisation-dun-rag-et-dun-agent">B.2 Sécurisation d&#x27;un RAG et d&#x27;un agent</a></li>
-<li><a href="annexe-b.html#b3-evaluation-et-porte-de-non-regression">B.3 Évaluation et porte de non-régression</a></li>
-<li><a href="annexe-b.html#b4-release-canary-et-rollback">B.4 Release, canary et rollback</a></li>
-<li><a href="annexe-b.html#b5-reponse-a-incident-ia-modele">B.5 Réponse à incident IA : modèle</a></li>
-<li><a href="annexe-b.html#b6-system-card-et-registre-des-risques-modele">B.6 System card et registre des risques : modèle</a></li>
-<li><a href="annexe-b.html#b7-tableau-de-bord-aiops-et-finops">B.7 Tableau de bord AIOps et FinOps</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#cadres-de-securite-risques-et-conformite">Cadres de sécurité, risques et conformité</a></li>
-<li><a href="annexe-c.html#sre-observabilite-mlops-et-finops">SRE, observabilité, MLOps et FinOps</a></li>
-<li><a href="annexe-c.html#llm-rag-agents-et-evaluation">LLM, RAG, agents et évaluation</a></li>
-<li><a href="annexe-c.html#securite-des-llm-vie-privee-et-prompt-injection">Sécurité des LLM, vie privée et prompt injection</a></li>
-<li><a href="annexe-c.html#outils-du-cours-et-laboratoires">Outils du cours et laboratoires</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-formules-utiles">D.1 Formules utiles</a></li>
-<li><a href="annexe-d.html#d2-commandes-et-extraits">D.2 Commandes et extraits</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-pipeline-de-telemetrie-reproductible">E.1 TP 1 : Pipeline de télémétrie reproductible</a></li>
-<li><a href="annexe-e.html#e2-tp-2-detecteur-danomalies-saisonnier">E.2 TP 2 : Détecteur d&#x27;anomalies saisonnier</a></li>
-<li><a href="annexe-e.html#e3-tp-3-rca-reproductible-sur-traces">E.3 TP 3 : RCA reproductible sur traces</a></li>
-<li><a href="annexe-e.html#e4-tp-4-rag-local-et-recall2">E.4 TP 4 : RAG local et recall@2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-porte-de-non-regression">E.5 TP 5 : Porte de non-régression</a></li>
-<li><a href="annexe-e.html#e6-atelier-6-canary-et-rollback">E.6 Atelier 6 : Canary et rollback</a></li>
-<li><a href="annexe-e.html#e7-atelier-8-acl-injection-et-invariants">E.7 Atelier 8 : ACL, injection et invariants</a></li>
-<li><a href="annexe-e.html#e8-atelier-9-burn-rate-budget-et-cout">E.8 Atelier 9 : Burn rate, budget et coût</a></li>
-<li><a href="annexe-e.html#e9-tp-6-audit-dossier-de-risque-et-exercice-dincident">E.9 TP 6 : Audit, dossier de risque et exercice d&#x27;incident</a></li>
-<li><a href="annexe-e.html#e10-examen-elements-de-corrige">E.10 Examen : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : ia-aiops</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Données, télémétrie et observabilité</span></p>
-<h1 id="module-2-donnees-telemetrie-et-observabilite">Module 2 : Données, télémétrie et observabilité</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-les-signaux-de-lobservabilite">2.1 Les signaux de l&#x27;observabilité</a></li>
-<li><a href="#22-cardinalite-schema-et-qualite">2.2 Cardinalité, schéma et qualité</a></li>
-<li><a href="#23-confidentialite-retention-et-gouvernance-des-donnees">2.3 Confidentialité, rétention et gouvernance des données</a></li>
-<li><a href="#24-tp-1-pipeline-de-telemetrie-reproductible-et-controle-qualite">2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité</a></li>
-<li><a href="#25-quiz">2.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Données, télémétrie et observabilité</span></p>
+    <h1>Module 2 : Données, télémétrie et observabilité</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Un diagnostic ne vaut que par la qualité des signaux qui le nourrissent. Ce chapitre montre comment distinguer métriques, logs et traces, maîtriser la cardinalité, fiabiliser un pipeline de télémétrie et intégrer confidentialité et gouvernance dès la collecte.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : métriques, logs et traces répondent à des questions différentes ; bornez la cardinalité, agrégez avant de calculer les quantiles, normalisez et documentez le pipeline, et traitez confidentialité, rétention et qualité dès la collecte.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-donnees-telemetrie-observabilite.svg" alt="Carte du chapitre : Module 2 : Données, télémétrie et observabilité" loading="lazy"><figcaption>Carte du chapitre : Module 2 : Données, télémétrie et observabilité</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 Trois signaux, trois usages complémentaires</strong></li>
+<li><strong>2.2 La cardinalité, cet impôt invisible</strong></li>
+<li><strong>2.3 Types de métriques et calcul des quantiles</strong></li>
+<li><strong>2.4 Un pipeline reproductible, de la collecte à la rétention</strong></li>
+<li><strong>2.5 Les pièges d'un pipeline mal maîtrisé</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--21-trois-signaux-trois-usages-complémentaires">2.1 Trois signaux, trois usages complémentaires</h3>
+<p>Une <strong>métrique</strong> est une valeur numérique horodatée, généralement agrégée (CPU, latence, nombre de requêtes). Un <strong>log</strong> est un événement horodaté accompagné d'un message et de champs structurés. Une <strong>trace</strong> représente le parcours d'une requête à travers plusieurs services ; elle est composée de <strong>spans</strong>, chacun décrivant une opération avec un identifiant, un parent, une durée et des attributs. Les métriques sont peu coûteuses à agréger mais perdent le détail individuel ; les logs conservent le contexte mais pèsent sur le stockage et l'indexation ; les traces relient les étapes d'une requête mais doivent souvent être échantillonnées.</p>
+<p>Une analogie simple est celle du système de santé d'une ville : les métriques sont les compteurs (température moyenne, nombre de passages aux urgences), les logs sont les fiches de chaque patient, et les traces sont le parcours d'un patient d'un service à l'autre. Aucun de ces outils ne suffit seul. Une hausse de latence moyenne sans trace ne dit pas quel service a ralenti ; une trace isolée sans métrique ne dit pas si le phénomène est massif ou marginal.</p>
+<p>Il faut y ajouter les <strong>événements de changement</strong> : déploiement, modification de configuration, renouvellement de certificat, montée de charge, incident déclaré. Sans eux, on corrèle des symptômes sans identifier de cause candidate. Les attributs doivent suivre des conventions stables (nom du service, environnement, route, région, statut) pour que les signaux restent joignables entre eux. Enfin, un écart entre <strong>temps événement</strong> (heure de production) et <strong>temps d'ingestion</strong> (heure de réception) révèle une file saturée, un exportateur bloqué ou une horloge décalée : ce contrôle de qualité élémentaire évite des corrélations fausses.</p>
+<h3 id="module-02--22-la-cardinalité-cet-impôt-invisible">2.2 La cardinalité, cet impôt invisible</h3>
+<p>La <strong>cardinalité</strong> d'une métrique est le nombre de combinaisons de valeurs de ses labels. Elle se multiplie : un service, vingt routes, cinq codes de statut et trois régions donnent déjà 300 séries par métrique ; ajouter un label <code>user_id</code> à un million de valeurs fait exploser ce nombre à 300 millions de séries possibles. Chaque série consomme mémoire, index et temps de requête, et la facture monte sans que la valeur du tableau de bord augmente.</p>
+<p>La bonne pratique consiste à choisir des dimensions agrégées et stables : service, endpoint normalisé, méthode HTTP, code de statut, région, version. Les identifiants utiles au diagnostic (<code>user_id</code>, <code>trace_id</code>, <code>request_id</code>) doivent aller dans les logs ou les traces, où ils sont interrogeables ponctuellement. Les <strong>exemplars</strong> permettent de relier un bucket d'histogramme à un <code>trace_id</code> sans transformer ce dernier en label de métrique. Pour les URL, on normalise les paramètres variables (<code>/orders/123</code> devient <code>/orders/{id}</code>) afin qu'un identifiant ne crée pas une nouvelle série à chaque requête.</p>
+<p>Un exemple chiffré montre l'enjeu : si <code>user_id</code> produit 28 valeurs distinctes sur 29 lignes d'un petit jeu de test, le taux de séries uniques frôle 100 %, ce qui annonce une explosion en production. Les contrôles de cardinalité doivent être automatisés : compter les valeurs uniques par label, alerter sur les labels à forte croissance et refuser en amont les hautes cardinalités dans les métriques. Les logs acceptent davantage de dimensions, mais leur schéma et leur volume doivent aussi être gouvernés.</p>
+<h3 id="module-02--23-types-de-métriques-et-calcul-des-quantiles">2.3 Types de métriques et calcul des quantiles</h3>
+<p>Le type d'une métrique détermine les calculs corrects. Un <strong>compteur</strong> ne fait que croître : on l'interroge avec <code>rate</code> ou <code>increase</code>, en tenant compte des remises à zéro au redémarrage. Une <strong>jauge</strong> représente une valeur instantanée (température, profondeur de file) : on peut la moyenner dans le temps, mais pas la traiter comme un compteur. Un <strong>histogramme</strong> stocke des compteurs par seau, plus une somme et un comptage ; il permet d'agréger plusieurs instances en fusionnant les seaux avant de calculer un quantile. Un <strong>summary</strong> ou un p95 pré-calculé ne s'additionne pas et ne se moyenne pas.</p>
+<p>Ce point est une source classique d'erreur. Deux instances affichent un p95 de 100 ms et 500 ms : la moyenne des p95 vaut 300 ms, mais le p95 global dépend des volumes et des distributions. Si l'instance lente traite l'essentiel du trafic, le p95 global peut approcher 500 ms. Il faut donc conserver les seaux ou les séries brutes et calculer le quantile après agrégation. Un tableau de bord qui moyenne des quantiles affiche un chiffre rassurant et faux.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Exemple</th>
+<th>Opération adaptée</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compteur</td>
+<td><code>http_requests_total</code></td>
+<td><code>rate</code>, <code>increase</code></td>
+<td>Remises à zéro, valeurs négatives</td>
+</tr>
+<tr>
+<td>Jauge</td>
+<td><code>queue_depth</code></td>
+<td>Moyenne, min, max</td>
+<td>Confondre instantané et débit</td>
+</tr>
+<tr>
+<td>Histogramme</td>
+<td><code>request_duration_seconds</code></td>
+<td>Fusion des seaux puis quantile</td>
+<td>Quantile par seau mal choisi</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>p95 pré-calculé</td>
+<td>Lecture locale</td>
+<td>Agrégation impossible</td>
+</tr>
+</tbody>
+</table>
+<p>La qualité des séries compte autant que leur type : une valeur <code>NaN</code> contamine un z-score, un doublon fausse une moyenne ou un p95, un trou de collecte rend suspect un pic voisin. Avant d'analyser, il faut dédupliquer sur une clé stable, traiter les valeurs manquantes de façon explicite et conserver la provenance des points. Un pipeline doit savoir expliquer ce qu'il a rejeté, corrigé ou retardé.</p>
+<h3 id="module-02--24-un-pipeline-reproductible-de-la-collecte-à-la-rétention">2.4 Un pipeline reproductible, de la collecte à la rétention</h3>
+<p><strong>OpenTelemetry</strong> (OTel) fournit un SDK, un protocole (OTLP) et un collecteur standard. Un collecteur enchaîne des <code>receivers</code> (ce qui entre), des <code>processors</code> (batch, masquage, filtrage, échantillonnage, routage) et des <code>exporters</code> (ce qui sort vers une base de métriques, un stockage de traces ou un index de logs). Cette standardisation facilite l'interopérabilité mais ne garantit pas la qualité des données : les contrôles restent à chaque étage.</p>
+<p>L'<strong>échantillonnage</strong> mérite une décision explicite. L'échantillonnage en tête décide avant de voir la trace complète : il est peu coûteux mais aveugle aux erreurs rares. L'échantillonnage en queue attend la fin de la trace pour conserver en priorité les erreurs et les latences élevées : il améliore la valeur du diagnostic mais exige un tampon mémoire et une politique claire. Un bon pipeline combine souvent un échantillonnage de base et une conservation prioritaire des traces anormales.</p>
+<p>La <strong>confidentialité</strong> et la <strong>gouvernance</strong> commencent dès la collecte. On n'ingère pas de secrets ni de mots de passe dans les logs, on minimise les données personnelles, on masque les champs sensibles avant export, on limite la rétention et on contrôle les accès. Un <strong>watermark</strong> indique à partir de quand une fenêtre temporelle est jugée complète ; les événements tardifs doivent être comptés ou rejetés selon une règle écrite, pas ignorés silencieusement. La <strong>déduplication</strong> s'appuie sur une clé stable suffisamment fine pour ne pas fusionner deux événements légitimes. Enfin, la <strong>provenance</strong> (source, transformations, stockage) permet de distinguer une panne applicative d'un changement de pipeline.</p>
+<h3 id="module-02--25-les-pièges-dun-pipeline-mal-maîtrisé">2.5 Les pièges d'un pipeline mal maîtrisé</h3>
+<p>Un pipeline qui ingère tout sans contrôle devient rapidement un coût et un risque. Les erreurs fréquentes sont : mettre un identifiant unique en label de métrique, oublier de normaliser les routes, laisser des données personnelles dans les logs, moyenner des quantiles, ignorer les trous et les doublons, ou saturer le collecteur jusqu'à créer une perte de télémétrie pendant l'incident même qu'on cherchait à observer. Ce dernier point est critique : la télémétrie doit être dimensionnée pour les pics, car c'est au moment où tout va mal qu'elle est la plus sollicitée.</p>
+<p>Un contrôle qualité utile consiste à mesurer, pour chaque flux, le volume attendu, le volume reçu, le taux de rejets, la latence d'ingestion et la fraîcheur des données. Ces indicateurs se surveillent comme un service : une alerte sur la télémétrie manquante vaut souvent mieux qu'une alerte sur une métrique isolée. Une checklist courte avant mise en production (horloge UTC, unités, labels bornés, PII masquée, rétention définie, provenance conservée, capacité du collecteur testée) évite la majorité des incidents de données.</p>
+<p>Une bonne pratique consiste à traiter le pipeline de télémétrie comme un service à part entière. On surveille son débit d'ingestion, son taux de rejet, sa latence de bout en bout, la fraîcheur des derniers points et la saturation de ses collecteurs. Un pipeline en surcharge peut perdre précisément les signaux de l'incident en cours ; prévoyez de la marge, des files bornées et une alerte sur la télémétrie manquante. Documentez aussi les transformations appliquées (masquage, filtrage, échantillonnage) pour qu'un chiffre affiché puisse être relié à sa source.</p>
+<table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Question posée</th>
+<th>Signal d'alerte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fraîcheur</td>
+<td>Quand le dernier point est-il arrivé ?</td>
+<td>Retard supérieur à deux pas de collecte</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>Reçoit-on le débit attendu par service ?</td>
+<td>Chute soudaine ou absence de logs</td>
+</tr>
+<tr>
+<td>Rejets</td>
+<td>Combien d'événements sont écartés et pourquoi ?</td>
+<td>Taux de rejet anormal ou silencieux</td>
+</tr>
+<tr>
+<td>Cardinalité</td>
+<td>Combien de valeurs uniques par label ?</td>
+<td>Croissance rapide d'un label</td>
+</tr>
+<tr>
+<td>Sensibilité</td>
+<td>Des secrets ou des PII partent-ils ?</td>
+<td>Détection DLP ou audit de schéma</td>
+</tr>
+</tbody>
+</table>
+<p>Testez le pipeline avec des données dégradées : horodatage en heure locale, doublon, valeur manquante, route non normalisée, pic de volume. Un système qui ne sait pas expliquer ce qu'il a rejeté ou corrigé n'est pas observable ; il donne seulement l'illusion de la visibilité.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir une télémétrie exploitable par l'IA : métriques, logs, traces et événements de changement.</li>
+<li>Comprendre OpenTelemetry, le rôle du collecteur, l'échantillonnage, la cardinalité et le coût de stockage.</li>
+<li>Définir et contrôler la qualité des données : fraîcheur, complétude, doublons, horloges, schéma, cohérence de labels.</li>
+<li>Intégrer la confidentialité et la rétention dès la conception (minimisation, PII, isolation multi-tenant, chiffrement).</li>
+<li>Construire un jeu de données reproductible pour l'AIOps et distinguer télémétrie et vérité terrain.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité</strong> — générer un jeu de télémétrie synthétique réaliste, détecter les défauts et calculer un indicateur fiable.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle différence entre métrique, log et trace pour le diagnostic d'une latence élevée ?</li>
+<li>Pourquoi mettre <code>request_id</code> en label Prometheus est-il problématique ? Où le placer ?</li>
+<li>Que signifie une livraison « au moins une fois » pour un pipeline de logs, et comment la rendre idempotente ?</li>
+<li>Pourquoi faut-il conserver les événements de déploiement dans la télémétrie AIOps ?</li>
+<li>Pourquoi masquer les en-têtes <code>Authorization</code> dans le collecteur ne suffit-il pas à protéger les secrets ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>La métrique montre une tendance agrégée et alerte, le log donne le détail d'un événement (message, exception), la trace montre le chemin et le temps passé par chaque span/service. On combine : métrique pour détecter, trace pour localiser, log pour expliquer.</li>
+<li>Chaque <code>request_id</code> crée une série distincte : explosion de cardinalité, stockage, mémoire et requêtes. Placez-le dans les logs/traces ou dans un champ d'exemplaire, pas dans les labels d'une métrique.</li>
+<li>Le producteur/collecteur peut renvoyer un lot après un échec, créant des doublons. Rendez l'ingestion idempotente avec une clé stable (<code>event_id</code>, <code>trace_id</code>+<code>span_id</code>, hash du log) et une déduplication côté stockage, ou acceptez les doublons avec une politique de comptage explicite.</li>
+<li>Parce qu'un symptôme (latence, erreur) suit souvent un déploiement, un changement de configuration, de certificat ou de route. Sans ces événements, la corrélation est incomplète et la cause probable reste invisible.</li>
+<li>Parce que le secret peut apparaître dans un message libre, une URL, un stack trace, un corps de requête ou un champ custom ; le masquage doit couvrir tous les chemins, être testé, et idéalement le secret ne doit jamais être collecté.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Métriques pour détecter, traces pour localiser, logs pour expliquer, changements pour corréler.</strong></li>
+<li><strong>La cardinalité et les horloges déterminent la qualité</strong> : labels bornés, UTC, déduplication, contrôle des trous.</li>
+<li><strong>La minimisation et la rétention se conçoivent dès la collecte</strong> ; ne collectez pas ce que vous ne pouvez pas protéger.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir une télémétrie exploitable par l'IA : métriques, logs, traces et événements de changement.</li>
@@ -223,10 +367,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : module 1, Linux et HTTP/JSON · <strong>TP associé</strong> : TP 1.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
+<h4 id="module-02--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : module 1, savoir lire du JSON et un fichier YAML, comprendre HTTP (en-têtes, codes) et une série temporelle simple.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -311,7 +455,7 @@
 <td>Se conçoivent dès la collecte, pas après l'incident</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>La <strong>cardinalité</strong> (<code>service × route × statut × région</code>) se calcule comme un produit ; ajouter un label <code>user_id</code> à 1 000 valeurs multiplie le nombre de séries par 1 000.</p>
 <p>L'observabilité repose sur des <strong>signaux</strong> : métriques (séries temporelles), logs (événements), traces (parcours distribués) et parfois profils ou événements métier. Une métrique est peu coûteuse à agréger mais perd le détail ; un log garde le contexte mais coûte cher en stockage et en indexation ; une trace relie les étapes d'une requête mais doit être échantillonnée. La qualité et la cohérence de ces signaux comptent plus que leur volume : un mauvais horodatage, un schéma instable ou une étiquette incohérente rendent les analyses fausses.</p>
 <p>La <strong>cardinalité</strong> est le nombre de combinaisons d'étiquettes d'une métrique. Mettre <code>user_id</code>, <code>trace_id</code> ou un chemin d'URL non normalisé dans une métrique peut créer des millions de séries et faire exploser la mémoire et le coût. Il faut choisir des dimensions agrégées (service, endpoint, code, région), stocker le détail dans les logs ou traces, et normaliser les valeurs. Les <strong>labels</strong> d'une trace ou d'un log doivent suivre des conventions (OpenTelemetry, noms de services, environnements) pour permettre la corrélation.</p>
@@ -335,7 +479,7 @@ Points de contrôle à chaque flèche : format, horloge UTC, unités, cardinalit
 latence d'ingestion, rejets, doublons, données sensibles, rétention.
 </code></pre>
 <p>La qualité d'un diagnostic dépend moins du volume que de la cohérence de ce flux : un signal sans provenance ou avec une horloge fausse contamine tout ce qui le consomme.</p>
-<h2 id="21-les-signaux-de-lobservabilite">2.1 Les signaux de l'observabilité</h2>
+<h3 id="module-02--detail--21-les-signaux-de-lobservabilité">2.1 Les signaux de l'observabilité</h3>
 <p>Un système AIOps consomme quatre familles de signaux :</p>
 <ol>
 <li><strong>Métriques</strong> : séries temporelles numériques (<code>http_requests_total</code>, <code>http_request_duration_seconds_bucket</code>, <code>node_memory_working_set_bytes</code>). Compactes, adaptées aux tendances, seuils et prévisions, mais pauvres en contexte.</li>
@@ -388,7 +532,7 @@ service:
 <li><strong>Résultat attendu</strong> : les métriques arrivent au backend métriques sans les attributs supprimés ; les traces arrivent à Tempo/Jaeger avec les attributs sensibles retirés. Le YAML ne prouve pas que le masquage est complet : il faut un test avec de faux secrets dans les logs et traces.</li>
 </ul>
 <p><strong>Échantillonnage</strong> : tracer 100 % d'un fort trafic est souvent trop coûteux. Échantillonnez par probabilité (tête), par queue selon les erreurs/latences, ou par trace complète pour les incidents ; conservez toujours les compteurs exacts dans les métriques et les logs critiques. Un échantillonnage tête trop agressif peut faire disparaître justement la requête lente ; combinez avec des règles de rétention et des déclencheurs.</p>
-<h3 id="211-types-de-metriques-et-pieges-dagregation">2.1.1 Types de métriques et pièges d'agrégation</h3>
+<h4 id="module-02--detail--211-types-de-métriques-et-pièges-dagrégation">2.1.1 Types de métriques et pièges d'agrégation</h4>
 <p>Le type d'une métrique détermine les requêtes correctes. Un <strong>compteur</strong> (<code>http_requests_total</code>) ne fait qu'augmenter : on l'interroge par <code>rate</code>/<code>increase</code>, en tenant compte des remises à zéro au redémarrage, sinon un redémarrage ressemble à une chute de trafic ou à une valeur négative. Une <strong>jauge</strong> (<code>temperature</code>, <code>queue_depth</code>, <code>working_set_bytes</code>) représente une valeur instantanée : on peut la moyenner dans le temps, mais pas la dériver comme un compteur. Un <strong>histogramme</strong> stocke des compteurs par seau (<code>_bucket</code>) plus <code>_sum</code> et <code>_count</code> ; il permet d'agréger plusieurs instances en fusionnant les seaux avant de calculer le quantile, mais un quantile déjà calculé (<strong>summary</strong> ou p95 pré-calculé) ne s'additionne pas et ne se moyenne pas. Deux instances dont les p95 valent 100 ms et 500 ms ne donnent pas un p95 global de 300 ms : le résultat dépend du volume et de la forme des distributions.</p>
 <pre><code class="language-python">def p95(xs):
     xs = sorted(xs)
@@ -399,7 +543,7 @@ slow = [500] * 95 + [510] * 5
 print(p95(fast), p95(slow), round((p95(fast) + p95(slow)) / 2, 1), p95(fast + slow))
 </code></pre>
 <p>Dans cet exemple, la moyenne des p95 donne 300 ms alors que le p95 global vaut 500 ms. Pour un tableau de bord fiable, conservez les seaux ou les séries brutes et agrégez avant de calculer le quantile ; pour un benchmark de modèle ou d'API, calculez le quantile sur l'ensemble des requêtes de la fenêtre. Les <strong>exemplaires</strong> (<em>exemplars</em>) relient une mesure agrégée à un <code>trace_id</code> : ils permettent de retrouver une requête lente sans transformer <code>trace_id</code> en label de métrique.</p>
-<h2 id="22-cardinalite-schema-et-qualite">2.2 Cardinalité, schéma et qualité</h2>
+<h3 id="module-02--detail--22-cardinalité-schéma-et-qualité">2.2 Cardinalité, schéma et qualité</h3>
 <p>La <strong>cardinalité</strong> est le nombre de combinaisons de labels. Mettre <code>user_id</code>, <code>request_id</code>, <code>email</code>, <code>URL complète</code> ou <code>message d'erreur</code> en label de métrique explose le nombre de séries, le stockage et la latence des requêtes. Les identifiants vont dans les traces/logs (avec contrôle d'accès) ou dans des exemplaires, pas dans les labels de métriques. Utilisez des labels bornés (<code>service</code>, <code>route</code> normalisée, <code>status_class</code>, <code>region</code>, <code>environment</code>), des histogrammes et des agrégations.</p>
 <p><strong>Exemple chiffré</strong> : une métrique <code>http_requests_total</code> avec 10 services, 20 routes, 5 classes de statut et 30 régions produit <code>10 × 20 × 5 × 30 = 30 000</code> séries. Ajouter un label <code>user_id</code> avec 5 000 utilisateurs porterait le total à 150 millions de séries : le serveur meurt bien avant. <strong>Analogie</strong> : le label est une clé d'index ; mettre un identifiant unique dans une clé d'index revient à créer un dossier par courrier au lieu d'un dossier par service. <strong>Erreur fréquente</strong> : normaliser la route (<code>/users/:id</code>) mais laisser un identifiant dans une query string ou un nom de pod recréé à chaque déploiement. <strong>Lien diagnostic</strong> : si la mémoire Prometheus croît sans hausse de trafic, cherchez d'abord un label qui a gagné des valeurs uniques récentes.</p>
 <p>Un <strong>schéma</strong> minimal de télémétrie doit définir : noms et types des champs, unités (secondes, octets, millisecondes), sémantique des codes (HTTP, gRPC), fuseau et format temporel (UTC, RFC 3339), identifiants de corrélation (<code>trace_id</code>, <code>span_id</code>, <code>request_id</code>), niveau de sensibilité et politique de rétention. Documentez les <code>resource attributes</code> et appliquez un schéma validé à l'ingestion ; un champ libre <code>message</code> est nécessaire pour les logs, mais les champs structurés doivent être préférés pour les filtres et les modèles.</p>
@@ -413,16 +557,16 @@ print(p95(fast), p95(slow), round((p95(fast) + p95(slow)) / 2, 1), p95(fast + sl
 <li><strong>dérive</strong> : changement de distribution des valeurs, des routes, des versions ou des volumes.</li>
 </ul>
 <p>Les <strong>horloges</strong> sont critiques : sans NTP/PTP, les traces et les logs ne se corrèlent pas. Stockez l'horodatage de l'événement et l'horodatage d'ingestion ; en cas de décalage, préférez l'horodatage source pour la chronologie et signalez l'écart. Ne mélangez pas les unités (ms vs s) : c'est l'une des causes les plus fréquentes de faux pics dans les détecteurs.</p>
-<h3 id="221-temps-evenement-retard-et-deduplication">2.2.1 Temps événement, retard et déduplication</h3>
+<h4 id="module-02--detail--221-temps-événement-retard-et-déduplication">2.2.1 Temps événement, retard et déduplication</h4>
 <p>Distinguez le <strong>temps événement</strong> (quand la chose s'est produite, sur l'hôte source) du <strong>temps d'ingestion</strong> (quand le backend l'a reçue). Un retard de 20 minutes peut venir d'un exportateur qui accumule, d'une file saturée ou d'une horloge décalée ; sans les deux timestamps, on ne sait pas si l'incident est ancien ou si la télémétrie est en panne. Un agrégateur par fenêtres utilise un <strong>watermark</strong> (par exemple « je considère la fenêtre 10:00–10:05 complète après 10:07 ») : les événements plus tardifs sont soit gardés en tampon, soit comptés à part, soit rejetés. Si vous ignorez les rejets, un retard réseau se transforme en trou dans la courbe puis en faux pic quand le lot arrive.</p>
 <p>La livraison « au moins une fois » impose une <strong>clé de déduplication</strong> stable (<code>event_id</code>, ou <code>trace_id</code> + <code>span_id</code> + rôle) appliquée à l'ingestion ou au stockage. Un lot rejoué après erreur d'export double sinon les compteurs et les coûts. À l'inverse, une déduplication trop agressive sur un couple service + timestamp peut fusionner deux événements légitimes simultanés. En cas de trou suspect, vérifiez dans l'ordre l'horloge source, le <code>ingest_lag</code>, la file et les rejets du collecteur, les redémarrages d'exportateur, puis seulement le système observé.</p>
-<h2 id="23-confidentialite-retention-et-gouvernance-des-donnees">2.3 Confidentialité, rétention et gouvernance des données</h2>
+<h3 id="module-02--detail--23-confidentialité-rétention-et-gouvernance-des-données">2.3 Confidentialité, rétention et gouvernance des données</h3>
 <p>La télémétrie contient souvent des données personnelles ou secrètes : URL avec paramètres, en-têtes <code>Authorization</code>, cookies, e-mails, identifiants clients, contenu de tickets, chemins de fichiers. Appliquez la <strong>minimisation</strong> dès la collecte : ne collectez pas ce qui n'est pas nécessaire, masquez ou hachez les identifiants, supprimez les en-têtes sensibles dans le collecteur, séparez les environnements et les tenants. Le masquage naïf par regex ne suffit pas : un jeton peut apparaître dans un message libre, un stack trace ou une URL encodée.</p>
 <p>Définissez une <strong>politique de rétention</strong> par signal : métriques agrégées 13 mois, traces détaillées 7 à 30 jours, logs d'audit plus longtemps, captures d'incident isolées et chiffrées. Le coût du stockage et la conformité (RGPD, secteur, contrats) imposent des durées et des accès différenciés. Chiffrez au repos et en transit, limitez les rôles, journalisez les accès aux données sensibles, et documentez les flux (qui envoie quoi à quel fournisseur de modèle). Pour les modèles hébergés hors de votre infrastructure, vérifiez la localisation, la rétention et l'usage des données par le fournisseur ; ne faites pas passer de secrets dans un prompt.</p>
-<h3 id="231-provenance-et-diagnostic-du-pipeline">2.3.1 Provenance et diagnostic du pipeline</h3>
+<h4 id="module-02--detail--231-provenance-et-diagnostic-du-pipeline">2.3.1 Provenance et diagnostic du pipeline</h4>
 <p>Chaque enregistrement doit pouvoir répondre à « d'où vient cette valeur et quelles transformations a-t-elle subies ? ». Conservez au minimum la source, le tenant, l'environnement, la version du collecteur et de la configuration, le timestamp d'origine, le timestamp d'ingestion et un indicateur de traitement (masqué, échantillonné, agrégé). Cette <strong>provenance</strong> n'est pas du remplissage : le jour où une alerte change de comportement, elle permet de distinguer une dérive du système d'un changement de pipeline, d'un nouveau nom de route ou d'une règle de masquage déployée la veille. Les transformations doivent être versionnées comme du code et testées sur un corpus de télémétrie contenant des secrets, des identifiants personnels, des entrées malformées et des unités incohérentes.</p>
 <p>Les modes de défaillance du pipeline se diagnostiquent par les métriques du pipeline lui-même, pas par celles de l'application : taux de dépassement du <code>memory_limiter</code>, lots rejetés par l'exportateur, taille de file, latence d'ingestion, taux de doublons, erreurs de validation de schéma, nombre de champs masqués. Un collecteur qui perd 5 % de ses lots crée des trous que les détecteurs interpréteront comme des baisses de trafic ; un exportateur qui rejoue des lots crée des doubles comptages ; un renommage de label casse silencieusement les jointures et les tableaux de bord. Ajoutez un contrôle de cohérence (<code>sum(rate)</code> par service ≈ volume du load balancer) et une alerte sur le pipeline lui-même avant de faire confiance aux analyses IA qui le consomment.</p>
-<h2 id="24-tp-1-pipeline-de-telemetrie-reproductible-et-controle-qualite">2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité</h2>
+<h3 id="module-02--detail--24-tp-1--pipeline-de-télémétrie-reproductible-et-contrôle-qualité">2.4 TP 1 : Pipeline de télémétrie reproductible et contrôle qualité</h3>
 <p><strong>Objectif</strong> : générer un jeu de télémétrie synthétique réaliste, détecter les défauts et calculer un indicateur fiable.</p>
 <ol>
 <li>Écrivez <code>/tmp/telemetry_lab.py</code> avec le code ci-dessous. Il crée 30 points de métrique (5 min d'intervalle) avec un trou, un doublon, une valeur nulle, un désordre temporel et un label à forte cardinalité.</li>
@@ -512,7 +656,7 @@ print({&quot;lignes&quot;: len(rows), &quot;doublons&quot;: len(dups), &quot;val
 </ol>
 <p><strong>Résultat attendu</strong> : <code>doublons=1</code>, <code>valides=29</code>, au moins un trou/écart anormal (3 écarts &gt; 6 min, dont l'effet du point décalé), <code>desequences=1</code>, une valeur nulle exclue, <code>p95_ms=152.0</code>, <code>max_labels_uniques=28</code> (28 valeurs distinctes de <code>user_id</code> sur 29 lignes valides) et <code>labels_sensibles=['user_id']</code>. Le p95 ne doit pas être calculé sur les <code>None</code> ni sur les doublons ; après nettoyage, comparez les valeurs et notez que dédupliquer change le poids des mesures. Un point décalé peut créer un faux trou et un faux pic : triez et dédupliquez avant de calculer les intervalles.</p>
 <p><strong>Critères de réussite</strong> : vous savez expliquer pourquoi <code>user_id</code> ne doit pas devenir un label métrique, comment un doublon fausse une moyenne/p95, pourquoi un trou rend une détection de pic suspecte, et quelle métadonnée de provenance vous conserveriez pour auditer le pipeline. Nettoyez <code>/tmp/telemetry_lab.*</code> à la fin si vous le souhaitez.</p>
-<h2 id="25-quiz">2.5 Quiz</h2>
+<h3 id="module-02--detail--25-quiz">2.5 Quiz</h3>
 <ol>
 <li>Quelle différence entre métrique, log et trace pour le diagnostic d'une latence élevée ?</li>
 <li>Pourquoi mettre <code>request_id</code> en label Prometheus est-il problématique ? Où le placer ?</li>
@@ -520,17 +664,15 @@ print({&quot;lignes&quot;: len(rows), &quot;doublons&quot;: len(dups), &quot;val
 <li>Pourquoi faut-il conserver les événements de déploiement dans la télémétrie AIOps ?</li>
 <li>Pourquoi masquer les en-têtes <code>Authorization</code> dans le collecteur ne suffit-il pas à protéger les secrets ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. La métrique montre une tendance agrégée et alerte, le log donne le détail d'un événement (message, exception), la trace montre le chemin et le temps passé par chaque span/service. On combine : métrique pour détecter, trace pour localiser, log pour expliquer.
-2. Chaque `request_id` crée une série distincte : explosion de cardinalité, stockage, mémoire et requêtes. Placez-le dans les logs/traces ou dans un champ d'exemplaire, pas dans les labels d'une métrique.
-3. Le producteur/collecteur peut renvoyer un lot après un échec, créant des doublons. Rendez l'ingestion idempotente avec une clé stable (`event_id`, `trace_id`+`span_id`, hash du log) et une déduplication côté stockage, ou acceptez les doublons avec une politique de comptage explicite.
-4. Parce qu'un symptôme (latence, erreur) suit souvent un déploiement, un changement de configuration, de certificat ou de route. Sans ces événements, la corrélation est incomplète et la cause probable reste invisible.
-5. Parce que le secret peut apparaître dans un message libre, une URL, un stack trace, un corps de requête ou un champ custom ; le masquage doit couvrir tous les chemins, être testé, et idéalement le secret ne doit jamais être collecté.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>La métrique montre une tendance agrégée et alerte, le log donne le détail d'un événement (message, exception), la trace montre le chemin et le temps passé par chaque span/service. On combine : métrique pour détecter, trace pour localiser, log pour expliquer.</li>
+<li>Chaque <code>request_id</code> crée une série distincte : explosion de cardinalité, stockage, mémoire et requêtes. Placez-le dans les logs/traces ou dans un champ d'exemplaire, pas dans les labels d'une métrique.</li>
+<li>Le producteur/collecteur peut renvoyer un lot après un échec, créant des doublons. Rendez l'ingestion idempotente avec une clé stable (<code>event_id</code>, <code>trace_id</code>+<code>span_id</code>, hash du log) et une déduplication côté stockage, ou acceptez les doublons avec une politique de comptage explicite.</li>
+<li>Parce qu'un symptôme (latence, erreur) suit souvent un déploiement, un changement de configuration, de certificat ou de route. Sans ces événements, la corrélation est incomplète et la cause probable reste invisible.</li>
+<li>Parce que le secret peut apparaître dans un message libre, une URL, un stack trace, un corps de requête ou un champ custom ; le masquage doit couvrir tous les chemins, être testé, et idéalement le secret ne doit jamais être collecté.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -538,8 +680,8 @@ print({&quot;lignes&quot;: len(rows), &quot;doublons&quot;: len(dups), &quot;val
 <li><strong>La cardinalité et les horloges déterminent la qualité</strong> : labels bornés, UTC, déduplication, contrôle des trous.</li>
 <li><strong>La minimisation et la rétention se conçoivent dès la collecte</strong> ; ne collectez pas ce que vous ne pouvez pas protéger.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations IA pour l&#x27;ingénieur</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Détection d&#x27;anomalies et alerting intelligent →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations IA pour l&#x27;ingénieur</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Détection d&#x27;anomalies et alerting intelligent →</a></nav>
   </main>
   <p class="print-hint"><strong>IA &amp; AIOps &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

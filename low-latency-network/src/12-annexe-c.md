@@ -1,5 +1,39 @@
 # Annexe C : Bibliographie et sources
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- Documentation du noyau Linux, section networking : `https://docs.kernel.org/networking/`.
+- AF_XDP : `https://docs.kernel.org/networking/af_xdp.html`.
+- DPDK, documentation et guides : `https://doc.dpdk.org/`.
+- `linuxptp` et PTP : `https://linuxptp.sourceforge.net/`.
+- eBPF et XDP : `https://docs.ebpf.io/` et `https://www.iovisor.org/technology/xdp`.
+- `ethtool`, `iproute2`, `perf` : pages de manuel et documentation des projets.
+- FIX Trading Community : `https://www.fixtrading.org/`.
+- IEEE 1588 (PTP) : norme et documentation IEEE.
+- Prometheus et OpenTelemetry : `https://prometheus.io/docs/` et `https://opentelemetry.io/docs/`.
+- Cloudflare, « The quantum of latency » et articles sur la queue ; Netflix Tech Blog sur la tail latency.
+- *Linux Network Performance Ultimate Guide* : `https://ntk148v.github.io/posts/linux-network-performance-ultimate-guide/` (synthèse des paramètres réseau Linux, reprise de `https://github.com/leandromoreira/linux-network-performance-parameters/`).
+- PackageCloud, « Monitoring and Tuning the Linux Networking Stack: Receiving/Sending Data ».
+- Cloudflare, « How to achieve low latency with 10Gbps Ethernet » et « How to receive a million packets per second ». - Brendan Gregg, *Systems Performance: Enterprise and the Cloud*, 2e édition.
+- Brendan Gregg, *BPF Performance Tools*.
+- W. Richard Stevens, *UNIX Network Programming, Volume 1*.
+- Andrew S. Tanenbaum et David J. Wetherall, *Computer Networks*.
+- Raj Jain, *The Art of Computer Systems Performance Analysis*.
+- Gil Tene, travaux et conférences sur la mesure de latence et la coordinated omission.
+- Martin Thompson, articles sur la faible latence et les files concurrentes.
+
+## Parcours du chapitre
+
+- Documents techniques
+- Livres
+- Outils à installer dans un laboratoire
+- Pour aller plus loin
+- Normes, RFC et référentiels
+- Sources opérationnelles à consulter
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## Documents techniques
 
 - Documentation du noyau Linux, section networking : `https://docs.kernel.org/networking/`.
@@ -57,3 +91,4 @@ Pour DPDK, AF_XDP et RDMA, suivez les guides officiels et vérifiez la compatibi
 - Documentation des constructeurs NIC et switches pour les compteurs, le timestamping, les rings, le PFC/ECN et les limites de tables.
 - Guides de benchmarking et de statistiques : intervalles de confiance, bootstrap, taille d'échantillon pour les queues de distribution.
 - Référentiels internes : catalogue de services, fiches de décision, ADR, runbooks et registre des risques résiduels.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,38 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ces modèles sont conçus pour être copiés dans un dépôt de documentation, adaptés à votre organisation et utilisés en revue. Une case cochée doit pouvoir être prouvée par un test, un journal, un fichier ou une capture datée. Les exemples sont génériques et ne remplacent pas une analyse de risque validée. - [ ] Une politique de certification approuvée définit les usages, durées, identités, autorités et responsabilités.
+- [ ] Chaque autorité (racine, intermédiaire) a un propriétaire, une procédure de cérémonie et un plan de continuité.
+- [ ] La racine est protégée (HSM ou air-gapped), hors ligne quand c'est possible, avec sauvegardes chiffrées et quorum.
+- [ ] Une CA intermédiaire par usage/environnement ; durée de vie de l'intermédiaire supérieure à celle des entités mais limitée.
+- [ ] Les certificats d'entité ont une durée courte alignée sur l'automatisation (jours/semaines pour l'interne, 90 jours ou moins pour l'externe si possible).
+- [ ] Les extensions sont explicites : `CA:TRUE` et contraintes pour les CA, `CA:FALSE` pour les entités, `keyUsage` et `extendedKeyUsage` adaptés, `SAN` complet.
+- [ ] Aucun certificat n'utilise le CN seul comme identité moderne ; le SAN contient tous les noms nécessaires.
+- [ ] Les certificats serveur ne portent pas `clientAuth` sans besoin justifié, et inversement.
+- [ ] Les clés privées sont générées localement ou dans un module cryptographique, jamais transmises par email/chat.
+- [ ] La révocation est testée (CRL/OCSP ou suppression d'identité) et les clients appliquent réellement le contrôle.
+- [ ] Une procédure d'urgence permet d'émettre et déployer un certificat en moins d'une heure.
+- [ ] La supervision alerte sur les expirations (30/14/7 jours) et les échecs de renouvellement.
+- [ ] Les certificats sont inventoriés (empreinte, sujet, SAN, émetteur, expiration, propriétaire, consommateurs).
+
+## Parcours du chapitre
+
+- B.1 Baseline PKI et certificats
+- B.2 Gestion des secrets et des clés
+- B.3 Revue de configuration OIDC / OAuth 2.0
+- B.4 Kubernetes et identités de charge
+- B.5 Checklist de rotation
+- B.6 Modèle de runbook d'incident identité/secrets
+- B.7 Break-glass et cérémonie de clés
+- B.8 Audit et détection
+- B.9 Modèle de menace simplifié
+- B.10 Revue d'architecture : grille de passage
+- B.11 Grille de débrief de tabletop
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ces modèles sont conçus pour être copiés dans un dépôt de documentation, adaptés à votre organisation et utilisés en revue. Une case cochée doit pouvoir être prouvée par un test, un journal, un fichier ou une capture datée. Les exemples sont génériques et ne remplacent pas une analyse de risque validée.
 
 ## B.1 Baseline PKI et certificats
@@ -264,3 +297,4 @@ Date de revue :
 - **Ce qui a fonctionné** : contrôles, canaux, personnes.
 - **Actions** : une action par ligne, avec propriétaire, échéance et test de validation.
 - **Prochain exercice** : date et scénario, suivi des actions du précédent.
+<!-- DETAIL:FIN -->

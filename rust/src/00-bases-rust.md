@@ -1,5 +1,113 @@
 # Les bases de Rust : premiers pas
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse centrale est de garantir la sûreté mémoire et l'absence de data races à la compilation. Pour un débutant, la difficulté n'est pas la syntaxe : elle vient du **modèle de propriété** et du **borrow checker**. Ce premier chapitre installe les réflexes nécessaires pour lire les erreurs du compilateur et écrire des programmes simples avant d'attaquer les modules spécialisés.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Rust compile en natif et vérifie types, propriété et emprunts avant l'exécution.
+> - `cargo check`, `fmt`, `clippy` et `test` forment la boucle quotidienne.
+> - `Option` et `Result` rendent absence et échec visibles ; `panic!` est pour les bugs.
+> - Un `enum` et un `match` exhaustif valent mieux qu'un booléen ou une sentinelle.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Les bases de Rust : premiers pas](assets/parcours/00-bases-rust.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **De l'installation au premier binaire**
+- **Variables, types et mutabilité**
+- **Structures, énumérations et pattern matching**
+- **Collections, itérateurs et modules Cargo**
+- **Erreurs, outils quotidiens et pièges de débutant**
+
+## 4. Le mécanisme réel
+
+### De l'installation au premier binaire
+
+**Définitions.** `rustc` est le compilateur ; **Cargo** est l'orchestrateur qui crée le projet, résout les dépendances, lance les tests et produit la documentation. Un **crate** est une unité de compilation et de distribution : un binaire (`src/main.rs`) et/ou une bibliothèque (`src/lib.rs`), décrite par `Cargo.toml`. Une **édition** (2015, 2018, 2021, 2024) est le dialecte syntaxique du crate, déclaré dans le manifeste ; elle ne change pas la version du compilateur installé. Le **mode debug** active les vérifications de débordement, le **mode release** optimise et les désactive par défaut.
+
+**Analogie.** Un crate est une cuisine de restaurant : `Cargo.toml` est la recette et la liste des fournisseurs, `Cargo.lock` fige les lots exacts livrés, le compilateur joue le chef qui contrôle chaque geste avant le service, et `cargo run` sert une dégustation (debug) tandis que `cargo build --release` sort le plat de production. L'ownership est la règle du couteau unique : un seul responsable à la fois, qu'on peut prêter pour lire la recette ou confier pour couper, mais pas les deux simultanément.
+
+Le cycle quotidien tient en quelques commandes ; chacune observe une étape différente :
+
+| Commande | Ce qu'elle fait | À retenir |
+|---|---|---|
+| `cargo new mon_projet` | crée `Cargo.toml`, `src/main.rs` et un dépôt Git | `--vcs none` évite un dépôt imbriqué |
+| `cargo check` | vérifie types et emprunts sans produire de binaire | plus rapide que `build`, ne teste pas l'exécution |
+| `cargo run` | compile en debug puis exécute | premier build crée `target/` et télécharge |
+| `cargo test` | compile et exécute les tests | les tests unitaires vivent dans le même fichier |
+| `cargo build --release` | optimise | débordements d'entiers non détectés par défaut |
+| `cargo fmt`, `cargo clippy` | formatage et lint | à lancer avant chaque commit |
+
+`fn main()` est le point d'entrée. Un bloc renvoie sa dernière expression sans point-virgule ; ajouter un `;` transforme l'expression en instruction et produit le type unité `()`. Les macros se reconnaissent au `!` (`println!`, `format!`, `vec!`) et sont développées à la compilation.
+
+**Pièges.** Ne versionnez jamais `target/`. Lisez toujours le premier message `error[E....]` : les suivants sont souvent des conséquences en cascade. `cargo check` ne remplace pas un test à l'exécution ; un binaire peut très bien compiler puis paniquer sur ses données. Enfin, ne confondez pas édition et version du compilateur : `rustc --version` indique l'outil, `Cargo.toml` le dialecte.
+
+### Variables, types et mutabilité
+
+Par défaut, une variable est **immuable** ; `mut` autorise la réécriture. Le **shadowing** consistant à redéclarer un nom crée une nouvelle variable qui masque la précédente : c'est pratique pour transformer une valeur tout en gardant un nom lisible. La mutabilité est une propriété déclarée, pas un détail interne.
+
+Les types essentiels sont les entiers signés (`i8` à `i128`, `isize`), non signés (`u8` à `u128`, `usize`), les flottants (`f32`, `f64`), `bool`, `char`, les tableaux de taille fixe, les tuples, les slices et les types possédés comme `String` et `Vec<T>`. Les conversions numériques ne sont jamais implicites : il faut écrire `as`, `TryFrom` ou `From`. Un `i32` occupe 4 octets et vaut de l'ordre de ±2,1 milliards ; un `usize` est la taille d'un indice mémoire, 8 octets sur une machine 64 bits. En debug, `i32::MAX + 1` panique ; en release, le débordement enveloppe silencieusement, d'où l'intérêt de `checked_add`, `wrapping_add` ou `saturating_add` selon l'intention.
+
+**Définitions utiles.** Une **référence** `&T` emprunte une valeur sans en prendre la propriété ; `&mut T` autorise la modification de façon exclusive. Une **slice** `&[T]` est une vue composée d'un pointeur et d'une longueur ; `&str` est une slice d'octets UTF-8 validée. `String` possède un buffer sur le tas, `&str` ne possède rien.
+
+**Pièges.** Les chaînes UTF-8 ne s'indexent pas par entier : un `char` n'a pas forcément un octet, et indexer `s[0]` ne compile pas. Préférez les itérateurs de caractères ou d'octets, ou `chars().nth(n)` à bon escient. Utilisez `usize` pour les indices et longueurs, les types signés pour les différences et les calculs métier.
+
+### Structures, énumérations et pattern matching
+
+Une **structure** regroupe des champs nommés ou positionnels ; ses champs sont privés par défaut hors du module. Une **énumération** définit un ensemble fermé de variantes, éventuellement porteuses de données. Le **pattern matching** (`match`, `if let`, `while let`) déstructure ces valeurs et vérifie que tous les cas sont couverts : le compilateur refuse un `match` non exhaustif. C'est l'outil qui remplace les chaînes de conditions et les sentinelles `null`.
+
+Un `enum` bien choisi rend les états impossibles explicites. Par exemple, `enum Etat { EnAttente, Connecte { id: u64 }, Ferme(Erreur) }` force le traitement de chaque cas et interdit de lire un `id` quand on est `EnAttente`. Les `Option<T>` et `Result<T, E>` sont eux-mêmes des énumérations de la bibliothèque standard : `Some`/`None` et `Ok`/`Err`.
+
+**Pièges.** Ne mettez pas un `_ =>` fourre-tout dès le premier jet : vous perdrez l'avertissement quand une variante sera ajoutée. Préférez un `match` exhaustif et laissez le compilateur vous guider. De même, un `struct` avec un booléen `est_valide` combiné à cinq champs optionnels cache souvent un `enum` ou des newtypes validés.
+
+### Collections, itérateurs et modules Cargo
+
+La bibliothèque standard fournit `Vec<T>` (tableau dynamique), `String` (texte possédé UTF-8), `HashMap<K, V>` (table de hachage), `BTreeMap`, `VecDeque`, `HashSet`, etc. `Vec` et `String` séparent **longueur** (éléments utiles) et **capacité** (places réservées) : dépasser la capacité déclenche une réallocation qui recopie les éléments. `Vec::with_capacity(n)` évite des déménagements quand `n` est connu, mais réserver trop gaspille.
+
+Les **itérateurs** sont paresseux : `iter()`, `map`, `filter`, `take`, `collect` forment une chaîne qui ne travaille qu'à la consommation. `collect()` matérialise et alloue ; `for` désucre en boucle d'itérateur. Préférer `iter()` à l'indexation manuelle est souvent plus clair et parfois plus rapide, car le compilateur élimine les vérifications de bornes inutiles.
+
+**Modules et dépendances.** Un module regroupe code et visibilité (`pub`, `pub(crate)`) ; `mod` déclare, `use` importe. Cargo déclare les dépendances dans `[dependencies]`, avec une version et éventuellement des features. Le fichier `Cargo.lock` fige les versions résolues : versionnez-le pour un binaire, et utilisez `--locked` en CI. Ne confondez pas une dépendance de développement (`[dev-dependencies]`) avec une dépendance de production : le graphe réel se lit avec `cargo tree`, pas seulement dans le manifeste.
+
+**Pièges.** `HashMap` n'a pas d'ordre stable ; ne basez jamais un format sérialisé ou un affichage reproductible sur son itération. Une chaîne de `clone()` dans une boucle chaude est un signal d'alerte. Et une dépendance déclarée avec `*` ou une version trop large peut casser demain : préférez une version mineure bornée et un lockfile relu.
+
+### Erreurs, outils quotidiens et pièges de débutant
+
+`Option<T>` exprime l'absence, `Result<T, E>` un échec récupérable. L'opérateur `?` propage l'échec en convertissant l'erreur via `From` et renvoie tôt. `unwrap()` et `expect()` sont acceptables pour un prototype ou un invariant réellement impossible ; sur une entrée externe, ils transforment une erreur attendue en panique. `panic!` sert à signaler un bug, pas une requête invalide.
+
+**Définitions.** Le **type unité** `()` est l'absence de valeur utile. **Exhaustivité** signifie que tous les cas d'un `enum` sont traités. Le **lint** est un avertissement automatisé sur un motif suspect, fourni par `clippy`.
+
+**Outils quotidiens.** `cargo fmt` normalise le style ; `cargo clippy -- -D warnings` traite les avertissements comme des erreurs ; `cargo test` exécute les tests unitaires, d'intégration et de documentation ; `cargo doc --open` construit la documentation ; `cargo check --message-format=short` compacte les erreurs. Prenez l'habitude de lancer `fmt`, `clippy` et `test` avant de partager du code.
+
+**Pièges fréquents.** Modifier une variable sans `mut` ; oublier que `String` et `&str` sont deux types distincts ; croire qu'une affectation copie systématiquement (`String` est déplacé) ; indexer une `str` ; utiliser `unwrap()` sur une entrée réseau ; ignorer les avertissements de `clippy` ; confondre `==` et `PartialEq` sur les flottants (`NaN != NaN`, ne comparez pas des flottants avec `==`) ; enfin, abuser de `clone()` pour faire taire le borrow checker au lieu de repenser la propriété.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Installer Rust, créer un projet avec Cargo et exécuter un programme.
+- Comprendre les variables, les types, les fonctions, les conditions, les boucles et les collections.
+- Découvrir l'ownership, les emprunts et les slices par l'usage, avant d'entrer dans les détails du module 1.
+- Écrire des structures, des énumérations et du pattern matching, et gérer les erreurs avec `Result`.
+- Connaître les outils quotidiens (`cargo check`, `fmt`, `clippy`, `test`) et les pièges de débutant.
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Expliquez sans notes : Installer Rust, créer un projet avec Cargo et exécuter un programme.
+2. Expliquez sans notes : Comprendre les variables, les types, les fonctions, les conditions, les boucles et les collections.
+3. Expliquez sans notes : Découvrir l'ownership, les emprunts et les slices par l'usage, avant d'entrer dans les détails du module 1.
+4. Expliquez sans notes : Écrire des structures, des énumérations et du pattern matching, et gérer les erreurs avec `Result`.
+5. Expliquez sans notes : Connaître les outils quotidiens (`cargo check`, `fmt`, `clippy`, `test`) et les pièges de débutant.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Installer Rust, créer un projet avec Cargo et exécuter un programme.
@@ -622,3 +730,4 @@ Si vous débutez, pratiquez les exercices avant de passer au module 1 : la synta
 > - `struct`, `enum`, `match` et `Result` permettent de modéliser les états et les erreurs de façon exhaustive.
 > - `cargo check`, `fmt`, `clippy` et `test` font partie de la boucle de développement normale.
 > - Ne clonez pas et n'utilisez pas `unsafe` pour contourner le borrow checker : comprenez d'abord ce qu'il vous signale.
+<!-- DETAIL:FIN -->

@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : Limites mémoire, reclaim, pression et OOM | Mémoire Linux &amp; cgroups</title>
-<meta name="description" content="Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux &amp; cgroups) : Durée : 5 h · Prérequis : Modules 1-4 · TP associé : TP 5.">
+<meta name="description" content="Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : Limites mémoire, reclaim, pression et OOM | Mémoire Linux &amp; cgroups">
-<meta property="og:description" content="Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux &amp; cgroups) : Durée : 5 h · Prérequis : Modules 1-4 · TP associé : TP 5.">
+<meta property="og:description" content="Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : Limites mémoire, reclaim, pression et OOM | Mémoire Linux &amp; cgroups">
-<meta name="twitter:description" content="Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux &amp; cgroups) : Durée : 5 h · Prérequis : Modules 1-4 · TP associé : TP 5.">
+<meta name="twitter:description" content="Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Limites mémoire, reclaim, pression et OOM", "description": "Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux & cgroups) : Durée : 5 h · Prérequis : Modules 1-4 · TP associé : TP 5.", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Limites mémoire, reclaim, pression et OOM", "description": "Module 5 : Limites mémoire, reclaim, pression et OOM (Mémoire Linux & cgroups) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : Limites mémoire, reclaim, pression et OOM", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Mémoire Linux &amp; cgroups <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,163 +46,330 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#mode-demploi">Mode d&#x27;emploi</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Modèle mémoire Linux et comptabilité</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
-<li><a href="module-01.html#12-lire-la-memoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
-<li><a href="module-01.html#14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 : Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Page cache, mmap, writeback et swap</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
-<li><a href="module-02.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
-<li><a href="module-02.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
-<li><a href="module-02.html#24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 : mmap, page cache, madvise et pression</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Allocateurs, fragmentation et grandes pages</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
-<li><a href="module-03.html#32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
-<li><a href="module-03.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
-<li><a href="module-03.html#34-tp-3-fragmentation-thp-et-hugetlbfs">3.4 TP 3 : Fragmentation, THP et hugetlbfs</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : cgroups v2 : architecture, délégation et contrôleurs</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
-<li><a href="module-04.html#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
-<li><a href="module-04.html#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
-<li><a href="module-04.html#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : Limites mémoire, reclaim, pression et OOM</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
-<li><a href="#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
-<li><a href="#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
-<li><a href="#54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
-<li><a href="#55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 : Pression et OOM dans un cgroup</a></li>
-<li><a href="#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Mémoire partagée, tmpfs, shmem et secrets</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
-<li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
-<li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
-<li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="module-06.html#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique : segment partagé et inspection</a></li>
-<li><a href="module-06.html#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Conteneurs, Kubernetes et isolation mémoire</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
-<li><a href="module-07.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
-<li><a href="module-07.html#73-isolation-multi-tenant-et-pieges">7.3 Isolation multi-tenant et pièges</a></li>
-<li><a href="module-07.html#74-tp-associe-exercice-de-dimensionnement">7.4 TP associé / exercice de dimensionnement</a></li>
-<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Dimensionner, exploiter, sécuriser et auditer</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
-<li><a href="module-08.html#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
-<li><a href="module-08.html#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
-<li><a href="module-08.html#84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Mémoire Linux &amp; cgroups</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-memoire-dun-hote">B.1 Audit mémoire d&#x27;un hôte</a></li>
-<li><a href="annexe-b.html#b2-audit-dun-workload-conteneurise">B.2 Audit d&#x27;un workload conteneurisé</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-dimensionnement">B.3 Checklist de dimensionnement</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident-oom">B.4 Modèle de rapport d&#x27;incident OOM</a></li>
-<li><a href="annexe-b.html#b5-modele-de-dimensionnement-multi-tenant">B.5 Modèle de dimensionnement multi-tenant</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-formules-et-ordres-de-grandeur">D.1 Formules et ordres de grandeur</a></li>
-<li><a href="annexe-d.html#d2-aide-memoire-des-commandes">D.2 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d3-fichiers-cles">D.3 Fichiers clés</a></li>
-<li><a href="annexe-d.html#d4-regles-de-decision-rapides">D.4 Règles de décision rapides</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-attribuer-la-memoire-dun-processus">E.1 TP 1 : Attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="annexe-e.html#e2-tp-2-mmap-page-cache-et-reclaim">E.2 TP 2 : mmap, page cache et reclaim</a></li>
-<li><a href="annexe-e.html#e3-tp-3-fragmentation-thp-hugetlbfs">E.3 TP 3 : Fragmentation, THP, hugetlbfs</a></li>
-<li><a href="annexe-e.html#e4-tp-4-cgroups-v2">E.4 TP 4 : cgroups v2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-pression-et-oom">E.5 TP 5 : Pression et OOM</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-dimensionnement">E.6 TP 6 : Audit et dimensionnement</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : memoire-cgroups</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Limites mémoire, reclaim, pression et OOM</span></p>
-<h1 id="module-5-limites-memoire-reclaim-pression-et-oom">Module 5 : Limites mémoire, reclaim, pression et OOM</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
-<li><a href="#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
-<li><a href="#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
-<li><a href="#54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
-<li><a href="#55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 : Pression et OOM dans un cgroup</a></li>
-<li><a href="#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Limites mémoire, reclaim, pression et OOM</span></p>
+    <h1>Module 5 : Limites mémoire, reclaim, pression et OOM</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Le reclaim libère d'abord le fichier propre, puis les pages sales après writeback, puis l'anonyme via swap ; l'OOM est le dernier recours.
+- <code>kswapd</code> agit en arrière-plan ; le reclaim direct bloque l'allocateur et fait grimper <code>allocstall</code> et la latence.
+- <code>memory.max</code> plafonne et peut tuer ; <code>high</code> ralentit sans tuer ; <code>low</code> protège au mieux ; <code>min</code> protège durement ; <code>swap.max=0</code> rapproche l'OOM.
+- La PSI et <code>memory.events</code> lus en delta disent si le service souffre vraiment ; la composition <code>anon</code>/<code>file</code>/<code>shmem</code> dit pourquoi.
+- L'OOM de cgroup se distingue de l'OOM global par <code>CONSTRAINT_MEMCG</code>/<code>CONSTRAINT_NODE</code> ; <code>oom.group=1</code> tue tout le cgroup et <code>oom_score_adj=-1000</code> ne protège que de l'OOM global.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/reclaim-oom.svg" alt="Reclaim, pression et OOM killer" loading="lazy"><figcaption>Reclaim, pression et OOM killer</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>6.1 Ce que fait le noyau quand la mémoire manque</strong></li>
+<li><strong>6.2 Sémantique exacte des limites de cgroup</strong></li>
+<li><strong>6.3 PSI, memory.events et lecture du working set</strong></li>
+<li><strong>6.4 OOM : qui est tué, pourquoi et comment le prévenir</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-05--61-ce-que-fait-le-noyau-quand-la-mémoire-manque">6.1 Ce que fait le noyau quand la mémoire manque</h3>
+<p>Quand une allocation ne trouve pas de page libre, le noyau ne tue pas immédiatement : il <strong>réclame</strong> (<em>reclaim</em>). L'ordre général est : éviction du page cache propre (coût quasi nul, pas d'I/O), puis pages sales après writeback, puis pages anonymes et shmem vers le swap si disponible (écriture + compression éventuelle), puis slab récupérable (dentries, inodes) selon <code>vfs_cache_pressure</code>. Si le reclaim ne suffit pas : <strong>compaction</strong> pour les allocations d'ordre élevé, <strong>reclaim direct</strong> dans le processus alloueur, puis <strong>OOM killer</strong> en dernier recours. Le mot « récupérer » signifie rendre une page physique disponible, pas détruire la donnée.</p>
+<p>Deux modes de reclaim coexistent. <strong><code>kswapd</code></strong>, thread noyau par nœud NUMA, travaille en arrière-plan pour maintenir des marges de pages libres : il est réveillé quand une zone passe sous le watermark <code>low</code> et s'endort au-dessus de <code>high</code>. Le <strong>reclaim direct</strong> s'exécute dans le contexte du processus qui alloue lorsqu'une allocation ne peut être satisfaite immédiatement : il scanne les LRU de son cgroup et/ou du nœud, attend les I/O de writeback ou de swap, incrémente <code>allocstall</code>, et explique qu'un <code>malloc</code> ou un <code>read</code> puisse durer des dizaines de millisecondes. Les <strong>watermarks</strong> sont calculés depuis <code>vm.min_free_kbytes</code> : <code>low</code> vaut environ 1,25 × <code>min</code>, <code>high</code> 1,5 × <code>min</code>. En dessous de <code>min</code>, seules les allocations d'urgence et le reclaim direct progressent. Augmenter <code>min_free_kbytes</code> « pour avoir de la marge » réduit en réalité la mémoire utilisable et déclenche du reclaim plus tôt.</p>
+<p><strong>Chronologie d'une allocation sous pression.</strong> Tant que la zone est au-dessus de <code>low</code>, le buddy allocator sert la page. Sous <code>low</code>, <code>kswapd</code> est réveillé ; <code>pgscan</code>/<code>pgsteal</code> augmentent sans bloquer. Si le besoin est immédiat, le processus entre en reclaim direct : fichier propre d'abord, puis pages sales avec attente de writeback, puis anonyme vers le swap si autorisé. Pour un ordre élevé, la compaction ajoute un pic de CPU et de latence (<code>compact_stall</code>). Si le reclaim ne libère plus rien, l'allocation échoue ou l'OOM intervient.</p>
+<p><strong>Exemple chiffré.</strong> Sur un nœud de 8 Gio, un service lit 2 Gio de fichiers en boucle et alloue 5 Gio d'anonyme sans swap. Le cache est d'abord évincé sans douleur ; quand il ne reste que de l'anonyme et du noyau non récupérable, <code>pgscan</code> continue mais <code>pgsteal</code> stagne, <code>allocstall</code> explose, puis l'OOM tranche.</p>
+<p>Le noyau maintient aussi les listes <strong>LRU</strong> visibles dans <code>memory.stat</code> : <code>active_anon</code>, <code>inactive_anon</code>, <code>active_file</code>, <code>inactive_file</code>, <code>unevictable</code>. Un gros <code>inactive_file</code> est généralement sain (cache froid récupérable) ; un <code>unevictable</code> élevé (<code>mlock</code>, hugetlb) réduit la marge de reclaim. Les <strong>shadow entries</strong> du page cache permettent depuis Linux 4.8 de détecter les <strong>refaults</strong> : une page évincée puis rechargée rapidement incrémente <code>workingset_refault_file</code>/<code>workingset_refault_anon</code>, signe d'un working set trop grand pour la mémoire disponible ou d'une protection insuffisante (<code>memory.low</code>/<code>min</code>).</p>
+<p><strong>Piège</strong> : conclure « il reste 1 Gio de cache, donc pas de problème » sans distinguer cache propre, sale et shmem non swappable. <strong>Piège</strong> : croire que le reclaim direct est réservé aux serveurs surchargés ; il frappe aussi un cgroup à <code>memory.max</code> quand le cache propre s'épuise. <strong>Piège</strong> : confondre watermarks du nœud (globaux, par zone NUMA) et limites de cgroup (par groupe). <strong>Piège</strong> : lire <code>pgscan</code>/<code>pgsteal</code> en valeur absolue alors qu'ils sont cumulatifs.</p>
+<h3 id="module-05--62-sémantique-exacte-des-limites-de-cgroup">6.2 Sémantique exacte des limites de cgroup</h3>
+<p>Les fichiers du contrôleur mémoire ont des rôles distincts qu'il ne faut pas confondre. <strong><code>memory.max</code></strong> est le plafond dur : quand <code>memory.current</code> l'atteint, le noyau tente un reclaim dans le cgroup (cache propre, puis anonyme/shmem si le swap est autorisé) ; s'il ne peut pas assez libérer, il déclenche l'<strong>OOM du cgroup</strong> (un processus, ou tout le cgroup avec <code>memory.oom.group=1</code>). Les événements <code>max</code> peuvent s'incrémenter plusieurs fois pendant la lutte de reclaim avant <code>oom</code>/<code>oom_kill</code>. <code>memory.max</code> inclut la page candidate à l'allocation : un <code>current</code> exactement égal à <code>max</code> signifie généralement que la limite a été atteinte. <strong><code>memory.high</code></strong> est un frein : au-dessus, le noyau réclame agressivement puis endort les tâches qui chargent (<code>mem_cgroup_handle_over_high()</code>) jusqu'à ce que la pression retombe. Aucun OOM direct, mais un débit et une latence dégradés : un <code>high</code> placé sous le working set normal produit un throttling permanent, invisible sur les dashboards CPU/mémoire mais visible dans <code>memory.events high</code> et la latence.</p>
+<p><strong><code>memory.low</code></strong> protège <em>au mieux</em> contre le reclaim exercé par les frères et les ancêtres : le cgroup est épargné tant que la pression reste modérée ; si plusieurs protégés dépassent le budget, la protection peut céder. <strong><code>memory.min</code></strong> est une protection dure : le reclaim ne descend pas sous ce seuil tant que le parent peut honorer tous les <code>min</code> de ses enfants ; si la somme des <code>min</code> excède la mémoire garantie, le noyau peut tuer des processus pour tenir les engagements. Ni <code>low</code> ni <code>min</code> ne protègent contre le propre <code>memory.max</code> du cgroup ni contre un OOM du nœud. <strong><code>memory.swap.max</code></strong> plafonne le swap ; <code>0</code> l'interdit, ce qui rend l'anonyme non récupérable et rapproche l'OOM. <strong><code>memory.oom.group=1</code></strong> tue toutes les tâches du cgroup au lieu d'une seule, comportement attendu pour un conteneur ou un pod dont tous les processus partagent le même cycle de vie. <strong><code>memory.reclaim</code></strong> (noyau 6.1+) permet de demander un reclaim proactif best-effort, coûteux et à ne pas boucler sur le hot path. <strong><code>memory.peak</code></strong> garde le pic depuis la création.</p>
+<p><strong>Tableau de synthèse.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Réglage</th>
+<th>Effet</th>
+<th>Observable</th>
+<th>Erreur fréquente</th>
+<th>Bon usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory.max</code></td>
+<td>Limite dure : reclaim puis OOM de cgroup</td>
+<td><code>events</code> <code>max</code>/<code>oom</code>/<code>oom_kill</code>, <code>current</code> plafonne</td>
+<td>Fixer au régime sans marge de pic</td>
+<td>Pic soutenu + marge testé sous charge</td>
+</tr>
+<tr>
+<td><code>memory.high</code></td>
+<td>Frein : reclaim agressif, endormissement des allocations</td>
+<td><code>events high</code>, PSI, latence</td>
+<td>Le placer sous le working set</td>
+<td>Lisser sous <code>max</code> avec marge</td>
+</tr>
+<tr>
+<td><code>memory.low</code></td>
+<td>Protection best-effort entre frères</td>
+<td>Reclaim épargne le groupe</td>
+<td>Croire à une garantie absolue</td>
+<td>Charges importantes</td>
+</tr>
+<tr>
+<td><code>memory.min</code></td>
+<td>Protection dure</td>
+<td>Pages protégées sous pression</td>
+<td>Somme des <code>min</code> &gt; RAM garantie</td>
+<td>Charges critiques, somme bornée</td>
+</tr>
+<tr>
+<td><code>memory.swap.max</code></td>
+<td>Plafond de swap (<code>0</code> = aucun)</td>
+<td><code>memory.swap.current</code></td>
+<td>Croire que <code>0</code> évite l'OOM</td>
+<td>Dimensionner le swap selon la latence</td>
+</tr>
+<tr>
+<td><code>memory.oom.group</code></td>
+<td>Tue tout le cgroup</td>
+<td><code>events oom_group_kill</code></td>
+<td>Laisser survivre un sidecar</td>
+<td>Conteneurs/pods unitaires</td>
+</tr>
+<tr>
+<td><code>memory.reclaim</code></td>
+<td>Reclaim proactif</td>
+<td><code>current</code>/<code>stat</code> après écriture</td>
+<td>Boucler dessus</td>
+<td>Après un batch ou pour tester</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mécanique de la charge (<code>try_charge</code>).</strong> Chaque page facturée incrémente la charge du cgroup. Au dépassement de <code>max</code>, un reclaim ciblé est déclenché ; s'il échoue, l'OOM intervient. Les pages sales (<code>file_dirty</code>, <code>file_writeback</code>) ne pouvant pas être évincées avant écriture, un cgroup peut rester bloqué sous <code>max</code> avec « du cache » simplement parce que ce cache est sale.</p>
+<p><strong>Dimensionner <code>high</code> et <code>max</code>.</strong> Mesurez le working set réel et le pic soutenu sur un cycle complet, placez <code>max</code> au-dessus du pic avec une marge explicite, puis <code>high</code> entre le régime et <code>max</code> (par exemple 160-180 Mio pour un régime à 120 Mio et un pic à 180 Mio). Testez avec une charge et lisez <code>memory.events</code> et <code>memory.pressure</code> : un <code>high</code> qui s'incrémente au repos est trop bas.</p>
+<p><strong>Exemple chiffré.</strong> Pour 120 Mio d'anonyme en régime, un pic à 180 Mio et 200 Mio de cache utile, dimensionnez surtout l'anonyme non swappable : <code>high</code> vers 160-180 Mio, <code>max</code> au-dessus du pic avec marge, comportement vérifié avec <code>swap.max=0</code>. <strong>Piège</strong> : fixer <code>max</code> au pic de l'incident sans marge. <strong>Piège</strong> : additionner les <code>max</code> des enfants sans vérifier la capacité du parent. <strong>Piège</strong> : croire que <code>high</code> protège d'un OOM ; il ralentit seulement. <strong>Piège</strong> : confondre <code>memory.events</code> (agrégé) et <code>memory.events.local</code>.</p>
+<h3 id="module-05--63-psi-memoryevents-et-lecture-du-working-set">6.3 PSI, memory.events et lecture du working set</h3>
+<p>La <strong>PSI</strong> répond à « les tâches perdent-elles du temps à cause de la mémoire ? », là où <code>memory.current</code> répond à « combien est utilisé ? ». <code>/proc/pressure/memory</code> donne la vue nœud, <code>memory.pressure</code> la vue cgroup. <code>some</code> = temps où au moins une tâche a été retardée ; <code>full</code> = temps où toutes les tâches non inactives ont été bloquées. <code>avg10</code>, <code>avg60</code>, <code>avg300</code> lissent le signal ; <code>total</code> est un cumul en microsecondes. Un système à 90 % d'occupation avec <code>full=0</code> peut être sain ; à 60 % avec un <code>full</code> élevé, il souffre réellement. La PSI monte souvent avant l'OOM.</p>
+<p><strong>Lire <code>memory.pressure</code> et <code>memory.events</code> ensemble.</strong> Relevez les deux fichiers sur un intervalle connu, calculez les deltas (<code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>) et <code>delta(total) / delta(t)</code> pour la PSI. <code>high</code> seul = frein actif, le service ralentit mais survit ; <code>max</code> = limite dure et reclaim ; <code>oom</code>/<code>oom_kill</code> = victime choisie ; <code>some</code> sans <code>full</code> = certaines tâches attendent ; <code>full</code> non nul = toutes les tâches non inactives sont bloquées. Corrélez avec <code>memory.stat</code> (<code>anon</code>, <code>file</code>, <code>file_dirty</code>, <code>inactive_file</code>) et <code>vmstat</code> (<code>allocstall</code>, <code>pgscan</code>, <code>pgsteal</code>) pour identifier la cause, puis agissez : cache propre → rien si la latence reste bonne ; cache sale → stockage ou lissage des écritures ; anonyme sans swap → réduire le working set ou augmenter <code>max</code> ; <code>high</code> trop bas → le remonter.</p>
+<p><strong>Scénario comparatif.</strong> Cgroup <code>memory.max=512M</code>, <code>swap.max=0</code>. Cas A : 300 Mio d'anonyme et 212 Mio de cache lu en boucle ; <code>pgsteal</code> porte sur <code>file</code>, <code>oom</code> reste à 0, le débit est plafonné par le reclaim. Cas B : 500 Mio d'anonyme et 12 Mio de fichier ; le reclaim ne trouve presque plus de pages propres, <code>max</code> s'incrémente, puis <code>oom</code>/<code>oom_kill</code> apparaissent. À limite égale, la composition et la pression décident de l'issue.</p>
+<p><strong>Indicateurs complémentaires.</strong> <code>workingset_refault_file</code> et <code>workingset_refault_anon</code> comptent les pages évincées puis rechargées : un refault élevé signifie que le working set dépasse la limite ou que le reclaim évince des pages encore utiles. <code>pgmajfault</code> élevé indique des I/O de pages (swap ou fichier). <code>allocstall</code> élevé indique du reclaim direct. <code>memory.swap.current</code> et <code>memory.swap.peak</code> montrent la pression sortie en swap. Tous les compteurs de cgroup sont <strong>cumulatifs depuis la création</strong> ; un cgroup recréé à chaque redémarrage de conteneur repart à zéro, ce qui peut masquer un incident récurrent. Corrélez toujours avec <code>dmesg</code> et les événements de redémarrage.</p>
+<p><strong>Piège</strong> : alerter sur la valeur absolue de <code>memory.events</code> ; utilisez des dérivées sur fenêtre. <strong>Piège</strong> : regarder <code>memory.current</code> seul et manquer un <code>full</code> élevé qui explique la latence. <strong>Piège</strong> : confondre <code>memory.events</code> agrégé et <code>memory.events.local</code>. <strong>Piège</strong> : croire que <code>total</code> de la PSI est un pourcentage instantané ; c'est un cumul depuis le démarrage.</p>
+<h3 id="module-05--64-oom--qui-est-tué-pourquoi-et-comment-le-prévenir">6.4 OOM : qui est tué, pourquoi et comment le prévenir</h3>
+<p>Il existe deux OOM. L'<strong>OOM global</strong> survient quand un nœud NUMA n'a plus de mémoire récupérable (<code>CONSTRAINT_NODE</code> dans <code>dmesg</code>) ; le noyau choisit une victime parmi toutes les tâches éligibles du nœud. L'<strong>OOM de cgroup</strong> survient quand un cgroup atteint <code>memory.max</code> sans reclaim possible (<code>CONSTRAINT_MEMCG</code>) ; la victime est choisie parmi les tâches du cgroup et de ses descendants. Un processus d'un sous-cgroup enfant peut être tué parce que le parent a atteint sa limite, ce qui explique qu'un conteneur semble « sous sa limite » alors que le pod ou la racine a déclenché l'OOM : dans le rapport noyau, <code>oom_memcg</code> désigne le cgroup dont la limite a été franchie et <code>task_memcg</code> celui où réside la victime.</p>
+<p><strong>Comment le noyau choisit la victime.</strong> Pour chaque tâche éligible du domaine, <code>oom_badness()</code> calcule un score à partir des pages résidentes (anon, fichier, shmem), du swap et des tables de pages, normalisé par la taille du domaine, puis applique <code>oom_score_adj</code> (de -1000 à +1000). Un ajustement de -1000 annule le score et rend la tâche inéligible à l'OOM global ; il ne la protège ni d'un OOM de cgroup, ni de <code>oom.group</code>, ni d'un <code>SIGKILL</code>. La tâche au score le plus élevé est retenue. Si <code>memory.oom.group=1</code>, le noyau tue toutes les tâches du cgroup et incrémente <code>oom_group_kill</code> ; sinon il tue une seule tâche et incrémente <code>oom_kill</code>. Le thread <code>oom_reaper</code> libère ensuite le <code>mm</code> de la victime sans attendre la fin complète de sa mort : un processus bloqué en état <code>D</code> peut donc produire un second OOM dans les instants qui suivent. Le processus meurt avec <code>SIGKILL</code> (code 137).</p>
+<p><strong>Chronologie typique.</strong> <code>memory.current</code> monte vers <code>memory.max</code> ; le reclaim s'intensifie (<code>pgscan</code>, <code>pgsteal</code>, <code>workingset_refault</code>, <code>allocstall</code>) et <code>memory.events max</code> augmente. Si le reclaim échoue (anon sans swap, <code>mlock</code>, <code>unevictable</code>, slab non récupérable, cache sale bloqué), le noyau tue : <code>oom</code>/<code>oom_kill</code> s'incrémentent, <code>dmesg</code>/<code>journalctl -k</code> trace <code>oom-kill:constraint=CONSTRAINT_MEMCG,...</code> avec <code>anon-rss</code>, <code>file-rss</code>, <code>shmem-rss</code>, <code>pgtables</code> et <code>oom_score_adj</code>, et le processus disparaît avec le code 137.</p>
+<p><strong>Exemple chiffré.</strong> Un pod contient un principal (200 Mio d'anonyme), un sidecar (60 Mio) et un helper (10 Mio). Sans <code>oom.group</code>, l'OOM tue probablement le principal et laisse le pod incohérent ; avec <code>oom.group=1</code>, les trois meurent ensemble et le conteneur redémarre proprement, mais le sidecar critique est aussi tué. Un sidecar qui doit survivre ne doit pas partager le même cgroup de cycle de vie. <strong>Piège</strong> : croire que <code>oom_score_adj=-1000</code> protège d'un OOM de cgroup ; cela ne protège que de l'OOM global.</p>
+<p><strong>Facteurs qui rendent l'OOM surprenant</strong> : page cache facturé au cgroup (récupérable, sauf s'il est sale) ; shmem de <code>/dev/shm</code> ou d'<code>emptyDir</code> mémoire ; slab et sockets ; <code>mlock</code>/huge pages ; limite d'un parent plus restrictive ; THP qui arrondit par blocs de 2 Mio ; <code>oom_score_adj</code> mal placé. La prévention combine dimensionnement avec profil de charge, <code>memory.high</code> avec marge sous <code>memory.max</code>, <code>memory.max</code> au-dessus du pic soutenu, <code>memory.oom.group=1</code> pour les pods, <code>memory.min</code>/<code>low</code> pour les charges garanties, surveillance de la PSI et de <code>memory.events</code>, limitation du cache sale et des shmem, test de saturation, et redémarrage/éviction contrôlés.</p>
+<p><strong>Piège</strong> : augmenter <code>memory.max</code> sans lire <code>memory.events</code>, le pic et la composition. Si la cause est une fuite, vous ne gagnez que quelques heures ; si la cause est un cache sale bloqué, augmenter la limite ne règle pas le stockage. <strong>Piège</strong> : conclure à un OOM à partir du seul code 137 ; une sonde, un <code>kubectl delete</code> ou une préemption produisent aussi 137. <strong>Piège</strong> : lire <code>memory.events</code> d'un conteneur recréé : ses compteurs repartent de zéro.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre comment le noyau applique <code>memory.high</code>, <code>memory.max</code>, <code>memory.low/min</code>, <code>swap.max</code> et la hiérarchie des cgroups.</li>
+<li>Suivre le reclaim : listes LRU, scanners, <code>kswapd</code>, reclaim direct, <code>allocstall</code>, compaction, PSI.</li>
+<li>Analyser et prévenir l'OOM : sélection de la victime, OOM global vs cgroup, <code>oom.group</code>, <code>oom_score_adj</code>, pièges en conteneur.</li>
+<li>Utiliser <code>memory.reclaim</code>, <code>memory.pressure</code>, <code>memory.events</code>, <code>memory.stat</code> et les bons seuils d'alerte.</li>
+<li>Réaliser le TP 5 : provoquer une pression contrôlée et un OOM dans un cgroup, puis diagnostiquer.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.5 TP 5 : Pression et OOM dans un cgroup</strong> — provoquer une pression contrôlée et un OOM dans un cgroup de test, lire les compteurs et expliquer la chronologie.</li>
+<li>Étapes : Programme et commandes prêts à copier</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle est la différence de comportement entre <code>memory.high</code> et <code>memory.max</code> ?</li>
+<li>Pourquoi <code>memory.current</code> peut-il augmenter alors que le processus n'alloue pas de mémoire anonyme ?</li>
+<li>Pourquoi PSI est-il un meilleur signal d'alerte que le taux d'occupation mémoire ?</li>
+<li>Pourquoi <code>memory.oom.group=1</code> est-il recommandé pour un pod ?</li>
+<li>Pourquoi un processus peut-il être tué par un OOM alors que son propre cgroup a de la marge ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p><code>high</code> déclenche du throttling et un reclaim plus agressif sans tuer directement :</p>
+<ul>
+<li><code>max</code> est une limite dure qui déclenche reclaim puis OOM du cgroup si la mémoire ne peut être récupérée.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>memory.current</code> inclut le page cache, shmem, slab, sockets, tables de pages et piles comptabilisés dans le cgroup :</p>
+<ul>
+<li>Lire ou mapper un fichier augmente le cache compté dans le groupe.</li>
+</ul>
+</li>
+<li>
+<p>Parce que PSI mesure le temps réel perdu à cause de la pression (reclaim, attentes), alors que le taux d'occupation ne dit pas si le système souffre : un cache élevé peut être sain, une pression élevée est un problème direct.</p>
+</li>
+<li>
+<p>Parce qu'un pod est une unité de vie :</p>
+<ul>
+<li>Laisser survivre un processus secondaire après la mort du processus principal crée un état incohérent.</li>
+<li>Tuer tout le groupe simplifie le redémarrage et la cohérence.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les limites du parent ou du nœud peuvent être atteintes, ou un OOM global peut survenir :</p>
+<ul>
+<li>Les pages comptées dans d'autres cgroups (shmem partagé) ou la contrainte de nœud peuvent aussi affecter le processus.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong><code>high</code> lisse et throttlé, <code>max</code> tue, <code>low/min</code> protègent, <code>swap.max</code> borne le swap, <code>oom.group</code> tue le groupe.</strong>
+- <strong>Le reclaim direct et le writeback créent des pics ; PSI (<code>some</code>/<code>full</code>) est le signal d'alerte.</strong>
+- <strong>L'OOM n'est pas seulement une question de RSS</strong> : page cache, shmem, slab, hiérarchie et nœud comptent.
+- <strong>Dimensionnez avec les pics, testez la saturation, surveillez les événements.</strong></p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre comment le noyau applique <code>memory.high</code>, <code>memory.max</code>, <code>memory.low/min</code>, <code>swap.max</code> et la hiérarchie des cgroups.</li>
@@ -212,8 +380,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-4 · <strong>TP associé</strong> : TP 5.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
+<h4 id="module-05--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p>Ce module est le cœur du diagnostic de pression mémoire. Il suppose acquis le chapitre 0 (P.6 types de pages, P.8 swap/reclaim/overcommit/PSI, P.9 comptabilité, P.10 cgroups v2) et les modules 1 à 4. Voici les termes à maîtriser avant de continuer :</p>
 <ul>
 <li><strong>Reclaim</strong> : processus par lequel le noyau libère des pages physiques (éviction de page cache propre, writeback de pages sales, swap de l'anonyme/shmem, libération de slab récupérable). Ce n'est pas synonyme de « tuer un processus » ; l'OOM est le dernier recours.</li>
@@ -235,7 +403,7 @@
 <p>Quand la mémoire manque, le noyau ne « supprime » pas au hasard : il tente d'abord de <strong>réclamer</strong> (<em>reclaim</em>) des pages récupérables. Les pages de fichier propres peuvent être jetées, les pages sales doivent être écrites, les pages anonymes peuvent aller dans le swap. Le <strong>swappiness</strong> oriente ce choix, mais il ne décrit pas une quantité de swap : il exprime une préférence relative entre réclamer du file-backed et de l'anonyme. Si la récupération échoue ou coûte trop cher, le noyau peut throttler les allocations ou déclencher l'<strong>OOM killer</strong>.</p>
 <p>L'<strong>overcommit</strong> permet d'accepter des allocations virtuelles au-delà de la RAM disponible, en pariant que tout le monde ne touchera pas tout en même temps. Le mode heuristique, le mode strict et le mode « toujours » changent le risque : en mode strict, <code>malloc</code> peut échouer plus tôt au lieu de laisser l'OOM tuer plus tard. L'<strong>OOM score</strong> classe les processus à sacrifier selon leur consommation, leur durée de vie et les réglages (<code>oom_score_adj</code>). Dans un cgroup, l'OOM peut être local au groupe : le noyau tue un processus du cgroup fautif plutôt que de prendre une victime globale, ce qui est essentiel en multi-tenant.</p>
 <p>La <strong>PSI</strong> mesure le temps où les tâches sont bloquées par la pression mémoire (<code>some</code>/<code>full</code>), ce qui distingue une machine « pleine » d'une machine « lente ». Le module apprend à relier ces signaux : page faults, reclaim, swap, compaction, <code>memory.events</code>, OOM et throttling. Le bon réflexe est de prévenir par le dimensionnement et les limites, pas de subir un OOM et de chercher le coupable après coup.</p>
-<h2 id="51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</h2>
+<h3 id="module-05--detail--51-ce-que-fait-le-noyau-quand-la-mémoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</h3>
 <p>Quand une allocation ne trouve pas de page libre, le noyau tente de <strong>récupérer</strong> (reclaim) des pages :</p>
 <ol>
 <li><strong>Page cache propre</strong> : éviction simple, pas d'I/O (les pages sont déjà sur disque) ; c'est le reclaim le moins coûteux.</li>
@@ -265,7 +433,7 @@
 <p><strong>Exemple chiffré : lire <code>allocstall</code> et <code>pgsteal</code>.</strong> Sur un nœud de 8 Gio, un service lit en boucle 2 Gio de fichiers et alloue 5 Gio d'anonyme sans swap. Au début, le cache de 2 Gio est évincé sans douleur : <code>pgscan</code> et <code>pgsteal</code> augmentent ensemble, <code>pgsteal</code> porte surtout sur <code>file</code>, <code>allocstall</code> reste faible. Quand il ne reste plus que de l'anonyme et du noyau non récupérable, <code>pgscan</code> continue mais <code>pgsteal</code> stagne, <code>allocstall</code> explose et le reclaim direct devient visible dans la latence, puis l'OOM global ou de cgroup intervient. <strong>Erreur fréquente</strong> : conclure « il y a encore 1 Gio de cache, donc pas de problème » sans regarder si ce cache est propre, sale ou composé de shmem non swappable. <strong>Lien avec le diagnostic réel</strong> : sur une fenêtre, comparez les deltas de <code>pgscan</code>, <code>pgsteal</code> et <code>allocstall</code> ; un ratio <code>pgsteal/pgscan</code> qui s'effondre avec <code>allocstall</code> qui monte est le signe d'une mémoire de plus en plus difficile à récupérer, bien avant que l'OOM ne soit visible.</p>
 <p>Les <strong>watermarks</strong> par zone sont calculés à partir de <code>vm.min_free_kbytes</code> : le seuil <code>min</code> est réparti entre les zones, <code>low</code> vaut environ 1,25 fois <code>min</code> et <code>high</code> 1,5 fois <code>min</code>. <code>kswapd</code> se réveille quand une zone passe sous <code>low</code> et s'endort au-dessus de <code>high</code> ; en dessous de <code>min</code>, le noyau réserve de la mémoire aux allocations atomiques (IRQ, réseau) et seul le reclaim direct peut satisfaire les allocations ordinaires. Sur une machine de 64 Gio avec <code>min_free_kbytes=67 584</code> (environ 66 Mio), les puits sont de l'ordre de 66/82/99 Mio par zone : le réglage par défaut est adapté à la plupart des serveurs. Le porter à plusieurs gibioctets « pour avoir de la marge » ne crée pas de mémoire : il réduit la mémoire que l'allocateur peut utiliser, déclenche du reclaim plus tôt et peut rendre les allocations sensibles plus difficiles. À l'inverse, un <code>min_free_kbytes</code> trop faible sur un nœud avec beaucoup de trafic réseau ou de disques peut exposer à des échecs d'allocation atomique et à des <code>allocstall</code> massifs.</p>
 <p><strong>Refault et working set.</strong> Depuis Linux 4.8, le noyau conserve des <em>shadow entries</em> dans l'index du page cache pour les pages évincées. Lorsqu'une page est rechargée, il peut savoir qu'elle avait été récupérée récemment et calculer une distance de refault : <code>workingset_refault_file</code>/<code>workingset_refault_anon</code> augmentent. Un refault élevé signifie que le reclaim a évincé des pages qui étaient encore nécessaires : le working set réel est plus grand que la mémoire disponible, ou la protection <code>memory.low</code>/<code>min</code> est insuffisante. C'est un indicateur plus fin que <code>pgmajfault</code> seul, car il distingue un froid légitime d'un cycle récupération/rechargement coûteux.</p>
-<h2 id="52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</h2>
+<h3 id="module-05--detail--52-limites-de-cgroup--sémantique-exacte">5.2 Limites de cgroup : sémantique exacte</h3>
 <ul>
 <li><strong><code>memory.max</code></strong> : limite dure. Quand <code>memory.current</code> atteint <code>max</code>, le noyau tente du reclaim dans le cgroup (y compris le page cache du cgroup) ; si cela ne suffit pas, il déclenche l'<strong>OOM du cgroup</strong> (tue un processus, ou tout le cgroup si <code>memory.oom.group=1</code>). Les événements sont comptés dans <code>memory.events</code> (<code>max</code>, <code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code>). <code>max</code> ne garantit pas une allocation immédiate : elle peut ralentir avant l'OOM.</li>
 <li><strong><code>memory.high</code></strong> : seuil de throttling. Au-dessus, les allocations du cgroup sont ralenties et le reclaim devient plus agressif ; le cgroup est pénalisé par rapport à ses voisins. Pas d'OOM direct, mais une dégradation de performance (latence) et, si la pression persiste, un risque d'OOM par dépassement de <code>max</code> ou par un autre mécanisme. Les événements <code>high</code> comptent les épisodes. C'est un outil de lissage et de protection des voisins, à utiliser avec des marges.</li>
@@ -277,7 +445,7 @@
 <p><strong>Interaction avec le reclaim parent</strong> : le noyau récupère dans la hiérarchie en tenant compte de <code>low/min</code> et de l'usage relatif ; un groupe sans protection peut être récupéré au profit d'un groupe protégé. C'est la base de l'isolation multi-tenant : <code>min/low</code> pour les charges garanties, <code>high/max</code> pour borner les autres.</p>
 <p><strong>Ce que fait réellement <code>memory.high</code>.</strong> Quand une allocation fait dépasser <code>high</code> à un cgroup, le noyau ne tue pas : il appelle le reclaim ciblé sur le cgroup, puis, si l'usage reste au-dessus du seuil, endort la tâche qui charge (<code>mem_cgroup_handle_over_high()</code>) jusqu'à ce que la pression retombe ou qu'elle soit réveillée. C'est un <strong>frein</strong>, pas une limite dure : un processus très rapide verra ses <code>malloc</code>/premiers touchers ralentis, son débit baisser, et le cache être évincé en continu. Les tâches peuvent rester bloquées dans le reclaim ou l'attente de seuil, ce qui se voit dans <code>memory.pressure</code> et dans la latence applicative, mais aucune victime n'est choisie tant que <code>memory.max</code> n'est pas atteint. Un <code>memory.high</code> mal réglé (par exemple à 50 % du working set normal) met le service en throttling permanent sans jamais déclencher d'OOM : les dashboards CPU/mémoire semblent calmes, la latence s'effondre. À l'inverse, un <code>high</code> trop proche de <code>max</code> n'a presque aucun effet de lissage.</p>
 <p><strong>Tableau de synthèse des réglages et de leur effet.</strong> Pour choisir un réglage, il faut savoir ce qu'il change et ce qu'il ne change pas :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Réglage</th>
@@ -338,13 +506,13 @@
 <td>Rendre du cache après un batch ou tester</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Dimensionner <code>high</code> et <code>max</code> pas à pas.</strong> (1) Mesurez le <strong>working set</strong> réel (anon + shmem + noyau attribué + cache actif) et non le seul <code>Rss</code> sur plusieurs minutes de charge normale. (2) Relevez le <strong>pic soutenu</strong> sur au moins un cycle complet (journée, batch, déploiement). (3) Fixez <code>memory.max</code> au-dessus du pic soutenu avec une marge explicite ; par exemple pour un service décrit dans le TP, 120 Mio de working set anon en régime, pic à 180 Mio et 200 Mio de cache utile : le pic total peut atteindre 180 + 200 + noyau, mais le cache propre est récupérable ; dimensionnez surtout l'anonyme non swappable (180 Mio + marge) et vérifiez le comportement avec <code>swap.max=0</code>. (4) Placez <code>memory.high</code> entre le régime soutenu et <code>max</code>, par exemple 160-180 Mio si l'anonyme de régime est 120 Mio et le pic 180, pour lisser avant la limite dure sans throttler en permanence. (5) Testez avec un générateur de charge et lisez <code>memory.events</code>, <code>memory.pressure</code> et la latence : si <code>high</code> s'incrémente en permanence au repos, il est trop bas ; si <code>oom</code> apparaît avant tout <code>high</code>, il n'y a pas de marge ou <code>high</code> est trop proche de <code>max</code>. <strong>Erreur fréquente</strong> : fixer <code>max</code> au pic observé pendant un incident, sans marge, ce qui rend le service fragile au prochain pic ; ou fixer <code>max</code> à la somme des limites des conteneurs sans vérifier la capacité du parent et du nœud.</p>
 <p><strong>Ce que fait réellement <code>memory.max</code>.</strong> Le contrôleur mémoire facture chaque page au cgroup (<code>try_charge()</code>). Si l'usage dépasse <code>max</code>, la charge tente d'abord un reclaim dans le cgroup : éviction du page cache propre, écriture/swap de l'anonyme si autorisé, puis, si cela ne suffit toujours pas, <code>memory.events</code> incrémente <code>max</code> et le noyau entre dans l'OOM de cgroup. Il ne tue pas immédiatement à la première page : les événements <code>max</code> peuvent s'incrémenter plusieurs fois pendant la lutte de reclaim avant <code>oom</code>. Un détail important : le compteur inclut la page que la tâche tente d'allouer ; si <code>memory.current</code> affiche exactement <code>memory.max</code>, c'est généralement que la limite a été atteinte et que la page candidate a déclenché le reclaim. Les pages sales (<code>file_dirty</code>, <code>file_writeback</code>) ne peuvent pas être évincées tant qu'elles ne sont pas écrites : un cgroup peut donc être bloqué sous <code>max</code> alors qu'il reste « du cache », simplement parce que ce cache est sale et que le stockage est saturé.</p>
 <p><strong>Protection <code>low</code>/<code>min</code> et arbitrage entre frères.</strong> <code>memory.min</code> est une garantie dure : tant que le parent a assez de mémoire pour honorer tous les <code>min</code> de ses enfants, le reclaim ne descend pas sous ce seuil. <code>memory.low</code> est une garantie <em>best-effort</em> : le noyau protège le cgroup tant qu'il reste de la mémoire non protégée chez ses frères ; si la pression augmente ou si plusieurs cgroup protégés dépassent le budget, la protection peut être réduite proportionnellement. L'implémentation (<code>mem_cgroup_protected()</code>) calcule pour chaque frère une protection effective à partir de son usage et de ses seuils, puis répartit l'effort de scan ; un cgroup dont l'usage est en dessous de <code>low</code> est épargné au profit des autres. En pratique, mettez <code>min</code> à un niveau que vous pouvez réellement garantir sur le nœud (pas la somme des pics), et utilisez <code>low</code> pour les charges importantes sans garantie contractuelle. Ni <code>min</code> ni <code>low</code> ne protègent contre votre propre <code>memory.max</code> ni contre un OOM du nœud si la somme des protections dépasse la RAM réelle.</p>
 <p><strong><code>memory.reclaim</code></strong> (noyau 6.1+) : écrire par exemple <code>100M</code> dans <code>memory.reclaim</code> demande au noyau de récupérer environ 100 Mo dans le cgroup (best-effort), de manière proactive. Utile pour un service qui veut rendre du cache après un gros traitement ou pour tester le reclaim sans attendre la pression. Coûteux (scan, I/O éventuelle) ; ne l'utilisez pas en boucle sur le hot path. Vérifiez le support : si le fichier n'existe pas, le noyau est plus ancien. La demande porte sur les pages récupérables du cgroup (page cache propre, anonyme si swap autorisé, slab récupérable attribué) ; si la quantité demandée excède ce qui est récupérable, le noyau fait au mieux, peut ne pas atteindre la cible et, selon la version, faire échouer l'écriture. Mesurez <code>memory.current</code> et <code>memory.stat</code> avant et après plutôt que de vous fier au code retour seul.</p>
 <p><strong><code>memory.peak</code></strong> : pic depuis la création, utile pour dimensionner et détecter les dérives. Remise à zéro par écriture (si supportée) après un redémarrage ou un cycle. En Kubernetes, les métriques de working set et de RSS complètent.</p>
-<h2 id="53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</h2>
+<h3 id="module-05--detail--53-pression--psi-et-indicateurs">5.3 Pression : PSI et indicateurs</h3>
 <p><code>memory.pressure</code> (par cgroup) et <code>/proc/pressure/memory</code> (global) exposent :</p>
 <ul>
 <li><code>some avg10/avg60/avg300 = X</code> : pourcentage de temps où au moins une tâche a été retardée par un manque de mémoire (reclaim, attente) ; un <code>some</code> élevé indique que la pression affecte le service.</li>
@@ -357,7 +525,7 @@
 <p><strong>Lire <code>memory.pressure</code> et <code>memory.events</code> ensemble, pas à pas.</strong> (1) Relevez <code>memory.pressure</code> et <code>memory.events</code> à <code>T0</code>, puis à <code>T1</code> après un intervalle connu (par exemple 60 s). (2) Calculez les deltas des compteurs d'événements : <code>Δhigh = high(T1) - high(T0)</code>, etc. Un compteur qui ne bouge pas ne témoigne d'aucun nouvel épisode, même si sa valeur absolue est élevée (c'est un cumul depuis la création du cgroup). (3) Pour le PSI, calculez la fraction de temps d'attente sur la fenêtre : <code>Δtotal / Δt</code> (avec <code>total</code> en microsecondes et <code>Δt</code> en microsecondes donne un ratio ; multipliez par 100 pour un pourcentage). <code>avg10</code> donne la tendance des 10 dernières secondes, <code>avg60</code> celle de la dernière minute ; un <code>avg10</code> bien supérieur à <code>avg300</code> signale un épisode récent. (4) Interprétez la combinaison : <code>high</code> seul qui augmente = le frein fonctionne, le service ralentit mais survit ; <code>max</code> qui augmente = la limite dure a été atteinte et le reclaim a été déclenché ; <code>oom</code>/<code>oom_kill</code> qui augmentent = une victime a été choisie ; <code>some</code> qui monte sans <code>full</code> = certaines tâches attendent ; <code>full</code> non nul = toutes les tâches non inactives sont bloquées. (5) Corrélez avec <code>memory.stat</code> (<code>anon</code>, <code>file</code>, <code>file_dirty</code>, <code>inactive_file</code>) et <code>vmstat</code> (<code>allocstall</code>, <code>pgscan</code>, <code>pgsteal</code>) pour savoir <strong>ce qui</strong> a causé l'attente. (6) Agissez selon la cause : cache propre → rien à faire si la latence reste bonne ; cache sale → améliorer le stockage ou lisser les écritures ; anonyme sans swap → réduire le working set ou augmenter <code>max</code>/autoriser le swap ; <code>high</code> trop bas → le remonter. <strong>Erreur fréquente</strong> : alerter sur la valeur absolue de <code>memory.events</code> sans delta, ou regarder <code>memory.current</code> seul et manquer un <code>full</code> élevé qui explique la latence. <strong>Lien avec le diagnostic réel</strong> : un service qui devient lent avec <code>memory.current</code> stable et <code>memory.events high</code> qui grimpe est freiné par <code>high</code>, pas en fuite ; un service qui meurt avec <code>memory.current</code> collé à <code>max</code> et <code>anon</code> ≈ <code>max</code> a un working set incompatible avec la limite.</p>
 <p><strong>Attention aux métriques cumulatives.</strong> <code>memory.events</code> et <code>memory.stat</code> sont cumulatifs depuis la création du cgroup : un <code>oom_kill</code> à 3 peut dater de trois redémarrages. En Prometheus/cAdvisor, utilisez des fonctions de dérivée et des fenêtres adaptées ; sur un cgroup recréé à chaque redémarrage de conteneur, les compteurs repartent à zéro, ce qui peut masquer un incident récurrent. Corrélez toujours avec les événements Kubernetes, <code>dmesg</code> et les redémarrages du pod pour distinguer un problème persistant d'un événement ancien.</p>
 <p><strong>Pourquoi le reclaim peut créer des pics</strong> : le reclaim direct s'exécute dans le processus qui alloue ; il scanne, attend des I/O de swap/writeback, etc. Une allocation dans un service peut donc prendre des millisecondes. En conteneur, la limite <code>memory.max</code> et les dirty pages aggravent. Pour limiter : dimensionner, réduire le working set, séparer page cache et anonyme, contrôler le writeback, utiliser <code>memory.high</code> avec marge, éviter le swap non maîtrisé, et surveiller PSI.</p>
-<h2 id="54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</h2>
+<h3 id="module-05--detail--54-oom--qui-est-tué-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</h3>
 <p><strong>OOM global</strong> : le noyau ne peut pas récupérer assez de mémoire sur un nœud. Il choisit un processus (ou un cgroup) à tuer selon le score OOM (mémoire utilisée, <code>oom_score_adj</code>, âge, privilèges, etc.). Les logs <code>dmesg</code>/<code>journalctl -k</code> montrent l'événement, les processus candidats et la victime (<code>Killed process ... (oom_score_adj=...)</code>).</p>
 <p><strong>OOM de cgroup</strong> : quand un cgroup atteint <code>memory.max</code> sans pouvoir récupérer assez, le noyau tue un processus <strong>dans ce cgroup</strong> (ou tout le cgroup si <code>memory.oom.group=1</code>, ce qui est le comportement recommandé pour les pods/conteneurs : on ne veut pas qu'un processus du pod survive à la mort d'un autre). <code>memory.events</code> : <code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code>.</p>
 <p><strong>Chronologie typique</strong> :</p>
@@ -392,7 +560,7 @@ oom_score_adj:0
 <p>Le <strong>choix de la victime</strong> est fait par <code>oom_badness()</code> : le noyau somme les pages résidentes (anon, fichier, shmem), le swap et les tables de pages, normalise par la taille du domaine (nœud ou cgroup), puis applique <code>oom_score_adj</code>. Un processus qui a <code>oom_score_adj=-1000</code> obtient un score nul dans ce domaine et n'est pas choisi en priorité ; un processus à +1000 est choisi presque toujours. En OOM de cgroup, la sélection se limite aux tâches du cgroup et de ses descendants ; en OOM global, elle porte sur toutes les tâches éligibles du nœud, avec une préférence pour les processus qui ont consommé le plus et, historiquement, une petite immunité pour les tâches privilégiées. <code>memory.oom.group=1</code> change la logique : au lieu de sélectionner une victime unique, le noyau tue <strong>toutes les tâches du cgroup</strong> et incrémente <code>oom_group_kill</code> ; c'est le comportement attendu pour un conteneur ou un pod dont tous les processus partagent le même cycle de vie. Sans <code>oom.group</code>, un processus auxiliaire peut survivre à la mort du processus principal, laissant un conteneur « zombie » incohérent jusqu'au redémarrage.</p>
 <p>Enfin, le noyau possède un <strong><code>oom_reaper</code></strong> : après avoir envoyé <code>SIGKILL</code>, un thread noyau tente de libérer la mémoire de la victime (unmap de <code>mm</code>) sans attendre qu'elle ait fini de mourir, car un processus bloqué en I/O ou en état <code>D</code> peut tarder à disparaître. Le message « Killed process » est donc émis avant que la mémoire soit réellement libérée ; dans les instants qui suivent, des allocations peuvent encore échouer et un second OOM peut être déclenché contre une autre tâche, d'où les doubles <code>oom_kill</code> observés dans les incidents. Un processus bloqué en <code>D</code> peut produire une série d'<code>oom</code>/<code>oom_kill</code> pour la même cause. Lire <code>memory.events</code> (<code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code>) et les lignes <code>dmesg</code> dans l'ordre chronologique permet de reconstituer cette séquence, en se rappelant que chaque redémarrage de conteneur recrée un cgroup et remet ses compteurs à zéro.</p>
 <p><strong>Prévention</strong> : dimensionner avec des profils de charge, <code>memory.high</code> avec marge, <code>memory.max</code> au-dessus du pic réel + marge, <code>memory.oom.group=1</code> pour les pods, <code>memory.min/low</code> pour les charges garanties, surveiller PSI et <code>memory.events</code>, limiter le page cache sale et les shmem, préférer un stockage non mémoire pour les gros fichiers, tester les scénarios de saturation, et prévoir un redémarrage/éviction contrôlés plutôt qu'un OOM au hasard.</p>
-<h2 id="55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 : Pression et OOM dans un cgroup</h2>
+<h3 id="module-05--detail--55-tp-5--pression-et-oom-dans-un-cgroup">5.5 TP 5 : Pression et OOM dans un cgroup</h3>
 <p><strong>Objectif</strong> : provoquer une pression contrôlée et un OOM dans un cgroup de test, lire les compteurs et expliquer la chronologie.</p>
 <p><strong>Préparation</strong> : machine de test ou VM ; ne le faites pas sur un système de production. Utilisez <code>systemd-run --scope</code> ou un cgroup dédié avec le contrôleur <code>memory</code>.</p>
 <p><strong>But de chaque étape :</strong></p>
@@ -409,7 +577,7 @@ oom_score_adj:0
 <p><strong>Étape 4</strong>. Testez <code>memory.reclaim</code> : écrivez par exemple <code>50M</code> dans <code>memory.reclaim</code> après avoir rempli du page cache ; observez <code>file</code> diminuer et <code>memory.events</code>/<code>memory.pressure</code>. Que se passe-t-il si vous demandez plus que la mémoire récupérable ?</p>
 <p><strong>Étape 5</strong>. Rédigez une chronologie : événements, compteurs, processus tués, latence observée. Proposez un dimensionnement (<code>high</code>, <code>max</code>, <code>swap.max</code>, <code>oom.group</code>) pour un service dont le working set anon est de 120 Mo, le pic à 180 Mo, et qui lit 200 Mo de fichiers.</p>
 <p><strong>Grille de résultats à consigner.</strong> Remplissez ce tableau pendant les étapes, puis écrivez une phrase de diagnostic par ligne :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Mesure</th>
@@ -477,9 +645,9 @@ oom_score_adj:0
 <td>C'est la composition qui explique l'issue, pas le total seul</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Critères de réussite</strong> : vous savez distinguer <code>high</code> et <code>max</code>, expliquer l'OOM, lire les événements et justifier des limites avec une marge.</p>
-<h3 id="programme-et-commandes-prets-a-copier">Programme et commandes prêts à copier</h3>
+<h4 id="module-05--detail--programme-et-commandes-prêts-à-copier">Programme et commandes prêts à copier</h4>
 <p>Ce programme alloue 1 MiB toutes les 100 ms et le touche. Lancez-le dans un cgroup limité à 200 MiB avec une demande de 300 MiB pour provoquer un OOM contrôlé.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -538,8 +706,8 @@ systemctl status oomdemo --no-pager
 <li><code>journalctl -u oomdemo</code> montre la progression « alloué N MiB » jusqu'à l'arrêt et <code>systemctl status</code> affiche <code>status=137/KILL</code> (ou <code>oom-kill</code>). Le code 137 = 128 + 9 (SIGKILL) ; il ne prouve pas l'OOM à lui seul, mais avec <code>memory.events oom_kill &gt; 0</code> et l'arrêt juste après le passage vers 200 Mio, la chaîne est complète. Si vous ne voyez pas <code>oom_kill</code>, vérifiez que le programme n'a pas échoué avant (par exemple <code>malloc</code> retournant <code>NULL</code> à cause d'une autre limite) et que vous lisez bien le cgroup du service.</li>
 <li>Pour l'étape 2, retirez <code>-p MemoryMax=200M</code> (ou mettez <code>MemoryMax=1G</code>) : les allocations ralentissent au-dessus de <code>MemoryHigh=150M</code> mais ne meurent pas ; <code>memory.events high</code> augmente et la latence par palier s'allonge. C'est la différence entre <strong>freiner</strong> (<code>high</code>) et <strong>tuer</strong> (<code>max</code>).</li>
 </ol>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-05--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -579,8 +747,8 @@ systemctl status oomdemo --no-pager
 <td><code>cgroup.kill</code>/déplacer les processus, vérifier les enfants</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-05--detail--56-vérifiez-votre-compréhension">5.6 Vérifiez votre compréhension</h3>
 <ol>
 <li>Quelle est la différence de comportement entre <code>memory.high</code> et <code>memory.max</code> ?</li>
 <li>Pourquoi <code>memory.current</code> peut-il augmenter alors que le processus n'alloue pas de mémoire anonyme ?</li>
@@ -625,8 +793,8 @@ systemctl status oomdemo --no-pager
 - <strong>Le reclaim direct et le writeback créent des pics ; PSI (<code>some</code>/<code>full</code>) est le signal d'alerte.</strong>
 - <strong>L'OOM n'est pas seulement une question de RSS</strong> : page cache, shmem, slab, hiérarchie et nœud comptent.
 - <strong>Dimensionnez avec les pics, testez la saturation, surveillez les événements.</strong></p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : cgroups v2 : architecture, délégation et contrôleurs</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Mémoire partagée, tmpfs, shmem et secrets →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : cgroups v2 : architecture, délégation et contrôleurs</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Mémoire partagée, tmpfs, shmem et secrets →</a></nav>
   </main>
   <p class="print-hint"><strong>Mémoire Linux &amp; cgroups &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

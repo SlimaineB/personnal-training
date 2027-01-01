@@ -1,5 +1,123 @@
 # Module 3 : Détection d'anomalies et alerting intelligent
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Détecter une anomalie est facile ; produire une alerte utile l'est beaucoup moins. Ce chapitre part de la définition métier de l'anomalie, présente les méthodes statistiques robustes, puis montre comment régler, évaluer et exploiter un détecteur sans générer de fatigue d'alerte.
+
+## 2. L'intuition
+
+> **À retenir** : définissez l'anomalie par sa conséquence, travaillez sur le résidu contextualisé, préférez médiane, MAD, EWMA et CUSUM, regroupez en épisodes et évaluez en backtest sur précision, rappel, délai et charge d'astreinte.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Détection d'anomalies et alerting intelligent](assets/parcours/03-detection-anomalies-alerting.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Une anomalie est un écart qui mérite une action**
+- **3.2 Statistiques robustes : médiane, MAD, EWMA et CUSUM**
+- **3.3 Du score à l'alerte actionnable**
+- **3.4 Évaluer un détecteur sans se mentir**
+- **3.5 Complexité : quand un modèle plus riche se justifie**
+
+## 4. Le mécanisme réel
+
+### 3.1 Une anomalie est un écart qui mérite une action
+
+Une **anomalie** n'est pas définie par un algorithme : c'est un écart par rapport à un comportement attendu qui a une conséquence pour un utilisateur ou pour le système. Une valeur extrême peut être parfaitement normale, comme un pic de trafic planifié le lundi matin, et une valeur ordinaire peut être dangereuse, comme une latence stable mais durablement trop élevée. Avant de choisir une méthode, il faut donc définir la **baseline** attendue dans le contexte, la **saisonnalité** (motifs horaires, quotidiens, hebdomadaires), la fenêtre d'observation et le coût respectif d'une fausse alerte et d'une alerte manquée.
+
+La démarche la plus lisible consiste à raisonner sur le **résidu**, c'est-à-dire l'écart entre la valeur observée et la valeur attendue compte tenu de l'heure, du jour, de la charge et de la version déployée. Comparer une latence à 3 h du matin avec une moyenne qui mélange les heures de pointe produit des alertes absurdes. De même, un déploiement peut changer le niveau normal d'une métrique sans qu'il y ait panne : l'événement de changement doit entrer dans le calcul du contexte.
+
+Les coûts guident le réglage. Sur un service critique, on accepte parfois plus de faux positifs pour gagner du rappel ; sur un service secondaire bruyant, on exige une confirmation avant de réveiller quelqu'un. Un exemple simple : si un faux positif coûte 10 minutes d'astreinte et qu'un incident manqué coûte une heure de panne pour 1 000 utilisateurs, le seuil doit être plus sensible pour les incidents à fort impact. Ce calcul doit être écrit et révisé avec les données d'astreinte, pas choisi pour faire taire un tableau de bord.
+
+### 3.2 Statistiques robustes : médiane, MAD, EWMA et CUSUM
+
+La **médiane** et le **MAD** (Median Absolute Deviation, écart absolu médian) résistent aux valeurs extrêmes, contrairement à la moyenne et à l'écart-type. Le MAD se calcule comme la médiane des écarts absolus à la médiane. Le **z-score robuste** s'écrit `0,6745 × (x − médiane) / MAD` ; le facteur 0,6745 rend le MAD comparable à un écart-type pour une distribution normale. Exemple : une série de latences a pour médiane 100 ms et pour MAD 2 ms ; une valeur à 112 ms donne un score robuste d'environ 4,05, donc un écart très marqué. Il faut prévoir un plancher lorsque le MAD vaut zéro, cas fréquent d'une métrique plate.
+
+Le **score IQR** (`Q3 − Q1`, seuils `Q1 − 1,5×IQR` et `Q3 + 1,5×IQR`) est une alternative simple, utile pour les distributions asymétriques. Les **quantiles** (p95, p99) décrivent la queue de distribution mais ne détectent pas seuls un changement lent. La **moyenne mobile exponentiellement pondérée** (EWMA) donne plus de poids au passé récent : elle lisse le bruit et détecte les dérives progressives, mais réagit avec retard à un pic brutal. Le **CUSUM** accumule les petits écarts par rapport à une cible et se déclenche quand la somme dépasse un seuil ; il complète bien EWMA pour les paliers durables qu'un seuil ponctuel rate. Les méthodes de **détection de point de rupture** (changepoint) cherchent une date où la moyenne ou la variance change durablement.
+
+| Méthode | Force | Limite | Usage typique |
+|---|---|---|---|
+| Médiane + MAD | Robuste aux pics | Suppose une baseline stable | Seuil sur résidu |
+| IQR | Simple, distributions asymétriques | Peu sensible aux dérives lentes | Contrôle exploratoire |
+| EWMA | Lisse le bruit, suit les dérives | Retard sur les pics | Lissage de série |
+| CUSUM | Détecte les petits paliers | Nécessite un seuil et une dérive de référence | Changement durable |
+| Changepoint | Localise une rupture | Plus coûteux, sensible au bruit | Analyse post-incident |
+
+Un détecteur doit rester compréhensible par l'équipe qui reçoit l'alerte. Une méthode sophistiquée dont personne ne peut expliquer le déclenchement sera ignorée ou désactivée en pleine crise.
+
+### 3.3 Du score à l'alerte actionnable
+
+Un score élevé ne doit pas devenir immédiatement une page. Trois mécanismes simples réduisent le bruit. La **confirmation** exige N points consécutifs au-dessus du seuil, ce qui élimine les pics isolés au prix d'un délai. L'**hystérésis** utilise un seuil haut pour ouvrir l'alerte et un seuil plus bas pour la fermer, évitant le clignotement autour d'une valeur unique. Le **regroupement en épisodes** fusionne les alertes consécutives d'un même détecteur en un seul événement : un incident de 30 minutes à un point par minute produit 30 alertes ponctuelles mais un seul épisode, ce qui mesure la charge réelle d'astreinte.
+
+Une alerte est un produit : elle doit avoir un **propriétaire**, une **sévérité**, un **contexte** lisible (service, instance, valeur observée, baseline, fenêtre) et un **runbook** décrivant quoi vérifier et quoi faire. Sans propriétaire, elle est orpheline ; sans runbook, elle arrache l'ingénieur à son sommeil pour qu'il recommence l'enquête depuis zéro. Les alertes sur une conséquence utilisateur (latence, erreurs, saturation d'une ressource critique) sont plus utiles que les alertes sur une cause interne isolée.
+
+L'**évaluation** distingue deux niveaux. La précision par épisode répond à « avons-nous dérangé quelqu'un pour un vrai problème ? ». La sensibilité par point répond à « avons-nous vu toutes les fenêtres de l'incident ? ». Il faut conserver l'horodatage de la première alerte pour mesurer le délai de détection, même si l'équipe ne reçoit qu'une page groupée. Un tableau de bord qui n'affiche que le nombre d'alertes encourage à masquer les seuils plutôt qu'à améliorer la détection.
+
+### 3.4 Évaluer un détecteur sans se mentir
+
+L'évaluation d'un détecteur suit les règles du machine learning, avec une contrainte temporelle forte. Le **backtesting** consiste à apprendre ou calibrer sur une période passée puis à évaluer chronologiquement sur la période suivante. Un découpage aléatoire triche avec le temps : il place des points du futur dans l'apprentissage et donne des scores irréalistes. Il faut aussi comptabiliser les **épisodes** et non seulement les points, mesurer le **délai** de détection, le **taux de faux positifs par jour** et le temps passé à traiter les alertes.
+
+La **multiplicité** est un piège majeur. Un seuil à trois écarts-types sur une seule série produit environ 0,27 % de fausses alarmes par point ; appliqué à 200 séries pendant une heure à un point par minute, cela fait 12 000 tests et une trentaine de fausses alertes par heure si les séries sont indépendantes. Il faut donc corriger les seuils pour le nombre de séries, regrouper les alertes ou exiger une confirmation. Sur des métriques corrélées, les fausses alertes arrivent en grappes, ce qui aggrave l'effet.
+
+| Indicateur | Question à laquelle il répond | Piège |
+|---|---|---|
+| Précision (épisode) | Les pages correspondent-elles à un incident ? | Ignorer le volume d'alertes |
+| Rappel (point) | Avons-nous vu toutes les fenêtres anormales ? | Se féliciter d'un rappel élevé avec bruit massif |
+| Délai de détection | Combien de temps avant la première alerte ? | Seuil trop haut qui arrive après l'impact |
+| Faux positifs / jour | Quelle charge pour l'astreinte ? | Ne compter que les incidents |
+| Coût opérationnel | Combien coûte la détection ? | Oublier le temps humain |
+
+### 3.5 Complexité : quand un modèle plus riche se justifie
+
+Les modèles non supervisés (**isolation forest**, **autoencodeur**, clustering) peuvent capturer des relations multivariées qu'un seuil unidimensionnel rate. Ils ne se justifient que s'ils apportent un gain mesurable sur des données réelles, s'ils restent interprétables par l'équipe d'astreinte et si leur coût d'exploitation est maîtrisé. Un autoencodeur qui signale une anomalie sans indiquer quelle métrique a dévié oblige l'ingénieur à refaire toute l'enquête ; un seuil robuste sur trois métriques bien choisies est souvent plus rapide à diagnostiquer.
+
+Les pièges classiques sont l'évaluation sur des données de laboratoire trop propres, l'oubli des trous de télémétrie, la fuite d'information par des features calculées après l'événement et le réglage du seuil sur les mêmes incidents que ceux utilisés pour évaluer. Le TP 2 montre qu'un détecteur saisonnier simple, comparé à une baseline naïve, suffit à illustrer précision, rappel et délai. La progression recommandée est toujours la même : baseline robuste, mesure honnête, puis complexité seulement si le gain est démontré.
+
+Le réglage opérationnel ne s'arrête pas au déploiement. Organisez une revue périodique des seuils à partir des incidents et des faux positifs observés : quelles alertes ont été ignorées, lesquelles ont conduit à une action, combien de temps a été perdu ? Pour chaque détecteur, écrivez une fiche avec la métrique suivie, la baseline, la saisonnalité, le seuil, la confirmation, l'hystérésis, le propriétaire et le runbook. Cette fiche évite qu'un réglage soit modifié sans trace et permet de comparer les versions. Un détecteur qui produit beaucoup d'alertes non actionnables détruit la confiance plus vite qu'il ne protège : mieux vaut une alerte rare, précise et accompagnée d'une action qu'un flux continu que l'astreinte finit par filtrer à l'œil.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Choisir entre seuil déterministe, score statistique, détection multivariée et apprentissage selon le problème.
+- Construire une baseline robuste et gérer saisonnalité, tendance, trous et valeurs extrêmes.
+- Évaluer un détecteur avec précision, rappel, délai de détection, taux d'alertes et coût, pas avec une impression visuelle.
+- Réduire la fatigue d'alerte : multi-fenêtres, hystérésis, regroupement, déduplication, gravité et retour utilisateur.
+- Comprendre les limites de l'anomalie statistique : corrélation n'est pas causalité, dérive et faux positifs coûtent.
+
+**Mise en pratique guidée**
+
+- **3.4 TP 2 : Détecteur d'anomalies sur métriques synthétiques** — comparer une baseline, un z-score global et un détecteur saisonnier robuste sur une série horaire de 18 jours, puis discuter le compromis précision/rappel/charge.
+
+## 6. La vérification
+
+1. Pourquoi un z-score classique est-il sensible aux valeurs extrêmes et à la saisonnalité ?
+2. Quelle différence entre une anomalie ponctuelle, contextuelle et une rupture de niveau ?
+3. Pourquoi la précision point par point pénalise-t-elle un incident long, et quelle métrique complémentaire utiliser ?
+4. Pourquoi un seuil appris sur tout le jeu de données est-il optimiste ?
+5. Pourquoi une alerte doit-elle avoir un propriétaire, une sévérité et un runbook ?
+
+<details>
+<summary>Réponses</summary>
+
+1. La moyenne et l'écart-type sont tirés par les valeurs extrêmes (un pic augmente l'écart-type et masque les autres anomalies) et la moyenne globale mélange des comportements différents selon l'heure/le jour.
+2. Ponctuelle : un point isolé hors norme. Contextuelle : une valeur anormale pour un contexte donné (heure, charge, route). Rupture : un changement durable du niveau moyen ou de la variance (déploiement, fuite, changement de configuration).
+3. Parce qu'un incident de 30 minutes produit des dizaines d'alertes vraies ; la précision point par point peut paraître basse alors que l'incident est bien détecté. On évalue aussi les épisodes (alertes consécutives fusionnées), le délai et la couverture des incidents.
+4. Parce que le seuil a vu les anomalies et le futur : il est ajusté pour bien tomber sur les points de test. Il faut apprendre sur une période passée propre, puis évaluer sur une période future (backtesting).
+5. Parce qu'une alerte sans propriétaire ni action est du bruit ; la sévérité priorise la réponse et le runbook réduit le temps de diagnostic. Sans ces éléments, l'astreinte finit par ignorer les alertes.
+
+</details>
+
+> **À retenir**
+>
+> - **Une anomalie est un écart contextuel qui justifie une action** ; commencez par un seuil/SLO et battez-le avec des preuves.
+> - **Robuste et saisonnier** : médiane/MAD, résidus par rapport au même cycle, seuil appris sur le passé, évaluation sur le futur.
+> - **Évaluez par point et par épisode** : précision, rappel, délai, charge d'alertes et coût ; groupez et documentez chaque alerte.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Choisir entre seuil déterministe, score statistique, détection multivariée et apprentissage selon le problème.
@@ -259,3 +377,4 @@ print("première alerte:", alerts[:3], "...")
 > - **Une anomalie est un écart contextuel qui justifie une action** ; commencez par un seuil/SLO et battez-le avec des preuves.
 > - **Robuste et saisonnier** : médiane/MAD, résidus par rapport au même cycle, seuil appris sur le passé, évaluation sur le futur.
 > - **Évaluez par point et par épisode** : précision, rappel, délai, charge d'alertes et coût ; groupez et documentez chaque alerte.
+<!-- DETAIL:FIN -->

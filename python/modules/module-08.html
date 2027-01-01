@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 8 : Tests, qualité et CI/CD | Python moderne</title>
-<meta name="description" content="Module 8 : Tests, qualité et CI/CD (Python moderne) : Durée : 5 h · Prérequis : modules 1 à 6 · TP associé : TP 6.">
+<meta name="description" content="Module 8 : Tests, qualité et CI/CD (Python moderne) : Une suite de tests utile n&#x27;est pas un concours de pourcentage de couverture : c&#x27;est un filet qui…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/python/modules/module-08.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 8 : Tests, qualité et CI/CD | Python moderne">
-<meta property="og:description" content="Module 8 : Tests, qualité et CI/CD (Python moderne) : Durée : 5 h · Prérequis : modules 1 à 6 · TP associé : TP 6.">
+<meta property="og:description" content="Module 8 : Tests, qualité et CI/CD (Python moderne) : Une suite de tests utile n&#x27;est pas un concours de pourcentage de couverture : c&#x27;est un filet qui…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/python/modules/module-08.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 8 : Tests, qualité et CI/CD | Python moderne">
-<meta name="twitter:description" content="Module 8 : Tests, qualité et CI/CD (Python moderne) : Durée : 5 h · Prérequis : modules 1 à 6 · TP associé : TP 6.">
+<meta name="twitter:description" content="Module 8 : Tests, qualité et CI/CD (Python moderne) : Une suite de tests utile n&#x27;est pas un concours de pourcentage de couverture : c&#x27;est un filet qui…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Tests, qualité et CI/CD", "description": "Module 8 : Tests, qualité et CI/CD (Python moderne) : Durée : 5 h · Prérequis : modules 1 à 6 · TP associé : TP 6.", "url": "https://slimaineb.github.io/personnal-training/python/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/python/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Python moderne", "url": "https://slimaineb.github.io/personnal-training/python/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Tests, qualité et CI/CD", "description": "Module 8 : Tests, qualité et CI/CD (Python moderne) : Une suite de tests utile n'est pas un concours de pourcentage de couverture : c'est un filet qui…", "url": "https://slimaineb.github.io/personnal-training/python/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/python/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Python moderne", "url": "https://slimaineb.github.io/personnal-training/python/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Python moderne", "item": "https://slimaineb.github.io/personnal-training/python/"}, {"@type": "ListItem", "position": 3, "name": "Module 8 : Tests, qualité et CI/CD", "item": "https://slimaineb.github.io/personnal-training/python/modules/module-08.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Python moderne &amp; bonnes pratiques <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,206 +46,237 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-python-premiers-pas.html">Les bases de Python : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-python-premiers-pas.html#p1-comment-python-sexecute">P.1 Comment Python s&#x27;exécute</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p2-variables-types-et-operateurs">P.2 Variables, types et opérateurs</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p3-chaines-de-caracteres-et-formatage">P.3 Chaînes de caractères et formatage</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p4-collections-listes-tuples-dictionnaires-et-ensembles">P.4 Collections : listes, tuples, dictionnaires et ensembles</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p5-conditions-boucles-et-pattern-matching">P.5 Conditions, boucles et pattern matching</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p6-fonctions-et-portee">P.6 Fonctions et portée</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p7-modules-imports-et-organisation">P.7 Modules, imports et organisation</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p8-erreurs-exceptions-et-validation">P.8 Erreurs, exceptions et validation</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p9-fichiers-json-et-chemins">P.9 Fichiers, JSON et chemins</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p10-classes-objets-et-dataclasses-survol">P.10 Classes, objets et dataclasses (survol)</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p11-pieges-frequents-et-bonnes-habitudes">P.11 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p12-exercices-guides">P.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p13-corriges-des-exercices">P.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-python-premiers-pas.html#p14-ou-continuer">P.14 Où continuer</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Projet Python moderne et uv</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-workflow-uv-de-base">1.1 Le workflow uv de base</a></li>
-<li><a href="module-01.html#12-dependances-versions-et-reproductibilite">1.2 Dépendances, versions et reproductibilité</a></li>
-<li><a href="module-01.html#13-outillage-integre-et-conventions-de-depot">1.3 Outillage intégré et conventions de dépôt</a></li>
-<li><a href="module-01.html#14-tp-1-initialiser-un-projet-uv-et-une-cli-minimale">1.4 TP 1 : Initialiser un projet uv et une CLI minimale</a></li>
-<li><a href="module-01.html#15-quiz">1.5 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Typage statique et contrats</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-annotations-essentielles-et-types-riches">2.1 Annotations essentielles et types riches</a></li>
-<li><a href="module-02.html#22-generiques-protocoles-et-fonctions-surchargees">2.2 Génériques, protocoles et fonctions surchargées</a></li>
-<li><a href="module-02.html#23-configurer-et-faire-progresser-le-typage">2.3 Configurer et faire progresser le typage</a></li>
-<li><a href="module-02.html#24-tp-2-contrats-types-et-protocoles">2.4 TP 2 : Contrats typés et protocoles</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Dataclasses et modèles de domaine</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-syntaxe-options-et-pieges">3.1 Syntaxe, options et pièges</a></li>
-<li><a href="module-03.html#32-invariants-validation-et-comportement">3.2 Invariants, validation et comportement</a></li>
-<li><a href="module-03.html#33-dataclass-namedtuple-attrs-pydantic-lequel-choisir">3.3 Dataclass, NamedTuple, attrs, Pydantic : lequel choisir ?</a></li>
-<li><a href="module-03.html#34-tp-3-domaine-commande-et-lignes-de-commande">3.4 TP 3 : Domaine commande et lignes de commande</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Pydantic v2 aux frontières</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-modeles-champs-et-configuration">4.1 Modèles, champs et configuration</a></li>
-<li><a href="module-04.html#42-validateurs-unions-discriminees-et-typage-avance">4.2 Validateurs, unions discriminées et typage avancé</a></li>
-<li><a href="module-04.html#43-erreurs-serialisation-schema-et-configuration">4.3 Erreurs, sérialisation, schéma et configuration</a></li>
-<li><a href="module-04.html#44-tp-4-valider-des-evenements-json">4.4 TP 4 : Valider des événements JSON</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Données avec pandas (et alternatives)</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-pandas-types-selection-et-pieges">5.1 pandas : types, sélection et pièges</a></li>
-<li><a href="module-05.html#52-polars-duckdb-parquet-et-architecture-de-pipeline">5.2 Polars, DuckDB, Parquet et architecture de pipeline</a></li>
-<li><a href="module-05.html#53-tp-5-etl-pandas-validation-pydantic-et-parquet">5.3 TP 5 : ETL pandas, validation Pydantic et Parquet</a></li>
-<li><a href="module-05.html#54-quiz">5.4 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Structure, configuration, CLI, erreurs et logs</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-structure-dun-projet-et-gestion-des-imports">6.1 Structure d&#x27;un projet et gestion des imports</a></li>
-<li><a href="module-06.html#62-erreurs-hierarchie-contexte-et-codes-de-sortie">6.2 Erreurs : hiérarchie, contexte et codes de sortie</a></li>
-<li><a href="module-06.html#63-configuration-cli-et-logs-structures">6.3 Configuration, CLI et logs structurés</a></li>
-<li><a href="module-06.html#64-atelier-cli-configuree-erreurs-et-journalisation">6.4 Atelier : CLI configurée, erreurs et journalisation</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Async, I/O et concurrence</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-asyncio-coroutines-taches-et-annulation">7.1 asyncio : coroutines, tâches et annulation</a></li>
-<li><a href="module-07.html#72-threads-processus-timeouts-et-retries">7.2 Threads, processus, timeouts et retries</a></li>
-<li><a href="module-07.html#73-atelier-telechargements-concurrents-bornes">7.3 Atelier : Téléchargements concurrents bornés</a></li>
-<li><a href="module-07.html#74-quiz">7.4 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 8 : Tests, qualité et CI/CD</a>
 <ul class="toc-sub">
-<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-ecrire-et-organiser-les-tests">8.1 Écrire et organiser les tests</a></li>
-<li><a href="#82-qualite-pre-commit-et-ci">8.2 Qualité, pré-commit et CI</a></li>
-<li><a href="#83-tp-6-suite-de-tests-qualite-et-ci">8.3 TP 6 : Suite de tests, qualité et CI</a></li>
-<li><a href="#84-quiz">8.4 Quiz</a></li>
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité, supply chain et performance</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-securite-du-code-python">9.1 Sécurité du code Python</a></li>
-<li><a href="module-09.html#92-supply-chain-et-ci-securisee">9.2 Supply chain et CI sécurisée</a></li>
-<li><a href="module-09.html#93-performance-mesurer-avant-doptimiser">9.3 Performance : mesurer avant d&#x27;optimiser</a></li>
-<li><a href="module-09.html#94-atelier-durcir-les-entrees-et-profiler-un-pipeline">9.4 Atelier : Durcir les entrées et profiler un pipeline</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel, mise en production et revue de code</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-migrer-un-systeme-legacy-sans-big-bang">10.1 Migrer un système legacy sans big bang</a></li>
-<li><a href="module-10.html#102-packaging-deploiement-et-observabilite">10.2 Packaging, déploiement et observabilité</a></li>
-<li><a href="module-10.html#103-revue-de-code-et-gestion-de-la-dette">10.3 Revue de code et gestion de la dette</a></li>
-<li><a href="module-10.html#104-atelier-final-pipeline-de-bout-en-bout-et-revue">10.4 Atelier final : Pipeline de bout en bout et revue</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Python moderne</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-4-exercices-20-points-chacun">Partie 2 : Exercices (4 exercices, 20 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-projet-python-et-outillage">A.1 Projet Python et outillage</a></li>
-<li><a href="annexe-a.html#a2-typage-et-domaine">A.2 Typage et domaine</a></li>
-<li><a href="annexe-a.html#a3-validation-et-pydantic-v2">A.3 Validation et Pydantic v2</a></li>
-<li><a href="annexe-a.html#a4-donnees-etl-et-stockage">A.4 Données, ETL et stockage</a></li>
-<li><a href="annexe-a.html#a5-concurrence-securite-et-performance">A.5 Concurrence, sécurité et performance</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-python">B.1 Nouveau projet Python</a></li>
-<li><a href="annexe-b.html#b2-modele-pyprojecttoml">B.2 Modèle pyproject.toml</a></li>
-<li><a href="annexe-b.html#b3-modele-de-readme-de-projet">B.3 Modèle de README de projet</a></li>
-<li><a href="annexe-b.html#b4-revue-de-code">B.4 Revue de code</a></li>
-<li><a href="annexe-b.html#b5-securite-et-supply-chain">B.5 Sécurité et supply chain</a></li>
-<li><a href="annexe-b.html#b6-pipeline-de-donnees">B.6 Pipeline de données</a></li>
-<li><a href="annexe-b.html#b7-modele-de-contrat-de-donnees">B.7 Modèle de contrat de données</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-mise-en-production-et-rollback">B.9 Mise en production et rollback</a></li>
-<li><a href="annexe-b.html#b10-checklist-ci">B.10 Checklist CI</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-python-et-typage">C.1 Langage Python et typage</a></li>
-<li><a href="annexe-c.html#c2-packaging-uv-et-reproductibilite">C.2 Packaging, uv et reproductibilité</a></li>
-<li><a href="annexe-c.html#c3-pydantic-et-configuration">C.3 Pydantic et configuration</a></li>
-<li><a href="annexe-c.html#c4-donnees-formats-et-qualite">C.4 Données, formats et qualité</a></li>
-<li><a href="annexe-c.html#c5-tests-qualite-et-cicd">C.5 Tests, qualité et CI/CD</a></li>
-<li><a href="annexe-c.html#c6-concurrence-et-reseau">C.6 Concurrence et réseau</a></li>
-<li><a href="annexe-c.html#c7-securite-et-supply-chain">C.7 Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#c8-performance-architecture-et-exploitation">C.8 Performance, architecture et exploitation</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-uv-au-quotidien">D.1 uv au quotidien</a></li>
-<li><a href="annexe-d.html#d2-configuration-des-outils">D.2 Configuration des outils</a></li>
-<li><a href="annexe-d.html#d3-typage-domaine-et-pydantic">D.3 Typage, domaine et Pydantic</a></li>
-<li><a href="annexe-d.html#d4-pandas-et-parquet">D.4 pandas et Parquet</a></li>
-<li><a href="annexe-d.html#d5-asyncio-threads-processus">D.5 asyncio, threads, processus</a></li>
-<li><a href="annexe-d.html#d6-tests-et-mocks">D.6 Tests et mocks</a></li>
-<li><a href="annexe-d.html#d7-ci-et-pre-commit">D.7 CI et pre-commit</a></li>
-<li><a href="annexe-d.html#d8-securite-audit-et-profilage">D.8 Sécurité, audit et profilage</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-projet-uv-et-cli-minimale">E.1 TP 1 : Projet uv et CLI minimale</a></li>
-<li><a href="annexe-e.html#e2-tp-2-contrats-types-et-protocoles">E.2 TP 2 : Contrats typés et protocoles</a></li>
-<li><a href="annexe-e.html#e3-tp-3-domaine-commande-et-lignes-de-commande">E.3 TP 3 : Domaine commande et lignes de commande</a></li>
-<li><a href="annexe-e.html#e4-tp-4-valider-des-evenements-json">E.4 TP 4 : Valider des événements JSON</a></li>
-<li><a href="annexe-e.html#e5-tp-5-etl-pandas-validation-et-parquet">E.5 TP 5 : ETL pandas, validation et Parquet</a></li>
-<li><a href="annexe-e.html#e6-tp-6-suite-de-tests-qualite-et-ci">E.6 TP 6 : Suite de tests, qualité et CI</a></li>
-<li><a href="annexe-e.html#e7-atelier-6-cli-configuree-erreurs-et-journalisation">E.7 Atelier 6 : CLI configurée, erreurs et journalisation</a></li>
-<li><a href="annexe-e.html#e8-atelier-7-telechargements-concurrents-bornes">E.8 Atelier 7 : Téléchargements concurrents bornés</a></li>
-<li><a href="annexe-e.html#e9-atelier-9-durcir-les-entrees-et-profiler">E.9 Atelier 9 : Durcir les entrées et profiler</a></li>
-<li><a href="annexe-e.html#e10-atelier-final-pipeline-de-bout-en-bout">E.10 Atelier final : Pipeline de bout en bout</a></li>
-<li><a href="annexe-e.html#e11-examen-final-corrige">E.11 Examen final : Corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : python</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Tests, qualité et CI/CD</span></p>
-<h1 id="module-8-tests-qualite-et-cicd">Module 8 : Tests, qualité et CI/CD</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-ecrire-et-organiser-les-tests">8.1 Écrire et organiser les tests</a></li>
-<li><a href="#82-qualite-pre-commit-et-ci">8.2 Qualité, pré-commit et CI</a></li>
-<li><a href="#83-tp-6-suite-de-tests-qualite-et-ci">8.3 TP 6 : Suite de tests, qualité et CI</a></li>
-<li><a href="#84-quiz">8.4 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Tests, qualité et CI/CD</span></p>
+    <h1>Module 8 : Tests, qualité et CI/CD</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--1-le-problème">1. Le problème</h2>
+<p>Une suite de tests utile n'est pas un concours de pourcentage de couverture : c'est un filet qui attrape les régressions de comportement et les cas limites sans ralentir la boucle de développement. Autour des tests, le lint, le typage, les hooks pre-commit et la CI rejouent les mêmes commandes dans un environnement neuf. Ce chapitre condense le module 8 : écrire des tests fiables, choisir ses doubles, lire la couverture et construire un pipeline de qualité reproductible.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : un bon test est déterministe, isolé, lisible et rapide ; les fakes remplacent les dépendances métier, les mocks vérifient une interaction précise et <code>patch</code> cible le lieu d'utilisation ; la couverture mesure l'exécution, pas la pertinence des assertions ; un test fragile se corrige par sa cause ; pre-commit garde le retour rapide et la CI rejoue les mêmes commandes dans un environnement verrouillé, avec matrice, artefacts et permissions minimales.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/08-tests-qualite-ci.svg" alt="Carte du chapitre : Module 8 : Tests, qualité et CI/CD" loading="lazy"><figcaption>Carte du chapitre : Module 8 : Tests, qualité et CI/CD</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>9.1 Écrire et organiser les tests</strong></li>
+<li><strong>9.2 Doubles de test : fake, stub, mock et pièges</strong></li>
+<li><strong>9.3 Couverture, mutation et tests fragiles</strong></li>
+<li><strong>9.4 Lint, pre-commit et CI reproductible</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-08--91-écrire-et-organiser-les-tests">9.1 Écrire et organiser les tests</h3>
+<p>Un <strong>test unitaire</strong> isole une fonction ou un objet sans dépendance réelle ; un <strong>test d'intégration</strong> fait collaborer plusieurs composants (fichier, validation, agrégation) ; un <strong>test de bout en bout (E2E)</strong> traverse la CLI ou l'API complète. La <strong>pyramide des tests</strong> n'est pas une loi : elle rappelle que trop de tests E2E lents et fragiles coûtent cher, tandis que des tests unitaires bien ciblés donnent un retour rapide. Pour un pipeline de données, les tests d'intégration sur des échantillons réalistes sont souvent les plus précieux. Un bon test est <strong>déterministe</strong> (pas d'horloge réelle, pas d'aléatoire non seedé, pas de réseau, pas de base partagée), <strong>isolé</strong> (indépendant de l'ordre et des résidus), <strong>lisible</strong> (nom décrivant le comportement, structure arrange-act-assert, assertions explicites) et <strong>rapide</strong> (la suite complète doit pouvoir tourner à chaque modification ; les tests lents sont marqués et séparés).</p>
+<p>Avec <strong>pytest</strong>, les tests sont des fonctions <code>test_*</code>, les assertions sont natives (<code>assert</code>), et les <strong>fixtures</strong> fournissent des ressources avec un cycle de vie clair (création, <code>yield</code>, nettoyage). Le <strong>paramétrage</strong> (<code>@pytest.mark.parametrize</code>) exécute le même corps pour plusieurs entrées et rapporte chaque cas séparément. Les builtins <code>tmp_path</code>, <code>monkeypatch</code> et <code>capsys</code> couvrent fichiers, variables d'environnement et sorties standard sans dépendance externe. Avec <strong>unittest</strong>, les tests sont des méthodes d'une classe <code>TestCase</code>, les assertions sont des méthodes (<code>assertEqual</code>, <code>assertRaises</code>, <code>assertRaisesRegex</code>), <code>subTest</code> regroupe des cas et <code>unittest.mock.patch</code> remplace un attribut pendant un bloc. <code>unittest</code> est dans la bibliothèque standard, pratique pour un projet sans dépendance de test ; pytest est plus concis et dispose d'un écosystème riche. Choisissez une convention et évitez de mélanger les deux styles dans un même dépôt, sauf migration planifiée.</p>
+<p>Les cas à couvrir pour un domaine ou un pipeline : le cas nominal représentatif ; les cas limites (zéro, négatif, maximum, chaîne vide, liste vide, minuit, changement de mois ou d'année, fuseau horaire) ; les erreurs attendues (bon type d'exception, bon code ou message, aucun effet de bord partiel) ; les invariants (un objet valide reste valide après transformation, une remise ne rend pas un total négatif) ; l'idempotence (relancer le même lot donne le même résultat) ; les données invalides (ligne rejetée, fichier vide, colonne manquante, doublon, BOM, mauvais encodage) ; et la sérialisation (aller-retour JSON ou Parquet, schéma stable, champs optionnels). Un test doit échouer si le comportement promis est cassé ; s'il ne vérifie qu'une valeur truthy ou qu'un appel a eu lieu sans oracle, il donne une fausse assurance.</p>
+<h3 id="module-08--92-doubles-de-test--fake-stub-mock-et-pièges">9.2 Doubles de test : fake, stub, mock et pièges</h3>
+<p>Les termes se recouvrent mais recouvrent des contrats différents. Un <strong>dummy</strong> ne sert qu'à remplir un paramètre ; un <strong>stub</strong> renvoie des réponses prédéfinies ; un <strong>spy</strong> enregistre les appels pour qu'on les inspecte ; un <strong>mock</strong> combine réponses et attentes d'interaction ; un <strong>fake</strong> est une implémentation simplifiée mais fonctionnelle (dépôt en mémoire, client HTTP simulé, horloge contrôlée). Pour une dépendance métier (dépôt, client, horloge), préférez un <strong>fake</strong> : il se comporte comme l'interface, survit à l'évolution des méthodes internes et rend les scénarios lisibles. Gardez <code>Mock</code> pour vérifier un effet de bord précis vers l'extérieur (envoi d'email, appel à un webhook), et n'assertionnez les appels que lorsque l'interaction <strong>est</strong> le contrat.</p>
+<p>Deux pièges sont fréquents. D'abord, <code>patch</code> doit cibler l'endroit où le nom est <strong>utilisé</strong>, pas où il est défini : si <code>orders.cli</code> importe <code>send_email</code> depuis <code>orders.email</code>, patchez <code>orders.cli.send_email</code> ; patcher <code>orders.email.send_email</code> ne remplace pas la référence déjà liée dans <code>orders.cli</code>. Ensuite, un <code>Mock</code> nu accepte n'importe quel argument et n'importe quelle signature : un test peut passer avec un appel faux qui échouerait en production. <code>create_autospec(Classe, instance=True)</code> ou <code>spec=</code> vérifie la signature et refuse les méthodes inexistantes ; <code>spec_set=True</code> empêche en plus de créer un attribut fantôme. Un mock sans spécification reste acceptable pour des objets tiers dynamiques, pas pour votre propre code.</p>
+<p>Injectez ce qui est non déterministe plutôt que de le patcher par surprise : une fonction <code>clock</code> pour l'heure, une fonction <code>new_id</code> pour les identifiants, un <code>random.Random(seed)</code> pour l'aléatoire, et <code>tmp_path</code> pour les fichiers. Un test d'expiration de jeton devient déterministe et instantané si on lui passe une horloge fixe et une seconde horloge simulée à la limite, au lieu d'utiliser <code>datetime.now()</code> ou <code>sleep</code>. De la même manière, un <code>FakeNotifier</code> qui conserve la liste des messages envoyés permet de vérifier le comportement sans réseau ni serveur SMTP. Si un test dépend d'une vraie base ou d'un vrai réseau, marquez-le <code>integration</code> et laissez-le hors du chemin rapide.</p>
+<h3 id="module-08--93-couverture-mutation-et-tests-fragiles">9.3 Couverture, mutation et tests fragiles</h3>
+<p>La <strong>couverture de lignes</strong> compte les instructions exécutées par les tests. Une fonction de 100 lignes couverte à 90 % laisse 10 lignes jamais exécutées ; si ces lignes contiennent le traitement d'une erreur de fichier ou une date limite, le pourcentage rassure à tort. La <strong>couverture de branches</strong> (<code>branch = true</code>) vérifie aussi que les deux issues d'un <code>if</code>, d'un <code>match</code> ou d'une expression booléenne ont été prises. Un test sans assertion peut atteindre 100 % de couverture sans rien vérifier : la couverture mesure l'exécution, pas la qualité des oracles. Les <strong>tests de mutation</strong> (mutmut, cosmic-ray) modifient volontairement le code (<code>&gt;</code> en <code>&gt;=</code>, <code>+</code> en <code>-</code>, <code>0</code> en <code>1</code>) et vérifient qu'au moins un test échoue ; un score faible révèle des assertions trop laxistes, même à couverture parfaite. Fixez des objectifs différenciés : seuil élevé sur le domaine et la validation, plus bas sur les adaptateurs et la CLI, et surtout une <strong>couverture des différences</strong> élevée sur chaque pull request. Refusez les tests qui ne font qu'appeler le code pour monter le compteur.</p>
+<p>Les <strong>tests fragiles</strong> (<em>flaky</em>) échouent de façon non déterministe à cause de l'horloge, de l'ordre d'exécution, du réseau, d'un port occupé, d'un état partagé ou d'un <code>sleep</code> trop court. Corrigez la cause plutôt que de relancer automatiquement : injectez une horloge, isolez le répertoire de travail, attendez un événement ou une condition avec une limite, rendez les tests indépendants de l'ordre. Activez périodiquement la randomisation de l'ordre (<code>pytest-randomly</code>) pour révéler les dépendances cachées. Un test réellement lent va dans un job séparé ou une suite marquée avec un budget de durée explicite ; un test instable connu doit être isolé avec un ticket et une échéance, pas ignoré en silence. La parallélisation (<code>pytest-xdist -n auto</code>) accélère les tests unitaires sans état partagé : 1 200 tests à 0,4 s coûtent 480 s en série ; avec quatre workers parfaits on descend à 120 s, mais l'overhead de démarrage, de collecte et de fixtures porte souvent le gain réel à 2,5–3×. Isolez les tests d'intégration qui partagent une base ou un port, et combinez les rapports de couverture (<code>coverage combine</code>) avant d'appliquer un seuil global.</p>
+<h3 id="module-08--94-lint-pre-commit-et-ci-reproductible">9.4 Lint, pre-commit et CI reproductible</h3>
+<p><code>pyproject.toml</code> centralise la configuration : <code>[tool.ruff]</code> pour la longueur de ligne et la version cible, <code>[tool.ruff.lint]</code> pour les familles de règles (<code>E</code>, <code>F</code>, <code>I</code>, <code>B</code>, <code>UP</code>, <code>SIM</code>, <code>RUF</code>, et <code>S</code> pour la sécurité si pertinent), <code>[tool.mypy]</code> ou <code>[tool.pyright]</code> pour le typage, <code>[tool.pytest.ini_options]</code> pour <code>testpaths</code>, <code>addopts</code> (<code>-q --strict-markers</code>) et les marqueurs déclarés, <code>[tool.coverage.run]</code> pour <code>branch = true</code> et <code>source</code>. <code>ruff check</code> cherche les problèmes, <code>ruff format</code> reformate, <code>ruff check --fix</code> applique les corrections sûres ; commencez par les modules critiques et étendez progressivement plutôt que d'ajouter des <code># type: ignore</code> globaux.</p>
+<p>Le fichier <code>.pre-commit-config.yaml</code> exécute les contrôles rapides avant chaque commit : ruff, formatage, typage sur les fichiers modifiés, détection de secrets, fins de ligne. N'y mettez pas les tests lents ; réservez-les à la CI ou à un hook manuel. Installez les hooks (<code>pre-commit install</code>) et faites exécuter les mêmes contrôles par la CI pour éviter les contournements locaux.</p>
+<p>Une <strong>CI</strong> utile rejoue dans un environnement neuf exactement les commandes locales : <code>uv sync --locked</code> (ou <code>--frozen</code> après <code>uv lock --check</code>), <code>uv run ruff check .</code>, <code>uv run ruff format --check .</code>, <code>uv run mypy src tests</code> ou <code>uv run pyright</code>, <code>uv run pytest --cov=...</code>, puis <code>uv build</code>. Utilisez une <strong>matrice</strong> de versions Python avec au minimum la version la plus ancienne supportée (<code>requires-python</code>) et la plus récente ciblée, et <code>fail-fast: false</code> pour voir toutes les combinaisons en une exécution. Mettez en cache le répertoire de cache d'uv avec une clé qui inclut <code>uv.lock</code> et la version de Python, pas le <code>.venv</code> lui-même : un cache d'environnement entre branches ou versions peut produire des imports fantômes. Séparez les jobs lint/typage (rapides, sans réseau), tests unitaires, tests d'intégration et build. Construisez la wheel une seule fois, conservez les rapports (JUnit, couverture, SBOM) comme <strong>artefacts</strong> avec une durée de rétention adaptée, et réutilisez l'artefact pour les tests d'installation et la publication.</p>
+<p>Côté sécurité, épinglez les actions tierces par SHA pour les workflows sensibles, limitez les permissions (<code>permissions: contents: read</code> par défaut), n'exposez jamais de secrets aux pull requests de forks, et n'exécutez pas de code non fiable avec des secrets. Une publication (<code>uv publish</code> sur PyPI avec un jeton stocké dans les secrets de la CI) doit être déclenchée par un tag ou une protection d'environnement, jamais depuis un poste avec des identifiants en clair. Ne masquez pas un test instable par un retry automatique systématique : mesurez sa fréquence, corrigez la cause ou retirez-le du chemin bloquant avec un ticket et une date. Une CI qui échoue sur un formatage ou un type est plus saine qu'une CI qui laisse passer une dérive en la relançant.</p>
+<p><strong>Pièges</strong> : mocker toute la chaîne jusqu'à ne tester que le mock ; viser 100 % de couverture avec des assertions faibles ; corriger un test fragile avec <code>sleep</code> ou un retry ; oublier <code>--locked</code> en CI ; mettre les tests lents dans pre-commit ; relancer toute la suite au lieu d'analyser l'échec ; construire un artefact différent par environnement. Le réflexe : fakes pour les dépendances, cas limites explicites, horloge injectée, commandes locales identiques à la CI, échecs visibles et artefacts traçables.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Écrire des tests utiles qui vérifient des comportements et des cas limites, avec <code>unittest</code> ou <code>pytest</code>.</li>
+<li>Utiliser fixtures, paramétrage, mocks, <code>tmp_path</code> et <code>monkeypatch</code> à bon escient, sans sur-mocker.</li>
+<li>Configurer ruff, mypy/pyright, la couverture, pre-commit et une CI reproductible avec uv.</li>
+<li>Comprendre ce que la couverture mesure, ce qu'elle ne mesure pas, et comment lutter contre les tests fragiles.</li>
+<li>Réaliser le TP 6 : suite de tests, configuration qualité et workflow CI.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>8.3 TP 6 : Suite de tests, qualité et CI</strong> — écrire une suite <code>unittest</code> exécutable sans dépendance externe, couvrir les cas nominaux et limites, utiliser un mock pour une frontière, et fournir la configuration qualité/CI.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle différence entre test unitaire, d'intégration et de bout en bout ?</li>
+<li>Pourquoi un mock ne doit-il pas remplacer la logique métier testée ?</li>
+<li>Que mesure la couverture de code, et que ne mesure-t-elle pas ?</li>
+<li>Pourquoi <code>uv sync --locked</code> est-il préférable en CI ?</li>
+<li>Comment rendre déterministes les tests dépendant du temps, du hasard ou de fichiers ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Des tests <strong>déterministes et ciblés</strong> protègent les comportements et les cas limites ; ruff, mypy/pyright, pre-commit et la CI automatisent la qualité sans remplacer la revue. La couverture est un indicateur, pas une preuve, et un lockfile figé rend la CI reproductible.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Écrire des tests utiles qui vérifient des comportements et des cas limites, avec <code>unittest</code> ou <code>pytest</code>.</li>
@@ -255,8 +287,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 1 à 6 · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-08--detail--80-comprendre-les-concepts">8.0 Comprendre les concepts</h3>
+<h4 id="module-08--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 6 ; savoir écrire une fonction et une classe, lire une assertion, lancer une commande dans un terminal et comprendre ce qu'est un code de sortie. Vous devez avoir déjà exécuté un test ou au moins une vérification manuelle d'une fonction ; aucune expérience de CI n'est nécessaire.</p>
 <p>Vocabulaire à fixer avant d'écrire la suite de tests :</p>
 <ul>
@@ -293,7 +325,7 @@ push / PR ──▶ CI : sync --locked ─▶ lint ─▶ typecheck ─▶ tests
 <p>Le <strong>mock</strong> remplace une frontière lente ou non déterministe (appel HTTP, base, horloge, système de fichiers) pour contrôler le scénario et vérifier les interactions. Il ne doit pas remplacer la logique métier que l'on veut tester : un test qui mocke tout ne teste que le mock. Préférez les fakes en mémoire (un dépôt qui stocke dans un dictionnaire) aux mocks d'interfaces internes ; utilisez <code>Mock</code>/<code>patch</code> pour vérifier un effet de bord précis (notification, appel à un client externe) avec <code>assert_called_once_with</code>. Pour les fichiers, utilisez un répertoire temporaire (<code>tmp_path</code> dans pytest, <code>TemporaryDirectory</code> dans <code>unittest</code>).</p>
 <p>La <strong>couverture</strong> mesure les lignes ou branches exécutées par les tests ; 100 % de couverture ne garantit pas l'absence de bugs, et une couverture faible indique des zones non testées. Utilisez-la comme indicateur, pas comme objectif absolu : un seuil sur les modules critiques et une revue des branches non couvertes sont plus utiles qu'un pourcentage global. Les tests de <strong>mutation</strong> (par exemple avec <code>mutmut</code> ou <code>cosmic-ray</code>) vérifient si les tests détectent des changements volontaires du code ; ils sont lents mais révèlent les assertions faibles.</p>
 <p>L'<strong>outillage</strong> libère l'attention pour la conception : <code>ruff</code> pour lint et formatage (très rapide), <code>mypy</code> ou <code>pyright</code> pour le typage, <code>pytest</code> pour les tests, <code>pre-commit</code> pour exécuter les contrôles avant commit, <code>uv</code> pour verrouiller et installer les dépendances. La <strong>CI</strong> rejoue les mêmes commandes que le développeur dans un environnement propre, sur plusieurs versions de Python si nécessaire. Une CI qui ne peut pas être reproduite localement devient une boîte noire ; documentez les commandes dans le README et dans <code>pyproject.toml</code>.</p>
-<h2 id="81-ecrire-et-organiser-les-tests">8.1 Écrire et organiser les tests</h2>
+<h3 id="module-08--detail--81-écrire-et-organiser-les-tests">8.1 Écrire et organiser les tests</h3>
 <p>Avec <code>pytest</code>, les tests sont des fonctions <code>test_*</code>, les assertions sont natives (<code>assert x == y</code>), et les <strong>fixtures</strong> fournissent des ressources avec un cycle de vie clair (création, yield, nettoyage). Le <strong>paramétrage</strong> (<code>@pytest.mark.parametrize</code>) évite de dupliquer un test pour plusieurs entrées. Les builtins <code>tmp_path</code>, <code>monkeypatch</code>, <code>capsys</code> couvrent les fichiers, variables d'environnement et sorties standard sans dépendance externe.</p>
 <pre><code class="language-pytest">from pathlib import Path
 import pytest
@@ -329,7 +361,7 @@ def test_ecrit_le_rapport(tmp_path: Path) -&gt; None:
 <li>Sérialisation : aller-retour JSON/Parquet, schéma stable, champs optionnels.</li>
 </ol>
 <p><strong>Tests fragiles (flaky)</strong> : ils échouent aléatoirement à cause du temps, de l'ordre, du réseau, du fuseau horaire ou de l'état partagé. Injectez une horloge, un générateur aléatoire seedé, un répertoire temporaire et des clients factices. Utilisez des timeouts généreux pour les tests d'intégration et marquez-les pour ne pas les exécuter à chaque sauvegarde. Évitez les <code>sleep</code> dans les tests ; attendez un événement ou une condition avec une limite.</p>
-<h3 id="811-couverture-branches-et-mutation-ce-que-le-chiffre-cache">8.1.1 Couverture, branches et mutation : ce que le chiffre cache</h3>
+<h4 id="module-08--detail--811-couverture-branches-et-mutation--ce-que-le-chiffre-cache">8.1.1 Couverture, branches et mutation : ce que le chiffre cache</h4>
 <p>La couverture de lignes compte les instructions exécutées par les tests. Sur une fonction de 100 lignes, 90 % de couverture signifie que 10 lignes n'ont jamais tourné ; si ces lignes contiennent le traitement d'une erreur de fichier ou d'une date limite, le pourcentage rassure à tort. La <strong>couverture de branches</strong> (<code>branch = true</code> dans la configuration) vérifie aussi que les deux issues d'un <code>if</code>, d'un <code>match</code> ou d'une expression booléenne ont été prises ; elle détecte par exemple un test qui ne couvre que la branche « valide » d'une validation. Un test sans assertion peut atteindre 100 % de couverture sans rien vérifier : la couverture mesure l'exécution, pas la qualité des oracles. Les tests de <strong>mutation</strong> (mutmut, cosmic-ray) changent volontairement le code (<code>&gt;</code> en <code>&gt;=</code>, <code>+</code> en <code>-</code>, <code>0</code> en <code>1</code>) et vérifient qu'au moins un test échoue ; un score de mutation faible révèle des assertions trop laxistes, même à couverture parfaite.</p>
 <p>En pratique, fixez des objectifs différenciés : un seuil élevé sur les modules de domaine et de validation, un seuil plus bas sur les adaptateurs et la CLI, et surtout une <strong>couverture des différences</strong> (diff coverage) élevée sur chaque pull request. Refusez les tests qui ne font qu'appeler le code pour faire monter le compteur ; vérifiez plutôt que chaque cas limite identifié dans la spécification a un test qui échoue si l'invariant est cassé. Pour les branches dépendant du temps, injectez une horloge plutôt que d'utiliser <code>datetime.now()</code> ou <code>sleep</code>, comme le montre l'exemple suivant : la validité d'un jeton est testée à la seconde limite et une seconde après, avec des dates UTC explicites.</p>
 <pre><code class="language-python">from dataclasses import dataclass
@@ -359,7 +391,7 @@ print(f&quot;valide_maintenant={is_valid(token, fixed_clock)}&quot;)
 print(f&quot;valide_apres_31s={is_valid(token, lambda: now + timedelta(seconds=31))}&quot;)
 </code></pre>
 <p>L'horloge injectée rend le test déterministe et rapide : <code>fixed_clock</code> retourne un instant fixe, et une lambda simule le futur sans attendre. Le même principe s'applique aux identifiants (générateur ou fonction <code>new_id</code> injectée), aux tirages aléatoires (<code>random.Random(seed)</code>), aux répertoires (<code>tmp_path</code>) et aux clients réseau (un faux client en mémoire). Si un test utilise <code>datetime.now()</code> sans fuseau, il peut échouer selon la machine ou le passage à l'heure d'été ; imposez des dates <code>timezone.utc</code> et des comparaisons sur des instants, pas sur des chaînes formatées localement.</p>
-<h3 id="812-doubles-de-test-fake-stub-mock-et-pieges-dautospec">8.1.2 Doubles de test : fake, stub, mock et pièges d'<code>autospec</code></h3>
+<h4 id="module-08--detail--812-doubles-de-test--fake-stub-mock-et-pièges-dautospec">8.1.2 Doubles de test : fake, stub, mock et pièges d'<code>autospec</code></h4>
 <p>Les termes se recouvrent mais recouvrent des contrats différents. Un <strong>dummy</strong> ne sert qu'à remplir un paramètre ; un <strong>stub</strong> renvoie des réponses prédéfinies ; un <strong>spy</strong> enregistre les appels pour qu'on les inspecte ; un <strong>mock</strong> combine réponses et attentes d'interaction ; un <strong>fake</strong> est une implémentation simplifiée mais fonctionnelle (dépôt en mémoire, client HTTP simulé, horloge contrôlée). Pour une dépendance métier (dépôt, client, horloge), préférez un <strong>fake</strong> : il se comporte comme l'interface, survit à l'évolution des méthodes internes et permet des tests de scénario lisibles. Gardez <code>Mock</code> pour vérifier un effet de bord précis vers l'extérieur (envoi d'email, appel à un webhook) et n'assertionnez les appels que lorsque l'interaction <strong>est</strong> le contrat, pas une implémentation choisie par hasard.</p>
 <p>Deux pièges sont fréquents. D'abord, <code>patch</code> doit cibler l'endroit où le nom est <strong>utilisé</strong>, pas où il est défini : si <code>orders.cli</code> importe <code>send_email</code> depuis <code>orders.email</code>, patchez <code>orders.cli.send_email</code> ; patcher <code>orders.email.send_email</code> ne remplace pas la référence déjà liée dans <code>orders.cli</code>. Ensuite, un <code>Mock</code> nu accepte n'importe quel argument et n'importe quelle signature : un test peut passer avec un appel faux qui échouerait en production. <code>create_autospec(Classe, instance=True)</code> ou <code>spec=</code> vérifie la signature à l'appel et refuse les méthodes inexistantes ; <code>spec_set=True</code> empêche aussi de créer un attribut fantôme que la vraie classe n'a pas. Les mocks sans spécification sont utiles pour les objets tiers dynamiques, pas pour votre propre code.</p>
 <pre><code class="language-python">from typing import Protocol
@@ -393,7 +425,7 @@ fake.send(&quot;o1&quot;, 100)
 print(f&quot;mock_accepte_tout=True autospec_appels={len(strict.send.call_args_list)} fake={fake.sent}&quot;)
 </code></pre>
 <p>Le fake conserve un état lisible ; le mock typé garantit que l'appel respecte le contrat. Pour les objets aléatoires ou temporels, injectez une fonction (<code>clock</code>, <code>new_id</code>) ou un <code>random.Random(seed)</code> plutôt que de patcher <code>datetime</code>: le test reste déterministe et ne dépend pas d'un détail d'import.</p>
-<h2 id="82-qualite-pre-commit-et-ci">8.2 Qualité, pré-commit et CI</h2>
+<h3 id="module-08--detail--82-qualité-pré-commit-et-ci">8.2 Qualité, pré-commit et CI</h3>
 <p><code>pyproject.toml</code> centralise la configuration des outils. Exemple minimal :</p>
 <pre><code class="language-toml">[tool.ruff]
 line-length = 100
@@ -457,10 +489,10 @@ jobs:
 </ol>
 <p><code>uv sync --locked</code> installe exactement les versions du lockfile et échoue si celui-ci ne correspond plus à <code>pyproject.toml</code> ; <code>--frozen</code> utilise le lock tel quel sans vérifier sa fraîcheur. En local, <code>uv lock</code> met à jour le lockfile après un changement de dépendances, et <code>uv run</code> synchronise l'environnement avant d'exécuter la commande. Pour la <strong>publication</strong>, <code>uv build</code> produit wheel et sdist, <code>uv publish</code> envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.</p>
 <p>La <strong>sécurité de la chaîne CI</strong> compte : épinglez les actions par SHA pour les workflows sensibles, limitez les permissions (<code>permissions: contents: read</code>), n'exécutez pas de code de PR non fiable avec des secrets, et auditez les dépendances (<code>pip-audit</code>, <code>uv x pip-audit</code> ou l'outil équivalent). Le module 9 approfondit ces aspects.</p>
-<h3 id="821-rendre-la-ci-rapide-et-reproductible-sans-masquer-les-echecs">8.2.1 Rendre la CI rapide et reproductible sans masquer les échecs</h3>
+<h4 id="module-08--detail--821-rendre-la-ci-rapide-et-reproductible-sans-masquer-les-échecs">8.2.1 Rendre la CI rapide et reproductible sans masquer les échecs</h4>
 <p>Une CI utile est <strong>courte sur le retour</strong> et <strong>fiable sur le verdict</strong>. Le cache uv doit être indexé par le contenu du lock et de la version de Python : réutiliser un cache d'environnement <code>.venv</code> entre versions ou entre branches peut produire des imports fantômes et des résultats non reproductibles. Préférez mettre en cache le répertoire de cache d'uv (téléchargements de wheels) et laisser <code>uv sync --locked --no-dev</code> reconstruire l'environnement à partir du lock ; c'est rapide et sûr. Une matrice de versions doit tester au minimum la version la plus ancienne supportée (<code>requires-python</code>) et la plus récente ciblée, avec <code>fail-fast: false</code> pour voir toutes les combinaisons en une exécution. Séparez les jobs : lint et typage (rapides, sans réseau), tests unitaires, tests d'intégration avec services éventuels, build de l'artefact. Le build de la wheel se fait une fois et l'artefact est réutilisé pour les tests d'installation et la publication, plutôt que d'être reconstruit à chaque étape.</p>
 <p>Les échecs doivent rester visibles : ne relancez pas automatiquement une suite entière pour masquer un test instable ; identifiez le test, marquez-le avec un lien vers le ticket et une échéance, ou corrigez la cause (horloge, ordre, ressource partagée, attente trop courte). Les tests réellement lents vont dans un job séparé déclenché sur la branche principale ou planifié, avec un budget de durée explicite. Enfin, stockez les rapports (JUnit, couverture, SBOM) comme artefacts avec une durée de rétention adaptée, et vérifiez que les permissions par défaut du workflow sont en lecture seule ; une CI qui peut publier ou écrire dans le dépôt depuis une pull request externe est une surface d'attaque, pas seulement un problème de configuration.</p>
-<h3 id="822-paralleliser-et-selectionner-les-tests-sans-casser-lisolement">8.2.2 Paralléliser et sélectionner les tests sans casser l'isolement</h3>
+<h4 id="module-08--detail--822-paralléliser-et-sélectionner-les-tests-sans-casser-lisolement">8.2.2 Paralléliser et sélectionner les tests sans casser l'isolement</h4>
 <p>Le temps de CI se décompose en installation, collecte, exécution et publication des rapports. Pour 1 200 tests à 0,4 s, l'exécution série coûte 480 s ; avec quatre workers parfaits, on descend à 120 s, mais l'overhead de démarrage, de collecte et de fixtures partagées porte souvent le gain réel à 2,5–3×, pas 4×. Parallélisez en priorité les tests unitaires sans état partagé (<code>pytest-xdist -n auto</code>), isolez les tests d'intégration qui partagent une base ou un port, et évitez que chaque worker recrée une image Docker coûteuse : une fixture de session ou un service éphémère par worker avec un schéma dédié est souvent le bon compromis. Le nombre de workers doit suivre les cœurs disponibles et la mémoire : quatre workers qui chargent chacun un DataFrame de 2 Go tuent la machine plus sûrement qu'ils n'accélèrent la suite.</p>
 <p>Séparez les suites par <strong>marqueurs</strong> (<code>unit</code>, <code>integration</code>, <code>slow</code>) et exécutez en pré-commit uniquement un sous-ensemble rapide et déterministe ; la CI complète tourne sur chaque pull request, et une suite lourde ou de mutation peut tourner la nuit ou sur la branche principale. Activez la randomisation de l'ordre (<code>pytest-randomly</code>) périodiquement pour détecter les dépendances d'ordre cachées, et combinez les rapports de couverture des workers (<code>coverage combine</code>) avant d'appliquer le seuil ; sinon chaque worker mesure un fragment et fait échouer un seuil global. Un test instable ne se corrige pas par un <code>retry</code> automatique systématique : mesurez sa fréquence, isolez la cause (course, horloge, port, cache) ou retirez-le du chemin bloquant avec un ticket et une date, en gardant une trace visible dans les rapports.</p>
 <blockquote class="piege">
@@ -468,7 +500,7 @@ jobs:
 <p><strong>En production / DevOps</strong> : la CI doit rejouer exactement les commandes locales : <code>uv sync --locked</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy</code>/<code>pyright</code>, <code>pytest</code>, puis build. Utilisez une matrice pour les versions Python supportées, une clé de cache qui inclut <code>uv.lock</code>, des artefacts pour les rapports, des permissions minimales (souvent <code>contents: read</code>) et un épinglage des actions par SHA. Aucun secret dans les jobs de PR ; un test qui dépend du réseau va dans une suite dédiée et marquée.</p>
 <p><strong>À savoir expliquer</strong> : ce que mesure réellement la couverture et ce qu'elle ne prouve pas, la différence entre fake, stub, spy et mock, pourquoi un test dépendant de l'ordre ou de l'horloge devient fragile, et pourquoi la CI doit utiliser le lockfile et un environnement neuf.</p>
 </blockquote>
-<h2 id="83-tp-6-suite-de-tests-qualite-et-ci">8.3 TP 6 : Suite de tests, qualité et CI</h2>
+<h3 id="module-08--detail--83-tp-6--suite-de-tests-qualité-et-ci">8.3 TP 6 : Suite de tests, qualité et CI</h3>
 <p><strong>Objectif</strong> : écrire une suite <code>unittest</code> exécutable sans dépendance externe, couvrir les cas nominaux et limites, utiliser un mock pour une frontière, et fournir la configuration qualité/CI.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -582,14 +614,14 @@ if __name__ == &quot;__main__&quot;:
 <li>Proposez un seuil de couverture et une stratégie de CI pour un projet de 5 personnes. Quels tests devez-vous garder hors de pre-commit ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>ok=True tests=6 echecs=0</code>. Le test du notifier vérifie l'appel exact et l'absence d'appel en cas d'erreur ; les tests de remise couvrent les bornes 0 et 100 et les valeurs invalides.</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-08--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong><code>unittest</code> ne trouve pas les tests</strong> : le fichier doit correspondre à <code>test*.py</code>, la classe hériter de <code>TestCase</code>, et les méthodes commencer par <code>test</code>.</li>
 <li><strong>Un test passe seul mais échoue en suite</strong> : état partagé, variable globale, fichier non nettoyé ou ordre de dépendance ; isolez avec des fixtures et des temporaires.</li>
 <li><strong><code>pytest</code> ne trouve pas le paquet</strong> : avec un layout <code>src</code>, installez le projet en mode éditable (<code>uv sync</code>) ou configurez <code>pythonpath</code> ; ne bricolez pas <code>sys.path</code> dans chaque test.</li>
 <li><strong>Un test de temps est instable</strong> : remplacez <code>sleep</code> et l'horloge réelle par une horloge injectée ou un événement ; marquez les tests réellement lents.</li>
 </ul>
-<h2 id="84-quiz">8.4 Quiz</h2>
+<h3 id="module-08--detail--84-quiz">8.4 Quiz</h3>
 <ol>
 <li>Quelle différence entre test unitaire, d'intégration et de bout en bout ?</li>
 <li>Pourquoi un mock ne doit-il pas remplacer la logique métier testée ?</li>
@@ -600,8 +632,8 @@ if __name__ == &quot;__main__&quot;:
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Des tests <strong>déterministes et ciblés</strong> protègent les comportements et les cas limites ; ruff, mypy/pyright, pre-commit et la CI automatisent la qualité sans remplacer la revue. La couverture est un indicateur, pas une preuve, et un lockfile figé rend la CI reproductible.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Async, I/O et concurrence</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Sécurité, supply chain et performance →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Async, I/O et concurrence</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Sécurité, supply chain et performance →</a></nav>
   </main>
   <p class="print-hint"><strong>Python moderne &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

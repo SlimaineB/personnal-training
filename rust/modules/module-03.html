@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 3 : Concurrence : threads, canaux, verrous et atomiques | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.">
+<meta name="description" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Rust rend les data races impossibles en code sûr, mais il…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-03.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.">
+<meta property="og:description" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Rust rend les data races impossibles en code sûr, mais il…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-03.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.">
+<meta name="twitter:description" content="Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Rust rend les data races impossibles en code sûr, mais il…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Concurrence : threads, canaux, verrous et atomiques", "description": "Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Concurrence : threads, canaux, verrous et atomiques", "description": "Module 3 : Concurrence : threads, canaux, verrous et atomiques (Rust pour ingénieurs systèmes) : Rust rend les data races impossibles en code sûr, mais il…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 3 : Concurrence : threads, canaux, verrous et atomiques", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-03.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,170 +46,269 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Concurrence : threads, canaux, verrous et atomiques</span></p>
-<h1 id="module-3-concurrence-threads-canaux-verrous-et-atomiques">Module 3 : Concurrence : threads, canaux, verrous et atomiques</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Concurrence : threads, canaux, verrous et atomiques</span></p>
+    <h1>Module 3 : Concurrence : threads, canaux, verrous et atomiques</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--1-le-problème">1. Le problème</h2>
+<p>Rust rend les <strong>data races</strong> impossibles en code sûr, mais il ne supprime pas les courses logiques, les interblocages ni la contention. Ce module montre comment le système de types encadre le partage (<code>Send</code>, <code>Sync</code>), puis quels outils choisir selon la topologie : messages par canal, données partagées sous verrou, ou atomiques pour des indicateurs simples.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <code>Send</code> et <code>Sync</code> encodent la sûreté au type ; les data races sont interdites en code sûr.
+- Les races logiques restent votre responsabilité : ordre, invariants et timeouts.
+- Un canal borné crée de la backpressure ; un canal non borné diffère l'épuisement mémoire.
+- Sections critiques courtes, ordre de verrouillage fixe, mesurer la contention avant d'optimiser.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/03-concurrence.svg" alt="Carte du chapitre : Module 3 : Concurrence : threads, canaux, verrous et atomiques" loading="lazy"><figcaption>Carte du chapitre : Module 3 : Concurrence : threads, canaux, verrous et atomiques</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Data race, race condition et Send/Sync</strong></li>
+<li><strong>Threads, canaux et backpressure</strong></li>
+<li><strong>Verrous, empoisonnement et contention</strong></li>
+<li><strong>Atomiques et ordres mémoire</strong></li>
+<li><strong>Pièges de conception et test</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-03--data-race-race-condition-et-sendsync">Data race, race condition et Send/Sync</h3>
+<p><strong>Définitions.</strong> Une <strong>data race</strong> survient quand deux threads accèdent à la même donnée, avec au moins une écriture, sans synchronisation. C'est un comportement indéfini en C/C++ ; Rust l'interdit en code sûr. Une <strong>race condition</strong> est plus large : le résultat dépend de l'ordre d'exécution même si chaque accès est protégé. Rust ne l'interdit pas ; elle relève de la conception (ordre des opérations, invariants métier). <code>Send</code> signifie qu'une valeur peut être transférée entre threads ; <code>Sync</code> qu'une référence partagée <code>&amp;T</code> peut être utilisée depuis plusieurs threads.</p>
+<p><strong>Analogie.</strong> Une data race est deux cuisiniers qui coupent la même carotte en même temps sans se parler : le résultat est imprévisible et le couteau peut blesser. Une race condition est deux serveurs qui prennent la dernière table disponible parce qu'ils ont chacun vérifié le planning avant que l'autre ne réserve : aucune écriture simultanée sur le même octet, mais le résultat est faux. <code>Send</code> et <code>Sync</code> sont les badges d'accès au restaurant : certains plats (données) peuvent être transportés entre salles, d'autres partagés sur place.</p>
+<p><strong>Qui est quoi.</strong> La plupart des types possédés sont <code>Send</code> ; les pointeurs bruts et <code>Rc&lt;T&gt;</code> ne le sont pas. <code>Mutex&lt;T&gt;</code> est <code>Sync</code> si <code>T: Send</code>, car il organise l'accès ; <code>RefCell&lt;T&gt;</code> n'est pas <code>Sync</code>. Le compilateur vérifie ces propriétés sur les génériques et les closures capturées par <code>thread::spawn</code>. Une erreur « future cannot be sent between threads safely » signifie souvent qu'un <code>Rc</code> ou un <code>RefCell</code> est tenu à travers un <code>.await</code>.</p>
+<p><strong>Pièges.</strong> <code>unsafe impl Send</code> ou <code>Sync</code> est une promesse que vous faites au compilateur, pas une formalité : si l'invariante est fausse, vous réintroduisez l'UB. Les <strong>scoped threads</strong> (<code>thread::scope</code>) permettent d'emprunter des données locales car le scope attend tous les threads avant de se terminer ; <code>thread::spawn</code> exige <code>'static</code> et possède ses captures.</p>
+<h3 id="module-03--threads-canaux-et-backpressure">Threads, canaux et backpressure</h3>
+<p>Un <strong>canal</strong> transfère des messages par propriété : l'émetteur <code>send</code> déplace la valeur, le récepteur <code>recv</code> la récupère. La bibliothèque standard fournit <code>mpsc</code> (multi-producteur, un consommateur). Un canal <strong>borné</strong> (<code>sync_channel(n)</code> ou un canal Tokio borné) bloque l'émetteur quand le tampon est plein ; un canal non borné accepte tant que la mémoire le permet. C'est la différence entre une file maîtrisée et un risque d'épuisement mémoire en pic de charge.</p>
+<p><strong>Analogie.</strong> Un canal est un <strong>convoyeur de colis</strong> avec une capacité limitée : quand la chaîne est pleine, le convoyeur ralentit l'amont (backpressure) au lieu d'empiler les colis jusqu'au plafond. Un canal non borné est un entrepôt sans limite : il absorbe un pic puis casse le plafond. La backpressure n'est pas un défaut, c'est un mécanisme de régulation qui reporte la pression vers le producteur.</p>
+<p><strong>Ordres de grandeur.</strong> Si un producteur émet 50 000 messages/s et qu'un consommateur traite 40 000 messages/s, l'écart de 10 000/s s'accumule : un canal non borné stocke environ 10 000 messages par seconde de retard, soit 600 000 en une minute. Avec une file de 1 000 et un blocage, le producteur ralentit à 40 000/s et la latence reste bornée. En revanche, si les producteurs doivent rester non bloquants (par exemple un callback réseau), il faut définir une politique de rejet ou de fusion.</p>
+<p><strong>Patterns.</strong> Un <strong>pool de workers</strong> consiste à créer N threads consommant une file bornée ; le nombre N est choisi selon les cœurs et le type de travail (CPU ou I/O). Les messages doivent transporter leur propriété pour éviter les verrous ; un <code>Arc&lt;Mutex&lt;...&gt;&gt;</code> partagé est parfois nécessaire mais souvent remplaçable par des messages. Pour l'arrêt, fermez le canal (drop de l'émetteur) et utilisez <code>join</code> pour attendre chaque worker ; un <code>AtomicBool</code> peut compléter un canal bloquant si nécessaire.</p>
+<p><strong>Pièges.</strong> Un <code>recv()</code> bloquant sans timeout sur un worker peut geler l'arrêt ; utilisez <code>recv_timeout</code> ou un motif d'arrêt explicite. Ne partagez pas un émetteur entre threads sans vérifier qu'il est <code>Clone</code> (c'est le cas de <code>Sender</code>) et que le récepteur est unique (<code>mpsc</code>). Enfin, un canal non borné n'est jamais une solution de backpressure.</p>
+<h3 id="module-03--verrous-empoisonnement-et-contention">Verrous, empoisonnement et contention</h3>
+<p>Un <strong>Mutex</strong> protège une donnée par un accès exclusif : <code>lock()</code> renvoie un garde qui déverrouille à son <code>Drop</code>. Un <strong>RwLock</strong> autorise plusieurs lecteurs ou un seul écrivain. Le <strong>garde</strong> est la preuve d'accès ; tant qu'il est vivant, les autres threads attendent. Les <strong>atomiques</strong> (<code>AtomicUsize</code>, <code>AtomicBool</code>, <code>AtomicPtr</code>) réalisent des opérations indivisibles sans verrou, utiles pour des compteurs, des drapeaux et des structures sans contention.</p>
+<p><strong>Analogie.</strong> Un <code>Mutex</code> est une <strong>salle de réunion à clé unique</strong> : une seule personne entre, et si elle trébuche en laissant un désordre (panique), la clé suivante porte la mention « à vérifier » : c'est l'<strong>empoisonnement</strong> (<code>PoisonError</code>). Un <code>RwLock</code> est une salle avec plusieurs chaises de lecture et un seul tableau à écrire : les lecteurs entrent ensemble, l'écrivain attend que la salle soit vide. Le garde est le badge qui se rend automatiquement en sortant.</p>
+<p><strong>Empoisonnement.</strong> Après une panique pendant qu'un verrou est tenu, <code>lock()</code> renvoie <code>Err(PoisonError)</code> car l'invariant protégé peut être incohérent. En pratique, on peut inspecter l'erreur et décider de poursuivre en récupérant le garde (<code>into_inner</code>) si l'on sait que l'état reste valide, ou propager l'échec. Ignorer systématiquement l'empoisonnement sans analyse est dangereux.</p>
+<p><strong>Contention et faux partage.</strong> Tenir un verrou pendant une entrée/sortie bloque tous les autres threads : la latence grimpe en cascade. Préférez calculer hors verrou, puis verrouiller pour une mise à jour courte. Le <strong>faux partage</strong> apparaît quand deux variables indépendantes partagent une ligne de cache (souvent 64 octets) et sont modifiées par deux cœurs : les invalidations de cache coûtent cher. Des atomiques placés dans des structures distinctes ou espacées (<code>#[repr(align(64))]</code>) atténuent ce phénomène. Le <strong>sharding</strong> consiste à découper une carte ou un compteur en N sous-ensembles protégés séparément pour réduire la contention.</p>
+<p><strong>Deadlock.</strong> Un interblocage survient quand deux threads tiennent chacun un verrou et attendent l'autre. Prévenez-le en imposant un ordre global de verrouillage, en évitant de tenir plusieurs verrous, ou en utilisant <code>try_lock</code> avec reprise. Un diagnostic utile : identifier la chaîne d'attente (thread A attend le verrou tenu par B, etc.) ; les traces et les timeouts de test aident à le révéler.</p>
+<h3 id="module-03--atomiques-et-ordres-mémoire">Atomiques et ordres mémoire</h3>
+<p>Une opération atomique est indivisible, mais sa <strong>visibilité</strong> dépend de l'<code>Ordering</code>. <code>Relaxed</code> garantit l'atomicité sans ordre de lecture/écriture ; <code>Acquire</code> sur une lecture et <code>Release</code> sur une écriture forment un couple <strong>happens-before</strong> : tout ce qui précède le <code>Release</code> est visible après l'<code>Acquire</code> correspondant. <code>AcqRel</code> combine les deux pour les opérations lecture-modification-écriture ; <code>SeqCst</code> ajoute un ordre total utilisé quand l'intuition ne suffit plus, au prix d'une contrainte plus forte.</p>
+<p><strong>Analogie.</strong> Un <code>Release</code> est un avis « j'ai fini d'écrire, tu peux lire » affiché <strong>après</strong> le dépôt des données ; un <code>Acquire</code> est la lecture de cet avis avant de consulter les données. <code>Relaxed</code> dit seulement « l'opération a bien eu lieu », sans garantie sur l'ordre des autres écritures. Un compteur incrémenté avec <code>fetch_add(1, Relaxed)</code> est correct pour compter, pas pour publier une structure.</p>
+<p><strong>Cas typique.</strong> Un producteur initialise une structure, puis publie un drapeau <code>AtomicBool</code> avec <code>Release</code> ; le consommateur lit le drapeau avec <code>Acquire</code> et voit alors les champs. Réciproquement, un simple drapeau de test avec <code>Relaxed</code> peut lire <code>true</code> avant que les données ne soient visibles, ce qui est un bug subtil. Les verrous fournissent déjà ces barrières : on n'écrit des atomiques à la main que lorsque le profilage montre que le verrou coûte trop cher, et on documente l'invariant.</p>
+<p><strong>Pièges.</strong> Ne mélangez pas accès atomique et accès non atomique à la même donnée : tous les accès doivent être atomiques. <code>compare_exchange</code> peut échouer de façon concurrente ; utilisez une boucle ou <code>fetch_update</code>. Enfin, un <code>AtomicUsize</code> ne remplace pas une accumulation complexe : pour plusieurs champs liés, un verrou ou un canal est plus simple et souvent plus rapide.</p>
+<h3 id="module-03--pièges-de-conception-et-test">Pièges de conception et test</h3>
+<p>Les bugs de concurrence sont souvent <strong>non déterministes</strong> : un test qui passe dix fois peut échouer une fois sur mille. Testez les charges, les arrêts, les paniques et les timeouts, pas seulement le chemin nominal. Pour les structures verrouillées, exposez des tests de stress avec plusieurs threads et vérifiez des invariants (somme conservée, nombre de messages traités). Des outils comme Loom explorent les entrelacements sur de petits modèles ; Miri détecte certaines violations de règles mémoire.</p>
+<p><strong>Définitions.</strong> Le <strong>profilage de contention</strong> mesure le temps d'attente sur les verrous (par exemple avec des compteurs ou des traces). Un <strong>budget</strong> de concurrence borne le nombre de tâches ou de requêtes simultanées. La <strong>linéarisabilité</strong> est la propriété qu'un objet concurrent se comporte comme si les opérations s'exécutaient une par une dans un certain ordre.</p>
+<p><strong>Choix par défaut.</strong> Possédez les données dans un seul thread et échangez par messages ; utilisez des données immuables partagées via <code>Arc</code> ; réservez <code>Mutex</code>/<code>RwLock</code> aux états réellement partagés ; réservez les atomiques aux drapeaux et compteurs. Si un partage semble complexe, c'est souvent que la frontière des responsabilités doit être redessinée. Un pool de workers avec file bornée et arrêt propre est un excellent exercice de synthèse : il combine propriété, canaux, gestion des erreurs et dimensionnement.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre <code>Send</code> et <code>Sync</code>, les data races et pourquoi Rust les empêche en code sûr.</li>
+<li>Choisir entre threads OS, scoped threads, Rayon, canaux, <code>Mutex</code>/<code>RwLock</code>, atomiques et passage de messages.</li>
+<li>Concevoir des workers avec files bornées, backpressure, arrêt propre et gestion des paniques.</li>
+<li>Mesurer la contention et éviter les pièges : deadlocks, contention de cache, faux partage, verrous tenus trop longtemps.</li>
+<li>Réaliser le TP 3 : pool de workers avec file bornée et métriques.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>3.4 TP 3 : Pool de workers avec file bornée</strong> — implémenter un pool de N workers qui consomment des tâches d'une file bornée, avec arrêt propre, gestion des erreurs et mesure de débit/contention.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>Rc&lt;T&gt;</code> n'est-il pas <code>Send</code>, et pourquoi <code>Arc&lt;T&gt;</code> l'est-il si <code>T: Send + Sync</code> ?</li>
+<li>Quelle différence entre <code>thread::spawn</code> et <code>thread::scope</code> ?</li>
+<li>Pourquoi un canal non borné peut-il être dangereux, et comment le borné applique-t-il la backpressure ?</li>
+<li>Pourquoi un <code>AtomicUsize</code> global partagé peut-il être plus lent que plusieurs compteurs locaux ?</li>
+<li>Pourquoi <code>Mutex</code> std peut-il être empoisonné, et que faire après une panique ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que <code>Rc</code> utilise un compteur de références non atomique, ce qui provoquerait des data races entre threads :</p>
+<ul>
+<li><code>Arc</code> utilise des atomiques, et <code>T</code> doit être <code>Send + Sync</code> pour être partagé/sûr entre threads.</li>
+</ul>
+</li>
+<li>
+<p><code>spawn</code> exige <code>'static</code> car le thread peut survivre à la portée :</p>
+<ul>
+<li><code>scope</code> garantit que tous les threads sont joints avant la fin de la portée, permettant d'emprunter des données locales en toute sécurité.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un producteur plus rapide que les consommateurs fait croître la file jusqu'à épuiser la mémoire :</p>
+<ul>
+<li>Un canal borné bloque (ou échoue selon l'API) quand il est plein, ce qui ralentit le producteur et stabilise la mémoire (backpressure).</li>
+</ul>
+</li>
+<li>
+<p>Parce que tous les threads écrivent la même ligne de cache et le RMW atomique (lock xadd) sérialise et provoque des invalidations :</p>
+<ul>
+<li>Des compteurs par thread/shard agrégés plus tard évitent cette contention.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'une panique pendant qu'un thread détient le verrou laisse les données potentiellement incohérentes :</p>
+<ul>
+<li><code>lock()</code> renvoie alors <code>Err(PoisonError)</code>.</li>
+<li>Décidez explicitement : propager l'erreur/redémarrer, ou récupérer les données après avoir vérifié/restauré l'invariant (pas de récupération aveugle).</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong><code>Send</code>/<code>Sync</code> encodent la sûreté au type</strong> ; les data races sont interdites en code sûr, mais les courses logiques restent votre responsabilité.
+- <strong>Préférez la propriété, les canaux et les données immuables</strong> ; verrous/atomiques pour ce qui doit être partagé.
+- <strong>Borné = backpressure ; sharding = moins de contention ; sections critiques courtes = moins de blocages.</strong>
+- <strong>Testez les arrêts, les paniques et la charge</strong>, pas seulement le cas nominal.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre <code>Send</code> et <code>Sync</code>, les data races et pourquoi Rust les empêche en code sûr.</li>
@@ -219,8 +319,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
-<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-03--detail--30-comprendre-les-concepts">3.0 Comprendre les concepts</h3>
+<h4 id="module-03--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : savoir créer un thread, partager une donnée entre fonctions et écrire une boucle. Le module 1 (ownership) et le module 2 (traits, <code>Result</code>) sont utiles pour comprendre <code>Send</code>, <code>Sync</code> et les erreurs de panique.</p>
 <p>Avant de lancer plusieurs threads, fixez ces mots :</p>
 <ul>
@@ -248,7 +348,7 @@ avec verrou :  lock() ──▶ section critique courte ──Drop──▶ unlo
 <p>La concurrence en Rust repose sur une distinction entre <strong>data race</strong> (deux threads accèdent à la même donnée dont au moins un écrit, sans synchronisation) et <strong>race condition</strong> (le résultat dépend de l'ordre d'exécution, même avec des accès protégés). Rust interdit les data races en code sûr grâce aux traits <code>Send</code> (transférable entre threads) et <code>Sync</code> (partageable par référence entre threads), mais il ne peut pas interdire toutes les races logiques : un <code>Mutex</code> protège l'accès, pas la cohérence métier de la séquence d'opérations.</p>
 <p>Les outils correspondent à des modèles différents. Un <strong>canal</strong> transfère la propriété d'un message : il évite de partager un état mutable et rend le flux explicite. Un <strong>Mutex</strong> protège une section critique et bloque les autres threads ; un <strong>RwLock</strong> autorise plusieurs lecteurs ou un seul écrivain ; les <strong>atomics</strong> permettent des opérations sans verrou sur des types simples, avec des ordres mémoire (<code>Relaxed</code>, <code>Acquire</code>, <code>Release</code>, <code>SeqCst</code>) qui contrôlent la visibilité. Les verrous ne sont pas « lents » par nature : ce qui coûte, c'est la <strong>contention</strong>, les réveils et le temps passé sous verrou.</p>
 <p>Les threads natifs, les threads scopés, Rayon et les runtimes asynchrones répondent à des besoins différents. Le module insiste sur la conception : préférer l'immutabilité et le passage de messages, découper par clé, éviter de tenir un verrou pendant une I/O ou un appel inconnu, mesurer le débit et la latence de queue. Une implémentation sans verrou n'est pas automatiquement plus rapide : elle est souvent plus complexe et doit être prouvée par des tests, Miri, sanitizers et benchmarks.</p>
-<h2 id="31-send-sync-et-le-modele-de-propriete">3.1 <code>Send</code>, <code>Sync</code> et le modèle de propriété</h2>
+<h3 id="module-03--detail--31-send-sync-et-le-modèle-de-propriété">3.1 <code>Send</code>, <code>Sync</code> et le modèle de propriété</h3>
 <ul>
 <li><strong><code>Send</code></strong> : un type peut être transféré entre threads (propriété déplacée). La plupart des types possèdent leurs données sont <code>Send</code> ; <code>Rc&lt;T&gt;</code>, les raw pointers et certains handles ne le sont pas.</li>
 <li><strong><code>Sync</code></strong> : un type peut être partagé par référence entre threads (<code>&amp;T</code> est <code>Send</code>). <code>T</code> est <code>Sync</code> si <code>&amp;T: Send</code>. <code>Mutex&lt;T&gt;</code> est <code>Sync</code> si <code>T: Send</code> ; <code>Cell</code>/<code>RefCell</code> ne sont pas <code>Sync</code>.</li>
@@ -257,7 +357,7 @@ avec verrou :  lock() ──▶ section critique courte ──Drop──▶ unlo
 <p>Rust vérifie <code>Send</code>/<code>Sync</code> à la compilation pour le code sûr. Si vous implémentez <code>unsafe impl Send/Sync</code> (pour un wrapper FFI, un type avec <code>unsafe</code>), vous prenez la responsabilité de l'invariant : le type doit réellement être sûr à transférer/partager. Documentez et testez.</p>
 <p><strong>Data races</strong> : deux threads accèdent à la même donnée, au moins un écrit, sans synchronisation. Rust les interdit en code sûr grâce à l'aliasing et aux types de synchronisation ; les courses logiques (ordre des opérations, invariants applicatifs) restent possibles et nécessitent une conception (et des tests comme Loom pour les algorithmes concurrents).</p>
 <p><code>Send</code> et <code>Sync</code> sont des <strong>auto-traits</strong> : le compilateur les implémente pour une structure si tous ses champs les implémentent, ce qui propage la propriété aux génériques (<code>Vec&lt;T&gt;: Send</code> si <code>T: Send</code>, <code>Arc&lt;T&gt;: Send + Sync</code> si <code>T: Send + Sync</code>). Les pointeurs bruts <code>*const T</code>/<code>*mut T</code> ne sont ni <code>Send</code> ni <code>Sync</code> ; un wrapper peut rétablir la propriété avec <code>unsafe impl Send for MonHandle</code> à condition de démontrer que l'accès interne est synchronisé. <code>Arc&lt;T&gt;</code> est <code>Send</code> et <code>Sync</code> dès que <code>T</code> l'est grâce à son compteur atomique, tandis que <code>Rc&lt;T&gt;</code> reste volontairement hors de cette famille. <code>PhantomData&lt;T&gt;</code> déclare qu'une structure se comporte comme si elle contenait un <code>T</code> sans en stocker la valeur ; il ajuste <code>Send</code>, <code>Sync</code> et la variance, à choisir avec soin dans les abstractions FFI.</p>
-<h2 id="32-threads-et-canaux">3.2 Threads et canaux</h2>
+<h3 id="module-03--detail--32-threads-et-canaux">3.2 Threads et canaux</h3>
 <pre><code class="language-rust">use std::sync::mpsc;
 use std::thread;
 
@@ -284,11 +384,11 @@ let sum: i32 = std::thread::scope(|s| {
 <p>Les handles renvoyés par <code>scope</code> sont joints automatiquement à la fin de la portée (ou vous pouvez <code>join</code> explicitement pour récupérer les résultats/erreurs). Une panique dans un thread enfant est propagée par <code>join</code> (<code>Err</code>), mais ne tue pas les autres threads ; dans un serveur, gérez les paniques par tâche et prévoyez un redémarrage ou une supervision.</p>
 <p><strong>Rayon</strong> : parallélisme de données avec <code>par_iter</code>, <code>par_sort</code>, <code>reduce</code>, <code>ParallelIterator</code> ; utilise un pool de threads global (configurable) et vole du travail (<em>work stealing</em>). Excellent pour les traitements CPU-bound sur des collections, mais attention aux allocations, à la granularité, aux I/O bloquantes (à éviter dans le pool Rayon) et à la réentrance. Pour des tâches bloquantes (I/O, accès disque), utilisez un pool dédié ou async.</p>
 <p><strong>Choix</strong> : threads OS + canaux pour un contrôle fin et des charges CPU ; Rayon pour le parallélisme de données ; Tokio/async pour les I/O massives ; threads dédiés pour les tâches bloquantes. Ne mélangez pas async et calculs longs sans <code>spawn_blocking</code> / pool dédié.</p>
-<h2 id="33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</h2>
+<h3 id="module-03--detail--33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</h3>
 <p><strong><code>Mutex&lt;T&gt;</code></strong> : protège les données (pas seulement le code) ; <code>lock()</code> retourne un <code>MutexGuard</code> qui déverrouille au drop. Les verrous empoisonnés (poisoning) après panique : <code>lock()</code> retourne <code>Err(PoisonError)</code> ; décidez si vous récupérez (<code>into_inner</code>) ou propagez. <strong><code>RwLock&lt;T&gt;</code></strong> : plusieurs lecteurs ou un écrivain ; utile si lectures dominantes et longues, mais coûteux si contention ; les implémentations peuvent préférer les écrivains ou les lecteurs (famine possible). Sur Linux, <code>parking_lot</code> est souvent plus rapide et plus compact que <code>std</code> ; mesurez.</p>
 <p><strong>Atomiques</strong> : <code>AtomicBool</code>, <code>AtomicUsize</code>, <code>AtomicU64</code>, <code>AtomicPtr</code>, etc., avec <code>Ordering</code> (<code>Relaxed</code>, <code>Acquire</code>, <code>Release</code>, <code>AcqRel</code>, <code>SeqCst</code>). Un compteur global très sollicité crée de la contention de cache : préférez des compteurs par thread/shard, agrégés périodiquement. Pour un anneau SPSC, voir le Module 8 du cours HFT : indices <code>head</code>/<code>tail</code> alignés, <code>release</code>/<code>acquire</code> aux bons endroits.</p>
 <p>Les <code>Ordering</code> d'atomics ne sont pas interchangeables, et les choisir au hasard est une source de bugs subtils. <code>Relaxed</code> garantit seulement l'atomicité de l'accès (pas de déchirure), sans ordonner les autres accès mémoire ; il suffit pour un compteur de statistiques dont la valeur exacte importe peu, mais pas pour publier des données. <code>Release</code> sur une écriture garantit que les écritures précédentes du même thread sont visibles avant cette écriture ; <code>Acquire</code> sur une lecture garantit que les lectures/écritures suivantes voient les écritures publiées par un <code>Release</code> correspondant. C'est le schéma classique du producteur/consommateur : le producteur écrit les données, puis fait <code>store(true, Release)</code> sur un drapeau ; le consommateur fait <code>load(Acquire)</code> sur le drapeau et, s'il voit <code>true</code>, peut lire les données sans course. <code>SeqCst</code> ajoute un ordre total global et coûte plus cher ; il est parfois nécessaire pour un algorithme complexe, mais souvent remplaçable par <code>AcqRel</code> bien placé. Un <code>AtomicUsize</code> utilisé comme compteur global très sollicité crée de la contention de cache : chaque <code>fetch_add</code> invalide la ligne de cache chez les autres cœurs. Des compteurs par thread ou par shard, agrégés périodiquement, réduisent cette contention ; c'est un compromis entre exactitude instantanée et débit.</p>
-<h3 id="331-ordres-memoire-un-schema-de-publication">3.3.1 Ordres mémoire : un schéma de publication</h3>
+<h4 id="module-03--detail--331-ordres-mémoire--un-schéma-de-publication">3.3.1 Ordres mémoire : un schéma de publication</h4>
 <p>Le schéma le plus utile à connaître est la <strong>publication</strong> d'une donnée par un producteur vers un consommateur. Le producteur écrit la donnée, puis publie un drapeau avec <code>Release</code> ; le consommateur lit le drapeau avec <code>Acquire</code> et, s'il le voit vrai, lit la donnée. Le <code>Release</code> empêche le compilateur et le CPU de remonter l'écriture du drapeau avant l'écriture de la donnée ; l'<code>Acquire</code> empêche de descendre la lecture de la donnée avant la lecture du drapeau. Le couple crée une relation <em>happens-before</em> : la donnée est garantie visible. Avec <code>Relaxed</code> des deux côtés, rien n'interdit au consommateur de voir le drapeau à <code>true</code> et une valeur encore ancienne ; sur x86 (modèle TSO) ce bug est rare et difficile à reproduire, sur ARM ou POWER il devient fréquent. Voici une version sans <code>unsafe</code> du schéma, où les deux valeurs sont des atomiques :</p>
 <pre><code class="language-rust">use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
@@ -323,9 +423,9 @@ fn main() {
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : mettre <code>SeqCst</code> partout « pour être sûr », ou au contraire <code>Relaxed</code> sur un drapeau de publication parce que « ça marche sur x86 ». Le premier choix masque la logique de synchronisation et paie un ordre global inutile ; le second produit un bug rare sur ARM ou sous charge. Écrivez dans un commentaire la relation happens-before visée, puis choisissez l'ordre le plus faible qui la garantit : <code>Relaxed</code> pour un compteur isolé, <code>Release</code>/<code>Acquire</code> pour publier une donnée, <code>AcqRel</code> pour un <code>fetch_*</code>.</p>
 </blockquote>
-<h3 id="332-deadlock-et-diagnostic">3.3.2 Deadlock et diagnostic</h3>
+<h4 id="module-03--detail--332-deadlock-et-diagnostic">3.3.2 Deadlock et diagnostic</h4>
 <p>Un deadlock par verrous croisés tient en quelques lignes : le thread A verrouille <code>m1</code> puis <code>m2</code>, le thread B <code>m2</code> puis <code>m1</code> ; les deux attendent indéfiniment sans erreur. La prévention est une <strong>discipline d'ordre global</strong> : dériver un rang pour chaque verrou et toujours les acquérir dans cet ordre, ou éviter de tenir deux verrous en calculant hors verrou puis en publiant le résultat par un canal. En test, <code>try_lock</code> transforme l'attente infinie en erreur détectable. En production, un processus figé se diagnostique avec <code>gdb -p &lt;pid&gt;</code> puis <code>thread apply all bt</code> (threads bloqués dans <code>pthread_mutex_lock</code> ou <code>futex</code>), <code>perf lock</code>/<code>perf trace</code> pour le graphe des verrous, ou <code>/proc/&lt;pid&gt;/task/*/stack</code>. Un CPU inactif et un débit nul sous charge sont le symptôme typique.</p>
-<h3 id="333-faux-partage-et-contention">3.3.3 Faux partage et contention</h3>
+<h4 id="module-03--detail--333-faux-partage-et-contention">3.3.3 Faux partage et contention</h4>
 <p>Les lignes de cache font typiquement 64 octets. Si deux threads incrémentent deux <code>AtomicU64</code> adjacents, chaque écriture invalide la ligne chez l'autre cœur même si les variables sont indépendantes : c'est le <strong>faux partage</strong>. Un compteur global unique subit le même sort avec en plus la sérialisation du <code>lock xadd</code>. La parade est d'espacer les compteurs (<code>#[repr(align(64))]</code> sur un wrapper) et de les agréger périodiquement, ou de sharder par thread. Le gain dépend de la fréquence : quelques dizaines de nanosecondes par écriture sur huit cœurs peuvent représenter plusieurs pour cent du temps CPU si le compteur est mis à jour par requête, et rien s'il l'est par minute. Mesurez avec <code>perf stat</code>, <code>perf c2c</code> et un benchmark multi-thread avant de complexifier.</p>
 <p>Les verrous ont un coût même sans contention : <code>Mutex</code> standard effectue un appel système ou une opération atomique pour verrouiller/déverrouiller, et le garde <code>MutexGuard</code> doit être relâché rapidement. Ne tenez jamais un verrou pendant une I/O, un appel réseau, un <code>sleep</code> ou un rappel inconnu ; cela transforme un verrou local en goulot d'étranglement et peut provoquer un deadlock si le rappel tente de reprendre le même verrou (les mutex standard ne sont pas réentrants). Préférez calculer hors verrou, puis mettre à jour une petite section critique ; ou passer par des messages/canaux pour éviter l'état partagé. Un <code>RwLock</code> n'est pas toujours plus rapide qu'un <code>Mutex</code> : avec beaucoup de lecteurs et peu d'écrivains, il peut aider, mais l'implémentation peut favoriser les écrivains et provoquer la famine des lecteurs (ou l'inverse selon la plateforme). Mesurez avec <code>perf lock</code> ou des benchmarks avant de remplacer un <code>Mutex</code> par un <code>RwLock</code> ou <code>parking_lot</code>. Enfin, après une panique dans un thread qui tenait un verrou, le mutex est « empoisonné » : <code>lock()</code> retourne une erreur, car l'invariant protégé peut être incohérent. Récupérer avec <code>into_inner()</code> n'est sûr que si vous savez que la structure reste valide ; sinon, propagez l'erreur ou terminez la tâche.</p>
 <p><strong>Pièges</strong> :</p>
@@ -341,7 +441,7 @@ fn main() {
 <blockquote class="pro">
 <p><strong>En production / DevOps</strong> : dimensionnez d'abord la file et le nombre de workers, pas l'inverse. Un canal non borné entre un producteur réseau et un worker disque est une fuite mémoire programmée ; un canal borné transforme la surcharge en latence puis en refus contrôlé. Ne tenez jamais un verrou pendant un appel réseau ou une écriture disque : calculez hors verrou, puis publiez le résultat. En incident, un débit nul avec CPU faible oriente vers un deadlock ou une file pleine, pas vers un manque de CPU ; inspectez les stacks et <code>perf lock</code> avant d'ajouter des threads.</p>
 </blockquote>
-<h2 id="34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</h2>
+<h3 id="module-03--detail--34-tp-3--pool-de-workers-avec-file-bornée">3.4 TP 3 : Pool de workers avec file bornée</h3>
 <p><strong>Objectif</strong> : implémenter un pool de N workers qui consomment des tâches d'une file bornée, avec arrêt propre, gestion des erreurs et mesure de débit/contention.</p>
 <p><strong>Lecture pas à pas du TP.</strong> Commencez par le cas le plus simple : un <code>sync_channel(4)</code>, deux workers et dix tâches numérotées. Le producteur doit <code>drop(tx)</code> après la dernière tâche ; chaque worker boucle sur <code>rx.recv()</code> et s'arrête quand le canal est fermé. Vérifiez d'abord que le programme se termine sans <code>join</code> bloqué, puis remplacez la capacité par 1 et observez le producteur ralentir. Ensuite seulement ajoutez les métriques atomiques par worker et agrégez-les après <code>join</code> : vous devez pouvoir expliquer pourquoi un compteur global unique serait plus contentionné qu'un compteur par worker.</p>
 <p><strong>Étape 1</strong>. Définissez un type <code>Job</code> (par exemple une closure <code>Box&lt;dyn FnOnce() + Send + 'static&gt;</code> ou une énumération de tâches) et un pool avec <code>sync_channel</code> (ou <code>crossbeam</code>/<code>flume</code>) borné. Le producteur envoie des tâches ; les workers les exécutent. Prévoyez un message d'arrêt ou un mécanisme de fermeture (<code>drop(tx)</code> + <code>join</code>) ; évitez les boucles infinies qui empêchent le <code>join</code>.</p>
@@ -352,8 +452,8 @@ fn main() {
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi <code>Rc</code> n'est pas <code>Send</code>, pourquoi un canal borné stabilise la mémoire mais pas la vitesse du consommateur, comment un deadlock se produit sans erreur du compilateur, et pourquoi un <code>AtomicUsize</code> global peut être plus lent que plusieurs compteurs locaux.</p>
 </blockquote>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-03--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -388,8 +488,8 @@ fn main() {
 <td><code>Arc</code>/<code>Mutex</code>/canaux, ou rester sur un seul thread</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-03--detail--35-vérifiez-votre-compréhension">3.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi <code>Rc&lt;T&gt;</code> n'est-il pas <code>Send</code>, et pourquoi <code>Arc&lt;T&gt;</code> l'est-il si <code>T: Send + Sync</code> ?</li>
 <li>Quelle différence entre <code>thread::spawn</code> et <code>thread::scope</code> ?</li>
@@ -437,8 +537,8 @@ fn main() {
 - <strong>Préférez la propriété, les canaux et les données immuables</strong> ; verrous/atomiques pour ce qui doit être partagé.
 - <strong>Borné = backpressure ; sharding = moins de contention ; sections critiques courtes = moins de blocages.</strong>
 - <strong>Testez les arrêts, les paniques et la charge</strong>, pas seulement le cas nominal.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Async, runtimes et I/O →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Async, runtimes et I/O →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

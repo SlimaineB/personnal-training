@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Annexe E : Corrigés des TP, ateliers et examen | Trading &amp; Market Data Infrastructure">
 <meta name="twitter:description" content="Annexe E : Corrigés des TP, ateliers et examen (Trading &amp; Market Data Infrastructure) : Le dimensionnement doit inclure un facteur de pic, les réplicas, les…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe E : Corrigés des TP, ateliers et examen", "description": "Annexe E : Corrigés des TP, ateliers et examen (Trading & Market Data Infrastructure) : Le dimensionnement doit inclure un facteur de pic, les réplicas, les…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/annexe-e.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/annexe-e.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "Annexe E : Corrigés des TP, ateliers et examen", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/annexe-e.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Trading &amp; Market Data Infrastructure <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,174 +46,186 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Panorama du trading et de l&#x27;infrastructure</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-modele-de-capacite">1.1 Modèle de capacité</a></li>
-<li><a href="module-01.html#12-tp-1-modele-de-flux-et-budget">1.2 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="module-01.html#13-quiz">1.3 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : FIX, FIXT, SBE, ITCH et OUCH</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-securite-et-controle-des-messages">2.1 Sécurité et contrôle des messages</a></li>
-<li><a href="module-02.html#22-tp-2-construire-et-parser-un-message-fix">2.2 TP 2 : Construire et parser un message FIX</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Market data, multicast et carnets d&#x27;ordres</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-sequences-gaps-et-recuperation">3.1 Séquences, gaps et récupération</a></li>
-<li><a href="module-03.html#32-tp-3-reconstruire-un-carnet">3.2 TP 3 : Reconstruire un carnet</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Order entry, gateways et contrôles de risque</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-cycle-de-vie-idempotence-et-reconciliation">4.1 Cycle de vie, idempotence et réconciliation</a></li>
-<li><a href="module-04.html#42-tp-4-chaine-de-controles-pre-trade">4.2 TP 4 : Chaîne de contrôles pré-trade</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Stockage et traitement des ticks</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-schema-qualite-et-rejeu">5.1 Schéma, qualité et rejeu</a></li>
-<li><a href="module-05.html#52-tp-5-ecrire-relire-et-agreger-des-ticks">5.2 TP 5 : Écrire, relire et agréger des ticks</a></li>
-<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Temps et latence de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-definir-les-metriques-et-les-slo">6.1 Définir les métriques et les SLO</a></li>
-<li><a href="module-06.html#62-tp-6-latence-tick-to-trade">6.2 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Déploiement et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-changement-verifications-et-rollback">7.1 Changement, vérifications et rollback</a></li>
-<li><a href="module-07.html#72-atelier-valider-un-plan-de-deploiement">7.2 Atelier : Valider un plan de déploiement</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Résilience, incident et conformité</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-reconciliation-preuves-et-incident">8.1 Réconciliation, preuves et incident</a></li>
-<li><a href="module-08.html#82-atelier-qualifier-un-incident">8.2 Atelier : Qualifier un incident</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité des systèmes de trading</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-detection-reponse-et-preuves">9.1 Détection, réponse et preuves</a></li>
-<li><a href="module-09.html#92-atelier-auditer-une-configuration">9.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-rejeu-preuves-et-runbook">10.1 Rejeu, preuves et runbook</a></li>
-<li><a href="module-10.html#102-atelier-valider-les-preuves-finales">10.2 Atelier : Valider les preuves finales</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Trading &amp; Market Data Infrastructure</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
-<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé : Partie 1 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé : Partie 2 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé : Partie 3 (40 points)</a></li>
-<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
-<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-conception-dune-plateforme">B.1 Checklist de conception d&#x27;une plateforme</a></li>
-<li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
-<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
-<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
-<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#standards-et-documentation">Standards et documentation</a></li>
-<li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
-<li><a href="annexe-c.html#outils">Outils</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire messages et commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-champs-fix-frequents">D.1 Champs FIX fréquents</a></li>
-<li><a href="annexe-d.html#d2-squelette-de-message-fix">D.2 Squelette de message FIX</a></li>
-<li><a href="annexe-d.html#d3-commandes-dexploitation">D.3 Commandes d&#x27;exploitation</a></li>
-<li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
-<li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
-<li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
-<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
-<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
-<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
-<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
-<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="#e1-tp-1-modele-de-flux-et-budget">E.1 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="#e2-tp-2-message-fix">E.2 TP 2 : Message FIX</a></li>
-<li><a href="#e3-tp-3-carnet">E.3 TP 3 : Carnet</a></li>
-<li><a href="#e4-tp-4-controles-pre-trade">E.4 TP 4 : Contrôles pré-trade</a></li>
-<li><a href="#e5-tp-5-ticks-parquet">E.5 TP 5 : Ticks Parquet</a></li>
-<li><a href="#e6-tp-6-latence-tick-to-trade">E.6 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires : corrigés détaillés</a></li>
+<li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : trading-market-data</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E : Corrigés des TP, ateliers et examen</span></p>
-<h1 id="annexe-e-corriges-des-tp-ateliers-et-examen">Annexe E : Corrigés des TP, ateliers et examen</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-modele-de-flux-et-budget">E.1 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="#e2-tp-2-message-fix">E.2 TP 2 : Message FIX</a></li>
-<li><a href="#e3-tp-3-carnet">E.3 TP 3 : Carnet</a></li>
-<li><a href="#e4-tp-4-controles-pre-trade">E.4 TP 4 : Contrôles pré-trade</a></li>
-<li><a href="#e5-tp-5-ticks-parquet">E.5 TP 5 : Ticks Parquet</a></li>
-<li><a href="#e6-tp-6-latence-tick-to-trade">E.6 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires : corrigés détaillés</a></li></ul></details>
-<h2 id="e1-tp-1-modele-de-flux-et-budget">E.1 TP 1 : Modèle de flux et budget</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E : Corrigés des TP, ateliers et examen</span></p>
+    <h1>Annexe E : Corrigés des TP, ateliers et examen</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="annexe-e--en-bref">En bref</h2>
+<p>Le dimensionnement doit inclure un facteur de pic, les réplicas, les index, les snapshots et la compression.
+- Le tick-to-trade n'inclut ni la latence venue, ni l'exécution, ni l'accusé.
+- Pour rejouer une décision, stockez les ticks, les données de référence, la version du code et de la configuration, ainsi que les timestamps de venue et de réception. Le checksum dépend du séparateur et de l'encodage
+- Il doit être calculé sur le message complet jusqu'au champ <code>10</code>.
+- Un champ ajouté change la longueur et le checksum.
+- Une séquence inattendue doit déclencher une demande de resend ou une reconnexion selon la politique, avec journalisation des deux côtés.
+- FIX est lisible et interopérable
+- SBE est compact mais impose un schéma strict et versionné.</p>
+<h2 id="annexe-e--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>E.1 TP 1 : Modèle de flux et budget</li>
+<li>E.2 TP 2 : Message FIX</li>
+<li>E.3 TP 3 : Carnet</li>
+<li>E.4 TP 4 : Contrôles pré-trade</li>
+<li>E.5 TP 5 : Ticks Parquet</li>
+<li>E.6 TP 6 : Latence tick-to-trade</li>
+<li>E.7 Ateliers</li>
+<li>E.8 Corrigé de l'examen</li>
+<li>E.9 Cas supplémentaires : corrigés détaillés</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><h3 id="annexe-e--detail--e1-tp-1--modèle-de-flux-et-budget">E.1 TP 1 : Modèle de flux et budget</h3>
 <pre><code class="language-text">XNAS: pps=90,000 mbps=57.6 stockage_go_jour=168.48 maj_par_symbole=112.5
 XEUR: pps=45,000 mbps=23.0 stockage_go_jour=67.39 maj_par_symbole=150.0
 total_pps=135,000 debit_mbps=80.64
@@ -222,7 +235,7 @@ verdict=OK
 <p>Le dimensionnement doit inclure un facteur de pic, les réplicas, les index, les snapshots et la compression.
 - Le tick-to-trade n'inclut ni la latence venue, ni l'exécution, ni l'accusé.
 - Pour rejouer une décision, stockez les ticks, les données de référence, la version du code et de la configuration, ainsi que les timestamps de venue et de réception.</p>
-<h2 id="e2-tp-2-message-fix">E.2 TP 2 : Message FIX</h2>
+<h3 id="annexe-e--detail--e2-tp-2--message-fix">E.2 TP 2 : Message FIX</h3>
 <pre><code class="language-text">type=D id=ORD-0001 symbole=AAPL
 side=1 qty=100 prix=150.25
 checksum=102 valide=True manquants=[]
@@ -234,7 +247,7 @@ statut=OK
 - Une séquence inattendue doit déclencher une demande de resend ou une reconnexion selon la politique, avec journalisation des deux côtés.
 - FIX est lisible et interopérable
 - SBE est compact mais impose un schéma strict et versionné.</p>
-<h2 id="e3-tp-3-carnet">E.3 TP 3 : Carnet</h2>
+<h3 id="annexe-e--detail--e3-tp-3--carnet">E.3 TP 3 : Carnet</h3>
 <pre><code class="language-text">best_bid=10010 best_ask=10050 spread_cents=40
 niveaux_bid=[(10010, 150), (10000, 200)]
 niveaux_ask=[(10050, 90)]
@@ -244,7 +257,7 @@ gap=(7, 7) etat=INCOMPLET
 - Le carnet doit être marqué incomplet et ne pas être utilisé pour décider.
 - Une récupération par snapshot ou replay est nécessaire.
 - Les prix doivent être des entiers en ticks ou des décimales exactes, pas des flottants approximatifs.</p>
-<h2 id="e4-tp-4-controles-pre-trade">E.4 TP 4 : Contrôles pré-trade</h2>
+<h3 id="annexe-e--detail--e4-tp-4--contrôles-pré-trade">E.4 TP 4 : Contrôles pré-trade</h3>
 <pre><code class="language-text">O1: ACCEPTE position=1400 notionnel=3005000
 O2: REJET motif=position
 O3: ACCEPTE position=1000 notionnel=6008000
@@ -258,7 +271,7 @@ position_finale=1100 acceptes=3
 - Le contrôle de prix aberrant compare au meilleur bid/ask et à un seuil de ticks
 - Le tick size et le lot size sont spécifiques à la venue.
 - Le kill switch doit laisser passer les annulations et la réconciliation.</p>
-<h2 id="e5-tp-5-ticks-parquet">E.5 TP 5 : Ticks Parquet</h2>
+<h3 id="annexe-e--detail--e5-tp-5--ticks-parquet">E.5 TP 5 : Ticks Parquet</h3>
 <pre><code class="language-text">lignes=5 partitions=['date=2026-12-24']
 colonnes=['symbol', 'price_cents', 'qty', 'notional_cents', 'date']
 AAPL: ticks=3 qty=350 vwap=100.1429
@@ -268,7 +281,7 @@ MSFT: ticks=2 qty=30 vwap=200.0667
 - Le partitionnement par date limite le nombre de fichiers
 - Un partitionnement par symbole peut créer des milliers de petits fichiers.
 - Kafka doit choisir explicitement at-least-once ou exactly-once, avec un identifiant d'événement et une déduplication.</p>
-<h2 id="e6-tp-6-latence-tick-to-trade">E.6 TP 6 : Latence tick-to-trade</h2>
+<h3 id="annexe-e--detail--e6-tp-6--latence-tick-to-trade">E.6 TP 6 : Latence tick-to-trade</h3>
 <pre><code class="language-text">E1: ingestion=12 carnet=13 decision=15 sortie=18 tick_to_trade=58
 E2: ingestion=15 carnet=15 decision=15 sortie=20 tick_to_trade=65
 E3: ingestion=10 carnet=18 decision=20 sortie=14 tick_to_trade=62
@@ -280,8 +293,8 @@ ingestion_p50=15 tick_to_trade_p50=65 tick_to_trade_p99=120 tick_to_ack_p99=500
 - Le p99 du tick-to-ack inclut l'attente de l'accusé et la latence venue.
 - Une mesure en charge fermée peut sous-estimer la queue
 - Utilisez une charge ouverte et des timestamps planifiés.</p>
-<h2 id="e7-ateliers">E.7 Ateliers</h2>
-<h3 id="atelier-7-plan-de-deploiement">Atelier 7 : Plan de déploiement</h3>
+<h3 id="annexe-e--detail--e7-ateliers">E.7 Ateliers</h3>
+<h4 id="annexe-e--detail--atelier-7--plan-de-déploiement">Atelier 7 : Plan de déploiement</h4>
 <pre><code class="language-text">configuration=OK
 secrets=OK
 artefact=OK
@@ -296,7 +309,7 @@ fenetre=KO
 verdict=BLOQUE
 </code></pre>
 <p>La fenêtre non approuvée bloque le déploiement. Avant l'ouverture, vérifiez les séquences, le carnet initial, l'horloge, les limites et le kill switch. Un changement de schéma doit être compatible ou déployé en expand/contract.</p>
-<h3 id="atelier-8-incident">Atelier 8 : Incident</h3>
+<h4 id="annexe-e--detail--atelier-8--incident">Atelier 8 : Incident</h4>
 <pre><code class="language-text">score=12 severite=SEV1
 - activer le kill switch pour les nouveaux ordres
 - verifier la session, les sequences et les ordres ouverts
@@ -308,7 +321,7 @@ verdict=BLOQUE
 - Le kill switch bloque les nouveaux ordres mais doit laisser passer les annulations et la réconciliation.
 - Conservez les messages bruts, les IDs, les timestamps, les logs, la configuration et les captures.
 - La réconciliation doit être signée et documentée.</p>
-<h3 id="atelier-9-audit-securite">Atelier 9 : Audit sécurité</h3>
+<h4 id="annexe-e--detail--atelier-9--audit-sécurité">Atelier 9 : Audit sécurité</h4>
 <pre><code class="language-text">[haute] MFA absente pour les operateurs
 [haute] secrets hors coffre
 [haute] service market data autorise a envoyer des ordres
@@ -316,7 +329,7 @@ verdict=BLOQUE
 total=4
 </code></pre>
 <p>Priorisez la séparation market data / ordres, les secrets et la MFA. Un accès d'urgence doit être temporaire, tracé et révoqué. Les artefacts doivent être signés et vérifiés au déploiement.</p>
-<h3 id="atelier-10-preuves-finales">Atelier 10 : Preuves finales</h3>
+<h4 id="annexe-e--detail--atelier-10--preuves-finales">Atelier 10 : Preuves finales</h4>
 <pre><code class="language-text">latence=OK
 gaps=OK
 reconciliation=OK
@@ -329,8 +342,8 @@ runbook=OK
 verdict=PRET
 </code></pre>
 <p>Un verdict automatique ne remplace pas une revue humaine, un plan de communication et une fenêtre approuvée. Le rejeu doit être reproductible avec les versions de schéma, de code et de configuration.</p>
-<h2 id="e8-corrige-de-lexamen">E.8 Corrigé de l'examen</h2>
-<h3 id="partie-1-elements-de-reponse">Partie 1 : Éléments de réponse</h3>
+<h3 id="annexe-e--detail--e8-corrigé-de-lexamen">E.8 Corrigé de l'examen</h3>
+<h4 id="annexe-e--detail--partie-1--éléments-de-réponse">Partie 1 : Éléments de réponse</h4>
 <ol>
 <li>
 <p>Sans séquence, impossible de détecter un gap, un doublon ou un désordre :</p>
@@ -391,11 +404,11 @@ verdict=PRET
 <p>Un rejeu est reproductible avec les ticks, le schéma versionné, la configuration, le code, les données de référence et les horloges documentées.</p>
 </li>
 </ol>
-<h3 id="partie-2-calculs">Partie 2 : Calculs</h3>
+<h4 id="annexe-e--detail--partie-2--calculs">Partie 2 : Calculs</h4>
 <p><strong>2.1</strong> XA : <code>60 000 × 90 = 5 400 000</code> o/s = 43,2 Mbit/s ; XB : <code>25 000 × 70 = 1 750 000</code> o/s = 14 Mbit/s. Total : 85 000 msg/s et 57,2 Mbit/s. Stockage moyen : XA <code>5,4e6 × 23 400 / 1e9 = 126,36 Go</code> ; XB <code>1,75e6 × 23 400 / 1e9 = 40,95 Go</code> ; total 167,31 Go/jour. Avec pic ×4 : 669,24 Go/jour. Avec 3 copies et compression 2,5 : <code>167,31 × 3 / 2,5 = 200,77 Go/jour</code> en moyenne, ou <code>669,24 × 3 / 2,5 = 803,09 Go/jour</code> si l'on applique le pic. Documentez le choix.</p>
 <p><strong>2.2</strong> Best bid 100,10 ; best ask 100,30 ; spread 0,20. Position projetée <code>1 000 + 100 = 1 100</code>, donc acceptable à la limite. L'ordre limite à 100,40 exécute <code>60</code> unités à <code>100,30</code> puis <code>40</code> unités à <code>100,40</code> : position finale 1 100, reliquat 0 ; toute quantité supplémentaire doit être bloquée. Contrôles : notionnel, prix/tick, lot, session, instrument, débit, kill switch, pouvoir d'achat.</p>
 <p><strong>2.3</strong> Latences : <code>[60, 70, 65, 130, 80]</code> µs ; moyenne <code>405/5 = 81</code> µs. Tri : <code>[60, 65, 70, 80, 130]</code> ; p50 = 70 µs (index 2), p99 = 130 µs (index 4). Un timestamp venue supérieur au local peut venir d'un offset d'horloge, d'une unité/timezone erronée, d'un timestamp futur ou d'un domaine différent. Vérifiez PTP/NTP, l'unité, la timezone et le point de capture ; ne traitez pas une latence négative comme réelle.</p>
-<h3 id="partie-3-etudes-de-cas">Partie 3 : Études de cas</h3>
+<h4 id="annexe-e--detail--partie-3--études-de-cas">Partie 3 : Études de cas</h4>
 <p><strong>Cas 1</strong></p>
 <ul>
 <li>Causes possibles : perte multicast, buffer, filtre, désynchronisation, switch, redémarrage.</li>
@@ -409,12 +422,12 @@ verdict=PRET
 <li>Actions : activer le kill switch pour les nouveaux ordres, conserver les annulations et la réconciliation, identifier les deux ordres, interroger la venue, corriger la position avec validation et trace.</li>
 <li>Prévention : <code>ClOrdID</code> stable, cache persistant, tests de reconnexion, réconciliation automatique, runbook et revue.</li>
 </ul>
-<h2 id="e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires : corrigés détaillés</h2>
+<h3 id="annexe-e--detail--e9-cas-supplémentaires--corrigés-détaillés">E.9 Cas supplémentaires : corrigés détaillés</h3>
 <p>Ces cas peuvent être utilisés en entraînement, en examen blanc ou en exercice d'équipe.
 - Ils ne modifient ni la durée de 2 h ni le format de 100 points de l'examen principal.
 - Pour chaque cas, la correction valorise le raisonnement, l'ordre des actions, la préservation des preuves et la prévention
 - Les points indiqués sont une proposition de barème.</p>
-<h3 id="cas-3-le-risk-indisponible-en-pleine-seance-20-points">Cas 3 : Le risk indisponible en pleine séance (20 points)</h3>
+<h4 id="annexe-e--detail--cas-3--le-risk-indisponible-en-pleine-séance-20-points">Cas 3 : Le risk indisponible en pleine séance (20 points)</h4>
 <p><strong>Énoncé</strong></p>
 <ul>
 <li>À 11:40, le heartbeat du service de risk disparaît.</li>
@@ -450,7 +463,7 @@ verdict=PRET
 </ul>
 </li>
 </ol>
-<h3 id="cas-4-la-cle-de-session-dans-les-logs-20-points">Cas 4 : La clé de session dans les logs (20 points)</h3>
+<h4 id="annexe-e--detail--cas-4--la-clé-de-session-dans-les-logs-20-points">Cas 4 : La clé de session dans les logs (20 points)</h4>
 <p><strong>Énoncé</strong></p>
 <ul>
 <li>Un développeur découvre qu'un champ <code>RawMessage</code> contenant la clé de session FIX apparaît dans les logs de debug d'un service de supervision.</li>
@@ -481,11 +494,11 @@ verdict=PRET
 <p><strong>Preuves et notification (3 pts)</strong> : dossier d'incident, chronologie, décisions, hashes des logs, accès au serveur, notification conformité/sécurité selon la politique, actions avec propriétaires et échéances.</p>
 </li>
 </ol>
-<h3 id="bareme-indicatif-des-cas-supplementaires">Barème indicatif des cas supplémentaires</h3>
+<h4 id="annexe-e--detail--barème-indicatif-des-cas-supplémentaires">Barème indicatif des cas supplémentaires</h4>
 <p>Chaque cas est noté sur 20 points avec la même logique que l'examen : 40 % pour le diagnostic et la qualification, 35 % pour la décision et les actions immédiates, 25 % pour les preuves et la prévention.
 - Un cas supplémentaire réussi exige au moins un mécanisme correct, une action ordonnée, une preuve conservée et une mesure préventive testable.
-- Une réponse qui propose de désactiver le risk, le kill switch ou les annulations sans analyse de risque documentée perd les points de sécurité et de décision.</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D : Aide-mémoire messages et commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+- Une réponse qui propose de désactiver le risk, le kill switch ou les annulations sans analyse de risque documentée perd les points de sécurité et de décision.</p></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D : Aide-mémoire messages et commandes</a><a class="next" href="parcours-revision.html"><small>Chapitre suivant</small>Parcours de révision : trading-market-data →</a></nav>
   </main>
   <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

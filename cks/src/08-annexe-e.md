@@ -1,5 +1,27 @@
 # Annexe E : Corrigés des TP et de l'examen blanc
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification. - **NetworkPolicy** : créer `default-deny` (Ingress + Egress), puis une politique DNS autorisant UDP/TCP 53 vers les Pods `kube-dns` de `kube-system` (avec `namespaceSelector` sur `kubernetes.io/metadata.name: kube-system` et `podSelector` `k8s-app: kube-dns`). Autoriser l'Ingress vers le service applicatif depuis les clients voulus, port du conteneur. Preuve : `curl` depuis un Pod autorisé (succès), depuis un Pod non marqué ou un autre namespace (timeout), `getent hosts` (DNS OK).
+- **TLS Ingress** : générer une clé et un certificat auto-signé avec SAN `DNS:app.example.test` (`openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=app.example.test" -addext "subjectAltName=DNS:app.example.test"`), créer le Secret TLS dans le namespace de l'Ingress, référencer `secretName`, tester `curl -k --resolve app.example.test:443:<ip> https://app.example.test` et `openssl s_client -connect <ip>:443 -servername app.example.test` (SAN, dates). Cause fréquente d'échec : Secret dans un autre namespace, mauvais nom, TLS non activé, contrôleur Ingress absent.
+- **Métadonnées** : tester `curl -sS --max-time 2 http://169.254.169.254/latest/meta-data/` depuis un Pod ; appliquer une politique egress qui refuse cette IP (autoriser le DNS par ailleurs). Vérifier que le refus est logique et que le DNS/app fonctionne. En cloud, IMDSv2 + hop limit 1 est la défense côté instance ; la NetworkPolicy est une défense en profondeur.
+- **kubelet** : `readOnlyPort: 0` dans la configuration kubelet, redémarrage, puis `curl http://<node>:10255/pods` doit échouer. Pour le port 10250, l'accès anonyme doit être désactivé (`authentication.anonymous.enabled: false`) et l'autorisation en mode `Webhook`/`RBAC` ; vérifier `kubectl auth can-i --as=system:anonymous get nodes`.
+- **Pod Security** : label `pod-security.kubernetes.io/enforce=restricted` sur un namespace de lab ; un Pod privilégié est refusé avec un message `violates PodSecurity`, un Pod durci (runAsNonRoot, seccomp,capabilities drop, allowPrivilegeEscalation false) passe. `warn` et `audit` permettent d'observer avant d'imposer.
+- **Assets** : `kubectl api-resources` et `kubectl explain pod.spec.securityContext` donnent les champs exacts selon la version ; ne pas se fier à une ancienne syntaxe d'annotation AppArmor.
+
+## Parcours du chapitre
+
+- E.1 Corrigé du TP 1 : Socle sécurisé
+- E.2 Corrigé du TP 2 : Identités et API
+- E.3 Corrigé du TP 3 : Durcir nœuds et Pods
+- E.4 Corrigé du TP 4 : Isolation des charges
+- E.5 Corrigé du TP 5 : Chaîne logistique
+- E.6 Corrigé du TP 6 : Détecter et répondre
+- E.7 Corrigé de l'examen blanc
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification.
 
 ## E.1 Corrigé du TP 1 : Socle sécurisé
@@ -159,3 +181,4 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 3. Mesures : tester les modifications en lab, valider la politique avec un outil ou un apiserver de test, sauvegarder le manifeste avant édition, vérifier les chemins/volumes et la syntaxe, surveiller l'espace disque et la rotation.
     - Après rétablissement, générer une action (créer un ConfigMap) et vérifier sa présence dans `/var/log/kubernetes/audit.log` avec `jq`
     - Vérifier que les Secrets ne sont pas journalisés en clair et que la rotation fonctionne.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,133 @@
 # Module 6 : Unsafe, FFI, Pin et interopérabilité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+`unsafe` ne désactive ni le borrow checker ni le vérificateur de types : il ouvre la porte à quelques opérations que le compilateur ne sait pas prouver, et vous en devenez le garant. La FFI (interface de fonctions étrangères, ici C) est le cas d'usage principal, avec les structures auto-référentes et les optimisations mémoire. Ce module apprend à écrire une frontière `unsafe` étroite, documentée et testée, plutôt qu'à répandre du `unsafe` dans le code métier.
+
+## 2. L'intuition
+
+> **À retenir**
+> - `unsafe` est un contrat d'invariants accompagné d'un commentaire `SAFETY` et d'une API sûre.
+> - Préférez les conversions explicites (`MaybeUninit`, `ManuallyDrop`, `bytemuck`) à `transmute`.
+> - `Pin` fixe les données auto-référentes ; ne l'ajoutez pas sans comprendre quel champ doit rester stable.
+> - FFI : ABI claire, propriété documentée, callbacks sans panique, validation à la frontière.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : Unsafe, FFI, Pin et interopérabilité](assets/parcours/06-unsafe-ffi.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Ce que signifie unsafe**
+- **Pin, Unpin et auto-référence**
+- **Interopérabilité C : ABI, layout et propriété**
+- **Vérifier l'unsafe : outillage et méthode**
+
+## 4. Le mécanisme réel
+
+### Ce que signifie unsafe
+
+**Définitions.** Le **comportement indéfini** (UB, undefined behavior) est une situation où le programme n'a plus aucune sémantique garantie : lecture non initialisée, accès hors bornes, aliasing invalide, références nulles ou désalignées, panique à travers une ABI C, `transmute` incompatible. Les symptômes peuvent apparaître très loin de la faute, ou ne jamais apparaître dans vos tests. Un **invariant de sûreté** est une condition que le code sûr attend et que le code `unsafe` doit garantir : pointeur valide, aligné, initialisé, vivant assez longtemps, unicité d'emprunt. Un **bloc `unsafe`** autorise une liste précise d'opérations (déréférencement de pointeur brut, appel d'une fonction `unsafe`, accès à un `union`, accès à un champ de `static mut`, `transmute`) qui restent sinon interdites.
+
+**Analogie.** `unsafe` est un **passage de douane** : dans la zone sûre, le compilateur contrôle tout ; à la frontière, vous signez une déclaration (« ce pointeur est aligné et vivant », « cette allocation appartient à C », « cette callback ne panique pas »). Le commentaire `// SAFETY:` est cette déclaration. Sans lui, le relecteur ne peut pas savoir pourquoi l'opération est valide, et le prochain changement de code le cassera sans avertissement.
+
+**Outils de base.** Un **pointeur brut** `*const T` ou `*mut T` porte une adresse et une **provenance** (l'allocation d'origine) ; il peut être nul ou invalide et ne se déréférence qu'avec un contrat. `MaybeUninit<T>` représente un emplacement non initialisé ; on ne lit `T` qu'après initialisation complète, ce qui compte pour les types à niches où toute valeur de bits n'est pas valide. `ManuallyDrop<T>` empêche le destructeur automatique ; il sert à transférer la propriété à une API externe, au risque d'une fuite ou d'une double libération. `mem::transmute` réinterprète les bits sans contrôle : évitez-le au profit de `from_le_bytes`, `as`, `bytemuck` ou conversions explicites.
+
+**Règles d'écriture.** Isolez chaque opération `unsafe` dans une petite fonction ou un module, exposez une API **sûre** dont les invariants sont vérifiés à l'entrée, et documentez la section `# Safety` des fonctions `unsafe` publiques. Écrivez le commentaire `SAFETY` avant le code, avec les invariants concrets, puis ajoutez des tests ciblés (cas limites, pointeurs nuls, chaînes vidées, tailles extrêmes). Les preuves partielles que sont Miri, ASan/UBSan, fuzzing et revue humaine se complètent ; aucune ne garantit l'absence totale d'UB.
+
+**Pièges.** `unsafe` n'est pas un raccourci de performance : déréférencer un pointeur brut sans bornes peut être plus lent qu'une slice vérifiée à cause des aliasing rules et empêcher des optimisations. Ne mélangez pas `unsafe` et code métier dans un même gros bloc : un bloc de 200 lignes est invérifiable. Et ne croyez pas qu'un test qui passe sous Miri prouve la sûreté : Miri vérifie un modèle, pas toutes les entrées ni toutes les cibles.
+
+### Pin, Unpin et auto-référence
+
+**Définitions.** `Pin<P>` est un pointeur qui garantit que la valeur pointée ne sera pas déplacée tant que le pin vit. `Unpin` est un trait automatique marquant les types qu'on peut déplacer sans casser de références internes ; la plupart des types ordinaires sont `Unpin`. Un type **auto-référent** contient un pointeur vers une partie de lui-même (par exemple un futur qui stocke un pointeur vers ses variables locales). Le **pinage structurel** désigne la décision, pour un type composite, de pinner ou non chacun de ses champs ; les macros `pin_project` aident à écrire ces projections sans `unsafe`.
+
+**Analogie.** `Pin` est un **clou qui fixe le meuble au sol** : on peut encore lire ou modifier ce qui est dedans, mais on ne le déplace plus, car des câbles internes relient ses tiroirs. `Unpin` est une étiquette « ce meuble n'a pas de câble interne, on peut le déplacer ». Un futur async est un meuble câblé : ses `.await` peuvent créer des références vers ses locaux, d'où le pinage.
+
+**Pourquoi c'est important.** La machine à états produite par `async fn` peut être auto-référente. Le runtime la place sur le tas (`Box::pin`) ou dans un emplacement stable avant de la poller, et ne la déplace plus. `Pin` empêche l'utilisateur de faire `mem::replace` ou `swap` sur la valeur épinglée sans `unsafe`. Pour les futurs écrits à la main, on implémente `Future` avec `Pin<&mut Self>` et on projette les champs avec précaution ; pour la majorité du code, on n'écrit jamais `Pin` soi-même.
+
+**Cas FFI et données stables.** Certaines bibliothèques C conservent un pointeur vers une structure Rust après l'appel (callbacks, handles opaques). Si la structure bouge, le pointeur devient pendouillant : allouez-la en `Box` (adresse stable) ou épinglez-la, et documentez que l'adresse reste valide jusqu'à la destruction. Inversement, ne renvoyez jamais à C un pointeur vers une variable de pile locale.
+
+**Pièges.** `Pin<Box<T>>` ne rend pas un `T` magiquement immobile si vous accédez à `&mut T` sans précaution : c'est le contrat d'API qui garantit qu'aucun `mem::swap` n'a lieu. Ne dérivez pas `Unpin` sur un type qui contient un champ auto-référent : vous autorisez le déplacement qui casse l'invariant. Enfin, `Pin` n'est pas une solution de synchronisation ; il ne protège pas les accès concurrents.
+
+### Interopérabilité C : ABI, layout et propriété
+
+**Définitions.** L'**ABI** (Application Binary Interface) est la convention d'appel, de nommage et de disposition des types à la frontière avec un autre langage. `#[repr(C)]` impose l'ordre et l'alignement des champs compatibles C ; `#[no_mangle]` expose un symbole sans nom mangé ; `extern "C" fn` déclare une fonction appelable depuis C. Les types Rust comme `String`, `Vec` ou `&str` ne sont **pas** compatibles avec C : il faut utiliser des pointeurs, des longueurs, `CString`/`CStr` pour les chaînes terminées par un octet nul, et des types à taille fixe (`u32`, `i64`, `c_int`) pour les entiers.
+
+**Propriété à la frontière.** Chaque transfert de mémoire doit avoir un propriétaire unique et documenté. Un motif classique : Rust alloue un `Box<T>`, le passe à C via `Box::into_raw`, C l'utilise et le renvoie, puis Rust le récupère avec `Box::from_raw` pour le détruire. Si C doit libérer, fournissez une fonction `extern "C"` de destruction et documentez l'allocateur ; ne laissez jamais deux côtés libérer le même bloc. Pour une chaîne, `CString::into_raw` et `CString::from_raw` suivent le même principe ; côté C, un pointeur reçu n'est valable que pendant la durée convenue.
+
+**Callbacks et `user_data`.** Une bibliothèque C appelle souvent une fonction de rappel avec un pointeur opaque. Le motif sûr consiste à passer un `Box<T>` converti en `*mut c_void` (`user_data`), et la callback `extern "C"` le reconvertit pour accéder à l'état Rust. Toute **panique ne doit jamais traverser la frontière** : `extern "C"` qui panique est un UB (ou un abort selon les versions et options). Enveloppez le corps dans `std::panic::catch_unwind` si la callback peut échouer, ou déclarez que la panique est impossible et testez-le. Ne stockez pas de référence Rust dans `user_data` sans garantie de durée de vie ; préférez un pointeur possédé jusqu'à l'appel de destruction.
+
+**Exemple de flux.** Un analyseur C fournit des tokens via une callback. Côté Rust, on construit un `Contexte { compteur, erreurs }` en `Box`, on passe `user_data = &mut *contexte as *mut _ as *mut c_void`, la callback reçoit le pointeur, vérifie le cas nul, reconvertit en `&mut Contexte` pour la durée de l'appel et traite le token. Après l'appel, on récupère le `Box` avec `Box::from_raw` et on inspecte le résultat. Chaque ligne `unsafe` correspond à une phrase du contrat : pointeur non nul, aligné, vivant pendant l'appel, accès exclusif.
+
+**Validations.** Un wrapper sûr doit vérifier à l'entrée : pointeurs non nuls, tailles crédibles, encodage UTF-8 (`CStr::to_str` ou `from_utf8`), entier dans les bornes, version d'ABI. Refusez plutôt que de déborder. Si la bibliothèque C attend une chaîne terminée par `\0`, ne passez pas un `&str` directement : `CString::new` échoue si la chaîne contient un octet nul, ce qui est préférable à une troncature silencieuse.
+
+**Pièges.** Utiliser `CString` mais garder un pointeur après le drop de la `CString` ; oublier `#[repr(C)]` sur une structure partagée ; supposer que `bool` C et `bool` Rust ont la même représentation pour toutes les ABI ; passer une longueur en `usize` à une API qui attend `u32` ; ne pas vérifier qu'un callback C n'est pas appelé après la destruction de l'état. Chaque piège de ce type est un bug mémoire, pas un simple décalage fonctionnel.
+
+### Vérifier l'unsafe : outillage et méthode
+
+**Outils.** **Miri** interprète le code et détecte une partie des UB (accès hors bornes, aliasing, use-after-free, données non initialisées) sur des tests et des petites entrées. **ASan** (AddressSanitizer) détecte les erreurs mémoire à l'exécution, **UBSan** les comportements indéfinis du C/C++, **TSan** les data races dans du code mixte. Le **fuzzing** (`cargo-fuzz`, `libFuzzer`, `AFL`) génère des entrées malformées pour les parseurs et les frontières. Ces outils ont chacun un coût, une couverture et des angles morts ; combinez-les selon le risque.
+
+**Méthode de revue.** Pour chaque `unsafe` : quel invariant ? qui le garantit ? que se passe-t-il si l'appelant viole le contrat (documenté comme UB ou panique contrôlée) ? la durée de vie est-elle prouvée par le type ou seulement par un commentaire ? existe-t-il un test qui exerce le cas limite ? Peut-on réduire la surface en encapsulant l'opération dans une fonction sûre plus petite ? Un `unsafe` de 3 lignes relisible est préférable à un bloc de 50 lignes.
+
+**Frontière de panique.** Documentez et testez le comportement en cas d'erreur C : codes de retour, `errno`, pointeurs nuls. Côté Rust, `catch_unwind` exige `UnwindSafe` ; ne l'utilisez pas comme contrôle de flux. En compilation `panic = "abort"`, une panique tue le processus : c'est acceptable pour un binaire qui préfère redémarrer, pas pour une bibliothèque insérée dans un processus hôte.
+
+**Pièges.** Croire que Miri valide les performances ; il est très lent. Croire que le fuzzing prouve la sûreté : il trouve ce qu'il trouve dans le temps imparti. Oublier de tester la version release, où les débordements enveloppent et où l'optimiseur exploite les UB. Et surtout, ajouter `unsafe` pour « gagner 5 % » sans mesure ni revue : le coût de maintenance dépasse largement le gain.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre les invariants que Rust garantit en code sûr et les responsabilités que `unsafe` transfère au programmeur.
+- Écrire et auditer des blocs `unsafe` corrects : pointeurs bruts, `MaybeUninit`, `from_raw_parts`, `ManuallyDrop`, `transmute` (à éviter).
+- Comprendre `Pin`, `Unpin` et l'auto-référence, et pourquoi les futurs et certains objets FFI les utilisent.
+- Interopérer avec C : ABI, types, chaînes, callbacks, erreurs, mémoire, build (cc, bindgen), `extern "C"`, `#[no_mangle]`.
+- Tester et sécuriser : Miri, ASan/UBSan, fuzzing, revue des invariants et frontières de confiance.
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Pourquoi `transmute` est-il particulièrement dangereux, même sans utiliser la valeur obtenue ?
+2. Quelle est la différence entre `ManuallyDrop` et `mem::forget` ?
+3. Pourquoi `Pin` existe-t-il, et pourquoi la plupart des types sont-ils `Unpin` ?
+4. Qui doit libérer un pointeur alloué par une bibliothèque C ? Et un `CString::into_raw` ?
+5. Pourquoi une panique traversant une frontière `extern "C"` est-elle un problème ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que `transmute` peut produire une valeur invalide pour le type cible (booléen hors 0/1, référence nulle, enum hors variante, niches) ce qui est immédiatement un comportement indéfini, indépendamment de son utilisation ultérieure
+    - Il ignore aussi les tailles et l'alignement.
+
+2. `mem::forget` consomme la valeur et empêche son drop (fuite volontaire ou transfert vers FFI) :
+    - `ManuallyDrop` enveloppe la valeur et empêche le drop automatique, mais vous pouvez toujours utiliser/dropper explicitement via `ManuallyDrop::drop` ou `into_inner`.
+    - Les deux peuvent fuir si mal utilisés
+    - `ManuallyDrop` est plus contrôlable dans les structures.
+
+3. Parce qu'un futur ou une structure auto-référencée peut contenir des pointeurs vers ses propres champs :
+    - Déplacer la valeur invaliderait ces pointeurs.
+    - `Pin` empêche le déplacement (via les API pertinentes) pour les types non-`Unpin`.
+    - La plupart des types ne contiennent pas d'auto-références, donc implémentent automatiquement `Unpin`.
+
+4. Un pointeur alloué par une bibliothèque C doit être libéré par la fonction de libération fournie par cette bibliothèque (ou selon sa documentation), pas par l'allocateur Rust.
+    - Un `CString::into_raw` doit être repris par `CString::from_raw` (ou libéré par le mécanisme prévu) car la mémoire vient de l'allocateur Rust.
+
+5. Parce que l'ABI C ne prévoit pas le déroulement (unwinding) des paniques Rust :
+    - Traverser la frontière peut provoquer un comportement indéfini ou un abort.
+    - Il faut rattraper (`catch_unwind`) ou garantir l'absence de panique dans le code appelé depuis C.
+
+
+> **À retenir**
+> - **`unsafe` = contrat d'invariants** : commentaire `SAFETY`, API `unsafe` documentée, tests ciblés.
+> - **Évitez `transmute` ; utilisez `MaybeUninit`, `ManuallyDrop`, `bytemuck`, conversions explicites.**
+> - **`Pin` pour les données auto-référencées** (futurs, FFI avec adresse stable) ; laissez les macros/crates gérer la projection.
+> - **FFI : ABI claire, propriété de la mémoire sans ambiguïté, callbacks sans panique, frontière validée et testée.**
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre les invariants que Rust garantit en code sûr et les responsabilités que `unsafe` transfère au programmeur.
@@ -262,3 +390,4 @@ La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour c
 > - **Évitez `transmute` ; utilisez `MaybeUninit`, `ManuallyDrop`, `bytemuck`, conversions explicites.**
 > - **`Pin` pour les données auto-référencées** (futurs, FFI avec adresse stable) ; laissez les macros/crates gérer la projection.
 > - **FFI : ABI claire, propriété de la mémoire sans ambiguïté, callbacks sans panique, frontière validée et testée.**
+<!-- DETAIL:FIN -->

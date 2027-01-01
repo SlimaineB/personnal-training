@@ -1,5 +1,136 @@
 # Module 7 : Pare-feu, NAT, conntrack et nftables
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un pare-feu Linux moderne combine trois idées : des points d'accrochage dans le trajet des paquets, un suivi d'état des connexions et un langage déclaratif pour exprimer les décisions. Netfilter fournit le cadre, conntrack mémorise les flux et nftables permet d'écrire des règles lisibles, atomiques et efficaces. Ce chapitre montre comment lire un ruleset réel, comprendre pourquoi une règle ne s'applique pas au bon moment, et diagnostiquer un flux bloqué sans vider toutes les règles.
+
+## 2. L'intuition
+
+> **À retenir** : Netfilter place des hooks, nftables exprime des tables, chaînes et verdicts, et conntrack suit les flux pour le retour et le NAT. Un `accept` n'arrête pas les autres chaînes, un DNAT exige le forwarding et une route de retour, et une table conntrack pleine bloque avant les règles. Ne videz jamais le ruleset en production : ajoutez, testez et remplacez atomiquement.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Pare-feu, NAT, conntrack et nftables](assets/parcours/07-pare-feu-nftables.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Netfilter et nftables : hooks, tables, chaînes et verdicts**
+- **7.2 Conntrack : états, timeouts et dimensionnement**
+- **7.3 NAT source, destination et port forwarding**
+- **7.4 Écrire un ruleset sûr et diagnostiquer un flux bloqué**
+- **7.5 Pièges et méthode du pare-feu**
+
+## 4. Le mécanisme réel
+
+### 7.1 Netfilter et nftables : hooks, tables, chaînes et verdicts
+
+**Netfilter** est le cadre du noyau qui place des points d'accrochage, les **hooks**, sur le chemin d'un paquet. Cinq hooks structurent tout : `prerouting` après réception et avant la décision de routage, `input` pour un paquet destiné à la machine locale, `forward` pour un paquet routé vers une autre machine, `output` pour un paquet produit localement et `postrouting` après routage avant émission. Un paquet entrant traverse donc `prerouting`, puis `input` ou `forward`, puis éventuellement `postrouting` ; un paquet local traverse `output` puis `postrouting`.
+
+**nftables** remplace les anciens outils `iptables`, `ip6tables`, `arptables` et `ebtables` par une syntaxe unique. Une **table** regroupe des chaînes dans une famille (`ip`, `ip6`, `inet` pour les deux, `bridge`, `netdev`). Une **chaîne** possède un hook et une priorité, ou est appelée par une autre chaîne. Les règles sont évaluées dans l'ordre et se terminent par un **verdict** : `accept`, `drop`, `reject`, `jump`, `return` ou `goto`. Un point essentiel est souvent mal compris : un `accept` termine la chaîne courante mais n'arrête pas le parcours des autres chaînes du même hook ; seule une politique `drop` ou un `drop` explicite rejette définitivement.
+
+Les priorités numériques ordonnent les chaînes d'un même hook : `raw` (-300), `conntrack` (-200), `mangle` (-150), `dstnat` (-100), `filter` (0), `security` (50), `srcnat` (100). C'est pourquoi une règle de filtrage placée avant le DNAT voit l'adresse de destination d'origine, tandis qu'une règle placée après voit l'adresse traduite. `nft list ruleset` montre les règles réellement chargées, `nft list tables` la liste des tables, et `nft -a list chain inet filter input` affiche les handles utiles pour modifier une règle précise.
+
+L'**atomicité** est un atout majeur : `nft -f fichier.nft` charge tout le fichier comme une transaction unique. Si une ligne échoue, l'ancien ruleset reste actif, ce qui évite un état intermédiaire dangereux. En revanche, un `flush ruleset` placé dans le fichier peut tout effacer si la suite est incomplète. En production, préférez une table dédiée que vous remplacez entièrement, ou une transaction qui construit la nouvelle table avant de supprimer l'ancienne. Les **sets** (ensembles d'adresses ou de ports) sont indexés efficacement et se mettent à jour sans réécrire tout le ruleset ; les **maps** associent une clé à une valeur ou à un verdict, utiles pour les listes noires ou les décisions par source. Les compteurs et les journaux avec `limit rate` évitent de saturer les logs, et `meta nftrace set 1` avec `nft monitor trace` permet de suivre un paquet dans les règles.
+
+### 7.2 Conntrack : états, timeouts et dimensionnement
+
+**conntrack** est la table du noyau qui suit les connexions : elle associe les paquets à un flux et mémorise les tuples original et traduit, l'état et des compteurs. Les états exposés par `ct state` sont `new` (premier paquet d'un flux), `established` (flux vu dans les deux sens), `related` (flux associé, comme une erreur ICMP ou une connexion de données FTP), `invalid` (paquet incohérent ou hors fenêtre) et `untracked` (paquet explicitement non suivi). Une règle qui autorise `established,related` laisse revenir les réponses d'un flux sortant sans ouvrir de port entrant, mais elle ne remplace pas une règle `new` explicite pour les flux initiés de l'extérieur.
+
+Les timeouts par défaut sont généreux et parfois surprenants : `nf_conntrack_tcp_timeout_established` vaut souvent 432 000 secondes, soit cinq jours, tandis que `close` est à 10 secondes, `syn_sent` à 120 secondes, UDP à 30 secondes (120 pour un flux bidirectionnel) et ICMP à 30 secondes. Un serveur qui reçoit beaucoup de connexions courtes ou de scans conserve donc des entrées longtemps après la fin applicative. La table a une capacité `nf_conntrack_max`, souvent 262 144 sur une machine récente, et chaque entrée coûte quelques centaines d'octets : un million d'entrées représente plusieurs centaines de mégaoctets.
+
+Quand la table est pleine, le noyau **drop** les nouveaux paquets avant même d'évaluer les règles nftables et journalise `table full, dropping packet`. Les compteurs `conntrack -S` (`insert_failed`, `early_drop`, `drop`) qui augmentent sont une alerte plus fiable que le débit. L'asymétrie est l'autre piège : si la réponse ne repasse pas par la machine qui a vu la connexion, conntrack ne peut pas appliquer la traduction inverse et le retour peut être rejeté. En multi-homing, utilisez des marques, des règles de routage cohérentes ou évitez le NAT asymétrique. Pour les flux sans état qui n'ont pas besoin de suivi (DNS récursif interne, load balancer transparent), `notrack` ou la famille `raw` réduisent le coût ; pour tout flux NAT, conntrack reste indispensable.
+
+L'analogie du standard téléphonique est utile : conntrack tient un registre des conversations en cours, avec les numéros d'origine et de sortie. Si un appel arrive par une autre ligne que celle enregistrée au retour, le standard ne reconnaît pas la conversation. `conntrack -L` affiche les entrées, `conntrack -S` les statistiques, et `conntrack -D` supprime des entrées, une opération qui casse les flux concernés et doit rester ciblée et planifiée.
+
+### 7.3 NAT source, destination et port forwarding
+
+Le **NAT** (Network Address Translation) réécrit des adresses, et parfois des ports, en s'appuyant sur conntrack. Le **SNAT** modifie l'adresse source à la sortie, dans `postrouting` ou `output` ; **masquerade** choisit dynamiquement l'adresse de l'interface de sortie, ce qui convient quand l'adresse publique change. Le **DNAT** modifie la destination à l'entrée, dans `prerouting`, et permet de publier un service interne ou de faire du port forwarding. Le suivi de connexion applique automatiquement la traduction inverse dans l'autre sens, si bien que le retour retrouve le client d'origine.
+
+Un exemple courant : un réseau interne en `10.10.0.0/24` sort par `eth0` avec `masquerade`, et un service SSH interne en `10.10.0.10:22` est publié sur le port `2222` de l'hôte. La chaîne `postrouting` traduit la source des paquets sortants, tandis qu'une chaîne `prerouting` traduit la destination `eth0:2222` vers `10.10.0.10:22`. Le DNAT seul ne suffit pas : il faut que la machine route vers la destination réelle, que la chaîne `forward` autorise le flux, et que le retour soit routé correctement. Si le serveur interne renvoie directement au client sans passer par le routeur NAT, conntrack ne voit jamais la réponse et la connexion reste bloquée.
+
+Le **hairpin NAT** concerne un client interne qui accède au service via l'adresse publique : le retour doit aussi passer par le routeur NAT, ce qui demande souvent une règle supplémentaire de SNAT pour forcer le chemin. Les règles de NAT s'appliquent une seule fois par flux, à la création de l'entrée conntrack ; modifier le ruleset ne change donc pas la traduction des flux existants, et `conntrack -D` casse les sessions actives. `masquerade` alloue un port source dans la plage des ports éphémères et peut changer de port en cas de collision de tuple ; `snat to <ip>` fige l'adresse pour satisfaire une allowlist distante, mais échoue si l'adresse ou l'interface change.
+
+En IPv6, le NAT est généralement évité au profit de préfixes routés ; NPTv6 existe pour traduire un préfixe, mais il ne résout pas le problème de routage. En IPv4, gardez les règles NAT dans des chaînes distinctes du filtrage pour la lisibilité et l'audit. Le diagnostic d'un NAT bloqué suit toujours le même ordre : la règle s'applique-t-elle dans le bon hook et avec la bonne priorité ? Le paquet arrive-t-il avec les bonnes adresses source et destination ? Le forwarding est-il actif ? La route de retour existe-t-elle ? conntrack a-t-il bien vu le flux dans les deux sens ?
+
+### 7.4 Écrire un ruleset sûr et diagnostiquer un flux bloqué
+
+Un ruleset de base commence par une politique par défaut restrictive et des autorisations explicites. La boucle locale est acceptée, le trafic `established,related` est accepté, l'état `invalid` est rejeté, puis viennent les services nécessaires avec des sources précises et un ensemble d'administration. Un exemple court, à adapter et à tester en laboratoire :
+
+```nft
+table inet mon_filtre {
+  set admin_nets { type ipv4_addr; flags interval; elements = { 10.0.0.0/8, 192.168.10.0/24 } }
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+    ip saddr @admin_nets tcp dport 22 accept
+    meta l4proto icmp accept
+  }
+}
+```
+
+Ce ruleset illustre plusieurs bonnes pratiques : une table dédiée, un ensemble pour les sources d'administration, une politique `drop`, et des règles lisibles. Il reste incomplet pour un serveur réel : il faut autoriser les services applicatifs, limiter les ICMP nécessaires (fragmentation, découverte de chemin) et journaliser avec parcimonie. Un `log` sans limite ou un `reject` sur un flux sensible complique le diagnostic ; préférez `drop` sur les flux externes non sollicités et un `reject` sur les flux internes où l'on veut un retour immédiat.
+
+L'application à chaud doit être réversible. Avant de charger un nouveau ruleset, vérifiez-le avec `nft -c -f fichier.nft` si la version le permet, gardez une session de secours ouverte, et n'utilisez jamais `flush ruleset` sur une machine distante sans plan de retour. En cas de doute, créez une table temporaire, testez le flux depuis une autre machine, puis basculez. Les tables créées par Docker, Kubernetes, Cilium, libvirt ou fail2ban doivent être identifiées avant toute modification : un nettoyage global casse l'orchestration.
+
+Pour diagnostiquer un flux bloqué, suivez le paquet : `ss -lntp` confirme l'écoute, `ip route get` confirme la route, `nft list ruleset` montre les règles, `ct state` dans une règle de trace montre l'état, `nft monitor trace` suit la décision, `tcpdump` montre ce qui arrive réellement, et `conntrack -L` montre le flux suivi. Un `SYN` qui arrive mais aucune réponse locale oriente vers un `drop` dans `input` ou un service absent ; un `SYN` qui n'arrive pas oriente vers le routage, le pare-feu amont ou le NAT. Un `RST` immédiat peut venir d'un `reject` ou d'un port fermé.
+
+| Symptôme | Vérification | Cause probable |
+|---|---|---|
+| `SYN` sans réponse | `tcpdump`, `nft list ruleset` | `drop`, route, NAT |
+| `RST` immédiat | `ss`, règle `reject` | Port fermé ou rejet explicite |
+| Flux sortant sans retour | `conntrack -L`, `rp_filter` | Asymétrie ou NAT incomplet |
+| Connexions qui échouent en masse | `conntrack -S`, `dmesg` | Table conntrack pleine |
+| Nouveau service inaccessible | `nft list ruleset`, politique | Règle `new` manquante |
+
+### 7.5 Pièges et méthode du pare-feu
+
+Le premier piège est de croire qu'un `accept` dans une chaîne annule un `drop` dans une autre chaîne du même hook : ce n'est pas le cas, seule la politique ou un verdict final décide. Le deuxième est d'oublier `ct state established,related` pour le retour, puis d'ouvrir trop de ports pour compenser. Le troisième est de confondre `masquerade`, `snat` et `dnat` : la première suit l'adresse de l'interface, la deuxième fige une adresse, et la troisième change la destination. Le quatrième est de modifier les règles sans tenir compte des flux déjà établis et des entrées conntrack. Enfin, un `flush ruleset` en production peut couper l'accès d'administration et effacer des compteurs utiles au diagnostic.
+
+Une méthode fiable consiste à partir d'un besoin écrit noir sur blanc : quelles sources, quelles destinations, quels ports, dans quel sens ? On traduit ce besoin en règles dans les bonnes chaînes, on teste avec un flux réel depuis une source autorisée et une source refusée, on vérifie les compteurs et on journalise seulement les rejets utiles. Les règles doivent être versionnées, relues et testées avant application. Un pare-feu n'est pas un objectif en soi : c'est une politique explicite qui doit rester compréhensible par la personne qui répondra à l'incident.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le chemin d'un paquet dans netfilter : hooks, priorités, tables et chaînes.
+- Écrire un ensemble de règles `nftables` lisible, atomique et filtrable (`inet`), avec compteurs.
+- Maîtriser `ct state` (`established`, `new`, `related`, `invalid`) et le NAT source/destination.
+- Diagnostiquer un flux bloqué sans vider le ruleset de production.
+
+**Mise en pratique guidée**
+
+- **7.4 TP 5 : Filtrer et NATer un réseau de namespaces** — router deux réseaux de namespaces, n'autoriser que le nécessaire et vérifier le NAT.
+
+## 6. La vérification
+
+1. Pourquoi une règle `accept` dans une chaîne `input` n'empêche-t-elle pas une autre chaîne du même hook de bloquer le paquet ?
+2. À quoi sert `ct state established,related accept` ? Pourquoi ne dispense-t-il pas d'une règle pour le trafic `new` ?
+3. Pourquoi le DNAT seul ne rend-il pas un service accessible depuis une autre machine ?
+4. Quelle différence entre `masquerade` et `snat to <ip>` ?
+5. Pourquoi `conntrack -L` peut-il montrer des flux qui ne correspondent plus à des connexions applicatives actives ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que les chaînes d'un même hook s'exécutent toutes dans l'ordre de priorité ; `accept` termine la chaîne courante mais continue le parcours, sauf verdict final ou politique. Pour arrêter immédiatement, on utilise un verdict adapté ou on structure les chaînes pour que le `drop` ne s'applique pas.
+2. Il autorise les paquets de retour d'une connexion déjà vue et les erreurs associées, ce qui est indispensable pour un pare-feu à politique `drop`. Il ne couvre pas le premier paquet d'une nouvelle connexion, qui doit être explicitement autorisé sinon elle ne sera jamais créée.
+3. Parce que le paquet réécrit doit être routé vers la destination réelle, traverser `forward` et que le retour doit être routé et filtré ; sans ces étapes, le service reste injoignable. Le DNAT ne fait que réécrire la destination à l'entrée.
+4. `snat to <ip>` fixe l'adresse source à une IP précise ; `masquerade` utilise l'adresse de l'interface de sortie et convient aux IP dynamiques (PPP, DHCP), avec un peu plus de surcoût.
+5. Parce que conntrack conserve des entrées selon des timeouts (TCP `TIME_WAIT`, UDP, ICMP) même après la fin de l'application, et peut garder des flux expirés ou orphelins jusqu'à leur purge.
+
+</details>
+
+> **À retenir**
+>
+> - **Politique `drop` + `established,related` + règles `new` explicites** : la base d'un filtrage lisible.
+> - **NAT = conntrack** : vérifiez `prerouting`/`postrouting`, le routage et le retour ; `masquerade` pour les IP dynamiques.
+> - **Ne videz jamais le ruleset en production** : isolez vos tables, appliquez de façon atomique et lisez les compteurs.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le chemin d'un paquet dans netfilter : hooks, priorités, tables et chaînes.
@@ -312,3 +443,4 @@ Documentez chaque verdict par une preuve : règle relue, compteur, log ou captur
 > - **Politique `drop` + `established,related` + règles `new` explicites** : la base d'un filtrage lisible.
 > - **NAT = conntrack** : vérifiez `prerouting`/`postrouting`, le routage et le retour ; `masquerade` pour les IP dynamiques.
 > - **Ne videz jamais le ruleset en production** : isolez vos tables, appliquez de façon atomique et lisez les compteurs.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,88 @@
 # Module 10 : Projet réel, mise en production et revue de code
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Les dix modules précédents fournissent des briques ; un projet réel les assemble et ajoute ce qui fait durer un système : migration progressive, mise en production réversible, observabilité, revue de code et gestion de la dette. Ce chapitre condense le module 10 et sert de synthèse aux choix d'ingénierie du cours.
+
+## 2. L'intuition
+
+> **À retenir** : on migre un legacy par caractérisation, coexistence contrôlée et retour arrière testé ; une comparaison se normalise et une tolérance se justifie ; un canari se dimensionne par le risque (règle de trois, intervalles de confiance) ; on construit une fois et on promeut l'artefact ; `readyz` précède l'entrée du trafic et `SIGTERM` déclenche un arrêt propre ; les changements de schéma suivent `expand/contract` ; SLI/SLO, budget d'erreur, runbook et alertes symptômes rendent le service exploitable ; la revue et les ADR organisent la dette et les décisions.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 10 : Projet réel, mise en production et revue de code](assets/parcours/10-projet-reel-revue.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **11.1 Migrer un système legacy sans big bang**
+- **11.2 Comparer sans faux positifs et dimensionner un canari**
+- **11.3 Packager, déployer, observer et revenir en arrière**
+- **11.4 Revue de code, ADR et gestion de la dette**
+
+## 4. Le mécanisme réel
+
+### 11.1 Migrer un système legacy sans big bang
+
+Le **legacy** n'est pas forcément du mauvais code : c'est du code qui fonctionne, dont on dépend, et dont les contraintes ne sont pas toutes documentées. Le réécrire intégralement d'un coup est rarement la meilleure approche, car les comportements implicites (arrondis, fuseaux, cas limites, dépendances cachées) sont difficiles à retrouver. Les **tests de caractérisation** figent le comportement **actuel**, même imparfait, sur des échantillons réalistes : entrées, sorties, fichiers produits, codes de sortie. Ils servent de filet avant de refactorer ; on ne teste pas le comportement idéal, on capture ce qui ne doit pas changer. Pour un pipeline, conservez des jeux de données d'or (*golden files*) produits par l'ancien système et comparez-les aux sorties du nouveau après normalisation.
+
+Plusieurs stratégies de migration se combinent. L'**étrangleur** (*strangler fig*) expose une façade et fait cohabiter l'ancien et le nouveau module ; on migre progressivement les cas d'usage, puis on supprime l'ancien. La **branche par abstraction** introduit une interface avec deux implémentations, ancienne et nouvelle, et un drapeau de configuration choisit l'actif. La **double écriture** ou **double lecture** écrit dans les deux systèmes et compare les résultats avant de basculer la lecture, en surveillant l'idempotence et les performances. La **parallélisation des lots** traite un petit pourcentage de données avec le nouveau pipeline, compare métriques et écarts, puis augmente progressivement. Dans tous les cas, préparez un **retour arrière** testé : un rollback jamais exécuté n'est qu'une intention.
+
+La **migration de données** est souvent le point le plus risqué : sauvegarde vérifiée, script idempotent, répétition sur une copie, contrôle des volumes et des agrégats, période de lecture seule si nécessaire, rollback testé. Ne supprimez l'ancien système qu'après une période d'observation couvrant au moins un cycle métier complet (fin de mois, clôture comptable, pic saisonnier). Documentez le plan de bascule et les critères de succès avant de commencer, ainsi que les différences acceptées entre l'ancien et le nouveau : une correction de bug historique doit être décidée explicitement (compatibilité ou correction) et testée.
+
+### 11.2 Comparer sans faux positifs et dimensionner un canari
+
+Les tests de caractérisation perdent leur valeur si la comparaison produit trop de bruit : l'équipe finit par ignorer les écarts. **Normalisez** les sorties avant comparaison : triez les lignes par clé métier, excluez ou remplacez les identifiants générés et les horodatages d'exécution, fixez le fuseau en UTC, arrondissez les montants à l'unité du contrat, et documentez les champs volatils ignorés. Comparez d'abord les volumes et les totaux par groupe (région, statut, devise), puis les écarts ligne à ligne. Lorsqu'une différence est acceptée (par exemple une règle d'arrondi corrigée) enregistrez-la avec un identifiant, un propriétaire et une échéance dans une liste d'écarts connus, plutôt que de l'absorber dans une tolérance globale.
+
+Une **tolérance** doit être justifiée par un type de différence précis (arrondi de change, par exemple) et non appliquée à tous les champs. Un comparateur qui traite une clé absente comme un total de zéro masque la différence entre « commande absente » et « commande à zéro » : rapportez séparément les clés manquantes, les montants divergents et les doublons, et faites échouer la comparaison si le nombre d'écarts non connus dépasse zéro. En **double lecture** sur un échantillon, journalisez le taux de divergence et ses catégories : 0,1 % sur 100 000 commandes donne 100 cas à inspecter, ce qui est gérable ; 5 % signale une différence de spécification à résoudre avant toute bascule. Ne comparez pas des systèmes qui ne voient pas le même lot au même moment : un décalage de fuseau ou de lot crée des faux positifs et peut masquer de vrais bugs.
+
+Un **canari** (déploiement d'une fraction du trafic ou des lots sur la nouvelle version) se dimensionne par le risque, pas par un pourcentage intuitif. Un pourcentage ne dit rien sans taille d'échantillon : 1 % de 10 000 commandes donne 100 observations, insuffisant pour détecter une divergence rare de 0,5 %. L'incertitude d'une proportion observée `p` sur `n` échantillons est d'environ `1,96 × sqrt(p(1-p)/n)` à 95 % ; pour estimer `p = 1 %` avec une marge de 0,1 point, il faut environ `n = 1,96² × 0,01 × 0,99 / 0,001² ≈ 38 000` observations. Avec 1 000 observations, la marge est d'environ ±0,61 point, soit un intervalle de confiance d'environ `[0,39 % ; 1,61 %]`. Observer zéro divergence n'est pas une preuve d'absence de risque : la **règle de trois** donne une borne supérieure approximative à 95 % de `3/n`, soit 0,3 % pour 1 000 observations et 0,03 % pour 10 000. Ces calculs supposent des observations indépendantes et représentatives ; un canari qui reçoit des utilisateurs ou des marchands particuliers introduit un biais de sélection. Complétez par des alertes séquentielles pour les incidents rares et les dérives lentes, et fixez les critères d'arrêt avant de router le trafic : taux d'erreur, latence p95, taux de rejet métier, fraîcheur. Routez ensuite par paliers (1 %, 10 %, 100 %) assez longs pour couvrir un cycle de traitement.
+
+### 11.3 Packager, déployer, observer et revenir en arrière
+
+Un paquet se construit avec `uv build` : la **wheel** est l'artefact installable, le **sdist** la source. `pyproject.toml` déclare le nom, la version, les dépendances, le point d'entrée `[project.scripts]` et les éventuelles données statiques. Versionnez selon une convention claire (SemVer ou CalVer), tenez un changelog, construisez l'artefact en CI et **promouvez-le tel quel** entre environnements (*build once, deploy many*) : les environnements ne diffèrent que par la configuration injectée. Reconstruire un artefact différent par environnement rend le déploiement non reproductible. Testez la wheel dans un environnement neuf : c'est le meilleur moyen de détecter un fichier manquant ou une dépendance implicite.
+
+Le déploiement dépend de la cible (CLI, job planifié, conteneur, service HTTP, fonction serverless), mais les principes restent proches du **12-factor** : configuration par environnement, logs sur la sortie standard, processus sans état, arrêt propre sur `SIGTERM`, timeouts, démarrage qui échoue vite si la configuration est invalide. Pour un job, évitez les écritures partiellement visibles : fichier temporaire puis renommage atomique, ou partition dédiée puis manifeste. Pour un service, exposez `/healthz` (le processus répond) et `/readyz` (les dépendances sont prêtes et le service peut recevoir du trafic). Ne faites pas dépendre `/healthz` de la base : une base lente déclencherait un redémarrage en boucle de tous les pods et aggraverait la panne. Sur `SIGTERM`, le service cesse d'accepter de nouvelles requêtes (`readyz` passe à faux), termine les opérations en cours jusqu'à une échéance, vide ses tampons, nettoie et sort avec un code cohérent. Par défaut, Python n'installe aucun gestionnaire pour `SIGTERM` : sans gestionnaire, le processus meurt immédiatement sans exécuter ses `finally`. Dans un conteneur, utilisez la forme `exec` pour que votre processus soit PID 1 et reçoive les signaux ; une forme shell peut les absorber et provoquer un `SIGKILL` après le délai de grâce.
+
+Pour les changements de schéma sans interruption, appliquez le patron **expand/contract** : ajoutez d'abord la nouvelle colonne nullable ou avec une valeur par défaut ; déployez un code qui écrit les deux formats et lit l'ancien ; remplissez l'historique par lots ; basculez la lecture ; supprimez l'ancienne colonne dans une version ultérieure. Ne rendez jamais une colonne obligatoire ni ne supprimez rien avant que toutes les instances de l'ancienne version aient disparu, car en déploiement bleu-vert ou canari les deux versions coexistent. Vérifiez aussi la compatibilité arrière des données : un rollback applicatif sur des données au nouveau format échouerait.
+
+L'**observabilité** fournit logs corrélés, métriques et traces. Définissez des **SLI** (indicateurs mesurés : taux de succès, latence p95, fraîcheur des données), des **SLO** (objectifs sur une fenêtre : « 99 % des lots traités en moins de 15 minutes sur 30 jours ») et un **budget d'erreur**. Un SLO de 99 % sur 30 jours autorise 1 % d'indisponibilité, soit `30 × 24 × 60 × 0,01 = 432` minutes, environ 7 h 12 ; un SLO de 99,9 % n'autorise que 43,2 minutes. Le budget sert à arbitrer entre vitesse de changement et fiabilité : tant qu'il se consomme lentement, on peut prendre des risques maîtrisés ; si une heure de panne en consomme une grande part, on gèle les changements risqués. Alertez sur les **symptômes visibles pour l'utilisateur** (taux d'erreur, latence p95, fraîcheur) plutôt que sur chaque cause interne. Préparez un **runbook** décrivant les cinq premiers diagnostics (état du job, logs de corrélation, métriques de file, vérification de la source, décision de rollback) et la personne ou le canal à contacter. Un tableau de bord minimal vaut mieux qu'une forêt de métriques inutilisées.
+
+### 11.4 Revue de code, ADR et gestion de la dette
+
+Une **revue de code** est un exercice de conception et de communication. Une checklist utile couvre : la **justesse** (le code fait-il ce que la description promet, cas limites et erreurs traités) ; les **frontières** (données externes validées, domaine indépendant de l'infrastructure) ; les **types et la lisibilité** (noms explicites, fonctions courtes, pas de `Any` inutile, pas de magie cachée) ; les **erreurs** (exceptions adaptées, causes préservées, pas de `except Exception: pass`, messages actionnables) ; les **tests** (comportement couvert, cas d'échec, déterminisme, pas de mock inutile) ; la **sécurité** (entrées non fiables, secrets, dépendances, permissions, injection, chemins) ; la **performance et le coût** (complexité, requêtes N+1, mémoire, appels réseau, mesure si optimisation) ; et l'**exploitabilité** (logs, métriques, configuration, migration, rollback, documentation). Une PR courte, idéalement moins de 400 lignes, se relit mieux qu'un pavé de 3 000 lignes ; une revue efficace pose des questions plutôt que d'imposer un style et sépare les remarques bloquantes (`must`) des suggestions (`nit`).
+
+Pour les décisions structurantes, un **ADR** (Architecture Decision Record) court : contexte, décision, alternatives, conséquences : conserve la mémoire du choix et évite de rediscuter les mêmes arbitrages tous les six mois. La **dette technique** est un choix économique : elle doit être nommée, priorisée et remboursée quand elle ralentit l'équipe ou augmente le risque, pas utilisée comme reproche permanent. Tenez un registre avec impact, coût de remboursement et échéance indicative, et intégrez une part de remboursement dans chaque itération plutôt que d'attendre un hypothétique « sprint dette ». Le projet final du cours assemble validation Pydantic, domaine dataclass, agrégation pandas, stockage Parquet, gestion des rejets et test d'idempotence : c'est moins une démonstration de syntaxe qu'un exercice de frontières, de contrats et de réversibilité.
+
+**Pièges** : réécrire le legacy d'un coup sans tests de caractérisation ; absorber les écarts de migration dans une tolérance globale ; dimensionner un canari uniquement en pourcentage ; reconstruire un artefact différent par environnement ; supprimer un ancien champ de schéma avant que tous les clients aient migré ; ignorer `SIGTERM` en espérant que l'orchestrateur attende ; alerter sur chaque cause interne plutôt que sur les symptômes utilisateur ; laisser la dette non nommée. Le réflexe : figer le comportement actuel, migrer par paliers avec retour arrière testé, promouvoir le même artefact, appliquer `expand/contract`, mesurer l'observabilité et faire vivre les ADR.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Assembler les briques du cours dans un pipeline de bout en bout : validation, domaine, transformation, stockage et contrôles.
+- Migrer un système legacy par étapes, avec des tests de caractérisation, une coexistence contrôlée et un plan de retour arrière.
+- Packager, versionner, déployer et exploiter un projet Python avec observabilité et documentation utiles.
+- Conduire une revue de code exigeante mais constructive, et gérer la dette technique sans bloquer la livraison.
+- Réaliser l'atelier final : revue complète et plan de mise en production.
+
+**Mise en pratique guidée**
+
+- **10.4 Atelier final : Pipeline de bout en bout et revue** — assembler validation Pydantic, domaine dataclass, agrégation pandas, stockage Parquet, gestion des rejets et test d'idempotence dans un seul script exécutable.
+
+## 6. La vérification
+
+1. Pourquoi les tests de caractérisation sont-ils utiles avant une migration legacy ?
+2. Quels éléments doivent figurer dans un runbook de production ?
+3. Pourquoi les alertes doivent-elles viser les symptômes plutôt que toutes les causes ?
+4. Quels critères rendent une revue de code utile et respectueuse ?
+5. Comment distinguer une dette technique prioritaire d'une simple préférence de style ?
+
+> **À retenir**
+> Un projet réel combine **code clair**, **tests**, **packaging reproductible**, **déploiement réversible**, **observabilité** et **documentation**. Migrez progressivement avec des tests de caractérisation, revoyez les changements en petites unités et traitez la dette comme un investissement priorisé, pas comme une faute.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Assembler les briques du cours dans un pipeline de bout en bout : validation, domaine, transformation, stockage et contrôles.
@@ -393,3 +476,4 @@ with tempfile.TemporaryDirectory() as tmp:
 
 > **À retenir**
 > Un projet réel combine **code clair**, **tests**, **packaging reproductible**, **déploiement réversible**, **observabilité** et **documentation**. Migrez progressivement avec des tests de caractérisation, revoyez les changements en petites unités et traitez la dette comme un investissement priorisé, pas comme une faute.
+<!-- DETAIL:FIN -->

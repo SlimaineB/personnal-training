@@ -1,5 +1,126 @@
 # Module 4 : Minimiser les vulnérabilités des microservices
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+>
+> Le module 4 borne le rayon d'impact d'un Pod compromis. PSA `restricted` fixe le plancher de sécurité du Pod ; les Secrets se protègent par chiffrement au repos, RBAC étroit, montage en volume et rotation ; l'isolation multi-tenant combine namespaces, quotas, NetworkPolicy, pools de nœuds et runtimes sandboxés ; le chiffrement Pod-à-Pod se vérifie à deux niveaux, tunnel de nœud et mTLS d'identité ; et un workload durci se reconnaît à ses champs, pas à son intention.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Minimiser les vulnérabilités des microservices](assets/parcours/04-microservice-vulnerabilities.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Pod Security Standards en profondeur**
+- **4.2 Secrets : comprendre le cycle de vie complet**
+- **4.3 Isolation des charges et runtimes sandboxés**
+- **4.4 Chiffrement Pod-à-Pod et maillage de services**
+- **4.5 Durcir les workloads de bout en bout**
+
+## 4. Le mécanisme réel
+
+### 4.1 Pod Security Standards en profondeur
+
+Les **Pod Security Standards** (PSS) définissent le contrat de sécurité d'un Pod ; **Pod Security Admission** (PSA) est le contrôleur intégré qui l'applique. PSA est un contrôleur **validating** : il évalue le Pod au moment de sa création ou de sa mise à jour, avant l'écriture dans etcd, et ne modifie rien. C'est une différence majeure avec un webhook mutating ou avec Kyverno : PSA ne peut pas compléter un `securityContext` manquant, il accepte ou refuse le Pod tel qu'il a été soumis. Il évalue le Pod final, après les mutations des autres contrôleurs d'admission, mais avant que le kubelet ne le voie. Un `Deployment` ou un `DaemonSet` peut donc être créé sans erreur alors que les Pods qu'il engendre sont refusés : le contrôleur réessaie en boucle et les événements du ReplicaSet ou du DaemonSet affichent les violations.
+
+Les trois profils se distinguent par leur niveau d'exigence. `privileged` n'impose rien. `baseline` interdit les réglages dangereux : `privileged: true`, `hostNetwork`, `hostPID`, `hostIPC`, `hostPort`, `hostPath` hors types autorisés, `procMount: Unmasked`, les capabilities ajoutées au-delà d'une liste blanche, les volumes de type non autorisé et un `seccompProfile` `Unconfined`. `restricted` va plus loin : `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `seccompProfile` `RuntimeDefault` ou `Localhost`, `runAsUser` non nul, volumes autorisés uniquement, interdiction de `hostNetwork`, `hostPID`, `hostIPC` et `hostPort`. Certains contrôles de `baseline` sont tolérés différemment selon les versions ; lisez le message d'erreur plutôt que de deviner.
+
+L'application se fait par labels de namespace, avec trois modes : `enforce` refuse, `audit` enregistre une violation sans bloquer, `warn` renvoie un avertissement à l'appelant. Un namespace sans label reste en `privileged` implicite : c'est le trou le plus courant. La séquence recommandée est `audit` et `warn` d'abord, pour mesurer l'impact sur les charges existantes, puis `enforce` après correction. Les messages PSA nomment le champ fautif et le conteneur, par exemple `allowPrivilegeEscalation != false`. Corrigez le `securityContext` au niveau du Pod ou du conteneur ; ne dégradez pas tout le namespace parce qu'un DaemonSet système échoue. Isolez ce composant dans un namespace dédié avec un profil adapté et une exemption documentée.
+
+Deux réglages fins méritent attention. Les labels `*-version: latest` suivent la version de l'apiserver et peuvent changer de comportement lors d'une montée : pour un cluster stable, épinglez la version du profil (`enforce-version: v1.37`) et mettez-la à jour consciemment. Les exemptions PSA se configurent dans `AdmissionConfiguration` passé à l'apiserver (`--admission-control-config-file`) et peuvent cibler des namespaces, utilisateurs ou groupes ; elles sont utiles pour les composants système mais doivent être étroites et revues. Un changement de label `enforce` ne réécrit pas les Pods existants : il faut les recréer pour qu'ils soient évalués. Enfin, PSA ne couvre ni les limites de ressources, ni les images, ni les signatures, ni le réseau, ni les Secrets : un Pod `restricted` peut parfaitement tirer une image `:latest` vulnérable ou monter un Secret trop permissif.
+
+Un exemple chiffré : dans un cluster de soixante namespaces, appliquer `restricted` en `enforce` directement sur tous les namespaces casse en général une dizaine de composants d'infrastructure et quelques applications qui écrivent dans leur rootfs ou tournent en root. La démarche en deux semaines (audit sur tous, correction des charges, isolement des composants système, puis enforce) coûte moins cher qu'un retour en arrière d'urgence. En examen, une tâche typique demande de corriger un Pod refusé par PSA : lisez le message, ajoutez les champs manquants (`runAsNonRoot`, `allowPrivilegeEscalation: false`, `drop: ["ALL"]`, `seccompProfile`), ajoutez un volume pour les écritures légitimes, puis vérifiez avec `kubectl apply --dry-run=server` et les événements.
+
+### 4.2 Secrets : comprendre le cycle de vie complet
+
+Un Secret Kubernetes est un objet encodé en **base64** dans son champ `data` ; le base64 est réversible et ne chiffre rien. Sans configuration, un Secret se lit en clair dans etcd et dans `kubectl get secret -o yaml`. Le risque principal n'est donc pas le transport TLS entre vous et l'apiserver, mais **qui peut lire l'objet** et **où il est stocké**. Les chemins d'exposition sont nombreux : un accès RBAC `get secrets` trop large, un snapshot etcd non chiffré, un manifeste committé dans Git, une variable d'environnement affichée par une page de diagnostic, un log de crash qui imprime la configuration, un volume partagé.
+
+La protection se pense par couches. **Au repos**, l'`EncryptionConfiguration` de l'apiserver déclare un fournisseur (`aescbc`, `aesgcm`, ou **KMS**) et une liste ordonnée de clés : la première chiffre les nouvelles écritures, les suivantes permettent de déchiffrer les anciennes. Une rotation consiste à ajouter une clé en tête, à réécrire les Secrets, puis à retirer l'ancienne après vérification. Avec KMS, l'apiserver ne détient pas la clé en clair : il l'enveloppe auprès d'un service externe, ce qui ajoute une dépendance de disponibilité au démarrage et à la rotation. Testez toujours que l'apiserver redémarre avec la configuration et que les Secrets existants restent lisibles ; une clé perdue rend les Secrets illisibles, ce qui est pire qu'une fuite. **En transit**, TLS vers l'apiserver et le kubelet, sans désactiver la vérification. **À l'accès**, un RBAC minimal, un verbe `get` sur des noms précis quand c'est possible, pas de `list` ni `watch` inutiles, et des namespaces séparés.
+
+Côté Pod, préférez un volume Secret monté en lecture seule plutôt qu'une variable d'environnement. Un fichier peut avoir un `defaultMode` restrictif (`0440`), n'apparaît pas dans l'environnement du processus et n'est pas répliqué dans un dump d'environnement ; un `subPath` fige toutefois le fichier au démarrage, et l'application doit relire le fichier pour bénéficier d'une mise à jour. Un Secret `immutable: true` ne peut plus être modifié : c'est une protection contre les altérations silencieuses, mais la rotation impose de créer un nouveau Secret et de redémarrer les Pods. Ne mettez jamais un Secret dans Git, même dans un dépôt privé ; s'il y est arrivé, considérez-le compromis et révoquez-le, car le retirer du dernier commit ne l'efface ni de l'historique, ni des clones, ni des caches.
+
+Un exemple concret : une équipe stocke une chaîne de connexion de base de données dans un ConfigMap « parce que c'est plus simple ». Le ConfigMap est lisible par tous les Pods du namespace via RBAC et par toute personne ayant `get configmaps` ; la valeur fuit dans les journaux de l'application. Un Secret correctement monté, chiffré au repos et limité par `resourceNames` réduit la surface sans supprimer le besoin de rotation. Sur une centaine de Secrets, identifiez ceux qui ne sont plus utilisés, ceux qui ne sont pas immuables, ceux dont la clé de chiffrement n'est pas KMS : chaque catégorie est un chantier priorisé.
+
+### 4.3 Isolation des charges et runtimes sandboxés
+
+Un **namespace** est une frontière logique pour les noms et pour RBAC, pas une frontière de sécurité du noyau. Deux Pods de deux locataires sur le même nœud partagent le noyau, les interfaces réseau de l'hôte, souvent le stockage local et les capabilities du runtime. Si l'un des locataires peut créer un Pod privilégié, monter un `hostPath`, utiliser le socket du runtime ou exploiter une faille kernel, il peut atteindre l'hôte et donc les Pods de l'autre. L'isolation **multi-tenant** combine donc plusieurs contrôles : RBAC et admission pour empêcher les objets dangereux, Pod Security pour le `securityContext`, NetworkPolicy pour le réseau, quotas pour les ressources, pools de nœuds dédiés ou runtime sandboxé pour les charges les plus exposées.
+
+Les ressources **cluster-scoped** échappent au namespace et méritent une vigilance particulière : `Node`, `StorageClass`, `PersistentVolume`, `CustomResourceDefinition`, `ClusterRole`, `ValidatingWebhookConfiguration`. Un locataire qui peut créer ou modifier un CRD ou un webhook peut affecter tous les autres, voire contourner les politiques d'admission. Vérifiez que les tenants ne possèdent pas ces droits et que les contrôleurs qui créent ces objets sont réservés à l'équipe plateforme. Les `ResourceQuota` limitent la consommation agrégée d'un namespace, les `LimitRange` fournissent des valeurs par défaut et des bornes par conteneur, les `PodDisruptionBudget` protègent la disponibilité lors des drains. Ce ne sont pas des contrôles de sécurité au sens strict, mais un locataire qui crée des milliers de Pods ou consomme toute la mémoire d'un nœud provoque un déni de service sur ses voisins.
+
+Pour les charges non fiables, un **runtime sandboxé** ajoute une frontière que le conteneur standard n'offre pas. **gVisor** implémente l'interface système en espace utilisateur : le processus de la charge parle à un noyau en espace utilisateur (Sentry), ce qui réduit l'exposition au noyau de l'hôte, au prix de compatibilité et de performance sur certains appels. **Kata Containers** place chaque Pod dans une micro-VM : l'isolation est plus forte, mais le démarrage et la consommation mémoire augmentent. On les expose par une `RuntimeClass` référencée dans le Pod (`runtimeClassName: gvisor`). Si la RuntimeClass n'existe pas ou si le handler n'est pas installé sur le nœud, le Pod reste en échec ; lisez `describe pod` et les événements. Certaines charges `privileged` ou avec des devices spéciaux ne fonctionnent pas sous gVisor, ce qui est souvent le comportement recherché.
+
+Un scénario concret : un SaaS héberge des fonctions exécutées par des clients dans un cluster partagé. Chaque tenant a son namespace, son quota et son ServiceAccount, avec NetworkPolicy deny par défaut. Les fonctions les plus exposées tournent dans un pool de nœuds dédié avec `runtimeClassName: gvisor` ; les composants plateforme restent dans un pool séparé. Le jour où un tenant découvre un exécution de code dans son Pod, il ne peut ni lire les Secrets des autres namespaces, ni joindre leurs Services, ni atteindre le socket du runtime ; le rayon d'impact reste son propre espace. C'est cet objectif de **blast radius** borné qu'il faut mesurer, pas une liste de fonctionnalités cochées.
+
+### 4.4 Chiffrement Pod-à-Pod et maillage de services
+
+Le chiffrement Pod-à-Pod se joue à deux niveaux, qui répondent à des menaces différentes. Le chiffrement de **nœud** (Cilium WireGuard ou IPsec, Calico WireGuard ou IPsec, Antrea IPsec) crée un tunnel entre les nœuds : un attaquant qui capture le trafic sur le réseau physique voit des paquets chiffrés et ne lit ni les données applicatives ni les en-têtes L4. En revanche, deux Pods du même nœud communiquent souvent par le bridge ou le datapath local sans traverser le tunnel ; un Pod compromis peut donc lire leur trafic s'il arrive à capturer des paquets, et le chiffrement de nœud n'apporte aucune identité applicative : il ne sait pas que le client est `front` et le serveur `api`.
+
+Le **mTLS** d'un maillage (Istio, Linkerd, Cilium avec mTLS) chiffre et authentifie chaque extrémité avec un certificat portant une identité, souvent de type **SPIFFE** (Secure Production Identity Framework for Everyone). Il couvre aussi le trafic intra-nœud, mais uniquement pour les charges qui participent au maillage et pour les ports et protocoles pris en charge. Un Pod hors maillage, une sonde, un accès direct à une IP de Pod ou un client qui ne présente pas de certificat peut contourner le mTLS. Le maillage permet en plus des politiques d'autorisation **L7** (par méthode HTTP, chemin, identité) sans lesquelles mTLS ne fait que chiffrer : chiffrer n'autorise pas, cela protège le transport.
+
+L'analogie du service de courrier est utile : le chiffrement de nœud est un fourgon blindé entre deux agences postales ; le mTLS est un pli recommandé avec l'identité de l'expéditeur et du destinataire, vérifiée à chaque étape. Sans règle d'autorisation, n'importe quel service du maillage peut envoyer un pli à n'importe quel autre ; sans mTLS, le fourgon protège le transport mais personne ne sait qui a écrit la lettre.
+
+En pratique, activez le chiffrement de nœud chez le CNI et vérifiez le mode réellement en vigueur : lisez `cilium-config` (`encrypt`, `wireguard`, `ipsec`), l'état de l'agent, `wg show` ou `ip xfrm state`, puis capturez sur l'interface physique. Une activation partielle, un nœud qui n'a pas rejoint le maillage ou un noyau sans support peuvent laisser du trafic en clair. Testez la connectivité après activation : la MTU diminue, la charge CPU change, et certaines applications sensibles à la taille des paquets peuvent régresser. Pour Istio, `PeerAuthentication` en mode `STRICT` impose mTLS aux récepteurs d'un namespace ; commencez par `PERMISSIVE` pendant la migration pour accepter à la fois le trafic clair et le trafic mTLS, ajoutez les ports exclus nécessaires pour les sondes ou les métriques, puis durcissez quand tous les clients sont dans le maillage. Chaque port exempté est une exception à documenter.
+
+Les commandes de contrôle varient selon l'installation, mais la démarche est stable :
+
+```bash
+kubectl -n kube-system get cm cilium-config -o yaml | grep -iE 'encrypt|wireguard|ipsec'
+sudo wg show
+sudo ip xfrm state | head
+kubectl get peerauthentications -A
+```
+
+### 4.5 Durcir les workloads de bout en bout
+
+Un workload durci n'est pas seulement un Pod avec `runAsNonRoot`. C'est un ensemble de décisions cohérentes sur l'identité, les fichiers, les ressources, le réseau et le cycle de vie. L'objectif est de borner ce qu'une application compromise peut faire et ce qu'elle peut révéler. Une application qui n'appelle pas l'API ne doit pas porter de jeton ; une application qui n'écrit que dans `/tmp` ne doit pas avoir un rootfs inscriptible ; une application qui expose un port interne ne doit pas être joignable depuis tous les namespaces ; une application qui consomme de la mémoire ne doit pas pouvoir évincer ses voisines.
+
+La liste de contrôle d'un Deployment sain comprend : un `securityContext` restrictif au niveau Pod et conteneur (`runAsNonRoot`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`, `seccompProfile: RuntimeDefault`), des volumes explicites pour les écritures légitimes, une image épinglée par digest, un `serviceAccountName` dédié avec `automountServiceAccountToken: false`, des `requests` et `limits` réalistes, des sondes (`liveness`, `readiness`, `startup`) adaptées, un `PodDisruptionBudget`, et une NetworkPolicy qui n'ouvre que les flux nécessaires. Les sondes qui lancent `curl` ou `sh` dans un conteneur minimal ajoutent des processus et parfois des binaires : préférez une sonde applicative ou un endpoint dédié.
+
+Les limites de ressources sont aussi un contrôle de sécurité. Sans elles, un Pod peut consommer toute la mémoire ou le CPU d'un nœud, provoquer des évictions en cascade ou masquer une compromission par un déni de service. `LimitRange` fournit des valeurs par défaut aux conteneurs qui n'en déclarent pas, `ResourceQuota` borne le total d'un namespace. Les sondes permettent au kubelet de redémarrer un conteneur bloqué ou de l'écarter du Service ; un `terminationGracePeriodSeconds` trop court peut toutefois couper une application en pleine écriture. Un `PodDisruptionBudget` garantit qu'un drain ne retire pas simultanément toutes les répliques d'un service critique.
+
+Un scénario chiffré aide à mesurer l'écart. Une application compromise dans un Pod « par défaut » peut : appeler l'API avec le jeton du SA `default`, joindre tous les Services du cluster, écrire dans son rootfs pour déposer un binaire, et éventuellement contacter `169.254.169.254`. La même application dans un Pod durci : aucun jeton monté, aucun droit RBAC, NetworkPolicy limitée à sa base et à son cache, rootfs en lecture seule avec un volume `/tmp` éphémère, capabilities vides, seccomp actif. L'attaquant dispose encore de l'application et de ses secrets légitimes, mais ses mouvements latéraux et sa persistance sont fortement réduits. Aucun contrôle ne protège à lui seul : le rootfs en lecture seule complique la persistance, il n'empêche pas une évasion ; seccomp réduit les appels dangereux, il ne filtre pas les accès fichiers ; NetworkPolicy limite le réseau, il ne protège pas un Pod en `hostNetwork`.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- appliquer PSS, étanchéifier un namespace et chiffrer les échanges.
+
+**Mise en pratique guidée**
+
+- **4.6 TP 4 : Charges compromises et isolation** — appliquer PSS, étanchéifier un namespace et chiffrer les échanges.
+  - Étapes : Préparation · Étape 1 : Prouver la communication initiale entre tenants · Étape 2 : Deny par défaut, DNS et isolation croisée · Étape 3 : Secret, RBAC minimal et immutabilité
+
+## 6. La vérification
+
+1. Pourquoi `runAsNonRoot: true` ne suffit-il pas si l'image spécifie `USER 0` dans son Dockerfile ?
+2. Quels volumes sont autorisés en `restricted` ?
+3. Pourquoi un Secret `immutable: true` peut-il compliquer une rotation ?
+4. Quelle différence entre gVisor et Kata Containers, et pourquoi un Pod privilégié peut-il ne pas fonctionner ?
+5. Pourquoi `mTLS STRICT` peut-il casser des sondes ou des Jobs ?
+6. Quels contrôles empêchent un Pod d'exploiter les métadonnées cloud même si l'image le souhaite ?
+7. Pourquoi `get secrets` est-il plus dangereux que `get pods` ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Si l'image configure `USER 0`, Kubernetes peut refuser le Pod (`runAsNonRoot` échoue si l'UID de l'image est 0) ou l'application peut changer d'identité. Il faut une image non-root ou fixer `runAsUser` non nul et vérifier l'UID effectif (`id` dans le Pod).
+2. Selon le profil : `configMap`, `csi`, `downwardAPI`, `emptyDir`, `ephemeral`, `persistentVolumeClaim`, `projected`, `secret`. Les volumes `hostPath` et la plupart des volumes réseau/stockage natifs ne sont pas autorisés.
+3. Un Secret immutable ne peut pas être modifié ; il faut le supprimer/recréer ou changer de nom et faire pointer les Pods vers le nouveau, avec un redéploiement et une période de coexistence. La rotation doit être planifiée.
+4. gVisor intercepte les appels système dans une Sentry en espace utilisateur ; Kata exécute chaque Pod dans une micro-VM. Les deux réduisent la surface noyau partagée. Un Pod privilégié a besoin d'accès directs au noyau/périphériques que le sandbox bloque ou ne supporte pas.
+5. Si un client n'est pas dans le maillage ou ne présente pas de certificat valide, ou si le port est exclu, la connexion est refusée. Les sondes kubelet, Jobs, Ingress ou Services hors maillage doivent être migrés ou configurés (port d'exemption, `PERMISSIVE` temporaire).
+6. IMDSv2 avec hop limit 1 côté cloud, NetworkPolicy bloquant `169.254.169.254`, absence de `hostNetwork`, pas de credentials statiques dans l'image, usage d'identités de charge dédiées. Le contrôle doit être testé depuis un Pod.
+7. Lire un Secret donne directement un secret (mot de passe, jeton) permettant d'usurper une identité ou d'accéder à un service. Les Pods exposent moins de secrets directs, même s'ils peuvent contenir des informations sensibles.
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 7 h · **Objectif** : sécuriser les charges elles-mêmes : Pod Security Standards, secrets, isolation multi-tenant, runtimes sandboxés et chiffrement Pod-à-Pod.
 **Prérequis** : modules 1 à 3.
 
@@ -820,3 +941,4 @@ kubectl delete ns tenant-a tenant-b mesh-lab outside --ignore-not-found
 6. IMDSv2 avec hop limit 1 côté cloud, NetworkPolicy bloquant `169.254.169.254`, absence de `hostNetwork`, pas de credentials statiques dans l'image, usage d'identités de charge dédiées. Le contrôle doit être testé depuis un Pod.
 7. Lire un Secret donne directement un secret (mot de passe, jeton) permettant d'usurper une identité ou d'accéder à un service. Les Pods exposent moins de secrets directs, même s'ils peuvent contenir des informations sensibles.
 </details>
+<!-- DETAIL:FIN -->

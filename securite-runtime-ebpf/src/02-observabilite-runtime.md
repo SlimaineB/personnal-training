@@ -1,5 +1,99 @@
 # Module 2 : Observabilité runtime sans agent lourd
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> L'observabilité eBPF est sélective : des agrégats peu coûteux pour la tendance, des événements ciblés pour la preuve, et une corrélation par pod UID, cgroup et fenêtre UTC. Le coût se mesure par étage, du hook à l'agent ; les pertes se surveillent ; Hubble voit le réseau et les verdicts, pas les fichiers ni les processus.
+
+## 3. La construction mentale
+
+![Pipeline d'observabilité runtime](assets/diagrams/pipeline-observabilite.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Trois piliers vus depuis le noyau**
+- **2.2 Boîte à outils : bpftrace, BCC et le réflexe du compteur**
+- **2.3 Visibilité réseau par le datapath : Cilium et Hubble**
+- **2.4 Corréler par identité stable et choisir un budget de coût**
+
+## 4. Le mécanisme réel
+
+### 2.1 Trois piliers vus depuis le noyau
+
+L'observabilité cherche à répondre à trois questions complémentaires. Les **métriques** disent combien, à quelle fréquence et avec quelle distribution : compteurs d'événements, histogrammes de latence, jauges d'occupation. Les **logs** ou événements disent ce qui s'est passé précisément : quel processus, quel fichier, quelle adresse, avec quels arguments. Les **traces** relient un ensemble d'étapes dans le temps pour raconter un parcours de bout en bout. Le vocabulaire classique vient de l'application, mais le noyau apporte un angle différent : il voit le temps passé dans la file d'ordonnancement, la latence d'une ouverture de fichier, une connexion refusée, un changement de contexte ou un appel système en échec, y compris quand l'application ne les instrumente pas.
+
+Un événement noyau n'est ni une alerte ni une métrique. C'est une observation brute, horodatée, avec un contexte d'exécution. Une métrique est une agrégation de ces observations avec un ensemble de labels fini ; un log est un enregistrement conservé pour l'investigation ; une trace distribuée est une reconstruction applicative qui suppose une corrélation. Confondre ces niveaux conduit à deux erreurs symétriques : envoyer tous les événements individuels vers un système de métriques, ce qui fait exploser la cardinalité, ou résumer tous les comportements en compteurs globaux, ce qui rend l'investigation impossible. La bonne architecture combine les deux : des agrégats noyau peu coûteux pour la tendance, des événements ciblés pour la preuve, et une corrélation par identité stable.
+
+La **cardinalité** est le nombre de combinaisons distinctes de valeurs de labels. Un label `pid` ou `fd.name` dans une métrique Prometheus crée presque toujours un problème : chaque processus, chaque fichier et chaque connexion produit une série différente, le stockage gonfle et les requêtes ralentissent. Il faut agréger par service, par conteneur, par code retour ou par chemin normalisé, et réserver l'identifiant individuel aux événements conservés pour l'enquête. Cette règle vaut aussi pour les journaux : un flux exhaustif de chemins de fichiers ou de lignes de commande contient parfois des jetons et des données clients, et son volume peut saturer le collecteur. La rétention et la minimisation font partie de la conception, pas d'un réglage ultérieur.
+
+L'analogie de la salle de contrôle aide à fixer les rôles. Un agent classique posé sur chaque employé note tout puis envoie des rapports ; eBPF installe des compteurs et des caméras intelligentes dans les portes et les couloirs. La porte compte les passages dans le noyau, la caméra ne déclenche que sur une scène anormale, et la salle reçoit des résumés. Les métriques sont les compteurs de passages, les logs les photos conservées, les traces le récit d'une commande ; la corrélation consiste à relier le badge et l'heure pour reconstituer le parcours. Sur une plateforme de trading, cette sélectivité est vitale : les équipes tolèrent mal un agent qui ajoute de la variance sur le chemin critique, tandis que les équipes de risque veulent une preuve exploitable de qui a exécuté quoi et quand.
+
+Les limites du noyau doivent être dites clairement. eBPF voit des appels système, des sockets, des décisions de sécurité et des événements d'ordonnancement ; il ne voit pas le sens métier d'une requête, la valeur d'un ordre ni le rôle exact d'un utilisateur au-delà de ce que le système expose. L'application reste la source de vérité pour le contexte métier. Une plateforme mature combine les deux avec des clés communes : conteneur, pod, service, horodatage UTC et, quand il existe, identifiant de trace. Elle documente aussi ce qu'elle ne couvre pas : un flux chiffré de bout en bout, une charge hors Kubernetes ou un processus hôte sans métadonnées de pod restent des angles morts à nommer.
+
+### 2.2 Boîte à outils : bpftrace, BCC et le réflexe du compteur
+
+`bpftrace` est un langage de scripts à sondes, très pratique pour l'exploration ponctuelle et la vérification d'une hypothèse. BCC fournit des outils prêts à l'emploi, généralement installés dans `/usr/share/bcc/tools`, ainsi qu'une bibliothèque pour construire des agents plus complets. Les deux s'appuient sur le même socle noyau, mais diffèrent par le niveau d'abstraction et le mode de déploiement. `bpftrace` attache à chaud et compile son script au démarrage : son coût de lancement n'est pas le coût en régime établi. BCC propose des binaires éprouvés comme `execsnoop`, `opensnoop`, `runqlat`, `biolatency`, `tcpconnect`, `tcplife`, `offcputime` et `syscount`, dont le nom indique déjà l'usage.
+
+Le réflexe d'exploration tient en trois temps. D'abord compter ou histogrammer, par exemple un compteur par nom de processus ou un histogramme de latence, pour savoir si le phénomène existe et à quelle échelle. Ensuite filtrer dans le noyau plutôt que dans un `grep` en aval, en ciblant un PID, un nom de processus, un cgroup ou un chemin. Enfin, seulement si nécessaire, descendre à l'événement individuel, avec un volume borné et une sortie maîtrisée. Ce dernier point est essentiel : lancer `opensnoop` sans filtre sur un serveur de build ou une base de données puis conclure que eBPF coûte cher revient à mesurer le temps d'écriture du terminal, pas le coût du noyau.
+
+### 2.3 Visibilité réseau par le datapath : Cilium et Hubble
+
+Cilium remplace ou complète le réseau Kubernetes par un datapath eBPF : programmes attachés au chemin des paquets, au niveau des interfaces et des sockets, avec des maps qui portent les identités, les services et les politiques. Hubble expose ce que voit ce datapath : identités de pods et de services, flux L3/L4 avec adresses, ports, protocole et verdict, requêtes DNS et, lorsque la visibilité L7 est activée, détails HTTP ou gRPC. Ce n'est pas un traceur d'appels système : Hubble ne voit ni `openat`, ni `execve`, ni les accès fichiers. En revanche, il répond très bien à « quel pod a parlé à quel service, sur quel port, avec quel verdict de politique, et à quelle heure ? ».
+
+Un flux Hubble porte une **identité** dérivée des labels, pas une adresse IP nue. Une politique qui sélectionne un endpoint en entrée bascule cette direction en liste blanche : ce qui n'est pas autorisé est refusé et apparaît comme un verdict `DROPPED`. Le verdict est la preuve négative attendue après l'application d'une politique ; l'absence de flux, elle, peut venir d'une panne de relay, d'un échantillonnage ou simplement de l'absence de trafic. `hubble status` vérifie la santé du relay et des pairs, `cilium status` celle de l'agent et du datapath, et `hubble observe --verdict DROPPED` filtre les refus. Un flux vide sans vérification de santé n'est pas une preuve.
+
+La visibilité L7 a un coût et modifie le chemin. Pour lire une requête HTTP, Cilium fait passer le trafic par un proxy ; cela ajoute de la latence et de la mémoire, et ne fonctionne que si le trafic est en clair ou terminé par le proxy. Un flux TLS non terminé reste illisible : on voit au mieux le SNI, le volume et la destination. De même, une règle DNS n'autorise pas l'accès TCP vers l'adresse résolue ; ce sont deux couches distinctes. Hubble produit aussi des métriques de flux, de paquets, de requêtes et de refus, utiles pour la tendance, mais son buffer est fini et le flux n'est pas une archive. Il faut choisir ce qui est conservé : échantillonner les flux à haut volume, garder les refus et les segments sensibles, restreindre l'accès aux métadonnées L7 qui peuvent contenir des en-têtes d'authentification ou des données client.
+
+### 2.4 Corréler par identité stable et choisir un budget de coût
+
+Une observation noyau devient exploitable quand elle répond à quatre questions : quel processus, dans quel conteneur, dans quel pod et à quel moment. Les clés disponibles ont chacune leurs limites. Le **PID** et le **TID** vus par le noyau sont des identifiants de namespace ou d'hôte selon le contexte ; le PID d'un conteneur n'est pas le PID hôte, et il peut être recyclé après la mort du processus. Le nom court `comm` est limité à une quinzaine de caractères, tronqué et modifiable par l'attaquant. Le chemin de l'exécutable et son empreinte sont plus fiables mais plus coûteux à collecter. Le **cgroup** v2, via son identifiant d'inode, relie un processus à une hiérarchie de contrôle et souvent à un conteneur ; il faut ensuite résoudre le chemin pour obtenir le pod et le service. Les **namespaces** Linux aident à comprendre une frontière de conteneur, mais la traduction n'est pas gratuite.
+
+Le temps est une autre clé délicate. Le noyau fournit souvent un temps monotone depuis le démarrage, pratique pour calculer une durée, tandis que les journaux applicatifs utilisent une horloge murale. Les dérives NTP, la latence de collecte et les fuseaux horaires imposent de normaliser en UTC et de raisonner en fenêtre de corrélation plutôt qu'en égalité stricte. Un exemple concret : un PID 4242 observé par `opensnoop` sur l'hôte ; la lecture de `/proc/4242/cgroup` montre un chemin de type `kubepods.slice/.../cri-containerd-<id>.scope`. En extrayant l'identifiant de conteneur puis en interrogeant le runtime ou l'API Kubernetes, on retrouve le pod, le namespace et le service. Dans un tableau de bord, on agrège par service ; l'événement individuel conserve le PID comme pièce jointe pour l'enquête.
+
+La corrélation ne consiste pas à multiplier les sources mais à les joindre sur des clés stables. Un PID seul ne suffit pas ; un nom de pod recyclé ne suffit pas ; une adresse IP change au redémarrage. Les clés robustes sont le couple namespace et UID de pod, l'identifiant de conteneur, l'identifiant d'exécution fourni par certains agents, le cgroup et une fenêtre UTC. Deux capteurs qui voient la même action ne produisent pas deux faits indépendants : il faut dédupliquer et compter une action avec deux preuves, pas deux confirmations. Enfin, une chronologie incomplète doit le dire : si des événements ont été perdus, la conclusion doit mentionner le trou, pas le combler par une supposition.
+
+Le coût d'une instrumentation se décompose en quatre étages : le hook, le programme noyau, le transport vers l'espace utilisateur et le traitement par l'agent jusqu'au SIEM. Le hook paie la fréquence ; le programme paie les instructions, les accès mémoire et les opérations de map ; le transport paie la copie, le réveil du consommateur et la taille des événements ; l'agent paie le parsing, l'enrichissement Kubernetes, la sérialisation, l'écriture et l'envoi réseau. Une règle qui alerte 10 000 fois par seconde coûte souvent plus cher dans l'agent que dans le noyau. À l'inverse, un hook très chaud coûte même si le filtre rejette tout, car le programme s'exécute avant de décider.
+
+La méthode de mesure minimale tient en cinq gestes : définir une charge de référence reproductible, mesurer sans instrumentation, mesurer avec, comparer médiane et p99 sur plusieurs essais, vérifier les compteurs de pertes. On choisit ensuite les hooks selon le besoin : tracepoint ou hook de sécurité pour l'exécution de processus, LSM ou tracepoint filtré pour les fichiers sensibles, événement de connexion ou Hubble pour le réseau, histogramme noyau pour la latence d'ordonnancement. On évite `sys_enter` universel, les impressions par événement et les sondes sur des fonctions chaudes sans filtre. Enfin, on surveille les pertes : ring buffer plein, CPU saturé, agent bloqué ou sortie standard lente. Un agent qui tombe ne rejoue pas les événements manqués ; c'est pourquoi la piste d'audit ne doit pas dépendre d'une seule source volatile.
+
+Un budget de performance se négocie avec des chiffres, pas avec des intentions. Sur un nœud de trading, on peut fixer par exemple un surcoût p99 inférieur à quelques dizaines de microsecondes sur les appels du chemin critique, un CPU agent sous un pourcentage convenu, zéro perte sur les sources critiques et un volume SIEM borné. Ces seuils sont signés par la plateforme, la sécurité et le trading, puis vérifiés à chaque changement de règle ou de version. Le tableau de bord correspondant montre le coût, les pertes, la couverture et le SLO ; il est revu en comité de risque. Sans cette boucle, l'observabilité dérive vers l'accumulation d'agents et de règles que personne n'ose plus retirer.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer `eBPF` à `strace`, mesurer l'impact et vérifier un cas négatif.
+
+**Mise en pratique guidée**
+
+- **2.6 TP 2 : Observabilité latence, appels système et flux réseau** — collecter trois familles de signaux avec des outils légers, prouver que les événements correspondent à une charge contrôlée, comparer `eBPF` à `strace`, mesurer l'impact et vérifier un cas négatif.
+  - Étapes : Étape 1 : Préparer la charge et le serveur local · Étape 2 : Prouver le comptage des appels système et comparer à `strace` · Étape 3 : Corréler un PID avec son cgroup · Étape 4 : Observer les connexions réseau
+
+## 6. La vérification
+
+1. Pourquoi une métrique eBPF ne doit-elle pas utiliser `pid` comme label principal ?
+2. Dans quel cas Hubble est-il plus pertinent que `opensnoop`, et dans quel cas ne voit-il rien d'utile ?
+3. Un événement `tcp_connect` apparaît alors que le serveur est arrêté. Que prouve-t-il exactement ?
+4. Pourquoi `strace` est-il plus coûteux que `bpftrace` avec un compteur noyau sur une boucle d'appels système ?
+5. Quelles précautions prenez-vous pour corréler une alerte runtime avec un pod et une requête applicative ?
+
+<details><summary>Réponses</summary>
+
+1. Parce que `pid` est à très forte cardinalité et change à chaque exécution : le nombre de séries explose, le stockage et les requêtes deviennent coûteux, et les données sont difficilement exploitables. On agrège par service, conteneur, image ou code de retour, et on garde le PID comme champ d'événement ou de log pour l'investigation.
+2. Hubble est pertinent pour les flux réseau du datapath Cilium : identités des pods, ports, verdicts de politique, DNS et L7 selon configuration. Il ne voit ni les appels système, ni les ouvertures de fichiers, ni les exécutions de processus ; pour ces signaux, il faut `opensnoop`/`execsnoop`, Falco ou Tetragon.
+3. Il prouve qu'un processus a appelé `tcp_connect`, donc qu'une tentative de connexion a eu lieu vers la destination observée. Il ne prouve pas que le serveur a répondu ni que la connexion a réussi ; il faut corréler avec le code retour de `connect` (`sys_exit_connect`) ou les événements applicatifs.
+4. `strace` repose sur `ptrace` : à chaque entrée/sortie d'appel système, le processus suivi est arrêté, le noyau notifie le traceur, qui reprend ensuite le processus. Ce stop/reprise et les allers-retours entre noyaux et espace utilisateur coûtent cher. Le compteur eBPF s'exécute dans le noyau sans arrêter le processus et n'envoie qu'un résumé.
+5. On utilise le PID hôte et le cgroup v2 pour retrouver l'identifiant de conteneur puis le pod et le service ; on tient compte du namespace PID ; on horodate avec une source comparable (monotonic pour les délais, wall clock pour les logs) ; on corrèle par fenêtre temporelle et éventuellement par métadonnées L7 (Hubble) ou identifiant applicatif lu par uprobe, sans supposer que le `traceparent` est visible dans un tracepoint générique. On documente enfin les événements perdus et la rétention.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 2.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -294,3 +388,4 @@ Critères de réussite : comptes `strace`/`bpftrace` cohérents autour de 1 000,
 5. On utilise le PID hôte et le cgroup v2 pour retrouver l'identifiant de conteneur puis le pod et le service ; on tient compte du namespace PID ; on horodate avec une source comparable (monotonic pour les délais, wall clock pour les logs) ; on corrèle par fenêtre temporelle et éventuellement par métadonnées L7 (Hubble) ou identifiant applicatif lu par uprobe, sans supposer que le `traceparent` est visible dans un tracepoint générique. On documente enfin les événements perdus et la rétention.
 
 </details>
+<!-- DETAIL:FIN -->

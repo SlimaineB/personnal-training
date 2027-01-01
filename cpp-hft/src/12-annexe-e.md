@@ -1,5 +1,23 @@
 # Annexe E : Corrigés des TP, ateliers et examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les corrigés donnent les résultats attendus et les points clés d'analyse. - Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
+- Les exemples de code sont des squelettes pédagogiques : complétez les tests, la gestion d'erreurs et la configuration avant tout usage réel.
+- Aucun exemple ne doit être connecté à une bourse réelle ni utilisé pour envoyer des ordres réels.
+
+## Parcours du chapitre
+
+- E.1 Repères pour les TP
+- E.2 Corrigé du QCM de l'examen
+- E.3 Questions courtes
+- E.4 Partie 3 : Décodage et validation
+- E.5 Partie 4 : Risque et concurrence
+- E.6 Partie 5 : DevOps, build et diagnostic
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les corrigés donnent les résultats attendus et les points clés d'analyse.
 
 - Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
@@ -216,3 +234,4 @@ Séparer les tests fonctionnels (rapides, bloquants sur chaque PR) du benchmark 
 ### 33. Build reproductible
 
 Deux pratiques concrètes : épingler l'image/le compilateur et les dépendances avec hashes ; normaliser les chemins et horodatages (`SOURCE_DATE_EPOCH`, flags déterministes) puis comparer les hashes de deux builds dans un environnement identique. On peut aussi isoler le build réseau et archiver la provenance/SBOM. Cela facilite l'incident car on peut reconstruire et vérifier le binaire exact déployé, comparer un artefact suspect à une reconstruction de référence et revenir à une version connue. Limite : la reproductibilité bit-à-bit dépend de l'environnement (compilateur, libc, chemins, horodatage, matériel) et ne garantit ni l'absence de vulnérabilités ni la correction fonctionnelle ; elle repose sur la confiance dans la chaîne de build et la protection des clés de signature.
+<!-- DETAIL:FIN -->

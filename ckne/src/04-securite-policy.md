@@ -1,5 +1,121 @@
 # Module 4 : Sécurité réseau et politiques
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le quatrième module applique le moindre privilège au réseau. Le fil directeur est de séparer trois questions trop souvent confondues : qui a le droit de parler à qui, le transport est-il chiffré, et la charge est-elle authentifiée et autorisée ? Une NetworkPolicy répond à la première, WireGuard ou IPsec à la deuxième, mTLS et SPIFFE à la troisième.
+
+## 2. L'intuition
+
+> **À retenir** : NetworkPolicy est une intention additive : deny par défaut, OU entre éléments d'une liste, ET entre sélecteurs d'un même élément, et un oubli de DNS en UDP et TCP 53 casse tout. L'objet n'a d'effet que si le CNI l'implémente ; AdminNetworkPolicy et les règles L7 ajoutent un niveau d'administration et d'inspection, pas de magie. Chiffrer, authentifier et autoriser sont trois contrôles distincts : un tunnel WireGuard protège le transport mais n'empêche pas un Pod compromis de parler à ses voisins. mTLS et SPIFFE fournissent l'identité, pas la permission ; le RBAC protège l'API, pas le réseau des Pods. Enfin, un certificat valide au mauvais nom échoue : contrôlez toujours les SAN et la chaîne.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Sécurité réseau et politiques](assets/parcours/04-securite-policy.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **NetworkPolicy : le modèle additif et ses pièges**
+- **Au-delà de NetworkPolicy : AdminNetworkPolicy et L7**
+- **Chiffrement au niveau nœud et Pod**
+- **TLS pour Gateway API**
+- **Identité des charges : SPIFFE/SPIRE, mTLS et autorisation**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:kubernetes-pod-security -->
+
+<!-- CONCEPT:pki-mtls -->
+
+### NetworkPolicy : le modèle additif et ses pièges
+
+Une **NetworkPolicy** sélectionne des Pods dans un namespace et autorise des flux en L3/L4, c'est-à-dire par adresse, protocole et port. Dès qu'une politique sélectionne un Pod pour une direction, `Ingress` ou `Egress`, ce Pod devient isolé dans cette direction : seul ce qui est explicitement autorisé passe. Une politique qui ne sélectionne aucun Pod n'a aucun effet. La sémantique est **additive** et directionnelle : plusieurs politiques qui sélectionnent le même Pod s'unionnent, et l'ordre de création n'a aucune importance. Il n'existe pas de règle `DENY` prioritaire dans l'API standard.
+
+Conséquence pratique : ajouter une politique plus permissive ne rétablit pas le trafic si une autre politique isole déjà le Pod dans une direction où elle n'autorise rien. Pour déboguer, listez toutes les politiques du namespace et vérifiez celles qui sélectionnent le Pod, pas seulement celle que vous venez d'écrire. Un `policyTypes: [Egress]` sans section `egress` refuse tout le sortant. Le **default-deny** classique s'écrit avec `podSelector: {}` et `policyTypes: [Ingress, Egress]` : il isole tous les Pods du namespace, puis il faut rouvrir explicitement les flux utiles, y compris le DNS.
+
+Les sélecteurs demandent une lecture logique précise. Plusieurs éléments d'une liste `from` ou `to` sont reliés par un **OU** ; dans un même élément, un `namespaceSelector` et un `podSelector` sont reliés par un **ET**. Un `namespaceSelector: {}` vide désigne tous les namespaces ; un `podSelector: {}` vide désigne tous les Pods du namespace courant s'il n'est pas accompagné d'un namespaceSelector. Un `podSelector: {}` placé dans un namespaceSelector sélectionne tous les Pods des namespaces retenus. Confondre ET et OU ouvre ou ferme le mauvais périmètre.
+
+L'exemple suivant illustre le raisonnement. Un Pod `front` du namespace `front` appelle `web` dans le namespace `app` sur TCP 8080. Une politique Ingress sur `web` autorise les Pods `app: front` du namespace `front` sur le port 8080, et une autre autorise `app: monitoring` sur 9100. Les deux politiques s'additionnent : `web` accepte les deux familles de flux. Mais si un default-deny existe aussi sur `front`, il faut en plus autoriser l'Egress de `front` vers `web`. C'est un oubli fréquent : on rouvre l'entrée du serveur et on oublie que le client est lui aussi isolé en sortie. La réponse d'une connexion établie est généralement autorisée par conntrack, mais ce caractère stateful dépend du CNI et du mode ; testez une nouvelle connexion.
+
+Le DNS est le second piège classique. CoreDNS écoute en UDP et TCP 53 ; les réponses volumineuses peuvent basculer en TCP. Un Egress qui n'autorise pas les deux protocoles casse la résolution, souvent avec un délai car le cache client fonctionne encore quelques secondes. Autorisez le port 53 vers le namespace `kube-system` et les Pods `k8s-app: kube-dns`, ou vers le cache local, plutôt que vers `0.0.0.0/0` qui ouvrirait aussi le DNS externe. Pensez aux probes de kubelet : elles arrivent de l'IP du nœud, pas d'un Pod, et peuvent être bloquées par un default-deny selon le CNI. Un `ipBlock` s'applique aux adresses après NAT pour le trafic externe : une source peut apparaître avec l'IP du LoadBalancer ou du nœud, pas celle du client.
+
+Last but not least, l'objet NetworkPolicy est une **intention**. C'est le CNI qui la traduit en règles dans le datapath. Un CNI qui ignore les NetworkPolicy accepte l'objet sans filtrer un paquet ; certains CRD exigent un mode eBPF ou un proxy L7. Vérifiez le support réel, les logs et le comportement sur un flux autorisé et sur un flux voisin qui doit rester fermé.
+
+### Au-delà de NetworkPolicy : AdminNetworkPolicy et L7
+
+La NetworkPolicy standard reste limitée au namespace et aux couches L3/L4. Des CRD étendent le modèle. Les plus structurantes sont **AdminNetworkPolicy** et **BaselineAdminNetworkPolicy** : des politiques de niveau cluster, écrites par l'administrateur, évaluées avant les NetworkPolicy applicatives. Leur but est organisationnel : une équipe applicative ne doit pas pouvoir annuler une règle globale de sécurité en créant une politique plus permissive. Les actions sont `Allow`, `Deny` et `Pass` ; une règle `Deny` l'emporte sur les autorisations applicatives, tandis que `Pass` laisse la main aux politiques suivantes. La Baseline fournit un filet de sécurité par défaut. Leur disponibilité dépend de la version des CRD et du support du CNI : vérifiez avec `kubectl get crd | grep policy.networking.k8s.io` et testez un flux réel.
+
+Les politiques **L7** vont plus loin en inspectant HTTP, gRPC, DNS ou des noms de domaine. Avec Cilium, une `CiliumNetworkPolicy` peut filtrer une méthode HTTP, un chemin ou un en-tête ; avec Calico ou Antrea, des variantes existent selon l'édition. Techniquement, le datapath L3/L4 redirige le flux vers un proxy Envoy intégré qui analyse la requête. Cette capacité exige que le proxy L7 soit activé et que le trafic soit lisible : un TLS de bout en bout non terminé ne peut pas être inspecté en L7. Les règles par FQDN s'appuient sur le proxy DNS : le CNI observe la résolution et autorise temporairement les IP correspondantes. Une nouvelle IP peut être bloquée le temps du cache, ou une ancienne IP rester autorisée après expiration. Ce n'est pas un filtrage magique au niveau du paquet.
+
+La méthode de test d'une politique tient en cinq gestes. Identifiez les labels exacts du client et du serveur, le namespace et le port réel. Testez avec et sans politique, puis en ajoutant ou retirant une règle. Exécutez le test depuis un Pod représentatif, pas depuis votre poste. Vérifiez le DNS séparément. Contrôlez aussi le flux de retour et les probes. Un test réussi doit inclure un cas positif et un cas négatif : démontrer que le flux autorisé passe ne prouve pas que le voisin reste fermé.
+
+### Chiffrement au niveau nœud et Pod
+
+Le chiffrement protège la confidentialité et l'intégrité en transit, mais ne remplace ni l'authentification des charges ni l'autorisation. Quatre couches se complètent. Le chiffrement de lien ou de nœud, avec **WireGuard** ou **IPsec**, protège tous les paquets entre nœuds, y compris le trafic Pod-à-Pod encapsulé. Le transport applicatif, avec TLS ou mTLS, protège le contenu de bout en bout. Un maillage comme Istio ou Linkerd automatise mTLS et l'identité. Le chiffrement de volume protège les données au repos, pas le trafic.
+
+WireGuard échange des clés statiques par paire de nœuds et chiffre chaque paquet avec un numéro de séquence ; IPsec peut fonctionner en mode tunnel ou transport avec IKE, au prix d'une configuration de SAs, de clés et d'algorithmes. Dans les deux cas, l'encapsulation ajoute un en-tête, réduit la MTU et consomme du CPU. La rotation des clés fait partie de l'exploitation : un nœud compromis détient les clés et peut déchiffrer le trafic qui le traverse. Le chiffrement de nœud ne protège ni le trafic entre deux Pods du même nœud, ni le trafic sortant sans TLS, ni les journaux applicatifs.
+
+Le modèle de menace est clair : WireGuard ou IPsec empêchent l'écoute passive sur le réseau physique, mais n'arrêtent ni un nœud compromis, ni une erreur d'autorisation entre charges légitimes, ni une fuite de données applicatives. C'est le rôle de mTLS, de SPIFFE et des politiques d'autorisation. Dans les CNI, Cilium expose un mode WireGuard ou IPsec et Calico propose WireGuard via Felix ou IPsec. Vérifiez `wg show`, les interfaces, l'état `xfrm` ou les commandes du CNI, puis contrôlez la MTU.
+
+### TLS pour Gateway API
+
+Gateway API sépare le certificat de la route. Un listener HTTPS référence un Secret TLS contenant `tls.crt` et `tls.key`, et le contrôleur charge ce certificat dans son datapath. En production, cert-manager émet et renouvelle les certificats ; sinon, le Secret doit être renouvelé manuellement.
+
+Le trajet d'une connexion HTTPS aide à localiser les pannes. Le client résout le nom vers l'adresse du Gateway, ouvre une connexion TCP sur 443 et envoie un `ClientHello` avec le SNI, par exemple `web.example.com`. Le proxy choisit le listener correspondant, présente le certificat et termine la poignée TLS. Il ne peut router sur le `Host` ou le chemin HTTP qu'après avoir déchiffré la requête. Si aucun listener ne correspond au SNI, le client reçoit le certificat par défaut ou une erreur de handshake. Si le certificat ne contient pas le nom demandé dans ses **SAN** (Subject Alternative Names), le client échoue avant même d'envoyer la requête HTTP. Le Secret doit être dans le namespace du Gateway, sinon le listener reste en `InvalidCertificateRef`.
+
+Deux modes de TLS existent. En **terminaison**, le Gateway présente son certificat, lit le L7 et peut router par chemin ou en-tête ; la clé privée est chargée dans le proxy. En **passthrough**, le listener est en protocole TLS avec `tls.mode: Passthrough` ; le proxy ne voit que le SNI, route éventuellement avec `TLSRoute`, et le certificat présenté au client est celui du backend. La clé ne quitte pas le backend, ce qui peut être exigé par conformité, mais il n'y a ni routage par chemin ni filtre HTTP. Quel que soit le mode, terminer TLS au Gateway ne chiffre pas forcément Gateway vers Pod : pour vérifier le certificat backend et chiffrer ce segment, il faut une `BackendTLSPolicy` avec le nom de serveur et la CA.
+
+Les pièges TLS sont nombreux mais vérifiables. Un certificat expiré est une panne de « réseau » classique : contrôlez `notBefore` et `notAfter` avec `openssl s_client`, la chaîne complète et les SAN. Un intermédiaire manquant donne une erreur de chaîne même si le feuillet est valide. Un `curl -k` masque précisément le problème à ne pas masquer ; préférez `curl --resolve web.example.com:443:<ip-gw> https://web.example.com/` pour isoler DNS, TLS et routage. Une redirection HTTP vers HTTPS sans certificat valide peut aussi masquer la cause réelle : testez les deux schémas.
+
+### Identité des charges : SPIFFE/SPIRE, mTLS et autorisation
+
+Les certificats de charge donnent une identité forte, renouvelable et de courte durée, indépendante des IPs et des noms. **SPIFFE** définit le modèle : un identifiant `spiffe://<trust-domain>/<path>` et un document X.509-SVID ou JWT-SVID. **SPIRE** est une implémentation : un serveur qui joue le rôle de CA et de registre, et des agents sur chaque nœud qui attestent les charges et délivrent les SVID. Les sélecteurs ressemblent à `k8s:ns:app`, `k8s:sa:web` ou un label de Pod. Le serveur ne signe que les identités enregistrées ; l'agent expose une Workload API locale, souvent un socket monté dans le Pod, et renouvelle les SVID avant expiration.
+
+Le déroulement précis éclaire les pannes. Au démarrage, l'agent s'atteste auprès du serveur avec une preuve de nœud, puis ouvre la Workload API. Un Pod qui monte le socket appelle l'API et présente ses sélecteurs ; l'agent vérifie qu'ils correspondent à une entrée de registre et émet un SVID avec une durée de vie courte. L'application ou un sidecar le recharge et l'utilise pour mTLS. Un label manquant donne « no identity issued » ; un socket inaccessible ou des permissions trop strictes bloquent l'application ; un trust domain incohérent entre émetteur et vérificateur fait échouer la validation. Le SVID porte l'identité dans le SAN URI, ce qui permet d'autoriser une identité plutôt qu'une IP. Mais un SVID ne prouve que l'identité : il ne dit pas ce que la charge a le droit de faire.
+
+**mTLS** (TLS mutuel) signifie que chaque côté vérifie le certificat de l'autre. Une erreur classique est un client qui présente un certificat valide mais dont l'identité n'est pas autorisée : mauvaise ServiceAccount, mauvais trust domain, SAN absent. Lisez les logs du proxy et la politique d'autorisation, pas seulement le certificat.
+
+Trois couches doivent être distinguées. L'**authentification** répond à « qui parle » : mTLS, SPIFFE, JWT/OIDC, jeton de ServiceAccount. L'**autorisation** répond à « que peut-elle faire » : politiques L7 comme Istio `AuthorizationPolicy`, règles Cilium L7, OPA/Kyverno, et RBAC pour l'API Kubernetes. L'**audit** enregistre qui a fait quoi. Un jeton de ServiceAccount projeté sert à l'API Kubernetes ou à un service qui accepte cet émetteur ; le **RBAC** contrôle les appels à l'API, pas le trafic Pod-à-Pod. Un Pod peut donc respecter parfaitement une NetworkPolicy tout en ayant un ServiceAccount trop permissif, ou l'inverse. Ne montez pas de jetons inutiles (`automountServiceAccountToken: false`) et limitez les audiences et les durées.
+
+Avec Istio, une `AuthorizationPolicy` s'applique après l'authentification mTLS. Les `principals` désignent l'identité SPIFFE du maillage, par exemple `cluster.local/ns/front/sa/front`, pas une IP. La règle peut restreindre la méthode HTTP, le chemin ou l'audience. La sémantique est additive : dès qu'une politique `ALLOW` s'applique à une charge, toute requête qui ne correspond à aucune règle est refusée ; les politiques `DENY` s'évaluent avant. Le mode mTLS `STRICT` garantit que toute connexion entrante est chiffrée, mais il ne crée aucune règle d'autorisation : il faut encore restreindre les identités.
+
+**Vérifier la chaîne de sécurité.** Avant de modifier une politique, répondez à quatre questions : quel Pod est sélectionné, quelle direction est isolée, quel pair et quel port sont autorisés, et le CNI applique-t-il réellement l'objet ? Après la modification, testez un flux nouvellement ouvert et un flux voisin qui doit rester fermé. Pour TLS, contrôlez le Secret, le listener, le SAN, la chaîne et la date, puis testez avec le bon SNI et le bon `Host`. Pour l'identité, vérifiez le socket monté, les sélecteurs, le renouvellement du certificat et l'identité citée par la politique d'autorisation. Une preuve utile combine un test depuis un Pod, les logs CNI, `openssl s_client` et `kubectl auth can-i`.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- mettre en place un modèle deny-by-default, exposer en HTTPS, chiffrer les communications et vérifier l'identité.
+
+**Mise en pratique guidée**
+
+- **4.7 TP 4 : Zéro confiance, TLS et identité de charge** — mettre en place un modèle deny-by-default, exposer en HTTPS, chiffrer les communications et vérifier l'identité.
+  - Étapes : Partie A : NetworkPolicy · Partie B : TLS et Gateway · Partie C : mTLS et identité · Critères de réussite
+
+## 6. La vérification
+
+1. Que se passe-t-il dès qu'une NetworkPolicy sélectionne un Pod en Ingress sans règle `ingress` ?
+2. Pourquoi un `namespaceSelector: {}` combiné à un `podSelector: {}` n'a-t-il pas la même portée qu'un `podSelector: {}` seul ?
+3. Une politique d'egress autorise `port: 53` en UDP seulement. Quel scénario casse et comment le corriger ?
+4. Pourquoi WireGuard entre nœuds ne protège-t-il pas le trafic entre deux Pods du même nœud ? Comment couvrir ce cas ?
+5. Que vérifiez-vous quand un listener Gateway HTTPS est en `InvalidCertificateRef` ?
+6. Quelle est la différence entre une `AuthorizationPolicy` Istio et une NetworkPolicy Kubernetes ?
+7. Comment un ServiceAccount de Pod peut-il être utilisé pour s'authentifier auprès d'un service externe sans partager de secret statique ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le Pod devient isolé pour l'Ingress : tout trafic entrant est refusé, y compris depuis son namespace, sauf si une autre politique l'autorise.
+2. `namespaceSelector: {}` sélectionne tous les namespaces ; combiné à `podSelector: {}`, il autorise tous les Pods de tous les namespaces. `podSelector: {}` seul limite aux Pods du namespace de la politique.
+3. Les réponses DNS dépassant la taille UDP peuvent basculer en TCP, et certains résolveurs ou clients essaient TCP ; la résolution échoue ou est lente. Autorisez UDP et TCP sur 53, et vérifiez les serveurs/search.
+4. WireGuard de nœud chiffre les paquets qui traversent l'interface WireGuard entre nœuds ; le trafic local entre Pods d'un même nœud passe par le bridge/veth et n'emprunte pas ce tunnel. Pour le couvrir : chiffrement de Pod à Pod (mTLS applicatif, maillage, IPsec en mode transport si supporté, ou chiffrement de la charge applicative).
+5. L'existence du Secret dans le bon namespace, les clés `tls.crt`/`tls.key`, la validité et le SAN du certificat, les droits du contrôleur, et si le contrôleur accepte ce Secret (référence autorisée).
+6. NetworkPolicy opère en L3/L4 sur des IP/ports/labels de Pods et ne voit pas HTTP. `AuthorizationPolicy` opère en L7 sur l'identité mTLS et les attributs de requête (méthode, chemin, en-têtes, JWT), après authentification par le maillage.
+7. Par jetons projetés à audience et durée de vie courtes (OIDC federation) : le service externe fait confiance à l'émetteur Kubernetes pour l'audience donnée, le Pod présente le jeton, sans secret statique partagé.
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 7 h · **Objectif** : appliquer le moindre privilège réseau, chiffrer les communications, sécuriser Gateway API avec TLS et mettre en place l'identité des charges.
 **Prérequis** : modules 1 à 3, TLS/PKI, notions de mTLS et OIDC.
 
@@ -421,3 +537,4 @@ kubectl auth can-i --as=system:serviceaccount:app:web get pods -n app
 6. NetworkPolicy opère en L3/L4 sur des IP/ports/labels de Pods et ne voit pas HTTP. `AuthorizationPolicy` opère en L7 sur l'identité mTLS et les attributs de requête (méthode, chemin, en-têtes, JWT), après authentification par le maillage.
 7. Par jetons projetés à audience et durée de vie courtes (OIDC federation) : le service externe fait confiance à l'émetteur Kubernetes pour l'audience donnée, le Pod présente le jeton, sans secret statique partagé.
 </details>
+<!-- DETAIL:FIN -->

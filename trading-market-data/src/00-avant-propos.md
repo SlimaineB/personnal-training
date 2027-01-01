@@ -1,5 +1,17 @@
 # Avant-propos : mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours s'adresse aux ingénieurs qui construisent ou exploitent une infrastructure de trading : market data, passerelles d'ordres, stockage de ticks, supervision et sécurité. Il relie les **protocoles** (FIX, SBE, ITCH, OUCH), les **flux** (multicast, order books), les **contrôles** (risk, conformité), le **stockage** (Parquet, Kafka) et l'**exploitation** (latence, incidents, runbook). L'objectif n'est pas de réimplémenter un matching engine, mais de comprendre les contrats, les points de rupture et les décisions d'architecture qui rendent une plateforme fiable et défendable. Le fil rouge est une plateforme de trading multi-venues : ingestion de market data, reconstruction de carnets, passerelle d'ordres FIX, contrôles pré-trade, journal d'audit, stockage de ticks et supervision. Chaque module ajoute une couche : panorama, protocoles, market data, ordres et risk, stockage, temps et latence, déploiement, résilience et conformité, sécurité, puis projet final. Les exemples Python 3.10 sont exécutables avec des données synthétiques ; les connexions réelles à un exchange, à Kafka ou à un broker ne sont jamais exécutées dans le support.
+
+## Parcours du chapitre
+
+- Parcours et travaux pratiques
+- Les principes directeurs
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours s'adresse aux ingénieurs qui construisent ou exploitent une infrastructure de trading : market data, passerelles d'ordres, stockage de ticks, supervision et sécurité. Il relie les **protocoles** (FIX, SBE, ITCH, OUCH), les **flux** (multicast, order books), les **contrôles** (risk, conformité), le **stockage** (Parquet, Kafka) et l'**exploitation** (latence, incidents, runbook). L'objectif n'est pas de réimplémenter un matching engine, mais de comprendre les contrats, les points de rupture et les décisions d'architecture qui rendent une plateforme fiable et défendable.
 
 Le fil rouge est une plateforme de trading multi-venues : ingestion de market data, reconstruction de carnets, passerelle d'ordres FIX, contrôles pré-trade, journal d'audit, stockage de ticks et supervision. Chaque module ajoute une couche : panorama, protocoles, market data, ordres et risk, stockage, temps et latence, déploiement, résilience et conformité, sécurité, puis projet final. Les exemples Python 3.10 sont exécutables avec des données synthétiques ; les connexions réelles à un exchange, à Kafka ou à un broker ne sont jamais exécutées dans le support.
@@ -40,3 +52,4 @@ Les corrigés des TP, ateliers et de l'examen sont en **annexe E**. Les annexes 
 10. **Mesurez, puis décidez.** Un benchmark sans charge, sans horloge et sans distribution n'est pas une preuve.
 
 À la fin du cours, vous devez être capable de décrire un flux de market data, parser et contrôler des messages FIX, reconstruire un carnet, appliquer des contrôles pré-trade, stocker et rejouer des ticks, mesurer une latence tick-to-trade, préparer un déploiement et répondre à un incident avec des preuves.
+<!-- DETAIL:FIN -->

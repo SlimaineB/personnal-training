@@ -1,5 +1,118 @@
 # Module 1 : Fondations IA pour l'ingénieur
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+L'IA en exploitation ne commence pas par un modèle mais par une décision à améliorer. Ce chapitre installe le vocabulaire commun, la méthode de cadrage et les critères qui permettent de dire si un modèle, un LLM ou un simple script mérite sa place dans une chaîne de production.
+
+## 2. L'intuition
+
+> **À retenir** : commencez par la décision et la baseline, définissez une métrique liée au coût réel, gardez un jeu de test tenu à l'écart et n'utilisez un modèle ou un LLM que s'il bat la référence sur ce jeu, à latence et coût acceptables.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 1 : Fondations IA pour l'ingénieur](assets/parcours/01-fondations-ia.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 IA, ML, deep learning et LLM : quatre niveaux à ne pas confondre**
+- **1.2 Une baseline avant tout modèle**
+- **1.3 Apprendre, représenter et générer**
+- **1.4 Cadrer le problème en une page**
+- **1.5 Les limites de l'IA en exploitation**
+
+## 4. Le mécanisme réel
+
+### 1.1 IA, ML, deep learning et LLM : quatre niveaux à ne pas confondre
+
+L'**intelligence artificielle** désigne le domaine général des systèmes qui réalisent des tâches associées à l'intelligence. Le **machine learning** (ML, apprentissage automatique) en est une branche : au lieu d'écrire toutes les règles à la main, on fournit des exemples à un algorithme qui ajuste une fonction de prédiction. Le **deep learning** utilise des réseaux de neurones à nombreuses couches, particulièrement adaptés aux textes, images et signaux bruts. Un **LLM** (Large Language Model, grand modèle de langage) est un réseau profond entraîné à prédire le prochain **token**, c'est-à-dire un morceau de mot, un mot ou une ponctuation. Enfin, un **agent** place un modèle dans une boucle : il choisit un outil, observe le résultat et recommence jusqu'à remplir un objectif.
+
+Une analogie utile consiste à imaginer un poste de conduite. Un thermostat mécanique applique une règle fixe : c'est du déterministe, pas de l'IA. Un apprenti qui observe des milliers de trajets pour anticiper les embouteillages ressemble au machine learning. Un copilote qui rédige une synthèse à partir de notes et d'outils ressemble à un LLM ou un agent. Chaque niveau répond à un problème différent et introduit ses propres risques : opacité, dépendance aux données, hallucination, surface d'action.
+
+| Niveau | Principe | Usage typique en exploitation | Risque dominant |
+|---|---|---|---|
+| Règle déterministe | Condition explicite écrite par un humain | Seuil disque, redémarrage planifié | Rigidité face à la variété |
+| Machine learning | Fonction apprise sur des exemples | Classement d'alertes, prévision de charge | Biais des données, dérive |
+| Deep learning | Réseaux profonds sur données brutes | Analyse de logs, vision, séries complexes | Coût de calcul, manque d'explications |
+| LLM | Prédiction probabiliste de tokens | Résumé, recherche documentaire, assistance | Hallucination, fuite, injection |
+| Agent | Modèle + outils + boucle de décision | Diagnostic assisté, remédiation encadrée | Action destructrice, boucle incontrôlée |
+
+La règle déterministe reste souvent la meilleure réponse pour un besoin borné : elle est prévisible, testable, peu coûteuse et facile à auditer. Un modèle ne devient pertinent que lorsqu'il apporte un gain mesurable sur une tâche que les règles traitent mal, par exemple classer des milliers de tickets hétérogènes ou résumer un incident multi-signaux. Il faut également se rappeler qu'un LLM produit du texte plausible, pas une vérité vérifiée : ses affirmations doivent être confrontées à des sources ou à des données observées.
+
+### 1.2 Une baseline avant tout modèle
+
+Une **baseline** est la solution de référence la plus simple possible : une règle, un seuil, une recherche `grep`, un script ou l'avis d'un humain. Elle fixe le point de départ que tout modèle doit battre sur le même jeu de données représentatif. Mesurer une baseline évite deux illusions fréquentes : croire qu'un résultat spectaculaire est intrinsèquement bon, et oublier que quitter une règle fiable peut dégrader le service.
+
+Prenons un exemple chiffré. Une règle « CPU supérieur à 90 % pendant cinq minutes » déclenche 200 alertes par jour et détecte 70 incidents sur 100. Sa **précision** vaut 0,35 (70 alertes vraies sur 200) et son **rappel** vaut 0,70 (70 incidents détectés sur 100). Un modèle annoncé à 90 % de précision et 80 % de rappel n'est convaincant que s'il est évalué sur le même périmètre, avec une latence acceptable et un coût par requête compatible avec le budget. Il faut aussi comparer le coût des erreurs : manquer une panne de paiement coûte souvent plus cher qu'une alerte inutile sur un service secondaire.
+
+Le **golden set** ou jeu de référence doit être versionné et suffisamment stable pour comparer des versions. Le découper en jeu d'entraînement, de validation et de test évite de régler un seuil ou un prompt sur les exemples qui servent ensuite à déclarer la performance. Une partie tenue à l'écart, jamais regardée pendant la mise au point, mesure la capacité réelle à traiter des cas nouveaux. Enfin, un score n'est significatif que si l'on précise la métrique, la population, la période et l'incertitude associée.
+
+### 1.3 Apprendre, représenter et générer
+
+Un modèle supervisé apprend à partir de **features** (variables observées : CPU, latence, code HTTP, historique) et de **labels** (réponse attendue : panne ou non, catégorie d'incident). Deux pièges ruinent ce processus. Le **sur-apprentissage** se produit quand le modèle mémorise les exemples d'entraînement sans généraliser : il brille en validation mais échoue en production. La **fuite de données** survient quand une feature contient une information disponible seulement après l'événement, par exemple une ligne `free_memory_after_restart` utilisée pour prédire la saturation avant le redémarrage. Le modèle obtient un score parfait en laboratoire et devient inutilisable en exploitation.
+
+Un **embedding** transforme un texte, une image ou un vecteur de features en une liste de nombres qui représente son sens ou son contenu. On compare deux embeddings par la **similarité cosinus**, comprise entre -1 et 1. Deux phrases comme « disque plein » et « espace disque insuffisant » auront une similarité élevée, même sans mot commun. Attention : une forte proximité signifie que les représentations se ressemblent, pas que l'information est vraie. Pour un LLM, le texte est découpé en tokens, le **contexte** limite ce qu'on peut lui fournir, et la **température** module le hasard des tirages : baisser la température rend la sortie plus stable, pas nécessairement plus exacte. Une **sortie structurée** impose un schéma JSON que le code doit valider avant usage.
+
+La **calibration** vérifie qu'un score annoncé correspond à une fréquence réelle : parmi les alertes notées 0,8, environ 80 % devraient être vraies. Un modèle bien classé mais mal calibré rend les seuils dangereux, car un score de 0,8 y signifie autre chose que dans la réalité. On l'évalue par tranches de score, éventuellement avec le score de Brier, sur la validation puis sur le test.
+
+### 1.4 Cadrer le problème en une page
+
+Avant de choisir une technologie, écrivez une fiche de cadrage courte qui répond à dix questions : qui utilise le système, quelle décision est améliorée, quelle est l'unité de prédiction (requête, serveur, ticket, incident), sur quelle fenêtre temporelle, quelle sortie est attendue, quels sont les coûts respectifs d'un faux positif et d'un faux négatif, quelle est la baseline, quelle métrique mesure le succès, quelles contraintes de latence, de budget et de confidentialité s'appliquent, et comment le système peut échouer. Cette fiche tient sur une page et sert de contrat entre l'équipe qui construit, celle qui exploite et celle qui porte le risque.
+
+Un exemple de cadrage : « L'équipe d'astreinte veut trier les alertes de la plateforme paiement pour réduire le temps passé sur les fausses alertes. L'unité est l'alerte ; la fenêtre est la minute ; la sortie est une priorité haute ou normale avec un score ; manquer une alerte critique coûte dix fois plus cher qu'une alerte inutile ; la baseline est la règle actuelle par service ; la métrique est le rappel à précision constante, mesuré sur les incidents des six derniers mois ; la contrainte est une latence inférieure à deux secondes et l'absence d'envoi de données clients à un tiers. » Ce niveau de précision permet de rejeter tôt un modèle inadapté.
+
+Trois erreurs de cadrage reviennent souvent. La première est la **métrique décorrélée** : avec 1 % d'incidents, un modèle qui répond toujours « non » affiche 99 % d'exactitude mais ne sert à rien ; il faut regarder précision, rappel et coût. La deuxième est l'**automatisation d'une décision sensible** sans supervision ni possibilité de recours. La troisième est la **fuite de données** ou un jeu de test contaminé par des exemples utilisés pour régler le prompt. Un cadrage écrit force à expliciter ces risques avant que le code ne les masque.
+
+### 1.5 Les limites de l'IA en exploitation
+
+Une IA n'est pas une source de vérité : c'est un composant dont on mesure l'erreur, l'incertitude, la dérive et le coût. Un LLM produit une réponse **plausible**, ce qui est très différent d'une réponse exacte. L'**hallucination** désigne une affirmation inventée mais formulée avec assurance ; elle survient surtout quand le modèle doit combler un manque de contexte ou répondre à une question sans source. On la réduit par la récupération de documents, les citations obligatoires, les refus explicites et la vérification dans du code, jamais par la seule consigne « sois exact ».
+
+Un modèle apporte aussi de la **non-déterminisme** et de la **dépendance** : le même prompt peut produire des variantes, un fournisseur peut mettre à jour son modèle, un index peut changer. Il faut donc versionner, tester et prévoir des replis. L'**automatisation d'une décision sensible** introduit un risque supplémentaire : biais, opacité, responsabilité difficile à attribuer. Pour un redémarrage, une modification réseau ou une décision affectant une personne, un humain doit comprendre les preuves, garder l'autorité de refuser et pouvoir revenir en arrière.
+
+Il existe enfin des cas où l'IA n'est pas la bonne réponse. Un seuil bien choisi, une règle métier explicite ou une requête SQL déterministe sont plus fiables, plus rapides et plus faciles à auditer pour un besoin borné. Avant d'introduire un modèle, demandez ce qu'il apporte de plus que la règle, quel est le coût de son erreur et qui répond en cas de panne. Cette lucidité évite de complexifier un système sans gain réel.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Distinguer IA symbolique, machine learning, deep learning, LLM et agents, et savoir quel problème chacun adresse.
+- Formuler un problème en prédiction, décision ou génération, avec une baseline, des métriques et un coût d'erreur.
+- Comprendre les bases : features, entraînement/test, sur-apprentissage, métriques, calibration, embeddings et similarité.
+- Expliquer le fonctionnement d'un LLM à haut niveau : tokens, contexte, probabilités, température, sorties structurées et limites.
+- Éviter les erreurs de cadrage : fuite de données, métrique décorrélée du besoin, automatisation d'une décision sensible.
+
+**Mise en pratique guidée**
+
+- **1.4 Atelier : Cadrer un cas d'usage et définir une baseline** — transformer une demande vague en expérience mesurable.
+  - Étapes : 1.4.1 Choisir la complexité minimale
+
+## 6. La vérification
+
+1. Pourquoi l'accuracy peut-elle être trompeuse sur un jeu déséquilibré ? Donnez un exemple chiffré.
+2. Qu'est-ce qu'une fuite de données dans un jeu d'entraînement ? Citez deux exemples dans le contexte AIOps.
+3. Pourquoi un embedding n'est-il pas une garantie de vérité ou d'anonymat ?
+4. Que contrôle la température d'un LLM, et quel réglage privilégier pour une extraction JSON ?
+5. Pourquoi une règle déterministe peut-elle être préférable à un LLM pour une action de remédiation ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Si 99,9 % des événements sont normaux, un modèle qui prédit toujours « normal » affiche 99,9 % d'accuracy mais 0 % de rappel sur les anomalies. Il faut regarder précision/rappel, matrice de confusion et coût métier.
+2. Une information du futur ou de l'étiquette entre dans les features : par exemple le nombre d'erreurs dans les 5 minutes suivantes pour prédire une panne, ou un champ `incident_id` qui n'existe qu'après l'incident. Le modèle paraît performant et échoue en production.
+3. Un embedding est une représentation statistique apprise : des textes proches peuvent être faux ou nuisibles, et des vecteurs peuvent conserver des informations sensibles (mémorisation, inférence). La similarité mesure une proximité apprise, pas une vérité.
+4. Elle contrôle le caractère aléatoire/la diversité du décodage : proche de 0 = plus déterministe et concentré, plus élevée = plus varié. Pour une extraction JSON ou une classification, température basse + sorties structurées + validation de schéma.
+5. Parce qu'une règle est prévisible, testable, auditée et bornée ; une action de remédiation (redémarrage, changement de route, suppression) peut avoir des effets irréversibles. Le LLM peut proposer un plan ou une explication, mais le code déterministe ou un humain doit exécuter l'action.
+
+</details>
+
+> **À retenir**
+>
+> - **Partez du problème, de la baseline et du coût d'erreur** ; l'IA est un composant mesurable, pas une fin.
+> - **Embeddings et LLM ne sont pas des oracles** : similarité, plausibilité et vérité sont trois choses différentes.
+> - **Séparez données d'entraînement, de validation et de test**, et méfiez-vous des fuites temporelles.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Distinguer IA symbolique, machine learning, deep learning, LLM et agents, et savoir quel problème chacun adresse.
@@ -240,3 +353,4 @@ Avant de monter d'un niveau, vérifiez que l'option précédente ne suffit pas :
 > - **Partez du problème, de la baseline et du coût d'erreur** ; l'IA est un composant mesurable, pas une fin.
 > - **Embeddings et LLM ne sont pas des oracles** : similarité, plausibilité et vérité sont trois choses différentes.
 > - **Séparez données d'entraînement, de validation et de test**, et méfiez-vous des fuites temporelles.
+<!-- DETAIL:FIN -->

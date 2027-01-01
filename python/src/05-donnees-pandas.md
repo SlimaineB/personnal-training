@@ -1,5 +1,94 @@
 # Module 5 : Données avec pandas (et alternatives)
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un pipeline de données fiable n'est pas une suite de `read_csv` et de `groupby` : c'est une chaîne avec un schéma explicite, une validation, une quarantaine des lignes invalides et des contrôles de volumes. pandas reste la bibliothèque tabulaire la plus productive pour quelques millions de lignes ; PyArrow et Parquet fournissent le stockage typé, Polars et DuckDB offrent des alternatives paresseuses ou SQL. Ce chapitre condense le module 5 : types, copies, jointures, temps et architecture de pipeline.
+
+## 2. L'intuition
+
+> **À retenir** : un DataFrame a un schéma, et un dtype `object` cache lenteur et mémoire ; les types nullables et UTC évitent les conversions silencieuses ; copies et vues ne sont pas interchangeables ; `merge(validate=...)` et les contrôles de volumes empêchent les multiplications et disparitions de lignes ; le temps se stocke en UTC ; un pipeline fiable est validé, idempotent, observable et écrit atomiquement en Parquet.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : Données avec pandas (et alternatives)](assets/parcours/05-donnees-pandas.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 DataFrame, dtypes et mémoire**
+- **6.2 Sélection, copies, jointures et agrégats**
+- **6.3 Temps, fuseaux et journées de 23 ou 25 heures**
+- **6.4 Parquet, alternatives et pipeline idempotent**
+
+## 4. Le mécanisme réel
+
+### 6.1 DataFrame, dtypes et mémoire
+
+Un **DataFrame** est un tableau étiqueté : lignes, colonnes nommées, un **dtype** par colonne et un **Index** qui identifie les lignes. Une **Series** est une colonne étiquetée. pandas combine des tableaux NumPy contigus par colonne et un index aligné ; chaque colonne a un type unique, ce qui rend les opérations vectorielles rapides mais impose des conversions dès qu'une valeur ne rentre pas dans le dtype. Le dtype **`object`** stocke des pointeurs vers des objets Python : souple mais lent et imprévisible, il doit être converti dès la lecture.
+
+Un `int64` coûte 8 octets par ligne, donc un million de lignes représente environ 8 Mo ; un `float64` également 8 Mo, un `bool` 1 octet. Une colonne `object` de chaînes stocke des pointeurs de 8 octets plus un en-tête d'environ 50 octets par chaîne distincte ou répétée : 100 000 chaînes répétées peuvent dépasser 5 Mo, tandis qu'une colonne **`category`** qui stocke des codes entiers et un dictionnaire de catégories descend vers 0,1 Mo. Le gain n'est pas que mémoire : les types numériques et catégoriels permettent aussi des comparaisons vectorisées et des statistiques Arrow.
+
+Les **types nullables** (`Int64`, `Float64`, `boolean`, `string` avec `pd.NA`) distinguent une valeur d'une absence. En `int64` classique, un trou force la colonne en `float64` : `1` devient `1.0`, et les très grands entiers peuvent perdre de la précision au-delà de `2^53`. L'extension `Int64` conserve des entiers et une sentinelle `pd.NA`, dont la logique est à trois valeurs (`True`, `False`, inconnu) : une comparaison avec `pd.NA` renvoie `pd.NA`, pas `False`, et un masque ambigu peut lever une erreur dans un `if`. Décidez par colonne si l'absence est une erreur, une valeur à imputer ou une catégorie explicite (`"inconnu"`), puis appliquez `fillna` ou un rejet avant les agrégats.
+
+À la lecture, imposez autant que possible les types : `pd.read_csv(path, dtype={"order_id": "string", "quantity": "Int64"}, parse_dates=["ordered_at"])`. Convertissez les dates en `datetime64[ns, UTC]`, les catégories répétitives en `category`, les montants en centimes entiers ou en `Decimal` selon le besoin. Ne laissez pas l'inférence décider des types financiers ou des dates : un CSV sans en-tête typé est déjà une dette. Pour les gros fichiers, `usecols`, `chunksize` et le format Parquet réduisent mémoire et temps.
+
+### 6.2 Sélection, copies, jointures et agrégats
+
+La sélection utilise `.loc` (étiquettes) et `.iloc` (positions). Une opération filtrée renvoie une **vue** qui partage les données ou une **copie** indépendante selon le cas ; pandas ne garantit pas que modifier une sous-sélection atteigne le DataFrame d'origine. Le `SettingWithCopyWarning` signale une chaîne d'affectation ambiguë, mais son absence ne prouve rien. La règle sûre : ne modifiez jamais une tranche filtrée sans `.copy()` explicite, ou mieux, créez une nouvelle colonne sur le DataFrame complet via `.assign()` ou une affectation avec masque `.loc[df["col"].isna(), "col"] = ...`. Les boucles `iterrows()` reconstruisent une Series par ligne, perdent les dtypes et sont typiquement des dizaines à des centaines de fois plus lentes qu'une opération vectorisée sur un million de lignes.
+
+Une **jointure** (`merge`) rapproche deux tables sur une ou plusieurs clés. Précisez toujours `how` (`left`, `inner`, `outer`) et `validate` (`one_to_one`, `many_to_one`, `one_to_many`, `many_to_many`). Une jointure `many_to_many` non voulue multiplie les lignes et fausse les agrégats ; `validate="many_to_one"` vérifie que la table de droite n'a pas de doublon sur la clé et lève une erreur au lieu de dupliquer les commandes. Vérifiez aussi le nombre de lignes avant et après, et le taux d'appariement : un `inner join` qui perd silencieusement des lignes fait baisser les totaux sans erreur.
+
+L'**alignement d'index** est un autre piège majeur : pandas n'apparie pas les Series par position mais par étiquette d'index. `s1 + s2` associe les valeurs de même étiquette et insère `NaN` quand une étiquette manque d'un côté ; deux Series issues de filtres différents peuvent donc produire des `NaN` sans erreur visible. Avant une soustraction ou une jointure, alignez explicitement avec `reindex`, vérifiez `index.is_unique`, et décidez si une clé absente vaut zéro ou signale une anomalie. Un index dupliqué peut provoquer une erreur ou un produit cartésien ; un `reset_index(drop=True)` après filtrage évite de traîner un vieil index incomplet.
+
+Même vigilance pour `groupby`. Par défaut, les clés manquantes sont supprimées du résultat (`dropna=True`), et avec un dtype `category`, les catégories non observées ne créent pas de ligne sauf réglage explicite (`observed=True` ou `False` selon la version). Une région `NaN` peut disparaître du chiffre d'affaires sans avertissement : sur des lignes de 100, 200, 300 et 400 centimes dont la région de la ligne à 300 est manquante, la somme des groupes par défaut vaut 700 au lieu de 1000. Comparez donc toujours la somme des agrégats à la somme de la table source, et rendez `dropna=False` explicite lorsque l'absence compte.
+
+Pour diagnostiquer un **écart de totaux**, procédez dans un ordre stable : vérifiez d'abord que le périmètre et les filtres sont identiques (bornes de dates, fuseau, statuts, devises), puis le nombre de lignes et l'unicité des clés avant jointure, puis les clés orphelines dans les deux sens. Une jointure externe avec `indicator=True` fait remonter les lignes présentes d'un seul côté ; une réagrégation du détail à la granularité de la référence puis une comparaison par `delta` localisent les écarts. Un `inner join` aurait fait disparaître l'orphelin ; une jointure externe le montre. Sur de gros volumes, faites ce diagnostic en SQL avec DuckDB ou l'entrepôt et ne rapatriez que les écarts.
+
+### 6.3 Temps, fuseaux et journées de 23 ou 25 heures
+
+Stockez les instants en **UTC** (`datetime64[ns, UTC]`) et convertissez vers le fuseau métier uniquement à l'affichage ou au découpage par jour local. Une journée civile en `Europe/Paris` ne dure pas toujours 24 heures : le passage à l'heure d'été supprime une heure (23 h le 29 mars 2026) et le retour à l'heure d'hiver en ajoute une (25 h le 25 octobre 2026). Si vous divisez un total quotidien par 86 400 secondes, vous surestimez ou sous-estimez le débit d'environ 4 % ces jours-là ; pour un SLA ou une facturation horaire, calculez la durée réelle entre les bornes converties en UTC.
+
+Un événement à `23:30 UTC` le 24 décembre appartient au 25 décembre en heure de Paris (UTC+1) : grouper sur la date UTC déplace les ventes de fin de soirée vers le mauvais jour. À l'inverse, pour un agrégat « journée du magasin », fixez explicitement le fuseau métier et documentez le traitement des bornes. Attention aux heures locales ambiguës lors du retour à l'heure d'hiver : `02:30` peut exister deux fois (`fold=0` ou `1`), tandis qu'une heure locale peut être inexistante au printemps. Les conversions coûtent du CPU : utilisez `.dt.tz_convert(...)` sur la colonne entière plutôt qu'une boucle Python ligne par ligne.
+
+### 6.4 Parquet, alternatives et pipeline idempotent
+
+**Parquet** est un format colonnaire typé et compressé, capable de lire seulement les colonnes nécessaires ; les statistiques par bloc permettent le *predicate pushdown* (le moteur évite de lire les blocs qui ne peuvent pas correspondre au filtre). PyArrow fournit les types (`int64`, `string`, `timestamp[ns, tz=UTC]`, `decimal128`) et permet de contrôler le schéma à l'écriture. Préférez Parquet au CSV pour les données intermédiaires et les archives. Pour un stockage partitionné, écrivez dans un fichier temporaire du même répertoire, fermez-le, puis renommez atomiquement (`os.replace`) ou publiez un manifeste pointant la version complète : un lecteur ne doit jamais voir une partition tronquée.
+
+**Polars** propose des expressions paresseuses (`scan_parquet`, `filter`, `group_by`, `collect`) et un moteur multi-thread, sans index ni pièges de copies de pandas. **DuckDB** exécute du SQL analytique embarqué sur des fichiers Parquet ou CSV et s'intègre bien avec pandas via Arrow. Le choix dépend de la taille, de l'écosystème et des compétences : pandas reste très productif pour quelques millions de lignes ; Polars ou DuckDB réduisent mémoire et temps sur des volumes plus importants ou des pipelines paresseux. Ne réécrivez pas un pipeline pandas qui tient largement en mémoire uniquement pour la mode ; mesurez.
+
+Un pipeline fiable suit toujours les mêmes étapes : lire la source brute sans la modifier ; valider chaque ligne avec Pydantic ou un schéma explicite et envoyer les rejets en **quarantaine** avec un motif et un identifiant de lot ; normaliser (devises, dates UTC, unités, noms de colonnes) et dédupliquer selon une clé métier documentée ; transformer en tables analytiques avec jointures validées et règles testées ; écrire en Parquet dans une partition datée via un fichier temporaire et un renommage atomique ; contrôler volumes, schéma, unicité, totaux, fraîcheur et taux de rejet. Un pipeline **idempotent** relancé sur le même lot ne double pas les lignes et ne corrompt pas les agrégats : utilisez des clés uniques, des partitions par date, des remplacements de partition et des contrôles de doublons. Un pipeline silencieux qui perd 30 % des lignes est plus dangereux qu'un pipeline qui échoue ; comptez les lignes lues, valides, rejetées et la durée à chaque étape.
+
+Un **data contract** rend attendus explicites entre producteur et consommateur : colonnes obligatoires, types, unités, nullabilité, valeurs autorisées, clé primaire, propriétaire. Documentez-le (YAML, modèle Pydantic, tableau de bord) et testez-le en CI. Les tests de pipeline couvrent cas nominaux, lignes invalides, doublons, valeurs nulles, fuseaux et changements de schéma (colonne ajoutée, renommée, supprimée) ; un pipeline qui échoue sur une colonne renommée vaut mieux qu'un pipeline qui produit des zéros.
+
+**Pièges** : lire un CSV sans types ni dates ; stocker de l'argent en `float` ; modifier une sous-sélection sans `.copy()` ; faire un `inner join` sans vérifier les lignes perdues ; oublier `dropna=False` dans un `groupby` ; grouper sur la date UTC au lieu de la date métier ; relancer un pipeline qui ajoute les mêmes lignes. Le réflexe : schéma explicite, validation à l'entrée, quarantaine motivée, jointures validées, écriture atomique, contrôles de conservation des totaux.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir un pipeline de données avec un schéma explicite, une étape de validation et une quarantaine des lignes invalides.
+- Maîtriser les opérations pandas essentielles : types, index, sélection, nettoyage, jointures, agrégations et séries temporelles.
+- Éviter les pièges de performance et de sémantique : copies/views, `iterrows`, types objet, valeurs manquantes, jointures silencieuses.
+- Écrire et relire des fichiers Parquet avec PyArrow, et situer Polars et DuckDB comme alternatives.
+- Réaliser le TP 5 : ETL pandas avec validation Pydantic, agrégation et stockage Parquet.
+
+**Mise en pratique guidée**
+
+- **5.3 TP 5 : ETL pandas, validation Pydantic et Parquet** — lire un CSV de commandes, valider chaque ligne, agréger le chiffre d'affaires en euros, écrire et relire un Parquet.
+
+## 6. La vérification
+
+1. Pourquoi une colonne `object` est-elle problématique dans pandas ?
+2. Quelle différence entre une copie et une vue, et comment éviter les modifications involontaires ?
+3. Pourquoi une jointure `many_to_many` peut-elle fausser un agrégat ?
+4. Quels avantages apporte Parquet par rapport à CSV ?
+5. Pourquoi un pipeline doit-il être idempotent, et comment le garantir ?
+
+> **À retenir**
+> Un pipeline de données solide repose sur un **schéma explicite**, une **validation aux frontières**, une **quarantaine des rejets**, des **transformations déterministes** et un **stockage typé** comme Parquet. pandas est excellent pour prototyper et traiter des tables moyennes ; Polars et DuckDB sont des alternatives à considérer dès que le volume, la mémoire ou le besoin de SQL le justifient.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir un pipeline de données avec un schéma explicite, une étape de validation et une quarantaine des lignes invalides.
@@ -351,3 +440,4 @@ with tempfile.TemporaryDirectory() as tmp:
 
 > **À retenir**
 > Un pipeline de données solide repose sur un **schéma explicite**, une **validation aux frontières**, une **quarantaine des rejets**, des **transformations déterministes** et un **stockage typé** comme Parquet. pandas est excellent pour prototyper et traiter des tables moyennes ; Polars et DuckDB sont des alternatives à considérer dès que le volume, la mémoire ou le besoin de SQL le justifient.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,20 @@
 # Avant-propos : Identités, secrets & PKI
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les incidents de sécurité récents ne commencent presque jamais par une faille cryptographique. Ils commencent par un secret copié dans un dépôt, un jeton de service trop durable, un certificat dont personne ne connaît l'expiration, un rôle d'administration partagé ou une clé d'API qui survit à son propriétaire. Dans un hedge fund, ces faiblesses deviennent rapidement systémiques : une vingtaine d'équipes, des centaines de services, des flux de marché et d'exécution soumis à des latences de quelques microsecondes, des prestataires et des risques réglementaires (DORA, NIS2, instructions de l'ACPR et de l'AMF). Une identité compromise peut toucher la valorisation, les ordres, la conformité et la réputation en quelques minutes. Ce cours ne présente pas la cryptographie comme une fin en soi. Il traite les **identités, les secrets et la PKI comme une chaîne d'approvisionnement de confiance** : qui est autorisé à parler à quoi, avec quelle preuve, pendant combien de temps, comment cette preuve est renouvelée, révoquée, auditée et restaurée. L'objectif est que vous puissiez concevoir, exploiter et défendre ces mécanismes en production, pas seulement réciter la différence entre TLS et mTLS.
+
+## Parcours du chapitre
+
+- Public et prérequis
+- Parcours des 8 modules et 6 TP
+- Compétences visées
+- Comment lire les encadrés
+- Sources de référence
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les incidents de sécurité récents ne commencent presque jamais par une faille cryptographique. Ils commencent par un secret copié dans un dépôt, un jeton de service trop durable, un certificat dont personne ne connaît l'expiration, un rôle d'administration partagé ou une clé d'API qui survit à son propriétaire. Dans un hedge fund, ces faiblesses deviennent rapidement systémiques : une vingtaine d'équipes, des centaines de services, des flux de marché et d'exécution soumis à des latences de quelques microsecondes, des prestataires et des risques réglementaires (DORA, NIS2, instructions de l'ACPR et de l'AMF). Une identité compromise peut toucher la valorisation, les ordres, la conformité et la réputation en quelques minutes.
 
 Ce cours ne présente pas la cryptographie comme une fin en soi. Il traite les **identités, les secrets et la PKI comme une chaîne d'approvisionnement de confiance** : qui est autorisé à parler à quoi, avec quelle preuve, pendant combien de temps, comment cette preuve est renouvelée, révoquée, auditée et restaurée. L'objectif est que vous puissiez concevoir, exploiter et défendre ces mécanismes en production, pas seulement réciter la différence entre TLS et mTLS.
@@ -87,3 +102,4 @@ Les sources primaires sont regroupées en annexe C. Les principales familles uti
 
 > **À savoir expliquer**
 > Le fil rouge du cours : **une identité n'est utile que si elle est vérifiable, limitée dans le temps, révocable, journalisée et restaurable**. Toute réponse qui omet la révocation, l'audit ou la restauration est incomplète, même si le chiffrement est parfait.
+<!-- DETAIL:FIN -->

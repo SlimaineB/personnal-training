@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : KMS, HSM et chiffrement des clés | Identités, secrets &amp; PKI</title>
-<meta name="description" content="Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets &amp; PKI) : Durée : 4 h avec TP · Objectif : maîtriser le chiffrement d&#x27;enveloppe, la…">
+<meta name="description" content="Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets &amp; PKI) : Un chiffrement sans gestion de clés est une illusion : tôt ou tard, la clé finit…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/identites-pki/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : KMS, HSM et chiffrement des clés | Identités, secrets &amp; PKI">
-<meta property="og:description" content="Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets &amp; PKI) : Durée : 4 h avec TP · Objectif : maîtriser le chiffrement d&#x27;enveloppe, la…">
+<meta property="og:description" content="Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets &amp; PKI) : Un chiffrement sans gestion de clés est une illusion : tôt ou tard, la clé finit…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/identites-pki/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : KMS, HSM et chiffrement des clés | Identités, secrets &amp; PKI">
-<meta name="twitter:description" content="Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets &amp; PKI) : Durée : 4 h avec TP · Objectif : maîtriser le chiffrement d&#x27;enveloppe, la…">
+<meta name="twitter:description" content="Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets &amp; PKI) : Un chiffrement sans gestion de clés est une illusion : tôt ou tard, la clé finit…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : KMS, HSM et chiffrement des clés", "description": "Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets & PKI) : Durée : 4 h avec TP · Objectif : maîtriser le chiffrement d'enveloppe, la…", "url": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : KMS, HSM et chiffrement des clés", "description": "Module 5 : KMS, HSM et chiffrement des clés (Identités, secrets & PKI) : Un chiffrement sans gestion de clés est une illusion : tôt ou tard, la clé finit…", "url": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Identités, secrets & PKI", "item": "https://slimaineb.github.io/personnal-training/identites-pki/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : KMS, HSM et chiffrement des clés", "item": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,205 +46,319 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : Identités, secrets &amp; PKI</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#competences-visees">Compétences visées</a></li>
-<li><a href="avant-propos.html#comment-lire-les-encadres">Comment lire les encadrés</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations des identités et du contrôle d&#x27;accès</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-les-quatre-fonctions-de-securite-authn-authz-audit-administration">1.1 Les quatre fonctions de sécurité : AuthN, AuthZ, Audit, Administration</a></li>
-<li><a href="module-01.html#12-identites-humaines-mfa-sessions-pam-et-acces-durgence">1.2 Identités humaines : MFA, sessions, PAM et accès d&#x27;urgence</a></li>
-<li><a href="module-01.html#13-identites-non-humaines-nhi-le-vrai-centre-de-gravite">1.3 Identités non humaines (NHI) : le vrai centre de gravité</a></li>
-<li><a href="module-01.html#14-modeles-dautorisation-et-moindre-privilege">1.4 Modèles d&#x27;autorisation et moindre privilège</a></li>
-<li><a href="module-01.html#15-secrets-cles-certificats-jetons-ne-pas-melanger-les-objets">1.5 Secrets, clés, certificats, jetons : ne pas mélanger les objets</a></li>
-<li><a href="module-01.html#16-modeliser-la-menace-actifs-frontieres-chemins">1.6 Modéliser la menace : actifs, frontières, chemins</a></li>
-<li><a href="module-01.html#17-gouvernance-conformite-et-inventaire-pour-un-hedge-fund">1.7 Gouvernance, conformité et inventaire pour un hedge fund</a></li>
-<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : PKI, X.509 et mTLS</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
-<li><a href="module-02.html#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
-<li><a href="module-02.html#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
-<li><a href="module-02.html#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
-<li><a href="module-02.html#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
-<li><a href="module-02.html#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
-<li><a href="module-02.html#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 : CA locale, certificats, mTLS et révocation</a></li>
-<li><a href="module-02.html#28-quiz">2.8 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Gestion des secrets avec Vault</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
-<li><a href="module-03.html#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
-<li><a href="module-03.html#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
-<li><a href="module-03.html#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
-<li><a href="module-03.html#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
-<li><a href="module-03.html#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
-<li><a href="module-03.html#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 : Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
-<li><a href="module-03.html#38-quiz">3.8 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Identité de charge avec SPIFFE/SPIRE</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
-<li><a href="module-04.html#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
-<li><a href="module-04.html#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
-<li><a href="module-04.html#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
-<li><a href="module-04.html#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
-<li><a href="module-04.html#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
-<li><a href="module-04.html#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 : SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
-<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : KMS, HSM et chiffrement des clés</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
-<li><a href="#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
-<li><a href="#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
-<li><a href="#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
-<li><a href="#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
-<li><a href="#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
-<li><a href="#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
-<li><a href="#58-quiz">5.8 Quiz</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : OIDC, OAuth 2.0 et validation JWT</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
-<li><a href="module-06.html#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
-<li><a href="module-06.html#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
-<li><a href="module-06.html#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
-<li><a href="module-06.html#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Exploitation, rotation, audit et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
-<li><a href="module-07.html#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
-<li><a href="module-07.html#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
-<li><a href="module-07.html#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
-<li><a href="module-07.html#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
-<li><a href="module-07.html#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
-<li><a href="module-07.html#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
-<li><a href="module-07.html#78-quiz">7.8 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Architecture de plateforme et projet final</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-principes-darchitecture">8.1 Principes d&#x27;architecture</a></li>
-<li><a href="module-08.html#82-architecture-de-reference-pour-une-plateforme-de-marche">8.2 Architecture de référence pour une plateforme de marché</a></li>
-<li><a href="module-08.html#83-frontieres-de-confiance-et-modele-de-menaces">8.3 Frontières de confiance et modèle de menaces</a></li>
-<li><a href="module-08.html#84-blueprint-kubernetes-en-production">8.4 Blueprint Kubernetes en production</a></li>
-<li><a href="module-08.html#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 : Projet final : plateforme de données de marché</a></li>
-<li><a href="module-08.html#86-revue-darchitecture-et-passage-en-production">8.6 Revue d&#x27;architecture et passage en production</a></li>
-<li><a href="module-08.html#87-quiz">8.7 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Identités, secrets &amp; PKI</a>
 <ul class="toc-sub">
-<li><a href="examen.html#consignes-et-pieges-denonce">Consignes et pièges d&#x27;énoncé</a></li>
-<li><a href="examen.html#partie-1-qcm-10-questions-2-points-20-points">Partie 1 : QCM (10 questions × 2 points = 20 points)</a></li>
-<li><a href="examen.html#partie-2-vrai-ou-faux-justifie-5-affirmations-4-points-20-points">Partie 2 : Vrai ou faux justifié (5 affirmations × 4 points = 20 points)</a></li>
-<li><a href="examen.html#partie-3-questions-courtes-5-questions-6-points-30-points">Partie 3 : Questions courtes (5 questions × 6 points = 30 points)</a></li>
-<li><a href="examen.html#partie-4-cas-pratiques-2-cas-15-points-30-points">Partie 4 : Cas pratiques (2 cas × 15 points = 30 points)</a></li>
-<li><a href="examen.html#bareme-recapitulatif">Barème récapitulatif</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-identites-acces-et-gouvernance">A.1 Identités, accès et gouvernance</a></li>
-<li><a href="annexe-a.html#a2-cryptographie-et-pki">A.2 Cryptographie et PKI</a></li>
-<li><a href="annexe-a.html#a3-gestion-des-secrets-et-chiffrement">A.3 Gestion des secrets et chiffrement</a></li>
-<li><a href="annexe-a.html#a4-identites-de-charge-et-spire">A.4 Identités de charge et SPIRE</a></li>
-<li><a href="annexe-a.html#a5-oauth-20-oidc-et-jetons">A.5 OAuth 2.0, OIDC et jetons</a></li>
-<li><a href="annexe-a.html#a6-exploitation-audit-et-incident">A.6 Exploitation, audit et incident</a></li>
-<li><a href="annexe-a.html#a7-architecture-et-exploitation-kubernetes">A.7 Architecture et exploitation Kubernetes</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-baseline-pki-et-certificats">B.1 Baseline PKI et certificats</a></li>
-<li><a href="annexe-b.html#b2-gestion-des-secrets-et-des-cles">B.2 Gestion des secrets et des clés</a></li>
-<li><a href="annexe-b.html#b3-revue-de-configuration-oidc-oauth-20">B.3 Revue de configuration OIDC / OAuth 2.0</a></li>
-<li><a href="annexe-b.html#b4-kubernetes-et-identites-de-charge">B.4 Kubernetes et identités de charge</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-rotation">B.5 Checklist de rotation</a></li>
-<li><a href="annexe-b.html#b6-modele-de-runbook-dincident-identitesecrets">B.6 Modèle de runbook d&#x27;incident identité/secrets</a></li>
-<li><a href="annexe-b.html#b7-break-glass-et-ceremonie-de-cles">B.7 Break-glass et cérémonie de clés</a></li>
-<li><a href="annexe-b.html#b8-audit-et-detection">B.8 Audit et détection</a></li>
-<li><a href="annexe-b.html#b9-modele-de-menace-simplifie">B.9 Modèle de menace simplifié</a></li>
-<li><a href="annexe-b.html#b10-revue-darchitecture-grille-de-passage">B.10 Revue d&#x27;architecture : grille de passage</a></li>
-<li><a href="annexe-b.html#b11-grille-de-debrief-de-tabletop">B.11 Grille de débrief de tabletop</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-normes-et-specifications-internet-ietf">C.1 Normes et spécifications Internet (IETF)</a></li>
-<li><a href="annexe-c.html#c2-nist-et-referentiels-cryptographiques">C.2 NIST et référentiels cryptographiques</a></li>
-<li><a href="annexe-c.html#c3-identite-de-charge-spiffe-et-spire">C.3 Identité de charge, SPIFFE et SPIRE</a></li>
-<li><a href="annexe-c.html#c4-outils-et-documentations-officielles">C.4 Outils et documentations officielles</a></li>
-<li><a href="annexe-c.html#c5-reglementation-normes-de-management-et-resilience">C.5 Réglementation, normes de management et résilience</a></li>
-<li><a href="annexe-c.html#c6-ouvrages-et-lectures-recommandees">C.6 Ouvrages et lectures recommandées</a></li>
-<li><a href="annexe-c.html#c7-comment-utiliser-ces-sources">C.7 Comment utiliser ces sources</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-openssl-certificats-tls-mtls-revocation">D.1 OpenSSL : certificats, TLS, mTLS, révocation</a></li>
-<li><a href="annexe-d.html#d2-vault-openbao-secrets-politiques-transit-pki">D.2 Vault / OpenBao : secrets, politiques, Transit, PKI</a></li>
-<li><a href="annexe-d.html#d3-spire-spiffe">D.3 SPIRE / SPIFFE</a></li>
-<li><a href="annexe-d.html#d4-keycloak-oidc-et-validation-jwt">D.4 Keycloak, OIDC et validation JWT</a></li>
-<li><a href="annexe-d.html#d5-kms-hsm-et-softhsm">D.5 KMS, HSM et SoftHSM</a></li>
-<li><a href="annexe-d.html#d6-kubernetes-cert-manager-et-verifications">D.6 Kubernetes, cert-manager et vérifications</a></li>
-<li><a href="annexe-d.html#d7-diagnostics-et-nettoyage">D.7 Diagnostics et nettoyage</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 : CA locale, certificats, mTLS et révocation</a></li>
-<li><a href="annexe-e.html#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 : Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
-<li><a href="annexe-e.html#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 : SPIRE local : entrées, SVID, refus et rotation</a></li>
-<li><a href="annexe-e.html#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 : OIDC Authorization Code + PKCE avec Keycloak</a></li>
-<li><a href="annexe-e.html#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 : Projet final : plateforme de données de marché</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : identites-pki</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : KMS, HSM et chiffrement des clés</span></p>
-<h1 id="module-5-kms-hsm-et-chiffrement-des-cles">Module 5 : KMS, HSM et chiffrement des clés</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
-<li><a href="#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
-<li><a href="#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
-<li><a href="#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
-<li><a href="#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
-<li><a href="#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
-<li><a href="#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
-<li><a href="#58-quiz">5.8 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 4 h avec TP · <strong>Objectif</strong> : maîtriser le chiffrement d'enveloppe, la séparation KEK/DEK, le rôle du KMS et du HSM, les contrôles d'accès aux clés, la rotation, la restauration et l'agilité post-quantique.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : KMS, HSM et chiffrement des clés</span></p>
+    <h1>Module 5 : KMS, HSM et chiffrement des clés</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Un chiffrement sans gestion de clés est une illusion : tôt ou tard, la clé finit dans une variable d'environnement, un dépôt Git, une sauvegarde non chiffrée ou un fichier lisible par tous. La vraie question n'est donc pas « AES-GCM ou ChaCha20 ? » mais où vit la clé, qui peut l'utiliser, comment elle est renouvelée, comment on prouve son usage et comment on restaure les données après incident. Les trois objets à distinguer sont le <strong>KMS</strong> (Key Management Service, service de gestion de clés), le <strong>HSM</strong> (Hardware Security Module, module matériel qui stocke et utilise les clés sans les exposer) et le <strong>chiffrement d'enveloppe</strong>, qui combine une clé de chiffrement de clés (KEK) et une clé de chiffrement de données (DEK).</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : la sécurité du chiffrement est celle de la gestion des clés. Séparez KEK et DEK, liez le chiffré à son contexte par l'AAD, ne réutilisez jamais un nonce, stockez KEK et DEK enveloppées séparément des données, testez la restauration complète, journalisez les usages de clés et concevez dès maintenant l'agilité d'algorithme et de fournisseur.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/05-kms-hsm.svg" alt="Carte du chapitre : Module 5 : KMS, HSM et chiffrement des clés" loading="lazy"><figcaption>Carte du chapitre : Module 5 : KMS, HSM et chiffrement des clés</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Objectifs de sécurité et séparation KEK/DEK</strong></li>
+<li><strong>5.2 Mécanique du chiffrement d'enveloppe avec AES-GCM</strong></li>
+<li><strong>5.3 Choisir et combiner KMS, HSM, Transit, PKCS#11 et KMIP</strong></li>
+<li><strong>5.4 Rotation, sauvegarde, audit et agilité cryptographique</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-05--51-objectifs-de-sécurité-et-séparation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</h3>
+<p>Le chiffrement d'enveloppe poursuit cinq objectifs complémentaires. Il minimise l'exposition de la KEK : celle-ci ne quitte jamais le KMS ou le HSM, seuls des blocs chiffrés entrent et sortent, si bien qu'une compromission d'un serveur applicatif ne donne accès qu'aux DEK enveloppées qu'il utilise. Il limite le volume chiffré sous une même clé en imposant une DEK par locataire, par objet ou par lot, ce qui permet une rotation ciblée et un crypto-shredding sélectif. Il réduit le coût et la latence : un appel KMS par DEK, puis des millions d'opérations locales avec la DEK, au lieu d'un appel réseau par objet. Il permet le <strong>crypto-shredding</strong> : détruire une DEK et ses sauvegardes rend les données associées irrécupérables sans toucher aux autres locataires. Enfin, il sépare les rôles : un service peut avoir le droit d'envelopper une DEK pour écrire sans avoir le droit de la dé-envelopper pour lire.</p>
+<table>
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Détient</th>
+<th>Peut faire</th>
+<th>Ne doit pas pouvoir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KMS / HSM</td>
+<td>La KEK et sa sauvegarde</td>
+<td>Envelopper, dé-envelopper, signer, auditer</td>
+<td>Exporter la KEK en clair</td>
+</tr>
+<tr>
+<td>Service d'écriture</td>
+<td>Une DEK en mémoire, droit d'enveloppement</td>
+<td>Chiffrer localement, envelopper la DEK</td>
+<td>Dé-envelopper pour lire les données</td>
+</tr>
+<tr>
+<td>Service de lecture</td>
+<td>Droit de dé-enveloppement</td>
+<td>Dé-envelopper la DEK, déchiffrer</td>
+<td>Modifier les politiques ou supprimer la clé</td>
+</tr>
+<tr>
+<td>Administrateur de clés</td>
+<td>Politique, rotation, attributs</td>
+<td>Créer, faire tourner, désactiver, gérer les accès</td>
+<td>Lire les données applicatives sans passer par les services autorisés</td>
+</tr>
+<tr>
+<td>Auditeur</td>
+<td>Journaux KMS et HSM</td>
+<td>Lire les événements et les preuves</td>
+<td>Utiliser les clés</td>
+</tr>
+</tbody>
+</table>
+<p>L'erreur de débutant est d'utiliser une seule clé symétrique pour chiffrer toutes les données et de la partager entre tous les services en l'appelant « clé de chiffrement ». C'est en réalité une KEK utilisée comme DEK : la rotation globale impose de tout rechiffrer, le crypto-shredding par locataire devient impossible et tout service compromis lit tout. Séparez systématiquement la KEK, qui reste dans le KMS ou le HSM, de la DEK, qui vit en mémoire le temps d'une opération et n'est stockée que sous forme enveloppée.</p>
+<p>Le HSM/KMS est le coffre de la banque qui garde les clés maîtresses ; chaque document est chiffré avec une clé jetable (la DEK) rangée dans une enveloppe scellée par la KEK. Pour lire, on fait ouvrir l'enveloppe par le coffre, on obtient la clé jetable, puis on déchiffre le document. Faire tourner la KEK revient à changer le sceau du coffre : on re-scelle les enveloppes, on ne réécrit pas les documents. Détruire la clé jetable rend le document illisible même si une copie du document existe : c'est le crypto-shredding.</p>
+<h3 id="module-05--52-mécanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d'enveloppe avec AES-GCM</h3>
+<p>Le schéma nominal comporte six étapes. On génère d'abord une DEK aléatoire de 32 octets avec un générateur cryptographiquement sûr. On chiffre ensuite les données localement avec <strong>AES-GCM</strong> (Advanced Encryption Standard en mode Galois/Counter), un chiffrement authentifié qui assure confidentialité et intégrité, avec un <strong>nonce</strong> (nombre utilisé une seule fois) aléatoire de 12 octets et une <strong>AAD</strong> (Additional Authenticated Data, données authentifiées mais non chiffrées) décrivant le contexte : locataire, objet, version. Le tag d'authentification de 16 octets est inclus dans le résultat renvoyé par la bibliothèque. On enveloppe la DEK avec le KMS, le HSM ou Transit : le service reçoit une DEK enveloppée et l'identifiant ou la version de la KEK, puis la DEK en clair est effacée de la mémoire dès que possible. On stocke ensemble la DEK enveloppée, le nonce, le texte chiffré, l'AAD et les métadonnées (identifiant de clé, version, algorithme, date). Pour déchiffrer, on demande le dé-enveloppement à un principal autorisé, on vérifie l'AAD et les métadonnées, puis on déchiffre localement ; toute altération du texte, du tag, du nonce ou de l'AAD doit échouer.</p>
+<p>Les dimensions comptent. AES-256-GCM ajoute 12 octets de nonce et 16 octets de tag, soit 28 octets par enregistrement. Le nonce ne doit jamais être réutilisé avec la même clé : avec des nonces aléatoires de 96 bits, la limite pratique se situe autour de 2^32 chiffrements par clé, au-delà desquels le risque de collision devient significatif, ce qui justifie de faire tourner les DEK avant cette échelle. Un KMS cloud limite souvent le chiffrement direct à quelques kilo-octets par requête (par exemple 4 Ko chez AWS KMS, à vérifier selon le fournisseur) : tout fichier, message ou ligne de base plus grand impose l'enveloppe. GCP KMS et Azure Key Vault ont eux aussi des limites de taille ; le chiffrement d'enveloppe est la réponse standard.</p>
+<p>L'AAD est souvent négligée et pourtant indispensable : elle lie le texte chiffré à son contexte. Sans elle, un attaquant qui déplace un texte chiffré valide d'un locataire à un autre, avec la même clé, ou qui modifie une métadonnée non chiffrée, peut obtenir un déchiffrement accepté. Avec une AAD comme <code>tenant=payments;objet=positions;version=1</code>, tout changement de contexte provoque un échec d'authentification. L'AAD n'est pas secrète : elle est lue par le vérificateur, et il ne faut donc jamais y mettre un secret. Le nonce, lui, n'est pas secret non plus, mais il doit être unique ; un compteur mal réinitialisé ou un générateur faible provoque des collisions catastrophiques.</p>
+<blockquote class="expliquer">
+<p><strong>À savoir expliquer</strong> : pourquoi une clé unique pour tout est un mauvais choix. Parce qu'elle cumule tous les risques : rotation globale impossible sans rechiffrer l'ensemble, pas de crypto-shredding par locataire, et un seul service compromis lit toutes les données. La séparation KEK/DEK transforme un problème de rechiffrement massif en une opération de re-enveloppement ciblée et limite le rayon d'explosion.</p>
+</blockquote>
+<h3 id="module-05--53-choisir-et-combiner-kms-hsm-transit-pkcs11-et-kmip">5.3 Choisir et combiner KMS, HSM, Transit, PKCS#11 et KMIP</h3>
+<p>Les solutions se distinguent par l'endroit où vit la clé et par le contrôle que l'on exerce sur le matériel. Un <strong>KMS cloud managé</strong> (AWS KMS, GCP Cloud KMS, Azure Key Vault) conserve la clé dans des HSM multi-locataires gérés par le fournisseur ; l'intégration IAM, l'audit centralisé et la rotation sont faciles, mais la clé n'est pas exportable, la latence réseau et les quotas s'appliquent, et le contrôle sur le HSM reste limité. Un <strong>HSM cloud dédié</strong> (AWS CloudHSM, Azure Managed HSM, GCP Cloud HSM) donne un HSM mono-locataire, des utilisateurs et des partitions contrôlés, une interface PKCS#11 et une conformité renforcée, au prix d'un coût mensuel élevé et d'une exploitation à assurer. Un <strong>HSM on-premise</strong> offre la souveraineté, le contrôle physique et la latence locale, mais impose des cérémonies, des sauvegardes, une haute disponibilité et des compétences rares.</p>
+<p><strong>Transit</strong> (Vault/OpenBao) chiffre et signe via API, avec la clé protégée par le barrier de Vault ; il s'intègre aux politiques et à l'audit du coffre, propose rotation et rewrap, mais fait de Vault un composant critique et gagne à être adossé à un KMS/HSM pour le scellement. <strong>SoftHSM2</strong> est une implémentation logicielle de PKCS#11, gratuite et pratique pour le développement et les tests : ce n'est pas un HSM certifié et elle n'offre aucune protection matérielle. <strong>KMIP</strong> (Key Management Interoperability Protocol) est un protocole standard de gestion de clés utile en environnement multi-fournisseurs, avec un support variable des profils.</p>
+<table>
+<thead>
+<tr>
+<th>Solution</th>
+<th>Où est la clé</th>
+<th>Force</th>
+<th>Limite</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KMS cloud managé</td>
+<td>HSM managé multi-locataire</td>
+<td>Intégration IAM, audit, rotation, faible effort</td>
+<td>Dépendance fournisseur, latence, quotas</td>
+<td>KEK d'enveloppe, signature, petits secrets</td>
+</tr>
+<tr>
+<td>HSM cloud dédié</td>
+<td>HSM mono-locataire</td>
+<td>Contrôle des partitions, PKCS#11, conformité</td>
+<td>Coût et exploitation</td>
+<td>Racines de confiance, signature critique, PKI</td>
+</tr>
+<tr>
+<td>HSM on-premise</td>
+<td>Boîtier chez vous</td>
+<td>Souveraineté, latence, contrôle physique</td>
+<td>Capex, cérémonies, compétences</td>
+<td>Clés racine, signature de marché, exigences strictes</td>
+</tr>
+<tr>
+<td>Transit</td>
+<td>Barrier de Vault</td>
+<td>Politiques et audit intégrés, rewrap</td>
+<td>Vault devient critique</td>
+<td>Chiffrement applicatif, KEK, signature</td>
+</tr>
+<tr>
+<td>SoftHSM2</td>
+<td>Fichier logiciel</td>
+<td>Gratuit, API PKCS#11</td>
+<td>Non certifié, pas de protection matérielle</td>
+<td>Lab et tests d'intégration</td>
+</tr>
+</tbody>
+</table>
+<p>Les ordres de grandeur aident à trancher. Un KMS cloud facture typiquement environ 1 dollar par clé et par mois et quelques centimes pour 10 000 requêtes symétriques ; avec 10 millions de chiffrements directs, on paie surtout 10 millions d'appels réseau et l'on ajoute de la latence. En enveloppe, une DEK par locataire pour 200 locataires représente quelques centaines d'appels par mois, soit quelques centimes, et les données sont chiffrées localement. Un HSM local ou en datacenter répond en 1 à 5 ms par opération, un KMS cloud régional plutôt en 5 à 20 ms, Transit en 1 à 10 ms selon la topologie. Un HSM dédié managé coûte plutôt 1 000 à 3 000 dollars par mois, souvent pour deux instances en haute disponibilité : ce coût se justifie pour des clés racine ou des exigences réglementaires, pas pour chiffrer chaque ligne d'un journal. Pour la majorité des données applicatives, la combinaison KMS cloud ou Transit comme KEK, avec DEK locales, est le bon compromis ; pour les clés racine et les signatures critiques, un HSM dédié ou on-premise s'impose. En multi-cloud, une interface interne <code>wrap</code>/<code>unwrap</code> avec identifiant de clé et métadonnées évite de lier les données à un fournisseur.</p>
+<p>Côté <strong>PKCS#11</strong> (standard d'accès aux HSM et jetons cryptographiques), un HSM expose des <strong>slots</strong> contenant des <strong>tokens</strong>, avec des <strong>objets</strong> (clés, certificats) manipulés via des <strong>sessions</strong> authentifiées par un PIN utilisateur ou un PIN de Security Officer. Les attributs d'objet sont décisifs : <code>CKA_SENSITIVE = true</code> empêche la lecture de la valeur secrète ; <code>CKA_EXTRACTABLE = false</code> interdit l'export ou l'enveloppement vers l'extérieur ; <code>CKA_WRAP</code> et <code>CKA_UNWRAP</code> autorisent l'usage comme KEK ; <code>CKA_ENCRYPT</code>, <code>CKA_DECRYPT</code>, <code>CKA_SIGN</code> et <code>CKA_VERIFY</code> bornent les usages ; <code>CKA_TOKEN = true</code> rend l'objet persistant. Un HSM bien configuré a une KEK non extractible, un rôle d'administration distinct du rôle applicatif, et des PIN fournis au démarrage par un agent ou une saisie cérémonielle, jamais codés dans l'application. Les bibliothèques PKCS#11 doivent être épinglées et vérifiées : une bibliothèque malveillante peut intercepter les PIN et les opérations.</p>
+<h3 id="module-05--54-rotation-sauvegarde-audit-et-agilité-cryptographique">5.4 Rotation, sauvegarde, audit et agilité cryptographique</h3>
+<p>La rotation se raisonne à deux niveaux. Faire tourner la <strong>KEK</strong> est rapide et ne rechiffre pas les données : on re-enveloppe les DEK avec la nouvelle version, sans exposer leur clair, via l'opération de <strong>rewrap</strong>, pendant que l'ancienne version reste lisible pour les enveloppes existantes ; une fois la migration terminée, on relève la version minimale de déchiffrement. Faire tourner une <strong>DEK</strong> impose de rechiffrer les données, ce qui est plus lourd et se planifie par lots. Une KEK peut tourner chaque année ou chaque semestre, immédiatement en cas de suspicion de compromission ; une DEK peut tourner par locataire et par période, par exemple tous les 90 jours, ou par volume avant la limite de 2^32 chiffrements. En cas de compromission avérée, la rotation seule ne suffit pas : il faut identifier toutes les données chiffrées avec la clé compromise et les rechiffrer, puis prouver que l'ancienne clé ne fonctionne plus.</p>
+<p>La sauvegarde et la restauration forment un tout indissociable. Une sauvegarde chiffrée sans sa clé est inutile ; une clé sans sauvegarde est un risque de perte totale. Sauvegardez séparément les données chiffrées avec leurs DEK enveloppées et métadonnées (AAD, nonce, version), les sauvegardes du KMS ou la politique de réplication du service managé, les secrets de scellement ou d'accès au KMS dans un coffre distinct avec quorum, et la documentation de restauration avec les contacts d'urgence. Testez la restauration dans un environnement isolé : restaurer les données, restaurer ou importer la KEK dans un KMS de test, dé-envelopper une DEK, déchiffrer un échantillon et vérifier l'AAD. Mesurez le RTO et le RPO et consignez la preuve. Un test qui vérifie seulement que le fichier de sauvegarde existe ne prouve rien.</p>
+<p>L'audit et la détection reposent sur les journaux du KMS, du HSM, de CloudTrail ou de Transit, exportés hors du compte ou du serveur. Surveillez les opérations <code>Decrypt</code>, <code>Unwrap</code> et <code>Sign</code> anormales (pic, principal inhabituel, heure ou source inhabituelles), les changements de politique, de version minimale ou de planification de suppression, les tentatives d'export ou les accès refusés, les clés désactivées ou en attente de suppression, et les échecs de rotation. Le journal ne contient pas le clair, mais il contient l'identifiant de clé, le principal, l'opération et parfois le contexte de chiffrement : ne mettez jamais de secret dans l'AAD ni dans les noms de clés. Un piège classique est de planifier la suppression d'une clé sans avoir prouvé qu'aucune donnée ni sauvegarde n'en dépend ; les KMS imposent souvent un délai de 7 à 30 jours, à utiliser pour auditer les dépendances, désactiver d'abord puis seulement planifier la suppression.</p>
+<p>L'<strong>agilité cryptographique</strong> anticipe la migration post-quantique et les changements d'algorithme. Le risque « récolter maintenant, déchiffrer plus tard » concerne les données à longue durée de vie : historiques de transactions, données clients, secrets durables. Les normes NIST FIPS 203 (ML-KEM pour l'encapsulation de clés), FIPS 204 (ML-DSA) et FIPS 205 (SLH-DSA) pour les signatures sont disponibles, et les orientations décrivent une dépréciation de RSA et ECC à horizon 2030 puis une interdiction vers 2035, à vérifier selon la version en vigueur et votre régulateur. Sans attendre, préparez l'agilité : stockez avec chaque donnée l'algorithme, l'identifiant de clé et la version ; abstrayez <code>wrap</code>, <code>unwrap</code>, <code>sign</code> et <code>verify</code> derrière une interface interne ; maintenez un inventaire cryptographique (par exemple un CBOM au format CycloneDX) listant algorithmes, tailles de clé, bibliothèques, certificats, dates d'expiration et fournisseurs ; activez les groupes hybrides TLS comme X25519+ML-KEM lorsqu'ils sont supportés ; testez ML-DSA en laboratoire sans casser les vérificateurs ; et prévoyez des fenêtres de rotation de KEK et de re-enveloppement, car un algorithme obsolète dans une KEK ne peut pas être changé sans rewrap.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>chiffrer localement des données avec AES-256-GCM et une DEK, envelopper la DEK avec une KEK gérée par OpenBao Transit, appliquer des politiques d'accès distinctes (encrypt vs decrypt), faire tourner la KEK et re-envelopper, détruire la DEK en clair puis prouver le déchiffrement à partir de la seule DEK enveloppée, et manipuler un token PKCS#11 SoftHSM2 en montrant qu'une clé non extractible ne sort pas.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</strong> — chiffrer localement des données avec AES-256-GCM et une DEK, envelopper la DEK avec une KEK gérée par OpenBao Transit, appliquer des politiques d'accès distinctes (encrypt vs decrypt), faire tourner la KEK et re-envelopper, détruire la DEK en clair puis prouver le déchiffrement à partir de la seule DEK enveloppée, et manipuler un token PKCS#11 SoftHSM2 en montrant qu'une clé non extractible ne sort pas.</li>
+<li>Étapes : Étape 1 : Démarrer OpenBao en mode dev et activer Transit · Étape 2 : Politiques et jetons distincts (écriture vs lecture) · Étape 3 : Chiffrer localement avec une DEK et envelopper la DEK · Étape 4 : Contrôle d'accès : l'écriture ne peut pas lire</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi ne faut-il pas utiliser une KEK pour chiffrer directement des gigaoctets de données ? Quels problèmes concrets cela pose-t-il ?</li>
+<li>Que se passe-t-il si l'on réutilise le même nonce avec la même clé AES-GCM ? Quelles mesures empêchent ce cas ?</li>
+<li>Expliquez la différence entre rotation de la KEK et rotation de la DEK. Laquelle nécessite de re-chiffrer les données ?</li>
+<li>Vous devez rendre irrécupérables les données d'un client qui quitte le fonds tout en conservant les autres données. Comment procédez-vous, et quelles copies faut-il considérer ?</li>
+<li>Un auditeur vous demande si votre KMS est « FIPS ». Quelles preuves fournissez-vous et quelles limites devez-vous expliquer ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que la KEK doit rester dans le KMS/HSM et ne pas être exposée ; chiffrer de gros volumes impose soit des appels réseau par bloc (coût, latence, limites de taille), soit de sortir la KEK du HSM (interdit). Cela rend aussi la rotation globale très lourde (il faudrait ré-chiffrer toutes les données à chaque rotation de KEK) et empêche le crypto-shredding par objet/tenant. L'enveloppe garde la KEK protégée et ne fait tourner que les DEK, avec un rewrap des DEK bien moins coûteux.</p>
+</li>
+<li>
+<p>Réutiliser un nonce avec la même clé AES-GCM casse la confidentialité et l'intégrité : un attaquant peut récupérer des informations sur les plaintexts (XOR de deux messages) et potentiellement forger des messages. Mesures : générer les nonces avec un CSPRNG, ne jamais les réutiliser par clé, limiter le nombre de chiffrements par clé (rotation des DEK avant la limite de 2^32 pour des nonces de 96 bits), et utiliser un compteur sûr si un mode déterministe est choisi. Vérifier aussi que la bibliothèque utilise un nonce de 12 octets.</p>
+</li>
+<li>
+<p>La rotation de la KEK crée une nouvelle version de clé de chiffrement de clés ; les DEK existantes doivent être re-enveloppées (rewrap) avec la nouvelle version, mais les données elles-mêmes ne sont pas re-chiffrées (seuls les wrapped DEK changent). La rotation de la DEK crée une nouvelle clé de chiffrement de données ; les données doivent être ré-chiffrées avec la nouvelle DEK (ou ré-encryptées par lots), et l'ancienne DEK ne peut être supprimée qu'une fois toutes les données migrées.</p>
+</li>
+<li>
+<p>Utiliser une DEK dédiée au client (par tenant), enveloppée par la KEK. Pour supprimer les données, détruire la DEK : supprimer toutes ses copies (KMS/Transit, sauvegardes, caches, wrapped DEK dans les sauvegardes de données), planifier la suppression de la version de clé, et vérifier que les données restantes sont illisibles. Il faut considérer les sauvegardes de données, les snapshots, les répliques, les caches, les exports analytiques et les copies hors production ; sans détruire toutes les copies de la DEK, les données restent récupérables. Le crypto-shredding ne dispense pas d'une suppression physique selon la politique de rétention.</p>
+</li>
+<li>
+<p>Fournir le certificat de validation FIPS 140-3 du module (CMVP), avec le nom exact du module, la version, le niveau (1 à 4) et le périmètre validé ; montrer que la configuration utilisée (mode, algorithmes, clés) correspond au certificat ; expliquer que « FIPS compliant » ne suffit pas, que la validation porte sur le module et pas sur toute l'application, et que les données hors du module ou les clés exportées ne sont pas couvertes. Vérifier aussi la date de validité et le fournisseur/HSM utilisé, ainsi que les éventuelles limitations (algorithmes non approuvés, services désactivés).</p>
+</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 4 h avec TP · <strong>Objectif</strong> : maîtriser le chiffrement d'enveloppe, la séparation KEK/DEK, le rôle du KMS et du HSM, les contrôles d'accès aux clés, la rotation, la restauration et l'agilité post-quantique.
 <strong>Prérequis</strong> : modules 1 à 3, cryptographie symétrique de base (AES, modes, nonces), notions de PKCS#11, Python 3 pour le TP.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut maîtriser avant de commencer</strong> : la différence entre chiffrement symétrique et asymétrique, ce qu'est une clé et pourquoi sa durée de vie compte, le modèle de menace d'un vol de sauvegarde ou d'un accès cloud, et le principe du moindre privilège. Le TP utilise Python et <code>cryptography</code>, ainsi que Docker pour OpenBao.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -333,12 +448,12 @@
 <td>Nécessite un identifiant de clé/version par objet et une procédure de migration ; à concevoir avant l'urgence</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : le HSM/KMS est le coffre de la banque qui contient les clés maîtresses (KEK) ; chaque document est chiffré avec une clé jetable (DEK) rangée dans une enveloppe scellée par la KEK. Pour lire, on fait ouvrir l'enveloppe par le coffre, on obtient la clé jetable, puis on déchiffre le document. Faire tourner la KEK revient à changer le sceau du coffre : il faut re-sceller les enveloppes, pas réécrire les documents. Détruire la clé jetable rend le document illisible même si une copie du document existe : c'est le crypto-shredding.</p>
 <p><strong>Pourquoi c'est critique pour un hedge fund</strong> : les données de positions, les ordres, les modèles de risque, les données clients et les journaux sont à la fois très sensibles et soumis à des obligations de conservation. Une clé compromise peut exposer des années de données ; une clé perdue peut rendre des sauvegardes inexploitables et menacer la continuité. DORA exige la protection des données, la gestion des clés et la résilience ; les exigences des investisseurs et des contreparties incluent souvent FIPS 140-3, HSM et séparation des rôles. Le chiffrement n'est crédible que si la gestion des clés l'est.</p>
 </blockquote>
 <p>Un chiffrement sans gestion de clés est une illusion : la clé finit dans une variable d'environnement, un dépôt, une sauvegarde non chiffrée ou un fichier lisible par tous. La question centrale n'est donc pas « AES-GCM ou ChaCha20 ? » mais <strong>où vit la clé, qui peut l'utiliser, comment elle est renouvelée, comment on prouve son usage, et comment on restaure les données après un incident</strong>.</p>
-<h2 id="51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</h2>
+<h3 id="module-05--detail--51-objectifs-de-sécurité-et-séparation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</h3>
 <p>Le chiffrement d'enveloppe poursuit plusieurs objectifs :</p>
 <ul>
 <li><strong>Minimiser l'exposition de la KEK</strong> : elle ne quitte jamais le KMS/HSM ; seuls des blocs chiffrés entrent et sortent. Une compromission d'un serveur applicatif ne donne pas la KEK, seulement les DEK enveloppées qu'il utilise.</li>
@@ -347,7 +462,7 @@
 <li><strong>Permettre le crypto-shredding</strong> : supprimer une DEK (et ses sauvegardes) rend les données associées irrécupérables, tout en conservant les autres données du tenant.</li>
 <li><strong>Séparer les rôles</strong> : un service peut avoir le droit d'envelopper une DEK pour écrire, sans avoir le droit de la dé-envelopper pour lire ; le service de lecture a un droit distinct.</li>
 </ul>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Rôle</th>
@@ -388,12 +503,12 @@
 <td>Utiliser les clés</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong>
 Utiliser une seule clé symétrique pour chiffrer toutes les données et la partager entre tous les services, puis l'appeler « clé de chiffrement ». C'est une KEK utilisée comme DEK : rotation globale impossible sans ré-chiffrer tout, pas de crypto-shredding par tenant, et tout service compromis lit tout. Séparez systématiquement KEK (HSM/KMS) et DEK (par tenant/objet).</p>
 </blockquote>
-<h2 id="52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d'enveloppe avec AES-GCM</h2>
+<h3 id="module-05--detail--52-mécanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d'enveloppe avec AES-GCM</h3>
 <pre><code class="language-text">   +--------------------------+
    | KMS / HSM / Transit      |
    |  KEK (non exportable)    |
@@ -426,8 +541,8 @@ Utiliser une seule clé symétrique pour chiffrer toutes les données et la part
 <p><strong>À savoir expliquer</strong>
 Pourquoi l'AAD est indispensable : elle lie le ciphertext à son contexte. Sans AAD, un attaquant qui déplace un ciphertext valide d'un tenant à un autre (même clé) ou change une métadonnée non chiffrée peut obtenir un déchiffrement accepté. Avec AAD <code>tenant=payments;objet=positions;version=1</code>, tout changement de contexte provoque un échec d'authentification. L'AAD n'est pas secrète : elle est lue par le vérificateur.</p>
 </blockquote>
-<h2 id="53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</h2>
-<div class="table-wrap"><table>
+<h3 id="module-05--detail--53-kms-hsm-transit-pkcs11-kmip--choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</h3>
+<table>
 <thead>
 <tr>
 <th>Solution</th>
@@ -481,7 +596,7 @@ Pourquoi l'AAD est indispensable : elle lie le ciphertext à son contexte. Sans 
 <td>Entreprises multi-HSM, migration</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Chiffrage des coûts et des latences (ordres de grandeur à vérifier en décembre 2026)</strong> :</p>
 <ul>
 <li>Un KMS cloud facture environ <strong>1 USD par clé et par mois</strong> et <strong>0,03 USD par 10 000 requêtes</strong> pour un chiffrement symétrique standard (les clés asymétriques et les HSM dédiés coûtent davantage ; vérifiez la grille de votre région). Avec 10 millions de chiffrements directs : environ 30 USD de requêtes, mais surtout 10 millions d'appels réseau. En enveloppe, une DEK par tenant (par exemple 200 tenants) représente quelques centaines d'appels par mois, soit quelques centimes, et les données sont chiffrées localement.</li>
@@ -489,7 +604,7 @@ Pourquoi l'AAD est indispensable : elle lie le ciphertext à son contexte. Sans 
 <li>Un HSM dédié managé coûte généralement de l'ordre de <strong>1 000 à 3 000 USD par mois</strong> (par HSM ou partition selon l'offre), sans compter la haute disponibilité (souvent deux HSM) et l'exploitation. Ce coût se justifie pour des clés racine ou des exigences réglementaires, pas pour chiffrer chaque ligne d'un journal.</li>
 </ul>
 <p><strong>Choisir</strong> : pour la majorité des données applicatives, un KMS cloud managé ou Transit comme KEK + DEK locales. Pour les clés racine de PKI, les clés de signature de marché ou une exigence de souveraineté, un HSM dédié ou on-premise. Pour un déploiement multi-cloud, une couche d'abstraction (interface interne <code>wrap</code>/<code>unwrap</code>, identifiant de clé, métadonnées) évite de lier les données à un fournisseur.</p>
-<h2 id="54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d'accès</h2>
+<h3 id="module-05--detail--54-pkcs11-hsm-et-contrôle-daccès">5.4 PKCS#11, HSM et contrôle d'accès</h3>
 <p>PKCS#11 expose un HSM comme un ensemble de <strong>slots</strong> (emplacements de token), et chaque <strong>token</strong> contient des <strong>objets</strong> (clés, certificats) manipulés via des <strong>sessions</strong> authentifiées par un PIN utilisateur ou SO (Security Officer). Les attributs d'un objet sont décisifs :</p>
 <ul>
 <li><code>CKA_SENSITIVE = true</code> : la valeur de la clé privée ou secrète ne peut pas être lue.</li>
@@ -504,7 +619,7 @@ Pourquoi l'AAD est indispensable : elle lie le ciphertext à son contexte. Sans 
 <p><strong>En production / hedge fund</strong>
 Séparez les rôles HSM : le Security Officer qui initialise et sauvegarde, l'administrateur de clés qui crée et fait tourner, l'application qui chiffre/déchiffre. Interdisez l'export des clés, journalisez chaque opération, stockez les sauvegardes HSM dans un coffre hors ligne avec double contrôle, et testez la restauration complète (y compris le déchiffrement d'une donnée réelle) au moins une fois par an. Pour les clés de signature de marché, envisagez un HSM dédié avec quorum et une procédure de crise documentée.</p>
 </blockquote>
-<h2 id="55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</h2>
+<h3 id="module-05--detail--55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</h3>
 <p><strong>Rotation</strong> : distinguez la rotation de la KEK (rapide, sans ré-chiffrement des données, via rewrap des DEK) et la rotation des DEK (ré-chiffrement des données, plus lourde). Un plan réaliste :</p>
 <ol>
 <li>KeK : rotation annuelle ou semestrielle, immédiate en cas de suspicion de compromission ; conserver la version précédente pour déchiffrer les anciens <code>wrapped_DEK</code> pendant la migration.</li>
@@ -532,7 +647,7 @@ Séparez les rôles HSM : le Security Officer qui initialise et sauvegarde, l'ad
 <p><strong>Erreur de débutant</strong>
 Planifier la suppression d'une clé KMS sans avoir prouvé que plus aucune donnée ni sauvegarde n'en dépend. Les KMS cloud imposent souvent un délai d'attente (par exemple 7 à 30 jours) avant suppression définitive : utilisez-le pour auditer les dépendances, désactiver d'abord la clé, vérifier les erreurs, puis seulement planifier la suppression. Une clé supprimée ne se restaure pas.</p>
 </blockquote>
-<h2 id="56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</h2>
+<h3 id="module-05--detail--56-agilité-cryptographique-et-préparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</h3>
 <p>Le risque « récolter maintenant, déchiffrer plus tard » concerne les données à longue durée de vie (données clients, historiques de transactions, secrets durables). La migration post-quantique (NIST FIPS 203 ML-KEM pour l'encapsulation de clés, FIPS 204 ML-DSA et FIPS 205 SLH-DSA pour les signatures) est en cours : NIST IR 8547 décrit une dépréciation de RSA et ECC à horizon 2030 et une interdiction vers 2035 (vérifiez la version en vigueur et les orientations de votre régulateur, notamment ANSSI et le NCSC). Les HSM et KMS ajoutent progressivement ML-KEM/ML-DSA ; SPIRE, par exemple, propose déjà des types de clés de CA ML-DSA dans les versions récentes, à vérifier selon votre version.</p>
 <p>Sans attendre la migration complète, préparez l'<strong>agilité</strong> :</p>
 <ul>
@@ -543,10 +658,10 @@ Planifier la suppression d'une clé KMS sans avoir prouvé que plus aucune donn�
 <li>pour les signatures, testez ML-DSA en laboratoire avec des données de test, sans casser la compatibilité des vérificateurs ;</li>
 <li>prévoyez des fenêtres de rotation de KEK et de ré-enveloppement, car un algorithme obsolète dans une KEK ne peut pas être changé sans rewrap.</li>
 </ul>
-<h2 id="57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</h2>
+<h3 id="module-05--detail--57-tp-4--enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</h3>
 <p><strong>Objectif</strong> : chiffrer localement des données avec AES-256-GCM et une DEK, envelopper la DEK avec une KEK gérée par OpenBao Transit, appliquer des politiques d'accès distinctes (encrypt vs decrypt), faire tourner la KEK et re-envelopper, détruire la DEK en clair puis prouver le déchiffrement à partir de la seule DEK enveloppée, et manipuler un token PKCS#11 SoftHSM2 en montrant qu'une clé non extractible ne sort pas.</p>
 <p><strong>Prérequis</strong> : Docker, <code>jq</code>, <code>curl</code>, Python 3 avec <code>cryptography</code>, <code>openssl</code>, facultatif <code>softhsm2-util</code> et <code>pkcs11-tool</code> (paquet OpenSC). Durée : 60 à 75 minutes. Les données et clés sont factices.</p>
-<h3 id="etape-1-demarrer-openbao-en-mode-dev-et-activer-transit">Étape 1 : Démarrer OpenBao en mode dev et activer Transit</h3>
+<h4 id="module-05--detail--étape-1--démarrer-openbao-en-mode-dev-et-activer-transit">Étape 1 : Démarrer OpenBao en mode dev et activer Transit</h4>
 <pre><code class="language-bash">mkdir -p ~/lab-identites-pki/tp4
 cd ~/lab-identites-pki/tp4
 export OPENBAO_VERSION=2.2   # remplacez par la version 2.x que vous avez vérifiée
@@ -570,7 +685,7 @@ bao_tp4 read transit/keys/envelope | jq '{name:.data.name,type:.data.type,latest
 <li><code>jq</code> affiche <code>name</code>, <code>type</code> et <code>latest_version</code> (attendu : <code>aes256-gcm96</code>, version 1). Vérifiez la structure exacte de la réponse de votre version (<code>bao read -format=json</code>).</li>
 <li><strong>Piège</strong> : ne mettez jamais le root token dans un fichier partagé ; ici il est passé par variable d'environnement de <code>docker exec</code>, dans un lab local. En production, utilisez AppRole/Kubernetes/JWT avec des politiques distinctes.</li>
 </ul>
-<h3 id="etape-2-politiques-et-jetons-distincts-ecriture-vs-lecture">Étape 2 : Politiques et jetons distincts (écriture vs lecture)</h3>
+<h4 id="module-05--detail--étape-2--politiques-et-jetons-distincts-écriture-vs-lecture">Étape 2 : Politiques et jetons distincts (écriture vs lecture)</h4>
 <p>Créez <code>envelope-encrypt.hcl</code> et <code>envelope-decrypt.hcl</code> :</p>
 <pre><code class="language-hcl">path &quot;transit/encrypt/envelope&quot; {
   capabilities = [&quot;update&quot;]
@@ -600,7 +715,7 @@ echo &quot;Jetons crees (non affiches)&quot;
 <li>La politique d'écriture ne permet que <code>transit/encrypt/envelope</code> ; la politique de lecture que <code>transit/decrypt/envelope</code>. Aucun des deux ne peut faire <code>rotate</code>, <code>read</code> sur la clé ou <code>rewrap</code>.</li>
 <li><strong>Piège</strong> : <code>transit/encrypt</code> et <code>transit/decrypt</code> exigent la capacité <code>update</code> (pas <code>read</code>). Un <code>403</code> sur un jeton fraîchement créé vient souvent d'une politique avec <code>read</code> au lieu de <code>update</code>.</li>
 </ul>
-<h3 id="etape-3-chiffrer-localement-avec-une-dek-et-envelopper-la-dek">Étape 3 : Chiffrer localement avec une DEK et envelopper la DEK</h3>
+<h4 id="module-05--detail--étape-3--chiffrer-localement-avec-une-dek-et-envelopper-la-dek">Étape 3 : Chiffrer localement avec une DEK et envelopper la DEK</h4>
 <pre><code class="language-bash">python3 -c 'import cryptography; print(cryptography.__version__)' || \
   python3 -m pip install --user cryptography
 
@@ -649,7 +764,7 @@ ls -l payload.bin dek.wrapped
 <li>La DEK est encodée en Base64 pour l'API Transit (<code>plaintext</code> attend du Base64), enveloppée avec le jeton d'écriture, et seule la valeur <code>dek.wrapped</code> est conservée. <code>shred -u</code> supprime la DEK en clair (sur un SSD, <code>shred</code> n'est pas une garantie physique ; c'est une démonstration logique du crypto-shredding).</li>
 <li><strong>Piège</strong> : si vous perdez <code>dek.wrapped</code> ou la KEK, les données sont définitivement illisibles. En production, sauvegardez le wrapped DEK avec les données, pas la DEK en clair.</li>
 </ul>
-<h3 id="etape-4-controle-dacces-lecriture-ne-peut-pas-lire">Étape 4 : Contrôle d'accès : l'écriture ne peut pas lire</h3>
+<h4 id="module-05--detail--étape-4--contrôle-daccès--lécriture-ne-peut-pas-lire">Étape 4 : Contrôle d'accès : l'écriture ne peut pas lire</h4>
 <pre><code class="language-bash">bao_tp4_as &quot;$ENC_TOKEN&quot; write -field=plaintext transit/decrypt/envelope \
   ciphertext=&quot;$(cat dek.wrapped)&quot; || true
 bao_tp4_as &quot;$ENC_TOKEN&quot; write -f transit/keys/envelope/rotate || true
@@ -657,7 +772,7 @@ bao_tp4_as &quot;$DEC_TOKEN&quot; write -field=ciphertext transit/encrypt/envelo
   plaintext=&quot;AAAA&quot; || true
 </code></pre>
 <p>Attendu : les trois commandes échouent avec un refus de permission (HTTP 403 ou équivalent <code>bao</code>). La première prouve que le service d'écriture ne peut pas déchiffrer la KEK/DEK ; la deuxième qu'il ne peut pas faire tourner la clé ; la troisième que le service de lecture ne peut pas chiffrer. Aucun jeton ne peut effectuer l'opération de l'autre ni administrer la clé.</p>
-<h3 id="etape-5-restauration-de-envelopper-la-dek-et-dechiffrer">Étape 5 : Restauration : dé-envelopper la DEK et déchiffrer</h3>
+<h4 id="module-05--detail--étape-5--restauration--dé-envelopper-la-dek-et-déchiffrer">Étape 5 : Restauration : dé-envelopper la DEK et déchiffrer</h4>
 <pre><code class="language-bash">bao_tp4_as &quot;$DEC_TOKEN&quot; write -field=plaintext transit/decrypt/envelope \
   ciphertext=&quot;$(cat dek.wrapped)&quot; | base64 -d &gt; dek.recovered
 chmod 600 dek.recovered
@@ -676,7 +791,7 @@ python3 envelope.py decrypt dek.recovered payload.bad plain.bad &quot;$AAD&quot;
 python3 envelope.py decrypt dek.recovered payload.bin plain.bad &quot;tenant=payments;dataset=positions;v=2&quot; || true
 </code></pre>
 <p>Attendu : les deux commandes échouent (tag invalide et AAD différente). Le second test montre que déplacer l'enregistrement vers un autre contexte (<code>v=2</code>) est détecté.</p>
-<h3 id="etape-6-rotation-de-la-kek-rewrap-et-preuve-dancienne-version">Étape 6 : Rotation de la KEK, rewrap et preuve d'ancienne version</h3>
+<h4 id="module-05--detail--étape-6--rotation-de-la-kek-rewrap-et-preuve-dancienne-version">Étape 6 : Rotation de la KEK, rewrap et preuve d'ancienne version</h4>
 <pre><code class="language-bash">bao_tp4 write -f transit/keys/envelope/rotate
 bao_tp4_as &quot;$ENC_TOKEN&quot; write -field=ciphertext transit/encrypt/envelope \
   plaintext=&quot;$(base64 -w0 dek.recovered)&quot; &gt; dek.wrapped.v2
@@ -699,7 +814,7 @@ cat dek.rewrapped; echo
 <li><strong>Bonnes pratiques</strong> : après migration de tous les wrapped DEK, relevez <code>min_decryption_version</code> pour interdire l'ancienne version, puis planifiez la suppression de l'ancienne version dans le KMS/Transit. En production, cette opération se fait par lots avec journalisation et vérification d'intégrité.</li>
 <li><strong>Piège</strong> : faire tourner la KEK ne protège pas rétroactivement les données si l'ancienne clé a fuité. En cas de compromission, la rotation doit s'accompagner d'un re-enveloppement complet et d'une analyse d'exposition.</li>
 </ul>
-<h3 id="etape-7-facultatif-softhsm2-et-pkcs11-la-cle-ne-sort-pas-du-token">Étape 7 (facultatif) : SoftHSM2 et PKCS#11 : la clé ne sort pas du token</h3>
+<h4 id="module-05--detail--étape-7-facultatif--softhsm2-et-pkcs11--la-clé-ne-sort-pas-du-token">Étape 7 (facultatif) : SoftHSM2 et PKCS#11 : la clé ne sort pas du token</h4>
 <pre><code class="language-bash">mkdir -p tokens
 export SOFTHSM2_CONF=&quot;$PWD/softhsm2.conf&quot;
 printf 'directories.tokendir = %s/tokens\nobjectstore.backend = file\nlog.level = ERROR\n' &quot;$PWD&quot; &gt; &quot;$SOFTHSM2_CONF&quot;
@@ -722,7 +837,7 @@ pkcs11-tool --module &quot;$PKCS11_MODULE&quot; -l --pin 1234 \
 <li><strong>Limite</strong> : SoftHSM2 est un émulateur logiciel, pas un HSM certifié FIPS 140-3 ; il sert à apprendre l'API PKCS#11, pas à protéger des clés de production. En production, le même code cible un HSM certifié avec des attributs non exportables et des rôles séparés.</li>
 <li><strong>Piège</strong> : les PIN dans la ligne de commande sont visibles dans l'historique et <code>ps</code>. Utilisez un fichier ou une saisie interactive (<code>-p</code> sans valeur) dans les environnements réels.</li>
 </ul>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-05--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] OpenBao Transit contient une clé <code>envelope</code> AES-256-GCM, version 1 initiale.</li>
 <li>[ ] Les politiques <code>envelope-encrypt</code> et <code>envelope-decrypt</code> sont distinctes et les jetons sont limités dans le temps.</li>
@@ -735,7 +850,7 @@ pkcs11-tool --module &quot;$PKCS11_MODULE&quot; -l --pin 1234 \
 <li>[ ] (Option) SoftHSM2 génère une clé AES-256 et l'export échoue ; le module et le token sont isolés dans le lab.</li>
 <li>[ ] Les jetons, DEK et fichiers de clés sont supprimés au nettoyage.</li>
 </ul>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-05--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash">docker rm -f openbao-tp4
 unset SOFTHSM2_CONF
 rm -rf ~/lab-identites-pki/tp4
@@ -744,7 +859,7 @@ rm -rf ~/lab-identites-pki/tp4
 <p><strong>En production / hedge fund</strong>
 Le chiffrement d'enveloppe est la seule approche raisonnable pour les volumes de données d'un fonds. Concevez dès le départ : identifiant de clé et version dans chaque enregistrement, AAD liée au tenant et à l'objet, séparation des rôles wrap/unwrap, journalisation KMS, procédure de rotation et test de restauration. Un audit vous demandera de montrer un enregistrement réel, la politique de la clé, les journaux d'utilisation et le résultat d'un test de restauration, pas seulement un schéma.</p>
 </blockquote>
-<h2 id="58-quiz">5.8 Quiz</h2>
+<h3 id="module-05--detail--58-quiz">5.8 Quiz</h3>
 <ol>
 <li>Pourquoi ne faut-il pas utiliser une KEK pour chiffrer directement des gigaoctets de données ? Quels problèmes concrets cela pose-t-il ?</li>
 <li>Que se passe-t-il si l'on réutilise le même nonce avec la même clé AES-GCM ? Quelles mesures empêchent ce cas ?</li>
@@ -752,21 +867,26 @@ Le chiffrement d'enveloppe est la seule approche raisonnable pour les volumes de
 <li>Vous devez rendre irrécupérables les données d'un client qui quitte le fonds tout en conservant les autres données. Comment procédez-vous, et quelles copies faut-il considérer ?</li>
 <li>Un auditeur vous demande si votre KMS est « FIPS ». Quelles preuves fournissez-vous et quelles limites devez-vous expliquer ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce que la KEK doit rester dans le KMS/HSM et ne pas être exposée ; chiffrer de gros volumes impose soit des appels réseau par bloc (coût, latence, limites de taille), soit de sortir la KEK du HSM (interdit). Cela rend aussi la rotation globale très lourde (il faudrait ré-chiffrer toutes les données à chaque rotation de KEK) et empêche le crypto-shredding par objet/tenant. L'enveloppe garde la KEK protégée et ne fait tourner que les DEK, avec un rewrap des DEK bien moins coûteux.
-
-2. Réutiliser un nonce avec la même clé AES-GCM casse la confidentialité et l'intégrité : un attaquant peut récupérer des informations sur les plaintexts (XOR de deux messages) et potentiellement forger des messages. Mesures : générer les nonces avec un CSPRNG, ne jamais les réutiliser par clé, limiter le nombre de chiffrements par clé (rotation des DEK avant la limite de 2^32 pour des nonces de 96 bits), et utiliser un compteur sûr si un mode déterministe est choisi. Vérifier aussi que la bibliothèque utilise un nonce de 12 octets.
-
-3. La rotation de la KEK crée une nouvelle version de clé de chiffrement de clés ; les DEK existantes doivent être re-enveloppées (rewrap) avec la nouvelle version, mais les données elles-mêmes ne sont pas re-chiffrées (seuls les wrapped DEK changent). La rotation de la DEK crée une nouvelle clé de chiffrement de données ; les données doivent être ré-chiffrées avec la nouvelle DEK (ou ré-encryptées par lots), et l'ancienne DEK ne peut être supprimée qu'une fois toutes les données migrées.
-
-4. Utiliser une DEK dédiée au client (par tenant), enveloppée par la KEK. Pour supprimer les données, détruire la DEK : supprimer toutes ses copies (KMS/Transit, sauvegardes, caches, wrapped DEK dans les sauvegardes de données), planifier la suppression de la version de clé, et vérifier que les données restantes sont illisibles. Il faut considérer les sauvegardes de données, les snapshots, les répliques, les caches, les exports analytiques et les copies hors production ; sans détruire toutes les copies de la DEK, les données restent récupérables. Le crypto-shredding ne dispense pas d'une suppression physique selon la politique de rétention.
-
-5. Fournir le certificat de validation FIPS 140-3 du module (CMVP), avec le nom exact du module, la version, le niveau (1 à 4) et le périmètre validé ; montrer que la configuration utilisée (mode, algorithmes, clés) correspond au certificat ; expliquer que « FIPS compliant » ne suffit pas, que la validation porte sur le module et pas sur toute l'application, et que les données hors du module ou les clés exportées ne sont pas couvertes. Vérifier aussi la date de validité et le fournisseur/HSM utilisé, ainsi que les éventuelles limitations (algorithmes non approuvés, services désactivés).
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Identité de charge avec SPIFFE/SPIRE</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : OIDC, OAuth 2.0 et validation JWT →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que la KEK doit rester dans le KMS/HSM et ne pas être exposée ; chiffrer de gros volumes impose soit des appels réseau par bloc (coût, latence, limites de taille), soit de sortir la KEK du HSM (interdit). Cela rend aussi la rotation globale très lourde (il faudrait ré-chiffrer toutes les données à chaque rotation de KEK) et empêche le crypto-shredding par objet/tenant. L'enveloppe garde la KEK protégée et ne fait tourner que les DEK, avec un rewrap des DEK bien moins coûteux.</p>
+</li>
+<li>
+<p>Réutiliser un nonce avec la même clé AES-GCM casse la confidentialité et l'intégrité : un attaquant peut récupérer des informations sur les plaintexts (XOR de deux messages) et potentiellement forger des messages. Mesures : générer les nonces avec un CSPRNG, ne jamais les réutiliser par clé, limiter le nombre de chiffrements par clé (rotation des DEK avant la limite de 2^32 pour des nonces de 96 bits), et utiliser un compteur sûr si un mode déterministe est choisi. Vérifier aussi que la bibliothèque utilise un nonce de 12 octets.</p>
+</li>
+<li>
+<p>La rotation de la KEK crée une nouvelle version de clé de chiffrement de clés ; les DEK existantes doivent être re-enveloppées (rewrap) avec la nouvelle version, mais les données elles-mêmes ne sont pas re-chiffrées (seuls les wrapped DEK changent). La rotation de la DEK crée une nouvelle clé de chiffrement de données ; les données doivent être ré-chiffrées avec la nouvelle DEK (ou ré-encryptées par lots), et l'ancienne DEK ne peut être supprimée qu'une fois toutes les données migrées.</p>
+</li>
+<li>
+<p>Utiliser une DEK dédiée au client (par tenant), enveloppée par la KEK. Pour supprimer les données, détruire la DEK : supprimer toutes ses copies (KMS/Transit, sauvegardes, caches, wrapped DEK dans les sauvegardes de données), planifier la suppression de la version de clé, et vérifier que les données restantes sont illisibles. Il faut considérer les sauvegardes de données, les snapshots, les répliques, les caches, les exports analytiques et les copies hors production ; sans détruire toutes les copies de la DEK, les données restent récupérables. Le crypto-shredding ne dispense pas d'une suppression physique selon la politique de rétention.</p>
+</li>
+<li>
+<p>Fournir le certificat de validation FIPS 140-3 du module (CMVP), avec le nom exact du module, la version, le niveau (1 à 4) et le périmètre validé ; montrer que la configuration utilisée (mode, algorithmes, clés) correspond au certificat ; expliquer que « FIPS compliant » ne suffit pas, que la validation porte sur le module et pas sur toute l'application, et que les données hors du module ou les clés exportées ne sont pas couvertes. Vérifier aussi la date de validité et le fournisseur/HSM utilisé, ainsi que les éventuelles limitations (algorithmes non approuvés, services désactivés).</p>
+</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Identité de charge avec SPIFFE/SPIRE</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : OIDC, OAuth 2.0 et validation JWT →</a></nav>
   </main>
   <p class="print-hint"><strong>Identités, secrets & PKI &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

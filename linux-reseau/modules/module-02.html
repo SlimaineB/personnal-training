@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : Privilèges, capabilities, namespaces et isolation | Linux &amp; réseau</title>
-<meta name="description" content="Module 2 : Privilèges, capabilities, namespaces et isolation (Linux &amp; réseau) : Durée : 4 h · Prérequis : module 1, droits sudo sur une VM de test.">
+<meta name="description" content="Module 2 : Privilèges, capabilities, namespaces et isolation (Linux &amp; réseau) : La sécurité locale sur Linux ne se résume pas à « root ou pas root ». Les…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : Privilèges, capabilities, namespaces et isolation | Linux &amp; réseau">
-<meta property="og:description" content="Module 2 : Privilèges, capabilities, namespaces et isolation (Linux &amp; réseau) : Durée : 4 h · Prérequis : module 1, droits sudo sur une VM de test.">
+<meta property="og:description" content="Module 2 : Privilèges, capabilities, namespaces et isolation (Linux &amp; réseau) : La sécurité locale sur Linux ne se résume pas à « root ou pas root ». Les…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : Privilèges, capabilities, namespaces et isolation | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 2 : Privilèges, capabilities, namespaces et isolation (Linux &amp; réseau) : Durée : 4 h · Prérequis : module 1, droits sudo sur une VM de test.">
+<meta name="twitter:description" content="Module 2 : Privilèges, capabilities, namespaces et isolation (Linux &amp; réseau) : La sécurité locale sur Linux ne se résume pas à « root ou pas root ». Les…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Privilèges, capabilities, namespaces et isolation", "description": "Module 2 : Privilèges, capabilities, namespaces et isolation (Linux & réseau) : Durée : 4 h · Prérequis : module 1, droits sudo sur une VM de test.", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Privilèges, capabilities, namespaces et isolation", "description": "Module 2 : Privilèges, capabilities, namespaces et isolation (Linux & réseau) : La sécurité locale sur Linux ne se résume pas à « root ou pas root ». Les…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : Privilèges, capabilities, namespaces et isolation", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,181 +46,278 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="#26-quiz">2.6 Quiz</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Privilèges, capabilities, namespaces et isolation</span></p>
-<h1 id="module-2-privileges-capabilities-namespaces-et-isolation">Module 2 : Privilèges, capabilities, namespaces et isolation</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="#26-quiz">2.6 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Privilèges, capabilities, namespaces et isolation</span></p>
+    <h1>Module 2 : Privilèges, capabilities, namespaces et isolation</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>La sécurité locale sur Linux ne se résume pas à « root ou pas root ». Les privilèges sont découpés en droits fins, les processus peuvent être confinés dans des vues privées du système, et leurs ressources peuvent être comptées et plafonnées. Ce chapitre montre comment cartographier ce qu'un processus voit, ce qu'il peut faire et ce qu'il peut consommer, puis comment réduire chacun de ces trois périmètres sans casser le service.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : le privilège se mesure sur trois axes complémentaires : ce que le processus peut faire (UID, capabilities, LSM, seccomp), ce qu'il voit (namespaces) et ce qu'il consomme (cgroups). Un conteneur n'est pas une machine virtuelle : c'est un processus isolé, et son isolation vaut ce que valent ses réglages.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-privileges-namespaces.svg" alt="Carte du chapitre : Module 2 : Privilèges, capabilities, namespaces et isolation" loading="lazy"><figcaption>Carte du chapitre : Module 2 : Privilèges, capabilities, namespaces et isolation</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 Root n'est plus un booléen : UID, capabilities, LSM et seccomp</strong></li>
+<li><strong>2.2 sudo et délégation : donner juste ce qu'il faut</strong></li>
+<li><strong>2.3 Namespaces : une vue privée du système</strong></li>
+<li><strong>2.4 Cgroups v2 : compter et limiter les ressources</strong></li>
+<li><strong>2.5 Cartographier puis réduire les privilèges</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--21-root-nest-plus-un-booléen--uid-capabilities-lsm-et-seccomp">2.1 Root n'est plus un booléen : UID, capabilities, LSM et seccomp</h3>
+<p>L'UID 0 contourne de nombreuses vérifications de permissions, mais les opérations sensibles sont contrôlées par des <strong>capabilities</strong>, unités de privilège attachées à un processus ou à un binaire. <code>CAP_NET_BIND_SERVICE</code> autorise l'écoute sous le port 1024, <code>CAP_NET_RAW</code> ouvre les sockets brutes nécessaires à <code>ping</code> ou <code>tcpdump</code>, <code>CAP_SYS_PTRACE</code> permet d'inspecter d'autres processus, et <code>CAP_SYS_ADMIN</code> regroupe tant de pouvoirs qu'il équivaut presque à root. Un processus root possède normalement toutes les capabilities de son espace de noms ; un processus non root n'en a aucune par défaut, sauf via <code>setcap</code> sur son binaire ou héritage.</p>
+<p>Un processus manipule plusieurs ensembles : <strong>permitted</strong> (ce qu'il peut activer), <strong>effective</strong> (ce qui est vérifié à chaque appel), <strong>inheritable</strong> (ce qui traverse <code>execve</code>), <strong>bounding</strong> (plafond jamais regagné) et <strong>ambient</strong> (conservé par un exécutable non privilégié). <code>capsh --print</code>, <code>getpcaps $$</code> et <code>/proc/&lt;pid&gt;/status</code> montrent ces ensembles. Donner <code>CAP_NET_BIND_SERVICE</code> à un serveur qui écoute sur 443 évite de le lancer en root ou de le marquer setuid. À l'inverse, un binaire setuid-root qui n'a besoin que d'une capability doit être converti.</p>
+<p>Les <strong>LSM</strong> (Linux Security Modules), comme SELinux ou AppArmor, ajoutent une politique obligatoire au-dessus des permissions POSIX : un fichier en <code>rwx</code> correct peut être refusé si le profil ou le contexte l'interdit. <strong>seccomp</strong> filtre les appels système avant leur exécution : il peut renvoyer <code>EPERM</code>, <code>ENOSYS</code> ou tuer le processus. Un échec sans message applicatif clair vient parfois d'un filtre seccomp ou d'un LSM ; <code>dmesg</code>, les journaux d'audit et <code>strace</code> permettent de le confirmer. Vérifiez l'état des LSM (<code>/sys/kernel/security/lsm</code>, <code>getenforce</code>, <code>aa-status</code>) avant d'accuser les permissions.</p>
+<h3 id="module-02--22-sudo-et-délégation--donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu'il faut</h3>
+<p><code>/etc/sudoers</code> et <code>/etc/sudoers.d/*</code> définissent qui peut exécuter quoi, en tant que qui. Une règle <code>NOPASSWD: ALL</code> est une clé root permanente ; une règle ciblée comme l'autorisation de redémarrer un service précis est un contrat vérifiable. <code>visudo -c</code> contrôle la syntaxe, <code>sudo -l -U &lt;utilisateur&gt;</code> affiche les droits effectifs, et <code>journalctl -u sudo</code> ou les journaux d'audit montrent les usages. Les fichiers inclus doivent être en mode <code>0440</code>, appartenir à root et ne pas contenir de point dans leur nom.</p>
+<p>Les pièges de correspondance sont nombreux. sudo retient la première règle qui correspond ; un joker trop large (<code>/usr/bin/systemctl *</code>) autorise aussi des sous-commandes qui écrivent des fichiers ou modifient des propriétés, ce qui peut revenir à root. Un éditeur ou un pager autorisé permet souvent de s'échapper vers un shell (<code>:!sh</code>), et <code>find -exec</code> réexécute une commande arbitraire. <code>Defaults env_reset</code> et <code>secure_path</code> limitent l'influence d'un <code>PATH</code> contrôlé par l'appelant. Pour un droit réseau ciblé, une capability sur un binaire dédié est parfois plus sûre qu'une règle sudo sur un outil polyvalent.</p>
+<p>La délégation doit aussi couvrir les comptes de service, les clés SSH et les fichiers de configuration. <code>authorized_keys</code> avec <code>command=</code> et <code>from=</code> restreint l'usage d'une clé ; les comptes sans mot de passe mais avec des clés doivent être inventoriés ; les droits d'écriture sur un fichier lu par un service privilégié sont équivalents à un privilège. Cartographier les privilèges consiste à lister les règles sudo, les binaires setuid, les capabilities, les unités systemd privilégiées, les tâches cron et les timers, puis à demander pour chacun : est-ce nécessaire, et qui peut modifier la cible ?</p>
+<h3 id="module-02--23-namespaces--une-vue-privée-du-système">2.3 Namespaces : une vue privée du système</h3>
+<p>Un <strong>namespace</strong> isole une ressource globale : montages (<code>mnt</code>), identifiants de processus (<code>pid</code>), réseau (<code>net</code>), utilisateurs (<code>user</code>), IPC, nom d'hôte (<code>uts</code>), vue des cgroups ou horloges. Un processus dans un namespace PID voit son premier processus comme PID 1 et ne voit pas les autres ; dans un namespace réseau, il possède ses interfaces, routes, ports et règles. Les commandes <code>unshare</code> créent ces vues, <code>nsenter</code> entre dans celles d'un processus existant, et <code>ip netns</code> gère les namespaces réseau nommés. Un conteneur n'est rien d'autre qu'un ou quelques processus avec des namespaces, des cgroups, des capabilities réduites et un système de fichiers racine.</p>
+<p>Le <strong>namespace utilisateur</strong> est particulièrement utile : il permet à un utilisateur non privilégié d'être root à l'intérieur de sa vue, avec une table de correspondance <code>/proc/&lt;pid&gt;/uid_map</code> du type <code>0 1000 1</code> (UID 0 interne mappé sur UID 1000 hôte). Les capabilities obtenues ne valent que dans ce namespace et ne permettent pas de monter n'importe quoi sur l'hôte. Un namespace réseau neuf n'a qu'une interface <code>lo</code> désactivée : sans <code>ip link set lo up</code>, même <code>127.0.0.1</code> ne répond pas. Un conteneur <code>--privileged</code>, <code>--pid=host</code> ou <code>--network=host</code> supprime une partie de ces barrières et doit être justifié.</p>
+<p>Les namespaces isolent <strong>ce que le processus voit</strong>, pas ce qu'il consomme. Deux pièges fréquents : croire qu'un namespace réseau isole aussi les fichiers ou les droits, et oublier que les montages peuvent se propager entre namespaces en mode <code>shared</code>. <code>nsenter -t &lt;pid&gt; -n -m -u -i -p</code> est l'outil de diagnostic idéal pour entrer dans la vue d'un conteneur ou d'un service et comparer avec l'hôte. <code>readlink /proc/&lt;pid&gt;/ns/net</code> et les inodes associés permettent d'identifier deux processus qui partagent le même namespace réseau.</p>
+<h3 id="module-02--24-cgroups-v2--compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</h3>
+<p>Les <strong>cgroups</strong> (control groups) organisent les processus en hiérarchie et appliquent des contrôleurs : CPU, mémoire, E/S, nombre de tâches, hugetlb, périphériques. Là où le namespace décrit une vue, le cgroup décrit un budget. systemd place chaque service dans un cgroup sous <code>/sys/fs/cgroup/system.slice/</code>, ce qui rend <code>MemoryMax=</code>, <code>MemoryHigh=</code>, <code>CPUQuota=</code>, <code>TasksMax=</code> et <code>IOWeight=</code> directement observables. En cgroup v2, <code>memory.max</code> et <code>memory.current</code> sont en octets, <code>cpu.max</code> s'écrit <code>quota période</code> (<code>50000 100000</code> donne 0,5 cœur), et <code>memory.events</code> compte les dépassements et les tués par OOM.</p>
+<p>Un cgroup ne peut pas contenir de processus internes tout en servant de parent avec contrôleurs : c'est la règle du « no internal processes ». Vérifiez <code>cgroup.controllers</code> et <code>cgroup.subtree_control</code> avant de créer des sous-cgroupes. La comptabilité est aussi précieuse que la limite : <code>systemd-cgls</code>, <code>systemd-cgtop</code>, <code>memory.current</code>, <code>memory.pressure</code> et <code>cpu.pressure</code> montrent la consommation et la contention. Une pression <code>some</code> élevée signale qu'un processus attend une ressource, même si la limite n'est pas encore atteinte ; <code>memory.pressure</code> expose <code>some</code> et <code>full</code> sur plusieurs fenêtres.</p>
+<p>Les pièges sont de confondre isolation et limitation, de fixer <code>MemoryMax</code> trop bas et de provoquer des <code>OOMKill</code> avant l'épuisement de l'hôte, ou de croire qu'un processus qui double-forke sort du cgroup. <code>KillMode=</code>, les scopes transitoires (<code>systemd-run --scope</code>) et la surveillance de <code>memory.events</code> permettent de garder le contrôle. Pour dimensionner une limite mémoire, mesurez le RSS sous charge représentative, ajoutez le cache et les tampons, puis laissez une marge ; <code>MemoryHigh</code> déclenche la réclamation avant que <code>MemoryMax</code> ne tue brutalement.</p>
+<h3 id="module-02--25-cartographier-puis-réduire-les-privilèges">2.5 Cartographier puis réduire les privilèges</h3>
+<p>La méthode tient en cinq questions pour un processus donné : quels UID et GID voit-il, quelles capabilities exerce-t-il, dans quels namespaces vit-il, à quel cgroup appartient-il, et quels contrôles LSM ou seccomp peuvent encore le bloquer ? Les commandes <code>id</code>, <code>capsh --print</code>, <code>getpcaps</code>, <code>ls -l /proc/&lt;pid&gt;/ns</code>, <code>cat /proc/&lt;pid&gt;/cgroup</code>, <code>systemctl status</code> et les journaux d'audit répondent à ces questions. On découvre souvent qu'un service tourne en root avec des capabilities inutiles, un namespace réseau partagé et aucune limite de mémoire.</p>
+<p>Réduire consiste ensuite à appliquer le moindre privilège par étapes : créer un utilisateur dédié, retirer les capabilities, poser <code>NoNewPrivileges=yes</code>, restreindre les appels système via seccomp, ajouter un profil AppArmor ou SELinux, isoler les namespaces nécessaires et plafonner les ressources. Chaque changement doit être testé et mesuré, car un filtre trop strict casse le service sans toujours produire un message clair. Gardez une trace de l'état initial et de l'état final pour pouvoir comparer et revenir en arrière.</p>
+<table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Question à laquelle il répond</th>
+<th>Exemple concret</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UID/GID</td>
+<td>Sous quelle identité le processus agit-il ?</td>
+<td><code>User=app</code> dans l'unité</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td>Quels pouvoirs noyau garde-t-il ?</td>
+<td><code>CapabilityBoundingSet=</code> vide</td>
+</tr>
+<tr>
+<td>Namespaces</td>
+<td>Que voit-il du système ?</td>
+<td><code>PrivateTmp=yes</code>, <code>ProtectHome=yes</code></td>
+</tr>
+<tr>
+<td>Cgroup</td>
+<td>Combien peut-il consommer ?</td>
+<td><code>MemoryMax=512M</code>, <code>CPUQuota=50%</code></td>
+</tr>
+<tr>
+<td>LSM/seccomp</td>
+<td>Quels appels ou chemins sont refusés ?</td>
+<td><code>SystemCallFilter=@system-service</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre le modèle de privilèges Linux : UID/GID, <code>sudo</code>, capabilities, LSM et seccomp.</li>
+<li>Créer et inspecter des namespaces de montage, PID, réseau, utilisateur et cgroup.</li>
+<li>Expliquer comment <code>systemd</code>, Docker, containerd et Kubernetes composent ces briques.</li>
+<li>Réduire les privilèges d'un processus et vérifier ce qu'il peut réellement faire.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.5 Atelier pratique : cartographier et réduire les privilèges</strong> — lancer un processus isolé, l'inspecter et vérifier ce qu'il peut faire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>CAP_SYS_ADMIN</code> est-il considéré comme dangereux ? Que peut faire un processus qui la possède ?</li>
+<li>Quelle différence entre un namespace et un cgroup ?</li>
+<li>Pourquoi <code>NoNewPrivileges=yes</code> complète-t-il <code>CapabilityBoundingSet=</code> ?</li>
+<li>Comment un conteneur peut-il avoir l'air d'avoir un root interne sans être root sur l'hôte ?</li>
+<li>Quels journaux et commandes utiliseriez-vous si AppArmor ou seccomp bloque silencieusement une opération ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Elle couvre l'administration système : montages, namespaces, chargement de modules, réglages noyau, BPF, etc. Un processus qui la possède peut souvent escalader jusqu'à root complet.</li>
+<li>Le namespace isole la <em>visibilité</em> des ressources (montages, processus, réseau, UID) ; le cgroup organise les processus pour <em>compter et limiter</em> leur consommation (CPU, mémoire, I/O, PID).</li>
+<li>Même sans capability, un processus pourrait exécuter un binaire setuid ou file-capability pour regagner des privilèges. <code>NoNewPrivileges=yes</code> empêche cette escalade.</li>
+<li>Un namespace utilisateur mappe un UID non privilégié de l'hôte (par exemple 1000) sur l'UID 0 à l'intérieur du namespace ; les opérations sensibles restent limitées par le noyau et les capacités disponibles dans ce namespace.</li>
+<li><code>dmesg</code>, <code>journalctl -k</code>, les logs d'audit (<code>ausearch -m avc</code> pour SELinux), <code>strace -f -e trace=...</code> et les événements <code>seccomp</code> via <code>audit</code>/journal ; vérifiez aussi <code>SystemCallFilter=</code> et les profils LSM.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>UID, capabilities, seccomp et LSM</strong> sont des couches complémentaires : root n'est pas un interrupteur unique.</li>
+<li><strong>Namespaces = visibilité</strong>, <strong>cgroups = consommation</strong> ; les conteneurs combinent les deux avec un système de fichiers racine.</li>
+<li><strong>Réduire un service</strong>, c'est mesurer ce qu'il utilise puis interdire le reste, avec des preuves avant/après.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre le modèle de privilèges Linux : UID/GID, <code>sudo</code>, capabilities, LSM et seccomp.</li>
@@ -229,10 +327,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 1, droits <code>sudo</code> sur une VM de test.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
+<h4 id="module-02--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : module 1, accès <code>sudo</code> sur une VM jetable et notions de processus et de système de fichiers.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -272,8 +370,8 @@
 <td>Un joker ou un binaire éditable peut équivaloir à un accès root complet.</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-controles-successifs-et-isolation">Schéma : contrôles successifs et isolation</h3>
+</table>
+<h4 id="module-02--detail--schéma--contrôles-successifs-et-isolation">Schéma : contrôles successifs et isolation</h4>
 <pre><code class="language-text">identite (UID/GID) --&gt; capabilities --&gt; LSM --&gt; seccomp --&gt; appel systeme
                          |               |          |
                     permitted/effective  politique  filtre
@@ -282,7 +380,7 @@ processus --&gt; namespaces (ce qu'il voit : mnt, pid, net, user, ...)
           --&gt; cgroup (ce qu'il consomme : cpu, memoire, io, pids)
           --&gt; conteneur = processus + racine + isolation + limites
 </code></pre>
-<h3 id="lecture-pas-a-pas-cartographier-puis-reduire">Lecture pas à pas : cartographier puis réduire</h3>
+<h4 id="module-02--detail--lecture-pas-à-pas--cartographier-puis-réduire">Lecture pas à pas : cartographier puis réduire</h4>
 <ol>
 <li>Lancez <code>id</code>, <code>capsh --print</code> et <code>getpcaps $$</code> : distinguez les capabilities effectives de celles seulement permises.</li>
 <li>Testez <code>unshare --user --map-root-user id</code> puis lisez <code>/proc/self/uid_map</code> : le <code>0</code> interne doit correspondre à votre UID réel sur l'hôte.</li>
@@ -294,7 +392,7 @@ processus --&gt; namespaces (ce qu'il voit : mnt, pid, net, user, ...)
 <p>Sur Linux, root n'est pas un simple booléen : c'est un UID avec des <strong>capabilities</strong> qui découpent ses pouvoirs (administrer le réseau, monter un système de fichiers, tracer un processus, etc.). Un processus peut être root sans posséder toutes les capabilities, et un processus non root peut en recevoir certaines. Les <strong>LSM</strong> (SELinux, AppArmor) ajoutent une politique obligatoire par dessus les permissions classiques. Réduire les privilèges consiste donc à baisser les UID, retirer les capabilities inutiles, restreindre <code>sudo</code> à des commandes précises et appliquer un profil LSM.</p>
 <p>Un <strong>namespace</strong> isole ce qu'un processus voit : PID, réseau, montages, noms d'hôtes, IPC, utilisateurs. Un <strong>cgroup</strong> contrôle ce qu'il consomme : CPU, mémoire, I/O, nombre de processus. Les deux sont complémentaires et souvent confondus : un conteneur est un processus avec des namespaces, des cgroups, un système de fichiers et des capabilities limitées, pas une machine virtuelle. Les <strong>user namespaces</strong> permettent même de mapper un UID non privilégié de l'hôte vers root à l'intérieur du namespace, ce qui réduit le risque mais ne supprime pas les surfaces d'attaque du noyau.</p>
 <p><code>sudo</code> et la délégation doivent être pensés comme des contrats : qui peut lancer quoi, sous quelle identité, avec quelles variables d'environnement et quels fichiers ? Une règle <code>NOPASSWD: ALL</code> ou un binaire modifiable par l'utilisateur annulent la protection. Le module montre comment cartographier les privilèges réels d'un processus, d'un conteneur ou d'un utilisateur, puis comment les réduire sans casser le service.</p>
-<h2 id="21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n'est plus un booléen : UID, capabilities et LSM</h2>
+<h3 id="module-02--detail--21-root-nest-plus-un-booléen--uid-capabilities-et-lsm">2.1 Root n'est plus un booléen : UID, capabilities et LSM</h3>
 <p>Sur Linux, l'UID 0 contourne de nombreuses vérifications de permissions, mais les opérations sensibles sont découpées en <strong>capabilities</strong>. <code>CAP_NET_BIND_SERVICE</code> permet d'écouter sous le port 1024, <code>CAP_NET_RAW</code> d'ouvrir une socket brute (ping, tcpdump), <code>CAP_SYS_ADMIN</code> ouvre presque tout (montages, namespaces, administration système), <code>CAP_SYS_PTRACE</code> permet de lire la mémoire d'autres processus. Un processus root possède toutes les capabilities de son espace de noms ; un processus non root n'en possède aucune par défaut, sauf celles attachées à son binaire (<code>setcap</code>) ou héritées.</p>
 <pre><code class="language-bash">id
 capsh --print
@@ -308,19 +406,19 @@ getenforce 2&gt;/dev/null || aa-status 2&gt;/dev/null | head
 dmesg | grep -iE 'avc: denied|apparmor=&quot;DENIED&quot;' | tail -20
 </code></pre>
 <p><code>seccomp</code> filtre les appels système ; un profil peut interdire <code>mount</code>, <code>ptrace</code>, <code>bpf</code>, <code>kexec_load</code> ou limiter les arguments. Docker et systemd l'utilisent (<code>SystemCallFilter=</code>). Un binaire bloqué par seccomp reçoit souvent <code>EPERM</code> ou <code>SIGSYS</code> sans message applicatif clair : <code>strace</code> et les logs d'audit permettent de le confirmer.</p>
-<h3 id="211-ensembles-de-capabilities-et-portee-dun-filtre-seccomp">2.1.1 Ensembles de capabilities et portée d'un filtre seccomp</h3>
+<h4 id="module-02--detail--211-ensembles-de-capabilities-et-portée-dun-filtre-seccomp">2.1.1 Ensembles de capabilities et portée d'un filtre seccomp</h4>
 <p>Chaque processus manipule cinq ensembles : <strong>permitted</strong> (ce qu'il peut activer), <strong>effective</strong> (ce qui est vérifié à chaque appel), <strong>inheritable</strong> (ce qui traverse un <code>execve</code>), <strong>bounding</strong> (plafond jamais regagné) et <strong>ambient</strong> (conservé par un exécutable non privilégié). À l'exécution, le noyau combine ces ensembles avec les file capabilities en attribut étendu. Un serveur sur le port 443 sans root n'a pas besoin de setuid : <code>setcap cap_net_bind_service=+ep /usr/local/bin/srv</code> lui donne uniquement ce droit, et <code>CapabilityBoundingSet=</code> plafonne le reste. <code>capsh --decode=0000000000000400</code> décode les masques de <code>/proc/&lt;pid&gt;/status</code>.</p>
 <p>Un filtre <strong>seccomp</strong> est un programme BPF attaché au processus, hérité par <code>fork()</code> et conservé à travers <code>execve()</code> selon l'option. Le mode <code>filter</code> renvoie <code>EPERM</code>, <code>ENOSYS</code> ou tue le processus (<code>SECCOMP_RET_KILL_PROCESS</code>), tandis que <code>strict</code> n'autorise que quatre appels. Le filtre s'applique avant l'appel système : bloquer <code>openat</code> casse une application même avec des permissions POSIX correctes, d'où un durcissement par étapes (<code>@system-service</code>, puis exclusion ciblée) testé dans les logs.</p>
-<h2 id="22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 <code>sudo</code> et délégation : donner juste ce qu'il faut</h2>
+<h3 id="module-02--detail--22-sudo-et-délégation--donner-juste-ce-quil-faut">2.2 <code>sudo</code> et délégation : donner juste ce qu'il faut</h3>
 <p><code>/etc/sudoers</code> et <code>/etc/sudoers.d/*</code> définissent qui peut exécuter quoi, en tant que qui. Une règle <code>user ALL=(ALL) NOPASSWD: ALL</code> est une clé root permanente. Préférez des commandes précises, sans édition de shell, et vérifiez toujours la syntaxe avec <code>visudo -c</code>.</p>
 <pre><code class="language-bash">sudo visudo -c
 sudo -l -U deploy
 sudo -u app id
 </code></pre>
 <p>Une règle <code>deploy ALL=(root) /usr/bin/systemctl restart mon-app.service</code> autorise uniquement ce redémarrage. Attention aux commandes qui lancent un shell ou un éditeur (<code>vim</code>, <code>less</code>, <code>find -exec</code>) : elles permettent souvent de s'échapper. Pour donner un droit réseau ciblé, une capability sur un binaire dédié peut être plus sûre qu'une règle sudo large.</p>
-<h3 id="221-mecanique-de-sudo-et-pieges-de-correspondance">2.2.1 Mécanique de sudo et pièges de correspondance</h3>
+<h4 id="module-02--detail--221-mécanique-de-sudo-et-pièges-de-correspondance">2.2.1 Mécanique de sudo et pièges de correspondance</h4>
 <p><code>sudo</code> retient la première règle correspondante ; les fichiers <code>/etc/sudoers.d/</code> inclus par <code>#includedir</code> doivent être en mode <code>0440</code> et sans point dans leur nom. <code>Defaults env_reset</code> et <code>secure_path</code> empêchent un <code>PATH</code> contrôlé par l'appelant de substituer un binaire. Un wildcard (<code>/usr/bin/systemctl *</code>) correspond aussi aux arguments : <code>systemctl edit</code>, <code>link</code> ou <code>set-property</code> peuvent écrire un fichier ou modifier des limites, donc équivaloir à root. Un éditeur ou un pager s'échappe par <code>:!sh</code>, un <code>find -exec</code> réexécute une commande arbitraire. <code>sudo -l -U &lt;user&gt;</code> et <code>journalctl -u sudo</code> donnent la carte réelle des privilèges ; <code>-k</code> invalide le timestamp mémorisé.</p>
-<h2 id="23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</h2>
+<h3 id="module-02--detail--23-namespaces--une-vue-privée-du-système">2.3 Namespaces : une vue privée du système</h3>
 <p>Un <strong>namespace</strong> isole une ressource globale du noyau. Les plus utilisés :</p>
 <ul>
 <li><code>mnt</code> : points de montage et racine du système de fichiers ;</li>
@@ -336,10 +434,10 @@ sudo unshare --net -- ip link
 </code></pre>
 <p><code>unshare --user --map-root-user</code> crée un namespace utilisateur où l'appelant est root virtuel ; il faut que <code>kernel.unprivileged_userns_clone=1</code> soit actif (ou la politique équivalente de la distribution). Sans namespace utilisateur, il faut les privilèges réels. <code>nsenter -t &lt;pid&gt; -n -m -u -i -p</code> entre dans les namespaces d'un conteneur ou d'un processus ; avec <code>-n</code>, <code>ip addr</code> montre une autre pile réseau que celle de votre shell.</p>
 <p>Pour les conteneurs, le runtime crée un espace root (overlayfs, bind mounts), un namespace PID, un namespace réseau avec <code>veth</code>, un cgroup et un profil seccomp/AppArmor. <code>podman unshare</code> ou <code>docker run --rm --privileged</code> modifient ces règles ; en production, refusez <code>--privileged</code>, <code>--pid=host</code>, <code>--network=host</code> sans justification.</p>
-<h3 id="231-ce-que-voit-reellement-un-processus-isole">2.3.1 Ce que voit réellement un processus isolé</h3>
+<h4 id="module-02--detail--231-ce-que-voit-réellement-un-processus-isolé">2.3.1 Ce que voit réellement un processus isolé</h4>
 <p><code>ip netns add</code> crée un namespace réseau et le conserve par un montage sous <code>/var/run/netns/&lt;nom&gt;</code> ; <code>ip netns exec</code> et <code>nsenter -n</code> le retrouvent ainsi, et <code>ip netns del</code> supprime le montage. Un namespace réseau neuf n'a qu'une <code>lo</code> <code>DOWN</code> : sans <code>ip link set lo up</code>, même <code>127.0.0.1</code> ne répond pas. Déplacer une extrémité <code>veth</code> par <code>ip link set &lt;nom&gt; netns &lt;cible&gt;</code> la fait disparaître de la source et change son <code>ifindex</code> vu dans la cible.</p>
 <p>Dans un namespace utilisateur, <code>/proc/self/uid_map</code> s'écrit <code>ID_interne ID_externe longueur</code> : <code>0 1000 1</code> mappe l'UID 0 interne sur l'UID 1000 de l'hôte. Sans <code>newuidmap</code> ni plage subordonnée dans <code>/etc/subuid</code>, un utilisateur non privilégié ne mappe que son propre UID, et les capabilities obtenues ne valent que pour ce namespace (pas de montage arbitraire de l'hôte ni de modules noyau). Les montages se propagent en mode <code>shared</code>, <code>slave</code> ou <code>private</code> : un montage dans un namespace <code>shared</code> peut fuiter chez ses pairs lors d'un <code>pivot_root</code> de conteneur.</p>
-<h2 id="24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</h2>
+<h3 id="module-02--detail--24-cgroups-v2--compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</h3>
 <p>Les <strong>cgroups</strong> organisent les processus en hiérarchie et appliquent des contrôleurs : CPU, mémoire, I/O, PID, hugetlb, devices. Pour l'isolation, un namespace décrit <em>ce que le processus voit</em> ; un cgroup décrit <em>ce qu'il peut consommer</em>. <code>systemd</code> place chaque service dans un cgroup (<code>/sys/fs/cgroup/system.slice/&lt;unité&gt;.service</code>), ce qui permet <code>MemoryMax=</code>, <code>CPUQuota=</code>, <code>TasksMax=</code>, <code>IOWeight=</code>.</p>
 <pre><code class="language-bash">stat -fc %T /sys/fs/cgroup
 systemd-cgls --no-pager | head -40
@@ -347,10 +445,10 @@ systemctl status mon-app.service --no-pager | head -20
 cat /sys/fs/cgroup/system.slice/mon-app.service/memory.current
 </code></pre>
 <p>Les contrôleurs ne sont disponibles pour les enfants que si le parent les a activés dans <code>cgroup.subtree_control</code>. Un cgroup ne peut pas contenir de processus internes et être en même temps parent d'enfants avec contrôleurs : c'est la règle « no internal processes ». En cas de doute, vérifiez <code>cgroup.controllers</code> et <code>cgroup.subtree_control</code> avant de créer des sous-cgroupes. Le module Mémoire &amp; cgroups du portail approfondit le contrôleur mémoire, PSI et l'OOM ; ici, retenez que l'isolation réelle combine namespaces, cgroups, capabilities, seccomp et LSM.</p>
-<h3 id="241-lire-les-fichiers-cgroup-v2-et-calculer-une-limite">2.4.1 Lire les fichiers cgroup v2 et calculer une limite</h3>
+<h4 id="module-02--detail--241-lire-les-fichiers-cgroup-v2-et-calculer-une-limite">2.4.1 Lire les fichiers cgroup v2 et calculer une limite</h4>
 <p>En v2, <code>memory.max</code> et <code>memory.current</code> sont en octets, <code>memory.events</code> compte <code>oom_kill</code> et <code>high</code>, <code>pids.max</code> borne les tâches, et <code>cpu.max</code> s'écrit <code>quota période</code> : <code>50000 100000</code> autorise 50 ms de CPU par tranche de 100 ms, soit 0,5 cœur. <code>cpu.weight</code> règle le partage relatif et <code>io.max</code> le débit/IOPS par périphérique. <code>memory.pressure</code> et <code>cpu.pressure</code> exposent <code>some</code> et <code>full</code> sur 10/60/300 s : une pression <code>some</code> élevée signale une contention sans limite forcément atteinte.</p>
 <p>Un cgroup est aussi une unité de comptabilité : <code>systemd</code> construit une hiérarchie <code>slice → scope/service</code> (<code>CPUAccounting=</code>, <code>MemoryAccounting=</code>, <code>IOAccounting=</code>). Un processus qui double-forke hors de son cgroup n'est plus compté, d'où <code>KillMode=</code> et les scopes transitoires (<code>systemd-run --scope</code>). Pour dimensionner <code>MemoryMax</code>, prenez le RSS sous charge, ajoutez cache de pages et tampons, puis laissez une marge ; <code>MemoryHigh</code> déclenche la réclamation avant que <code>MemoryMax</code> ne provoque l'OOM.</p>
-<h2 id="25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</h2>
+<h3 id="module-02--detail--25-atelier-pratique--cartographier-et-réduire-les-privilèges">2.5 Atelier pratique : cartographier et réduire les privilèges</h3>
 <p><strong>Objectif</strong> : lancer un processus isolé, l'inspecter et vérifier ce qu'il peut faire.</p>
 <ol>
 <li>Créez un namespace utilisateur et vérifiez votre identité vue de l'intérieur :</li>
@@ -387,7 +485,7 @@ getpcaps $(systemctl show -p MainPID --value mon-app.service)
 </li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous savez expliquer la différence entre UID, capability et LSM ; vous avez créé au moins trois types de namespaces ; vous savez lire les capabilities effectives d'un processus et justifier chaque directive d'isolation activée.</p>
-<h2 id="26-quiz">2.6 Quiz</h2>
+<h3 id="module-02--detail--26-quiz">2.6 Quiz</h3>
 <ol>
 <li>Pourquoi <code>CAP_SYS_ADMIN</code> est-il considéré comme dangereux ? Que peut faire un processus qui la possède ?</li>
 <li>Quelle différence entre un namespace et un cgroup ?</li>
@@ -395,17 +493,15 @@ getpcaps $(systemctl show -p MainPID --value mon-app.service)
 <li>Comment un conteneur peut-il avoir l'air d'avoir un root interne sans être root sur l'hôte ?</li>
 <li>Quels journaux et commandes utiliseriez-vous si AppArmor ou seccomp bloque silencieusement une opération ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Elle couvre l'administration système : montages, namespaces, chargement de modules, réglages noyau, BPF, etc. Un processus qui la possède peut souvent escalader jusqu'à root complet.
-2. Le namespace isole la *visibilité* des ressources (montages, processus, réseau, UID) ; le cgroup organise les processus pour *compter et limiter* leur consommation (CPU, mémoire, I/O, PID).
-3. Même sans capability, un processus pourrait exécuter un binaire setuid ou file-capability pour regagner des privilèges. `NoNewPrivileges=yes` empêche cette escalade.
-4. Un namespace utilisateur mappe un UID non privilégié de l'hôte (par exemple 1000) sur l'UID 0 à l'intérieur du namespace ; les opérations sensibles restent limitées par le noyau et les capacités disponibles dans ce namespace.
-5. `dmesg`, `journalctl -k`, les logs d'audit (`ausearch -m avc` pour SELinux), `strace -f -e trace=...` et les événements `seccomp` via `audit`/journal ; vérifiez aussi `SystemCallFilter=` et les profils LSM.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Elle couvre l'administration système : montages, namespaces, chargement de modules, réglages noyau, BPF, etc. Un processus qui la possède peut souvent escalader jusqu'à root complet.</li>
+<li>Le namespace isole la <em>visibilité</em> des ressources (montages, processus, réseau, UID) ; le cgroup organise les processus pour <em>compter et limiter</em> leur consommation (CPU, mémoire, I/O, PID).</li>
+<li>Même sans capability, un processus pourrait exécuter un binaire setuid ou file-capability pour regagner des privilèges. <code>NoNewPrivileges=yes</code> empêche cette escalade.</li>
+<li>Un namespace utilisateur mappe un UID non privilégié de l'hôte (par exemple 1000) sur l'UID 0 à l'intérieur du namespace ; les opérations sensibles restent limitées par le noyau et les capacités disponibles dans ce namespace.</li>
+<li><code>dmesg</code>, <code>journalctl -k</code>, les logs d'audit (<code>ausearch -m avc</code> pour SELinux), <code>strace -f -e trace=...</code> et les événements <code>seccomp</code> via <code>audit</code>/journal ; vérifiez aussi <code>SystemCallFilter=</code> et les profils LSM.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -413,8 +509,8 @@ getpcaps $(systemctl show -p MainPID --value mon-app.service)
 <li><strong>Namespaces = visibilité</strong>, <strong>cgroups = consommation</strong> ; les conteneurs combinent les deux avec un système de fichiers racine.</li>
 <li><strong>Réduire un service</strong>, c'est mesurer ce qu'il utilise puis interdire le reste, avec des preuves avant/après.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fichiers, permissions, processus et systemd</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Stockage, systèmes de fichiers et I/O →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fichiers, permissions, processus et systemd</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Stockage, systèmes de fichiers et I/O →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

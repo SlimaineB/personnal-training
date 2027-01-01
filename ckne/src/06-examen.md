@@ -1,5 +1,27 @@
 # Examen final : Simulation CKNE
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+1. Expliquez pourquoi une adresse ClusterIP n'apparaît sur aucune interface et comment un paquet atteint un Pod backend.
+2. Une NetworkPolicy avec `policyTypes: [Ingress]` et aucune règle `ingress` est appliquée à un Pod. Décrivez précisément l'effet et une exception à vérifier côté kubelet.
+3. Pourquoi un Service headless est-il utile pour un StatefulSet ? Donnez le nom DNS d'un Pod `db-0` du Service `db` dans le namespace `data`.
+4. Un Pod doit joindre un partenaire externe qui n'accepte que l'IP `203.0.113.10`. Décrivez le mécanisme Kubernetes/CNI et les vérifications nécessaires.
+5. Quelles sont les différences entre le chiffrement WireGuard entre nœuds et mTLS entre charges ? Que manque-t-il à chacun ?
+6. Un `Gateway` HTTPS est `Programmed: True`, la route est `Accepted: True`, mais le client reçoit une erreur de certificat. Citez trois causes possibles et la commande de vérification.
+7. Pourquoi `ndots:5` peut-il ralentir les résolutions de noms externes ? Comment le constater sans modifier le cluster ?
+8. Que signifient `ResolvedRefs: False` et `Accepted: False` sur un HTTPRoute ? Donnez une cause pour chacun.
+9. Un Service a 3 EndpointSlices avec des adresses prêtes, mais le trafic échoue. Citez quatre vérifications au niveau du Service/datapath.
+10. Vous voyez des paquets visibles sur le veth côté hôte mais pas dans le namespace du Pod. Quelles causes suspectez-vous et comment confirmer ? Dans le namespace `ex1`, un Deployment `api` (image nginx, 2 réplicas, labels `app=api`) doit être joignable :
+
+## Parcours du chapitre
+
+- Partie 1 : Questions courtes (30 points, 3 points chacune)
+- Partie 2 : Exercices pratiques (40 points)
+- Partie 3 : Cas d'incident (30 points, 15 points chacun)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 2 h · **Barème** : 100 points · **Seuil de réussite** : 67/100 · **Documents autorisés** : documentation Kubernetes et CNI officielle uniquement, si votre contexte d'entraînement le permet ; en conditions réelles, vérifiez les règles de l'examen CKNE avant de vous y présenter.
 **Consignes** : répondez dans un fichier `reponses.md` ou directement dans votre terminal pour les exercices pratiques. Pour chaque tâche, indiquez les commandes exécutées, les observations et la conclusion. Ne modifiez pas les composants `kube-system` sans nécessité et sauvegardez les objets avant de les modifier.
 
@@ -64,3 +86,4 @@ Contexte : un Service LLM streamé est exposé par un Gateway. Le TTFB est parfo
 
 Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 </details>
+<!-- DETAIL:FIN -->

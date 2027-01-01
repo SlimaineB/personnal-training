@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : cks | CKS : Kubernetes Security Specialist</title>
+<meta name="description" content="Parcours de révision : cks (CKS : Kubernetes Security Specialist) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/cks/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : cks | CKS : Kubernetes Security Specialist">
+<meta property="og:description" content="Parcours de révision : cks (CKS : Kubernetes Security Specialist) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/cks/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : cks | CKS : Kubernetes Security Specialist">
+<meta name="twitter:description" content="Parcours de révision : cks (CKS : Kubernetes Security Specialist) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : cks", "description": "Parcours de révision : cks (CKS : Kubernetes Security Specialist) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…", "url": "https://slimaineb.github.io/personnal-training/cks/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : cks", "item": "https://slimaineb.github.io/personnal-training/cks/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : CKS, mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Cluster Setup</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Cluster Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : System Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Minimiser les vulnérabilités des microservices</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Monitoring, logging et sécurité runtime</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Simulation CKS</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : cks</span></p>
+    <h1>Parcours de révision : cks</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li>Cartographiez les chemins et les identités avant de cocher des ports : la surface utile est le produit de l'accès initial, de la latéralisation et de la persistance.</li>
+<li>Une NetworkPolicy n'existe que si le CNI l'applique ; partez d'un deny <code>Ingress</code> et <code>Egress</code>, rouvrez le DNS et les flux nécessaires, et bloquez la métadonnée cloud.</li>
+<li><code>401</code> est une authentification refusée, <code>403</code> une autorisation refusée, un message de validation est une admission refusée : corrigez la bonne couche.</li>
+<li>RBAC est additif : supprimez ou ajustez tous les chemins qui accordent un droit, et méfiez-vous de <code>create pods</code>, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code>.</li>
+<li>Désactivez l'automount inutile, donnez un ServiceAccount dédié par charge et des jetons projetés courts ; ne laissez jamais <code>system:masters</code> ou <code>admin.conf</code> circuler.</li>
+<li>Un namespace sans label PSA reste en <code>privileged</code> ; appliquez <code>restricted</code> après une phase <code>audit</code> et <code>warn</code>, en corrigeant les <code>securityContext</code> plutôt que le namespace entier.</li>
+<li>Un Secret est encodé en base64, pas chiffré : chiffrez etcd avec une clé protégée, restreignez <code>get secrets</code>, montez des volumes à permissions réduites et faites tourner les valeurs.</li>
+<li>Une image minimale non root se construit en multi-étapes et s'identifie par digest ; vérifiez la signature par identité et émetteur, pas avec une expression régulière qui accepte tout le monde.</li>
+<li>L'audit API voit les actions via l'apiserver, Falco voit les comportements dans les conteneurs : corrélez les deux, synchronisez les horloges et testez vos règles.</li>
+<li>En incident, préservez d'abord les preuves, isolez sans supprimer, révoquez les identités et reconstruisez depuis une source saine ; un Pod recréé sans rotation ni correction de la cause sera compromis à nouveau.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Ce condensé se travaille en deux à quatre heures, idéalement en quatre séances courtes avec un cluster de laboratoire sous la main. Voici une progression réaliste.</p>
+<table>
+<thead>
+<tr>
+<th>Séance</th>
+<th>Durée</th>
+<th>Contenu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>45 min</td>
+<td>Chapitres 1 et 2</td>
+<td>Un namespace en deny réseau, un kubelet sans port 10255, un Role minimal testé avec <code>auth can-i</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>45 min</td>
+<td>Chapitre 3</td>
+<td>Un Pod conforme à <code>restricted</code> avec <code>CapEff</code> vide, rootfs en lecture seule et seccomp actif</td>
+</tr>
+<tr>
+<td>3</td>
+<td>45 min</td>
+<td>Chapitres 4 et 5</td>
+<td>Une politique d'admission qui refuse une image non signée, un Secret chiffré au repos</td>
+</tr>
+<tr>
+<td>4</td>
+<td>30 à 60 min</td>
+<td>Chapitre 6</td>
+<td>Une action API retrouvée dans l'audit, un shell détecté par Falco, une preuve mise en quarantaine</td>
+</tr>
+</tbody>
+</table>
+<p>Méthode de révision active : pour chaque chapitre, relisez d'abord le bloc « À retenir », puis fermez le document et expliquez à voix haute les trois idées clés et leurs pièges. Ouvrez ensuite le cours complet uniquement pour les sections dont vous avez trébuché. Pour chaque contrôle, préparez un cas autorisé et un cas refusé : c'est le format attendu à l'examen pratique, où il faut agir vite et prouver que le résultat est correct. Terminez chaque séance par une question de diagnostic : « si ce Pod est compromis, que peut-il lire, joindre et exécuter ? ». Vos réponses indiquent les contrôles à renforcer en priorité : RBAC et jetons, réseau, secrets, rootfs et noyau, chaîne logistique, détection.</p>
+<p>Le jour de l'examen, gardez une routine : lire la consigne en entier, noter le namespace et le contexte courant, vérifier <code>kubectl config current-context</code>, sauvegarder avant de modifier un manifeste statique, tester après chaque changement, et ne jamais supprimer les preuves d'un incident. Les commandes de l'annexe D du cours complet et les corrigés de l'annexe E servent de filet de sécurité ; les liens « Approfondir » de chaque chapitre mènent directement aux sections correspondantes.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Cartographiez les chemins et les identités avant de cocher des ports : la surface utile es</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une NetworkPolicy n'existe que si le CNI l'applique ; partez d'un deny <code>Ingress</code> et `Egres</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong><code>401</code> est une authentification refusée, <code>403</code> une autorisation refusée, un message de vali</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>RBAC est additif : supprimez ou ajustez tous les chemins qui accordent un droit, et méfiez</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Désactivez l'automount inutile, donnez un ServiceAccount dédié par charge et des jetons pr</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un namespace sans label PSA reste en <code>privileged</code> ; appliquez <code>restricted</code> après une phase</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un Secret est encodé en base64, pas chiffré : chiffrez etcd avec une clé protégée, restrei</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une image minimale non root se construit en multi-étapes et s'identifie par digest ; vérif</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>L'audit API voit les actions via l'apiserver, Falco voit les comportements dans les conten</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : **En incident, préservez d'abord les preuves, isolez sans supprimer, révoquez les identités **.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP et de l&#x27;examen blanc</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

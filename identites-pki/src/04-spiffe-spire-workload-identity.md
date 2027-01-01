@@ -1,5 +1,103 @@
 # Module 4 : Identité de charge avec SPIFFE/SPIRE
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Les approches classiques d'identité de service échouent en production : l'adresse IP change avec les conteneurs et les migrations, le nom d'hôte ne prouve pas le processus, le compte partagé empêche toute attribution et le certificat manuel d'un an se retrouve dans une image ou sur un volume. **SPIFFE** (Secure Production Identity Framework for Everyone) est un standard ouvert qui définit des identifiants, des documents d'identité et une API de distribution pour les charges ; **SPIRE** est son implémentation de référence, composée d'un serveur, d'agents, d'attestateurs et d'entrées d'enregistrement. SPIRE délivre des identités, pas des secrets applicatifs : il répond à « qui parle ? », pas à « quel mot de passe utiliser ? ».
+
+## 2. L'intuition
+
+> **À retenir** : SPIFFE définit l'identité, SPIRE la délivre après attestation du nœud et de la charge. Un SPIFFE ID est stable, un SVID est court et renouvelable, un bundle est la clé de vérification. La révocation repose sur les TTL courts et la suppression des entrées, car un SVID déjà émis reste valide jusqu'à expiration ; l'autorisation métier reste une politique séparée.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Identité de charge avec SPIFFE/SPIRE](assets/parcours/04-spiffe-spire-workload-identity.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Pourquoi une identité de charge dédiée**
+- **4.2 Trust domains, identifiants, SVID et bundles**
+- **4.3 Architecture, attestation et entrées d'enregistrement**
+- **4.4 Cycle de vie, rotation, révocation et fédération**
+
+## 4. Le mécanisme réel
+
+### 4.1 Pourquoi une identité de charge dédiée
+
+Une identité de charge est l'identité cryptographique d'un processus ou d'un service, distincte de l'identité de l'utilisateur. Elle doit être stable et lisible, prouvée par une preuve courte et renouvelable, et liée à ce que la charge est réellement en train d'exécuter. Sans cela, un service compromis sur le même réseau peut usurper une adresse IP, et un Pare-feu par IP décrit une topologie plutôt qu'une identité. Le compte de service partagé, lui, rend la rotation globale et l'enquête impossibles : impossible de savoir qui a lu une table, et une fuite expose tous les services à la fois.
+
+La promesse de SPIFFE tient en trois propriétés : un identifiant stable (le SPIFFE ID), une preuve courte et renouvelable (le SVID), et une attestation continue par la plateforme. Le certificat **X.509-SVID** permet du mTLS entre services sans mot de passe ; le **JWT-SVID** couvre les appels HTTP, les proxys et les API qui valident un jeton, lorsque le mTLS de bout en bout n'est pas disponible. Dans les deux cas, l'autorisation reste une politique séparée : un SVID valide ne dit pas si le service peut lire la table des positions du desk actions. Un déploiement SPIFFE sans politiques d'autorisation par identité produit du mTLS décoratif.
+
+| Besoin | Approche classique | Avec SPIFFE/SPIRE |
+|---|---|---|
+| Service à service | Mot de passe partagé, IP, réseau de confiance | X.509-SVID en mTLS, autorisation sur le SPIFFE ID |
+| Pod Kubernetes | Jeton de ServiceAccount statique ou monté | Entrée liée au namespace et au ServiceAccount, SVID court |
+| Machine ou processus | Certificat manuel, clé SSH, compte local | Agent attesté, X.509-SVID renouvelé |
+| Appel à une API externe | Clé d'API statique | JWT-SVID court avec audience, ou fédération OIDC |
+| Multi-cloud | PKI et annuaires hétérogènes | Trust domain fédéré, identité portable |
+
+### 4.2 Trust domains, identifiants, SVID et bundles
+
+Un **trust domain** est un espace de noms de confiance, par exemple `hedgefund.prod` ou `hedgefund.staging`. Chaque domaine possède sa propre autorité d'émission ; par défaut, un service de production ne fait pas confiance à un service de staging, ce qui est volontaire. Pour coopérer, on fédère explicitement certains identifiants. Le **SPIFFE ID** est une URI de la forme `spiffe://<trust-domain>/<chemin>`, par exemple `spiffe://hedgefund.prod/payments/api`. Le chemin n'est pas un nom DNS : il doit être stable pendant la vie du service, ne pas contenir d'information sensible comme un numéro de compte ou un identifiant client, et ne pas inclure le numéro de Pod ou l'adresse IP, qui changent.
+
+Un identifiant par service et par environnement est la règle pratique. La hiérarchie du chemin peut refléter l'organisation (`/desk/equities/...`), mais l'autorisation doit rester explicite : le chemin ne doit pas être interprété comme une permission implicite. Le **SVID** (SPIFFE Verifiable Identity Document) est la preuve d'identité. Le X.509-SVID est un certificat émis par la CA du trust domain, portant le SPIFFE ID dans un SAN de type URI, avec une durée courte (par défaut une heure dans SPIRE, réglable par entrée) et des usages adaptés au mTLS. Les SAN DNS peuvent être ajoutés si un nom classique est nécessaire, mais l'identité SPIFFE est l'URI. Le JWT-SVID est un JWT signé par la clé du domaine : le claim `sub` porte le SPIFFE ID, `aud` l'audience attendue, `exp` l'expiration (par défaut cinq minutes) et `iat` l'émission. Il n'est pas chiffré : n'y mettez pas de données sensibles, et rappelez-vous qu'un JWT-SVID est un jeton porteur, rejouable jusqu'à expiration s'il fuit.
+
+Un **bundle** regroupe les clés publiques de confiance d'un trust domain : certificats de CA pour X.509, clés publiques de signature pour JWT. L'agent récupère les bundles auprès du serveur, les met en cache et les sert aux charges via la Workload API. Un bundle obsolète provoque des échecs de vérification ; sa distribution et sa rotation sont donc des sujets opérationnels critiques. La **Workload API** est une API locale sur socket Unix, pas un service réseau exposé : l'agent est la racine de confiance du nœud, et quiconque contrôle ce socket avec les bons sélecteurs peut obtenir une identité.
+
+### 4.3 Architecture, attestation et entrées d'enregistrement
+
+Le serveur SPIRE détient la CA du trust domain (souvent via un KeyManager HSM, KMS ou Vault) et le registre des entrées. Il ne contacte pas directement les charges : chaque **agent** tourne sur un nœud, s'atteste une première fois auprès du serveur, reçoit sa propre identité d'agent et les bundles, puis sert la Workload API sur un socket Unix local. La **charge** se connecte à ce socket ; l'agent applique ses attestateurs pour déterminer les sélecteurs du processus, par exemple l'UID et le GID en mode Unix, ou le namespace, le ServiceAccount, les labels de Pod et l'image en mode Kubernetes. Si une entrée du serveur correspond à ces sélecteurs, l'agent délivre le SVID ; sinon, il refuse. Le serveur ne stocke pas de secrets de charge : il stocke des règles d'identité, et la clé privée du SVID est générée côté agent ou dans un KeyManager.
+
+L'**attestation de nœud** prouve qu'un agent tourne sur une machine légitime : jeton d'adhésion (`join_token`) pour le développement et l'amorçage contrôlé, certificat de machine (`x509pop`), identité cloud (`aws_iid`, `gcp_iit`, `azure_msi`), jeton de ServiceAccount projeté (`k8s_psat`) ou matériel (`tpm_devid`). En production, choisissez une attestation liée à la plateforme ou au matériel et réservez le join token au démarrage. L'**attestation de charge** combine des sélecteurs par ET logique : `k8s:ns:payments` ET `k8s:sa:payments-api` ET `k8s:pod-label:app:payments` est bien plus fort qu'un sélecteur unique. Un sélecteur comme `unix:uid:0` ou `k8s:sa:default` est trop large : il donne l'identité à root ou à tous les Pods utilisant le compte par défaut.
+
+Les **entrées d'enregistrement** associent des sélecteurs à un SPIFFE ID, un parent (l'identité de l'agent), des TTL et éventuellement des domaines fédérés. Une entrée trop large est une usurpation en attente ; une entrée orpheline ou oubliée est une identité fantôme. Relisez périodiquement les entrées avec `spire-server entry show` et supprimez celles qui ne correspondent plus à un service. L'agent lui-même doit être durci : un accès root sur le nœud ou un socket Workload API monté dans un conteneur non fiable permet d'obtenir l'identité d'une autre charge. En Kubernetes, interdisez `hostPID`, `hostNetwork` et le montage du socket dans les conteneurs qui n'en ont pas besoin.
+
+### 4.4 Cycle de vie, rotation, révocation et fédération
+
+Le cycle de vie suit six étapes. On enregistre d'abord l'entrée sur le serveur avec le parent, le SPIFFE ID, les sélecteurs et les TTL. L'agent s'atteste ensuite auprès du serveur et reçoit son identité. Au moment où un processus se connecte à la Workload API, l'agent collecte ses attributs et l'atteste. Le serveur ou l'agent autorise alors l'émission d'un X.509-SVID et/ou d'un JWT-SVID. La charge utilise le SVID via une bibliothèque (`go-spiffe`, `spiffe-helper`, proxy ou maillage) ou un fichier synchronisé par un sidecar ; elle ne doit jamais copier la clé privée dans une image, un volume partagé ou un journal. Enfin, on révoque en supprimant l'entrée (plus de nouveaux SVID), en évacuant l'agent compromis (`spire-server agent evict`), en faisant tourner les clés compromises et en attendant l'expiration des SVID déjà émis.
+
+La **révocation** est le point faible à bien comprendre : il n'y a pas de CRL globale par défaut dans SPIRE. Supprimer une entrée n'invalide pas un SVID déjà délivré ; elle empêche seulement d'en obtenir de nouveaux. La protection repose donc sur des TTL courts, la suppression des entrées, l'éviction des agents et, en dernier recours, le remplacement de la CA du trust domain. Les TTL doivent rester inférieurs à environ un sixième de la durée de vie de la CA, avec un plafond de sept jours : avec une CA de 24 heures, la limite est de 4 heures, et un SVID d'une heure est confortable. Un JWT-SVID de cinq minutes réduit le rejeu mais exige des horloges précises ; prévoyez une tolérance de dérive de 60 secondes au maximum. Un SVID de 15 minutes pour des charges très sensibles est possible, au prix d'une charge accrue sur l'agent et le serveur.
+
+Côté disponibilité, le serveur SPIRE doit être répliqué (plusieurs instances partageant une base PostgreSQL derrière un répartiteur mTLS), avec sauvegarde de la base et des clés de CA ou un KeyManager KMS/HSM. Si le serveur est indisponible, un agent peut continuer avec son cache jusqu'à expiration ; dimensionnez les TTL et le mécanisme de disponibilité en conséquence. Pour des charges de trading, préchargez le SVID au démarrage et prévoyez un mode dégradé explicite plutôt qu'un appel bloquant.
+
+La **fédération** relie deux trust domains via des endpoints de bundle (HTTPS avec profil `https_spiffe` ou `https_web`). Un serveur s'abonne au bundle d'un partenaire et une entrée déclare `federatesWith spiffe://partner.example` pour que l'agent fournisse ce bundle à la charge. La fédération ne donne pas un accès global : elle permet de vérifier une identité distante, l'autorisation restant locale. Enfin, SPIRE ne remplace pas les identités cloud natives : il fournit une identité uniforme entre Kubernetes, machines virtuelles et multi-cloud, tandis que les rôles IAM ou Workload Identity restent utiles pour les services managés. L'important est d'avoir une chaîne d'attestation claire et un inventaire unique, pas trois systèmes d'identité parallèles.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- lancer un serveur et un agent SPIRE en local, attester l'agent avec un join token, enregistrer une charge par UID, obtenir un X.509-SVID et un JWT-SVID, vérifier l'identité, prouver qu'une autre identité n'est pas délivrée, observer la rotation, et comparer avec une identité cloud.
+
+**Mise en pratique guidée**
+
+- **4.7 TP 3 : SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation** — lancer un serveur et un agent SPIRE en local, attester l'agent avec un join token, enregistrer une charge par UID, obtenir un X.509-SVID et un JWT-SVID, vérifier l'identité, prouver qu'une autre identité n'est pas délivrée, observer la rotation, et comparer avec une identité cloud.
+  - Étapes : Étape 1 : Préparer les binaires et les répertoires · Étape 2 : Configurer et démarrer le serveur · Étape 3 : Configurer, attester et démarrer l'agent · Étape 4 : Enregistrer la charge et obtenir un X.509-SVID
+
+## 6. La vérification
+
+1. Quelle est la différence entre un X.509-SVID et un JWT-SVID ? Dans quels cas utilisez-vous l'un plutôt que l'autre ?
+2. Pourquoi un sélecteur `unix:uid:$(id -u)` seul peut-il être dangereux sur un serveur multi-utilisateurs ? Comment le renforcer ?
+3. Que se passe-t-il pour les SVID déjà émis lorsqu'on supprime une entrée ou qu'on évince un agent ? Pourquoi les TTL courts sont-ils critiques ?
+4. Pourquoi la fédération entre trust domains ne suffit-elle pas à autoriser un partenaire ? Quel mécanisme faut-il en plus ?
+5. Comparez SPIRE et AWS IRSA pour l'identification d'un Pod. Quels critères vous feraient choisir SPIRE, IRSA, ou les deux ?
+
+<details>
+<summary>Réponses</summary>
+
+1. L'X.509-SVID est un certificat court avec le SPIFFE ID dans l'URI SAN, utilisé en mTLS (authentification mutuelle, chiffrement, liaison de canal). Le JWT-SVID est un jeton signé court, porteur, adapté aux appels HTTP/gRPC sans mTLS ou aux API qui valident des JWT. On préfère X.509-SVID quand les deux extrémités peuvent faire mTLS et que l'on veut une identité liée au canal ; on utilise JWT-SVID pour traverser des proxys/L7, appeler une API qui n'accepte que des JWT, ou avec une audience explicite, en sachant qu'il est rejouable jusqu'à expiration.
+
+2. Parce que tous les processus du même UID (par exemple root ou un compte de service partagé) obtiennent alors la même identité ; un processus compromis peut usurper le service. Renforcez avec des sélecteurs supplémentaires (groupe, chemin binaire et hash si activé, label de conteneur, namespace et ServiceAccount Kubernetes), des UID dédiés par service, un agent par nœud/tenant, et des contrôles d'accès sur le socket Workload API.
+
+3. La suppression d'une entrée empêche l'émission de nouveaux SVID pour cette identité ; l'éviction de l'agent empêche l'agent de se resynchroniser et d'obtenir de nouveaux SVID. Les SVID déjà émis restent vérifiables jusqu'à leur expiration (et les pairs peuvent continuer à les accepter s'ils n'ont pas d'autre source de révocation). Les TTL courts limitent cette fenêtre ; c'est pourquoi on combine TTL courts, suppression d'entrée/éviction, et rotation des clés de CA en cas de compromission grave.
+
+4. La fédération permet à un domaine de vérifier les bundles/SVID d'un autre domaine, mais elle n'accorde aucun droit automatique. Il faut en plus : une entrée de charge avec `-federatesWith` pour recevoir le bundle fédéré, et une politique d'autorisation côté service qui accepte explicitement certaines SPIFFE ID fédérées pour certaines actions. Sans politique, le service refuse (ou accepte tout, ce qui serait une erreur).
+
+5. IRSA est natif AWS, simple à opérer dans AWS, et intègre les rôles IAM ; il ne fonctionne pas hors AWS et reste lié au modèle IAM. SPIRE est portable (AWS, GCP, Azure, datacenter, Kubernetes, VM), fournit X.509 et JWT, et permet une identité homogène et fédérée, au prix d'exploiter serveur, agents, base et CA. Choisissez IRSA seul si tout est dans AWS et que les besoins sont couverts ; SPIRE si vous avez du multi-cloud/hybride, des charges hors cloud, ou un besoin d'identité uniforme et de fédération. Souvent, les deux coexistent : SPIRE pour l'identité de charge et l'échange vers des rôles IAM via des mécanismes fédérés.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 4 h avec TP · **Objectif** : donner à chaque charge une identité cryptographique vérifiable, émise à partir de l'attestation de la plateforme, renouvelée automatiquement, et utilisable en mTLS ou en JWT sans secret statique.
 **Prérequis** : modules 1 à 3, notions de TLS/mTLS, Linux, conteneurs ou Kubernetes, lecture de HCL.
 
@@ -440,3 +538,4 @@ rm -rf /tmp/spire-agent /tmp/spire-server
 5. IRSA est natif AWS, simple à opérer dans AWS, et intègre les rôles IAM ; il ne fonctionne pas hors AWS et reste lié au modèle IAM. SPIRE est portable (AWS, GCP, Azure, datacenter, Kubernetes, VM), fournit X.509 et JWT, et permet une identité homogène et fédérée, au prix d'exploiter serveur, agents, base et CA. Choisissez IRSA seul si tout est dans AWS et que les besoins sont couverts ; SPIRE si vous avez du multi-cloud/hybride, des charges hors cloud, ou un besoin d'identité uniforme et de fédération. Souvent, les deux coexistent : SPIRE pour l'identité de charge et l'échange vers des rôles IAM via des mécanismes fédérés.
 
 </details>
+<!-- DETAIL:FIN -->

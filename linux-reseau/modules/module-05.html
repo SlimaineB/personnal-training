@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : TCP/IP, sockets et diagnostic de flux | Linux &amp; réseau</title>
-<meta name="description" content="Module 5 : TCP/IP, sockets et diagnostic de flux (Linux &amp; réseau) : Durée : 4 h 30 · Prérequis : module 4 · TP associé : TP 4.">
+<meta name="description" content="Module 5 : TCP/IP, sockets et diagnostic de flux (Linux &amp; réseau) : TCP est souvent accusé de tous les maux alors que le goulot se trouve dans…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : TCP/IP, sockets et diagnostic de flux | Linux &amp; réseau">
-<meta property="og:description" content="Module 5 : TCP/IP, sockets et diagnostic de flux (Linux &amp; réseau) : Durée : 4 h 30 · Prérequis : module 4 · TP associé : TP 4.">
+<meta property="og:description" content="Module 5 : TCP/IP, sockets et diagnostic de flux (Linux &amp; réseau) : TCP est souvent accusé de tous les maux alors que le goulot se trouve dans…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : TCP/IP, sockets et diagnostic de flux | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 5 : TCP/IP, sockets et diagnostic de flux (Linux &amp; réseau) : Durée : 4 h 30 · Prérequis : module 4 · TP associé : TP 4.">
+<meta name="twitter:description" content="Module 5 : TCP/IP, sockets et diagnostic de flux (Linux &amp; réseau) : TCP est souvent accusé de tous les maux alors que le goulot se trouve dans…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : TCP/IP, sockets et diagnostic de flux", "description": "Module 5 : TCP/IP, sockets et diagnostic de flux (Linux & réseau) : Durée : 4 h 30 · Prérequis : module 4 · TP associé : TP 4.", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : TCP/IP, sockets et diagnostic de flux", "description": "Module 5 : TCP/IP, sockets et diagnostic de flux (Linux & réseau) : TCP est souvent accusé de tous les maux alors que le goulot se trouve dans…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : TCP/IP, sockets et diagnostic de flux", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,180 +46,301 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="#55-quiz">5.5 Quiz</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : TCP/IP, sockets et diagnostic de flux</span></p>
-<h1 id="module-5-tcpip-sockets-et-diagnostic-de-flux">Module 5 : TCP/IP, sockets et diagnostic de flux</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="#55-quiz">5.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : TCP/IP, sockets et diagnostic de flux</span></p>
+    <h1>Module 5 : TCP/IP, sockets et diagnostic de flux</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>TCP est souvent accusé de tous les maux alors que le goulot se trouve dans l'application, dans le backlog d'écoute ou dans un buffer de socket. Ce chapitre replace TCP dans la chaîne complète, du <code>socket()</code> au paquet, puis montre comment lire ses états, ses files et ses compteurs pour distinguer une application lente, un serveur saturé et une perte réseau. L'objectif est de savoir formuler une hypothèse mécanique avant de toucher au moindre <code>sysctl</code>.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : un <code>send()</code> réussi n'est qu'une copie dans le noyau, et un <code>Recv-Q</code> plein peut venir de l'application comme du réseau. <code>CLOSE-WAIT</code> accumulé est un bug applicatif, <code>SYN-RECV</code> massif un problème de backlog ou de handshake, <code>TIME-WAIT</code> une fermeture active normale. Le débit est borné par <code>min(rwnd, cwnd) / RTT</code>, et une MTU mal découverte crée un trou noir après le handshake.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/05-tcp-ip-sockets.svg" alt="Carte du chapitre : Module 5 : TCP/IP, sockets et diagnostic de flux" loading="lazy"><figcaption>Carte du chapitre : Module 5 : TCP/IP, sockets et diagnostic de flux</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Du socket au paquet : files, buffers et chemins</strong></li>
+<li><strong>5.2 Établissement, états et fermeture</strong></li>
+<li><strong>5.3 Buffers, congestion, MTU et retransmissions</strong></li>
+<li><strong>5.4 Lire <code>ss</code>, les compteurs et la capture : méthode</strong></li>
+<li><strong>5.5 Pièges et bonnes pratiques TCP</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-05--concept-tcp-congestion">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>TCP, fenêtre et contrôle de congestion</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/tcp-congestion.svg" alt="Schéma du concept : TCP, fenêtre et contrôle de congestion" loading="lazy"><figcaption>Schéma du concept : TCP, fenêtre et contrôle de congestion</figcaption></figure>
+<p>TCP est un contrat de <strong>fiabilité ordonnée</strong> : il retransmet, réordonne et module son débit. Le receveur annonce une fenêtre ; l'émetteur garde en vol assez de données pour couvrir le produit <strong>débit × RTT</strong>, le <strong>BDP</strong> (<em>Bandwidth-Delay Product</em>).</p>
+<p>Sur un lien rapide et long, une petite fenêtre plafonne le débit même si le réseau est vide. À l'inverse, sur un lien court et saturé, augmenter la fenêtre ne fait qu'allonger les files d'attente.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Calculer le BDP : un lien 10 Gbit/s avec 50 µs de RTT exige environ 62,5 Ko en vol pour occuper le tuyau.</li>
+<li>Distinguer perte, retard et désordre : une perte déclenche retransmission et réduction de congestion ; un désordre peut être confondu avec une perte.</li>
+<li>Comprendre les options utiles : <code>TCP_NODELAY</code> pour éviter Nagle sur les petits messages, <code>SO_RCVBUF</code>/<code>SO_SNDBUF</code>, <code>TCP_NOTSENT_LOWAT</code>, pacing et fq.</li>
+<li>Lire <code>ss -tin</code>, <code>nstat</code>, <code>tc -s qdisc</code>, <code>dropwatch</code>/<code>perf</code> pour séparer transport, NIC et application.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Les algorithmes modernes (CUBIC, BBR, DCTCP, etc.) réagissent différemment à la perte et au RTT ; le choix dépend du chemin, du bufferbloat et de l'équité. <code>TCP_NODELAY</code> supprime l'attente de Nagle mais ne supprime ni la congestion ni le coût de l'appel système. Les petits paquets subissent aussi les options TCP, le TSO/GSO/GRO et les MTU : mesurer avec <code>tcpdump</code> et les compteurs plutôt que déduire du code. En faible latence, bornez les files (<code>TSQ</code>, <code>SO_SNDBUF</code>), activez le pacing si pertinent et vérifiez que le générateur ne crée pas lui-même l'attente.</p></details>
+</aside>
+<h3 id="module-05--51-du-socket-au-paquet--files-buffers-et-chemins">5.1 Du socket au paquet : files, buffers et chemins</h3>
+<p>Une <strong>socket</strong> est l'interface entre l'application et la pile réseau. Le programme crée une socket (<code>socket()</code>), l'attache à une adresse et un port (<code>bind()</code>), écoute (<code>listen()</code>) ou se connecte (<code>connect()</code>), puis écrit et lit avec <code>send()</code>/<code>recv()</code> ou leurs variantes. Pour TCP, le noyau maintient deux files par connexion : la <strong>file d'envoi</strong> contient les octets écrits par l'application mais pas encore acquittés, et la <strong>file de réception</strong> contient les octets reçus mais pas encore lus par l'application. Un <code>send()</code> réussi signifie seulement que les octets ont été copiés dans le noyau ; ils ne sont ni reçus ni acquittés pour autant.</p>
+<p>Le chemin sortant traverse la socket, TCP (numéros de séquence, fenêtres, retransmissions), IP (route, TTL, fragmentation), le voisin ARP/ND, l'interface, la file <strong>qdisc</strong> et la carte réseau. Le chemin entrant fait l'inverse : carte, interruption ou polling, pile IP, TCP, file de réception, puis application. Chaque étage a ses compteurs et ses points de perte : ring buffer de la carte, <code>netdev_max_backlog</code>, files d'écoute, table de suivi de connexions, filtrage nftables, <code>rp_filter</code>. Un débit faible ou une latence anormale peut donc venir de n'importe lequel de ces étages.</p>
+<p><code>ss -lntp</code> liste les sockets en écoute (<code>-l</code>), sans résolution de noms (<code>-n</code>), avec le processus (<code>-p</code>). <code>ss -tnp</code> montre les connexions établies, et <code>ss -tin</code> ajoute les paramètres internes : <code>rtt</code>, <code>cwnd</code>, <code>snd_wnd</code>, <code>rcv_space</code>, <code>retrans</code>, <code>unacked</code>, <code>bytes_sent</code>, <code>bytes_acked</code>. Sur une socket en écoute, les colonnes <code>Recv-Q</code> et <code>Send-Q</code> indiquent plutôt le nombre de connexions en attente d'acceptation et la taille du backlog. Les ports éphémères proviennent de <code>/proc/sys/net/ipv4/ip_local_port_range</code>, souvent <code>32768–60999</code>, soit 28 232 ports ; l'épuisement est possible même si le serveur est disponible, car le tuple complet inclut adresse et port distants.</p>
+<p>L'analogie du comptoir postal aide : <code>send()</code> remplit un sac dans le bureau de poste local, TCP découpe le courrier en colis numérotés et attend les accusés de réception, la route choisit le camion, et le <code>qdisc</code> est la file d'attente au quai. Un sac plein ne prouve pas que le destinataire a lu, et un accusé de réception ne prouve pas que l'application a traité le message. <code>ss -tin</code> montre l'état du bureau de poste, pas celui du destinataire final.</p>
+<h3 id="module-05--52-établissement-états-et-fermeture">5.2 Établissement, états et fermeture</h3>
+<p>TCP établit une connexion par un <strong>three-way handshake</strong> : le client envoie <code>SYN</code> avec un numéro de séquence initial, le serveur répond <code>SYN-ACK</code> avec le sien et acquitte celui du client, puis le client envoie <code>ACK</code>. Chaque octet de données consomme ensuite un numéro de séquence ; les acquittements permettent de détecter les pertes et de libérer les buffers d'envoi. Les états observés avec <code>ss</code> racontent l'histoire de la connexion : <code>LISTEN</code> écoute, <code>SYN-SENT</code> attend la réponse à un <code>SYN</code>, <code>SYN-RECV</code> a reçu un <code>SYN</code> et attend le dernier <code>ACK</code>, <code>ESTABLISHED</code> autorise les données, puis viennent <code>FIN-WAIT-1/2</code>, <code>CLOSE-WAIT</code>, <code>LAST-ACK</code>, <code>TIME-WAIT</code> et <code>CLOSED</code>.</p>
+<p>Deux files d'écoute existent côté serveur : la file des connexions semi-ouvertes (<code>SYN-RECV</code>), bornée par <code>tcp_max_syn_backlog</code> et protégée par les SYN cookies, et la file d'acceptation des connexions établies en attente de <code>accept()</code>, bornée par le <code>backlog</code> passé à <code>listen()</code> et plafonnée par <code>net.core.somaxconn</code>. Un serveur lent à accepter remplit cette seconde file : <code>ss -lnt</code> montre un <code>Recv-Q</code> proche de <code>Send-Q</code>, les compteurs <code>ListenOverflows</code> et <code>ListenDrops</code> augmentent, et les clients voient des connexions retardées ou réinitialisées. Augmenter <code>somaxconn</code> ne corrige pas un <code>accept()</code> trop lent ; cela déplace seulement la limite.</p>
+<p><code>CLOSE-WAIT</code> qui s'accumule est presque toujours un bug applicatif : le pair a fermé, le noyau a reçu le <code>FIN</code>, mais l'application locale n'a pas appelé <code>close()</code>. <code>TIME-WAIT</code> est au contraire normal du côté qui ferme activement : il dure environ <code>2 × MSL</code>, souvent 60 secondes, pour absorber les segments retardés et laisser passer un éventuel <code>FIN</code> retransmis. Avec 28 232 ports éphémères et 60 secondes de maintien, un client qui ouvre et ferme activement une connexion vers une même destination plafonne à environ <code>28232 / 60 ≈ 470</code> connexions par seconde. La solution est de réutiliser les connexions (pool, keep-alive) ou de vérifier qui ferme réellement.</p>
+<p>Le <code>backlog</code> et les états se lisent avec <code>ss -lnt</code>, <code>ss -tn state syn-recv</code> et les compteurs <code>/proc/net/netstat</code> : <code>ListenOverflows</code>, <code>ListenDrops</code>, <code>TCPBacklogDrop</code>, <code>TCPRetransFail</code>. Un <code>SYN-RECV</code> massif peut venir d'une surcharge, d'un backlog insuffisant, d'une attaque SYN ou d'un filtrage qui laisse passer le <code>SYN</code> mais pas le <code>ACK</code>. Un <code>RST</code> immédiat après <code>SYN</code> signifie généralement que le port est fermé ou rejeté par un pare-feu stateful ; des <code>SYN</code> répétés sans réponse orientent vers un <code>drop</code>, une route absente ou un problème de MTU.</p>
+<h3 id="module-05--53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</h3>
+<p>TCP adapte son débit avec deux fenêtres complémentaires. La <strong>fenêtre de réception</strong> (<code>rwnd</code>) est annoncée par le récepteur : elle indique combien d'octets il peut encore accepter dans son buffer de socket. La <strong>fenêtre de congestion</strong> (<code>cwnd</code>) est calculée par l'émetteur selon l'algorithme de congestion (CUBIC par défaut sur Linux, BBR possible) et l'état du réseau. Le débit utile est borné par <code>min(rwnd, cwnd)</code> divisé par le RTT. Le <strong>BDP</strong> (Bandwidth-Delay Product) est la quantité d'octets en vol nécessaire pour remplir un lien : pour 1 Gb/s et 20 ms de RTT, <code>125 Mo/s × 0,020 s = 2,5 Mo</code>. Une fenêtre inférieure plafonne le débit même sans perte.</p>
+<p>Les buffers TCP sont réglés par <code>net.ipv4.tcp_rmem</code> et <code>tcp_wmem</code> (minimum, défaut, maximum), avec <code>net.core.rmem_max</code> et <code>wmem_max</code> pour les applications qui appellent <code>setsockopt()</code>. L'autotuning aide, mais un buffer trop petit sur un lien à grand BDP ou une application qui ne lit pas assez vite reste un goulot. Un <code>cwnd</code> élevé avec un débit faible oriente vers un <code>rwnd</code> limité ou une application lente ; un <code>retrans</code> qui augmente avec un <code>cwnd</code> qui s'effondre oriente vers des pertes. <code>ss -ti</code> affiche ces champs en direct, et <code>nstat -az</code> donne les compteurs agrégés.</p>
+<p>La <strong>MTU</strong> intervient quand un paquet dépasse la taille autorisée et que le bit <code>DF</code> (Don't Fragment) interdit la fragmentation. Le routeur renvoie un ICMP <code>Fragmentation Needed</code> ; l'émetteur réduit alors le MSS. Si ce message ICMP est filtré, le PMTU échoue et les gros segments disparaissent : c'est le <strong>trou noir PMTU</strong>, qui se manifeste par un handshake réussi et un transfert qui se fige. <code>ping -M do -s &lt;taille&gt;</code> et <code>tcp_mtu_probing=1</code> aident à diagnostiquer ou contourner. Pour un MTU de 1500, le MSS est typiquement 1460 ; dans un tunnel VXLAN il descend vers 1410.</p>
+<p>TCP fournit fiabilité, ordre et contrôle de congestion ; <strong>UDP</strong> ne fournit ni connexion ni retransmission, laissant ces fonctions à l'application. QUIC et HTTP/3 s'appuient sur UDP pour déplacer le multiplexage et la fiabilité au-dessus, ce qui évite le blocage en tête de file de TCP. <code>ss -lunp</code> liste les écoutes UDP, et une capture sur le port 443/UDP montre du QUIC chiffré dont seuls les en-têtes de transport sont lisibles. Ne comparez pas un débit UDP et un débit TCP sans préciser ce qui est mesuré : la perte et le contrôle de congestion n'ont pas le même coût.</p>
+<h3 id="module-05--54-lire-ss-les-compteurs-et-la-capture--méthode">5.4 Lire <code>ss</code>, les compteurs et la capture : méthode</h3>
+<p>La démarche de diagnostic TCP tient en quatre étapes. D'abord identifier le service et le flux : <code>ss -lntp</code> pour l'écoute, puis <code>ss -tnp '( dport = :8080 or sport = :8080 )'</code> pour les connexions concernées. Ensuite approfondir une socket avec <code>ss -tin</code>, en lisant <code>Recv-Q</code>, <code>Send-Q</code>, <code>rtt</code>, <code>cwnd</code>, <code>unacked</code>, <code>retrans</code> et <code>bytes_acked</code>. Puis vérifier les compteurs agrégés avec <code>nstat -az</code> et <code>/proc/net/netstat</code>, avant de capturer un petit échantillon avec <code>tcpdump -nn 'tcp port 8080'</code> pour voir le handshake, les retransmissions et les fenêtres.</p>
+<p>Le tableau suivant distingue les trois causes les plus fréquentes :</p>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Indice dans <code>ss</code></th>
+<th>Compteur ou capture</th>
+<th>Cause probable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application lente à lire</td>
+<td><code>Recv-Q</code> plein, <code>rwnd</code> bas</td>
+<td>Pas de perte, capture calme</td>
+<td>L'application ne consomme pas</td>
+</tr>
+<tr>
+<td>Backlog saturé</td>
+<td><code>Recv-Q ≈ Send-Q</code> sur <code>LISTEN</code></td>
+<td><code>ListenOverflows</code> monte</td>
+<td><code>accept()</code> trop lent ou backlog trop petit</td>
+</tr>
+<tr>
+<td>Perte ou congestion</td>
+<td><code>retrans</code> monte, <code>cwnd</code> chute</td>
+<td><code>dup ACK</code>, retransmissions</td>
+<td>Lien, perte, MTU ou congestion</td>
+</tr>
+<tr>
+<td>Client ferme mal</td>
+<td><code>CLOSE-WAIT</code> accumulé</td>
+<td><code>FIN</code> reçu, pas de <code>close()</code></td>
+<td>Bug applicatif</td>
+</tr>
+<tr>
+<td>Ports épuisés</td>
+<td>Échec de <code>connect()</code></td>
+<td><code>TIME-WAIT</code> massif, ports éphémères</td>
+<td>Fermeture active trop rapide</td>
+</tr>
+</tbody>
+</table>
+<p>Un exemple concret : un serveur HTTP ralentit sous charge, <code>ss -lnt</code> montre <code>Recv-Q</code> à 512 et <code>Send-Q</code> à 512, <code>ListenOverflows</code> augmente, et la capture montre des <code>SYN</code> suivis de <code>SYN-ACK</code> mais des <code>ACK</code> retardés. Le serveur accepte trop lentement ou son backlog est insuffisant ; augmenter <code>somaxconn</code> peut absorber un pic, mais la correction durable est d'accepter plus vite ou de répartir la charge. À l'inverse, si <code>ss -tn</code> montre <code>Recv-Q</code> plein sur des connexions établies et <code>rwnd</code> faible, le réseau est sain et l'application est le goulot.</p>
+<p>La capture <code>tcpdump</code> sert à confirmer, pas à remplacer <code>ss</code>. Un <code>SYN</code> sans réponse peut être un pare-feu <code>drop</code>, une route absente ou un serveur saturé ; un <code>RST</code> peut venir d'un port fermé, d'un rejet ou d'une application qui coupe ; des <code>dup ACK</code> et des retransmissions indiquent une perte ou un réordonnancement. Les horodatages doivent être comparés avec la même base de temps, et une capture prise dans le mauvais namespace ou sur la mauvaise interface peut montrer un flux différent de celui vu par l'application.</p>
+<h3 id="module-05--55-pièges-et-bonnes-pratiques-tcp">5.5 Pièges et bonnes pratiques TCP</h3>
+<p>Le piège le plus courant est de régler les <code>sysctl</code> avant d'avoir observé : augmenter tous les buffers crée du bufferbloat, et augmenter <code>somaxconn</code> sans corriger l'application ne fait que déplacer la file. Un autre piège est de supprimer <code>TIME-WAIT</code> par des réglages agressifs : il est normal et protège la fiabilité ; le vrai problème est souvent un client qui ouvre une connexion par requête au lieu de réutiliser un pool. Confondre <code>Recv-Q</code> d'une socket en écoute et celui d'une socket établie mène à une mauvaise conclusion. Enfin, lire un <code>retrans</code> absolu sans le rapporter au nombre de segments envoyés ou sans regarder <code>bytes_acked</code> donne une vision fausse.</p>
+<p>Pour progresser, mesurez toujours avant et après un changement unique. Notez le RTT, le nombre de flux, le débit, les retransmissions et l'occupation CPU. Si un flux unique plafonne alors que le lien est libre, calculez le BDP et vérifiez la fenêtre ; si plusieurs flux partagent un goulot, regardez le <code>qdisc</code> et la carte. Un test sur loopback ou <code>veth</code> valide la logique applicative et la pile TCP, mais pas la performance de la carte, des IRQ ou du PCIe. Gardez cette distinction présente à l'esprit avant de conclure sur une optimisation réseau.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Suivre un paquet de l'application à la carte réseau : socket, TCP, IP, ARP/ND, interface.</li>
+<li>Lire les états TCP avec <code>ss</code>, comprendre <code>LISTEN</code>, <code>SYN-SENT</code>, <code>TIME_WAIT</code>, backlog et files.</li>
+<li>Comprendre buffers, fenêtre, congestion, MTU/MSS, retransmissions et <code>conntrack</code>.</li>
+<li>Diagnostiquer un service qui écoute mais ne répond pas, ou qui répond lentement.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</strong> — observer les états TCP, les files et les retransmissions sur une boucle locale ou deux namespaces.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>send()</code> peut-il réussir alors que le serveur n'a pas encore lu les données ?</li>
+<li>Que signifie un grand nombre de sockets en <code>CLOSE-WAIT</code> ? Pourquoi <code>ss</code> ne suffit-il pas à corriger ?</li>
+<li>Pourquoi <code>TIME_WAIT</code> est-il concentré sur le côté qui ferme activement ?</li>
+<li>Pourquoi un ping de 1472 octets de données peut-il échouer alors qu'un ping de 56 octets passe ?</li>
+<li>Quelle différence entre <code>ss -lntp</code> et <code>ss -tnp</code> ? Pourquoi <code>-i</code> est-il utile ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que <code>send()</code> copie dans le buffer d'envoi du noyau ; TCP transmet et acquitte en arrière-plan. Le succès de <code>send()</code> ne prouve pas la réception applicative, seulement l'acceptation par la pile locale.</li>
+<li>Le pair a envoyé un <code>FIN</code> et l'application locale n'a pas fermé sa socket ; elle doit lire jusqu'à <code>EOF</code> puis <code>close()</code>. <code>ss</code> montre le symptôme ; il faut corriger le code (ou un gestionnaire de signaux) et redéployer.</li>
+<li>Parce que le pair qui envoie le premier <code>FIN</code> (fermeture active) passe par <code>TIME_WAIT</code> pour absorber les retransmissions et segments retardés ; le côté passif passe par <code>CLOSE-WAIT</code> puis <code>LAST-ACK</code>.</li>
+<li>Parce que 1472 + 20 (IP) + 8 (ICMP) = 1500 octets, la MTU Ethernet ; si la MTU réelle est plus basse (tunnel, VXLAN, WireGuard) ou si <code>DF</code> interdit la fragmentation et que l'ICMP est filtré, le paquet est perdu.</li>
+<li><code>-l</code> filtre les sockets en écoute ; <code>-t</code> affiche les connexions TCP établies ou en cours. <code>-i</code> ajoute les paramètres internes (RTT, cwnd, retrans, files), indispensables pour distinguer un problème réseau d'un problème de lecture applicative.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong><code>ss -tinp</code></strong> relie une socket à une application et à ses files ; <code>LISTEN</code>/<code>SYN-RECV</code>/<code>CLOSE-WAIT</code>/<code>TIME_WAIT</code> racontent une histoire précise.</li>
+<li><strong>Un <code>send()</code> réussi n'est pas une livraison</strong> : buffers, fenêtre, retransmissions et <code>fsync</code> applicatif comptent.</li>
+<li><strong>MTU, backlog, <code>rwnd</code> et <code>cwnd</code></strong> sont les réglages à vérifier avant de toucher aux <code>sysctl</code> globaux.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Suivre un paquet de l'application à la carte réseau : socket, TCP, IP, ARP/ND, interface.</li>
@@ -228,10 +350,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : module 4 · <strong>TP associé</strong> : TP 4.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
+<h4 id="module-05--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : module 4, savoir lire <code>ss</code>, une capture <code>tcpdump</code> simple et notions de ports et de routes.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -281,8 +403,8 @@
 <td>Un flux asymétrique ou une table pleine peut casser des connexions valides.</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-dun-appel-applicatif-au-paquet">Schéma : d'un appel applicatif au paquet</h3>
+</table>
+<h4 id="module-05--detail--schéma--dun-appel-applicatif-au-paquet">Schéma : d'un appel applicatif au paquet</h4>
 <pre><code class="language-text">application
    | send()
    v
@@ -296,7 +418,7 @@ socket &lt;- file receive (non lu) &lt;- TCP &lt;- IP &lt;- NIC &lt;- qdisc / vo
 etablissement : SYN -&gt; SYN-ACK -&gt; ACK
 fermeture active : FIN -&gt; FIN-ACK -&gt; ACK puis TIME_WAIT
 </code></pre>
-<h3 id="lecture-pas-a-pas-du-symptome-au-mecanisme">Lecture pas à pas : du symptôme au mécanisme</h3>
+<h4 id="module-05--detail--lecture-pas-à-pas--du-symptôme-au-mécanisme">Lecture pas à pas : du symptôme au mécanisme</h4>
 <ol>
 <li>Identifiez le service avec <code>ss -lntp</code> puis le flux avec <code>ss -tnp 'dport = 8080'</code> ou <code>ss -tnp '( dport = :8080 or sport = :8080 )'</code> : distinguez écoute, connexion établie et file en attente.</li>
 <li>Approfondissez une socket avec <code>ss -tin</code> : lisez <code>Recv-Q</code>, <code>Send-Q</code>, <code>rtt</code>, <code>cwnd</code>, <code>unacked</code>, <code>retrans</code> et <code>bytes_acked</code> avant de modifier un <code>sysctl</code>.</li>
@@ -309,7 +431,7 @@ fermeture active : FIN -&gt; FIN-ACK -&gt; ACK puis TIME_WAIT
 <p>Un <strong>socket</strong> est l'interface entre un processus et la pile réseau : il abstrait un flux ou un datagramme et permet au noyau de gérer la fiabilité, l'ordre, le contrôle de flux et la congestion. <strong>TCP</strong> établit une connexion par un triple handshake, numérote les octets, acquitte les réceptions, retransmet les segments perdus et adapte son débit via le contrôle de congestion. <strong>UDP</strong> ne fournit ni connexion ni fiabilité : il est léger et adapté aux usages qui gèrent eux-mêmes pertes et latence (DNS, streaming, QUIC).</p>
 <p>Le comportement de TCP dépend de nombreux états et paramètres : fenêtre de réception, fenêtre de congestion, buffers, <strong>MTU/MSS</strong>, algorithme de congestion (CUBIC, BBR), retransmissions, SACK, keepalive, backlog d'écoute, <code>TIME_WAIT</code>. Un serveur qui accepte trop lentement remplit son backlog ; une application qui ne lit pas assez vite remplit le buffer de réception et finit par faire baisser la fenêtre ; un MTU mal découvert provoque des paquets perdus ou fragmentés ; un <code>TIME_WAIT</code> massif peut épuiser les ports éphémères.</p>
 <p>Les outils <code>ss</code>, <code>nstat</code>, <code>/proc/net/snmp</code>, <code>tcpdump</code> et <code>perf</code> permettent de relier les symptômes (latence, retransmissions, connexions refusées, débits faibles) à un mécanisme. Il faut distinguer une perte réseau d'une lenteur applicative, et une saturation de débit d'une latence de file. Le module propose une démarche : identifier le flux, lire les états et compteurs, capturer un échantillon, puis modifier un paramètre à la fois en mesurant l'effet.</p>
-<h2 id="51-du-socket-au-paquet-le-chemin-complet">5.1 Du <code>socket()</code> au paquet : le chemin complet</h2>
+<h3 id="module-05--detail--51-du-socket-au-paquet--le-chemin-complet">5.1 Du <code>socket()</code> au paquet : le chemin complet</h3>
 <p>Une application crée une socket (<code>socket()</code>), l'attache à une adresse et un port (<code>bind()</code>), écoute (<code>listen()</code>) ou se connecte (<code>connect()</code>). Le noyau gère deux files par socket TCP : la <strong>receive queue</strong> (données reçues, non encore lues par l'application) et la <strong>send queue</strong> (données écrites, non encore acquittées ou non encore envoyées). Un <code>send()</code> peut donc réussir alors que l'application distante n'a rien lu : les octets sont dans le socket buffer et la fenêtre TCP.</p>
 <pre><code class="language-bash">ss -lntp
 ss -tnp
@@ -319,10 +441,10 @@ cat /proc/net/sockstat
 </code></pre>
 <p><code>ss -lntp</code> liste les écoutes TCP (<code>-l</code>), sans résolution de noms (<code>-n</code>), avec processus (<code>-p</code>). <code>ss -tin</code> affiche les états et les paramètres internes : <code>rtt</code>, <code>cwnd</code>, <code>snd_wnd</code>, <code>rcv_space</code>, <code>retrans</code>, <code>unacked</code>, <code>bytes_sent</code>, <code>bytes_acked</code>, <code>rcv_rtt</code>, <code>lastsnd</code>, <code>lastrcv</code>. Ces champs sont souvent plus utiles que la simple liste des ports.</p>
 <p>Le chemin d'un paquet sortant est : application → socket TCP → IP (choix de route, TTL, fragmentation interdite si DF) → voisin ARP/ND → interface → qdisc → driver/NIC. En entrée, l'ordre s'inverse : NIC → IRQ/softirq → pile IP → TCP → socket → application. Chaque étape a des compteurs et des points de chute : ring buffer, <code>netdev_max_backlog</code>, <code>somaxconn</code>, <code>tcp_max_syn_backlog</code>, <code>nf_conntrack</code>, règles <code>nftables</code>, <code>rp_filter</code>.</p>
-<h3 id="511-ce-que-mesurent-reellement-send-et-les-colonnes-de-ss">5.1.1 Ce que mesurent réellement <code>send()</code> et les colonnes de <code>ss</code></h3>
+<h4 id="module-05--detail--511-ce-que-mesurent-réellement-send-et-les-colonnes-de-ss">5.1.1 Ce que mesurent réellement <code>send()</code> et les colonnes de <code>ss</code></h4>
 <p>Un appel <code>send()</code> copie les octets vers des buffers noyau (<code>sk_buff</code>) de la socket ; un retour positif signifie qu'ils sont acceptés localement, pas transmis ni acquittés. Si le buffer d'envoi est plein, l'appel bloque ou renvoie <code>EAGAIN</code> avec <code>MSG_DONTWAIT</code>. Le noyau émet des segments limités par la fenêtre de congestion et la fenêtre de réception du pair, puis libère les <code>sk_buff</code> au rythme des <code>ACK</code>. À l'arrivée, les octets sont mis en file dans l'ordre des numéros de séquence ; <code>recv()</code> les copie vers l'application et rouvre la fenêtre.</p>
 <p>Dans <code>ss -tn</code>, <code>Recv-Q</code> et <code>Send-Q</code> comptent les octets dans les files noyau ; sur une socket <code>LISTEN</code>, ils donnent le nombre de connexions en attente de <code>accept()</code> et la taille du backlog. La mémoire est comptée dans <code>/proc/net/sockstat</code> (<code>TCP: mem</code>) et bornée par les buffers (<code>SO_RCVBUF</code>/<code>SO_SNDBUF</code>, autotunés via <code>tcp_rmem</code>/<code>tcp_wmem</code>). Les ports éphémères viennent de <code>/proc/sys/net/ipv4/ip_local_port_range</code> (souvent 32768–60999, soit 28 232 ports) et dépendent du tuple complet : épuiser ports ou conntrack échoue les connexions même si le serveur est disponible.</p>
-<h2 id="52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</h2>
+<h3 id="module-05--detail--52-établissement-états-et-fermeture">5.2 Établissement, états et fermeture</h3>
 <p>TCP établit une connexion par un <strong>three-way handshake</strong> : le client envoie <code>SYN</code>, le serveur répond <code>SYN-ACK</code>, le client renvoie <code>ACK</code>. Les nombres de séquence sont choisis aléatoirement. Ensuite les données sont découpées en segments, acquittées (<code>ACK</code>), retransmises si nécessaire, et la fenêtre de réception limite le débit.</p>
 <p>États utiles de <code>ss</code> :</p>
 <ul>
@@ -337,10 +459,10 @@ cat /proc/net/sockstat
 <pre><code class="language-bash">grep -E 'ListenOverflows|ListenDrops|TCPBacklogDrop|TCPRetransFail' /proc/net/netstat
 sysctl net.core.somaxconn net.ipv4.tcp_max_syn_backlog
 </code></pre>
-<h3 id="521-files-detablissement-backlog-et-arithmetique-de-time_wait">5.2.1 Files d'établissement, backlog et arithmétique de <code>TIME_WAIT</code></h3>
+<h4 id="module-05--detail--521-files-détablissement-backlog-et-arithmétique-de-time_wait">5.2.1 Files d'établissement, backlog et arithmétique de <code>TIME_WAIT</code></h4>
 <p>Le serveur distingue la <strong>file SYN</strong> des connexions semi-ouvertes (<code>SYN-RECV</code>), bornée par <code>tcp_max_syn_backlog</code> et les SYN cookies, et la <strong>file d'acceptation</strong> des connexions établies en attente de <code>accept()</code>, bornée par le <code>backlog</code> de <code>listen()</code> et plafonnée par <code>somaxconn</code>. Un serveur lent à accepter laisse <code>ss -lnt</code> montrer un <code>Recv-Q</code> proche de <code>Send-Q</code>, puis <code>ListenOverflows</code> augmente et les clients voient des connexions retardées ou réinitialisées ; augmenter le backlog ne remplace pas des <code>accept()</code> rapides.</p>
 <p>Le handshake échange les numéros de séquence initiaux (<code>SYN x</code>, <code>SYN-ACK y, ack x+1</code>, <code>ACK x+1,y+1</code>) et l'option <code>MSS</code> ; chaque octet de données consomme un numéro de séquence. En fermeture, le côté qui envoie le premier <code>FIN</code> reste <code>TIME_WAIT</code> pendant <code>2 × MSL</code> (60 s en pratique) pour absorber les segments retardés ; le côté passif passe par <code>CLOSE-WAIT</code> puis <code>LAST-ACK</code>. Avec 28 232 ports éphémères et 60 s de maintien, un client qui ferme activement chaque connexion vers une même destination plafonne à environ <code>28232 / 60 ≈ 470</code> connexions par seconde : réutilisez les connexions (<code>keep-alive</code>, pool) ou vérifiez qui ferme réellement.</p>
-<h2 id="53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</h2>
+<h3 id="module-05--detail--53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</h3>
 <p>La fenêtre de réception (<code>rwnd</code>) est bornée par le buffer de réception de la socket ; la fenêtre de congestion (<code>cwnd</code>) est adaptée par l'algorithme TCP (CUBIC par défaut sur Linux, BBR possible). Un débit qui plafonne alors que le réseau est libre peut venir d'un buffer trop petit, d'une latence élevée (bande passante × délai) ou de pertes. Les buffers sont réglés par <code>net.core.rmem_max</code>, <code>net.core.wmem_max</code> et les options de socket ; les valeurs par défaut sont souvent suffisantes sur un réseau local, mais un lien à haut débit et longue latence exige un dimensionnement.</p>
 <pre><code class="language-bash">sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc
 cat /proc/sys/net/ipv4/tcp_available_congestion_control
@@ -348,10 +470,10 @@ sysctl net.ipv4.tcp_mtu_probing net.ipv4.tcp_retries2
 </code></pre>
 <p><code>tc</code>/<code>ip</code> permettent de voir les queues, mais le diagnostic TCP de base reste <code>ss -ti</code> : <code>retrans</code> qui augmente, <code>unacked</code> qui reste élevé, <code>cwnd</code> qui s'effondre. Un <code>tcpdump</code> montre les <code>retransmissions</code> et les <code>dup ACK</code>. La <strong>MTU</strong> intervient lorsque les paquets sont trop grands et que <code>DF</code> est positionné : le routeur renvoie <code>ICMP Fragmentation Needed</code>, et le client doit réduire le MSS. Si l'ICMP est filtré, la connexion se bloque après le handshake sur les gros paquets : c'est le classique « SSH se connecte mais se fige après l'authentification ».</p>
 <p><strong>UDP et QUIC</strong> : UDP n'a ni handshake ni retransmission intégrée ; la fiabilité est déplacée dans l'application (QUIC, HTTP/3). <code>ss -lunp</code> liste les écoutes UDP, <code>nstat</code> et <code>tcpdump</code> les paquets. Pour QUIC, le port est souvent 443/UDP et le chiffrement masque les en-têtes ; utilisez <code>ss -u</code>, <code>tcpdump</code> sur le port et les logs applicatifs.</p>
-<h3 id="531-bdp-fenetre-de-congestion-et-choix-de-lalgorithme">5.3.1 BDP, fenêtre de congestion et choix de l'algorithme</h3>
+<h4 id="module-05--detail--531-bdp-fenêtre-de-congestion-et-choix-de-lalgorithme">5.3.1 BDP, fenêtre de congestion et choix de l'algorithme</h4>
 <p>La quantité de données « en vol » maximale est le <strong>produit bande passante × délai</strong> (BDP). Pour 1 Gb/s (125 Mo/s) et 20 ms de RTT, <code>125 × 10⁶ × 0,020 = 2,5 Mo</code> : une fenêtre inférieure plafonne le débit à <code>fenêtre / RTT</code>, même sans perte. TCP négocie <em>window scale</em> pour dépasser les 64 Kio initiaux ; <code>rwnd</code> suit la mémoire disponible et l'autotuning, tandis que <code>cwnd</code> démarre vers 10 MSS (~14,6 Kio), double à chaque RTT en <em>slow start</em>, puis croît après <code>ssthresh</code>. Une perte est détectée par 3 <code>dup ACK</code> (retransmission rapide) ou par expiration du <code>RTO</code> (souvent ≥ 200 ms), et réduit <code>cwnd</code>.</p>
 <p>CUBIC adapte <code>cwnd</code> au temps écoulé depuis la dernière perte ; BBR estime débit et RTT minimal du goulot pour éviter de remplir les files. BBR aide sur les liens à forte perte ou grand BDP mais peut être plus agressif ; changez-le après mesure. Dans <code>ss -ti</code>, un <code>retrans</code> qui monte avec un <code>cwnd</code> qui s'effondre indique des pertes ; un <code>cwnd</code> élevé avec un débit faible oriente vers un <code>rwnd</code>/application lent ou une file saturée. Si <code>ICMP Fragmentation Needed</code> est filtré, le PMTUD échoue et les gros segments disparaissent (trou noir PMTU), d'où <code>tcp_mtu_probing</code>.</p>
-<h2 id="54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</h2>
+<h3 id="module-05--detail--54-tp-4--serveur-tcp-saturation-contrôlée-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</h3>
 <p><strong>Objectif</strong> : observer les états TCP, les files et les retransmissions sur une boucle locale ou deux namespaces.</p>
 <ol>
 <li>Créez un serveur Python volontairement lent à lire ses données :</li>
@@ -409,7 +531,7 @@ sudo tcpdump -ni lo -w /tmp/tcp-9000.pcap 'tcp port 9000'
 </li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous savez lire <code>ss -tinp</code> et relier <code>Recv-Q</code>/<code>Send-Q</code> à l'application ; vous avez observé un <code>SYN-RECV</code>, un <code>CLOSE-WAIT</code> ou une retransmission ; vous savez expliquer le rôle du backlog, du buffer de réception et de la MTU.</p>
-<h2 id="55-quiz">5.5 Quiz</h2>
+<h3 id="module-05--detail--55-quiz">5.5 Quiz</h3>
 <ol>
 <li>Pourquoi <code>send()</code> peut-il réussir alors que le serveur n'a pas encore lu les données ?</li>
 <li>Que signifie un grand nombre de sockets en <code>CLOSE-WAIT</code> ? Pourquoi <code>ss</code> ne suffit-il pas à corriger ?</li>
@@ -417,17 +539,15 @@ sudo tcpdump -ni lo -w /tmp/tcp-9000.pcap 'tcp port 9000'
 <li>Pourquoi un ping de 1472 octets de données peut-il échouer alors qu'un ping de 56 octets passe ?</li>
 <li>Quelle différence entre <code>ss -lntp</code> et <code>ss -tnp</code> ? Pourquoi <code>-i</code> est-il utile ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce que `send()` copie dans le buffer d'envoi du noyau ; TCP transmet et acquitte en arrière-plan. Le succès de `send()` ne prouve pas la réception applicative, seulement l'acceptation par la pile locale.
-2. Le pair a envoyé un `FIN` et l'application locale n'a pas fermé sa socket ; elle doit lire jusqu'à `EOF` puis `close()`. `ss` montre le symptôme ; il faut corriger le code (ou un gestionnaire de signaux) et redéployer.
-3. Parce que le pair qui envoie le premier `FIN` (fermeture active) passe par `TIME_WAIT` pour absorber les retransmissions et segments retardés ; le côté passif passe par `CLOSE-WAIT` puis `LAST-ACK`.
-4. Parce que 1472 + 20 (IP) + 8 (ICMP) = 1500 octets, la MTU Ethernet ; si la MTU réelle est plus basse (tunnel, VXLAN, WireGuard) ou si `DF` interdit la fragmentation et que l'ICMP est filtré, le paquet est perdu.
-5. `-l` filtre les sockets en écoute ; `-t` affiche les connexions TCP établies ou en cours. `-i` ajoute les paramètres internes (RTT, cwnd, retrans, files), indispensables pour distinguer un problème réseau d'un problème de lecture applicative.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que <code>send()</code> copie dans le buffer d'envoi du noyau ; TCP transmet et acquitte en arrière-plan. Le succès de <code>send()</code> ne prouve pas la réception applicative, seulement l'acceptation par la pile locale.</li>
+<li>Le pair a envoyé un <code>FIN</code> et l'application locale n'a pas fermé sa socket ; elle doit lire jusqu'à <code>EOF</code> puis <code>close()</code>. <code>ss</code> montre le symptôme ; il faut corriger le code (ou un gestionnaire de signaux) et redéployer.</li>
+<li>Parce que le pair qui envoie le premier <code>FIN</code> (fermeture active) passe par <code>TIME_WAIT</code> pour absorber les retransmissions et segments retardés ; le côté passif passe par <code>CLOSE-WAIT</code> puis <code>LAST-ACK</code>.</li>
+<li>Parce que 1472 + 20 (IP) + 8 (ICMP) = 1500 octets, la MTU Ethernet ; si la MTU réelle est plus basse (tunnel, VXLAN, WireGuard) ou si <code>DF</code> interdit la fragmentation et que l'ICMP est filtré, le paquet est perdu.</li>
+<li><code>-l</code> filtre les sockets en écoute ; <code>-t</code> affiche les connexions TCP établies ou en cours. <code>-i</code> ajoute les paramètres internes (RTT, cwnd, retrans, files), indispensables pour distinguer un problème réseau d'un problème de lecture applicative.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -435,8 +555,8 @@ sudo tcpdump -ni lo -w /tmp/tcp-9000.pcap 'tcp port 9000'
 <li><strong>Un <code>send()</code> réussi n'est pas une livraison</strong> : buffers, fenêtre, retransmissions et <code>fsync</code> applicatif comptent.</li>
 <li><strong>MTU, backlog, <code>rwnd</code> et <code>cwnd</code></strong> sont les réglages à vérifier avant de toucher aux <code>sysctl</code> globaux.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : DNS, TLS et HTTP de bout en bout →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : DNS, TLS et HTTP de bout en bout →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

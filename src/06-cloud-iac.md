@@ -1,5 +1,172 @@
 # Module 7 : Infrastructure, cloud et IaC : la sécurité par la configuration
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Dans le cloud, l'infrastructure n'est plus posée à la main : elle est décrite dans des fichiers versionnés, relue en revue de code, puis appliquée par des API. Cette bascule déplace le risque. La question n'est plus seulement « le serveur est-il patché ? » mais « qui peut modifier ce fichier, avec quelle identité, et quelles ressources le prochain `apply` va-t-il créer ou détruire ? ». Trois lignes modifiées dans un module peuvent ouvrir un bucket au public, élargir une politique IAM ou désactiver la journalisation sans qu'aucun scanner d'image ne bronche. Sécuriser l'IaC consiste donc à traiter le code d'infrastructure comme du code de production : revue, état protégé, politiques exécutables, détection de dérive et preuves.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Le state est un secret de production : backend distant chiffré, verrouillé, accès restreint, sauvegarde testée.
+> - Le plan est un artefact de sécurité : politiques sur le JSON du plan, apply du plan relu, détection de dérive.
+> - Les politiques as code complètent les scanners : tests positifs, négatifs et limites, messages actionnables, exceptions explicites.
+> - En cloud, les garde-fous d'organisation, les identités OIDC sans clé et la journalisation dans un compte dédié portent l'essentiel du risque.
+> - Le post-quantique commence par un CBOM relié à des propriétaires et des échéances, avec des modes hybrides là où c'est possible.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Infrastructure, cloud et IaC : la sécurité par la configuration](assets/parcours/06-cloud-iac.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **L'IaC est une surface d'attaque : six zones à surveiller**
+- **Politiques as code : écrire des garde-fous testés**
+- **Socle cloud : organisation, identités et journalisation**
+- **Post-quantique : commencer par l'inventaire, pas par la peur**
+- **Boucle complète : du plan à la preuve**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:policy-as-code -->
+
+### L'IaC est une surface d'attaque : six zones à surveiller
+
+La première zone est l'**état** (*state*). Ce fichier est la carte de toutes les ressources réelles, de leurs attributs et de leurs dépendances ; il contient parfois des mots de passe générés, des clés privées ou des chaînes de connexion. Un attaquant qui le lit obtient la topologie complète ; s'il peut l'écrire, il peut faire croire au prochain `apply` qu'une ressource a changé, déclencher une destruction ou adopter une ressource qu'il contrôle. Le state doit donc vivre dans un backend distant **chiffré, verrouillé, sauvegardé et journalisé**, idéalement dans un compte séparé où les développeurs n'ont pas d'écriture. Le verrouillage protège de deux pipelines simultanés, pas d'une écriture malveillante directe : seules la politique IAM du bucket, le chiffrement et la journalisation ferment ce chemin. Pensez aussi à la version de Terraform : un état produit par une version récente peut être refusé ou migré de façon irréversible par une version plus ancienne ; sauvegardez avant toute montée de version et testez la restauration en staging.
+
+La deuxième zone regroupe les **modules et providers**. Un provider ou un module tiers s'exécute avec les droits du pipeline. Épinglez les versions, engagez le fichier de verrouillage des providers dans Git, relisez le diff des checksums et préférez un registre privé pour les modules internes. La *dependency confusion* frappe aussi Terraform : un module au nom proche d'un module maison peut être publié sur le registre public. La troisième zone est le couple **plan/apply**. Le plan est le document de revue ; l'apply doit consommer ce plan relu, pas en régénérer un nouveau, sinon un changement de variable ou de module entre les deux crée une fenêtre de type TOCTOU. Un job de plan sans droit d'écriture cloud exporte le plan et son JSON ; les politiques s'évaluent sur ce JSON ; un job d'apply protégé, après approbation, applique cet artefact après vérification d'intégrité et de fraîcheur. Le plan peut contenir des valeurs sensibles : chiffrez-le ou limitez sa rétention.
+
+La quatrième zone est la **dérive** (*drift*) : une correction manuelle en console, un script oublié ou un incident réglé en urgence sépare le code de la réalité. Le prochain apply peut alors écraser la correction ou réintroduire une mauvaise configuration. Planifiez un `plan -detailed-exitcode` et lisez les journaux d'audit cloud pour repérer les changements hors pipeline ; ensuite, choisissez consciemment entre importer, corriger ou accepter. La cinquième zone est celle des **secrets dans l'IaC** : références vers un coffre et identités de charge de travail, jamais de valeur en clair dans un fichier `.tfvars` versionné. Attention, `sensitive = true` masque seulement l'affichage : la valeur reste dans l'état et les sorties. Enfin, la sixième zone est le **pipeline d'apply** : environnements protégés, OIDC à privilège minimal, séparation des rôles plan et apply, aucun droit d'apply depuis une pull request de fork, journalisation de qui approuve. Le rôle de plan n'a pas besoin d'écrire ; le rôle d'apply est limité au périmètre de la stack et n'est jamais un rôle d'administration générale.
+
+| Zone | Question de sécurité | Réflexe |
+|---|---|---|
+| État | Qui peut lire ou écrire le state ? | Backend distant chiffré, verrouillé, accès restreint, sauvegarde testée |
+| Modules et providers | Que s'exécute-t-il avec les droits du pipeline ? | Version épinglée, lockfile versionné, registre privé, revue du diff |
+| Plan et apply | Applique-t-on vraiment ce qui a été relu ? | Plan exporté, politiques sur le JSON, apply du plan signé ou protégé |
+| Dérive | Le code décrit-il encore la réalité ? | Détection planifiée, audit cloud, réconciliation décidée |
+| Secrets | Où sont les valeurs sensibles ? | Références coffre, identités courtes, état protégé, pas de tfvars secret |
+| Pipeline | Qui peut appliquer quoi, et depuis où ? | OIDC, rôles séparés, environnements protégés, journalisation des approbations |
+
+### Politiques as code : écrire des garde-fous testés
+
+Les scanners IaC comme Checkov, Trivy config ou KICS couvrent les mauvaises configurations connues. Ils ne connaissent pas vos décisions internes : régions autorisées, KMS d'entreprise obligatoire, tailles maximales, étiquetage, interdiction d'exposition publique. C'est le rôle des **politiques as code** (OPA/Conftest en Rego, Sentinel, Kyverno, CEL). Les deux se complètent : le scanner pour la couverture, la politique pour le contrat propre à l'organisation. Une politique se raisonne en requêtes et en ensembles : une règle `deny contains msg if { ... }` échoue dès que l'ensemble des messages est non vide. Toutes les expressions du corps doivent réussir pour que la règle se déclenche, ce qui explique des comportements subtils quand un attribut manque, lors d'une suppression ou pour une valeur « connue après apply ».
+
+Une politique non testée est dangereuse dans les deux sens : elle peut bloquer en production pour une mauvaise raison, ou laisser passer silencieusement ce qu'elle devait interdire. Écrivez au minimum un cas positif, un cas négatif et un cas limite (attribut absent, création, mise à jour, suppression). Le test s'exécute avec `conftest verify` ou `opa test` et fait partie de la CI. Le message de refus doit être actionnable : ressource concernée, champ, valeur attendue, remède. Prévoyez une voie d'exception explicite (annotation revue, liste avec propriétaire et date d'expiration) plutôt qu'un interrupteur global qui désactive la règle. Chaque règle a un propriétaire et un cas de test ; une politique qui bloque tout sans explication finit contournée par les équipes.
+
+```bash
+terraform plan -out=tfplan
+terraform show -json tfplan > plan.json
+conftest test plan.json --policy policy/
+conftest verify --policy policy/
+```
+
+> **Piège**
+> Une règle qui exige `encrypted == true` sur un champ absent peut refuser une ressource dont le chiffrement vient d'un module ou d'un défaut du provider. Testez vos politiques sur un plan réel, couvrez création, mise à jour et suppression, et vérifiez le comportement avec `null` et les valeurs inconnues au moment du plan.
+
+### Socle cloud : organisation, identités et journalisation
+
+Le socle cloud repose moins sur des outils que sur des frontières. Au niveau de l'**organisation**, les politiques (SCP AWS, Azure Policy, Org Policy GCP) s'appliquent aux comptes membres et priment sur les autorisations locales. Servez-vous-en pour interdire la sortie de l'organisation, empêcher la suppression du journal d'audit, bloquer la création de clés d'accès utilisateur, restreindre les régions ou imposer votre KMS. Comprenez l'ordre d'évaluation : un refus explicite l'emporte toujours ; sinon la requête doit être autorisée à la fois par la frontière d'organisation, par une éventuelle *permission boundary* et par la politique d'identité ou de ressource. Une SCP trop large casse des services légitimes (CloudTrail doit pouvoir écrire dans son bucket) : testez-la dans une unité de sandbox avant de la déployer et documentez les exceptions.
+
+Côté **identités**, le motif de référence est le même que dans le chapitre 1 : pas de clé statique, mais une fédération OIDC ou une identité de charge de travail, avec une politique de confiance qui restreint l'émetteur, l'audience, le sujet et si possible le workflow. Ajoutez des boundaries sur les rôles de pipeline et de service, supprimez les clés utilisateur et cherchez les chemins d'élévation de privilèges avec un outil CIEM : la question n'est pas seulement « cette ressource est-elle publique ? », mais « qui peut atteindre quoi, par quel chemin ? ».
+
+La **journalisation** est le système nerveux du socle : audit d'organisation vers un compte de logs dédié, bucket non modifiable, rétention conforme, accès humain limité. Activez les détections managées (GuardDuty, Security Hub, SCC, Defender for Cloud), vérifiez qu'elles arrivent dans un SIEM avec propriétaire et runbook, et séparez logs et sauvegardes de la production. Pour la **segmentation**, refusez la sortie Internet par défaut, exposez les services via des points d'accès privés, contrôlez le DNS et inspectez l'egress. Le **zero trust** n'est pas un produit : identité forte par utilisateur et par charge, autorisation par requête et par ressource, chiffrement, journalisation continue. Un proxy d'identité remplace le VPN pour les accès humains ; pour le service à service, mTLS avec identités courtes via SPIFFE/SPIRE ou un maillage, et autorisation sur l'identité du workload plutôt que sur l'IP. Déployer un maillage « pour cocher zero trust » sans inventaire des flux ni refus par défaut donne une fausse assurance : le trafic est chiffré, mais n'importe qui parle à n'importe qui.
+
+| Domaine | Contrôle prioritaire | Erreur fréquente |
+|---|---|---|
+| Organisation | SCP et garde-fous non délégables | Compte unique mêlant production et développement |
+| Identités humaines | SSO, MFA résistante au phishing, accès juste-à-temps | Clés d'accès utilisateur longue durée |
+| Identités de workload | OIDC, rôles par service et par environnement, boundaries | Rôle unique partagé, confiance OIDC sur `repo:*` |
+| Stockage et bases | Chiffrement KMS, refus public, sauvegardes testées | Bucket public, snapshots partagés |
+| Réseau | Segmentation, sortie contrôlée, accès privé | `0.0.0.0/0` sur l'administration, base exposée |
+| Journalisation | Audit organisationnel vers compte dédié | Journaux par compte, rétention courte, alertes sans propriétaire |
+| Posture | CSPM et CIEM avec workflow de remédiation | Tableau de bord sans responsable de correction |
+
+### Post-quantique : commencer par l'inventaire, pas par la peur
+
+Un ordinateur quantique suffisamment puissant casserait RSA, ECDSA, EdDSA et les échanges de clés classiques. La menace **« harvest now, decrypt later »** (capturer aujourd'hui un trafic chiffré pour le déchiffrer plus tard) suffit à justifier de protéger dès maintenant les données à longue durée de vie : santé, propriété intellectuelle, journaux, sauvegardes, secrets d'affaires. Les échéances ne sont pas toutes en 2035 : les standards FIPS 203/204/205 (ML-KEM, ML-DSA, SLH-DSA) sont disponibles depuis 2024 ; des jalons de planification et d'inventaire arrivent dès 2027, notamment pour les marchés publics et certains secteurs ; 2030 marque la dépréciation des algorithmes classiques dans plusieurs cadres ; 2033 et 2035 bornent les migrations complètes. Un inventaire cryptographique complet prend souvent douze à dix-huit mois dans une grande organisation : mieux vaut un CBOM partiel mais automatisé qu'un projet exhaustif reporté.
+
+Le raisonnement diffère selon l'usage. Pour la **confidentialité** en transit, l'échange de clés est le point sensible : la parade immédiate est le mode hybride, par exemple X25519 combiné à ML-KEM-768, qui conserve une protection classique si le nouvel algorithme déçoit. Pour les **signatures** : authenticité, intégrité, signature de code : la menace dépend de la durée de vie des artefacts ; ML-DSA et SLH-DSA se déploient par vagues, avec des contraintes de taille et de compatibilité PKI. Le chiffrement **symétrique** AES-256 reste acceptable face à Grover avec une marge suffisante ; l'urgence porte sur l'asymétrique et la gestion des clés. Activer « TLS 1.3 » ne suffit pas : client, serveur, bibliothèque, terminateur TLS et certificats doivent supporter le mode hybride et aucune politique ne doit forcer une suite classique.
+
+La démarche tient en cinq étapes : **inventorier** les usages (TLS, signatures, certificats, coffres, disques, sauvegardes, firmware, tokens), **prioriser** les données longues et les systèmes à cycle de vie long, rendre la crypto **agile**, **migrer par vagues** en commençant par les flux exposés, puis **vérifier et documenter** compatibilité, performance et repli. Un CBOM utile relie chaque actif à un propriétaire, un usage, une durée de données, un algorithme et une échéance. Même une table de quelques lignes, mise à jour par le pipeline, vaut mieux qu'un fichier oublié.
+
+| Système | Usage | Aujourd'hui | Durée des données | Cible | Échéance |
+|---|---|---|---|---|---|
+| API paiements | TLS entrant | TLS 1.2, ECDHE-P256, RSA-2048 | 7 ans | TLS 1.3 hybride + ML-DSA | 2028 |
+| Signature des binaires | Signature de code | RSA-3072 / SHA-256 | 10 ans | ML-DSA-65 ou hybride | 2027 |
+| Sauvegardes clients | Chiffrement au repos | AES-256-GCM, clé KMS | 10 ans et plus | AES conservé, clé KMS PQC-ready | 2030 |
+
+### Boucle complète : du plan à la preuve
+
+Le TP du module boucle la chaîne : dépôt Terraform volontairement mauvais (bucket public, volume non chiffré, base exposée), scanners, règles Rego et tests, correction de l'IaC, preuve que le plan passe les politiques, puis inventaire crypto priorisé. En entreprise, le rythme est le même : une branche modifie l'infrastructure, la CI produit le plan et exécute les politiques, la revue humaine lit le diff, l'apply applique l'artefact approuvé, la détection de dérive et les journaux d'audit ferment la boucle. Deux indicateurs disent si le dispositif tient : la part d'applications passées par la politique sans dérogation manuelle et le délai entre détection d'une dérive et réconciliation.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Traiter l'IaC comme du code de production : revue, état protégé, analyse statique, politiques exécutables, dérive.
+- Écrire des garde-fous Rego (Conftest/OPA) testés positivement et négativement, et les intégrer à la CI.
+- Appliquer un socle cloud : landing zone, refus des clés longue durée, journalisation, segmentation, posture continue, bris de glace.
+- Comprendre zero trust, mTLS, SPIFFE/SPIRE et les appliquer là où ils ont du sens, sans théâtre d'architecture.
+- Préparer la migration post-quantique : inventaire cryptographique (CBOM), agilité, plan 2027-2035.
+- Mettre en place dans le TP une chaîne plan → politiques → correction → preuve, et un inventaire crypto priorisé.
+
+**Mise en pratique guidée**
+
+- **7.4 TP 7 : Garde-fous IaC et inventaire crypto** — écrire, tester et intégrer des politiques d'infrastructure sur un plan Terraform, corriger l'IaC, prouver la gate CI, puis amorcer un inventaire cryptographique.
+  - Étapes : Étape 1 : Créer un dépôt Terraform volontairement mauvais (20 min) · Étape 2 : Analyse statique et constats (20 min) · Étape 3 : Écrire et tester les politiques Rego (30 min) · Étape 4 : Corriger l'IaC et prouver le plan conforme (25 min)
+
+## 6. La vérification
+
+1. Pourquoi le fichier d'état Terraform doit-il être protégé comme un secret, même s'il ne contient « que » des identifiants de ressources ?
+2. Pourquoi faut-il appliquer le plan relu et non régénérer un plan au moment de l'apply ?
+3. Quelle est la différence entre un scanner IaC (Checkov/Trivy) et une politique Rego/Conftest ? Pourquoi faut-il les deux ?
+4. Pourquoi les SCP/Azure Policy/Org Policy sont-ils plus robustes qu'une politique IAM locale pour protéger le journal d'audit ?
+5. Qu'est-ce qu'une permission boundary et quel problème résout-elle ?
+6. Expliquez le principe de SPIFFE/SPIRE et un risque d'une attestation mal configurée.
+7. Pourquoi la menace « harvest now, decrypt later » concerne-t-elle des données chiffrées aujourd'hui, et quels systèmes prioriser ?
+8. Que doit contenir minimalement un CBOM, et pourquoi l'échéance de mars 2027 (EO 14412) est-elle un sujet d'ingénierie et pas seulement de conformité ?
+
+<details>
+<summary>Réponses</summary>
+
+1. L'état contient l'inventaire détaillé, les attributs, les sorties et parfois des mots de passe/clés :
+    - Une altération ou une fuite permet de cartographier l'infrastructure, d'usurper des ressources ou de perturber les applies.
+    - Il doit être chiffré, verrouillé, journalisé, sauvegardé et accessible à un nombre restreint d'identités.
+
+2. Parce qu'un plan régénéré au moment de l'apply peut inclure des changements non relus (nouvelles valeurs, ressources modifiées entre-temps, variables changées).
+    - L'artefact de plan relu et évalué par les politiques doit être celui appliqué.
+
+3. Le scanner couvre un large catalogue de mauvaises configurations connues :
+    - La politique exprime les règles et exceptions propres à l'organisation.
+    - Le scanner apporte la couverture, la politique la décision et la traçabilité.
+
+4. Parce qu'elles s'appliquent au niveau de l'organisation et priment sur les politiques IAM locales : même un administrateur du compte membre ne peut pas les contourner (sous réserve des rôles de service et du compte de gestion).
+    - Protéger l'audit par IAM locale ne résiste pas à un admin compromis.
+
+5. Une limite maximale de permissions attachée à une identité : elle plafonne ce que les politiques IAM peuvent accorder, ce qui empêche une escalade accidentelle ou malveillante par ajout de politiques.
+    - Elle ne remplace pas le moindre privilège.
+
+6. SPIFFE définit des identités de charge de travail (URI) et SPIRE délivre des certificats de courte durée après attestation du processus/nœud.
+    - Risque : un sélecteur trop large (par exemple `unix:uid:0`) permet à tout processus root d'obtenir l'identité d'un autre service et d'accéder à ses ressources
+    - L'attestation doit être spécifique et testée.
+
+7. Parce qu'un adversaire peut capturer aujourd'hui du trafic ou des sauvegardes chiffrées et les déchiffrer plus tard avec un ordinateur quantique.
+    - Prioriser les données à longue durée de vie (santé, secrets, PI, journaux, sauvegardes) et les systèmes dont le matériel/firmware a un cycle de vie long.
+
+8. Un CBOM minimal contient les actifs cryptographiques (algorithmes, clés, certificats, protocoles), leur emplacement, leur propriétaire, leur usage et des métadonnées de cycle de vie.
+    - L'échéance impose de savoir où et comment la cryptographie est utilisée pour migrer, acheter, qualifier et prouver : c'est un travail d'inventaire, d'automatisation et de gouvernance, pas un formulaire.
+
+
+> **À retenir**
+> - L'IaC concentre des privilèges : **état protégé, plan relu, apply isolé, dérive surveillée**.
+> - **Scanners pour la couverture, politiques maison pour vos règles**, avec tests et messages actionnables.
+> - Le socle cloud tient en peu de principes : **identités fortes et éphémères, refus de l'exposition publique, chiffrement, journalisation, segmentation, sauvegardes testées**.
+> - Le post-quantique est un programme de gouvernance et d'ingénierie : **inventaire (CBOM), agilité, migration par vagues, preuves**.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Traiter l'IaC comme du code de production : revue, état protégé, analyse statique, politiques exécutables, dérive.
@@ -599,3 +766,4 @@ Puis rédigez les 5 premières lignes du plan de migration (les 5 actifs les plu
 > - **Scanners pour la couverture, politiques maison pour vos règles**, avec tests et messages actionnables.
 > - Le socle cloud tient en peu de principes : **identités fortes et éphémères, refus de l'exposition publique, chiffrement, journalisation, segmentation, sauvegardes testées**.
 > - Le post-quantique est un programme de gouvernance et d'ingénierie : **inventaire (CBOM), agilité, migration par vagues, preuves**.
+<!-- DETAIL:FIN -->

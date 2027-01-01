@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 9 : Capacité, benchmarks et validation | Low-Latency Networking &amp; Kernel Bypass</title>
-<meta name="description" content="Module 9 : Capacité, benchmarks et validation (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 8 · TP associé : TP 6.">
+<meta name="description" content="Module 9 : Capacité, benchmarks et validation (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 9 : Capacité, benchmarks et validation | Low-Latency Networking &amp; Kernel Bypass">
-<meta property="og:description" content="Module 9 : Capacité, benchmarks et validation (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 8 · TP associé : TP 6.">
+<meta property="og:description" content="Module 9 : Capacité, benchmarks et validation (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 9 : Capacité, benchmarks et validation | Low-Latency Networking &amp; Kernel Bypass">
-<meta name="twitter:description" content="Module 9 : Capacité, benchmarks et validation (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 8 · TP associé : TP 6.">
+<meta name="twitter:description" content="Module 9 : Capacité, benchmarks et validation (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 9 : Capacité, benchmarks et validation", "description": "Module 9 : Capacité, benchmarks et validation (Low-Latency Networking & Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 8 · TP associé : TP 6.", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 9 : Capacité, benchmarks et validation", "description": "Module 9 : Capacité, benchmarks et validation (Low-Latency Networking & Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Low-Latency Networking & Kernel Bypass", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/"}, {"@type": "ListItem", "position": 3, "name": "Module 9 : Capacité, benchmarks et validation", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-09.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Low-Latency Networking &amp; Kernel Bypass <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,185 +46,332 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--avant-de-commencer--les-idées-simples-qui-portent-tout-le-cours">Avant de commencer : les idées simples qui portent tout le cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations et budget de latence</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
-<li><a href="module-01.html#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
-<li><a href="module-01.html#13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</a></li>
-<li><a href="module-01.html#14-quiz">1.4 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : NIC, PCIe, DMA, queues et interruptions</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</a></li>
-<li><a href="module-02.html#22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 : Audit RSS, IRQ et équilibrage</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : TCP/UDP et tuning socket</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-options-et-pieges">3.1 Options et pièges</a></li>
-<li><a href="module-03.html#32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 : Dimensionner le BDP et les buffers</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Kernel bypass et frameworks</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-capacite-et-dimensionnement">4.1 Capacité et dimensionnement</a></li>
-<li><a href="module-04.html#42-tp-4-comparer-des-profils-de-capacite">4.2 TP 4 : Comparer des profils de capacité</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Horodatage, PTP et synchronisation</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
-<li><a href="module-05.html#52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</a></li>
-<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Capture, observabilité et diagnostic</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-du-symptome-a-la-mesure">6.1 Du symptôme à la mesure</a></li>
-<li><a href="module-06.html#62-atelier-analyser-une-trace-synthetique">6.2 Atelier : Analyser une trace synthétique</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Architecture du chemin critique</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-modele-de-conception">7.1 Modèle de conception</a></li>
-<li><a href="module-07.html#72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Sécurité, isolation et durcissement</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
-<li><a href="module-08.html#82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 9 : Capacité, benchmarks et validation</a>
 <ul class="toc-sub">
-<li><a href="#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
-<li><a href="#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="#93-quiz">9.3 Quiz</a></li>
+<li><a href="#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
-<li><a href="module-10.html#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier : Valider un dossier et un runbook</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Low-Latency Networking &amp; Kernel Bypass</a>
 <ul class="toc-sub">
-<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
-<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
-<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
-<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
-<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
-<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
-<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
-<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
-<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documents-techniques">Documents techniques</a></li>
-<li><a href="annexe-c.html#livres">Livres</a></li>
-<li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
-<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes et code</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-inventaire-reseau">D.1 Inventaire réseau</a></li>
-<li><a href="annexe-d.html#d2-diagnostic-et-performance">D.2 Diagnostic et performance</a></li>
-<li><a href="annexe-d.html#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
-<li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
-<li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
-<li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
-<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
-<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
-<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
-<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
-<li><a href="annexe-d.html#d11-tuning-linux-reseau-lire-regler-verifier">D.11 Tuning Linux réseau : lire, régler, vérifier</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-budget-et-percentiles">E.1 TP 1 : Budget et percentiles</a></li>
-<li><a href="annexe-e.html#e2-tp-2-audit-rss-irq">E.2 TP 2 : Audit RSS, IRQ</a></li>
-<li><a href="annexe-e.html#e3-tp-3-bdp-et-buffers">E.3 TP 3 : BDP et buffers</a></li>
-<li><a href="annexe-e.html#e4-tp-4-capacite-poll-mode">E.4 TP 4 : Capacité poll-mode</a></li>
-<li><a href="annexe-e.html#e5-tp-5-offsets-et-derive">E.5 TP 5 : Offsets et dérive</a></li>
-<li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
-<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : low-latency-network</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 9 : Capacité, benchmarks et validation</span></p>
-<h1 id="module-9-capacite-benchmarks-et-validation">Module 9 : Capacité, benchmarks et validation</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
-<li><a href="#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="#93-quiz">9.3 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 9 : Capacité, benchmarks et validation</span></p>
+    <h1>Module 9 : Capacité, benchmarks et validation</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-09--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--2-lintuition">2. L'intuition</h2>
+<p>Un chiffre de capacité sans protocole est un slogan. Un benchmark répond à : « à quelle charge, avec quel trafic, sur quelle topologie, pendant combien de temps, pour quel p99 et quel taux d'erreur ? »</p>
+<ul>
+<li><strong>Charge ouverte</strong> : envoyer à cadence fixe, même si le service ralentit → la file et la latence se voient.</li>
+<li><strong>Charge fermée</strong> : attendre la réponse avant d'envoyer → les requêtes qui auraient dû partir pendant un gel sont oubliées (<em>coordinated omission</em>) et le p99 est sous-estimé.</li>
+<li><strong>Capacité sûre</strong> : charge qui respecte le budget avec une marge, pas le débit maximum observé. Entre capacité sûre et point de rupture, il y a une zone de risque.</li>
+</ul>
+<figure class="illus"><img src="../assets/07-charge-ouverte-fermee.svg" alt="Charge ouverte et charge fermée : le gel du service crée un trou de mesure si le générateur attend la réponse" loading="lazy"><figcaption>Charge ouverte et charge fermée : le gel du service crée un trou de mesure si le générateur attend la réponse</figcaption></figure>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/architecture-numa.svg" alt="Capacité, NUMA et chemins de données" loading="lazy"><figcaption>Capacité, NUMA et chemins de données</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>9.1 Charge ouverte, charge fermée et omission coordonnée</strong></li>
+<li><strong>9.2 Histogrammes, percentiles et validité statistique</strong></li>
+<li><strong>9.3 Modèle de file, capacité sûre et marge</strong></li>
+<li><strong>9.4 Protocole de benchmark, test de saturation et critères d'acceptation</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-09--91-charge-ouverte-charge-fermée-et-omission-coordonnée">9.1 Charge ouverte, charge fermée et omission coordonnée</h3>
+<p>Un benchmark de latence répond à une question précise : « à quelle charge, avec quel trafic, sur quelle topologie, quel p99 et quel taux d'erreur ? ». La <strong>charge ouverte</strong> envoie des requêtes à des instants planifiés, indépendamment du temps de réponse : <code>t_i = t_0 + i / λ</code>. Le débit est la variable de contrôle et la latence est la réponse. La <strong>charge fermée</strong> attend la réponse avant d'envoyer la suivante : la concurrence est la variable de contrôle, et si le service ralentit, le débit baisse automatiquement, ce qui donne une latence artificiellement flatteuse. Elle est utile pour mesurer le débit maximal avec <code>N</code> clients ou une saturation, mais pas pour affirmer un <strong>SLO</strong> (<em>Service Level Objective</em>, objectif de niveau de service) à débit imposé. Un flux de marché suit la cadence des événements : mesurez-le en charge ouverte.</p>
+<p>Le <strong>coordinated omission</strong> (omission coordonnée) est le biais qui consiste à ne pas mesurer les requêtes qui <strong>auraient dû</strong> être envoyées pendant une pause. Un générateur doit envoyer toutes les millisecondes ; le service se fige 100 ms ; un générateur bloqué n'envoie qu'une requête au lieu de cent. Les 99 requêtes manquées ne sont jamais comptées, alors qu'elles auraient subi la pause : le p99 observé reste faible alors que l'expérience réelle a subi 100 ms. Le script du module 9 le montre : dix requêtes donnent une latence brute de 500 µs partout, mais une latence corrigée par rapport à l'échéance planifiée qui atteint <strong>100 ms</strong> au p99. La correction mesure depuis l'instant planifié, <code>latence_corrigée = fin − t_planifié</code>, ou enregistre le retard d'émission avec chaque échantillon, par exemple avec <code>recordValueWithExpectedInterval</code>. Documentez toujours si un chiffre est corrigé ou brut et ne comparez jamais les deux.</p>
+<table>
+<thead>
+<tr>
+<th>Type de charge</th>
+<th>Variable contrôlée</th>
+<th>Ce qu'elle révèle</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ouverte à débit constant</td>
+<td>Débit d'émission</td>
+<td>Latence et file sous débit imposé</td>
+<td>Générateur en retard, omission coordonnée</td>
+</tr>
+<tr>
+<td>Ouverte en rafales</td>
+<td>Profil temporel</td>
+<td>Absorption des pics, drops</td>
+<td>Rafale non reproductible</td>
+</tr>
+<tr>
+<td>Fermée à N clients</td>
+<td>Concurrence</td>
+<td>Débit maximal, saturation</td>
+<td>Latence flatteuse quand le service ralentit</td>
+</tr>
+<tr>
+<td>Fermée à durée fixe</td>
+<td>Cycles ou itérations</td>
+<td>Débit et coût par requête</td>
+<td>Ne teste pas un débit cible</td>
+</tr>
+<tr>
+<td>Mixte</td>
+<td>Plusieurs classes</td>
+<td>Priorités, blocage en tête de file</td>
+<td>Interprétation complexe</td>
+</tr>
+</tbody>
+</table>
+<p>Le générateur doit être <strong>indépendant</strong> du système mesuré : processus ou machine séparés, CPU et réseau dimensionnés, horloge synchronisée, pas de collecte lourde. Vérifiez qu'il n'est pas lui-même le goulot en envoyant à vide vers une cible de référence et en mesurant sa dérive d'émission, son CPU et sa file interne. Pour un trafic réaliste, reproduisez la distribution des tailles de messages, les rafales (ouverture de marché, annonce), la proportion de messages de contrôle, les sessions multiples et les reprises après erreur. Un générateur qui envoie des messages de taille fixe à débit constant peut surestimer fortement la capacité.</p>
+<h3 id="module-09--92-histogrammes-percentiles-et-validité-statistique">9.2 Histogrammes, percentiles et validité statistique</h3>
+<p>Un <strong>HdrHistogram</strong> stocke les valeurs dans des buckets logarithmiques à précision configurable (par exemple trois chiffres significatifs), ce qui couvre une large plage : microsecondes à secondes : avec une mémoire bornée, permet de <strong>fusionner</strong> des histogrammes de plusieurs threads ou machines et de calculer p50, p99, p999, maximum et moyenne sans conserver chaque échantillon. Choisissez l'unité et la précision avant la mesure et vérifiez l'erreur d'arrondi maximale. Un histogramme brut sans correction d'omission coordonnée reste biaisé ; un histogramme corrigé sans indication de la cadence attendue n'est pas reproductible. Un <strong>percentile</strong> ne s'additionne pas : le p99 de bout en bout n'est pas la somme des p99 par étage, car les pires paquets diffèrent souvent d'un étage à l'autre. Additionnez des temps mesurés sur le <strong>même</strong> message ou recomposez la distribution complète.</p>
+<p>La taille de l'échantillon borne ce que l'on peut affirmer. Pour qu'un p99 soit interprétable, il faut des centaines d'observations dans la zone concernée ; pour un p999, il en faut des milliers. Si la probabilité de dépassement est de 1 %, la probabilité de n'en observer aucun sur <code>n</code> requêtes est <code>0,99^n</code> : il faut environ <strong>299 requêtes</strong> pour avoir 95 % de chances d'observer au moins un dépassement du p99, et environ <strong>2 996</strong> pour le p999. Avec douze échantillons, un p999 n'a aucun sens. Pour un flux à dix messages par seconde, un p99 sur une minute ne repose que sur quelques points : mesurez sur des heures ou utilisez des compteurs d'événements rares et des seuils explicites.</p>
+<p>La <strong>validité statistique</strong> distingue le signal du bruit. Mesurez la variance sur au moins 5 à 10 runs, calculez un intervalle de confiance (bootstrap) et comparez des distributions plutôt que des moyennes : un gain de 10 µs avec une dispersion de 30 µs n'est pas démontré. Tester dix réglages et retenir le meilleur crée un biais de sélection ; pré-enregistrez les hypothèses, alternez les variantes (A/B/A/B) et conservez les données brutes. Un test de <strong>soak</strong> dure des heures ou des jours et révèle fuites mémoire, descripteurs non libérés, dérive thermique ou d'horloge, disque plein. Un test de <strong>chaos</strong> injecte des pannes contrôlées (<code>tc netem</code>, coupure de lien, saturation CPU, saut d'horloge) avec hypothèse, périmètre, critère d'arrêt et rollback : il cible une propriété et vérifie qu'elle tient.</p>
+<h3 id="module-09--93-modèle-de-file-capacité-sûre-et-marge">9.3 Modèle de file, capacité sûre et marge</h3>
+<p>Le modèle <strong>M/M/1</strong> suppose des arrivées de Poisson, un service exponentiel, un serveur unique et une file infinie. Avec un taux d'arrivée <code>λ</code>, un taux de service <code>μ</code> et une utilisation <code>ρ = λ / μ</code>, l'attente moyenne vaut <code>W = ρ / (μ − λ)</code>, et le quantile d'attente peut être approché par <code>t_q = ln(1 / ((1 − q) ρ)) / (μ − λ)</code>. Le message essentiel est que la queue <strong>diverge quand ρ approche 1</strong> : un système à 95 % d'utilisation n'a presque plus de marge pour les rafales. Le TP 6 le chiffre avec un temps de service de 6 µs et un budget de p99 de 250 µs : à <code>ρ = 0,50</code> l'attente p99 est de 46,9 µs (<code>OK</code>), à 0,70 de 85,0 µs (<code>OK</code>), à 0,80 de 131,5 µs (<code>OK</code>), mais à 0,90 elle atteint 270,0 µs (<code>DÉPASSEMENT</code>) et à 0,95 546,5 µs. Le modèle est une approximation : il sert à <strong>raisonner</strong> et à choisir un ordre de grandeur, tandis que le benchmark sert à <strong>décider</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>Hypothèse</th>
+<th>Attente moyenne indicative</th>
+<th>Enseignement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M/M/1</td>
+<td>Poisson, service exponentiel, file infinie</td>
+<td><code>ρ / (μ − λ)</code></td>
+<td>La queue diverge quand <code>ρ → 1</code></td>
+</tr>
+<tr>
+<td>M/D/1</td>
+<td>Service déterministe</td>
+<td><code>ρ / (2(μ − λ))</code></td>
+<td>Réduire la variance divise l'attente</td>
+</tr>
+<tr>
+<td>M/M/c</td>
+<td><code>c</code> serveurs parallèles</td>
+<td>Erlang C</td>
+<td>Le pooling aide, chaque serveur reste saturé à <code>ρ → 1</code></td>
+</tr>
+<tr>
+<td>M/M/1/K</td>
+<td>File finie à <code>K</code> places</td>
+<td>Blocage quand pleine</td>
+<td>La perte remplace l'attente</td>
+</tr>
+<tr>
+<td>G/G/1 (Kingman)</td>
+<td>Variabilité générale</td>
+<td><code>≈ ρ/(1−ρ) × (Ca² + Cs²)/2 × 1/μ</code></td>
+<td>Les rafales et la variabilité dominent</td>
+</tr>
+</tbody>
+</table>
+<p>La <strong>formule de Kingman</strong> rappelle que deux systèmes au même <code>ρ</code> peuvent avoir des queues très différentes si l'un a des services variables ou des arrivées corrélées. Réduire la variance (lissage, pacing, tailles bornées, préallocation) peut rapporter plus que réduire la charge moyenne. Pour une <strong>file finie</strong> M/M/1/K, la probabilité de blocage vaut <code>P_K = (1 − ρ) ρ^K / (1 − ρ^(K+1))</code> (et <code>1/(K+1)</code> si <code>ρ = 1</code>) ; le débit effectif est <code>λ (1 − P_K)</code>. Avec <code>K = 10</code> et un service de 6 µs, le TP 6 obtient une probabilité de blocage de 0,05 % à <code>ρ = 0,50</code>, 2,35 % à 0,80 et 6,94 % à 0,95 : le séjour moyen reste borné, mais la perte augmente. Le choix de <code>K</code> est donc un arbitrage explicite entre attente et perte. La <strong>loi de Little</strong> <code>L = λ W</code> convertit un budget en nombre de messages en vol : à 100 000 messages/s et 200 µs de budget, il y a en moyenne 20 messages dans le système ; à 2 Ko chacun, cela représente 40 Ko de données en traitement, hors buffers de transport. Vérifiez cette cohérence : un <code>L</code> mesuré très supérieur à <code>λ W</code> révèle une file cachée ou une mesure incomplète.</p>
+<p>La <strong>capacité sûre</strong> est la charge maximale qui respecte le budget de latence et le taux d'erreur avec une marge ; le <strong>point de rupture</strong> est la charge où la queue explose ou les erreurs deviennent inacceptables. Entre les deux se trouve une zone de risque. Une règle courante est de viser au plus <strong>60 à 70 %</strong> de la capacité mesurée pour le trafic nominal, avec un test explicite du mode dégradé à capacité réduite. Cette marge absorbe les rafales, la perte d'un pair, la maintenance et la dérive de configuration ; elle doit être justifiée par des mesures de rafales, pas choisie arbitrairement. La saturation apparaît souvent <strong>localement</strong> avant d'être globale : un cœur qui traite les IRQ, une queue RSS qui concentre un flux, un ring trop petit, une file par session ou un buffer de switch partagé. Mesurez donc par cœur, par queue, par flux et par étage, pas seulement au niveau du serveur. Séparez aussi les classes de trafic (market data, ordres, contrôle) pour éviter le <strong>head-of-line blocking</strong> où un message lent bloque tous les suivants.</p>
+<h3 id="module-09--94-protocole-de-benchmark-test-de-saturation-et-critères-dacceptation">9.4 Protocole de benchmark, test de saturation et critères d'acceptation</h3>
+<p>Un benchmark reproductible archive versions du code, du noyau, du firmware, de la NIC, de la configuration, du générateur, de la topologie et de la charge. Il inclut un <strong>warm-up</strong> (JIT, caches, connexions), une durée suffisante (minutes à heures), des périodes de repos et la mesure des ressources. Le <strong>plan de test de saturation</strong> procède par paliers (par exemple 50, 70, 80, 90, 100 et 110 % de la capacité cible, 5 à 15 minutes chacun) en observant p50/p99/p999, débit effectif, drops à chaque couche, profondeur des files, CPU, retransmissions, gaps et offset PTP ; il s'arrête si le p99 ou les drops franchissent le seuil, si une file reste saturée ou si le système ne revient pas à la baseline ; il teste ensuite le mode dégradé (coupure d'un pair ou d'un lien), puis restaure et consigne courbes, capacité sûre, marge et limites. Le critère d'arrêt est automatique ou confié à un opérateur désigné : un test qui finit en effondrement non maîtrisé est un incident, pas un résultat.</p>
+<p>Un critère d'acceptation typique combine : à <code>λ</code> messages/s pendant une heure, p99 sous budget, p999 sous <code>budget × 1,5</code>, zéro drop NIC, zéro gap non récupéré, erreur applicative inférieure ou égale à <code>10⁻⁶</code>, CPU par cœur sous 70 %, mémoire stable, offset PTP dans le seuil et rollback testé. Pour un flux d'ordres, ajoutez zéro perte, zéro duplication et comportement de saturation vérifié. Le <strong>mode d'échec accepté</strong> doit être explicite : en saturation, ralentir l'amont, borner les files, rejeter avec un code d'erreur ou déclencher le kill switch, préserver l'audit et rester diagnosticable. Un système qui « tient » jusqu'à 100 % puis perd des messages sans le signaler échoue, même si sa moyenne est excellente. Le rapport contient configuration complète, conditions de charge, résultats par étage, drops et erreurs, variance, limites et décision. Pièges : boucle fermée, absence de warm-up, moyenne seule, comparaison sans contrôle de variance, générateur goulot et oubli des saturations locales.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un benchmark est une expérience contrôlée, pas une capture de chiffres. Mesurez en charge ouverte avec des échéances planifiées pour corriger l'omission coordonnée, publiez les percentiles avec leur effectif et leur variance, convertissez un budget en messages en vol par la loi de Little, et choisissez une capacité sûre avec marge après avoir testé la saturation et le mode dégradé.</p>
+</blockquote>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir un benchmark représentatif : charge ouverte, warmup, durée, percentiles, erreurs et ressources.</li>
+<li>Éviter les pièges classiques : coordinated omission, système fermé, mesure locale, trafic irréaliste.</li>
+<li>Déterminer une capacité sûre et un point de rupture, puis définir des seuils d'alerte.</li>
+<li>Réaliser le TP 6 : modéliser la latence de queue selon la charge et choisir une capacité cible.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>9.2 TP 6 : Capacité et latence de queue</strong> — calculer le p99 d'attente pour plusieurs taux de charge et identifier la charge qui respecte un budget.</li>
+<li>Étapes : Extension : file finie et coordinated omission · Plan de test de saturation</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle différence entre charge ouverte et charge fermée ?</li>
+<li>Qu'est-ce que le coordinated omission ?</li>
+<li>Pourquoi une capacité sûre doit-elle inclure une marge ?</li>
+<li>Quels paramètres doivent être versionnés pour un benchmark reproductible ?</li>
+<li>Que doit faire un système en saturation pour « échouer proprement » ?</li>
+<li>Pourquoi un test en charge fermée ne prouve-t-il pas un SLO de latence à débit imposé ?</li>
+<li>Combien de requêtes faut-il observer pour avoir 95 % de chances de voir un dépassement du p999 ?</li>
+<li>Comment une file finie transforme-t-elle une partie de l'attente en perte, et comment choisir sa taille ?</li>
+<li>Quelles signatures distinguent une saturation de ring NIC, de backlog kernel et de file applicative ?</li>
+<li>Quels éléments rendent un test de saturation réussi plutôt qu'incidentel ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Un benchmark est une <strong>expérience contrôlée</strong>, pas une capture de chiffres. Mesurez en charge ouverte, incluez les queues, versionnez la configuration et choisissez une capacité avec marge et un comportement de saturation testé.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir un benchmark représentatif : charge ouverte, warmup, durée, percentiles, erreurs et ressources.</li>
@@ -233,8 +381,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 8 · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
-<div class="clair"><h3 id="vue-densemble">Vue d'ensemble</h3>
+<h3 id="module-09--detail--90-comprendre-les-concepts">9.0 Comprendre les concepts</h3>
+<div class="clair"><h4 id="module-09--detail--vue-densemble">Vue d'ensemble</h4>
 <p>Un chiffre de capacité sans protocole est un slogan. Pour qu'un benchmark prouve quelque chose, il faut savoir <strong>combien on envoie</strong>, <strong>comment on l'envoie</strong>, <strong>sur quelle topologie</strong>, <strong>pendant combien de temps</strong> et <strong>quel percentile on regarde</strong>.</p>
 <p>L'image du restaurant aide : la capacité d'une cuisine n'est pas « 500 clients » si les clients arrivent tous à 20 h. Il faut distinguer :</p>
 <ul>
@@ -252,9 +400,9 @@
 </code></pre>
 <figure class="illus"><img src="../assets/07-charge-ouverte-fermee.svg" alt="Charge ouverte et charge fermée : le gel du service crée un trou de mesure si le générateur attend la réponse" loading="lazy"><figcaption>Charge ouverte et charge fermée : le gel du service crée un trou de mesure si le générateur attend la réponse</figcaption></figure>
 <p>Deux notions à retenir : la <strong>capacité sûre</strong> est la charge maximale qui respecte le budget avec une marge, pas le débit maximal observé ; et un <strong>point de rupture</strong> doit être connu avant la panne pour que la saturation se traduise par un rejet contrôlé et tracé, pas par un effondrement.</p>
-</div><h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+</div><h4 id="module-09--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 8, savoir calculer une moyenne, un percentile et un ratio ; les notions de file d'attente et de charge sont introduites ici.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -334,8 +482,8 @@
 <td>Évite de conclure sur une différence non significative</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-charge-ouverte-charge-fermee-et-coordinated-omission">Schéma : charge ouverte, charge fermée et coordinated omission</h3>
+</table>
+<h4 id="module-09--detail--schéma--charge-ouverte-charge-fermée-et-coordinated-omission">Schéma : charge ouverte, charge fermée et coordinated omission</h4>
 <pre><code class="language-text">charge ouverte :  émissions planifiées t=0, 1, 2, 3 ms  (même si t=1 ms répond à 5 ms)
                   latence = réponse - émission planifiée  &lt;-- inclut l'attente
 
@@ -355,10 +503,10 @@ coordinated omission : pause de 100 ms
 <p>Le <strong>coordinated omission</strong> est le biais qui consiste à ne pas mesurer les requêtes qui auraient dû être envoyées pendant une pause. Si le générateur attend, il rate les pires latences. Corrigez avec des timestamps d'émission planifiés et un histogramme qui inclut l'attente. Les benchmarks doivent aussi inclure le <strong>warmup</strong> (JIT, caches, connexions), une <strong>durée suffisante</strong> (minutes à heures), des <strong>périodes de repos</strong>, et une mesure des ressources (CPU, mémoire, réseau, drops).</p>
 <p>La <strong>capacité sûre</strong> est la charge maximale qui respecte le budget de latence et le taux d'erreur avec une marge. Le <strong>point de rupture</strong> est la charge où la queue explose ou les erreurs deviennent inacceptables. Entre les deux, il y a une zone de risque. Définissez des seuils d'alerte sur le p99, le taux d'erreur, la profondeur de file et les drops, et testez le comportement en <strong>saturation</strong> : le système doit échouer proprement, pas s'effondrer silencieusement.</p>
 <p>Un benchmark doit être <strong>reproductible</strong> : version du code, du kernel, du firmware, de la NIC, de la configuration, du générateur, de la topologie et de la charge. Conservez les résultats et comparez à configuration égale. Un gain de 5 µs peut être du bruit si la variance run-to-run est de 20 µs. Utilisez plusieurs runs, des intervalles de confiance et des histogrammes, pas seulement une moyenne.</p>
-<h3 id="charge-ouverte-charge-fermee-et-generateur">Charge ouverte, charge fermée et générateur</h3>
+<h4 id="module-09--detail--charge-ouverte-charge-fermée-et-générateur">Charge ouverte, charge fermée et générateur</h4>
 <p>En <strong>charge ouverte</strong>, le générateur planifie les envois à des instants indépendants de la réponse : <code>t_i = t_0 + i / λ</code>. Si le service ralentit, les requêtes continuent d'arriver et la file grandit, ce qui révèle la vraie dégradation. En <strong>charge fermée</strong>, chaque client attend la réponse avant d'envoyer la suivante ; si le service ralentit, le débit baisse automatiquement, et la latence mesurée reste artificiellement contenue. La charge fermée est utile pour mesurer avec <code>N</code> clients simultanés (saturation, concurrence) mais elle ne doit pas servir à affirmer un SLO de latence à débit imposé. En charge ouverte, le débit est une variable de contrôle et la latence est la réponse ; en charge fermée, la concurrence est la variable de contrôle.</p>
 <p>Un générateur doit être <strong>indépendant du système mesuré</strong> : processus ou machine séparés, CPU et réseau dimensionnés, horloge synchronisée, pas de collecte lourde sur le générateur. Vérifiez qu'il n'est pas lui-même le goulot : envoyez à vide vers une cible de référence, mesurez sa dérive d'émission et sa file interne. Pour un trafic réaliste, reproduisez la distribution des tailles de messages, les rafales (par exemple une rafale de marché à l'ouverture ou après une annonce), la proportion de messages de contrôle, les sessions multiples, et les erreurs ou reprises. Un générateur qui envoie des messages de taille fixe à débit constant ne représente pas un flux de marché et peut surestimer fortement la capacité.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Type de charge</th>
@@ -399,16 +547,16 @@ coordinated omission : pause de 100 ms
 <td>Complexité d'interprétation</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="coordinated-omission-et-mesure-corrigee">Coordinated omission et mesure corrigée</h3>
+</table>
+<h4 id="module-09--detail--coordinated-omission-et-mesure-corrigée">Coordinated omission et mesure corrigée</h4>
 <p>Le <strong>coordinated omission</strong> apparaît quand le générateur attend la réponse ou décale son émission après une pause du système. Exemple : un générateur doit envoyer toutes les 1 ms ; le système se bloque 100 ms ; le générateur, en charge fermée ou bloqué sur une écriture, n'envoie que 1 requête au lieu de 100. Les 99 requêtes « manquées » ne sont jamais mesurées, alors qu'elles auraient subi la pause. Le p99 observé peut rester faible alors que l'expérience utilisateur ou le marché a subi une latence de 100 ms.</p>
 <p>La correction consiste à mesurer la latence depuis l'instant <strong>planifié</strong> et non depuis l'instant réel d'envoi : <code>latence_corrigée = fin - t_planifié</code>, ou à enregistrer, pour chaque requête, <code>latence_observée + retard_d_émission</code>. Avec un histogramme, on enregistre <code>recordValueWithExpectedInterval</code> (ou l'équivalent) pour imputer les requêtes manquées entre deux échantillons. La méthode conserve la distribution complète et n'invente pas de valeurs arbitraires : elle ajoute les latences que les requêtes omises auraient eues si elles avaient été envoyées à leur cadence prévue. Documentez toujours si vos chiffres sont corrigés ou non, et ne comparez pas un p99 corrigé à un p99 brut.</p>
-<h3 id="hdrhistogram-et-lecture-des-percentiles">HdrHistogram et lecture des percentiles</h3>
+<h4 id="module-09--detail--hdrhistogram-et-lecture-des-percentiles">HdrHistogram et lecture des percentiles</h4>
 <p>Un <strong>HdrHistogram</strong> stocke les valeurs dans des buckets logarithmiques à précision configurable (par exemple 3 chiffres significatifs), ce qui permet de couvrir une large plage (microsecondes à secondes) avec une mémoire bornée, de fusionner des histogrammes de plusieurs threads ou machines, et de calculer p50, p99, p999, max et moyennes sans conserver chaque échantillon. Pour des latences en microsecondes, choisissez l'unité et la précision avant la mesure, et vérifiez l'erreur d'arrondi maximale. Un histogramme brut sans correction de coordinated omission reste biaisé ; un histogramme corrigé sans indication de la cadence attendue n'est pas reproductible.</p>
 <p>Interprétez les percentiles avec le nombre d'échantillons. Pour affirmer qu'un p99 est sous un seuil avec une confiance de 95 %, il faut avoir observé suffisamment d'événements : si la probabilité de dépassement est 1 %, la probabilité de n'en voir aucun sur <code>n</code> requêtes est <code>0,99^n</code> ; il faut environ 299 requêtes pour avoir 95 % de chances d'observer au moins un dépassement du p99, et environ 2 996 pour le p999. Avec 12 échantillons, un p999 n'a aucun sens. Pour un flux à faible taux (quelques messages par seconde), mesurez sur des heures ou utilisez des compteurs d'événements rares et des seuils explicites plutôt que des percentiles instables.</p>
-<h3 id="modele-de-file-au-dela-de-mm1">Modèle de file : au-delà de M/M/1</h3>
+<h4 id="module-09--detail--modèle-de-file--au-delà-de-mm1">Modèle de file : au-delà de M/M/1</h4>
 <p>M/M/1 suppose des arrivées de Poisson, des temps de service exponentiels, un serveur unique et une file infinie. En réalité, les files sont bornées, les services ont une variabilité propre et les arrivées sont corrélées (rafales). Pour raisonner, retenez la <strong>formule de Kingman</strong> : le temps d'attente moyen croît avec <code>ρ/(1-ρ)</code> et avec la somme des carrés des coefficients de variation des arrivées et des services. Deux systèmes au même <code>ρ</code> peuvent avoir des queues très différentes si l'un a des services très variables ou des rafales. Réduire la variabilité (lissage, pacing, tailles bornées) peut être plus efficace que réduire la charge moyenne.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Modèle</th>
@@ -449,22 +597,22 @@ coordinated omission : pause de 100 ms
 <td>La variabilité et les rafales dominent</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Pour une file finie M/M/1/K, la probabilité de blocage vaut <code>P_K = (1-ρ)ρ^K / (1-ρ^(K+1))</code> pour <code>ρ ≠ 1</code> (et <code>1/(K+1)</code> si <code>ρ = 1</code>). Le débit effectif est <code>λ(1-P_K)</code> : augmenter la charge au-delà d'un certain point n'augmente plus le débit utile et ne fait que croître la perte. C'est le fondement du dimensionnement par la <strong>capacité sûre</strong> : on choisit une charge et une taille de file telles que le p99 d'attente reste sous budget et que la perte reste sous le seuil, avec une marge pour les rafales.</p>
-<h3 id="soak-chaos-et-validite-statistique">Soak, chaos et validité statistique</h3>
+<h4 id="module-09--detail--soak-chaos-et-validité-statistique">Soak, chaos et validité statistique</h4>
 <p>Un test de <strong>soak</strong> dure des heures ou des jours à charge réaliste : il révèle les fuites mémoire, les descripteurs non libérés, la fragmentation, les dérives de fréquence ou de température, les logs qui remplissent le disque, les tables de sessions qui s'accumulent et les horloges qui dérivent. Un test de <strong>chaos</strong> injecte des pannes contrôlées : perte de paquets, latence et jitter réseau (<code>tc netem</code> sur un environnement de test), coupure de lien, saturation CPU, disque plein, saut d'horloge, arrêt d'un processus, redémarrage d'un switch. Chaque expérience a une hypothèse, un périmètre (blast radius), une durée, un critère d'arrêt et un plan de rollback. Le chaos n'est pas aléatoire : il cible une propriété du système et vérifie qu'elle tient.</p>
 <p>La <strong>validité statistique</strong> exige de distinguer le signal du bruit. Mesurez la variance run-to-run sur au moins 5 à 10 exécutions, calculez un intervalle de confiance (bootstrap sur les échantillons ou sur les runs), et comparez des distributions plutôt que des moyennes. Un gain de 10 µs avec une dispersion de 30 µs n'est pas démontré ; un p99 qui varie de 20 % entre runs ne permet pas de conclure sur un réglage mineur. Attention aux comparaisons multiples : tester dix réglages et retenir le meilleur produit un biais de sélection. Pré-enregistrez les hypothèses et les critères d'acceptation, alternez les variantes (A/B/A/B) pour annuler la dérive temporelle, et conservez les données brutes.</p>
-<h3 id="criteres-dacceptation-dun-benchmark">Critères d'acceptation d'un benchmark</h3>
+<h4 id="module-09--detail--critères-dacceptation-dun-benchmark">Critères d'acceptation d'un benchmark</h4>
 <p>Un résultat n'est acceptable que s'il est <strong>comparable, complet et reproductible</strong>. Un critère d'acceptation typique pour un flux de marché : à <code>λ</code> messages/s pendant 1 heure, p99 de bout en bout ≤ budget, p999 ≤ budget × 1,5, zéro drop NIC et zéro gap non récupéré, taux d'erreur applicatif ≤ 10⁻⁶, CPU par cœur ≤ 70 %, mémoire stable, offset PTP dans le seuil, et rollback testé. Pour un flux d'ordres, ajoutez : aucune perte d'ordre, aucune duplication, latence de session FIX dans le budget, et comportement vérifié en saturation (blocage des nouveaux ordres plutôt qu'effondrement silencieux).</p>
 <p>Définissez aussi le <strong>mode d'échec accepté</strong> : en saturation, le système doit ralentir l'amont, borner les files, rejeter explicitement avec un code d'erreur ou déclencher le kill switch, préserver l'audit et rester diagnosticable. Un système qui « tient » jusqu'à 100 % puis perd des messages sans le signaler échoue au critère, même si la moyenne est bonne. Le rapport de benchmark doit contenir la configuration complète, les conditions de charge, les résultats par étage, les drops et erreurs, la variance, les limites connues et la décision.</p>
-<h2 id="91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</h2>
+<h3 id="module-09--detail--91-modèle-de-queue-et-capacité">9.1 Modèle de queue et capacité</h3>
 <p>Pour une file M/M/1 de taux d'arrivée <code>λ</code> et de taux de service <code>μ</code>, l'utilisation est <code>ρ = λ/μ</code>. Le temps d'attente moyen est <code>W = ρ / (μ - λ)</code>, et le quantile de temps d'attente peut être estimé par <code>t_q = ln(1/(1-q) / ρ) / (μ - λ)</code> lorsque <code>ρ &lt; 1</code>. Ces formules sont simplificatrices mais montrent l'essentiel : quand <code>ρ</code> approche 1, la queue croît fortement et le p99 devient très sensible à la charge. Un système à 95 % d'utilisation n'a presque plus de marge pour les rafales.</p>
 <p>En pratique, mesurez la distribution complète, pas seulement le modèle. Le trafic de marché est bursty, les services ne sont pas exponentiels et les files sont finies. Le modèle sert à <strong>raisonner</strong> et à choisir des ordres de grandeur ; le benchmark sert à <strong>décider</strong>.</p>
-<h3 id="marge-saturations-locales-et-files-finies">Marge, saturations locales et files finies</h3>
+<h4 id="module-09--detail--marge-saturations-locales-et-files-finies">Marge, saturations locales et files finies</h4>
 <p>La capacité sûre ne se déduit pas seulement de la moyenne : elle doit laisser une marge pour la variabilité, la perte d'un pair, les pics de marché, les opérations de maintenance et la dérive de configuration. Une règle courante est de viser au plus 60 à 70 % de la capacité mesurée pour le trafic nominal, avec un test explicite du mode dégradé à capacité réduite. Cette marge n'est pas perdue : elle diminue la probabilité d'entrer dans la zone où le p99 s'envole et elle laisse le temps de réagir avant la saturation. Elle doit être justifiée par des mesures de rafales et non choisie arbitrairement.</p>
 <p>En pratique, la saturation apparaît souvent <strong>localement</strong> avant d'apparaître globalement : un cœur traite les IRQ, une queue RSS concentre un flux, un ring est trop petit, une file applicative par session se remplit, ou un switch a un buffer partagé. Un test de capacité doit donc mesurer par cœur, par queue, par flux et par étage, pas seulement le total du serveur. Le <strong>head-of-line blocking</strong> est un cas fréquent : un message lent ou un traitement bloquant dans une file unique retarde tous les messages derrière lui, y compris ceux qui ont un budget plus serré. Séparez les classes de trafic (market data, ordres, contrôle) par file, cœur ou priorité, et vérifiez que la priorisation ne crée pas de famine.</p>
 <p>Les files finies introduisent un compromis explicite entre <strong>attente</strong> et <strong>perte</strong> : une file plus grande absorbe les rafales mais augmente la latence des messages qui attendent ; une file plus petite protège la latence mais augmente les drops. Le bon réglage dépend du coût d'un message perdu et du budget de latence. Pour un flux de marché, un message périmé a souvent moins de valeur qu'un message récent : la <strong>conflation</strong> ou l'abandon des messages anciens peut être préférable à l'accumulation. Pour un flux d'ordres, la perte n'est pas acceptable : mieux vaut ralentir l'amont ou refuser explicitement que traiter un ordre en retard sans le savoir. Dans tous les cas, le comportement en saturation doit être <strong>observable</strong> : compteur de drops, code d'erreur, alerte, journal.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Phénomène</th>
@@ -504,11 +652,11 @@ coordinated omission : pause de 100 ms
 <td>QoS, ECN/PFC, dimensionner, surveiller les files</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="dimensionnement-par-la-concurrence-et-la-loi-de-little">Dimensionnement par la concurrence et la loi de Little</h3>
+</table>
+<h4 id="module-09--detail--dimensionnement-par-la-concurrence-et-la-loi-de-little">Dimensionnement par la concurrence et la loi de Little</h4>
 <p>La <strong>loi de Little</strong> <code>L = λW</code> relie le nombre moyen d'éléments dans le système (<code>L</code>), le débit (<code>λ</code>) et le temps moyen passé (<code>W</code>). Elle permet de convertir un budget de latence en nombre de messages en vol : à 100 000 messages/s et 200 µs de budget, il y a en moyenne 20 messages dans le système ; si chaque message occupe 2 Ko, cela représente 40 Ko de données en traitement, hors buffers de transport. Elle permet aussi de dimensionner le nombre de workers : si un worker traite 5 000 messages/s et que la latence cible impose au plus 4 messages en vol par worker, il faut au moins <code>100000 / 5000 = 20</code> workers en débit, et vérifier que la concurrence par worker reste bornée.</p>
 <p>Attention aux unités et aux moyennes : la loi de Little s'applique aux moyennes en régime stable. Un système en rafale ou en saturation n'est pas en régime stable ; utilisez-la pour un ordre de grandeur et pour vérifier la cohérence de vos mesures (par exemple, un <code>L</code> mesuré très supérieur à <code>λW</code> suggère une file cachée ou une mesure incomplète). Le nombre de messages en vol dans le kernel, dans le NIC et dans l'application doit être suivi séparément : un budget de latence qui ne compte que le traitement applicatif ignore les queues en amont.</p>
-<h2 id="92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</h2>
+<h3 id="module-09--detail--92-tp-6--capacité-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</h3>
 <p><strong>Objectif</strong> : calculer le p99 d'attente pour plusieurs taux de charge et identifier la charge qui respecte un budget.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -536,7 +684,7 @@ for rho in [0.50, 0.70, 0.80, 0.90, 0.95]:
 <li>Proposez un plan de test de saturation : étapes, métriques, critères d'arrêt et rollback.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>rho=0.50 ... attente_p99_us=46.9 statut=OK</code>, <code>rho=0.70 ... 85.0 OK</code>, <code>rho=0.80 ... 131.5 OK</code>, <code>rho=0.90 ... 270.0 DEPASSEMENT</code>, <code>rho=0.95 ... 546.5 DEPASSEMENT</code>. Retenez la tendance et la nécessité d'une marge. Le modèle M/M/1 est une approximation : validez avec votre trafic réel.</p>
-<h3 id="extension-file-finie-et-coordinated-omission">Extension : file finie et coordinated omission</h3>
+<h4 id="module-09--detail--extension--file-finie-et-coordinated-omission">Extension : file finie et coordinated omission</h4>
 <p>Le premier script étend le modèle à une file finie de <code>K=10</code> places : au lieu d'une attente infinie, une partie des messages est bloquée. Le second montre l'effet du coordinated omission sur une même série : la latence brute reste à 500 µs alors que la latence corrigée par rapport à l'échéance planifiée atteint 100 ms.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -592,7 +740,7 @@ rho=0.95 p_block=0.0694 debit_eff_pps=147,341 sejour_moy_us=30.5
 n=10 raw_p99_us=500 corrected_p99_us=100000 corrected_max_us=100000
 </code></pre>
 <p>Avec une file finie, le séjour moyen reste borné mais la perte augmente avec la charge : à <code>ρ=0,95</code>, environ 6,9 % des messages sont rejetés. Le choix de <code>K</code> est donc un arbitrage explicite entre latence et perte. Le second résultat rappelle qu'un générateur bloqué pendant la pause mesure 500 µs partout alors que les requêtes ont subi jusqu'à 100 ms de retard par rapport à leur échéance. Si votre outil ne permet pas la correction, mesurez au minimum le retard d'émission (<code>send_time - planned_time</code>) et publiez-le avec les percentiles.</p>
-<h3 id="plan-de-test-de-saturation">Plan de test de saturation</h3>
+<h4 id="module-09--detail--plan-de-test-de-saturation">Plan de test de saturation</h4>
 <ol>
 <li><strong>Préparer</strong> : baseline à charge nominale, configuration figée, métriques par cœur/queue/étage, seuils d'arrêt, rollback et fenêtre.</li>
 <li><strong>Palier</strong> : augmenter la charge par paliers (par exemple 50 %, 70 %, 80 %, 90 %, 100 %, 110 % de la capacité cible), chaque palier durant assez longtemps pour dépasser les transitoires (5 à 15 minutes), avec un retour à vide entre paliers si nécessaire.</li>
@@ -602,8 +750,8 @@ n=10 raw_p99_us=500 corrected_p99_us=100000 corrected_max_us=100000
 <li><strong>Restaurer et conclure</strong> : revenir à la configuration nominale, vérifier la baseline, consigner les courbes, la capacité sûre retenue, la marge et les limites.</li>
 </ol>
 <p>Le critère d'arrêt doit être <strong>automatique</strong> ou déclenché par un opérateur désigné, pas laissé à l'appréciation en temps réel. Un test de saturation qui se termine par un effondrement non maîtrisé n'est pas un test réussi : c'est un incident. Le bon résultat est une courbe de dégradation connue, avec un point de rupture identifié et un comportement prévisible avant et après.</p>
-<h3 id="lecture-pas-a-pas-du-tp-6-et-du-protocole-de-benchmark">Lecture pas à pas du TP 6 et du protocole de benchmark</h3>
-<div class="table-wrap"><table>
+<h4 id="module-09--detail--lecture-pas-à-pas-du-tp-6-et-du-protocole-de-benchmark">Lecture pas à pas du TP 6 et du protocole de benchmark</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / calcul</th>
@@ -662,15 +810,15 @@ n=10 raw_p99_us=500 corrected_p99_us=100000 corrected_max_us=100000
 <td>Conclure sur un seul run ou sur une différence de 5 µs sans variance</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Pour le TP 6, retrouvez le point de rupture en augmentant ρ puis en vérifiant que la tendance du modèle est confirmée par une mesure réelle. La capacité sûre se choisit avec une marge : si <code>rho=0.80</code> est <code>OK</code> dans le modèle, votre limite d'exploitation doit encore tenir compte d'un pic de volatilité, d'une perte de redondance et de la variance entre runs. Documentez le protocole complet avec chaque résultat.</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-09--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong>Résultats instables</strong> : warmup insuffisant, charge non contrôlée, bruit système, voisinage, ou durée trop courte.</li>
 <li><strong>Latence locale bonne, latence externe mauvaise</strong> : le générateur ou la mesure ne représentent pas le chemin réel.</li>
 <li><strong>Débit qui s'effondre en saturation</strong> : files non bornées, retransmissions, thrashing, ou absence de backpressure.</li>
 </ul>
-<h2 id="93-quiz">9.3 Quiz</h2>
+<h3 id="module-09--detail--93-quiz">9.3 Quiz</h3>
 <ol>
 <li>Quelle différence entre charge ouverte et charge fermée ?</li>
 <li>Qu'est-ce que le coordinated omission ?</li>
@@ -686,8 +834,8 @@ n=10 raw_p99_us=500 corrected_p99_us=100000 corrected_max_us=100000
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Un benchmark est une <strong>expérience contrôlée</strong>, pas une capture de chiffres. Mesurez en charge ouverte, incluez les queues, versionnez la configuration et choisissez une capacité avec marge et un comportement de saturation testé.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-08.html"><small>Chapitre précédent</small>← Module 8 : Sécurité, isolation et durcissement</a><a class="next" href="module-10.html"><small>Chapitre suivant</small>Module 10 : Projet réel et runbook →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-08.html"><small>Chapitre précédent</small>← Module 8 : Sécurité, isolation et durcissement</a><a class="next" href="module-10.html"><small>Chapitre suivant</small>Module 10 : Projet réel et runbook →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -1,5 +1,99 @@
 # Module 3 : Détection comportementale avec Falco
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Falco observe et alerte ; il ne bloque pas. Une règle se prouve par un test positif, un test négatif et un test voisin ; une exception est étroite, nommée, datée et révisée. Surveillez la sonde, les règles chargées, les pertes et les champs réellement enrichis, sans jamais désactiver une détection pour faire taire un faux positif.
+
+## 3. La construction mentale
+
+![Pipeline de détection Falco](assets/diagrams/pipeline-falco.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Architecture : une sonde noyau, un moteur de règles en espace utilisateur**
+- **3.2 Règles, macros, listes et priorités : écrire une condition lisible**
+- **3.3 Tuning, exceptions étroites et intégration des alertes**
+- **3.4 Passage à l'échelle et pièges de déploiement**
+
+## 4. Le mécanisme réel
+
+### 3.1 Architecture : une sonde noyau, un moteur de règles en espace utilisateur
+
+Falco est un moteur de détection comportementale runtime : il collecte des événements du noyau, les enrichit avec le processus, le conteneur et éventuellement les métadonnées Kubernetes, les confronte à des règles déclaratives et émet des alertes. Son rôle est d'observer et de signaler, pas de bloquer. Une règle qui constate la lecture de `/etc/shadow` produit une alerte ; l'action a déjà eu lieu ou est en cours, et le blocage demande un autre mécanisme : politique d'admission, Tetragon, LSM, politique réseau ou moteur de réponse dédié. Cette distinction entre détection et enforcement est le point de départ de tout déploiement sain.
+
+L'architecture sépare la collecte et la décision. Côté noyau, une **sonde** ou *probe* capture les appels système et écrit les événements dans un buffer. Deux drivers principaux existent : `modern_ebpf`, sonde eBPF compilée avec CO-RE et embarquée dans le binaire Falco, et `kmod`, module noyau de compatibilité. La sonde moderne est devenue le choix par défaut sur les versions récentes ; elle exige du BTF et un noyau suffisamment récent, généralement 5.8 ou plus. Le driver n'est pas la règle : un mauvais driver donne des événements manquants ou un pod qui ne démarre pas, pas un faux positif de détection. Côté espace utilisateur, Falco maintient une table des processus et des conteneurs, enrichit les événements, évalue les règles et écrit vers stdout, syslog, fichier, HTTP ou gRPC. Falcosidekick route ensuite les alertes vers un SIEM, une messagerie ou un outil d'astreinte ; Falco Talon peut appliquer des réponses automatisées, à condition d'être configuré et testé séparément.
+
+Le **ring buffer** de la sonde moderne est partagé et fini. Si Falco consomme plus lentement que le noyau ne produit, des événements sont abandonnés et les compteurs de pertes augmentent. Le buffer n'est pas une archive : il ne rejoue rien après un arrêt ou une saturation. Une absence d'alerte peut donc venir d'un drop, d'une règle non chargée, d'un filtre trop étroit ou d'une plage de collecte manquante. C'est pourquoi la supervision de Falco doit inclure le volume d'événements, les pertes, les erreurs de chargement de règles et la santé de la sonde. Un tableau de bord qui ne montre que le nombre d'alertes est insuffisant.
+
+L'analogie est celle d'un poste de garde muni d'un classeur de règles. La ronde eBPF observe les portes et les appels ; le gardien compare ce qu'il voit aux consignes (« shell interactif dans un conteneur », « lecture d'un fichier sensible par un processus inhabituel ») ; la sortie est l'alerte envoyée au PC sécurité. Le gardien décrit l'infraction et appelle du renfort, mais il ne ferme pas la porte. Les exceptions sont des laissez-passer nominatifs : plus ils sont larges, plus ils laissent passer de comportements. Sur une plateforme de trading, Falco apporte vite un socle de détection prêt à l'emploi, mais l'exigence est de prouver que l'alerte correspond à un fait réel, de maîtriser le bruit et de savoir que la réponse n'a pas arrêté l'attaquant.
+
+### 3.2 Règles, macros, listes et priorités : écrire une condition lisible
+
+Une règle Falco est un objet YAML qui porte un nom unique, une description, une condition, une sortie, une priorité et parfois des tags, des exceptions ou un indicateur d'activation. La **condition** est une expression booléenne sur un événement enrichi : type d'appel système, chemin de fichier, nom de processus, utilisateur, nom de conteneur, drapeau d'ouverture, terminal associé. La **sortie** est un gabarit de message qui extrait des champs de l'événement pour l'alerte. La **priorité** est un niveau de sévérité, de `DEBUG` à `EMERGENCY`, utilisé pour le routage et pour le seuil de chargement des règles. Les **tags** servent au classement et à la cartographie MITRE ATT&CK ; ils ne filtrent pas les événements.
+
+La condition doit être lue comme une phrase. Pour détecter la lecture d'un fichier sensible dans un conteneur, on combine le type d'ouverture, le sens de l'ouverture, le chemin résolu et une macro qui vérifie l'appartenance à un conteneur. Sans cette dernière, l'alerte se déclencherait aussi sur les lectures légitimes de l'hôte. Pour détecter un shell interactif, on combine l'existence d'un processus lancé, le nom du binaire dans une liste de shells et le fait que le processus possède un terminal : un shell sans TTY lancé par une application n'a pas le même sens qu'un terminal ouvert par `kubectl exec -it`. Cette précision évite deux écueils : la règle trop large qui noie l'équipe, et la règle trop étroite qui ne détecte plus rien.
+
+Une **macro** est un fragment de condition nommé et réutilisable, par exemple `container`, `spawned_process` ou `open_read`. Une **liste** est un ensemble nommé de valeurs, binaires, ports ou chemins, référencé dans une condition. Les deux factorisent les règles et facilitent la maintenance, mais elles ont un revers : une macro mal testée peut exclure des événements inattendus, et une liste trop permissive affaiblit la détection. Les règles par défaut fournies avec Falco constituent un bon point de départ, à condition de connaître leur comportement et de ne pas dupliquer leurs noms. Une règle locale doit porter un nom distinct, une description claire et un propriétaire identifiable dans le dépôt.
+
+Les priorités ne sont pas un ordre d'exécution mais une échelle de criticité. `EMERGENCY` et `ALERT` visent une compromission active ou une exfiltration en cours ; `CRITICAL` une élévation de privilèges ou une évasion confirmée ; `ERROR` un comportement interdit à impact limité ; `WARNING` une lecture sensible ou un changement suspect ; `NOTICE` un événement anormal non critique comme un shell interactif ; `INFORMATIONAL` et `DEBUG` servent au contexte et au diagnostic. Le réglage `falco.priority` fixe le niveau minimal des règles chargées : baisser ce seuil pour réduire le bruit supprime des détections, pas seulement des alertes. Il est souvent préférable de charger les règles et de trier en aval par routage, dédoublonnage et agrégation.
+
+Les pièges de rédaction sont nombreux. Désactiver une règle au premier faux positif crée un angle mort permanent ; ajouter un nom de processus exclu dans la condition globale produit le même effet sans le dire. Une condition qui ne vérifie pas le namespace ou l'image peut déclencher sur un pod de debug légitime comme sur un pod de production compromis. Une sortie qui imprime toute la ligne de commande peut exposer un jeton ou un mot de passe dans le SIEM. Une règle sans test négatif ne prouve pas qu'elle est sélective ; une règle sans test positif ne prouve pas qu'elle fonctionne. Enfin, un nom de règle en doublon avec le ruleset par défaut peut être écrasé ou ignoré selon la version, ce qui donne l'illusion d'une détection active.
+
+### 3.3 Tuning, exceptions étroites et intégration des alertes
+
+Le tuning n'est pas une suppression de bruit, c'est une boucle de qualification. On collecte d'abord pendant plusieurs jours sur un périmètre représentatif, sans astreinte, pour connaître le volume réel par règle, par image et par processus. On mesure ensuite quelles règles produisent l'essentiel des alertes et quels processus légitimes se cachent derrière. Dans un ruleset réel, il n'est pas rare que deux règles et un script de sauvegarde expliquent 90 % des 10 000 alertes d'une semaine. On comprend le contexte : un `cat` lancé par une sauvegarde n'a pas le même sens qu'un `cat` lancé par un shell interactif ; un script de rotation de logs n'est pas une lecture malveillante. On réduit enfin la règle ou l'on ajoute une exception étroite, nommée, datée et attribuée. Si la règle est générique et inévitable, on déplace le tri vers le routage : priorité, dédoublonnage, regroupement par service et par fenêtre.
+
+Une **exception** est un trou de détection documenté. Elle doit combiner au moins deux champs stables, par exemple le nom du processus et l'image du conteneur, ou le parent et le chemin exact. Elle ne doit pas dépendre d'un identifiant de conteneur ou d'un PID volatil, qui changera au prochain redémarrage sans que la revue s'en aperçoive. Elle porte un propriétaire, une justification, une date de revue ou d'expiration, et un test négatif qui vérifie qu'un processus voisin non excepté déclenche toujours. Sans ces éléments, l'exception devient une dette invisible qui survit aux changements d'image et aux départs des équipes.
+
+La preuve d'une règle ou d'une exception repose sur trois cas. Le **test positif** provoque le comportement interdit et vérifie que l'alerte apparaît avec les bons champs. Le **test négatif** reproduit le cas légitime et vérifie qu'aucune alerte n'est émise. Le **test voisin** modifie légèrement le cas légitime, par exemple un autre binaire ou un autre conteneur, et vérifie que la détection se déclenche encore. Ce triptyque est la meilleure protection contre les deux erreurs symétriques : l'exception trop large qui masque une attaque, et la règle trop étroite qui ne détecte plus le comportement voisin. Après toute modification de règle, on valide la syntaxe avec l'outil fourni par la version installée, puis on teste sur un cluster de laboratoire avant de déployer.
+
+Le coût et les pertes dépendent des règles chargées. Activer toutes les règles ou demander la capture de tous les appels système augmente le nombre d'événements collectés et le CPU. Les règles qui surveillent des appels très fréquents, comme les lectures ou les écritures, produisent beaucoup plus de travail que celles qui ciblent les exécutions de processus. La sonde moderne remonte les appels nécessaires aux règles chargées ; réduire le périmètre, filtrer par namespace et éviter les doublons de règles sont les premiers leviers. En cas de pertes, on vérifie si l'agent est étranglé en CPU, si la sortie standard est bloquée par un collecteur lent, si le buffer est trop petit pour la rafale ou si l'export HTTP échoue. Augmenter le buffer sans réduire le débit ne fait que déplacer la saturation.
+
+L'intégration des alertes suit une matrice de routage. Les alertes critiques, comme un shell interactif en production hors fenêtre de maintenance, une lecture de secret ou une exécution de binaire depuis un répertoire temporaire, partent immédiatement vers l'astreinte. Les alertes de contexte alimentent un tableau de bord et une revue quotidienne. Les événements de conformité sont conservés avec une rétention contrôlée et un accès restreint. Le format JSON structuré facilite l'ingestion, mais il augmente la taille des messages ; il faut minimiser les champs exportés, masquer les secrets et protéger l'accès au SIEM. Falcosidekick et les webhooks doivent être authentifiés : un canal d'alerte mal protégé devient un point d'exfiltration ou une porte d'entrée.
+
+Un dernier point concerne la séparation des responsabilités. Falco détecte ; il ne supprime pas un pod, ne coupe pas une connexion et n'empêche pas une lecture. Une alerte est une preuve d'observation, pas une action de réponse. La réponse peut être humaine, via un SOC qui décide d'isoler un workload, ou automatisée via Talon, Tetragon ou une politique réseau, mais elle doit alors être conçue, testée et réversible comme un changement de production. Confondre les deux conduit à un faux sentiment de sécurité : l'équipe croit avoir bloqué une action alors que l'attaquant a déjà obtenu ce qu'il voulait, et l'alerte n'a servi qu'à documenter l'incident après coup.
+
+### 3.4 Passage à l'échelle et pièges de déploiement
+
+À l'échelle d'un cluster, trois facteurs déterminent la fiabilité de Falco : la stabilité de la sonde sur les noyaux présents, la qualité des règles et la capacité du pipeline d'alertes. La sonde doit être testée sur chaque version de noyau et de runtime ; un pod qui redémarre en boucle ou qui n'arrive pas à charger son programme eBPF crée un angle mort silencieux si personne ne surveille les DaemonSets. Les règles doivent être versionnées dans un dépôt, revues comme du code et déployées avec des tests. Le pipeline doit absorber les pics sans bloquer l'agent : une sortie standard lue par un collecteur lent peut remplir le buffer et provoquer des pertes, alors même que le noyau et le CPU semblent sains.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif dans un conteneur, écrire une règle personnalisée de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action, et nettoyer.
+
+**Mise en pratique guidée**
+
+- **3.4 TP 3 : Falco sur kind, shell dans un conteneur, règle et exception** — déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif dans un conteneur, écrire une règle personnalisée de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action, et nettoyer.
+  - Étapes : Étape 1 : Créer le cluster et installer Falco avec une règle custom · Étape 2 : Lancer le flux d'alertes dans un terminal · Étape 3 : Shell interactif dans un conteneur · Étape 4 : Règle personnalisée et preuve de non-blocage
+
+## 6. La vérification
+
+1. Quelle est la différence entre la sonde eBPF moderne et le module noyau dans Falco, et laquelle choisir sur un noyau récent ?
+2. Pourquoi une alerte Falco ne constitue-t-elle pas un blocage, et comment le prouver dans le TP ?
+3. À quoi sert `evt.is_open_read=true` et `container` dans la règle de lecture de `/etc/shadow` ?
+4. Comment une exception doit-elle être écrite pour ne pas créer un angle mort trop large ?
+5. Que faire si aucune alerte n'apparaît alors que l'action a été exécutée ?
+
+<details><summary>Réponses</summary>
+
+1. La sonde `modern_ebpf` est compilée CO-RE et intégrée au binaire Falco ; elle utilise BTF, un ring buffer et ne nécessite ni en-têtes noyau ni compilation de module. Le `kmod` est un module noyau plus compatible avec les vieux noyaux mais demande des en-têtes et une compilation/installation. Sur un noyau récent avec BTF, `modern_ebpf` (ou `auto`) est le choix par défaut et le plus simple.
+2. Falco évalue des règles en espace utilisateur et émet des alertes ; il n'intercepte pas la décision noyau pour l'annuler. Dans le TP, `cat /etc/shadow` renvoie le contenu et un code de sortie `0` tout en déclenchant l'alerte. Le blocage demande un hook d'action (LSM, XDP/tc, Tetragon `Sigkill`/`Override`) ou un mécanisme de réponse automatisé testé comme Talon.
+3. `evt.is_open_read=true` restreint aux ouvertures en lecture (pas les écritures) et `container` restreint aux processus dans un conteneur, évitant de déclencher sur les lectures légitimes de l'hôte. Le filtre `fd.name=/etc/shadow` et le type d'événement complètent le ciblage ; l'exception doit rester étroite.
+4. Elle doit avoir un nom explicite, des champs stables et combinés (par exemple `proc.name` + `container.name` + idéalement l'image ou le parent), des opérateurs précis (`=`, `startswith`), des valeurs minimales, un propriétaire et une date de revue. Il faut la tester avec un cas positif (le cas excepté ne déclenche plus) et un cas voisin (un processus similaire déclenche toujours).
+5. Vérifier dans l'ordre : que l'action correspond bien à la condition (pas de mauvaise version de syscall, chemin résolu, TTY), que la règle est chargée et active, que Falco tourne et voit les événements (driver, BTF, privilèges), que le niveau `falco.priority` ne filtre pas la règle, qu'il n'y a pas de drops ou de buffer bloqué, et que les journaux/sorties sont bien suivis (bon pod, bon conteneur, bon flux). Un test négatif et une vérification du chargement des règles éliminent la plupart des causes.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 3.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -301,3 +395,4 @@ Critères de réussite : Falco tourne avec la sonde eBPF moderne ; alerte de she
 5. Vérifier dans l'ordre : que l'action correspond bien à la condition (pas de mauvaise version de syscall, chemin résolu, TTY), que la règle est chargée et active, que Falco tourne et voit les événements (driver, BTF, privilèges), que le niveau `falco.priority` ne filtre pas la règle, qu'il n'y a pas de drops ou de buffer bloqué, et que les journaux/sorties sont bien suivis (bon pod, bon conteneur, bon flux). Un test négatif et une vérification du chargement des règles éliminent la plupart des causes.
 
 </details>
+<!-- DETAIL:FIN -->

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : memoire-cgroups | Mémoire Linux &amp; cgroups</title>
+<meta name="description" content="Parcours de révision : memoire-cgroups (Mémoire Linux &amp; cgroups) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : memoire-cgroups | Mémoire Linux &amp; cgroups">
+<meta property="og:description" content="Parcours de révision : memoire-cgroups (Mémoire Linux &amp; cgroups) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : memoire-cgroups | Mémoire Linux &amp; cgroups">
+<meta name="twitter:description" content="Parcours de révision : memoire-cgroups (Mémoire Linux &amp; cgroups) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : memoire-cgroups", "description": "Parcours de révision : memoire-cgroups (Mémoire Linux & cgroups) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : memoire-cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Mémoire Linux &amp; cgroups <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Modèle mémoire Linux et comptabilité</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Page cache, mmap, writeback et swap</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Allocateurs, fragmentation et grandes pages</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : cgroups v2 : architecture, délégation et contrôleurs</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Limites mémoire, reclaim, pression et OOM</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Mémoire partagée, tmpfs, shmem et secrets</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Conteneurs, Kubernetes et isolation mémoire</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Dimensionner, exploiter, sécuriser et auditer</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Mémoire Linux &amp; cgroups</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : memoire-cgroups</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : memoire-cgroups</span></p>
+    <h1>Parcours de révision : memoire-cgroups</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>Une page a un type et un propriétaire.</strong> Anonyme, fichier, shmem, noyau : chacune se compte et se récupère différemment. Sans cette grille, tout chiffre de RAM est ambigu.</li>
+<li><strong>Adresse virtuelle ≠ adresse physique.</strong> La MMU traduit via PGD/PUD/PMD/PTE, le TLB met en cache les traductions, la VMA est une règle de mappage, le page fault crée le lien à la demande.</li>
+<li><strong>RSS surestime le partage.</strong> PSS le répartit, USS isole le privé, <code>memory.current</code> est une autre comptabilité (cgroup, cache et noyau inclus). Ne comparez jamais deux périmètres sans le dire.</li>
+<li><strong><code>MemAvailable</code> et la composition priment sur <code>MemFree</code>.</strong> Un serveur avec 90 % d'occupation saine et une PSI nulle va bien ; un serveur à 70 % avec beaucoup d'anonyme non swappable et un <code>full</code> élevé souffre déjà.</li>
+<li><strong>Le page cache est récupérable, sauf s'il est sale ou shmem non swappable.</strong> Une page propre s'évince sans I/O ; une page sale attend le writeback ; le shmem attend le swap ; <code>mlock</code> et hugetlb sortent du reclaim.</li>
+<li><strong><code>memory.max</code> plafonne, <code>memory.high</code> ralentit, <code>low</code> protège au mieux, <code>min</code> protège durement, <code>swap.max</code> borne le swap.</strong> Aucun de ces fichiers ne réserve de la mémoire ; <code>swap.max=0</code> rapproche l'OOM.</li>
+<li><strong>La hiérarchie et <code>memory.events</code> comptent autant que la limite locale.</strong> Un parent saturé, un pod plus restrictif ou un nœud en pression peuvent tuer un cgroup qui n'a jamais atteint son propre plafond. Lisez les compteurs en delta.</li>
+<li><strong>La PSI mesure la souffrance, pas l'occupation.</strong> <code>some</code> = au moins une tâche retardée, <code>full</code> = toutes les tâches non inactives bloquées ; <code>avg10/60/300</code> lissent, <code>total</code> est un cumul en microsecondes.</li>
+<li><strong>Un <code>OOMKilled</code> se diagnostique, il ne se corrige pas à l'aveugle.</strong> Confirmez le niveau (<code>CONSTRAINT_MEMCG</code> ou <code>CONSTRAINT_NODE</code>), lisez la composition (<code>anon-rss</code>, <code>file-rss</code>, <code>shmem-rss</code>), la courbe et le working set, puis corrigez la cause (fuite, volume, limite, nœud) et conservez les preuves.</li>
+<li><strong>Le dimensionnement part du working set mesuré, pas d'un pourcentage moyen.</strong> Budget = régime + pic soutenu + cache utile + shmem + noyau + sidecars + marge ; alertes sur ratio working set/limite, PSI, deltas d'événements et dérive ; audit par scénarios et tests négatifs.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Ce parcours de 2 à 4 heures est conçu pour revoir l'essentiel sans relire tout le cours.</p>
+<p><strong>Étape 1 : Vocabulaire et modèle mental (30 à 40 min).</strong> Relisez les chapitres 1 et 2. Sachez redessiner la chaîne : processus → VMA → PGD/PUD/PMD/PTE → page physique → type + état + propriétaire cgroup. Sachez définir page, VMA, page fault mineur/majeur, COW, anonyme/fichier/shmem/noyau, RSS/PSS/USS, <code>MemAvailable</code>, overcommit. Faites de tête le calcul des trois processus qui partagent 100 Mio de shmem et 20 Mio privés. Vérifiez que vous savez expliquer pourquoi <code>free</code> peut afficher peu de RAM libre sans que le serveur souffre.</p>
+<p><strong>Étape 2 : Pages, cache et allocateurs (30 à 40 min).</strong> Relisez les chapitres 3 et 4. Retenez le cycle propre → sale → writeback → éviction, le rôle de <code>dirty_ratio</code> et de <code>fsync</code>, les compromis <code>read</code>/<code>mmap</code>/<code>O_DIRECT</code>/<code>io_uring</code>, l'effet exact de <code>MADV_DONTNEED</code> sur anonyme et sur fichier, et pourquoi <code>drop_caches</code> n'est pas une solution d'exploitation. Côté allocateurs, distinguez rétention, fragmentation interne/externe/physique, THP et hugetlbfs, <code>mlock</code>/<code>unevictable</code>. Sachez lire <code>buddyinfo</code>, <code>compact_stall</code> et <code>thp_fault_fallback</code>.</p>
+<p><strong>Étape 3 : cgroups et pression (40 à 60 min).</strong> Relisez les chapitres 5 et 6. Vérifiez que vous savez expliquer <code>cgroup.controllers</code> vs <code>cgroup.subtree_control</code>, la règle no internal processes, <code>memory.current</code>/<code>stat</code>/<code>events</code>/<code>pressure</code>, et la différence entre <code>max</code>, <code>high</code>, <code>low</code>, <code>min</code> et <code>swap.max</code>. Refaites l'arbre <code>app.slice</code> à 1 Gio avec trois enfants à 700 Mio et expliquez pourquoi un OOM peut venir du parent. Refaites la lecture d'un <code>memory.stat</code> sans double compter <code>shmem</code> ni <code>kernel</code>. Sachez lire la PSI en delta et distinguer <code>CONSTRAINT_MEMCG</code> de <code>CONSTRAINT_NODE</code>.</p>
+<p><strong>Étape 4 : Partage, Kubernetes et exploitation (40 à 60 min).</strong> Relisez les chapitres 7 à 9. Retenez la comptabilité du shmem au créateur, les mécanismes de fuite (<code>/dev/shm</code>, fichiers supprimés ouverts, SysV), les défenses pour les secrets (swap, cores, ptrace, KSM, <code>memfd_secret</code>). Côté Kubernetes, sachez raconter le trajet manifeste → scheduler → cgroup → OOM/éviction, distinguer <code>OOMKilled</code>, <code>Evicted</code> et <code>Pending</code>, et lire le working set. Côté exploitation, sachez construire un budget chiffré (working set, pic, cache utile, shmem, noyau, sidecar, marge), choisir <code>high</code>/<code>max</code>, poser des alertes non trompeuses et mener un audit par scénarios.</p>
+<p><strong>Étape 5 : Auto-évaluation (20 à 30 min).</strong> Sans notes, répondez à ces questions : (1) Que signifie un <code>memory.current</code> à 250 Mio pour <code>memory.max=256M</code> avec <code>anon=120M</code>, <code>file=100M</code> dont <code>shmem=40M</code>, <code>kernel=30M</code> et <code>swap.max=0</code> ? (2) Pourquoi 500 pages libres ne suffisent-elles pas pour une THP de 2 Mio ? (3) Comment distinguer une fuite d'une rétention d'allocateur ? (4) Pourquoi un OOM peut-il tuer un processus dont le cgroup est sous sa propre limite ? (5) Que vérifier avant d'augmenter une limite de pod ? (6) Pourquoi une alerte sur <code>memory.events</code> brut est-elle trompeuse ? Si une réponse reste floue, relisez la section correspondante et le TP associé.</p>
+<p><strong>Checklist de commandes à connaître.</strong> <code>free -h</code>, <code>/proc/meminfo</code>, <code>/proc/vmstat</code>, <code>/proc/&lt;pid&gt;/status</code>, <code>/proc/&lt;pid&gt;/smaps_rollup</code>, <code>/proc/&lt;pid&gt;/maps</code>, <code>ps -eo pid,rss,comm</code>, <code>/proc/buddyinfo</code>, <code>/proc/pagetypeinfo</code>, <code>/proc/slabinfo</code>, <code>stat -fc %T /sys/fs/cgroup</code>, <code>cat /proc/self/cgroup</code>, <code>systemd-cgls</code>, <code>systemd-cgtop</code>, <code>cat /sys/fs/cgroup/&lt;path&gt;/memory.{current,stat,events,pressure,peak,swap.current}</code>, <code>kubectl describe pod</code>, <code>kubectl describe node</code>, <code>kubectl logs --previous</code>, <code>dmesg -T | grep -i oom</code>, <code>journalctl -k</code>.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Une page a un type et un propriétaire.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Adresse virtuelle ≠ adresse physique.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>RSS surestime le partage.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong><code>MemAvailable</code> et la composition priment sur <code>MemFree</code>.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le page cache est récupérable, sauf s'il est sale ou shmem non swappable.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong><code>memory.max</code> plafonne, <code>memory.high</code> ralentit, <code>low</code> protège au mieux, <code>min</code> protège durement, <code>swap.max</code> borne le swap.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La hiérarchie et <code>memory.events</code> comptent autant que la limite locale.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La PSI mesure la souffrance, pas l'occupation.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un <code>OOMKilled</code> se diagnostique, il ne se corrige pas à l'aveugle.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le dimensionnement part du working set mesuré, pas d'un pourcentage moyen.</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP et de l&#x27;examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

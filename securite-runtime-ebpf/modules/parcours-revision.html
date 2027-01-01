@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : securite-runtime-ebpf | Sécurité runtime &amp; observabilité eBPF</title>
+<meta name="description" content="Parcours de révision : securite-runtime-ebpf (Sécurité runtime &amp; observabilité eBPF) : Comment consolider tout le cours en une lecture active, sans relire…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : securite-runtime-ebpf | Sécurité runtime &amp; observabilité eBPF">
+<meta property="og:description" content="Parcours de révision : securite-runtime-ebpf (Sécurité runtime &amp; observabilité eBPF) : Comment consolider tout le cours en une lecture active, sans relire…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : securite-runtime-ebpf | Sécurité runtime &amp; observabilité eBPF">
+<meta name="twitter:description" content="Parcours de révision : securite-runtime-ebpf (Sécurité runtime &amp; observabilité eBPF) : Comment consolider tout le cours en une lecture active, sans relire…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : securite-runtime-ebpf", "description": "Parcours de révision : securite-runtime-ebpf (Sécurité runtime & observabilité eBPF) : Comment consolider tout le cours en une lecture active, sans relire…", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Sécurité runtime & observabilité eBPF", "url": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Sécurité runtime & observabilité eBPF", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : securite-runtime-ebpf", "item": "https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Sécurité runtime &amp; observabilité eBPF <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : securite-runtime-ebpf</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : securite-runtime-ebpf</span></p>
+    <h1>Parcours de révision : securite-runtime-ebpf</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>eBPF est un capteur programmable du noyau</strong>, pas une sécurité gratuite : le coût dépend du hook, de la fréquence, du transport et de l'agent.</li>
+<li><strong>Choisissez le hook le plus stable</strong> qui répond à la question ; filtrez et agrégez dans le noyau, testez le chargement sur chaque noyau cible.</li>
+<li><strong>BTF et CO-RE adaptent les types</strong>, pas la sémantique des hooks : un champ supprimé ou une fonction renommée fait échouer le chargement.</li>
+<li><strong>Maps et ring buffer sont finis</strong> : une alerte absente peut être un événement perdu ; surveillez les drops, les heartbeats et la santé des agents.</li>
+<li><strong>Corrélez par identité stable</strong> (UID de pod, cgroup, identifiant d'exécution, fenêtre UTC) et non par PID, nom de pod ou IP seuls.</li>
+<li><strong>Falco détecte et alerte</strong>, il ne bloque pas ; une exception est un trou documenté, étroit, daté, testé avec un cas voisin.</li>
+<li><strong>Tetragon observe puis agit</strong> : <code>Post</code> n'arrête rien, <code>Sigkill</code> n'annule pas une opération commencée, <code>Override</code> dépend du hook et du noyau.</li>
+<li><strong>Cilium contrôle par identité issue des labels</strong> ; une politique sélectionne une direction en liste blanche, et L7, DNS, chiffrement de lien et mTLS sont des couches distinctes.</li>
+<li><strong>Collectez avant de supprimer, confinez par paliers</strong>, corrélez les sources sans compter deux fois le même fait, et écrivez en UTC.</li>
+<li><strong>Mesurez et prouvez</strong> : p99, pertes, coût, SLO, tests positif/négatif/voisin, rétention et retour arrière testé valent mieux qu'une promesse d'outil.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Ce parcours tient en 2 à 4 heures selon votre familiarité avec Linux et Kubernetes. Une répartition possible : 25 minutes pour les chapitres 1 et 2, 45 minutes pour Falco et Tetragon, 30 minutes pour Cilium, 30 minutes pour la réponse à incident, 25 minutes pour la performance et 30 minutes pour la plateforme, en gardant 20 à 30 minutes de synthèse active.</p>
+<table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Chapitres</th>
+<th>Objectif de révision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1 et 2</td>
+<td>Expliquer le trajet agent → verifier → hook → map → ring buffer → agent, choisir un hook et justifier son coût.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3 et 4</td>
+<td>Écrire une règle ou une politique, distinguer détection et enforcement, construire les tests positif, négatif et voisin.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5</td>
+<td>Raisonner en identités et en listes blanches, distinguer L3/L4, L7, DNS, chiffrement et mTLS, prouver un refus avec Hubble.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>6</td>
+<td>Construire une chronologie UTC, dédupliquer deux capteurs, collecter avant de confiner, choisir un palier de réponse.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+<td>Décomposer le coût, dimensionner un buffer, isoler les cœurs, définir un SLO de perte et un plan de rollback.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>8</td>
+<td>Justifier l'isolation multi-tenant, la normalisation, la rétention, les preuves d'audit et le déploiement par vagues.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions de contrôle.</strong> Sauriez-vous expliquer sans notes : pourquoi un tracepoint est souvent préférable à un kprobe sur une fonction chaude ; pourquoi CO-RE ne garantit pas la stabilité d'un symbole ; pourquoi une alerte absente ne prouve rien sans compteur de pertes ; pourquoi Falco ne bloque pas ; pourquoi <code>Sigkill</code> n'annule pas une écriture commencée ; pourquoi une politique Cilium qui sélectionne un endpoint en entrée refuse le reste ; pourquoi une règle DNS n'autorise pas l'accès TCP ; pourquoi deux capteurs sur le même <code>execve</code> ne font pas deux faits ; pourquoi la moyenne de latence masque le p99 ; pourquoi un namespace n'est pas une frontière de sécurité complète.</p>
+<p><strong>Exercice de synthèse.</strong> Sur un laboratoire jetable, choisissez un scénario (lecture d'un secret par un processus inattendu ou sortie réseau non autorisée) puis écrivez la règle Falco, la politique Tetragon ou Cilium, le test positif, le test négatif, la preuve Hubble ou Tetragon, la commande de désactivation et la ligne de chronologie UTC. Chronométrez le retour arrière. Si vous pouvez refaire cet exercice sans aide, vous maîtrisez l'essentiel du cours.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>eBPF est un capteur programmable du noyau</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Choisissez le hook le plus stable</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>BTF et CO-RE adaptent les types</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Maps et ring buffer sont finis</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Corrélez par identité stable</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Falco détecte et alerte</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Tetragon observe puis agit</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Cilium contrôle par identité issue des labels</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Collectez avant de supprimer, confinez par paliers</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Mesurez et prouvez</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP et de l&#x27;examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

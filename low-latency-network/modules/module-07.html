@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 7 : Architecture du chemin critique | Low-Latency Networking &amp; Kernel Bypass</title>
-<meta name="description" content="Module 7 : Architecture du chemin critique (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 6 · Atelier associé …">
+<meta name="description" content="Module 7 : Architecture du chemin critique (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-07.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 7 : Architecture du chemin critique | Low-Latency Networking &amp; Kernel Bypass">
-<meta property="og:description" content="Module 7 : Architecture du chemin critique (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 6 · Atelier associé …">
+<meta property="og:description" content="Module 7 : Architecture du chemin critique (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-07.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 7 : Architecture du chemin critique | Low-Latency Networking &amp; Kernel Bypass">
-<meta name="twitter:description" content="Module 7 : Architecture du chemin critique (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 6 · Atelier associé …">
+<meta name="twitter:description" content="Module 7 : Architecture du chemin critique (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Architecture du chemin critique", "description": "Module 7 : Architecture du chemin critique (Low-Latency Networking & Kernel Bypass) : Durée : 4 h 30 · Prérequis : modules 1 à 6 · Atelier associé …", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Architecture du chemin critique", "description": "Module 7 : Architecture du chemin critique (Low-Latency Networking & Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Low-Latency Networking & Kernel Bypass", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/"}, {"@type": "ListItem", "position": 3, "name": "Module 7 : Architecture du chemin critique", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-07.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Low-Latency Networking &amp; Kernel Bypass <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,185 +46,400 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--avant-de-commencer--les-idées-simples-qui-portent-tout-le-cours">Avant de commencer : les idées simples qui portent tout le cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations et budget de latence</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
-<li><a href="module-01.html#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
-<li><a href="module-01.html#13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</a></li>
-<li><a href="module-01.html#14-quiz">1.4 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : NIC, PCIe, DMA, queues et interruptions</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</a></li>
-<li><a href="module-02.html#22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 : Audit RSS, IRQ et équilibrage</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : TCP/UDP et tuning socket</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-options-et-pieges">3.1 Options et pièges</a></li>
-<li><a href="module-03.html#32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 : Dimensionner le BDP et les buffers</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Kernel bypass et frameworks</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-capacite-et-dimensionnement">4.1 Capacité et dimensionnement</a></li>
-<li><a href="module-04.html#42-tp-4-comparer-des-profils-de-capacite">4.2 TP 4 : Comparer des profils de capacité</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Horodatage, PTP et synchronisation</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
-<li><a href="module-05.html#52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</a></li>
-<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Capture, observabilité et diagnostic</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-du-symptome-a-la-mesure">6.1 Du symptôme à la mesure</a></li>
-<li><a href="module-06.html#62-atelier-analyser-une-trace-synthetique">6.2 Atelier : Analyser une trace synthétique</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 : Architecture du chemin critique</a>
 <ul class="toc-sub">
-<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-modele-de-conception">7.1 Modèle de conception</a></li>
-<li><a href="#72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</a></li>
-<li><a href="#73-quiz">7.3 Quiz</a></li>
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Sécurité, isolation et durcissement</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
-<li><a href="module-08.html#82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Capacité, benchmarks et validation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
-<li><a href="module-09.html#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
-<li><a href="module-10.html#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier : Valider un dossier et un runbook</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Low-Latency Networking &amp; Kernel Bypass</a>
 <ul class="toc-sub">
-<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
-<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
-<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
-<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
-<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
-<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
-<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
-<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
-<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documents-techniques">Documents techniques</a></li>
-<li><a href="annexe-c.html#livres">Livres</a></li>
-<li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
-<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes et code</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-inventaire-reseau">D.1 Inventaire réseau</a></li>
-<li><a href="annexe-d.html#d2-diagnostic-et-performance">D.2 Diagnostic et performance</a></li>
-<li><a href="annexe-d.html#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
-<li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
-<li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
-<li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
-<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
-<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
-<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
-<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
-<li><a href="annexe-d.html#d11-tuning-linux-reseau-lire-regler-verifier">D.11 Tuning Linux réseau : lire, régler, vérifier</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-budget-et-percentiles">E.1 TP 1 : Budget et percentiles</a></li>
-<li><a href="annexe-e.html#e2-tp-2-audit-rss-irq">E.2 TP 2 : Audit RSS, IRQ</a></li>
-<li><a href="annexe-e.html#e3-tp-3-bdp-et-buffers">E.3 TP 3 : BDP et buffers</a></li>
-<li><a href="annexe-e.html#e4-tp-4-capacite-poll-mode">E.4 TP 4 : Capacité poll-mode</a></li>
-<li><a href="annexe-e.html#e5-tp-5-offsets-et-derive">E.5 TP 5 : Offsets et dérive</a></li>
-<li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
-<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : low-latency-network</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Architecture du chemin critique</span></p>
-<h1 id="module-7-architecture-du-chemin-critique">Module 7 : Architecture du chemin critique</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-modele-de-conception">7.1 Modèle de conception</a></li>
-<li><a href="#72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</a></li>
-<li><a href="#73-quiz">7.3 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Architecture du chemin critique</span></p>
+    <h1>Module 7 : Architecture du chemin critique</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--2-lintuition">2. L'intuition</h2>
+<p>Concevoir le chemin critique, c'est tracer un itinéraire : bourse → switch → NIC → ring → cœur isolé → application → risque → ordre. Trois questions guident toutes les décisions :</p>
+<ul>
+<li><strong>Quel est le chemin le plus court</strong> qui respecte la sécurité et le contrôle ? Chaque proxy, sidecar, pare-feu ou overlay ajoute des files, de la latence et des pannes.</li>
+<li><strong>Quels sont les domaines de panne ?</strong> Deux liens qui passent par le même switch ne sont pas deux chemins indépendants.</li>
+<li><strong>Comment bascule-t-on ?</strong> Une redondance non testée est une hypothèse. Le plan de management (logs, PTP, capture) reste hors du chemin critique.</li>
+</ul>
+<figure class="illus"><img src="../assets/08-architecture.svg" alt="Architecture redondée : deux chemins distincts, un ring, un cœur isolé et un plan de management séparé" loading="lazy"><figcaption>Architecture redondée : deux chemins distincts, un ring, un cœur isolé et un plan de management séparé</figcaption></figure>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/architecture.svg" alt="Architecture d'un chemin réseau critique" loading="lazy"><figcaption>Architecture d'un chemin réseau critique</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>7.1 Le chemin de bout en bout et le choix d'hébergement</strong></li>
+<li><strong>7.2 Redondance, domaines de panne et temps de convergence</strong></li>
+<li><strong>7.3 Multicast, BGP, sécurité et contrôle hors du chemin</strong></li>
+<li><strong>7.4 Modèle de conception, ADR et revue par propriétés</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-07--71-le-chemin-de-bout-en-bout-et-le-choix-dhébergement">7.1 Le chemin de bout en bout et le choix d'hébergement</h3>
+<p>Une architecture de trading à faible latence se conçoit <strong>de bout en bout</strong>, pas composant par composant. Le chemin critique relie l'exchange, le réseau, la NIC, le noyau ou le bypass, l'application, la <strong>risk gateway</strong> (passerelle de contrôle des risques), l'émission des ordres et l'accusé de réception. Chaque élément ajouté (pare-feu, proxy, équilibreur de charge, sidecar, chiffrement, collecteur synchrone) ajoute un saut, une file et un point de panne. La bonne question n'est donc pas « quel composant est le plus rapide ? » mais « quel chemin le plus court et le plus déterministe satisfait les exigences de sécurité, de contrôle et de supervision ? ». Un chemin plus long mais stable peut battre un chemin court dont le p99 s'envole sous charge.</p>
+<p>Le choix d'hébergement découle de l'exigence dominante. La <strong>colocation</strong> rapproche les serveurs de l'exchange : elle réduit la propagation (quelques dizaines de microsecondes par centaine de kilomètres de fibre) et donne accès au matériel, à la NIC et à PTP, au prix de contraintes de baie et d'exploitation. Le <strong>cloud public</strong> apporte élasticité et déploiement rapide, mais ajoute virtualisation, overlay et bruit voisin : il convient à la recherche et au backtest. L'architecture <strong>hybride</strong> combine recherche dans le cloud et exécution colocalisée sur bare metal. Une <strong>VM</strong> convient aux services non critiques ; une <strong>SmartNIC/DPU</strong> déporte contrôle et isolation, avec plus de complexité. Définissez toujours la frontière de confiance entre environnements et vérifiez que le secours ne partage pas les dépendances (DNS, annuaire, messagerie, région) du site primaire.</p>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Force</th>
+<th>Faiblesse</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colocation bare metal</td>
+<td>Propagation minimale, matériel et PTP maîtrisés</td>
+<td>Coût fixe, capacité limitée, opérations sur site</td>
+<td>Exécution d'ordres, market data critique</td>
+</tr>
+<tr>
+<td>Colocation VM / nuage privé</td>
+<td>Mutualisation, industrialisation</td>
+<td>Hyperviseur, virtio, bruit voisin, IOMMU</td>
+<td>Services moins critiques, préproduction</td>
+</tr>
+<tr>
+<td>Cloud public</td>
+<td>Élasticité, déploiement rapide, services managés</td>
+<td>Jitter, overlay, contrôle limité, sortie coûteuse</td>
+<td>Recherche, backtest, analytics, débordement</td>
+</tr>
+<tr>
+<td>Hybride</td>
+<td>Recherche cloud, exécution colocalisée</td>
+<td>Complexité de synchronisation et de gouvernance</td>
+<td>Cas le plus fréquent en trading</td>
+</tr>
+<tr>
+<td>SmartNIC / DPU</td>
+<td>Déport du contrôle, isolation, virtio accéléré</td>
+<td>Complexité, dépendance fournisseur, observabilité</td>
+<td>Séparation contrôle/données à grande échelle</td>
+</tr>
+</tbody>
+</table>
+<p>Le budget de latence rend ces compromis mesurables. Pour un flux d'ordre de bout en bout avec une enveloppe de 400 µs, on peut répartir par exemple 30 µs pour la propagation et les switches, 20 µs pour la NIC et PCIe, 40 µs pour la pile noyau et la socket, 120 µs pour le parsing et la décision, 50 µs pour le contrôle des risques, 60 µs pour la sérialisation et l'émission, et 80 µs de marge. Ce budget n'est pas une prévision : c'est un <strong>contrat de mesure</strong> qui précise la charge, la taille des messages, la définition du p99, la fenêtre, le nombre d'échantillons et la précision des horloges. Si la mesure de bout en bout dépasse la somme des segments, il manque un étage non instrumenté (proxy, switch, attente de verrou, ordonnanceur) ou une différence d'horloge. À chaque changement de pilote, de version ou de switch, comparez chaque étage à son enveloppe, pas seulement le total.</p>
+<h3 id="module-07--72-redondance-domaines-de-panne-et-temps-de-convergence">7.2 Redondance, domaines de panne et temps de convergence</h3>
+<p>La redondance utile se raisonne en <strong>domaines de panne</strong>, pas en nombre de composants. Deux NIC dans le même serveur reliées au même switch ne protègent pas d'une panne de switch ; deux switches dans la même baie ne protègent pas d'une coupure d'alimentation ou de refroidissement ; deux chemins qui partagent le même grandmaster PTP ou le même routeur de bordure ne protègent pas de leur défaillance. Pour chaque composant, demandez ce qui tombe avec lui : alimentation, baie, ToR (<em>Top of Rack</em>), spine, transceiver, firmware, outil de configuration ou opération humaine. Une architecture se juge sur son <strong>pire chemin</strong> et sur l'indépendance réelle de ses secours. Un système à 90 % d'utilisation nominale n'a pas de marge pour absorber la panne d'un pair : gardez au moins un cœur de réserve pour les IRQ, la supervision et les pics, et définissez le <strong>mode dégradé</strong>, quels flux sont abandonnés, quels ordres sont bloqués, quelles fonctions sont désactivées, comment on décide du retour à la normale.</p>
+<table>
+<thead>
+<tr>
+<th>Domaine de panne</th>
+<th>Composants affectés</th>
+<th>Prévention</th>
+<th>Reprise attendue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cœur / CPU</td>
+<td>Thread applicatif, IRQ, polling</td>
+<td>Isolation, redondance serveur, N+1</td>
+<td>Secondes à minutes</td>
+</tr>
+<tr>
+<td>NIC / PCIe</td>
+<td>Queue, timestamping, lien</td>
+<td>Deux NIC, deux slots, pilotes testés</td>
+<td>Secondes</td>
+</tr>
+<tr>
+<td>Switch / ToR</td>
+<td>Tous les liens du rack</td>
+<td>Deux ToR, MLAG ou routage redondé</td>
+<td>Millisecondes à secondes</td>
+</tr>
+<tr>
+<td>Lien / optique</td>
+<td>Flux traversant le lien</td>
+<td>Deux liens, deux chemins, BFD</td>
+<td>Millisecondes à secondes</td>
+</tr>
+<tr>
+<td>Alimentation / refroidissement</td>
+<td>Baie entière</td>
+<td>Deux arrivées, onduleur, baie distincte</td>
+<td>Minutes à heures</td>
+</tr>
+<tr>
+<td>Horloge</td>
+<td>Timestamps, ordonnancement</td>
+<td>Deux grands maîtres, holdover, GNSS</td>
+<td>Microsecondes à secondes</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Plusieurs serveurs</td>
+<td>Versionnement, déploiement progressif, rollback</td>
+<td>Minutes</td>
+</tr>
+<tr>
+<td>Dépendance externe</td>
+<td>Session, DNS, authentification</td>
+<td>Cache, chemin de secours, suppression du chemin critique</td>
+<td>À borner explicitement</td>
+</tr>
+</tbody>
+</table>
+<p>Le <strong>mode de redondance</strong> change le comportement pendant la panne. En actif/passif, le standby doit être chaud : configuration chargée, sessions établies ou rapidement rétablies : et la détection indépendante du composant fautif. En actif/actif, vérifiez la symétrie des chemins et le retour par le même équipement, sinon TCP souffre du déséquencement, ainsi que la capacité restante après perte d'un membre. En <strong>bonding</strong> 802.3ad (LACP), le hash répartit les flux : un flux unique reste sur un seul lien, donc la perte de ce lien coupe le flux même si l'agrégat existe ; le mode actif/passif bascule tout le trafic mais peut exiger des timeouts ARP ou des annonces gratuites. En <strong>anycast</strong>, la convergence BGP peut être plus lente que la détection locale et déplace le trafic sans prévenir.</p>
+<p>Mesurez trois temps distincts : la <strong>détection</strong>, la <strong>convergence</strong> (le trafic arrive ailleurs) et le <strong>rétablissement applicatif</strong> (la session FIX redevient exploitable sans ordre dupliqué). Le budget doit couvrir leur pire cas. Les <strong>RTO</strong> (<em>Recovery Time Objective</em>, délai de reprise visé) et <strong>RPO</strong> (<em>Recovery Point Objective</em>, perte de données tolérée) se testent par injections de panne : coupure de lien ou de switch, arrêt de NIC, perte du grandmaster PTP, saturation d'une file, perte de 0,1 % des paquets multicast, arrêt du collecteur de journaux. Testez aussi le <strong>retour à la normale</strong> : une bascule réussie suivie d'un retour raté reste un incident.</p>
+<h3 id="module-07--73-multicast-bgp-sécurité-et-contrôle-hors-du-chemin">7.3 Multicast, BGP, sécurité et contrôle hors du chemin</h3>
+<p>Le <strong>multicast</strong> sert le market data : un émetteur, plusieurs abonnés, un arbre de distribution. Entre <strong>ASM</strong> (<em>Any Source Multicast</em>, IGMPv2/v3 avec rendez-vous) et <strong>SSM</strong> (<em>Source-Specific Multicast</em>, IGMPv3 avec source spécifiée), SSM simplifie l'arbre et le filtrage ; ASM ajoute un point de rendez-vous (<strong>RP</strong>). Vérifiez le TTL, le filtrage par source et groupe, le support <strong>PIM</strong> (<em>Protocol Independent Multicast</em>), les tables multicast et le comportement en lien redondant (IGMP snooping, querier). La perte multicast est <strong>silencieuse</strong> côté UDP : l'application doit gérer un numéro de séquence par canal, détecter les gaps, distinguer perte, déséquencement et doublon, puis récupérer par snapshot ou rejeu. Un nouvel abonné reçoit le flux à partir du paquet suivant et doit attendre un snapshot. La <strong>conflation</strong> (ne garder que le dernier état par instrument) réduit la charge mais ajoute du retard et perd la séquence : distinguez-la d'une perte.</p>
+<p><strong>BGP</strong> (<em>Border Gateway Protocol</em>) et anycast servent à distribuer un service sur plusieurs sites, absorber un DDoS ou fournir un secours géographique, pas à optimiser la latence nominale. La convergence BGP (timers, détection de lien (<strong>BFD</strong>, <em>Bidirectional Forwarding Detection</em>), routeurs, préfixes) prend de quelques centaines de millisecondes à plusieurs dizaines de secondes, et le secours peut avoir une latence très différente. Préférez une topologie explicite et déterministe, et réservez BGP à la bordure. En anycast, vérifiez <strong>symétrie</strong> et <strong>persistance</strong> : une route qui change en cours de session casse TCP ; drainez proprement (retrait d'annonces, baisse de local-pref, BFD). Le <strong>VXLAN</strong> encapsule une trame Ethernet dans UDP/IP sur un underlay L3 : environ 50 octets d'en-tête (MTU à ajuster), un point d'encapsulation et de la variabilité ; sur un chemin ultra-critique, préférez souvent un underlay L3 explicite ou un réseau dédié.</p>
+<p>La <strong>sécurité</strong> ne s'ajoute pas au milieu du chemin sans mesure. Un pare-feu <em>stateful</em> inspecte chaque paquet et ajoute latence, mémoire et point de panne. Séparez la politique du chemin des données : <strong>ACL</strong> stateless sur le switch, miroir <strong>SPAN</strong> ou tap vers une sonde <strong>IDS</strong> (<em>Intrusion Detection System</em>) hors ligne, broker de paquets, pare-feu bypass <em>fail-open</em>, ou proxy applicatif quand l'inspection du contenu l'exige. Le plan de <strong>management</strong> (SSH, collecte, déploiement) passe par un réseau hors bande ou un VLAN dédié, avec authentification forte et journalisation ; le plan de données applique un <strong>deny par défaut</strong> testé pour ne pas bloquer la récupération. Ne placez jamais DNS, annuaire ou collecteur de logs sur le chemin critique.</p>
+<table>
+<thead>
+<tr>
+<th>Option de contrôle</th>
+<th>Latence ajoutée</th>
+<th>Sécurité</th>
+<th>Comportement en panne</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACL switch stateless</td>
+<td>Négligeable</td>
+<td>Filtrage L3/L4, pas d'inspection</td>
+<td>Forwarding selon la règle</td>
+<td>Journal applicatif limité</td>
+</tr>
+<tr>
+<td>Tap / SPAN + IDS</td>
+<td>Nulle sur le flux</td>
+<td>Détection, pas de blocage</td>
+<td>La sonde peut tomber sans impact</td>
+<td>Le miroir peut saturer le switch</td>
+</tr>
+<tr>
+<td>Broker de paquets</td>
+<td>Faible à moyenne</td>
+<td>Filtrage centralisé, journalisation</td>
+<td>Dépend du mode bypass</td>
+<td>Latence de file si buffer</td>
+</tr>
+<tr>
+<td>Pare-feu bypass fail-open</td>
+<td>Faible en nominal</td>
+<td>Stateful, inspection</td>
+<td>Fail-open = perte de contrôle</td>
+<td>Dérive de politique</td>
+</tr>
+<tr>
+<td>Proxy applicatif</td>
+<td>Élevée</td>
+<td>Contenu, authentification, audit</td>
+<td>Point de panne unique</td>
+<td>Handshake, mémoire, sessions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="module-07--74-modèle-de-conception-adr-et-revue-par-propriétés">7.4 Modèle de conception, ADR et revue par propriétés</h3>
+<p>Un modèle simple décrit chaque flux en cinq couches. <strong>Entrée</strong> : NIC dédiée, queue RSS, IRQ sur un cœur dédié, ring dimensionné, timestamp matériel. <strong>Traitement</strong> : cœur isolé, mémoire NUMA locale, zéro copie si possible, parsing borné, aucune allocation dans le chemin chaud. <strong>Sortie</strong> : socket ou queue dédiée, <code>TCP_NODELAY</code>, pacing, buffer dimensionné, horodatage, acquittement. <strong>Contrôle</strong> : risk gateway, limites, <strong>kill switch</strong> (arrêt d'urgence), journal d'audit, métriques. <strong>Secours</strong> : deuxième NIC ou switch, chemin de secours, basculement testé, rollback documenté. Les points de rupture typiques se lisent dans ce modèle : un seul switch, une seule NIC, toutes les IRQ sur un cœur, un pare-feu stateful en ligne, un DNS ou un annuaire sur le chemin, un collecteur de logs synchrone, un disque partagé lent ou une configuration non versionnée.</p>
+<p>La <strong>revue de conception</strong> vérifie des propriétés, pas des goûts. L'auteur fournit le schéma (données, management, temps), la liste des flux (source, destination, port, protocole, débit, budget), les composants et leur redondance, les décisions et le budget par étage. On parcourt chaque flux de bout en bout en demandant : où peut-il être perdu, retardé, altéré ? comment le sait-on ? comment revient-on à un état sain ? Les constats sont <strong>classés</strong> avec propriétaire, échéance et critère de vérification : « ajouter un compteur de drops par queue et une alerte à zéro, vérifiée par injection de perte » est actionnable ; « plus de supervision » ne l'est pas.</p>
+<p>L'<strong>ADR</strong> (<em>Architecture Decision Record</em>) capture le contexte, la décision, les options écartées, les conséquences et le statut. Un ADR minimal contient : titre, date, statut (<code>proposé</code>, <code>accepté</code>, <code>remplacé</code>), contexte et forces, décision, alternatives écartées, conséquences, risques et plan de vérification. Exemples : colocation contre cloud, noyau contre AF_XDP ou DPDK, multicast contre unicast, PTP sur NIC dédiée contre horloge système, pare-feu stateful hors chemin, actif/passif contre bonding, politique de capture. Les ADR se versionnent avec le code et se lient aux tickets et aux runbooks.</p>
+<p>L'atelier du module 7 audite une conception : NIC sur le nœud NUMA 0, application sur le nœud 1, IRQ sur les cœurs critiques, NIC et switch uniques, source PTP unique, capture permanente, pare-feu stateful et buffer de 8 Mo pour un lien 10 Gbit/s avec 80 µs de RTT. Le <strong>BDP</strong> vaut <code>10e9 / 8 × 80e-6 = 100 000</code> octets ; 8 Mo représentent 80 fois le BDP et ajoutent potentiellement des millisecondes de file. Le script produit sept constats, à classer selon l'impact (probabilité × gravité) et l'effort : les correctifs à fort impact et faible effort (affinité IRQ, capture réduite, buffer dimensionné, documentation) se traitent immédiatement ; ceux à fort impact et fort effort (redondance NIC/switch, second grandmaster) exigent un plan daté et un mode dégradé documenté. Chaque remédiation a un test de vérification : « IRQ réparties » se prouve par <code>/proc/interrupts</code> et une charge ; « redondance testée » par une coupure contrôlée et la mesure du temps de bascule et de perte de session.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Une architecture faible latence est un chemin court, déterministe et observable, avec une redondance testée et des contrôles de sécurité placés intelligemment. Raisonnez en domaines de panne et en temps de détection, de convergence et de rétablissement applicatif ; documentez chaque décision dans un ADR, mesurez chaque étage contre son budget et n'ajoutez un saut que s'il est justifié.</p>
+</blockquote>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir une topologie réseau à faible latence : NIC, queues, CPU, NUMA, switches et redondance.</li>
+<li>Comprendre les compromis entre colocation, cloud, bare metal et virtualisation.</li>
+<li>Organiser le multicast, le failover, la supervision et les chemins de secours.</li>
+<li>Réaliser l'atelier : auditer une conception et identifier les points de rupture.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>7.2 Atelier : Auditer une conception</strong> — évaluer une description de plateforme et produire des constats priorisés.</li>
+<li>Étapes : Priorisation et plan de remédiation · Plan de basculement type · Injections de défaillance et métriques de validation</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi le chemin le plus court n'est-il pas toujours le meilleur ?</li>
+<li>Quels sont les risques du multicast pour le market data ?</li>
+<li>Pourquoi un basculement non testé est-il une fausse redondance ?</li>
+<li>Quels composants doivent être hors du chemin critique ?</li>
+<li>Comment concilier sécurité et latence pour un firewall ?</li>
+<li>Quels sont les domaines de panne à considérer au-delà des NIC et des switches ?</li>
+<li>Quelle différence entre temps de détection, de convergence et de rétablissement applicatif ?</li>
+<li>Quelles décisions méritent une ADR et comment la reliez-vous au runbook ?</li>
+<li>Pourquoi anycast peut-il dégrader une session TCP longue ?</li>
+<li>Comment vérifier qu'un plan de secours cloud ne partage pas les dépendances du chemin primaire ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Une architecture faible latence est un <strong>chemin court, déterministe et observable</strong>, avec une redondance testée et des contrôles de sécurité placés intelligemment. Chaque saut doit être justifié par un besoin et mesuré.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir une topologie réseau à faible latence : NIC, queues, CPU, NUMA, switches et redondance.</li>
@@ -233,8 +449,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 6 · <strong>Atelier associé</strong> : conception.</p>
-<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
-<div class="clair"><h3 id="vue-densemble">Vue d'ensemble</h3>
+<h3 id="module-07--detail--70-comprendre-les-concepts">7.0 Comprendre les concepts</h3>
+<div class="clair"><h4 id="module-07--detail--vue-densemble">Vue d'ensemble</h4>
 <p>Concevoir un chemin critique, c'est tracer <strong>un itinéraire</strong> sur une carte : entre l'endroit où naît le signal et l'endroit où arrive votre ordre, chaque composant est un carrefour avec sa propre latence, ses files et ses pannes possibles. Un bon itinéraire n'est pas seulement le plus court ; il doit aussi rester praticable si un pont est fermé.</p>
 <pre><code class="language-text">  bourse ──► fibre ──► switch A ──► NIC A ──► ring ──► cœur isolé ──► application
                           │                                  │
@@ -249,9 +465,9 @@
 <li><strong>Chaque étage ajoute une file.</strong> Ajouter un proxy, un sidecar ou une encapsulation VXLAN ajoute de la latence, du jitter et une surface d'attaque.</li>
 <li><strong>La redondance se teste.</strong> Deux chemins ne valent que si le basculement est mesuré, documenté et répété.</li>
 </ul>
-</div><h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+</div><h4 id="module-07--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 6, bases de routage/commutation, savoir ce qu'est une adresse IP, un port, un VLAN et un flux TCP/UDP ; multicast, BGP et VXLAN sont définis ci-dessous.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -331,9 +547,9 @@
 <td>Le chemin critique doit traverser le moins de frontières possible, mais les traverser proprement</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>VXLAN et BGP en clair</strong> : VXLAN encapsule une trame Ethernet dans un paquet UDP/IP pour étendre un réseau L2 sur un underlay L3. Pratique pour le cloud et la segmentation, il ajoute un en-tête (environ 50 octets, donc un MTU à ajuster), un point d'encapsulation/décapsulation et de la variabilité : sur un chemin de trading ultra-critique, on préfère souvent un underlay L3 explicite ou un réseau dédié. BGP, lui, échange des routes entre AS ; il sert à la redondance et à l'anycast, mais sa convergence n'est pas instantanée et doit être testée en cas de panne de lien ou de session.</p>
-<h3 id="schema-traversee-complete-et-domaines-de-panne">Schéma : traversée complète et domaines de panne</h3>
+<h4 id="module-07--detail--schéma--traversée-complète-et-domaines-de-panne">Schéma : traversée complète et domaines de panne</h4>
 <pre><code class="language-text">exchange
   |  lien physique / cross-connect           [domaine A]
   v
@@ -358,9 +574,9 @@ chaque boîte = latence de séjour + file + point de panne + frontière de confi
 <p>Le <strong>multicast</strong> est courant pour le market data : un émetteur, plusieurs abonnés, un arbre de distribution. Il faut gérer l'adhésion (IGMP/PIM), la perte, les gaps de séquence, la récupération (snapshot, replay), le filtrage et la sécurité. Le <strong>unicast</strong> simplifie la sécurité et le contrôle de flux mais multiplie les flux et la charge. Le choix dépend de la venue, du nombre de consommateurs et du besoin de scalabilité.</p>
 <p>La <strong>redondance</strong> doit être testée : deux NIC, deux switches, deux liens, deux alimentations, deux chemins de temps. Un basculement non testé est une hypothèse. Définissez le mode (actif/passif, actif/actif, anycast, bonding LACP), le temps de détection, le temps de convergence et le comportement des sessions TCP/FIX pendant le basculement. Un <code>bonding</code> mal configuré peut hasher les flux sur un lien saturé ; un <code>failover</code> peut perdre les sessions.</p>
 <p>La <strong>supervision</strong> doit être sur le chemin ou à côté sans le perturber : compteurs NIC, drops, offsets PTP, latence par segment, profondeur de file, taux de messages, gaps de séquence, état des sessions, erreurs applicatives. Les captures et traces lourdes doivent être déclenchées, pas permanentes.</p>
-<h3 id="architectures-de-reference-et-compromis">Architectures de référence et compromis</h3>
+<h4 id="module-07--detail--architectures-de-référence-et-compromis">Architectures de référence et compromis</h4>
 <p>Trois familles couvrent la plupart des besoins, avec des variantes intermédiaires (VM dédiée, conteneur sur bare metal, SmartNIC, cross-connect physique, cloud dédié avec placement affinity). Le choix se fait par <strong>exigence dominante</strong> : latence de propagation, maîtrise du jitter, contrôle de la configuration, coût total ou élasticité.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Architecture</th>
@@ -401,11 +617,11 @@ chaque boîte = latence de séjour + file + point de panne + frontière de confi
 <td>Séparation contrôle/données à grande échelle</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Une architecture hybride doit définir explicitement la <strong>frontière de confiance</strong> entre le cloud et la colocation : quels flux traversent Internet ou un lien privé, quelles données sont répliquées, quel chemin de secours est utilisable pendant une panne du cloud, et quelle est la latence de reprise. Le cloud peut être un excellent plan de secours <strong>dégradé</strong> (capacité réduite, modes limités, pas de trading haute fréquence), à condition d'être testé et de ne pas partager les mêmes dépendances (DNS, identity provider, message bus, region) que le chemin primaire.</p>
-<h3 id="redondance-domaines-de-panne-et-temps-de-convergence">Redondance, domaines de panne et temps de convergence</h3>
+<h4 id="module-07--detail--redondance-domaines-de-panne-et-temps-de-convergence">Redondance, domaines de panne et temps de convergence</h4>
 <p>La redondance utile se raisonne en <strong>domaines de panne</strong>, pas en nombre de composants. Deux NIC dans le même serveur, reliées au même switch, ne protègent pas d'une panne de switch ; deux switches dans la même baie ne protègent pas d'une panne d'alimentation ou de refroidissement ; deux chemins qui partagent le même grandmaster PTP ou le même routeur de bordure ne protègent pas de leur défaillance. Identifiez pour chaque composant ce qui tombe avec lui : alimentation, baie, ToR, spine, transceiver, firmware, configuration poussée par le même outil, opération humaine.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Domaine de panne</th>
@@ -464,19 +680,19 @@ chaque boîte = latence de séjour + file + point de panne + frontière de confi
 <td>Variable, à borner</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le <strong>mode de redondance</strong> change le comportement pendant la panne. En actif/passif, le standby doit être chaud (configuration chargée, sessions établies ou rétablies rapidement) et la détection doit être indépendante du composant fautif. En actif/actif, il faut vérifier la symétrie des chemins, le retour par le même équipement (sinon TCP souffre du déséquencement) et la capacité restante après perte d'un membre. En bonding, le mode 802.3ad (LACP) répartit par hash : un flux unique reste sur un seul lien, donc la perte de ce lien coupe le flux même si l'agrégat existe ; le mode actif/passif bascule tout le trafic mais peut nécessiter des timeouts ARP ou des annonces gratuites. En anycast, la convergence BGP peut être plus lente que le temps de détection local et peut déplacer le trafic sans prévenir.</p>
 <p>Mesurez toujours trois temps distincts : <strong>détection</strong> (combien de temps avant de savoir que le composant est mort), <strong>convergence</strong> (combien de temps avant que le trafic arrive ailleurs) et <strong>rétablissement applicatif</strong> (combien de temps avant que la session FIX soit de nouveau exploitable et qu'aucun ordre ne soit dupliqué). Le budget de bout en bout doit inclure le pire cas de ces trois temps, pas seulement le temps nominal.</p>
-<h3 id="multicast-de-production">Multicast de production</h3>
+<h4 id="module-07--detail--multicast-de-production">Multicast de production</h4>
 <p>Le multicast de marché repose sur un arbre de distribution et sur la capacité de chaque abonné à détecter et récupérer les pertes. Le choix entre ASM (IGMPv2/v3 avec rendez-vous) et SSM (IGMPv3, source spécifiée) détermine la complexité : SSM simplifie l'arbre et la sécurité, ASM ajoute un RP et des états. En production, vérifiez le TTL, les frontières de domaine, le filtrage par source et par groupe, le contrôle de tempête, la prise en charge PIM sur chaque switch, la capacité des tables multicast et le comportement en cas de lien redondant (asserts PIM, IGMP snooping, querier).</p>
 <p>La perte multicast est <strong>silencieuse</strong> côté UDP : aucun accusé de réception, aucun retransmission automatique. L'application doit donc gérer un numéro de séquence par canal, détecter les gaps, distinguer une perte d'un déséquencement ou d'un doublon, et déclencher une récupération : snapshot cohérent, canal de replay, ou abandon du flux jusqu'à resynchronisation. Un flux de marché peut tolérer une perte si la décision n'est pas prise sur l'état incomplet ; un flux d'ordres ne le tolère pas. Documentez le SLA de récupération et testez-le en injectant des pertes contrôlées (filtre, tc netem, coupure de lien).</p>
 <p>Les pièges de capacité sont fréquents : un switch dont le buffer est partagé peut dropper un flux multicast prioritaire au profit d'une rafale unicast ; la réplication d'un même flux vers de nombreux abonnés multiplie la charge de sortie ; un abonné qui rejoint un groupe en cours de session reçoit le flux à partir du prochain paquet et doit attendre un snapshot. Le <strong>conflation</strong> (ne conserver que le dernier état par instrument) réduit la charge applicative mais introduit une latence de traitement et perd la séquence ; il faut le distinguer d'une perte. Enfin, le chiffrement ou l'authentification au niveau du flux (par exemple MACsec) peut être pertinent sur un réseau partagé, mais ajoute du coût et de la complexité de clés.</p>
-<h3 id="bgp-anycast-et-chemins-de-secours">BGP, anycast et chemins de secours</h3>
+<h4 id="module-07--detail--bgp-anycast-et-chemins-de-secours">BGP, anycast et chemins de secours</h4>
 <p>BGP et anycast ne sont pas la réponse par défaut à un besoin de faible latence : ils servent surtout à distribuer un service à plusieurs sites, à absorber un DDoS ou à fournir un plan de secours géographique. Le temps de convergence BGP dépend des timers, de la détection de lien (BFD), de la capacité de calcul des routeurs et du nombre de préfixes ; un basculement BGP peut prendre de quelques centaines de millisecondes à plusieurs dizaines de secondes, et le chemin de secours peut avoir une latence très différente. Pour un flux de trading, préférez une topologie explicite et déterministe, avec des routes statiques ou des politiques locales, et réservez BGP à la bordure ou au plan de secours.</p>
 <p>Si anycast est utilisé, vérifiez la <strong>symétrie</strong> et la <strong>persistance</strong> : un même client peut voir sa route changer en cours de session, ce qui casse les sessions TCP longues ou déplace le traitement. Utilisez des mécanismes de drainage (retrait des annonces, réduction du local-pref, BFD) plutôt qu'une coupure brutale, et testez la convergence avec des sessions réelles. Ne placez jamais DNS, authentification, métadonnées ou collecteur de logs sur le chemin critique : ces dépendances ajoutent des sauts, des timeouts et des modes de panne hors du contrôle du réseau de trading.</p>
-<h3 id="firewall-et-controle-hors-du-chemin">Firewall et contrôle hors du chemin</h3>
+<h4 id="module-07--detail--firewall-et-contrôle-hors-du-chemin">Firewall et contrôle hors du chemin</h4>
 <p>Un firewall stateful qui inspecte chaque paquet sur le chemin critique ajoute de la latence, de la mémoire et un point de panne. La bonne approche consiste à <strong>séparer la politique du chemin des données</strong>. Options, par ordre croissant de couplage : ACL stateless sur le switch (filtrage L3/L4, comptage, aucune session), miroir/SPAN ou tap vers une sonde IDS hors ligne, broker de paquets qui reçoit tout le trafic et le réémet avec filtrage, firewall en mode bypass avec fail-open physique, ou proxy applicatif pour les flux qui exigent une inspection de contenu. Chaque option doit être évaluée sur le temps ajouté, le comportement en panne, la visibilité et la conformité.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Option</th>
@@ -523,12 +739,12 @@ chaque boîte = latence de séjour + file + point de panne + frontière de confi
 <td>Handshake, mémoire, sessions</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>La politique de management (SSH, collecte, déploiement) doit être sur un réseau hors bande ou un VLAN dédié, avec authentification forte, journalisation et accès limité. Le plan de données doit avoir une politique <strong>par défaut refus</strong> sur les flux non nécessaires, mais cette politique doit être appliquée au plus près du matériel et testée pour ne pas bloquer la récupération. Pour un flux FIX, l'authentification et l'intégrité sont souvent assurées par TLS/mTLS ou par un réseau physiquement dédié ; dans les deux cas, le handshake doit être mesuré et les sessions réutilisées.</p>
-<h3 id="temps-capacite-et-supervision-integres">Temps, capacité et supervision intégrés</h3>
+<h4 id="module-07--detail--temps-capacité-et-supervision-intégrés">Temps, capacité et supervision intégrés</h4>
 <p>Le temps est un composant d'architecture : deux sources PTP, un grandmaster redondant, une ou plusieurs interfaces PTP, un plan de holdover et une surveillance de l'offset et de la dérive. Séparez les domaines PTP si plusieurs populations ont des besoins différents, et ne mélangez pas des équipements non synchronisés dans une même mesure sans conversion documentée. Le budget de latence doit indiquer la part allouée à chaque étage et la marge restante ; la supervision doit mesurer les mêmes points que ceux du budget, sinon la comparaison est impossible.</p>
 <p>La <strong>capacité</strong> se dimensionne avec une marge sur le débit soutenable et sur la charge par cœur : gardez au moins un cœur de réserve pour les IRQ, la supervision et les pics, et vérifiez que la perte d'un serveur ou d'un lien laisse une capacité suffisante pour le mode dégradé. Un système à 90 % d'utilisation nominale n'a pas de marge pour absorber la panne d'un pair. Définissez le mode dégradé : quels flux sont abandonnés, quels ordres sont bloqués, quelles fonctions sont désactivées, et comment le retour à la normale est décidé.</p>
-<h2 id="71-modele-de-conception">7.1 Modèle de conception</h2>
+<h3 id="module-07--detail--71-modèle-de-conception">7.1 Modèle de conception</h3>
 <p>Un modèle simple par flux :</p>
 <ol>
 <li><strong>Entrée</strong> : NIC dédiée, queue RSS, IRQ sur un cœur dédié, ring dimensionné, timestamp matériel.</li>
@@ -538,15 +754,15 @@ chaque boîte = latence de séjour + file + point de panne + frontière de confi
 <li><strong>Secours</strong> : deuxième NIC/switch, chemin de secours, basculement testé, rollback documenté.</li>
 </ol>
 <p>Les <strong>points de rupture</strong> typiques : un seul switch, une seule NIC, un seul cœur pour toutes les IRQ, un firewall stateful sur le chemin critique, un DNS ou un annuaire sur le chemin, un collecteur de logs synchrone, un disque partagé lent, ou une dépendance de configuration non versionnée.</p>
-<h3 id="methode-de-revue-de-conception">Méthode de revue de conception</h3>
+<h4 id="module-07--detail--méthode-de-revue-de-conception">Méthode de revue de conception</h4>
 <p>Une revue de conception efficace vérifie des <strong>propriétés</strong>, pas des goûts. Avant la réunion, l'auteur fournit : le schéma de topologie avec plans de management et de données, la liste des flux avec source/destination/port/protocole/débit/budget, le tableau des composants et de leur redondance, les ADR des choix majeurs, le budget de latence par étage, les modes de défaillance et les procédures de basculement/rollback. Pendant la revue, on parcourt chaque flux de bout en bout et on pose cinq questions : où peut-il être perdu, où peut-il être retardé, où peut-il être altéré, comment le sait-on, et comment revient-on à un état sain ?</p>
 <p>La revue doit produire des <strong>constats classés</strong> avec un propriétaire, une échéance et un critère de vérification. Un constat « il faudrait plus de supervision » n'est pas actionnable ; « ajouter un compteur de drops par queue et une alerte à 0 sur les flux de marché, vérifié par injection de perte » l'est. Les critères de sortie typiques : aucun composant unique sur le chemin critique sans mode dégradé documenté, aucun contrôle de sécurité bloquant non compensé, budget de latence inférieur au seuil avec marge, basculement et rollback testés en préproduction, et runbook validé par une personne différente de l'auteur.</p>
-<h3 id="adr-et-tracabilite-des-decisions">ADR et traçabilité des décisions</h3>
+<h4 id="module-07--detail--adr-et-traçabilité-des-décisions">ADR et traçabilité des décisions</h4>
 <p>Un <strong>ADR</strong> (<em>Architecture Decision Record</em>) capture le contexte, la décision, les options écartées, les conséquences et le statut. Elle évite les débats récurrents et permet de savoir pourquoi une contrainte apparemment arbitraire existe. Modèle minimal : titre, date, statut (<code>proposé</code>, <code>accepté</code>, <code>remplacé</code>), contexte et forces en présence, décision, alternatives et raisons du rejet, conséquences positives et négatives, risques et plan de vérification. Les ADR se versionnent avec le code et se lient aux tickets et aux runbooks.</p>
 <p>Exemples de décisions qui méritent une ADR : colocation bare metal contre cloud ; kernel contre AF_XDP contre DPDK ; multicast contre unicast ; PTP sur NIC dédiée contre horloge système ; firewall stateful hors chemin avec ACL switch ; deux NIC actif/passif contre bonding ; politique de capture et de rétention. Un ADR n'est pas un document figé : si la décision change, marquez l'ancienne comme <code>remplacée</code> et liez la nouvelle. Relisez les ADR lors de chaque revue de conception et lors des post-mortems.</p>
-<h3 id="matrices-de-decision">Matrices de décision</h3>
+<h4 id="module-07--detail--matrices-de-décision">Matrices de décision</h4>
 <p>Les matrices ci-dessous ne remplacent pas l'analyse, mais elles rendent les arbitrages explicites et évitent de redécouvrir les mêmes compromis à chaque projet.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Contrainte dominante</th>
@@ -593,8 +809,8 @@ chaque boîte = latence de séjour + file + point de panne + frontière de confi
 <td>Coût et complexité</td>
 </tr>
 </tbody>
-</table></div>
-<div class="table-wrap"><table>
+</table>
+<table>
 <thead>
 <tr>
 <th>Besoin de redondance</th>
@@ -629,11 +845,11 @@ chaque boîte = latence de séjour + file + point de panne + frontière de confi
 <td>Offset, dérive, bascule</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="budget-de-latence-par-etage">Budget de latence par étage</h3>
+</table>
+<h4 id="module-07--detail--budget-de-latence-par-étage">Budget de latence par étage</h4>
 <p>Un budget de latence se construit de haut en bas puis se vérifie de bas en haut. Exemple pour un flux d'ordre de bout en bout avec une enveloppe de 400 µs : propagation et switches 30 µs, NIC et PCIe 20 µs, pile kernel et socket 40 µs, parsing et décision 120 µs, risk check 50 µs, sérialisation et émission 60 µs, marge 80 µs. Chaque étage reçoit une cible et un seuil d'alerte, et chaque point de mesure doit être défini sans ambiguïté. Si la mesure de bout en bout dépasse la somme, cherchez un étage non instrumenté (proxy, switch, attente de verrou, ordonnanceur) ou une différence d'horloge.</p>
 <p>Un budget n'est pas une prévision : c'est un <strong>contrat de mesure</strong>. Il faut préciser la charge, la taille des messages, la définition du p99, la fenêtre, le nombre d'échantillons et la précision des horloges. Sans cela, deux équipes peuvent mesurer le même flux et obtenir des chiffres incompatibles sans qu'aucune ne soit fautive. Lors d'un changement (nouveau pilote, nouvelle version, nouveau switch), comparez chaque étage au budget et pas seulement le total.</p>
-<h2 id="72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</h2>
+<h3 id="module-07--detail--72-atelier--auditer-une-conception">7.2 Atelier : Auditer une conception</h3>
 <p><strong>Objectif</strong> : évaluer une description de plateforme et produire des constats priorisés.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -681,16 +897,16 @@ for finding in findings:
 <li>Quelles métriques placeriez-vous sur un dashboard de chemin critique, et à quelle fréquence ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>constats=7 bdp_bytes=100000</code>, puis les sept constats : NUMA, IRQ, redondance, PTP, capture, firewall et buffer. Tous ne sont pas également graves ; priorisez selon le budget de latence et le risque.</p>
-<h3 id="priorisation-et-plan-de-remediation">Priorisation et plan de remédiation</h3>
+<h4 id="module-07--detail--priorisation-et-plan-de-remédiation">Priorisation et plan de remédiation</h4>
 <p>Classez chaque constat selon deux axes : <strong>impact</strong> (probabilité × gravité sur le flux, la sécurité ou la conformité) et <strong>effort</strong> (changement matériel, logiciel, processus, risque de régression). Les constats à fort impact et faible effort se traitent immédiatement (affinité IRQ, réduction de capture, buffer dimensionné, documentation). Les constats à fort impact et fort effort (redondance NIC/switch, second grandmaster) nécessitent un plan daté et un mode dégradé documenté en attendant. Les constats à faible impact attendent ou sont acceptés explicitement comme risque résiduel avec un propriétaire.</p>
 <p>Chaque action doit avoir un test de vérification : « IRQ réparties » se vérifie par <code>/proc/interrupts</code> et un test de charge ; « capture maîtrisée » se vérifie par le débit d'écriture et le p99 avec/sans capture ; « redondance testée » se vérifie par une coupure contrôlée et la mesure du temps de bascule et de la perte de session. Un plan sans test de vérification est une intention, pas une remédiation.</p>
-<h3 id="plan-de-basculement-type">Plan de basculement type</h3>
+<h4 id="module-07--detail--plan-de-basculement-type">Plan de basculement type</h4>
 <p>Un basculement contrôlé suit une séquence reproductible : (1) vérifier que le standby est sain (compteurs, horloge, configuration, capacité) ; (2) annoncer et geler les changements ; (3) détecter ou déclencher la bascule selon un seuil documenté ; (4) basculer le trafic et observer les métriques de perte, de latence et de session ; (5) vérifier que les ordres ne sont ni perdus ni dupliqués et que les acquittements arrivent ; (6) décider de poursuivre ou de revenir arrière dans une fenêtre définie ; (7) mettre à jour le runbook et consigner l'événement. Le temps de décision doit être borné : au-delà d'un seuil, on revient à l'état connu plutôt que d'improviser.</p>
 <p>Les pièges de convergence à vérifier avant de considérer la redondance comme acquise : le hash de bonding envoie un flux sur un seul lien ; ARP ou ND non mis à jour laisse le trafic partir sur l'ancien chemin ; une session FIX survit au niveau TCP mais reste bloquée faute de réponse applicative ; une route de secours existe mais pointe vers un composant saturé ; le standby n'a pas la même version de configuration ou le même état de session ; le grandmaster PTP de secours n'est pas verrouillé à la bonne phase. Testez aussi le retour à la normale, car une bascule réussie suivie d'un retour raté reste un incident.</p>
-<h3 id="injections-de-defaillance-et-metriques-de-validation">Injections de défaillance et métriques de validation</h3>
+<h4 id="module-07--detail--injections-de-défaillance-et-métriques-de-validation">Injections de défaillance et métriques de validation</h4>
 <p>Avant la production, simulez au moins : coupure d'un lien, coupure d'un switch, arrêt d'une NIC, redémarrage d'un pilote, perte du grandmaster PTP, saturation d'une file, perte de 0,1 % des paquets multicast, et arrêt du collecteur de journaux. Pour chaque scénario, notez le temps de détection, le temps de bascule, la perte de messages, la latence p99 après bascule, l'état des sessions et le temps de retour à la normale. Les injections doivent se faire sur une réplique de production ou en fenêtre de maintenance, avec un plan de rollback et un critère d'arrêt. Une architecture qui ne tolère pas l'arrêt du collecteur de métriques est fragile même si elle est rapide.</p>
-<h3 id="lecture-pas-a-pas-de-latelier-7-et-des-arbitrages">Lecture pas à pas de l'atelier 7 et des arbitrages</h3>
-<div class="table-wrap"><table>
+<h4 id="module-07--detail--lecture-pas-à-pas-de-latelier-7-et-des-arbitrages">Lecture pas à pas de l'atelier 7 et des arbitrages</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / contrôle</th>
@@ -749,15 +965,15 @@ for finding in findings:
 <td>Traiter tous les constats au même niveau sans chiffrer l'impact</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>L'atelier 7 ne consiste pas à cocher une checklist : chaque constat doit être relié à un scénario de panne (perte de NIC, de switch, de PTP, de capture, d'un flux multicast) et à un temps de détection/rétablissement. Pour VXLAN et BGP, demandez toujours : où se trouve l'encapsulation, quel est le MTU effectif, et combien de temps prend la convergence en cas de panne ? Si la réponse n'est pas dans le dossier, le constat est ouvert.</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-07--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong>Basculement qui perd les sessions</strong> : vérifiez le mode de bonding, le hash, les timeouts TCP et l'état des sessions FIX.</li>
 <li><strong>Multicast qui ne converge pas</strong> : vérifiez IGMP/PIM, le TTL, les ACL et le rendu de l'arbre.</li>
 <li><strong>Latence qui varie selon le jour</strong> : charge du switch, PTP, voisinage, ou captures permanentes.</li>
 </ul>
-<h2 id="73-quiz">7.3 Quiz</h2>
+<h3 id="module-07--detail--73-quiz">7.3 Quiz</h3>
 <ol>
 <li>Pourquoi le chemin le plus court n'est-il pas toujours le meilleur ?</li>
 <li>Quels sont les risques du multicast pour le market data ?</li>
@@ -773,8 +989,8 @@ for finding in findings:
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Une architecture faible latence est un <strong>chemin court, déterministe et observable</strong>, avec une redondance testée et des contrôles de sécurité placés intelligemment. Chaque saut doit être justifié par un besoin et mesuré.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Capture, observabilité et diagnostic</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Sécurité, isolation et durcissement →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Capture, observabilité et diagnostic</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Sécurité, isolation et durcissement →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

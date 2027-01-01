@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 8 : Concevoir un projet Rust réel | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-7 · TP associé : TP 6.">
+<meta name="description" content="Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Un service ou un outil Rust réussi n&#x27;est pas seulement du code qui compile …">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-08.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 8 : Concevoir un projet Rust réel | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-7 · TP associé : TP 6.">
+<meta property="og:description" content="Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Un service ou un outil Rust réussi n&#x27;est pas seulement du code qui compile …">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-08.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 8 : Concevoir un projet Rust réel | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-7 · TP associé : TP 6.">
+<meta name="twitter:description" content="Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Un service ou un outil Rust réussi n&#x27;est pas seulement du code qui compile …">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Concevoir un projet Rust réel", "description": "Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-7 · TP associé : TP 6.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Concevoir un projet Rust réel", "description": "Module 8 : Concevoir un projet Rust réel (Rust pour ingénieurs systèmes) : Un service ou un outil Rust réussi n'est pas seulement du code qui compile …", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 8 : Concevoir un projet Rust réel", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-08.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,170 +46,343 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Concevoir un projet Rust réel</span></p>
-<h1 id="module-8-concevoir-un-projet-rust-reel">Module 8 : Concevoir un projet Rust réel</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Concevoir un projet Rust réel</span></p>
+    <h1>Module 8 : Concevoir un projet Rust réel</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--1-le-problème">1. Le problème</h2>
+<p>Un service ou un outil Rust réussi n'est pas seulement du code qui compile : c'est une architecture dont le <strong>domaine</strong> est isolé, des <strong>frontières</strong> validées, des ressources bornées et une exploitation observables. Ce dernier module assemble les briques des modules précédents dans une démarche de conception : séparer les responsabilités, traiter un flux réseau avec framing et limites, dimensionner la concurrence avec Little, instrumenter sans fuiter de secrets, puis tester et auditer ce qui compte.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Domaine au centre, adaptateurs autour, dépendances qui pointent vers l'intérieur.
+- Framing, limites, backpressure, timeouts et arrêt propre sont non négociables pour un service réseau.
+- Logs structurés, métriques peu cardinales, traces corrélées, jamais de secrets.
+- Tests différentiels, propriétés et fuzzing pour les parseurs ; Miri/sanitizers pour l'<code>unsafe</code> ; audit outillé et revue humaine.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/08-projet-reel.svg" alt="Carte du chapitre : Module 8 : Concevoir un projet Rust réel" loading="lazy"><figcaption>Carte du chapitre : Module 8 : Concevoir un projet Rust réel</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Architecture : domaine, adaptateurs et composition</strong></li>
+<li><strong>Parsing zéro-copie et traitement de flux</strong></li>
+<li><strong>Réseau, concurrence et observabilité</strong></li>
+<li><strong>Tests, revue et audit</strong></li>
+<li><strong>Livraison, exploitation et pièges de bout en bout</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-08--architecture--domaine-adaptateurs-et-composition">Architecture : domaine, adaptateurs et composition</h3>
+<p><strong>Définitions.</strong> Le <strong>domaine</strong> contient les types et règles métier, sans I/O, sans runtime et sans format de transport ; il doit rester testable seul. Un <strong>adaptateur</strong> traduit le réseau, le stockage, la CLI ou la FFI en types du domaine et inversement. La <strong>composition</strong> (<code>main</code>) charge la configuration, construit les adaptateurs et câble le domaine ; c'est le seul endroit qui connaît tous les composants. Une <strong>frontière de confiance</strong> est le point où des données ou du code externe entrent dans le système : réseau, fichier, CLI, FFI, dépendance. Un <strong>workspace</strong> Cargo regroupe plusieurs crates ; la direction des dépendances doit être explicite, idéalement <code>domaine</code> ne dépend de personne, <code>adaptateurs</code> dépend du domaine, <code>app</code> dépend des deux, et <code>#![forbid(unsafe_code)]</code> s'applique hors FFI.</p>
+<p><strong>Analogie.</strong> Un service est un <strong>aéroport</strong>. Le domaine est le règlement de sécurité et les types de billets valides ; les adaptateurs sont les guichets (réseau, stockage, CLI) qui traduisent les demandes ; <code>main</code> est la tour de contrôle qui câble les services. Une frontière de confiance est le contrôle des passeports : on ne laisse pas entrer un bagage non contrôlé dans la zone sûre. La backpressure est le nombre limité de places dans la salle d'embarquement : au-delà, on ferme l'accès ou on fait attendre en amont plutôt que d'empiler les passagers sur la piste.</p>
+<p><strong>Workspace type.</strong> On peut viser par exemple trois crates : <code>domaine</code> (types, invariants, aucune dépendance externe), <code>infra</code> (réseau, stockage, sérialisation, traduction d'erreurs), <code>app</code> (configuration, <code>main</code>, câblage). Les dépendances pointent vers l'intérieur : <code>app -&gt; infra -&gt; domaine</code>. Un test du domaine ne compile pas de serveur ni de base de données ; un changement de protocole reste dans <code>infra</code>. Cette séparation réduit aussi le temps de compilation incrémental, car le cœur change moins souvent que les adaptateurs.</p>
+<p><strong>Typestate et états invalides.</strong> Représentez les phases par des types plutôt que par des booléens ou des entiers : <code>Client&lt;NonConnecte&gt;</code> et <code>Client&lt;Connecte&gt;</code>, avec des marqueurs <code>PhantomData</code>, rendent les transitions invalides impossibles à compiler. Ne multipliez pas les phases pour autant : gardez celles qui portent un invariant réel (authentifié, validé, payé). Un <code>enum</code> fermé de commandes ou d'états reste souvent plus lisible qu'une hiérarchie de traits.</p>
+<p><strong>Taxonomie d'erreurs.</strong> Distinguez trois familles : <strong>erreur de domaine</strong> (règle métier violée, réponse 4xx ou message utilisateur précis), <strong>erreur d'infrastructure</strong> (base indisponible, timeout, réseau : 5xx ou retry avec backoff borné), <strong>bug interne</strong> (invariant cassé : journal d'alerte, 500 générique). La frontière traduit chaque famille en réponse externe sûre et en cause interne journalisée avec un identifiant de corrélation. <code>thiserror</code> convient aux bibliothèques ; <code>anyhow</code> au binaire ; les deux peuvent coexister si la conversion est explicite.</p>
+<p><strong>Configuration.</strong> Chargez la configuration au démarrage, validez-la et transformez-la en une structure typée ; refusez de démarrer si une valeur requise manque ou est incohérente. Distinguez valeurs par défaut, fichier, variables d'environnement et arguments, avec une priorité documentée. Ne lisez pas l'environnement au milieu d'une requête : cela rend les tests et le comportement imprévisibles. Les secrets viennent d'un fichier ou d'un magasin dédié, pas de la ligne de commande.</p>
+<p><strong>Pièges.</strong> Mettre la logique métier dans les handlers HTTP ; faire dépendre le domaine d'un framework ; exposer directement des types de transport dans le domaine ; démarrer un serveur avec une configuration invalide détectée seulement à la première requête ; journaliser des données personnelles ou des jetons. Un autre piège classique est l'adaptateur qui « fuit » : un <code>sqlx::Error</code> remonte jusqu'au client, révélant le schéma ou la requête SQL.</p>
+<h3 id="module-08--parsing-zéro-copie-et-traitement-de-flux">Parsing zéro-copie et traitement de flux</h3>
+<p><strong>Définitions.</strong> Le <strong>framing</strong> définit où commence et où finit un message dans un flux d'octets ; TCP n'a pas de notion de message. Une <strong>lecture partielle</strong> (<code>partial read</code>) signifie qu'une lecture renvoie moins que demandé, voire un seul octet : c'est normal. Un <strong>budget mémoire</strong> est la quantité maximale de données qu'une connexion, une file ou le processus accepte d'accumuler. Un parseur <strong>zéro-copie</strong> produit des vues (<code>&amp;str</code>, <code>&amp;[u8]</code>, indices) sur le buffer d'entrée au lieu de nouvelles allocations.</p>
+<p><strong>Analogie.</strong> Un flux TCP est un <strong>ruban de papier</strong> qui arrive par morceaux : on ne peut pas supposer qu'une phrase entière est là à chaque lecture. Le framing est la règle qui dit « une phrase se termine par un point » ou « les quatre premiers octets donnent la longueur ». Le buffer est une table de travail de taille fixe ; quand une phrase est incomplète, on attend le morceau suivant ; quand elle dépasse la taille maximale, on coupe la connexion au lieu de laisser la table déborder.</p>
+<p><strong>Protocole line-based borné.</strong> Un serveur lit dans un buffer de 64 Kio, cherche <code>\n</code>, traite la ligne complète, puis compacte le reste (<code>copy_within</code>) ou fait glisser un curseur. Si aucune ligne n'est trouvée et que le buffer est plein, il répond par une erreur ou ferme : c'est la borne contre les lignes géantes. Une ligne vide est valide ou ignorée selon la spécification ; une ligne en UTF-8 invalide renvoie une erreur de protocole, pas une panique. La taille maximale et le temps d'inactivité sont des paramètres explicites, testés.</p>
+<p><strong>Budget mémoire chiffré.</strong> 1 000 connexions simultanées avec un buffer de 64 Kio immobilisent 64 Mio, même si elles n'envoient rien ; avec un buffer de 8 Kio, 8 Mio. Le choix est un compromis entre mémoire et nombre de fragments à recoller. Ajoutez à cela les files de requêtes (par exemple 1 024 entrées de 2 Kio, soit 2 Mio) et les tampons d'écriture : le budget total se calcule avant la mise en production, pas après le premier OOM.</p>
+<p><strong>Zéro-copie et lifetimes.</strong> Un parseur peut renvoyer <code>enum Commande&lt;'a&gt; { Lire(&amp;'a str), Ecrire { cle: &amp;'a str, valeur: &amp;'a str } }</code> ; les champs pointent dans la ligne du buffer. La ligne doit rester vivante pendant le traitement, ce qui est le cas si l'on traite puis jette avant de réutiliser le buffer. Si les données doivent être conservées au-delà (file asynchrone, stockage), copiez seulement le nécessaire (<code>to_owned</code>) ou utilisez un <code>Arc&lt;str&gt;</code>. Pour un parseur de nombres, vérifiez les bornes avec <code>str::parse</code> ou <code>checked_*</code> plutôt qu'un cast.</p>
+<p><strong>Tests d'un parseur.</strong> Testez une entrée valide, une ligne vide, un champ manquant, un octet nul, un UTF-8 invalide, une ligne exactement à la taille maximale, une ligne une de plus, et un flux coupé au milieu d'un message. Ajoutez un test différentiel contre une implémentation naïve si la spécification est subtile, et un fuzzing court sur la fonction de parsing. Un parseur zéro-copie est vulnérable aux mêmes entrées hostiles que les autres : la performance ne dispense pas des bornes.</p>
+<p><strong>Pièges.</strong> Utiliser <code>read_to_string</code> sans limite sur un socket ; supposer qu'un <code>read</code> renvoie tout le message ; allouer un <code>String</code> par ligne dans un serveur à fort débit ; gérer <code>\r\n</code> sans décider de la convention ; oublier que <code>\n</code> peut se trouver à l'intérieur d'un champ binaire ; conserver des <code>&amp;str</code> vers un buffer réutilisé. Chacun de ces pièges est une source de bug fonctionnel ou de sécurité.</p>
+<h3 id="module-08--réseau-concurrence-et-observabilité">Réseau, concurrence et observabilité</h3>
+<p><strong>Little et dimensionnement.</strong> La loi de Little <code>L = λ × W</code> relie le nombre moyen de requêtes en vol <code>L</code>, le débit <code>λ</code> et le temps de séjour moyen <code>W</code>. Un service à 2 000 requêtes/s et 20 ms de traitement moyen a environ 40 requêtes en vol ; un timeout de 2 s peut en accumuler jusqu'à 4 000 si le débit ne baisse pas. Pour dimensionner un pool de workers ou un sémaphore, prenez le débit cible et la latence au percentile élevé, pas seulement la moyenne. Un pool trop petit sérialise et fait monter la latence ; trop grand, il consomme mémoire et amplifie la contention.</p>
+<p><strong>Backpressure et arrêt.</strong> Chaque file est bornée ; chaque connexion a un timeout d'inactivité et une échéance de requête ; chaque opération coûteuse (base, appel externe) passe par un sémaphore. Quand le système sature, rejetez tôt (<code>503</code> ou fermeture) plutôt que d'empiler. À l'arrêt, cessez d'accepter, laissez les requêtes en cours finir dans un délai maximal (par exemple 10 s), puis annulez et libérez. Le <strong>drain</strong> doit être testé : un serveur qui ne s'arrête jamais bloque les déploiements.</p>
+<p><strong>Observabilité.</strong> Trois signaux complémentaires : <strong>logs structurés</strong> (clé/valeur, niveau, horodatage, identifiant de corrélation), <strong>métriques</strong> peu cardinales (compteurs d'erreurs par classe, histogrammes de latence, jauges de files et de connexions) et <strong>traces</strong> distribuées pour suivre une requête. N'utilisez jamais l'identifiant utilisateur ou l'URL brute comme étiquette de métrique : la cardinalité explose. Masquez ou omettez les secrets et les données personnelles dans les logs. Un journal d'audit séparé peut être nécessaire pour les actions sensibles.</p>
+<p><strong>SLO et alertes.</strong> Un <strong>SLO</strong> (objectif de niveau de service) définit par exemple 99,9 % de requêtes réussies en moins de 200 ms sur 30 jours glissants. Le <strong>budget d'erreur</strong> correspondant est de 0,1 %, soit environ 43 minutes par mois. Alertez sur les symptômes (taux d'erreur, latence p99, saturation des files) et sur la consommation rapide du budget, pas seulement sur le CPU. Un tableau de bord qui montre le budget restant aligne l'exploitation et le développement.</p>
+<p><strong>Concurrence et partage.</strong> Préférez des tâches possédant leurs données et des canaux bornés aux structures partagées. Si un état doit être partagé, utilisez <code>Arc</code> pour l'immutable, un verrou court ou un acteur dédié pour le mutable. Évitez de tenir un verrou à travers un <code>.await</code> ; utilisez <code>tokio::sync::Mutex</code> seulement si c'est nécessaire, et mesurez le temps d'attente. Un pool de workers peut être supervisé par un <code>JoinSet</code> borné, avec remontée des paniques et redémarrage contrôlé.</p>
+<p><strong>Pièges.</strong> Les tâches détachées qui échouent en silence ; les files non bornées ; les retries sans backoff ni jitter qui amplifient une panne ; les timeouts absents sur les appels sortants ; les logs en texte libre non corrélables ; les métriques à cardinalité élevée ; l'arrêt brutal qui perd les requêtes acceptées. Enfin, un service qui ne mesure pas sa latence réelle ne peut pas tenir un SLO.</p>
+<h3 id="module-08--tests-revue-et-audit">Tests, revue et audit</h3>
+<p><strong>Pyramide et coût.</strong> Les tests unitaires du domaine sont nombreux, rapides et déterministes ; les tests d'intégration montent les adaptateurs (base en conteneur, serveur sur port éphémère) ; les tests de bout en bout sont rares et lents. Chaque niveau prouve une propriété différente. Un test unitaire prouve une règle ; un test d'intégration prouve un câblage ; un test de charge prouve un comportement sous contrainte. Ne cherchez pas à tout prouver au niveau le plus coûteux.</p>
+<table>
+<thead>
+<tr>
+<th>Type de test</th>
+<th>Ce qu'il prouve</th>
+<th>Coût</th>
+<th>Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>unitaire</td>
+<td>logique, cas limites</td>
+<td>faible</td>
+<td>ne voit pas l'intégration</td>
+</tr>
+<tr>
+<td>intégration</td>
+<td>câblage, protocole, I/O</td>
+<td>moyen</td>
+<td>dépend de l'environnement</td>
+</tr>
+<tr>
+<td>propriété</td>
+<td>invariants sur des entrées variées</td>
+<td>moyen</td>
+<td>nécessite de bonnes propriétés</td>
+</tr>
+<tr>
+<td>différentiel</td>
+<td>équivalence avec une référence</td>
+<td>moyen</td>
+<td>la référence peut être fausse</td>
+</tr>
+<tr>
+<td>fuzzing</td>
+<td>robustesse aux entrées hostiles</td>
+<td>élevé en temps</td>
+<td>ne prouve pas l'absence de bug</td>
+</tr>
+<tr>
+<td>Miri</td>
+<td>UB dans le code exercé</td>
+<td>très lent</td>
+<td>couverture limitée</td>
+</tr>
+<tr>
+<td>sanitizers</td>
+<td>erreurs mémoire/UB à l'exécution</td>
+<td>élevé</td>
+<td>dépend des chemins testés</td>
+</tr>
+<tr>
+<td>Loom</td>
+<td>entrelacements sur un modèle</td>
+<td>très ciblé</td>
+<td>ne remplace pas les tests réels</td>
+</tr>
+<tr>
+<td>mutation</td>
+<td>qualité des tests</td>
+<td>moyen</td>
+<td>coûteux à grande échelle</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests de propriétés et différentiels.</strong> Pour un parseur, générez des entrées aléatoires structurées et vérifiez des invariants : le parseur ne panique pas, la concaténation des champs reconstruit l'entrée, les bornes sont respectées. Un test différentiel compare votre parseur rapide à une implémentation naïve lente sur les mêmes entrées : toute divergence est un bug (ou une ambiguïté de spécification à documenter). Le fuzzing complète en explorant les cas malformés sans logique métier.</p>
+<p><strong>Tests de concurrence et d'annulation.</strong> Testez l'arrêt pendant une requête, l'annulation d'un futur à mi-parcours, la panique d'un worker, la saturation de la file et le timeout d'un client lent. Utilisez des timeouts dans les tests pour qu'un blocage échoue au lieu de geler la CI. Pour les structures verrouillées, écrivez un test de stress avec plusieurs threads et un invariant vérifiable (somme conservée, nombre de messages). Loom aide sur de petits modèles d'atomes et de verrous, mais ne remplace pas un test d'intégration réaliste.</p>
+<p><strong>Revue de code.</strong> Lisez d'abord les <strong>frontières</strong> : entrées externes validées ? bornes ? erreurs traduites ? secrets absents des logs ? Ensuite la <strong>concurrence</strong> : verrous tenus trop longtemps, <code>.await</code> sous verrou, tâches non supervisées, files non bornées. Puis la <strong>propriété</strong> : clones inutiles, allocations dans les boucles chaudes, <code>unwrap</code> sur entrée externe, <code>unsafe</code> sans <code>SAFETY</code>. Enfin les tests : cas hostiles, timeouts, assertions sur les erreurs, pas seulement le chemin heureux. Le style vient après ; <code>rustfmt</code> et <code>clippy</code> s'en chargent en grande partie.</p>
+<p><strong>Audit outillé et manuel.</strong> L'audit combine <code>cargo audit</code>, <code>cargo deny</code>, <code>cargo tree -d</code>, revue des <code>build.rs</code> et proc-macros, inventaire des features, vérification des secrets dans le dépôt et l'historique, et revue manuelle des zones sensibles. Les outils trouvent des motifs connus ; la revue trouve les erreurs de conception. Le rapport doit classer les constats par gravité et proposer une remédiation avec échéance et test de non-régression.</p>
+<p><strong>Pièges.</strong> Écrire des tests qui n'assertent rien ; tester uniquement le succès ; utiliser <code>sleep</code> pour synchroniser des threads ; mocker le domaine au point de ne plus tester que le mock ; considérer une couverture de 100 % comme une garantie ; oublier de tester les messages d'erreur et les codes de statut. Un test doit échouer pour la bonne raison quand le code est cassé : vérifiez-le par mutation ou en cassant volontairement l'implémentation.</p>
+<h3 id="module-08--livraison-exploitation-et-pièges-de-bout-en-bout">Livraison, exploitation et pièges de bout en bout</h3>
+<p><strong>Chaîne de livraison.</strong> Le binaire est construit avec <code>--locked --release</code>, des options de reproductibilité documentées et une chaîne d'outils épinglée. La CI exécute format, lint, tests, audit et, pour les zones sensibles, fuzzing/Miri/sanitizers. L'artefact est accompagné d'un SBOM, d'une provenance et d'une signature ; le déploiement se fait par étapes (canari, pourcentage progressif) avec des indicateurs de santé et un retour arrière testé. Les migrations de données sont compatibles avec l'ancienne et la nouvelle version pendant le déploiement.</p>
+<p><strong>Exploitation.</strong> Un service expose un endpoint de santé (vivacité et disponibilité distinctes), des métriques et des logs corrélés. Les alertes visent les symptômes visibles par l'utilisateur et la saturation imminente, pas chaque exception. Un runbook documente les gestes d'incident : identifier le périmètre, atténuer (désactiver une feature, réduire la charge, revenir en arrière), communiquer, puis corriger et ajouter un test. Les configurations de production sont versionnées et revues comme du code.</p>
+<p><strong>Sécurité en production.</strong> Moindre privilège pour le processus et le conteneur, système de fichiers en lecture seule si possible, limites de ressources (mémoire, CPU, fichiers ouverts), TLS vérifié côté client avec des certificats renouvelables, en-têtes de sécurité aux frontières HTTP, et rotation des secrets. Ne désactivez pas la vérification TLS pour « faire marcher » un appel interne : corrigez la chaîne de confiance. Limitez les ports d'écoute et les sorties réseau au strict nécessaire.</p>
+<p><strong>Pièges transversaux.</strong> Un service qui ne démarre pas si une dépendance externe est absente au lieu de servir en mode dégradé ou d'échouer proprement ; une configuration par défaut dangereuse en production (mode debug, auth désactivée) ; un retour arrière impossible faute de compatibilité de schéma ; des logs non structurés impossibles à agréger ; des métriques qui ne mesurent pas la bonne unité (secondes vs millisecondes) ; des tests de charge qui ne correspondent pas au profil réel. Enfin, la dette de dépendances non mises à jour se transforme en incident le jour où une faille critique tombe.</p>
+<p><strong>Synthèse du parcours.</strong> Vous savez maintenant concevoir des types qui portent les invariants, gérer la propriété et les erreurs, choisir entre threads et async, borner les ressources, mesurer avant d'optimiser, isoler l'<code>unsafe</code> et sécuriser la chaîne de livraison. La pratique consiste à appliquer ces réflexes sur un petit projet complet : un service line-based ou un outil d'analyse de fichiers, avec domaine séparé, adaptateurs testés, limites explicites, métriques et audit automatisé.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir l'architecture d'un service ou outil Rust : frontières, modules, types, dépendances, erreurs et extensibilité.</li>
+<li>Construire un pipeline de parsing zéro-copie, un serveur réseau robuste, une observabilité exploitable et un déploiement sûr.</li>
+<li>Organiser les tests (unitaires, intégration, propriétés, fuzzing, Miri/sanitizers, charge) et la revue de code.</li>
+<li>Mener un audit complet et prioriser les corrections.</li>
+<li>Réaliser le TP 6 : audit d'un projet Rust réel et plan de remédiation.</li>
+</ul>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi les types du domaine ne doivent-ils pas dépendre de Tokio ou de la base de données ?</li>
+<li>Pourquoi un flux TCP doit-il être « framé », et que se passe-t-il sans framing ?</li>
+<li>Pourquoi une architecture à crates multiples peut-elle améliorer la sécurité et la vitesse de build ?</li>
+<li>Quels tests privilégier pour un parseur binaire, et pourquoi ?</li>
+<li>Pourquoi <code>cargo audit</code> et Clippy ne suffisent-ils pas pour un audit de sécurité ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que le domaine doit rester testable, réutilisable et indépendant des choix d'infrastructure :</p>
+<ul>
+<li>Les dépendances I/O/runtime dans le domaine couplent la logique métier à un runtime et rendent les tests plus lourds et les changements plus coûteux.</li>
+<li>Les adaptateurs traduisent les entrées/sorties.</li>
+</ul>
+</li>
+<li>
+<p>Parce que TCP est un flux d'octets sans frontières de messages : les lectures peuvent contenir un message partiel, plusieurs messages ou des octets d'un message suivant.</p>
+<ul>
+<li>Sans framing (longueur, délimiteur, codec), le parseur ne sait pas où commence/finit un message et peut désynchroniser ou allouer sans limite.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les dépendances d'une crate <code>core</code> sans I/O sont plus petites et plus faciles à auditer :</p>
+<ul>
+<li>Les frontières empêchent les dépendances lourdes (Tokio, TLS, base) de contaminer le domaine, réduisent les features et découpent les compilations</li>
+<li>La crate <code>unsafe</code>/FFI peut être isolée et testée séparément.</li>
+</ul>
+</li>
+<li>
+<p>Des tests de propriétés (aller-retour, invariants, absence de panique sur entrées arbitraires), du fuzzing avec corpus et comparaison à une implémentation de référence, des tests de cas limites et de tailles invalides, et Miri/sanitizers si <code>unsafe</code></p>
+<ul>
+<li>Parce que les parseurs binaires sont exposés à des entrées malformées et que les bugs y sont souvent des cas limites ou des dépassements.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'ils ne détectent que les problèmes connus ou certains motifs : un <code>cargo audit</code> ne voit pas les vulnérabilités inconnues, la logique, les secrets, les mauvaises configurations, les <code>build.rs</code> malveillants ou l'absence de limites</p>
+<ul>
+<li>Clippy analyse la forme du code, pas les exigences de sécurité ni le comportement à l'exécution.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Domaine au centre, adaptateurs autour, dépendances minimales et verrouillées.</strong>
+- <strong>Framing, limites, backpressure, timeouts et arrêt propre</strong> sont non négociables pour un service réseau.
+- <strong>Observabilité structurée et sans secrets</strong> : logs, métriques, traces, corrélation.
+- <strong>Tests différentiels + propriétés + fuzzing</strong> pour les parseurs ; Miri/sanitizers pour l'<code>unsafe</code> ; audit outillé ET revue manuelle.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir l'architecture d'un service ou outil Rust : frontières, modules, types, dépendances, erreurs et extensibilité.</li>
@@ -219,8 +393,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-7 · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-08--detail--80-comprendre-les-concepts">8.0 Comprendre les concepts</h3>
+<h4 id="module-08--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : avoir assimilé ownership, erreurs typées, concurrence, async et sécurisation de la chaîne de build (modules 1 à 7). Le module ne demande pas de connaître un framework web ou une base de données : il porte sur la conception d'un service ou d'un outil Rust.</p>
 <p>Avant de dessiner l'architecture, fixez ces mots :</p>
 <ul>
@@ -256,16 +430,16 @@
 <p>Un projet Rust réel se conçoit par <strong>frontières</strong> : quels modules possèdent les données, quels types traversent les couches, où se trouvent les erreurs et comment les tâches communiquent. L'ownership influence l'architecture plus qu'en C++ ou en Java : un buffer réseau peut être prêté à un parseur zéro-copie, mais il faut décider qui le conserve pendant la durée de vie des vues qu'il produit. Les types et les erreurs doivent rendre les états invalides difficiles à représenter, pas seulement compiler.</p>
 <p>Le <strong>runtime</strong> et le modèle de concurrence font partie du design. Un serveur Tokio, un pool de threads bloquants, un canal borné et un mécanisme d'annulation doivent être choisis ensemble ; les limites de concurrence et la backpressure évitent qu'un pic de trafic ne se transforme en saturation mémoire. Les erreurs sont catégorisées (erreur utilisateur, dépendance, bug interne) et enrichies à la frontière du service sans exposer de détails sensibles. L'observabilité (logs structurés, métriques, traces) est prévue dès le départ, car elle conditionne le diagnostic en production.</p>
 <p>Enfin, un projet se livre : tests unitaires, intégration, propriétés, fuzzing, benchmarks, revue de code, CI, packaging, vérification des dépendances et déploiement progressif. Le module propose une méthode de revue et de conception qui relie <strong>sûreté</strong>, <strong>performance</strong>, <strong>sécurité</strong> et <strong>exploitabilité</strong>. Rust n'est pas un objectif en soi : c'est un ensemble d'outils pour rendre les invariants explicites et vérifiables, y compris après le déploiement.</p>
-<h2 id="81-architecture-et-frontieres">8.1 Architecture et frontières</h2>
+<h3 id="module-08--detail--81-architecture-et-frontières">8.1 Architecture et frontières</h3>
 <p>Un projet Rust lisible sépare <strong>le domaine</strong> (types et règles métier), <strong>les adaptateurs</strong> (réseau, stockage, CLI, FFI) et <strong>la composition</strong> (<code>main</code>, configuration, câblage). Les types du domaine ne dépendent pas de Tokio, de la base de données ni du format de transport : ils manipulent des données valides et expriment les invariants (newtypes, enums, constructeurs validants). Les adaptateurs traduisent les entrées externes en types du domaine et les erreurs du domaine en réponses/erreurs d'infrastructure.</p>
 <p><strong>Modules et visibilité</strong> : découpez par responsabilité, pas par type (<code>parser</code>, <code>orderbook</code>, <code>transport</code>, <code>config</code>, <code>telemetry</code>, <code>ffi</code>). Exposez une API minimale (<code>pub(crate)</code> par défaut, <code>pub</code> seulement pour ce qui doit l'être) ; les frontières de modules sont aussi des frontières de sûreté (concentrer <code>unsafe</code> dans un module). Utilisez des <strong>newtypes</strong> pour éviter de mélanger identifiants, unités et chaînes (<code>OrderId</code>, <code>Price</code>, <code>Quantity</code>, <code>ClientId</code>) et des <strong>enums</strong> pour les états/messages fermés. Les traits servent aux frontières qui doivent varier (stockage, horloge, transport) ou aux génériques de performance ; n'abusez pas des traits objets (<code>dyn</code>) dans les chemins chauds (indirection, vtable, allocations).</p>
 <p><strong>Dépendances</strong> : minimisez-les, évaluez la maintenance, la licence, les <code>build.rs</code>, les features et la surface <code>unsafe</code> ; préférez la bibliothèque standard ou de petites crates ciblées. Verrouillez <code>Cargo.lock</code>, activez seulement les features nécessaires, et isolez les dépendances lourdes derrière des adaptateurs. Séparez les crates (workspace) quand les frontières sont réelles : <code>core</code>/domaine sans I/O, <code>adapters</code>, <code>app</code>/binaire, <code>ffi</code> ; cela accélère les builds et clarifie les dépendances.</p>
 <p><strong>Configuration</strong> : chargez et validez au démarrage (types, plages, fichiers, secrets), échouez tôt avec un message clair, prévoyez des valeurs par défaut sûres et une configuration d'exemple. Ne lisez pas l'environnement au fond des fonctions ; injectez la configuration ou un contexte. Documentez les variables et les options dans le README et <code>--help</code>.</p>
 <p><strong>Erreurs</strong> : erreurs typées dans le domaine (<code>thiserror</code> ou enums manuels), contexte aux frontières (<code>anyhow</code> pour les binaires/outils, jamais pour une API de bibliothèque), conversion explicite vers les codes HTTP/exit codes, pas de panique pour une entrée utilisateur. Journalisez l'erreur avec son contexte et un identifiant de corrélation, sans secret.</p>
-<h3 id="811-workspace-direction-des-dependances-et-frontieres-verifiables">8.1.1 Workspace, direction des dépendances et frontières vérifiables</h3>
+<h4 id="module-08--detail--811-workspace-direction-des-dépendances-et-frontières-vérifiables">8.1.1 Workspace, direction des dépendances et frontières vérifiables</h4>
 <p>Un workspace Cargo matérialise les frontières en crates : par exemple <code>crates/domaine</code> (types, règles, aucune I/O, aucune dépendance à Tokio), <code>crates/adaptateurs</code> (réseau, stockage, TLS, parseurs de transport), <code>crates/app</code> (binaire, configuration, câblage), <code>crates/ffi</code> (couche <code>unsafe</code> isolée). La règle de dépendance est unidirectionnelle : <code>domaine</code> ne connaît personne, <code>adaptateurs</code> dépend de <code>domaine</code>, <code>app</code> dépend des deux, et <code>ffi</code> est une feuille que l'on peut tester séparément. On peut alors mettre <code>#![forbid(unsafe_code)]</code> dans les crates hors FFI, restreindre leur arbre via <code>cargo tree -p domaine --edges normal</code>, et vérifier en CI qu'aucune crate de transport n'a fui dans le domaine. Le gain est autant de sûreté que de temps de compilation : une crate de domaine avec une dizaine de dépendances se teste en quelques secondes et se recompile sans reconstruire Tokio, TLS ou le pilote de base de données, alors que le binaire en embarque typiquement des centaines.</p>
 <p>L'orphan rule influence le découpage : un trait défini dans <code>domaine</code> peut être implémenté dans <code>adaptateurs</code> pour un type local à <code>adaptateurs</code> (le type est local), mais vous ne pouvez pas implémenter <code>serde::Serialize</code> pour un type de <code>sqlx</code> dans <code>domaine</code> si aucun des deux n'est local. Dans ce cas, un newtype dans l'adaptateur règle le problème et garde le type du domaine indépendant du format. Attention aux fuites d'infrastructure dans les signatures : exposer <code>tokio::sync::Mutex</code>, <code>sqlx::Error</code> ou <code>reqwest::Response</code> depuis le domaine couple les appelants au runtime et rend les tests lourds. Enfin, les features Cargo sont unifiées à l'échelle du build : activer une feature dans <code>app</code> peut modifier la compilation de <code>domaine</code> dans le même workspace, et <code>cargo test --workspace</code> peut compiler un ensemble différent de <code>cargo build -p app</code>. Le résolveur v2 et des features additives réduisent les surprises, mais testez ce que vous livrez, pas seulement la somme des crates.</p>
-<h3 id="812-etats-invalides-typestate-et-taxonomie-derreurs">8.1.2 États invalides, typestate et taxonomie d'erreurs</h3>
+<h4 id="module-08--detail--812-états-invalides-typestate-et-taxonomie-derreurs">8.1.2 États invalides, typestate et taxonomie d'erreurs</h4>
 <p>Le compilateur ne peut pas empêcher toutes les mauvaises utilisations si l'API expose trop d'états combinatoires. Le <strong>typestate</strong> encode une phase dans un paramètre de type : <code>Client&lt;NonConnecte&gt;</code> n'a pas de méthode <code>envoyer</code>, <code>authentifier(self, ...)</code> consomme le client non connecté et retourne un <code>Client&lt;Connecte&gt;</code>. Les marqueurs sont des types zéro taille (<code>PhantomData</code>), donc le coût à l'exécution est nul, et l'ordre des opérations est vérifié à la compilation :</p>
 <pre><code class="language-rust">use std::marker::PhantomData;
 
@@ -317,7 +491,7 @@ fn main() {
 <p><strong>Lecture pas à pas du typestate.</strong> <code>Client&lt;Etat&gt;</code> porte un paramètre de type qui n'apparaît que dans <code>PhantomData&lt;Etat&gt;</code> : à l'exécution, ce champ est de taille nulle. <code>Client::nouveau</code> n'est défini que pour <code>Client&lt;NonConnecte&gt;</code> et retourne ce type ; <code>authentifier(self, ...)</code> consomme le client non connecté et construit un <code>Client&lt;Connecte&gt;</code> en déplaçant <code>adresse</code> et en ajoutant le jeton. La méthode <code>envoyer</code> n'existe que sur <code>Client&lt;Connecte&gt;</code> : décommenter l'appel avant <code>authentifier</code> produit une erreur de méthode absente, pas une erreur d'exécution. Après <code>authentifier</code>, le premier <code>client</code> est déplacé et ne peut plus être utilisé. Ce motif garantit la séquence sans coût runtime, mais il complique les collections hétérogènes et les messages d'erreur : réservez-le aux protocoles où une transition hors séquence est critique.</p>
 <p>Ce motif est précieux pour un handshake, une transaction, un parseur ou une machine à états protocolaire où une transition hors séquence est un bug de sécurité. Ses coûts sont réels : les paramètres génériques envahissent les signatures et les messages d'erreur, on ne peut pas ranger des clients dans deux états dans un même <code>Vec</code> sans enum, et le dynamique (<code>dyn</code>) est difficile. Pour un état piloté par la configuration ou des entrées externes, un <code>enum</code> runtime avec validation au constructeur est plus simple et se teste plus facilement ; réservez le typestate aux invariants d'ordre critiques et exposez à la frontière un enum ou un constructeur validant.</p>
 <p>La taxonomie des erreurs mérite le même soin. Distinguez au minimum trois catégories, car leur traitement diffère :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Catégorie</th>
@@ -346,9 +520,9 @@ fn main() {
 <td>500, alerte, pas de retry automatique, pas de fuite de détail</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Une bibliothèque expose des erreurs typées et ne doit pas imposer <code>anyhow</code> à ses appelants ; le binaire ou le handler HTTP ajoute le contexte, journalise la chaîne de causes et projette vers le protocole. Ne transformez pas <code>Err</code> en <code>500</code> indifférencié : vous perdez la distinction entre une requête invalide et une panne de dépendance, et vous poussez l'utilisateur à réessayer une requête qui ne réussira jamais. À l'inverse, ne réessayez pas une écriture non idempotente après un timeout dont vous ne savez pas si elle a abouti : soit vous utilisez une clé d'idempotence, soit vous rendez l'échec visible. Enfin, ne journalisez pas <code>?err</code> brut à la frontière s'il peut contenir un mot de passe dans une URL ou une requête SQL ; construisez un message sécurisé et gardez la cause technique dans le log interne.</p>
-<h2 id="82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</h2>
+<h3 id="module-08--detail--82-parsing-zéro-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</h3>
 <p>Pour un parseur (protocole, CSV, logs, messages binaires), délimitez les couches :</p>
 <ol>
 <li><strong>Découpage</strong> : lire des octets depuis un buffer (<code>Bytes</code>, <code>&amp;[u8]</code>, <code>BufRead</code>) et trouver les frontières (ligne, longueur, délimiteur) avec <code>memchr</code>/<code>split</code>/codec ; valider les tailles maximales avant de progresser.</li>
@@ -361,11 +535,11 @@ fn main() {
 <p><strong>Erreur de débutant</strong> : appeler <code>BufReader::lines()</code> ou <code>read_until</code> sans limite de taille, ou stocker une <code>&amp;str</code> produite par un parseur zéro-copie dans une structure qui survit au buffer. La première erreur transforme une ligne de 1 Gio en allocation fatale ; la seconde ne compile généralement pas, mais un contournement avec <code>unsafe</code> ou <code>transmute</code> créerait une référence pendante. Définissez toujours une taille maximale par trame et par buffer, rejetez tôt (<code>413</code> ou fermeture), et possédez (<code>String</code>, <code>Bytes</code>) dès que la donnée doit dépasser la durée de vie du buffer d'entrée.</p>
 </blockquote>
 <p><strong>Streaming et mémoire bornée</strong> : traitez des fichiers/ensembles ligne par ligne ou par lots (<code>chunks</code>, <code>BufReader::lines</code> avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.</p>
-<h3 id="821-framing-partial-reads-et-budget-memoire">8.2.1 Framing, partial reads et budget mémoire</h3>
+<h4 id="module-08--detail--821-framing-partial-reads-et-budget-mémoire">8.2.1 Framing, partial reads et budget mémoire</h4>
 <p>TCP est un flux d'octets : un <code>read</code> peut rendre un demi-en-tête, trois messages ou un octet du message suivant. Sans framing explicite, le parseur interprète des octets arbitraires comme des frontières et se désynchronise ; un attaquant peut exploiter cette confusion pour injecter un message ou provoquer une attente infinie. Trois familles de framing dominent : la <strong>longueur préfixée</strong> (un entier fixe indique la taille du corps, simple mais il faut valider la taille avant d'allouer), le <strong>délimiteur</strong> (ligne terminée par <code>\n</code>, CSV, protocole texte ; il faut gérer les échappements, les lignes vides et une longueur maximale), et la <strong>taille fixe</strong> (messages courts, mais gaspillage et évolution difficile). Un codec Tokio comme <code>Framed</code> avec <code>LengthDelimitedCodec</code> ou <code>LinesCodec</code> évite de réécrire l'état de découpage ; configurez toujours explicitement la taille maximale de trame ou de ligne, car la valeur par défaut n'est pas adaptée à votre budget mémoire.</p>
 <p>Le budget se calcule avant de choisir un codec. Si 10 000 connexions conservent chacune 16 Kio de buffer, cela fait 160 Mio rien qu'en buffers, sans compter les tâches, les structures de connexion et les buffers du noyau ; avec une limite de trame d'1 Mio et 1 000 connexions, on atteint 1 Gio. Une limite de trame ne protège donc que si le nombre de connexions simultanées est lui aussi borné (sémaphore, quota par IP, limite de tâches). Pour un grand nombre de petites requêtes, un buffer de 8 à 16 Kio et une trame maximale de quelques dizaines de Kio suffisent souvent ; pour un transfert de fichiers, préférez un flux borné ou un protocole de type <code>Content-Length</code> avec écriture en morceaux, plutôt que de charger la pièce en mémoire. Les réponses ont le même problème : <code>write_all</code> peut être partiellement effectué, et une écriture lente ne doit pas bloquer tous les clients ni accumuler des messages dans une file non bornée.</p>
 <p>Deux subtilités de concurrence frappent les adaptateurs réseau. D'abord, <code>read_exact</code> et les lectures en plusieurs morceaux ne sont pas des opérations atomiques du point de vue de l'annulation : si un timeout ou un <code>select!</code> abandonne le futur après avoir consommé une partie du flux, ces octets sont perdus pour l'appel suivant. Soit vous gardez l'état de lecture dans une structure qui survit à l'annulation, soit vous laissez la tâche de lecture propriétaire du flux et communiquez par canal, soit vous acceptez de fermer la connexion. Ensuite, une boucle qui lit des trames doit traiter tous les messages complets présents dans le buffer avant de relire (plusieurs trames par <code>read</code>), et refuser une trame de longueur nulle si elle n'a pas de sens métier, sous peine de boucle chaude ou de protocole désynchronisé. Testez avec des lectures fragmentées (un octet à la fois, <code>duplex</code>, <code>read_buf</code> aléatoire), des clients lents et des trames trop grandes. En production, instrumentez le nombre de trames rejetées, les octets bufferisés et le temps passé en attente d'un en-tête : une hausse de la mémoire par connexion ou des rejets <code>too large</code> précède souvent un incident plus grave.</p>
-<h3 id="exemple-complet-parseur-zero-copie-testable">Exemple complet : parseur zéro-copie testable</h3>
+<h4 id="module-08--detail--exemple-complet--parseur-zéro-copie-testable">Exemple complet : parseur zéro-copie testable</h4>
 <p>Voici un mini-projet compilable qui applique la séparation domaine/adaptateur et le parsing emprunté. Créez-le avec <code>cargo new demo_parse</code>, puis remplacez <code>src/main.rs</code> par :</p>
 <pre><code class="language-rust">#[derive(Debug, PartialEq, Eq)]
 pub struct Commande&lt;'a&gt; {
@@ -418,22 +592,22 @@ mod tests {
 cargo test --quiet
 </code></pre>
 <p>La sortie de <code>cargo run</code> doit être <code>nom=mode valeur=prod</code>, et les deux tests doivent passer. Ce code n'alloue aucune <code>String</code> pour les champs : <code>Commande&lt;'a&gt;</code> emprunte le buffer d'entrée, et le compilateur refuse de retourner une <code>Commande</code> qui survivrait à la chaîne passée à <code>parser_ligne</code>. C'est exactement le contrat d'un parseur zéro-copie : le domaine manipule des vues tant que le buffer est vivant, et l'adaptateur (lecture fichier, socket, CLI) décide s'il doit conserver une copie avec <code>to_owned()</code> ou <code>String</code>. Pour un vrai service, remplacez <code>main</code> par un adaptateur qui lit des lignes avec <code>BufRead</code>, limite la taille de chaque ligne (par exemple 4 Kio), rejette les entrées trop longues et transforme les erreurs en réponse ou code de sortie ; gardez <code>parser_ligne</code> sans I/O pour qu'il reste testable et réutilisable. Ajoutez ensuite des tests de propriétés (<code>proptest</code>) qui vérifient qu'aucune entrée arbitraire ne provoque de panique et que <code>parser_ligne(format!("{nom}={valeur}"))</code> restitue les champs attendus. Ce petit exemple montre aussi pourquoi les lifetimes ne sont pas un obstacle : elles rendent explicite la durée de vie du buffer et empêchent une utilisation après libération, sans coût à l'exécution.</p>
-<h2 id="83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</h2>
+<h3 id="module-08--detail--83-réseau-concurrence-et-observabilité">8.3 Réseau, concurrence et observabilité</h3>
 <p><strong>Serveur réseau</strong> : écoute, accept, limite de connexions (<code>Semaphore</code>), une tâche par connexion ou un pool/event-loop selon la charge, timeouts de lecture/écriture/idle, limites de framing, arrêt propre (SIGINT/SIGTERM, drain avec délai, fermeture des canaux). Utilisez TLS via <code>rustls</code> (configuré correctement : versions, suites, certificats, ALPN, mTLS si nécessaire) ou terminez TLS au proxy selon l'architecture ; ne réimplémentez pas la crypto.</p>
 <p><strong>Concurrence</strong> : partagez l'état immuable via <code>Arc</code>/références, utilisez des canaux bornés pour les messages et la backpressure, des <code>Semaphore</code> pour les ressources, des <code>JoinSet</code>/supervision pour les tâches, et des <code>CancellationToken</code> pour l'arrêt. Évitez les verrous tenus à travers <code>.await</code> ; si nécessaire, <code>tokio::sync::Mutex</code> et sections critiques courtes. Pour les opérations bloquantes, <code>spawn_blocking</code> avec un pool borné. Pour les charges CPU, un pool dédié/Rayon ; ne mélangez pas calculs longs et I/O sur les mêmes workers.</p>
 <p><strong>Observabilité</strong> : utilisez <code>tracing</code> (spans, champs structurés, niveaux, filtres) plutôt que des <code>println!</code> ; logs JSON en production, identifiant de corrélation, latence/débit/erreurs, saturation des files/du pool, version du binaire, sans secrets. Exposez des métriques (compteurs, histogrammes) via Prometheus/OpenTelemetry ou un endpoint interne ; instrumentez les frontières (requête, message, appel externe) sans surcharger le hot path. Alertes sur symptômes (latence de queue, taux d'erreur, saturation), pas seulement sur CPU. Tracez les erreurs avec leur chaîne de causes ; échantillonnez les traces en production.</p>
 <p><strong>Déploiement</strong> : binaire statique ou image minimale (distroless), utilisateur non root, système de fichiers en lecture seule, limites CPU/mémoire/pids, healthchecks, arrêt propre, logs sur stdout/stderr, configuration par environnement/fichier, secrets montés et non dans l'image. Fournissez une procédure de rollback et des métriques de démarrage (version, config validée).</p>
-<h3 id="831-dimensionner-la-concurrence-la-backpressure-et-larret">8.3.1 Dimensionner la concurrence, la backpressure et l'arrêt</h3>
+<h4 id="module-08--detail--831-dimensionner-la-concurrence-la-backpressure-et-larrêt">8.3.1 Dimensionner la concurrence, la backpressure et l'arrêt</h4>
 <p>La loi de Little donne un ordre de grandeur solide pour dimensionner un service : le nombre moyen de requêtes en vol <code>L</code> vaut le débit <code>λ</code> multiplié par le temps de séjour <code>W</code>. À 2 000 requêtes/s et 150 ms de traitement, il y a en moyenne 300 requêtes en cours ; un <code>Semaphore</code> fixé à 400 laisse 33 % de marge pour les pics et les queues. Si le débit entrant monte à 3 000/s alors que la capacité de service reste à 2 000/s, la file croît de 1 000 requêtes/s et un file non bornée finit par consommer toute la mémoire ; une file bornée transforme la saturation en refus contrôlé (503/429 avec <code>Retry-After</code>) ou en ralentissement du producteur. Le taux d'utilisation <code>ρ = λ × W / capacité</code> approche 1 quand la file explose : à 80 % de charge, le temps d'attente augmente déjà fortement, et les histogrammes de latence le montrent mieux que la moyenne. Côté CPU, si une requête consomme 2 ms de calcul et que le débit est de 2 000/s, il faut 4 cœurs à 100 % juste pour le calcul : un pool de 8 workers n'est pas un luxe, c'est la marge nécessaire aux pics et au ramasse-miettes des allocations.</p>
 <p>Les opérations bloquantes ont leur propre budget. <code>spawn_blocking</code> sort du pool async mais utilise un pool dont la taille par défaut est limitée (512 threads dans Tokio, selon configuration). Si 1 000 requêtes/s appellent une fonction C qui bloque 100 ms, il faut environ <code>1 000 × 0,1 = 100</code> threads bloquants simultanés ; à 5 000/s et 100 ms, on atteint 500 threads et le pool sature. Dans ce cas, la vraie réponse est de réduire le temps bloquant, d'augmenter un pool dédié avec borne, ou de passer par de l'I/O asynchrone, pas de lancer des threads sans limite. Pour un calcul CPU long, un pool dédié ou une file de travaux évite de voler les workers réseau qui doivent continuer à accepter et router les requêtes.</p>
 <p>L'arrêt propre suit une séquence précise : passer la sonde de readiness à échec pour retirer l'instance du load balancer, cesser d'accepter de nouvelles connexions, laisser les requêtes en cours terminer jusqu'à une échéance de drainage, puis forcer la fermeture et quitter. Dans Kubernetes, le délai de grâce est de 30 s par défaut : un drainage de 20 à 25 s laisse une marge avant le <code>SIGKILL</code>. Les requêtes en vol doivent déjà avoir leur propre budget (par exemple 2 s), sinon un client lent retient un worker pendant tout le drainage. Pour HTTP/2, la fermeture gracieuse envoie <code>GOAWAY</code> et attend la fin des flux ; pour un protocole maison, prévoyez une trame de fermeture ou un <code>CancellationToken</code> partagé. Attention aux tâches détachées : un <code>spawn</code> sans <code>JoinSet</code>, sans canal de résultat ni journal d'erreur n'est pas attendu par l'arrêt et peut disparaître au milieu d'une écriture. Les tests d'arrêt envoient <code>SIGTERM</code> sous charge, vérifient que les réponses en cours aboutissent, qu'aucune nouvelle connexion n'est acceptée et que le code de sortie est propre ; un second signal peut forcer la sortie immédiate. Enfin, l'annulation d'un <code>select!</code> ou d'un <code>timeout</code> abandonne le futur : une écriture partielle, une transaction ouverte ou un verrou doivent être nettoyés par un <code>Drop</code> correct ou rendus idempotents, sinon la reprise laisse un état incohérent.</p>
-<h3 id="832-observabilite-mesurer-ce-qui-coute-et-ce-qui-alerte">8.3.2 Observabilité : mesurer ce qui coûte et ce qui alerte</h3>
+<h4 id="module-08--detail--832-observabilité--mesurer-ce-qui-coûte-et-ce-qui-alerte">8.3.2 Observabilité : mesurer ce qui coûte et ce qui alerte</h4>
 <p>Un service lisible en incident expose trois signaux complémentaires : des <strong>logs structurés</strong> avec des champs stables (<code>request_id</code>, route normalisée, statut, latence, version), des <strong>métriques</strong> agrégées peu cardinales (taux, erreurs, durées, saturation) et des <strong>traces</strong> corrélées par un identifiant propagé. Le volume se dimensionne : 3 000 requêtes/s avec deux lignes de 300 octets par requête produisent environ 1,8 Mo/s, soit 155 Go par jour avant indexation ; passer à une ligne par requête ou échantillonner les logs de debug change l'ordre de grandeur de la facture et du temps de recherche. Ne journalisez jamais les en-têtes d'autorisation, les corps de requête sensibles ou les jetons ; utilisez un identifiant de corrélation et un identifiant d'utilisateur opaque si nécessaire. En Rust, <code>tracing</code> avec <code>#[instrument(skip(secret))]</code> et des champs explicites évite les pièges du formatage libre ; vérifiez aussi que le <code>Debug</code> des structures journalisées ne contient pas de secret.</p>
 <p>La cardinalité des métriques est la principale cause d'explosion des coûts. Une métrique de latence étiquetée par route, statut et région peut avoir quelques milliers de séries, ce qui est gérable ; ajouter <code>user_id</code>, <code>request_id</code> ou une URL brute avec paramètres crée des millions de séries et fait échouer le stockage. Normalisez les routes (<code>/utilisateurs/{id}</code> plutôt que l'identifiant), bornez les valeurs des étiquettes et séparez les métriques des événements détaillés. Pour la latence, utilisez un histogramme avec des buckets adaptés à votre SLO (par exemple 5 ms à 2 s) et regardez p50, p99 et p999 ; la moyenne masque les queues. Un objectif de disponibilité à 99,9 % sur 30 jours autorise environ 43 minutes d'indisponibilité (0,001 × 43 200 minutes), et 99,95 % environ 21,6 minutes. Les alertes doivent viser les symptômes et la consommation du budget d'erreur (taux d'erreur et latence sur plusieurs fenêtres), pas seulement le CPU : un CPU élevé avec une latence normale peut être un service qui travaille bien, tandis qu'un CPU bas avec une latence qui explose signale un blocage, un verrou, une I/O ou une résolution DNS. Tracez les requêtes à un taux d'échantillonnage raisonnable (1 % en tête, conservation des erreurs en fin de chaîne si l'infrastructure le permet) et joignez l'identifiant de trace aux logs d'erreur : en incident, on veut relier la plainte utilisateur à une trace et à l'état d'une file, pas chercher dans des millions de lignes non corrélées. Journalisez aussi les paniques et les rejets de backpressure avec un compteur : ce sont souvent les premiers signes d'un problème de capacité.</p>
 <blockquote class="pro">
 <p><strong>En production / DevOps</strong> : avant la mise en production, vérifiez trois choses sur le service : une limite de connexions et de taille de message est active, l'arrêt propre draine les requêtes dans le budget Kubernetes, et les métriques exposent latence, erreurs, saturation et files sans étiquette à forte cardinalité. Testez un client lent, une trame géante et un <code>SIGTERM</code> sous charge ; ce sont les scénarios qui distinguent un service robuste d'une démonstration qui ne tient que le cas nominal. Placez les secrets dans un montage ou un coffre, jamais dans l'image, et gardez un SBOM et un artefact signé pour chaque release.</p>
 </blockquote>
-<h2 id="84-tests-revue-et-audit">8.4 Tests, revue et audit</h2>
+<h3 id="module-08--detail--84-tests-revue-et-audit">8.4 Tests, revue et audit</h3>
 <p><strong>Pyramide</strong> : tests unitaires du domaine et du parseur (cas normaux, limites, erreurs), tests d'intégration du serveur (port éphémère, client réel, timeouts, arrêt), tests de propriétés (<code>proptest</code>) pour les parseurs/encodeurs (aller-retour, invariants, pas de panique), fuzzing (<code>cargo-fuzz</code>) aux frontières binaires/réseau, Miri pour les modules <code>unsafe</code>, sanitizers pour la FFI, tests de charge pour la latence/backpressure. Tests déterministes : horloge/timers injectés (<code>tokio::time::pause</code>), pas de <code>sleep</code> arbitraire, pas de dépendance à l'ordre des tests. Couverture utile (pas un objectif absolu) et tests de régression pour chaque bug.</p>
 <p><strong>Revue de code</strong> : cherchez les invariants et les frontières (entrées non validées, <code>unwrap</code>/indexation, tailles non bornées, <code>unsafe</code> sans <code>SAFETY</code>, dépendances ajoutées, fuites de secrets, tâches non supervisées, annulation dangereuse, verrous à travers <code>.await</code>, erreurs avalées). Utilisez Clippy (<code>-D warnings</code> selon le contexte), fmt, <code>cargo deny</code>/audit en CI, et une checklist de revue (annexe B).</p>
 <p><strong>Audit complet (TP 6)</strong> : pour un projet donné (le vôtre ou open source) :</p>
@@ -446,18 +620,18 @@ cargo test --quiet
 </ol>
 <p>Le corrigé du TP 6 (annexe E) fournit une grille de notation et un exemple de rapport.</p>
 <p><strong>Lecture pas à pas du TP 6.</strong> Travaillez sur un projet assez petit pour être lu en entier, ou sur une seule frontière d'un gros projet (parseur réseau, module FFI, pipeline de dépendances). Écrivez d'abord une cartographie d'une page : types du domaine, adaptateurs, points d'entrée, secrets, dépendances directes et <code>build.rs</code>. Récoltez les preuves automatiques (<code>cargo tree</code>, <code>audit</code>, <code>deny</code>, tests, Clippy) dans un dossier daté, puis relisez manuellement les cinq zones à plus fort impact : validation des entrées, tailles et conversions, <code>unsafe</code>/FFI, secrets/logs, CI et permissions. Pour chaque constat, notez la ligne exacte, reproduisez le problème par un test ou une commande, estimez l'impact et proposez un correctif avec son effort. Terminez par un plan en deux vagues : quick wins sous une journée et refontes structurantes ; vérifiez chaque correctif par un test de régression.</p>
-<h3 id="841-ce-que-chaque-test-prouve-et-combien-il-coute">8.4.1 Ce que chaque test prouve, et combien il coûte</h3>
+<h4 id="module-08--detail--841-ce-que-chaque-test-prouve-et-combien-il-coûte">8.4.1 Ce que chaque test prouve, et combien il coûte</h4>
 <p>Les tests unitaires du domaine et du parseur sont la base : ils sont rapides, déterministes et locally ciblés, mais ils ne voient ni la configuration, ni le réseau, ni le comportement sous charge. Les tests d'intégration du serveur, sur un port éphémère (<code>127.0.0.1:0</code>), vérifient le câblage réel, les timeouts et l'arrêt ; ils sont plus lents et doivent rester peu nombreux. Les tests de propriétés explorent des entrées générées et réduisent automatiquement un contre-exemple, ce qui est excellent pour un parseur ou un encodeur, mais ils ne valent que par l'oracle : un test qui compare l'encodeur et le décodeur de la même implémentation peut passer alors que les deux partagent le même bug. Ajoutez une implémentation de référence naïve et un test différentiel pour les formats délicats.</p>
 <p>Le fuzzing guidé par la couverture trouve des paniques, des débordements et des invariants violés sur des entrées que personne n'écrit à la main ; un fuzzer peut exécuter des milliers à des dizaines de milliers d'entrées par seconde selon le harnais, donc une nuit représente des centaines de millions d'exécutions, à condition de conserver le corpus et de le rejouer en régression. Il ne prouve pas l'absence de bug et ne trouve que ce que l'oracle exprime : si le parseur retourne une valeur fausse sans paniquer, ajoutez des assertions ou des tests de propriétés. Miri détecte l'UB, les violations d'aliasing et de provenance dans le code <code>unsafe</code>, mais il est souvent des dizaines à des centaines de fois plus lent, ignore le code C d'une FFI réelle et ne remplace pas les sanitizers (ASan/UBSan/TSan) exécutés sur des tests d'intégration. Pour un algorithme concurrent, Loom explore des entrelacements, au prix d'une explosion combinatoire : limitez le nombre de threads et d'opérations, ciblez les primitives critiques. Enfin, <code>cargo mutants</code> ou le test de mutation mesurent la qualité des assertions en modifiant le code et en vérifiant qu'un test échoue ; c'est coûteux à chaque commit, réservez-le à des modules critiques ou à des campagnes planifiées.</p>
 <p>La règle pratique est de répartir les coûts : tests unitaires et propriétés rapides à chaque PR (objectif de quelques minutes), fuzzing/Miri/sanitizers et charge en nightly ou avant release, tests de régression ajoutés pour chaque bug corrigé. Rendez les tests déterministes en injectant l'horloge (<code>tokio::time::pause</code>), en fixant les graines, en évitant les <code>sleep</code> arbitraires et en isolant les ports et répertoires temporaires. Un test qui échoue une fois sur dix en CI consomme plus de temps qu'il n'en économise : cherchez la course ou l'hypothèse sur l'ordonnancement avant de le marquer « flaky ».</p>
-<h3 id="842-revue-de-code-lire-les-frontieres-avant-le-style">8.4.2 Revue de code : lire les frontières avant le style</h3>
+<h4 id="module-08--detail--842-revue-de-code--lire-les-frontières-avant-le-style">8.4.2 Revue de code : lire les frontières avant le style</h4>
 <p>Une revue utile commence par la question « qu'est-ce qui a changé dans les frontières de confiance ? », pas par l'indentation. Lisez d'abord les types et signatures publics : un nouveau <code>pub</code>, un champ exposé, une erreur élargie ou un paramètre <code>&amp;mut</code> modifient le contrat. Ensuite les points d'entrée : une entrée externe est-elle validée avant allocation ou indexation, les tailles et profondeurs sont-elles bornées, les conversions utilisent-elles <code>try_into</code> plutôt que <code>as</code>, les chemins et redirections sont-ils contrôlés ? Passez aux blocs <code>unsafe</code> et <code>extern "C"</code> : chaque bloc doit avoir un commentaire <code>SAFETY</code> qui énonce les invariants (alignement, initialisation, aliasing, durée de vie, <code>Send</code>), et la revue doit vérifier que ces invariants tiennent aussi en cas d'erreur ou de panique. Cherchez ensuite les signaux de concurrence : verrou standard tenu à travers un <code>.await</code>, tâche <code>spawn</code> sans supervision, <code>select!</code> qui annule une écriture partielle, <code>JoinHandle</code> ignoré, canal non borné, <code>RwLock</code> ou <code>Mutex</code> dans un chemin chaud.</p>
 <p>Côté dépendances, regardez le diff de <code>Cargo.lock</code>, l'arrivée d'un <code>build.rs</code> ou d'une proc-macro, l'activation d'une feature par défaut et toute modification de <code>.cargo/config.toml</code>. Une dépendance ajoutée pour économiser dix lignes de code peut valoir des centaines de milliers de lignes non auditées et un nouveau <code>build.rs</code> ; demandez pourquoi la bibliothèque standard ou une crate déjà présente ne suffit pas. Les signaux faibles dans le code applicatif méritent aussi une question : un <code>unwrap()</code> sur une valeur issue d'une entrée, un <code>clone()</code> ajouté dans une boucle chaude pour faire taire le borrow checker, un <code>#[allow(clippy::...)]</code> sans justification, un <code>let _ =</code> qui avale une erreur, un log qui ajoute un champ potentiellement sensible, une panique dans un callback FFI. Beaucoup de ces lignes compilent et passent les tests heureux ; elles ne se voient qu'en revue ou en incident.</p>
 <p>La taille de la revue compte : au-delà de quelques centaines de lignes, l'attention chute et les frontières se noient dans le bruit. Préférez des PR découpées par intention (types/domaine, adaptateur, tests, dépendances) et laissez l'outillage traiter le formatage, Clippy, l'audit et les tests pour concentrer la lecture humaine sur les invariants. Une revue de sécurité n'est pas une chasse aux fautes de style : elle doit pouvoir répondre à « quel est le pire scénario avec une entrée malveillante, un client lent ou une dépendance compromise, et où est la limite qui l'empêche ? ».</p>
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi le domaine ne doit dépendre ni de Tokio ni du format de transport, pourquoi TCP exige un framing et des bornes, pourquoi un <code>Semaphore</code> et un canal borné limitent la mémoire, et pourquoi <code>cargo audit</code> + Clippy ne remplacent ni la revue des frontières ni le fuzzing.</p>
 </blockquote>
-<h2 id="85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</h2>
+<h3 id="module-08--detail--85-vérifiez-votre-compréhension">8.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi les types du domaine ne doivent-ils pas dépendre de Tokio ou de la base de données ?</li>
 <li>Pourquoi un flux TCP doit-il être « framé », et que se passe-t-il sans framing ?</li>
@@ -506,8 +680,8 @@ cargo test --quiet
 - <strong>Framing, limites, backpressure, timeouts et arrêt propre</strong> sont non négociables pour un service réseau.
 - <strong>Observabilité structurée et sans secrets</strong> : logs, métriques, traces, corrélation.
 - <strong>Tests différentiels + propriétés + fuzzing</strong> pour les parseurs ; Miri/sanitizers pour l'<code>unsafe</code> ; audit outillé ET revue manuelle.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Rust →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Rust →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

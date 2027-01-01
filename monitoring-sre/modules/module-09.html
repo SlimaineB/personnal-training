@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité | Monitoring &amp; SRE</title>
-<meta name="description" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 3, 4 et 8 · Atelier associé : pipeline…">
+<meta name="description" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-09.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité | Monitoring &amp; SRE">
-<meta property="og:description" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 3, 4 et 8 · Atelier associé : pipeline…">
+<meta property="og:description" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-09.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité | Monitoring &amp; SRE">
-<meta name="twitter:description" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 3, 4 et 8 · Atelier associé : pipeline…">
+<meta name="twitter:description" content="Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 9 : Sécurité, gouvernance et coût de l'observabilité", "description": "Module 9 : Sécurité, gouvernance et coût de l'observabilité (Monitoring & SRE) : Durée : 4 h · Prérequis : modules 3, 4 et 8 · Atelier associé : pipeline…", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-09.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-09.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 9 : Sécurité, gouvernance et coût de l'observabilité", "description": "Module 9 : Sécurité, gouvernance et coût de l'observabilité (Monitoring & SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à…", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-09.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-09.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Monitoring & SRE", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}, {"@type": "ListItem", "position": 3, "name": "Module 9 : Sécurité, gouvernance et coût de l'observabilité", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-09.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Monitoring &amp; SRE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,189 +46,235 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations SRE et monitoring</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-la-fiabilite-se-definit-du-point-de-vue-de-lutilisateur">1.1 La fiabilité se définit du point de vue de l&#x27;utilisateur</a></li>
-<li><a href="module-01.html#12-sli-slo-sla-ecrire-des-objectifs-utiles">1.2 SLI, SLO, SLA : écrire des objectifs utiles</a></li>
-<li><a href="module-01.html#13-budget-derreur-et-politique-derreur">1.3 Budget d&#x27;erreur et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#14-choisir-les-signaux-golden-signals-use-et-red">1.4 Choisir les signaux : golden signals, USE et RED</a></li>
-<li><a href="module-01.html#15-tp-1-definir-sli-slo-et-politique-derreur">1.5 TP 1 : Définir SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Métriques et PromQL</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-de-metriques-et-bonnes-pratiques-dexposition">2.1 Types de métriques et bonnes pratiques d&#x27;exposition</a></li>
-<li><a href="module-02.html#22-promql-selectionner-agreger-correler">2.2 PromQL : sélectionner, agréger, corréler</a></li>
-<li><a href="module-02.html#23-recording-rules-alerting-rules-et-tests">2.3 Recording rules, alerting rules et tests</a></li>
-<li><a href="module-02.html#24-tp-2-requetes-promql-et-quantiles-dhistogramme">2.4 TP 2 : Requêtes PromQL et quantiles d&#x27;histogramme</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Architecture de collecte et stockage</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-collecte-pull-push-exporters-et-opentelemetry">3.1 Collecte : pull, push, exporters et OpenTelemetry</a></li>
-<li><a href="module-03.html#32-stockage-haute-disponibilite-et-longue-duree">3.2 Stockage, haute disponibilité et longue durée</a></li>
-<li><a href="module-03.html#33-tuning-capacite-et-fiabilite-du-pipeline">3.3 Tuning, capacité et fiabilité du pipeline</a></li>
-<li><a href="module-03.html#34-tp-3-dimensionner-un-pipeline-et-ecrire-un-collecteur">3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Panorama des outils du marché</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-les-grandes-familles-doutils">4.1 Les grandes familles d&#x27;outils</a></li>
-<li><a href="module-04.html#42-construire-une-grille-de-selection">4.2 Construire une grille de sélection</a></li>
-<li><a href="module-04.html#43-cout-licences-verrouillage-et-migration">4.3 Coût, licences, verrouillage et migration</a></li>
-<li><a href="module-04.html#44-tp-4-matrice-de-choix-et-tco">4.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Logs, traces et profiling</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</a></li>
-<li><a href="module-05.html#52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</a></li>
-<li><a href="module-05.html#53-profiling-continu-et-evenements">5.3 Profiling continu et événements</a></li>
-<li><a href="module-05.html#54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Dashboards, alerting et astreinte</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</a></li>
-<li><a href="module-06.html#62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</a></li>
-<li><a href="module-06.html#63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</a></li>
-<li><a href="module-06.html#64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d&#x27;alerte et simulation d&#x27;astreinte</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Synthétique, RUM et SLO de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</a></li>
-<li><a href="module-07.html#72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</a></li>
-<li><a href="module-07.html#73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</a></li>
-<li><a href="module-07.html#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Tuning et performance de la plateforme</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-diagnostiquer-avant-de-tuner">8.1 Diagnostiquer avant de tuner</a></li>
-<li><a href="module-08.html#82-reduire-la-cardinalite-et-le-volume">8.2 Réduire la cardinalité et le volume</a></li>
-<li><a href="module-08.html#83-tuner-prometheus-le-stockage-et-les-collecteurs">8.3 Tuner Prometheus, le stockage et les collecteurs</a></li>
-<li><a href="module-08.html#84-optimiser-les-requetes-et-les-dashboards">8.4 Optimiser les requêtes et les dashboards</a></li>
-<li><a href="module-08.html#85-atelier-auditer-la-cardinalite-et-reduire-le-cout">8.5 Atelier : Auditer la cardinalité et réduire le coût</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a>
 <ul class="toc-sub">
-<li><a href="#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="#91-securiser-le-pipeline">9.1 Sécuriser le pipeline</a></li>
-<li><a href="#92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</a></li>
-<li><a href="#93-finops-de-lobservabilite">9.3 FinOps de l&#x27;observabilité</a></li>
-<li><a href="#94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</a></li>
-<li><a href="#95-quiz">9.5 Quiz</a></li>
+<li><a href="#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Opérations SRE et maturité</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</a></li>
-<li><a href="module-10.html#102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</a></li>
-<li><a href="module-10.html#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
-<li><a href="module-10.html#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier : Retour d&#x27;incident et plan de maturité</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Monitoring &amp; SRE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-4-exercices-20-points-chacun">Partie 2 : Exercices (4 exercices, 20 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-fiabilite-et-sre">A.1 Fiabilité et SRE</a></li>
-<li><a href="annexe-a.html#a2-metriques-et-promql">A.2 Métriques et PromQL</a></li>
-<li><a href="annexe-a.html#a3-logs-traces-et-profils">A.3 Logs, traces et profils</a></li>
-<li><a href="annexe-a.html#a4-outils-exploitation-et-cout">A.4 Outils, exploitation et coût</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-fiche-de-slo">B.1 Fiche de SLO</a></li>
-<li><a href="annexe-b.html#b2-revue-dun-dashboard">B.2 Revue d&#x27;un dashboard</a></li>
-<li><a href="annexe-b.html#b3-revue-dune-alerte">B.3 Revue d&#x27;une alerte</a></li>
-<li><a href="annexe-b.html#b4-modele-de-runbook">B.4 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b5-modele-de-postmortem">B.5 Modèle de postmortem</a></li>
-<li><a href="annexe-b.html#b6-passation-dastreinte">B.6 Passation d&#x27;astreinte</a></li>
-<li><a href="annexe-b.html#b7-checklist-securite-dun-pipeline-dobservabilite">B.7 Checklist sécurité d&#x27;un pipeline d&#x27;observabilité</a></li>
-<li><a href="annexe-b.html#b8-checklist-finops-de-lobservabilite">B.8 Checklist FinOps de l&#x27;observabilité</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-sre-et-fiabilite">C.1 SRE et fiabilité</a></li>
-<li><a href="annexe-c.html#c2-metriques-prometheus-et-opentelemetry">C.2 Métriques, Prometheus et OpenTelemetry</a></li>
-<li><a href="annexe-c.html#c3-logs-traces-profils-et-visualisation">C.3 Logs, traces, profils et visualisation</a></li>
-<li><a href="annexe-c.html#c4-outils-du-marche">C.4 Outils du marché</a></li>
-<li><a href="annexe-c.html#c5-securite-conformite-et-cout">C.5 Sécurité, conformité et coût</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, PromQL et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-promql-essentiel">D.1 PromQL essentiel</a></li>
-<li><a href="annexe-d.html#d2-relabeling-et-filtrage">D.2 Relabeling et filtrage</a></li>
-<li><a href="annexe-d.html#d3-configuration-prometheus-minimale">D.3 Configuration Prometheus minimale</a></li>
-<li><a href="annexe-d.html#d4-alertmanager">D.4 Alertmanager</a></li>
-<li><a href="annexe-d.html#d5-opentelemetry-collector">D.5 OpenTelemetry Collector</a></li>
-<li><a href="annexe-d.html#d6-outils-en-ligne-de-commande">D.6 Outils en ligne de commande</a></li>
-<li><a href="annexe-d.html#d7-formules-utiles">D.7 Formules utiles</a></li>
-<li><a href="annexe-d.html#d8-sources-de-metriques-internes-a-surveiller">D.8 Sources de métriques internes à surveiller</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 : SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="annexe-e.html#e2-tp-2-promql-et-histogramme">E.2 TP 2 : PromQL et histogramme</a></li>
-<li><a href="annexe-e.html#e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 : Dimensionnement et collecteur</a></li>
-<li><a href="annexe-e.html#e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="annexe-e.html#e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 : Trace et corrélation de logs</a></li>
-<li><a href="annexe-e.html#e6-tp-6-alertes-et-astreinte">E.6 TP 6 : Alertes et astreinte</a></li>
-<li><a href="annexe-e.html#e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 : SLO de parcours « ajout au panier »</a></li>
-<li><a href="annexe-e.html#e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 : Audit de cardinalité</a></li>
-<li><a href="annexe-e.html#e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 : Sécurité, gouvernance et coût</a></li>
-<li><a href="annexe-e.html#e10-atelier-10-incident-et-maturite">E.10 Atelier 10 : Incident et maturité</a></li>
-<li><a href="annexe-e.html#e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l&#x27;examen : Partie 1 (QCM)</a></li>
-<li><a href="annexe-e.html#e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l&#x27;examen : Partie 2</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : monitoring-sre</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</span></p>
-<h1 id="module-9-securite-gouvernance-et-cout-de-lobservabilite">Module 9 : Sécurité, gouvernance et coût de l'observabilité</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="#91-securiser-le-pipeline">9.1 Sécuriser le pipeline</a></li>
-<li><a href="#92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</a></li>
-<li><a href="#93-finops-de-lobservabilite">9.3 FinOps de l&#x27;observabilité</a></li>
-<li><a href="#94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</a></li>
-<li><a href="#95-quiz">9.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</span></p>
+    <h1>Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-09--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Une plateforme d'observabilité est à la fois un actif critique et un centre de coûts. Protégez les données et les accès dès la conception (authentification, RBAC, mTLS, isolation, redaction, audit), documentez propriété et rétention dans un catalogue vivant, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/09-securite-gouvernance-cout.svg" alt="Carte du chapitre : Module 9 : Sécurité, gouvernance et coût de l'observabilité" loading="lazy"><figcaption>Carte du chapitre : Module 9 : Sécurité, gouvernance et coût de l'observabilité</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>9.1 Menaces, actifs et chaîne de confiance</strong></li>
+<li><strong>9.2 Sécuriser le pipeline en profondeur</strong></li>
+<li><strong>9.3 Gouvernance, catalogue et cycle de vie</strong></li>
+<li><strong>9.4 FinOps de l'observabilité</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-09--91-menaces-actifs-et-chaîne-de-confiance">9.1 Menaces, actifs et chaîne de confiance</h3>
+<p>Une plateforme d'observabilité cumule deux pouvoirs : elle <strong>lit</strong> une grande partie du système (logs, traces, topologie, identités, parfois secrets) et elle <strong>écrit</strong> dans le système de décision (métriques, règles, routage, silences). Un jeton de collecteur volé permet d'injecter des métriques falsifiées, de saturer la plateforme par cardinalité ou d'ajouter des logs sensibles. Un accès à l'interface de visualisation expose les données de plusieurs équipes ; un accès à Alertmanager permet de créer un silence pour masquer une attaque, et un accès en écriture aux règles permet de supprimer l'alerte qui l'aurait détectée. La plateforme doit figurer dans le modèle de menaces et le plan de réponse à incident.</p>
+<p>Les <strong>actifs</strong> à protéger sont les données brutes (messages de logs, attributs de traces, profils), les secrets et jetons, les configurations de règles et de routage, les silences, les identités et rôles, les journaux d'audit et la topologie. Les <strong>menaces</strong> combinent des acteurs externes (interface ou API exposée, vulnérabilité d'un composant, SSRF via une fonction de récupération d'URL), des acteurs internes (accès trop large, comptes partagés, exports non contrôlés), des charges compromises (application avec jeton de push), la chaîne d'approvisionnement (plugins de tableau de bord, collecteurs, exportateurs) et des erreurs ordinaires (log de debug contenant un jeton, attribut <code>Authorization</code> dans une trace, bucket de stockage public).</p>
+<p>La <strong>chaîne de confiance</strong> va du SDK dans l'application au stockage et aux utilisateurs. Chaque maillon doit authentifier, limiter et journaliser : un seul maillon sans contrôle suffit à exposer tout le pipeline. Séparez les identités humaines (SSO/OIDC, rôles) des identités machines (mTLS, jetons courts, identités de charge de travail). Un jeton de collecteur ne doit pas donner accès aux tableaux de bord ni aux logs d'autres équipes. Les flux de télémétrie et les flux d'administration doivent avoir des permissions minimales et des chemins réseau distincts.</p>
+<p>La classification des données guide les contrôles : logs opérationnels, traces, profils, audit et secrets n'ont ni la même sensibilité, ni la même durée de vie, ni les mêmes lecteurs. Une donnée « restreinte » ne doit pas partager l'index des logs de debug de tous les tenants. Classez à la source, documentez la règle et testez qu'un flux restreint ne fuit pas vers un stockage partagé. Pour un acteur de marché, les logs de trading et les traces de décision peuvent révéler des positions ou des stratégies : isolez production et recherche.</p>
+<h3 id="module-09--92-sécuriser-le-pipeline-en-profondeur">9.2 Sécuriser le pipeline en profondeur</h3>
+<p>La sécurité se conçoit dans le pipeline, pas ajoutée après l'incident. L'<strong>authentification</strong> prouve l'identité ; l'<strong>autorisation</strong> décide de ce qu'elle peut faire. Le <strong>RBAC</strong> (<em>Role-Based Access Control</em>, contrôle d'accès par rôles) sépare la lecture des tableaux de bord, l'écriture des règles, l'administration de la plateforme et l'accès aux logs sensibles. Le <strong>mTLS</strong> (TLS mutuel) protège les échanges entre collecteurs et backend et limite l'usurpation de service. Les humains passent par un fournisseur d'identité avec MFA et des rôles distincts ; les machines utilisent des jetons courts ou des identités de charge de travail, jamais des comptes partagés ni des secrets versionnés dans un fichier YAML ou un ConfigMap.</p>
+<p>En environnement <strong>multi-tenant</strong>, l'isolation se joue sur les en-têtes et les requêtes. Dans Loki ou Mimir, l'en-tête de tenant (<code>X-Scope-OrgID</code> ou équivalent) doit être imposé par un proxy authentifié et jamais accepté tel quel depuis le client, sinon un utilisateur choisit le tenant qu'il veut lire. Prometheus mono-instance n'offre pas de multi-tenant natif : des équipes qui partagent la même instance lisent toutes les séries, et les règles d'une équipe peuvent viser les séries d'une autre. Séparez les instances, utilisez un backend multi-tenant authentifié ou isolez au moins les environnements. Les quotas par tenant ne sont pas seulement une question de coût : ils protègent les voisins d'une explosion de cardinalité et bornent l'impact d'un jeton compromis. Testez l'isolation avec deux comptes de deux équipes : une requête de l'un ne doit pas voir les données de l'autre, même en connaissant l'URL ou un nom de service.</p>
+<p>La <strong>redaction</strong> et la <strong>DLP</strong> (<em>Data Loss Prevention</em>) échouent souvent par expression régulière : un filtre qui masque <code>password=...</code> rate le JSON, les valeurs encodées en URL ou en base64, les cookies, les en-têtes <code>Authorization</code> et les requêtes SQL complètes. La bonne approche est structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs, masquez ou hachez les identifiants, tronquez les chaînes longues et appliquez la redaction dans le SDK, le collecteur et le backend. Testez avec de faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les tableaux de bord. Côté RUM, expurgez les URL avant l'envoi.</p>
+<p>Le <strong>journal d'audit</strong> doit être séparé, protégé, difficile à altérer et testé : il enregistre qui a modifié une règle, un rôle, un silence ou une configuration. Un journal stocké avec les logs applicatifs, conservé sept jours et accessible aux administrateurs ne prouve rien. Restreignez aussi l'interface de visualisation (accès anonyme, mode développement, plugins non maîtrisés) et le réseau des collecteurs : une route vers le point de terminaison de métadonnées cloud suffit à créer un rebond. Tenez un inventaire des composants et vulnérabilités (SBOM, CVE).</p>
+<p>Une fuite de jeton de collecteur se traite comme un incident de sécurité : révoquer et faire tourner le jeton, identifier la fenêtre d'exposition, chercher les anomalies d'ingestion, vérifier les accès et exports, conserver les preuves. Pour les silences, exigez auteur, motif et expiration ; pour les règles et tableaux de bord, versionnez et relisez comme du code. Testez périodiquement la révocation et l'isolation entre équipes.</p>
+<h3 id="module-09--93-gouvernance-catalogue-et-cycle-de-vie">9.3 Gouvernance, catalogue et cycle de vie</h3>
+<p>La <strong>gouvernance</strong> répond à des questions concrètes : qui possède chaque signal, quelle est sa classification, combien de temps le conserver, qui peut le consulter, comment les changements sont approuvés et comment les accès sont revus. Le <strong>catalogue de signaux</strong> documente pour chaque métrique, log, trace ou profil : propriétaire, description, classification, source, pipeline, rétention, consommateurs et SLO associés. Ce n'est pas un inventaire exhaustif figé, mais un contrat vivant. Il permet de répondre en quelques minutes à « qui reçoit ces données ? », « que puis-je supprimer sans casser une alerte ? » et « où sont-elles stockées ? ». Les labels d'ownership (<code>team</code>, <code>service</code>, <code>env</code>, éventuellement <code>cost_center</code>) doivent rester cohérents sans créer une cardinalité inutile.</p>
+<p>La <strong>politique de rétention</strong> découle des obligations légales, des besoins d'investigation et du coût. On distingue les données opérationnelles (souvent quatorze à trente jours pour les logs), les données d'audit (longues, immuables, à accès restreint), les données de sécurité et les agrégats de capacité (longue durée). Les traces se conservent typiquement sept à quatorze jours, les profils quelques jours à quelques semaines, les métriques agrégées environ treize mois. Ce sont des ordres de grandeur d'ingénierie, pas des décisions juridiques : le RGPD et les régimes sectoriels imposent base légale, minimisation, finalité et information des personnes. Les droits d'accès et d'effacement peuvent concerner des identifiants dans les logs, les traces, les sauvegardes et chez les sous-traitants : prévoyez une procédure de recherche, ou mieux, minimisez les identifiants à la source.</p>
+<p>La conformité se <strong>prouve</strong> par des traces durables : revues d'accès datées, journal des changements de règles et de silences, preuve que la rétention s'applique (une requête ancienne ne renvoie plus rien), tests de restauration, gestion des exceptions et gel légal. Vérifiez aussi sous-traitance, localisation des données, transferts hors zone et clauses de sortie. Les <strong>revues d'accès</strong> périodiques, la séparation des environnements, la revue des règles et des silences, et la gestion des secrets font partie du contrôle interne. Incluez les silences prolongés, les règles désactivées et les comptes de secours. Prévoyez un processus de réponse à incident de sécurité pour la plateforme : jeton qui fuit, tableau de bord qui expose des données, exportateur compromis, stockage public.</p>
+<h3 id="module-09--94-finops-de-lobservabilité">9.4 FinOps de l'observabilité</h3>
+<p>Le <strong>FinOps de l'observabilité</strong> applique quatre principes : visibilité, allocation, optimisation, prévision. On mesure le coût par service, équipe, tenant et type de signal ; on le compare à la valeur (MTTR réduit, incidents évités, conformité) ; on optimise par la conception (cardinalité, rétention, échantillonnage, paliers de stockage) ; on prévoit les pics et les lancements. Les postes principaux sont l'ingestion, le stockage, les requêtes, les licences et le temps d'exploitation. Les leviers techniques sont la réduction de cardinalité, la rétention, l'échantillonnage, les paliers chaud/froid, la compression et la suppression des données jamais lues ; les leviers organisationnels sont le showback ou chargeback, les budgets par équipe, la revue mensuelle et les critères d'acceptation des nouveaux signaux.</p>
+<p>Un modèle de coût lisible sépare les postes. Prenons une facture mensuelle de 12 000 USD répartie en ingestion 6 600, stockage 1 440, traces 2 160, licences 1 200 et exploitation 600, pour 20 millions de transactions par mois. Le coût par transaction vaut <code>12 000 / 20 000 000 = 0,0006</code> USD, soit 0,60 USD pour 1 000 transactions. Si le trafic augmente de 30 % et la facture de 60 %, le coût par transaction devient <code>0,0006 × 1,60 / 1,30 = 0,000738</code> USD, soit environ +23 % : la hausse ne vient pas seulement du volume, mais aussi d'une dérive de cardinalité, de rétention ou de configuration. De même, des logs à 500 Go par mois qui croissent de 15 % par mois atteignent <code>500 × 1,15^6 ≈ 1 157</code> Go au sixième mois, plus du double. Une prévision à trois mois doit intégrer cette pente, pas seulement le mois courant.</p>
+<p>L'<strong>allocation</strong> utilise des labels stables (<code>team</code>, <code>service</code>, <code>env</code>) et une règle documentée pour les coûts partagés, par exemple la plateforme centrale répartie au prorata de l'ingestion ou des séries actives. Le <strong>showback</strong> informe les équipes sans les punir ; le <strong>chargeback</strong> impute réellement le coût et peut créer une incitation perverse à couper la télémétrie utile ou à cacher des données dans un autre compte. Quel que soit le mode, mesurez la part non attribuée : au-delà de 5 ou 10 %, les décisions d'optimisation deviennent difficiles. Rendez visible, pour chaque équipe, son top 5 des métriques par séries, des services par Go de logs et des traces par volume, avec propriétaire et dernière utilisation. Les budgets prévisionnels sont des garde-fous : alertes à 50 %, 80 % et 100 %, quotas pour les environnements de test souvent oubliés, expiration des données de debug et processus d'approbation pour les nouveaux signaux à forte cardinalité.</p>
+<p>Les leviers peuvent avoir des effets inattendus. Diminuer la rétention des logs ne réduit pas la facture d'ingestion, seulement le stockage. Déplacer vers le froid rallonge les requêtes pendant un incident. Réduire uniformément l'échantillonnage des traces peut supprimer les traces d'erreur : préférez l'échantillonnage en queue. Couper les logs d'audit ou les traces d'incident transfère le coût vers le risque et la conformité. Un double agent, un tableau de bord qui interroge trente jours toutes les dix secondes ou des index jamais lus coûtent sans créer de valeur.</p>
+<p>Les indicateurs combinent coût et valeur : coût par service, par transaction, par utilisateur, par Go ingéré, par série active, part du budget, prévision à trois mois, mais aussi MTTR, couverture des alertes et incidents évités. Un coût qui augmente avec le trafic peut être sain si le coût unitaire diminue ; s'il croît plus vite que le trafic, il signale une dérive. Chaque action, supprimer <code>user_id</code>, échantillonner les succès, raccourcir la rétention du debug, migrer vers le froid, renégocier, a un gain estimé, un effort, un risque et un plan de vérification.</p>
+<blockquote class="piege">
+<p><strong>Piège : couper uniformément pour tenir un budget.</strong> Réduire la rétention, l'échantillonnage ou les logs sans regarder ce qui disparaît peut augmenter le MTTR ou violer une obligation. Supprimez d'abord les signaux jamais consultés et la cardinalité inutile ; échantillonnez les succès, jamais les erreurs ; mesurez l'effet sur la fiabilité et la conformité. Un budget qui dégrade la sécurité n'est pas une économie.</p>
+</blockquote>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Identifier les menaces propres aux pipelines d'observabilité et appliquer les contrôles adaptés.</li>
+<li>Concevoir l'authentification, l'autorisation, l'isolation multi-tenant et la protection des données sensibles.</li>
+<li>Mettre en place une gouvernance des données, des accès et des changements conforme aux exigences légales.</li>
+<li>Piloter le coût de l'observabilité avec des indicateurs d'unit economics, du showback/chargeback et des budgets.</li>
+<li>Réaliser l'atelier : sécuriser un pipeline et construire un tableau de bord de coût par équipe.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</strong> — Identifier les menaces propres aux pipelines d'observabilité et appliquer les contrôles adaptés.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un collecteur d'observabilité doit-il être traité comme un composant de sécurité critique ?</li>
+<li>Quelle différence entre authentification et autorisation dans une plateforme multi-équipe ?</li>
+<li>Quelles données ne doivent jamais apparaître dans des logs ou des traces, et comment les protéger en profondeur ?</li>
+<li>Quels indicateurs de coût utilisez-vous pour piloter l'observabilité ?</li>
+<li>Pourquoi une réduction de coût peut-elle augmenter le risque opérationnel ou de conformité ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Une plateforme d'observabilité est à la fois un <strong>actif critique</strong> et un <strong>centre de coûts</strong>. Protégez les données et les accès dès la conception, documentez la propriété et la rétention, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Identifier les menaces propres aux pipelines d'observabilité et appliquer les contrôles adaptés.</li>
@@ -238,13 +285,13 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 3, 4 et 8 · <strong>Atelier associé</strong> : pipeline sécurisé et maîtrise des coûts.</p>
-<h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
+<h3 id="module-09--detail--90-comprendre-les-concepts">9.0 Comprendre les concepts</h3>
 <p>Une plateforme d'observabilité voit <strong>tout</strong> : identités, secrets parfois, données métier, traces de paiement, journaux d'audit, topologie réseau, versions de bibliothèques. C'est une cible de choix pour un attaquant et une source de risque de conformité. Les menaces incluent l'accès non autorisé aux logs contenant des données personnelles, l'injection de métriques falsifiées, l'exfiltration via un exportateur compromis, le déni de service par explosion de cardinalité, la fuite de secrets dans des attributs de trace, ou l'utilisation d'un collecteur comme rebond réseau. La sécurité doit être conçue dans le pipeline, pas ajoutée après l'incident.</p>
 <p>La <strong>gouvernance</strong> répond à : qui possède chaque signal, quelle est sa classification, combien de temps le conserver, qui peut le consulter, comment les changements sont approuvés et comment les accès sont revus. Le <strong>coût</strong> est une dimension de gouvernance : sans allocation par équipe ou par service, les producteurs n'ont aucune incitation à réduire la cardinalité ou les logs verbeux, et la facture devient un sujet politique au lieu d'un sujet d'ingénierie.</p>
 <p>Le <strong>FinOps de l'observabilité</strong> applique les principes FinOps : visibilité, allocation, optimisation, prévision. On mesure le coût par service, par équipe, par tenant et par type de signal ; on compare ce coût à la valeur (MTTR réduit, incidents évités, conformité) ; on optimise par la conception (cardinalité, rétention, échantillonnage, tiering) ; on prévoit les pics et les lancements. Le fournisseur, le contrat et les remises font partie du levier, mais l'architecture détermine l'essentiel.</p>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h4 id="module-09--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 3, 4 et 8, notions d'authentification, d'autorisation, de TLS et de chiffrement, savoir lire un script Python simple. Le vocabulaire juridique est présenté comme un repère d'ingénierie, pas comme un avis légal.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -329,8 +376,8 @@
 <td>Collecteurs, exporters, Grafana et plugins ont leurs propres failles</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="901-menaces-actifs-et-chaine-de-confiance">9.0.1 Menaces, actifs et chaîne de confiance</h3>
+</table>
+<h4 id="module-09--detail--901-menaces-actifs-et-chaîne-de-confiance">9.0.1 Menaces, actifs et chaîne de confiance</h4>
 <p>Une plateforme d'observabilité cumule deux pouvoirs : elle <strong>lit</strong> une grande partie du système (logs applicatifs, traces, topologie, identités, parfois secrets) et elle <strong>écrit</strong> dans le système de décision (métriques, règles, routage, silences). Un attaquant qui obtient un jeton de collecteur peut injecter des métriques falsifiées, faire exploser la cardinalité pour saturer la plateforme, ou ajouter des logs contenant des données sensibles ; un attaquant qui atteint Grafana ou Loki peut lire les données de plusieurs équipes, voire exfiltrer les identifiants de sources de données. Un attaquant qui obtient Alertmanager peut créer un silence pour masquer une attaque, et un accès en écriture aux règles peut supprimer l'alerte qui l'aurait détectée. La plateforme doit donc être dans le modèle de menaces et dans le plan de réponse à incident, pas considérée comme un simple outillage interne.</p>
 <p>Les actifs à protéger sont les données brutes (messages de logs, attributs de traces, profils), les secrets et jetons, les configurations de règles et de routage, les silences, les identifiants et rôles, les journaux d'audit et la topologie. Les menaces combinent des acteurs externes (interface ou API exposée, CVE d'un composant, SSRF via une fonction de récupération d'URL), des acteurs internes (accès trop large, comptes partagés, exports non contrôlés), des charges compromises (application avec jeton de push), la chaîne d'approvisionnement (plugins de dashboard, collecteurs, exportateurs) et des erreurs ordinaires (log de debug avec un jeton, attribut <code>Authorization</code> dans une trace, bucket de stockage public). La chaîne de confiance va du SDK dans l'application au stockage et aux utilisateurs ; chaque maillon doit authentifier, limiter et journaliser, sinon le maillon le plus faible définit le risque global.</p>
 <pre><code class="language-text">Application / SDK ──► Agent / collecteur ──► Passerelle ──► Stockage ──► Requêtes / alertes
@@ -342,25 +389,25 @@
                   un seul maillon sans contrôle suffit à exposer tout le pipeline
 </code></pre>
 <p>Les flux humains (Grafana, API, Alertmanager) et les flux machines (collecteurs, remote write, requête fédérée) doivent avoir des identités distinctes et des permissions minimales.</p>
-<h2 id="91-securiser-le-pipeline">9.1 Sécuriser le pipeline</h2>
+<h3 id="module-09--detail--91-sécuriser-le-pipeline">9.1 Sécuriser le pipeline</h3>
 <p><strong>Authentification et autorisation</strong> : n'exposez jamais Prometheus, Alertmanager, Grafana, Loki, Tempo ou un collecteur sans authentification sur Internet. Utilisez OIDC/SSO pour les humains, des rôles RBAC par équipe, par environnement et par type de données, et des comptes de service à privilèges minimaux pour les machines. Séparez les rôles de lecture, d'écriture de règles, d'administration et d'exploration de logs sensibles. Activez l'authentification mutuelle TLS (mTLS) entre collecteurs et backend, ou au minimum TLS avec jetons à rotation courte stockés dans un gestionnaire de secrets, jamais dans un fichier YAML versionné.</p>
 <p><strong>Surface d'attaque</strong> : les exportateurs et les endpoints <code>/metrics</code> peuvent fuiter des informations (versions, noms internes, chemins, variables d'environnement). Restreignez l'accès réseau, utilisez des NetworkPolicies, des principes de moindre privilège Kubernetes (service accounts dédiés, pas de <code>cluster-admin</code> pour un collecteur), et n'exposez pas les ports d'administration du collecteur. Un collecteur qui reçoit des données OTLP doit être authentifié, limité en taille de message et en débit, et protégé contre les attributs malformés. Mettez à jour les composants : les collecteurs, Grafana, Prometheus et les bibliothèques d'instrumentation ont des CVE régulières ; intégrez-les à votre gestion de vulnérabilités et produisez un SBOM si nécessaire.</p>
 <p><strong>Protection des données</strong> : classez les données avant de les collecter. Les logs et traces ne doivent pas contenir de mots de passe, jetons, numéros de carte, données de santé ou identifiants personnels inutiles. Appliquez une <strong>redaction</strong> à la source (filtres de logs, processeurs OTel <code>attributes</code>/<code>redaction</code>, masquage dans les bibliothèques), puis une défense en profondeur côté backend. Chiffrez au repos et en transit, gérez les clés (KMS/HSM), et limitez la rétention des données sensibles. Les <strong>exemplaires</strong> et les <strong>profils</strong> peuvent révéler des noms de fonctions, des chemins ou des requêtes : traitez-les avec la même rigueur.</p>
 <p><strong>Multi-tenant</strong> : isolez les données par tenant ou par équipe avec des labels et des politiques d'accès, mais vérifiez que l'isolation est réellement appliquée côté requêtes et côté stockage. Les limites par tenant (séries, ingestion, requêtes, rétention) protègent la plateforme contre un voisin bruyant et contre une facture incontrôlée. Auditez les accès et les exportations de données ; journalisez les changements de règles, de dashboards et de silences.</p>
-<h3 id="911-ou-la-redaction-et-lisolation-echouent">9.1.1 Où la rédaction et l'isolation échouent</h3>
+<h4 id="module-09--detail--911-où-la-rédaction-et-lisolation-échouent">9.1.1 Où la rédaction et l'isolation échouent</h4>
 <p>La redaction par expression régulière sur un message brut donne un faux sentiment de sécurité. Un filtre qui masque <code>password=...</code> rate le JSON <code>"password": "..."</code>, les valeurs encodées en URL ou en base64, les majuscules, les cookies, les en-têtes <code>Authorization</code>, les jetons dans un paramètre de requête et les littéraux dans <code>db.statement</code>. Les erreurs et traces de pile recopient parfois la requête complète ou le corps de la réponse. La bonne approche est d'abord structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs autorisés, masquez ou hachez les identifiants, tronquez les chaînes longues, et appliquez la redaction dans le SDK, dans le collecteur et dans le backend. Ajoutez des tests avec des faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les dashboards ; un test qui ne couvre que le format JSON standard ne suffit pas. Côté RUM, l'URL est collectée avant le backend : retirez jetons et paramètres personnels dans le navigateur et évitez de vous reposer sur une rétention courte.</p>
 <p>L'isolation multi-tenant se joue sur les en-têtes et les requêtes. Dans Loki ou Mimir, l'en-tête de tenant (<code>X-Scope-OrgID</code> ou équivalent) doit être imposé par un proxy authentifié et jamais accepté tel quel depuis le client, sinon un utilisateur choisit le tenant qu'il veut lire. Prometheus mono-instance n'offre pas de multi-tenant natif : des équipes qui partagent la même instance peuvent lire toutes les séries, et les règles d'alerte d'une équipe peuvent viser les séries d'une autre. Séparez les instances, utilisez un backend multi-tenant avec authentification par tenant, ou isolez au moins les environnements. Les limites par tenant ne sont pas seulement une question de coût : elles protègent les voisins d'une explosion de cardinalité et bornent l'impact d'un jeton compromis. Testez l'isolation avec deux comptes de deux équipes : une requête de l'un ne doit pas voir les données de l'autre, même en connaissant l'URL ou un nom de service.</p>
 <p>Une fuite de jeton de collecteur se traite comme un incident de sécurité : révoquer et faire tourner le jeton, identifier la fenêtre d'exposition, chercher les anomalies d'ingestion (nouvelles métriques, labels inattendus, pic de séries, volume de logs anormal), vérifier les accès et les exports, puis conserver les preuves. Ne stockez pas ces jetons dans un ConfigMap ou un fichier YAML versionné, même avec une variable d'environnement en apparence ; utilisez un gestionnaire de secrets, des identités de charge de travail et des rotations courtes. Pour les humains, évitez les comptes d'administration partagés : le MFA, le SSO et les rôles distincts (lecture, écriture de règles, administration, exploration de logs sensibles) permettent de savoir qui a fait quoi. Restreignez aussi l'interface Grafana (accès anonyme, mode développement, plugins non maîtrisés) et le réseau des collecteurs : une route ouverte vers le endpoint de métadonnées cloud suffit à transformer un outil d'observabilité en rebond.</p>
 <blockquote class="pro">
 <p><strong>En production : hedge fund</strong> : les logs de trading, les identifiants de contrepartie et les traces de décision peuvent révéler des positions ou des stratégies. Classez ces signaux comme restreints, masquez-les à la source, isolez les environnements de production et de recherche, et testez la révocation d'un jeton de collecteur comme un incident de sécurité. Un accès en lecture au mauvais tableau de bord peut être une fuite de données réglementée.</p>
 </blockquote>
-<h2 id="92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</h2>
+<h3 id="module-09--detail--92-gouvernance-conformité-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</h3>
 <p>Un <strong>catalogue de signaux</strong> (data catalog) documente pour chaque métrique, log ou trace : propriétaire, description, classification, source, rétention, consommateurs, SLO associés. Il réduit les doublons, facilite les revues de coût et permet de savoir quoi supprimer sans casser un dashboard. Les labels de coût et d'ownership doivent être cohérents : <code>team</code>, <code>service</code>, <code>env</code>, <code>cost_center</code> si nécessaire, sans créer une cardinalité inutile.</p>
 <p>La <strong>politique de rétention</strong> découle des obligations légales, des besoins d'investigation et du coût. Distinguez les données opérationnelles (courtes), les données d'audit (souvent longues et immuables), les données de sécurité (rétention spécifique) et les agrégats de capacité (longue durée). Documentez les durées, les mécanismes de suppression et les procédures d'export. Vérifiez la conformité au RGPD et aux autres régimes applicables : base légale, minimisation, droits des personnes, contrats de sous-traitance, transferts hors UE, résidence des données, journaux d'accès. Pour un SaaS, vérifiez les sous-traitants, les certifications, les clauses de sortie et la localisation des sauvegardes.</p>
 <p>Les <strong>revues d'accès</strong> périodiques, la séparation des environnements, la revue des changements de règles d'alerte et de silences, et la gestion des secrets font partie du contrôle interne. Les silences Alertmanager doivent être tracés (auteur, motif, expiration) ; les règles d'alerte et les dashboards doivent être versionnés et revus comme du code. Prévoyez un processus de réponse à incident de sécurité pour la plateforme elle-même : que faire si un jeton de collecteur fuit, si un tableau de bord expose des données, si un exportateur est compromis ?</p>
-<h3 id="921-catalogue-retention-et-preuves-rendre-la-politique-executable">9.2.1 Catalogue, rétention et preuves : rendre la politique exécutable</h3>
+<h4 id="module-09--detail--921-catalogue-rétention-et-preuves--rendre-la-politique-exécutable">9.2.1 Catalogue, rétention et preuves : rendre la politique exécutable</h4>
 <p>Un catalogue de signaux utile n'est pas un inventaire exhaustif de toutes les métriques, c'est un contrat vivant : propriétaire, classification, source, pipeline, consommateurs, rétention, SLO associés, date de dernière revue. Il permet de répondre en quelques minutes à « qui reçoit ces données ? », « que puis-je supprimer sans casser une alerte ? » et « où sont-elles stockées ? ». La classification doit être concrète et testée sur les pipelines : une donnée classée « restreinte » ne doit pas atterrir dans le même index que les logs de debug de tous les tenants. Voici une matrice indicative à adapter aux obligations applicables, en distinguant les données opérationnelles, de sécurité et d'audit :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Type de donnée</th>
@@ -401,14 +448,14 @@
 <td>quelques jours à quelques semaines</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Les durées ci-dessus sont des ordres de grandeur d'ingénierie, pas une décision juridique : le RGPD et les régimes sectoriels imposent base légale, minimisation, finalité, information des personnes et parfois une analyse d'impact lorsque la surveillance est systématique. Les droits des personnes (accès, effacement) peuvent concerner des identifiants présents dans des logs ou des traces, y compris chez des sous-traitants et dans des sauvegardes ; prévoyez une procédure de recherche et de suppression, ou mieux, minimisez les identifiants à la source pour ne pas avoir à les chercher partout. Vérifiez aussi les contrats de sous-traitance, la localisation des données et la sortie de contrat.</p>
 <p>La conformité se prouve par des traces durables : revues d'accès datées, journaux de changements de règles et de silences, preuves que la rétention est réellement appliquée (une requête sur une période ancienne ne renvoie plus rien), tests de restauration, procédure de gestion des exceptions et de gel légal. Un journal d'audit stocké dans le même espace que les logs applicatifs, avec une rétention de sept jours et un accès administrateur, ne prouve rien face à un incident. Séparez les journaux d'audit, contrôlez leur immutabilité et testez l'accès de moindre privilège ; incluez dans la revue les silences prolongés, les règles désactivées et les comptes de secours.</p>
-<h2 id="93-finops-de-lobservabilite">9.3 FinOps de l'observabilité</h2>
+<h3 id="module-09--detail--93-finops-de-lobservabilité">9.3 FinOps de l'observabilité</h3>
 <p>Les principaux postes de coût sont l'ingestion, le stockage, les requêtes, les licences par siège ou par hôte et le temps d'exploitation. Les leviers techniques : réduire la cardinalité, ajuster la rétention, échantillonner logs et traces, utiliser des paliers de stockage (chaud/froid), compresser, dédupliquer, supprimer les données non consultées, choisir des résolutions adaptées et éviter les dashboards qui interrogent des plages inutiles. Les leviers organisationnels : facturation interne (chargeback) ou refacturation (showback), budgets par équipe, revue mensuelle des coûts, critères d'acceptation des nouvelles métriques et logs, formation des développeurs.</p>
 <p>Définissez des <strong>indicateurs</strong> : coût par service, coût par requête ou par transaction, coût par utilisateur, coût par GB ingéré, coût par série active, pourcentage du budget, prévision à 3 mois. Comparez ces indicateurs à la valeur : réduction du MTTR, incidents évités, satisfaction des équipes, conformité. Un coût qui augmente avec le trafic peut être sain si le coût par transaction diminue ; un coût qui augmente plus vite que le trafic signale une dérive de cardinalité, de rétention ou de mauvaise configuration.</p>
 <p>Le <strong>budget</strong> doit être un garde-fou, pas une surprise. Alertes de dépassement (50 %, 80 %, 100 %), revue des pics, contrôle des environnements de test (souvent oubliés), expiration des données de debug, et négociation des engagements si le volume est prévisible. Attention aux effets de bord : couper la rétention des logs d'audit peut créer un risque de conformité ; réduire l'échantillonnage des traces peut augmenter le MTTR. Arbitrez explicitement avec les parties prenantes.</p>
-<h3 id="931-calculer-allouer-et-prevoir-le-cout-sans-casser-la-fiabilite">9.3.1 Calculer, allouer et prévoir le coût sans casser la fiabilité</h3>
+<h4 id="module-09--detail--931-calculer-allouer-et-prévoir-le-coût-sans-casser-la-fiabilité">9.3.1 Calculer, allouer et prévoir le coût sans casser la fiabilité</h4>
 <p>Un modèle de coût lisible sépare l'ingestion, le stockage, les requêtes, les licences ou sièges et le temps d'exploitation. Illustrons avec une facture mensuelle de 12 000 USD répartie en ingestion 6 600, stockage 1 440, traces 2 160, licences 1 200 et exploitation 600, pour 20 millions de transactions par mois. Le coût par transaction vaut <code>12 000 / 20 000 000 = 0,0006</code> USD, soit 0,60 USD pour 1 000 transactions. Si le trafic augmente de 30 % et la facture de 60 %, le coût par transaction devient <code>0,0006 × 1,60 / 1,30 = 0,000738</code> USD, soit environ +23 % : la hausse n'est pas seulement due au volume. De même, des logs à 500 Go par mois qui croissent de 15 % par mois atteignent <code>500 × 1,15^6 ≈ 1 157</code> Go au sixième mois, plus du double : une prévision à trois mois doit intégrer cette pente, pas seulement le mois courant.</p>
 <pre><code class="language-python">budgets = {
     &quot;ingestion&quot;: 6600,
@@ -434,7 +481,7 @@ print(f&quot;logs_mois_6={logs_gb:.0f} GB&quot;)
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : couper la rétention ou l'échantillonnage uniformément pour tenir un budget, sans vérifier ce qui disparaît. Réduisez d'abord les signaux jamais consultés et la cardinalité inutile ; puis échantillonnez les succès, jamais les erreurs, et mesurez l'effet sur le MTTR et la conformité.</p>
 </blockquote>
-<h2 id="94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</h2>
+<h3 id="module-09--detail--94-atelier--sécuriser-un-pipeline-et-maîtriser-les-coûts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</h3>
 <p><strong>Contexte</strong> : une entreprise de 400 personnes exploite Prometheus et Grafana auto-hébergés, Loki pour les logs et un SaaS de traces. Trois équipes produit, une équipe plateforme, un environnement de test, des données de paiement dans les logs et une facture d'observabilité en hausse de 60 % en six mois.</p>
 <p><strong>Travail demandé</strong> :</p>
 <ol>
@@ -446,7 +493,7 @@ print(f&quot;logs_mois_6={logs_gb:.0f} GB&quot;)
 <li>Rédigez une alerte de budget et un processus de revue mensuelle : qui regarde quoi, quelles décisions, comment éviter que la réduction du coût ne dégrade la fiabilité.</li>
 </ol>
 <p><strong>Livrable</strong> : un dossier de deux pages (risques, architecture, rétention, coûts, plan d'action) et un tableau de bord de suivi. <strong>Critères de réussite</strong> : les contrôles sont proportionnés aux risques, les données sensibles sont protégées, les coûts sont attribués et les actions de réduction ont un plan de vérification.</p>
-<h2 id="95-quiz">9.5 Quiz</h2>
+<h3 id="module-09--detail--95-quiz">9.5 Quiz</h3>
 <ol>
 <li>Pourquoi un collecteur d'observabilité doit-il être traité comme un composant de sécurité critique ?</li>
 <li>Quelle différence entre authentification et autorisation dans une plateforme multi-équipe ?</li>
@@ -457,8 +504,8 @@ print(f&quot;logs_mois_6={logs_gb:.0f} GB&quot;)
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Une plateforme d'observabilité est à la fois un <strong>actif critique</strong> et un <strong>centre de coûts</strong>. Protégez les données et les accès dès la conception, documentez la propriété et la rétention, et pilotez le coût par la valeur et la conception plutôt que par des coupes budgétaires aveugles.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-08.html"><small>Chapitre précédent</small>← Module 8 : Tuning et performance de la plateforme</a><a class="next" href="module-10.html"><small>Chapitre suivant</small>Module 10 : Opérations SRE et maturité →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-08.html"><small>Chapitre précédent</small>← Module 8 : Tuning et performance de la plateforme</a><a class="next" href="module-10.html"><small>Chapitre suivant</small>Module 10 : Opérations SRE et maturité →</a></nav>
   </main>
   <p class="print-hint"><strong>Monitoring &amp; SRE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

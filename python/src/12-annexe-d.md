@@ -1,5 +1,24 @@
 # Annexe D : Aide-mémoire commandes, code et configuration
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+`uv run` synchronise l'environnement avant d'exécuter ; en CI, préférez `uv sync --locked` (qui vérifie la cohérence du lock) puis `uv run --no-sync` si vous voulez garantir qu'aucune résolution n'a lieu ; `--frozen` installe le lock tel quel sans le vérifier. Ne versionnez jamais `.venv/` ; versionnez `pyproject.toml` et `uv.lock`. [project.scripts]
+orders = "orders.cli:main"
+
+## Parcours du chapitre
+
+- D.1 uv au quotidien
+- D.2 Configuration des outils
+- D.3 Typage, domaine et Pydantic
+- D.4 pandas et Parquet
+- D.5 asyncio, threads, processus
+- D.6 Tests et mocks
+- D.7 CI et pre-commit
+- D.8 Sécurité, audit et profilage
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 uv au quotidien
 
 ```bash
@@ -423,3 +442,4 @@ result = subprocess.run(
 )
 print(result.returncode, result.stdout.strip())
 ```
+<!-- DETAIL:FIN -->

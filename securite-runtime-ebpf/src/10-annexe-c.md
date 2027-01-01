@@ -1,5 +1,21 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cette annexe regroupe les sources officielles à privilégier pour approfondir le cours et vérifier les comportements avant un TP ou un déploiement. Les URL pointent vers des domaines et des chemins stables connus à la rédaction ; les versions, les noms d'options et les formats d'événements évoluent : consultez la documentation de la version installée et notez-la dans vos rapports.
+
+## Parcours du chapitre
+
+- C.1 eBPF, noyau Linux et outils bas niveau
+- C.2 Cilium, Tetragon et Hubble
+- C.3 Falco et réponse
+- C.4 Kubernetes, conteneurs et sécurité de la plateforme
+- C.5 Menaces, conformité et référentiels
+- C.6 Sources complémentaires utiles
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cette annexe regroupe les sources officielles à privilégier pour approfondir le cours et vérifier les comportements avant un TP ou un déploiement. Les URL pointent vers des domaines et des chemins stables connus à la rédaction ; les versions, les noms d'options et les formats d'événements évoluent : consultez la documentation de la version installée et notez-la dans vos rapports.
 
 > **Méthode de vérification**
@@ -114,3 +130,4 @@ Cette annexe regroupe les sources officielles à privilégier pour approfondir l
 
 > **Sources à ne pas citer comme primaires**
 > Les articles de blog, comparatifs commerciaux et résumés de fournisseurs peuvent aider à comprendre, mais ne remplacent pas la documentation officielle, le code source de la version installée ni le texte réglementaire. Pour un dossier d'audit, citez la version, l'URL, la date de consultation et, quand c'est possible, le commit ou le tag du dépôt.
+<!-- DETAIL:FIN -->

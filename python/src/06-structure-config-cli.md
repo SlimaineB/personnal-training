@@ -1,5 +1,88 @@
 # Module 6 : Structure, configuration, CLI, erreurs et logs
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un projet qui grandit devient difficile à modifier moins à cause de la syntaxe Python que de ses dépendances : un module de validation qui importe la base, une CLI qui contient la logique métier, des erreurs réduites à des chaînes et une configuration lue par `os.environ` à trente endroits. Ce chapitre condense le module 6 : organiser les couches, hiérarchiser les erreurs, valider la configuration, construire une CLI robuste et produire des logs exploitables.
+
+## 2. L'intuition
+
+> **À retenir** : les dépendances vont vers l'intérieur (`entrypoints → application → domain`, adaptateurs vers le domaine) ; une hiérarchie d'erreurs et des codes de sortie documentés font partie du contrat ; la configuration se charge et se valide au démarrage ; les résultats machine et les logs ne partagent pas le même flux ; un secret ne doit apparaître ni dans un `repr`, ni dans un log, ni dans un message d'erreur ; les sorties importantes s'écrivent atomiquement.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : Structure, configuration, CLI, erreurs et logs](assets/parcours/06-structure-config-cli.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Couches, imports et injection de dépendances**
+- **7.2 Hiérarchie d'erreurs, causes et codes de sortie**
+- **7.3 Configuration, CLI et logs structurés**
+- **7.4 Sortie atomique, pipeline et arrêt propre**
+
+## 4. Le mécanisme réel
+
+### 7.1 Couches, imports et injection de dépendances
+
+Une architecture simple sépare quatre rôles. Le **domaine** porte les valeurs et règles métier pures ; l'**application** orchestre un cas d'usage ; les **adaptateurs** traduisent vers un fichier, une API, une base ou un sous-processus ; les **points d'entrée** (CLI, serveur HTTP, tâche planifiée) analysent une requête ou des arguments et appellent l'application. La **règle de dépendance** oriente les imports vers l'intérieur : le domaine ne connaît ni `argparse`, ni `requests`, ni `pandas`, ni la base. Les adaptateurs implémentent des interfaces définies par l'application, ce qui permet de remplacer un fichier par une API ou un faux en mémoire sans réécrire le métier. Pour un petit script, un seul module peut suffire ; dès qu'il y a deux sources de données et des tests, cette séparation paie.
+
+Le layout `src/` évite d'importer accidentellement le dossier local au lieu du paquet installé et encourage à tester le paquet tel qu'il sera distribué. Un fichier `__init__.py` doit rester minimal : pas d'import de tous les sous-modules, pas de code exécuté au chargement. Un **cycle d'imports** apparaît quand deux modules s'importent mutuellement ; déplacez les types partagés dans un module bas, inversez la dépendance avec une interface, ou utilisez `TYPE_CHECKING` pour les imports destinés aux seules annotations. `TYPE_CHECKING` ne masque pas un vrai cycle à l'exécution : il ne sert qu'aux types.
+
+L'**injection de dépendances** ne demande pas de framework : passez les collaborateurs en paramètres, par exemple `ingest(path, repository, logger, settings)`. Une fonction qui instancie `Repository()` en interne est difficile à tester et dépend de l'état global. Pour les cas simples, des `Protocol` décrivent les interfaces et un faux objet en mémoire remplace le fichier ou la base dans les tests. Évitez les singletons globaux et les objets de configuration mutables partagés : ils rendent les tests dépendants de l'ordre et compliquent la concurrence.
+
+### 7.2 Hiérarchie d'erreurs, causes et codes de sortie
+
+Définissez une exception de base par application (`OrdersError`) et des sous-classes par catégorie (`ConfigError`, `InputError`, `NotFoundError`, `TransientError`, `InvalidOrderError`). Les couches basses lèvent des erreurs précises ; les couches hautes les traduisent en message utilisateur ou en code de sortie. Un `except Exception: pass` masque les bugs ; si vous devez nettoyer une ressource, utilisez `try/finally` ou un gestionnaire de contexte. Pour préserver la cause d'une erreur traduite, `raise NouvelleErreur("contexte") from exc` renseigne `__cause__` et conserve la chaîne de diagnostic. Sans `from`, Python attache quand même l'exception implicite dans `__context__` ; `raise ... from None` masque l'affichage du contexte tout en le conservant en mémoire. Utilisez `from exc` par défaut et `from None` seulement quand la cause est un détail d'implémentation sans intérêt pour l'appelant. Ne faites jamais `except BaseException` : cela intercepterait `KeyboardInterrupt`, `SystemExit` et `asyncio.CancelledError`, qui doivent se propager pour que l'arrêt et l'annulation fonctionnent.
+
+Une CLI doit mapper les erreurs vers des **codes de sortie** documentés et testés : `0` pour un succès, `1` pour une erreur applicative attendue (fichier invalide, validation), `2` pour une erreur d'usage ou de configuration (souvent produit par `argparse`), éventuellement `3` pour une erreur temporaire. Le code de sortie fait partie du contrat d'automatisation ; ne changez pas sa signification sans raison. Pour une validation par lot, décidez explicitement si la CLI continue, produit un résumé et sort en `1`, ou s'arrête à la première erreur : les deux choix sont valables mais doivent être documentés et testés. Les messages doivent être **actionnables** : « ligne 42 : quantity doit être > 0 » permet d'agir, « invalid input » oblige à lire le code. Ajoutez un identifiant de corrélation pour les erreurs techniques et affichez la trace complète seulement en mode debug ou dans les logs internes.
+
+### 7.3 Configuration, CLI et logs structurés
+
+La **configuration** regroupe tout ce qui change selon l'environnement : chemins, URLs, niveaux de log, limites, timeouts, secrets. Elle ne doit être ni codée en dur ni lue au hasard dans chaque fonction. Chargez-la une fois au démarrage dans un objet typé et validé avec `pydantic-settings`, puis injectez-la. La précédence est déterministe : arguments d'instanciation, puis variables d'environnement, puis fichier `.env`, puis secrets montés en fichiers, puis valeurs par défaut. Le préfixe (`env_prefix="APP_"`) évite les collisions entre applications et le séparateur `__` mappe une variable vers un sous-modèle. En production, préférez les variables d'environnement ou un gestionnaire de secrets ; gardez `.env` pour le développement local. Une configuration invalide doit échouer au démarrage avec un message clair désignant le champ fautif, sans révéler sa valeur si elle est secrète.
+
+Pour une **CLI** simple, `argparse` suffit et n'ajoute aucune dépendance. Pour des sous-commandes, de la complétion ou une aide colorée, `typer` ou `click` sont pratiques mais doivent être ajoutés consciemment et épinglés. Quelle que soit la bibliothèque, gardez la logique dans un service testable et limitez la couche CLI à l'analyse des arguments, l'appel du cas d'usage, le formatage de la sortie et le mapping des erreurs vers les codes de sortie. Séparez les flux : les résultats lisibles par une machine vont sur `stdout` (JSON ou CSV stable), les avertissements, les logs et les erreurs sur `stderr`. Sans cette séparation, rediriger `stdout` vers un fichier capture aussi les logs et corrompt le format.
+
+Les **logs structurés** décrivent un événement par des champs stables (niveau, message, identifiant de corrélation, compteurs, durée) plutôt qu'une phrase concaténée. Le module `logging` organise les loggers en arbre par nom pointé (`orders.ingest` est enfant de `orders`) ; un enregistrement passe au logger puis, sauf `propagate=False`, aux handlers de ses ancêtres. Ajouter un handler au logger racine et un autre sur un enfant sans couper la propagation produit des lignes en double. Configurez les handlers au point d'entrée ou via `dictConfig`, créez un logger par module avec `logging.getLogger(__name__)`, et n'appelez pas `basicConfig()` à l'import d'une bibliothèque. Utilisez le formatage paresseux (`logger.info("ligne %s rejetee", line_no)`) plutôt qu'une f-string, qui est évaluée même quand le niveau est désactivé ; pour un debug coûteux, testez `logger.isEnabledFor(logging.DEBUG)`. Attention à `extra` : les clés standard comme `name` ou `msg` sont réservées et une collision lève `KeyError` ; préférez un sous-dictionnaire `extra_fields`.
+
+Les niveaux doivent rester signifiants : une ligne invalide rejetée est un `warning` ou une métrique, pas un `critical` ; une panne d'ingestion est une `error` ; un démarrage normal est une `info`. Ne journalisez jamais un secret, un mot de passe, un jeton, le corps brut d'une requête ou des données personnelles inutiles. Pour une erreur de validation, loggez `loc`, `type` et un identifiant de corrélation sans recopier l'entrée. Un log qui contient un secret reste une fuite même s'il est interne.
+
+### 7.4 Sortie atomique, pipeline et arrêt propre
+
+Une CLI bien élevée respecte trois contrats : le code de sortie, le flux et l'encodage. Écrivez explicitement en UTF-8 (`encoding="utf-8"`, éventuellement `sys.stdout.reconfigure(encoding="utf-8")` si la locale est exotique) et utilisez `newline=""` avec le module `csv` pour éviter les doubles retours à la ligne. Si le processus aval ferme le tube (`orders export | head -n 1`), Python lève `BrokenPipeError` à l'écriture : attrapez-la pour sortir proprement sans trace intimidante, et videz les tampons aux points importants.
+
+Un fichier de sortie partiel est souvent pire qu'une absence de fichier : un consommateur peut lire un JSON tronqué ou un Parquet incomplet. Écrivez dans un fichier temporaire du **même répertoire** (même système de fichiers), fermez-le, forcez la synchronisation si la durabilité compte, puis remplacez la cible avec `os.replace`. En cas d'exception, supprimez le temporaire dans un `finally` ou un `except BaseException` qui relance. Pour de gros lots, préférez plusieurs partitions ou un manifeste pointant la version complète plutôt qu'un fichier unique réécrit. L'écriture atomique ne protège pas seulement des coupures : elle empêche aussi un lecteur concurrent de voir un état intermédiaire incohérent.
+
+Sur `SIGTERM` ou `KeyboardInterrupt`, laissez le nettoyage s'exécuter et retournez un code non nul documenté. Un arrêt brutal au milieu d'une écriture ne doit pas laisser de fichier final corrompu ; un processus qui ignore le signal ou n'a pas de point de contrôle peut être tué par `SIGKILL` après le délai de grâce. Pour tester la configuration, ne modifiez pas l'environnement global sans le restaurer : `monkeypatch.setenv` en pytest ou un `try/finally` évite qu'un test contamine les suivants. Testez aussi le cas invalide (`DEMO_BATCH_SIZE=0`) et vérifiez que l'instanciation lève une erreur pointant le champ avant tout effet de bord.
+
+**Pièges** : écrire `except Exception: pass` autour d'une étape métier ; afficher la configuration complète dans un log ; lire `os.environ` dans chaque fonction ; mélanger résultats et diagnostics sur `stdout` ; laisser un fichier de sortie partiel après une erreur ; oublier de documenter les codes de sortie. Le réflexe : exceptions précises avec cause conservée, secrets masqués, configuration validée une fois au démarrage, logs structurés sur `stderr`, écriture atomique et gestion des signaux.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Organiser un projet Python en couches claires, sans cycles d'import et avec un point d'entrée unique.
+- Concevoir une hiérarchie d'exceptions utile, préserver les causes et mapper les erreurs vers des codes de sortie.
+- Charger et valider la configuration avec `pydantic-settings`, sans secret dans le code ni dans les logs.
+- Construire une CLI robuste avec `argparse` (ou `typer`), des logs structurés et une séparation propre des responsabilités.
+- Réaliser l'atelier : une CLI configurée qui ingère un fichier JSONL, journalise et retourne un résumé exploitable.
+
+**Mise en pratique guidée**
+
+- **6.4 Atelier : CLI configurée, erreurs et journalisation** — lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.
+
+## 6. La vérification
+
+1. Pourquoi le layout `src` est-il préféré pour un paquet distribué ?
+2. Quelle est la règle de dépendance entre domaine, application et adaptateurs ?
+3. Pourquoi ne faut-il pas afficher la trace complète d'une erreur à l'utilisateur final ?
+4. Quels champs mettre dans un log structuré d'ingestion, et lesquels ne jamais y mettre ?
+5. Pourquoi séparer `stdout` et `stderr` dans une CLI ?
+
+> **À retenir**
+> Un projet maintenable a des **couches** avec des dépendances orientées vers le domaine, une **configuration validée au démarrage**, des **erreurs typées** avec un code de sortie documenté et des **logs structurés** sans secrets. La CLI reste mince : elle analyse les arguments, appelle un cas d'usage et formate le résultat.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Organiser un projet Python en couches claires, sans cycles d'import et avec un point d'entrée unique.
@@ -471,3 +554,4 @@ with tempfile.TemporaryDirectory() as tmp:
 
 > **À retenir**
 > Un projet maintenable a des **couches** avec des dépendances orientées vers le domaine, une **configuration validée au démarrage**, des **erreurs typées** avec un code de sortie documenté et des **logs structurés** sans secrets. La CLI reste mince : elle analyse les arguments, appelle un cas d'usage et formate le résultat.
+<!-- DETAIL:FIN -->

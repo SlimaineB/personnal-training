@@ -1,5 +1,113 @@
 # Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le deuxième module descend dans le moteur : le langage HCL, les fournisseurs, le cycle de commandes et la lecture précise du plan. OpenTofu et Terraform partagent une syntaxe et une philosophie, mais leurs licences, leur gouvernance et certaines fonctionnalités diffèrent. Savoir lire un plan et comprendre l'état évite la majorité des accidents coûteux.
+
+## 2. L'intuition
+
+> **À retenir** : OpenTofu et Terraform partagent HCL et une grande partie du comportement, mais diffèrent par la licence, la gouvernance et le chiffrement natif. Le lock file se versionne, l'état et le plan se protègent. `for_each` stabilise les adresses, `moved` évite les recréations, `prevent_destroy` protège l'essentiel. Toujours lire un plan avant de l'appliquer et traiter le verrouillage d'état comme un contrôle de concurrence.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie](assets/parcours/02-opentofu-terraform.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 OpenTofu et Terraform : deux moteurs, un langage**
+- **2.2 HCL : entrées, calculs, sorties et lecture**
+- **2.3 Le cycle init, validate, plan, apply, destroy**
+- **2.4 État, verrouillage, lock file et lecture de plan**
+- **2.5 Pièges du quotidien et gestes du TP 1**
+
+## 4. Le mécanisme réel
+
+### 2.1 OpenTofu et Terraform : deux moteurs, un langage
+
+Terraform, créé par HashiCorp, a changé de licence à partir de la version 1.6 : le code est distribué sous Business Source License (BUSL) 1.1, tandis que les versions antérieures restent sous licence MPL 2.0. OpenTofu est un fork communautaire de Terraform 1.5.x, sous MPL 2.0, hébergé par la Linux Foundation. Les deux outils lisent HCL, utilisent le protocole de fournisseurs et conservent une compatibilité large des états et des modules, mais ce ne sont pas des binaires interchangeables.
+
+Les différences pratiques méritent d'être connues avant de choisir. OpenTofu propose un chiffrement natif de l'état et du plan côté client (AES-GCM avec fournisseur de clé PBKDF2, KMS ou coffre), apparu dans la version 1.7. Terraform open source s'appuie sur le chiffrement du backend et sur les offres HCP Terraform ou Enterprise pour le chiffrement client. Les deux proposent des tests déclaratifs (`tofu test` et `terraform test`), les blocs `moved` et `import`, mais les extensions évoluent séparément. Une migration ne se improvise pas : sauvegardez l'état, testez le plan avec le nouveau binaire dans un environnement isolé, vérifiez les versions de fournisseurs et ne pointez jamais les deux outils sur le même état en même temps sans procédure de retour.
+
+Un analogisme ferroviaire : deux compagnies exploitent le même gabarit de rails et le même code de signalisation, mais avec des règlements internes et des tableaux de service différents. Un train peut circuler sur l'infrastructure commune, à condition de vérifier les équipements embarqués, les horaires et les procédures de secours. Choisir OpenTofu ou Terraform est donc une décision d'architecture à documenter : licence, gouvernance, chiffrement natif, écosystème de fournisseurs, support et compétences internes. Le pire choix est de laisser chaque équipe utiliser un binaire différent sur le même état sans règle commune.
+
+### 2.2 HCL : entrées, calculs, sorties et lecture
+
+HCL (HashiCorp Configuration Language) est un langage déclaratif en blocs et expressions. Un module de racine se lit facilement s'il est organisé en fichiers : `versions.tf` pour les versions requises, `variables.tf` pour les entrées, `main.tf` pour les ressources, `outputs.tf` pour les sorties. Cette séparation n'est pas imposée par le langage, mais elle facilite la revue et les tests.
+
+Les **variables** sont des entrées typées, avec valeur par défaut facultative, validation et marquage de sensibilité. Une validation s'exécute pendant le plan et arrête avant tout appel au fournisseur. Par exemple, une variable `env` peut n'accepter que `dev`, `staging` ou `prod`, et une variable `replicas` être bornée entre 1 et 10. Le message d'erreur doit dire quoi corriger, pas seulement « invalide ». Un secret ne doit jamais vivre dans une valeur par défaut ou dans un fichier `.tfvars` commité : préférez une variable d'environnement, un coffre ou une identité fédérée, et marquez la variable `sensitive = true` pour réduire l'affichage.
+
+Les **locals** sont des valeurs calculées internes au module, utiles pour éviter la répétition : préfixe de nom, dictionnaire de tags communs, concaténation de chaînes. Ils ne sont pas surchargeables de l'extérieur. Attention aux dépendances implicites : une expression qui référence une ressource crée une arête dans le graphe d'exécution, et un local qui référence une ressource en crée aussi une. Les **data sources** lisent un objet existant ou calculé sans le créer : par exemple, lire un fichier existant et calculer son empreinte. Elles ne créent rien, mais peuvent échouer si l'objet attendu n'existe pas encore. Les **ressources** créent et gèrent des objets réels ; leur adresse (`type.nom`) est leur identité logique dans l'état.
+
+Les **outputs** exposent des valeurs à l'appelant ou au pipeline. Ils servent aussi à la composition entre modules. Encore une fois, `sensitive = true` masque l'affichage mais ne chiffre pas la valeur stockée. Deux méta-arguments sont particulièrement importants : `count` crée N instances indexées par un nombre, ce qui décale les adresses quand la liste change ; `for_each` crée des instances indexées par une clé stable, préférable dès que les ressources ont un nom ou une clé métier. `depends_on` force une dépendance explicite quand le graphe ne peut pas la déduire, à utiliser avec parcimonie pour ne pas rendre le graphe illisible.
+
+Un exemple chiffré : un module réseau déclare trois sous-réseaux avec `for_each` sur une map `{a = "10.0.1.0/24", b = "10.0.2.0/24", c = "10.0.3.0/24"}`. Ajouter `d` crée un seul sous-réseau supplémentaire. Avec `count = 3`, puis `count = 4`, l'ordre reste stable ici, mais supprimer `b` décale les indices : le sous-réseau anciennement `c` devient l'index 1 et peut être remplacé ou recréé. Pour des adresses réseau, cette erreur est coûteuse. C'est un cas où la clé métier de `for_each` protège mieux que l'index.
+
+### 2.3 Le cycle init, validate, plan, apply, destroy
+
+Le cycle de vie de base tient en quelques commandes : `init`, `fmt`, `validate`, `plan`, `apply`, `destroy`. Chacune a un rôle précis et un ordre logique. `init` initialise le répertoire de travail, télécharge les fournisseurs selon le fichier de verrouillage et configure le backend. `fmt` normalise le style ; en intégration continue, `fmt -check` échoue si un fichier n'est pas formaté. `validate` vérifie la syntaxe et la cohérence du schéma sans appeler l'API cloud : il ne détecte ni les erreurs d'autorisation ni les violations de politique.
+
+`plan` calcule les changements, rafraîchit éventuellement les données réelles et peut sauvegarder le résultat dans un fichier binaire. L'option `-detailed-exitcode` renvoie `0` s'il n'y a aucun changement, `2` si des changements sont proposés et `1` en cas d'erreur ; c'est le socle d'un job de détection de dérive. `apply` applique les changements. Appliquer un fichier de plan sauvegardé (`apply tfplan`) garantit que l'on applique exactement ce qui a été calculé et revu ; si l'état a changé entre-temps, l'outil peut refuser ou échouer, ce qui est une protection et non un bug. `apply` sans fichier recalcule un plan et demande confirmation ; l'option `-auto-approve` doit être réservée à des cas maîtrisés. `destroy` détruit toutes les ressources de l'état ; l'option `-target` existe mais peut laisser des orphelins et masquer des dépendances, elle est réservée au dépannage encadré.
+
+Les méta-arguments de cycle de vie complètent le contrôle. `create_before_destroy` crée la nouvelle ressource avant de supprimer l'ancienne, utile pour une continuité de service quand le remplacement est inévitable. `prevent_destroy` protège une base ou un coffre d'une destruction accidentelle. `ignore_changes` doit être justifié, par exemple pour un champ géré par un autoscaler ; utilisé pour masquer un écart, il cache une dérive. `replace_triggered_by` déclenche le remplacement d'une ressource quand une autre change. Les alias de fournisseurs permettent plusieurs régions ou comptes ; dans un module enfant, on déclare les fournisseurs requis mais on ne les configure pas, car le module de racine choisit la région, le compte ou l'alias.
+
+Un exemple de lecture de plan : `~ resource "local_file" "manifest"` avec un diff montrant `- environment=dev` et `+ environment=prod` indique une modification en place, sans recréation. En revanche, un changement de `filename` peut produire `forces replacement` et un remplacement `-/+`, avec destruction puis création. L'ordre importe : si l'ancien fichier est supprimé avant que le nouveau soit écrit, une application qui le lit peut échouer. `create_before_destroy` inverse l'ordre, mais il faut vérifier que les noms et identifiants le permettent.
+
+### 2.4 État, verrouillage, lock file et lecture de plan
+
+Trois fichiers sont souvent confondus. Le fichier `.terraform.lock.hcl` mémorise les versions et les empreintes des fournisseurs ; il ne contient pas de secrets et doit être versionné pour reproduire les mêmes binaires. Le fichier `terraform.tfstate` associe les adresses logiques aux identifiants réels et aux attributs ; il contient souvent des secrets et ne doit jamais être versionné. Le fichier de plan binaire `tfplan` peut aussi contenir des valeurs sensibles et doit être stocké de façon protégée, pour une durée courte.
+
+Le **verrouillage d'état** empêche deux opérations concurrentes d'écrire l'état en même temps. Avec un backend local, la coordination en équipe est faible : deux ingénieurs sur le même répertoire peuvent se marcher dessus. Un backend distant comme S3 avec table de verrouillage, GCS ou Azure Blob gère un verrou consultable. La commande `force-unlock` ne s'utilise qu'après avoir vérifié qu'aucun apply n'est en cours, avec l'identifiant du verrou affiché par l'erreur. Supprimer un fichier de verrou à la main pour « débloquer » un pipeline est une mauvaise pratique : on risque deux écritures concurrentes et un état corrompu.
+
+Lire un plan demande de la méthode. On repère d'abord les symboles (`+`, `~`, `-`, `-/+`, `+/-`), puis on cherche les attributs `forces replacement`, les valeurs `(known after apply)` et les `(sensitive value)`. On vérifie ensuite les dépendances : une ressource recréée peut entraîner le remplacement d'une autre, ou une interruption de service. Un plan qui affiche `0 to add, 0 to change, 0 to destroy` n'est pas forcément un no-op si des data sources ou des outputs changent. Enfin, on compare le plan au ticket ou à l'intention : un changement inattendu dans un plan est un signal d'alerte.
+
+Un exemple chiffré de verrouillage : deux pipelines lancent un plan à 09 h 00 sur le même état de production. Le second reçoit un message indiquant que l'état est verrouillé par le premier. S'il force le déverrouillage et applique, les deux plans peuvent créer des ressources en double ou écraser des identifiants. En pratique, on prévoit une file d'attente par environnement, des fenêtres de changement et une alerte sur les verrous anciens. Le verrouillage n'est pas qu'une commodité technique : c'est un contrôle de concurrence qui protège l'intégrité de la mémoire de l'infrastructure.
+
+### 2.5 Pièges du quotidien et gestes du TP 1
+
+Le TP 1 propose de créer un projet local avec les fournisseurs `local` et `random`, d'exécuter le cycle complet, de provoquer une dérive simple et de lire l'état. C'est l'occasion d'ancrer les réflexes : initialiser proprement, formater, valider, planifier dans un fichier, relire le plan, appliquer, puis vérifier l'état et provoquer un écart contrôlé. Un fichier généré, modifié à la main, puis détecté par un nouveau plan illustre concrètement ce qu'est la dérive.
+
+Les pièges fréquents sont souvent simples. Confondre `local` (une valeur) et `locals` (le bloc qui les déclare). Croire qu'une data source crée une ressource. Renommer une ressource ou un module sans bloc `moved` et provoquer destruction puis recréation. Mettre un secret dans un fichier `.tfvars` ou dans une sortie non sensible. Utiliser `-target` comme outil quotidien et laisser des ressources orphelines. Lancer `init -upgrade` pendant un incident pour « voir si ça marche », au risque de changer les fournisseurs. Appliquer un plan sans l'avoir relu parce que le résumé affiche peu de lignes. Oublier que `validate` ne teste ni les droits cloud ni les politiques.
+
+Un autre piège concerne les dépendances. HCL construit un graphe à partir des références : si une ressource lit l'identifiant d'une autre, l'ordre est déduit. Parfois, une dépendance existe à travers une API ou une valeur non référencée, et l'on ajoute `depends_on`. Mal employé, `depends_on` crée des dépendances en cascade difficiles à lire et ralentit les plans. De même, `count` sur une liste instable provoque des décalages d'adresses ; `for_each` sur une map stable est presque toujours préférable pour des ressources nommées.
+
+Enfin, la lecture de l'état lui-même doit être maîtrisée. `show`, `state list` et `state show` servent à inspecter sans modifier. Toute commande `state mv`, `state rm` ou `import` doit être précédée d'une sauvegarde et suivie d'un plan de vérification. Un état n'est pas une sauvegarde complète de l'infrastructure : il ne contient que ce que l'outil gère et peut être incomplet ou désynchronisé. La sauvegarde et la restauration doivent être testées, car un état perdu ou corrompu peut bloquer toutes les opérations futures.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Distinguer OpenTofu et Terraform : licence, gouvernance, compatibilité, fonctionnalités et précautions de migration.
+- Maîtriser HCL : variables, validation, locals, outputs, data sources, ressources, dépendances et méta-arguments.
+- Lire un plan sans se tromper : symboles, remplacement, valeurs connues après apply, effets de bord.
+- Comprendre l'état, le fichier de verrouillage des providers et le verrouillage d'état.
+- Réaliser le TP 1 : projet local avec providers `local` et `random`, cycle complet, drift simple, lecture d'état.
+
+**Mise en pratique guidée**
+
+- **2.4 TP 1 : Projet local : cycle complet, drift et état** — créer un projet OpenTofu/Terraform sans cloud payant avec les providers `local` et `random`, manipuler variables, locals, outputs et data source, lire un plan, provoquer un drift simple, puis inspecter l'état et le lock file.
+  - Étapes : Étape 1 : Créer les fichiers · Étape 2 : Initialiser, valider et planifier · Étape 3 : Appliquer et inspecter · Étape 4 : Modifier, valider et provoquer un drift
+
+## 6. La vérification
+
+1. Quelles différences majeures distinguez-vous entre OpenTofu et Terraform, et pourquoi ne faut-il pas mélanger les deux binaires sur un pipeline de production ?
+2. À quoi servent respectivement `.terraform.lock.hcl` et `terraform.tfstate` ? Lesquels versionnez-vous dans Git ?
+3. Un plan affiche `-/+` sur une base de données. Que devez-vous vérifier avant d'appliquer ?
+4. Quelle est la différence entre `sensitive = true` et le chiffrement de l'état ? Où la valeur reste-t-elle en clair ?
+5. Pourquoi `tofu plan -detailed-exitcode` est-il utile pour la détection de drift, et que signifient les codes 0, 1 et 2 ?
+
+<details><summary>Réponses</summary>
+
+1. Terraform est sous BUSL 1.1 depuis la version 1.6, OpenTofu est un fork MPL 2.0 gouverné par la Linux Foundation ; OpenTofu ajoute notamment le chiffrement natif d'état et de plan et suit sa propre feuille de route. Les providers et le HCL restent largement compatibles, mais les checksums, le format chiffré et certaines options diffèrent. Mélanger les binaires sur le même état ou le même pipeline expose à des états illisibles, des hashes incohérents et des comportements de verrouillage divergents.
+2. `.terraform.lock.hcl` verrouille les versions et checksums des providers ; il ne contient pas de secrets et doit être versionné. `terraform.tfstate` mémorise les identifiants réels, attributs et dépendances ; il peut contenir des secrets et ne doit jamais être versionné. Il vit dans un backend chiffré, accès restreint et sauvegardé.
+3. `-/+` signifie destruction puis recréation, souvent parce qu'un attribut est immuable ou que l'adresse change. Il faut vérifier l'attribut qui force le remplacement, l'ordre des opérations, l'existence de sauvegardes, l'impact sur les données et les dépendances, et si `create_before_destroy` est pertinent. Pour une base, il faut en général planifier une migration ou un basculement, pas un apply direct.
+4. `sensitive = true` masque l'affichage dans le plan et les sorties, mais la valeur reste en clair dans l'état et généralement dans le fichier de plan sur disque. Le chiffrement d'état OpenTofu chiffre le fichier au repos ; il ne protège pas la valeur contre la personne qui exécute la commande avec la clé. En Terraform open source, le chiffrement repose sur le backend et l'accès au stockage.
+5. Le code de sortie permet à un job de distinguer « aucun changement » (0), « erreur » (1) et « changements en attente » (2) sans analyser le texte. Un job planifié en lecture seule peut ainsi alerter sur un drift (code 2) ou échouer sur une erreur de configuration (code 1). Attention : un code 2 peut aussi venir d'un changement légitime non encore appliqué ; l'alerte doit être triée avec le contexte.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Distinguer OpenTofu et Terraform : licence, gouvernance, compatibilité, fonctionnalités et précautions de migration.
@@ -498,3 +606,4 @@ cd .. && rmdir tp1-cycle 2>/dev/null || true
 5. Le code de sortie permet à un job de distinguer « aucun changement » (0), « erreur » (1) et « changements en attente » (2) sans analyser le texte. Un job planifié en lecture seule peut ainsi alerter sur un drift (code 2) ou échouer sur une erreur de configuration (code 1). Attention : un code 2 peut aussi venir d'un changement légitime non encore appliqué ; l'alerte doit être triée avec le contexte.
 
 </details>
+<!-- DETAIL:FIN -->

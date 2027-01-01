@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 1 : Fichiers, permissions, processus et systemd | Linux &amp; réseau</title>
-<meta name="description" content="Module 1 : Fichiers, permissions, processus et systemd (Linux &amp; réseau) : Durée : 4 h · Prérequis : savoir se déplacer en shell et utiliser grep, less, ps ·…">
+<meta name="description" content="Module 1 : Fichiers, permissions, processus et systemd (Linux &amp; réseau) : Un serveur Linux se comprend d&#x27;abord comme un ensemble d&#x27;objets nommés, de droits…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-01.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 1 : Fichiers, permissions, processus et systemd | Linux &amp; réseau">
-<meta property="og:description" content="Module 1 : Fichiers, permissions, processus et systemd (Linux &amp; réseau) : Durée : 4 h · Prérequis : savoir se déplacer en shell et utiliser grep, less, ps ·…">
+<meta property="og:description" content="Module 1 : Fichiers, permissions, processus et systemd (Linux &amp; réseau) : Un serveur Linux se comprend d&#x27;abord comme un ensemble d&#x27;objets nommés, de droits…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-01.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 1 : Fichiers, permissions, processus et systemd | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 1 : Fichiers, permissions, processus et systemd (Linux &amp; réseau) : Durée : 4 h · Prérequis : savoir se déplacer en shell et utiliser grep, less, ps ·…">
+<meta name="twitter:description" content="Module 1 : Fichiers, permissions, processus et systemd (Linux &amp; réseau) : Un serveur Linux se comprend d&#x27;abord comme un ensemble d&#x27;objets nommés, de droits…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Fichiers, permissions, processus et systemd", "description": "Module 1 : Fichiers, permissions, processus et systemd (Linux & réseau) : Durée : 4 h · Prérequis : savoir se déplacer en shell et utiliser grep, less, ps ·…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Fichiers, permissions, processus et systemd", "description": "Module 1 : Fichiers, permissions, processus et systemd (Linux & réseau) : Un serveur Linux se comprend d'abord comme un ensemble d'objets nommés, de droits…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 1 : Fichiers, permissions, processus et systemd", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-01.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,181 +46,280 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="#16-quiz">1.6 Quiz</a></li>
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Fichiers, permissions, processus et systemd</span></p>
-<h1 id="module-1-fichiers-permissions-processus-et-systemd">Module 1 : Fichiers, permissions, processus et systemd</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="#16-quiz">1.6 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Fichiers, permissions, processus et systemd</span></p>
+    <h1>Module 1 : Fichiers, permissions, processus et systemd</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--1-le-problème">1. Le problème</h2>
+<p>Un serveur Linux se comprend d'abord comme un ensemble d'objets nommés, de droits et de processus qui survivent parfois à leurs noms. Ce chapitre relie trois questions que l'on croit séparées : où vivent réellement les fichiers, qui a le droit d'y accéder, et comment un service est lancé, arrêté et observé. La plupart des incidents « mystérieux » de disque plein, d'accès refusé ou de service qui redémarre en boucle trouvent leur explication dans ces mécanismes de base.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : un nom pointe vers un inode, un processus tient un descripteur, et supprimer le nom ne libère les blocs qu'à la fermeture du dernier descripteur. Les droits se lisent sur tout le chemin, pas seulement sur le fichier final. Un signal demande, un <code>kill -9</code> impose, et systemd reste la meilleure source de vérité sur le cycle de vie d'un service.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/01-systeme-fichiers-processus.svg" alt="Carte du chapitre : Module 1 : Fichiers, permissions, processus et systemd" loading="lazy"><figcaption>Carte du chapitre : Module 1 : Fichiers, permissions, processus et systemd</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>1.1 Le nom, l'inode et le descripteur</strong></li>
+<li><strong>1.2 Permissions, umask, ACL et bits spéciaux</strong></li>
+<li><strong>1.3 Processus, signaux, sessions et limites</strong></li>
+<li><strong>1.4 Unités systemd, journalisation et diagnostic d'un service</strong></li>
+<li><strong>1.5 Méthode de diagnostic et pièges du module</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-01--11-le-nom-linode-et-le-descripteur">1.1 Le nom, l'inode et le descripteur</h3>
+<p>Un fichier n'est pas son nom. Le nom est une entrée dans un répertoire qui pointe vers un <strong>inode</strong>, structure qui contient les métadonnées (type, propriétaire, groupe, permissions, taille, dates, nombre de liens) et les pointeurs vers les blocs de données. Un <strong>lien physique</strong> est simplement un second nom vers le même inode : les deux noms partagent les mêmes données et le même compteur de liens. Un <strong>lien symbolique</strong>, lui, est un fichier distinct dont le contenu est un chemin textuel ; il peut devenir pendant si la cible disparaît.</p>
+<p>Un processus n'accède pas aux fichiers par leur nom mais par des <strong>descripteurs de fichiers</strong> (<code>fd</code>), entiers qui désignent une entrée de sa table d'objets ouverts : fichier, socket, tube, terminal. Les descripteurs <code>0</code>, <code>1</code> et <code>2</code> correspondent respectivement à l'entrée standard, la sortie standard et la sortie d'erreur. Supprimer un nom avec <code>rm</code> décrémente le compteur de liens de l'inode, mais le noyau ne libère l'inode et ses blocs que lorsque ce compteur est nul <strong>et</strong> qu'aucun descripteur ne le référence encore.</p>
+<p>L'analogie utile est celle d'un annuaire téléphonique : effacer une ligne ne coupe pas une communication déjà établie. Un service qui écrit dans un fichier de log supprimé mais gardé ouvert continue donc de remplir le disque sans qu'aucun fichier visible ne corresponde. <code>lsof +L1</code> révèle ces fichiers au compteur de liens nul, et <code>ls -l /proc/&lt;pid&gt;/fd</code> montre ce que tient réellement un processus. Pour observer la mécanique, comparez <code>stat -c 'inode=%i liens=%h'</code> puis <code>ls -li</code> avant et après un <code>ln</code> : les deux noms affichent le même numéro d'inode. Un million de fichiers vides peuvent aussi épuiser les inodes d'un ext4 avant d'épuiser ses blocs.</p>
+<h3 id="module-01--12-permissions-umask-acl-et-bits-spéciaux">1.2 Permissions, umask, ACL et bits spéciaux</h3>
+<p>Les permissions <strong>POSIX</strong> s'appliquent à trois classes : le propriétaire (<code>u</code>), le groupe propriétaire (<code>g</code>) et les autres (<code>o</code>), avec les bits lire (<code>r</code>), écrire (<code>w</code>) et exécuter (<code>x</code>). Le noyau évalue ces classes dans l'ordre : si l'UID effectif est le propriétaire, seuls les bits <code>u</code> comptent, même si le groupe ou les autres accordent davantage ; sinon il vérifie l'appartenance au groupe, puis les bits <code>o</code>. Pour un répertoire, <code>x</code> permet de traverser, <code>r</code> de lister les noms et <code>w</code> de créer ou supprimer des entrées. Supprimer un fichier dépend donc des droits sur le répertoire parent, pas des droits sur le fichier lui-même.</p>
+<p>L'<strong>umask</strong> est un masque de bits retirés aux permissions demandées à la création. Un fichier part de <code>0666</code> et un répertoire de <code>0777</code> ; avec un umask <code>027</code>, on obtient <code>0640</code> et <code>0750</code>. Aucun umask n'ajoute le bit <code>x</code> à un fichier ordinaire. Les <strong>ACL</strong> (Access Control Lists) ajoutent des permissions pour des utilisateurs ou groupes nommés sans modifier les bits POSIX ; un <strong>masque</strong> plafonne les droits effectifs de ces entrées. Les bits spéciaux complètent le tableau : <code>setuid</code> exécute un binaire avec l'UID de son propriétaire (cas de <code>passwd</code>), <code>setgid</code> avec son GID ou force l'héritage du groupe dans un répertoire, et le bit <strong>sticky</strong> empêche un utilisateur de supprimer dans <code>/tmp</code> le fichier d'un autre.</p>
+<table>
+<thead>
+<tr>
+<th>Bit ou mécanisme</th>
+<th>Effet principal</th>
+<th>Risque ou piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setuid</code></td>
+<td>Exécution avec l'UID du propriétaire</td>
+<td>Binaire modifiable = escalade de privilèges</td>
+</tr>
+<tr>
+<td><code>setgid</code></td>
+<td>GID du fichier, ou héritage de groupe</td>
+<td>Partage de groupe trop large</td>
+</tr>
+<tr>
+<td>Sticky</td>
+<td>Suppression réservée au propriétaire</td>
+<td>Ne protège pas la lecture du fichier</td>
+</tr>
+<tr>
+<td>ACL</td>
+<td>Droits fins par utilisateur ou groupe</td>
+<td>Masque ACL qui réduit les droits annoncés</td>
+</tr>
+<tr>
+<td><code>umask</code></td>
+<td>Retire des bits à la création</td>
+<td>Ne peut pas ajouter <code>x</code> à un fichier</td>
+</tr>
+</tbody>
+</table>
+<p>Les répertoires de service en <code>777</code> sont un piège classique : n'importe qui peut remplacer un fichier exécuté par le service. <code>namei -l /chemin/complet</code> affiche les droits de chaque composant du chemin, et <code>find / -xdev -perm -4000 -type f</code> recense les binaires setuid. Les attributs étendus comme <code>chattr +i</code> (immuable) ou <code>+a</code> (ajout seul) bloquent même root sur un volume compatible, mais restent modifiables par un processus disposant de la capability adaptée.</p>
+<h3 id="module-01--13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</h3>
+<p>Un processus possède un espace d'adressage, des descripteurs, un contexte de sécurité, un parent et un état visible dans <code>ps</code>. Les états importants sont <code>R</code> (exécutable), <code>S</code> (sommeil interruptible), <code>D</code> (attente d'entrée/sortie non interruptible), <code>T</code> (arrêté) et <code>Z</code> (zombie, terminé mais non récolté par son parent). Un processus en <code>D</code> ne traite aucun signal tant que l'appel d'E/S n'a pas rendu la main : <code>kill -9</code> semble alors sans effet, et un stockage bloqué fige souvent tous les processus qui l'attendent. Un zombie a libéré sa mémoire mais conserve son entrée dans la table des processus jusqu'au <code>wait()</code> du parent.</p>
+<p>Les <strong>signaux</strong> sont des notifications asynchrones. <code>SIGTERM</code> (15) demande un arrêt propre : le processus peut fermer ses fichiers, vider ses tampons et terminer. <code>SIGKILL</code> (9) tue immédiatement sans nettoyage. <code>SIGHUP</code> (1) sert souvent à recharger une configuration, et <code>SIGUSR1</code>/<code>SIGUSR2</code> sont libres selon l'application. <code>SIGKILL</code> et <code>SIGSTOP</code> ne peuvent pas être interceptés ; les autres peuvent être ignorés ou traités. La bonne pratique est d'envoyer <code>SIGTERM</code>, d'attendre un délai raisonnable, puis seulement d'escalader vers <code>SIGKILL</code>. Un <code>kill -9</code> réflexe masque la cause d'une panne et peut laisser verrous, sockets ou fichiers temporaires incohérents.</p>
+<p>Les <strong>limites</strong> (<code>ulimit</code>, <code>prlimit</code>, <code>limits.conf</code>, directives systemd) encadrent le nombre de descripteurs ouverts, les processus, la mémoire verrouillée et la taille des fichiers. Un message <code>Too many open files</code> vient souvent d'une fuite de descripteurs ou d'une limite <code>nofile</code> trop basse : augmentez la limite seulement après avoir identifié la fuite. Les <strong>sessions</strong> et terminaux expliquent la propagation des signaux : fermer un terminal envoie <code>SIGHUP</code> aux tâches non détachées, d'où <code>nohup</code>, <code>setsid</code> ou, mieux, une unité systemd. <code>cat /proc/&lt;pid&gt;/limits</code> et <code>ps -eo pid,ppid,stat,wchan:24,comm</code> donnent une vue concrète de l'état d'un processus.</p>
+<h3 id="module-01--14-unités-systemd-journalisation-et-diagnostic-dun-service">1.4 Unités systemd, journalisation et diagnostic d'un service</h3>
+<p>systemd modélise un service comme une <strong>unité</strong> déclarative : commande de lancement, utilisateur, dépendances, redémarrage, limites et isolation. Le modèle le plus simple et le plus robuste est un processus <strong>au premier plan</strong> qui écrit sur stdout/stderr : systemd capture ces flux dans <strong>journald</strong> et gère l'arrêt. <code>Type=exec</code> attend le chargement effectif de l'exécutable et détecte un chemin invalide ; <code>Type=simple</code> considère le service lancé dès <code>exec()</code> ; <code>Type=notify</code> attend que l'application signale sa disponibilité.</p>
+<p>Le redémarrage obéit à <code>Restart=on-failure</code> ou <code>always</code>, avec <code>RestartSec=</code> pour éviter une boucle agressive. <code>StartLimitIntervalSec</code> et <code>StartLimitBurst</code> font passer l'unité en échec <code>start-limit-hit</code> au-delà d'un nombre de départs. Les codes de sortie sont parlants : <code>143</code> vaut <code>128 + 15</code>, donc un arrêt par <code>SIGTERM</code> ; <code>137</code> vaut <code>128 + 9</code>, donc un <code>SIGKILL</code>, souvent après un dépassement de délai ou de mémoire. <code>systemctl status</code>, <code>systemctl show -p ExecMainStatus,Result,Restart</code> et <code>journalctl -u &lt;unite&gt; -b</code> forment la séquence de diagnostic de base. Sans persistance du journal (<code>Storage=persistent</code>), les entrées volatiles disparaissent au redémarrage.</p>
+<p>Les directives de durcissement réduisent la surface d'attaque sans changer le code : <code>User=</code> non privilégié, <code>NoNewPrivileges=yes</code>, <code>PrivateTmp=yes</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome=yes</code>, <code>ReadWritePaths=</code> pour les seuls chemins modifiables, <code>ProtectKernelModules=yes</code>, <code>RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX</code>, <code>CapabilityBoundingSet=</code> vide. Attention : un service durci peut voir un autre arborescence que votre shell, notamment avec <code>PrivateTmp</code> ou <code>ProtectSystem</code>. Avant de conclure qu'un fichier « n'existe pas », vérifiez le namespace de montage et le chemin réellement vu par le service. <code>systemd-analyze verify</code> valide la syntaxe et <code>systemd-analyze security &lt;unite&gt;</code> donne un score et des pistes. Utilisez <code>systemctl edit</code> pour créer un override dans <code>/etc/systemd/system/&lt;unite&gt;.d/</code>, plutôt que de modifier un fichier livré par un paquet.</p>
+<h3 id="module-01--15-méthode-de-diagnostic-et-pièges-du-module">1.5 Méthode de diagnostic et pièges du module</h3>
+<p>Face à un fichier introuvable, un disque plein ou un service en échec, procédez du plus volatile au plus stable. Pour un service : lisez d'abord <code>systemctl status</code> et <code>journalctl -u</code> avant de redémarrer ; relevez le code de sortie et le dernier signal ; vérifiez <code>systemctl cat</code> et les overrides ; inspectez le processus principal (<code>ps</code>, <code>/proc/&lt;pid&gt;/fd</code>, <code>cgroup</code>) ; seulement ensuite modifiez la configuration et relancez. Pour un problème de fichier : <code>namei -l</code> montre les droits de chaque répertoire parent, <code>stat</code> montre l'inode et les dates, <code>lsof</code> montre qui tient le fichier ouvert, <code>findmnt --target</code> montre le montage effectif.</p>
+<p>Les pièges fréquents sont de croire qu'un <code>rm</code> libère toujours l'espace, de raisonner sur les droits du fichier sans regarder ceux du répertoire, de tuer un service sans lire ses journaux, de considérer <code>SIGTERM</code> comme un échec alors qu'il s'agit d'un arrêt normal, et d'oublier que <code>ProtectSystem</code> ou <code>PrivateTmp</code> change la vue du service. Un autre piège est de modifier <code>/etc/systemd/system</code> sans <code>daemon-reload</code>, ou de déboguer un service via un shell interactif alors que systemd lance le processus dans un cgroup, avec un environnement et des limites différents.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Relier chemins, inodes, descripteurs, permissions et espaces de noms de montage.</li>
+<li>Lire et durcir les permissions POSIX, ACL, <code>umask</code>, bits spéciaux et attributs étendus.</li>
+<li>Comprendre processus, signaux, sessions, <code>/proc</code>, limites et états <code>systemd</code>.</li>
+<li>Écrire une unité <code>systemd</code> robuste, journaliser et diagnostiquer un service qui échoue.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>1.5 TP 1 : Service durci, permissions et diagnostic d'un processus</strong> — créer un service non privilégié, lui donner juste les droits nécessaires, le lancer avec <code>systemd</code>, puis diagnostiquer un échec volontaire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi supprimer un gros fichier peut-il ne pas libérer d'espace disque ? Quelle commande le montre ?</li>
+<li>Quelle différence entre un lien physique et un lien symbolique vis-à-vis des inodes et des permissions ?</li>
+<li>Pourquoi <code>chmod 777</code> sur un répertoire de données est-il dangereux même si les fichiers ont des permissions restrictives ?</li>
+<li>Que faire avant <code>kill -9</code> et pourquoi <code>SIGKILL</code> peut-il aggraver un incident ?</li>
+<li>Pourquoi <code>ProtectSystem=strict</code> nécessite-t-il souvent <code>ReadWritePaths=</code> ?</li>
+<li>Quelles commandes utiliseriez-vous pour comprendre pourquoi un service <code>systemd</code> redémarre en boucle ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce qu'un processus garde un descripteur ouvert vers l'inode : les blocs restent alloués jusqu'à la fermeture. <code>lsof +L1</code> liste ces fichiers supprimés encore ouverts.</li>
+<li>Un lien physique partage le même inode et les mêmes métadonnées ; un lien symbolique est un fichier séparé qui contient un chemin et possède ses propres permissions. Supprimer la cible d'un lien symbolique le casse.</li>
+<li>Parce que supprimer ou renommer une entrée dépend des droits sur le répertoire : un utilisateur peut remplacer un fichier légitime par un autre et perturber le service.</li>
+<li>Envoyer d'abord <code>SIGTERM</code>, attendre un délai raisonnable, vérifier les logs et l'état du processus. <code>SIGKILL</code> empêche le nettoyage des fichiers temporaires, verrous, connexions et tampons ; le processus peut de plus rester bloqué en <code>D</code> et ignorer le signal.</li>
+<li>Parce que <code>ProtectSystem=strict</code> monte <code>/usr</code>, <code>/boot</code>, <code>/etc</code> et le reste en lecture seule ; <code>ReadWritePaths=</code> rouvre explicitement uniquement les chemins nécessaires, ce qui limite les dégâts en cas de compromission.</li>
+<li><code>systemctl status</code>, <code>journalctl -u &lt;unité&gt; -b</code>, <code>systemctl cat</code>, <code>systemd-analyze verify</code>, <code>systemctl show -p Result -p ExecMainStatus</code>, puis lecture de <code>/proc/&lt;MainPID&gt;</code> et <code>strace</code> si le processus meurt trop vite.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Nom ≠ inode ≠ descripteur</strong> : un fichier supprimé peut rester ouvert ; un répertoire <code>777</code> permet de substituer des entrées.</li>
+<li><strong>Les privilèges se réduisent</strong> avec <code>systemd</code>, utilisateur dédié, capabilities et chemins en lecture seule ; testez avec <code>systemd-analyze security</code>.</li>
+<li><strong><code>systemd</code> + <code>journald</code></strong> donnent l'état, le code de sortie et les logs ; diagnostiquez avant de redémarrer en boucle.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Relier chemins, inodes, descripteurs, permissions et espaces de noms de montage.</li>
@@ -229,10 +329,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : savoir se déplacer en shell et utiliser <code>grep</code>, <code>less</code>, <code>ps</code> · <strong>TP associé</strong> : TP 1.</p>
-<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-01--detail--10-comprendre-les-concepts">1.0 Comprendre les concepts</h3>
+<h4 id="module-01--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : savoir naviguer dans l'arborescence, lire une sortie de <code>ls -l</code>, créer un utilisateur et observer un service avec <code>systemctl status</code> dans une VM de test.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -272,8 +372,8 @@
 <td><code>Restart=always</code> sans <code>RestartSec</code> peut créer une boucle agressive.</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-du-nom-au-processus-qui-tient-le-fichier">Schéma : du nom au processus qui tient le fichier</h3>
+</table>
+<h4 id="module-01--detail--schéma--du-nom-au-processus-qui-tient-le-fichier">Schéma : du nom au processus qui tient le fichier</h4>
 <pre><code class="language-text">nom de fichier + repertoire
         |
         v
@@ -285,7 +385,7 @@ processus --&gt; table des fd --&gt; struct file --&gt; descripteur ouvert
 
 systemd --&gt; unite .service --&gt; cgroup --&gt; processus enfants
 </code></pre>
-<h3 id="lecture-pas-a-pas-observer-avant-de-modifier">Lecture pas à pas : observer avant de modifier</h3>
+<h4 id="module-01--detail--lecture-pas-à-pas--observer-avant-de-modifier">Lecture pas à pas : observer avant de modifier</h4>
 <ol>
 <li>Comparez <code>stat /tmp/a</code>, <code>ls -li</code> et le compteur <code>Links</code> avant et après <code>ln /tmp/a /tmp/b</code> : les deux noms doivent afficher le même numéro d'inode.</li>
 <li>Supprimez un nom pendant qu'un processus garde le descripteur ouvert, puis cherchez le fichier avec <code>lsof +L1</code> : reliez le lien affiché au processus propriétaire.</li>
@@ -297,7 +397,7 @@ systemd --&gt; unite .service --&gt; cgroup --&gt; processus enfants
 <p>Un fichier n'est pas son nom : le nom est une entrée dans un répertoire qui pointe vers un <strong>inode</strong>, et l'inode contient les métadonnées, les permissions et les pointeurs vers les blocs de données. Un <strong>lien physique</strong> est un second nom vers le même inode ; un <strong>lien symbolique</strong> est un fichier qui contient un chemin, donc une indirection qui peut devenir pendante. Un processus ouvert possède des <strong>descripteurs de fichiers</strong> qui désignent des objets (fichier, socket, pipe) indépendamment du nom : supprimer un fichier encore ouvert libère l'inode seulement quand le dernier descripteur est fermé. Ces distinctions expliquent les énigmes classiques de disque plein, de fichiers « disparus » et de permissions.</p>
 <p>Les permissions POSIX combinent utilisateur, groupe et autres, avec des bits spéciaux (<code>setuid</code>, <code>setgid</code>, sticky). Les <strong>ACL</strong> ajoutent des permissions fines pour des utilisateurs ou groupes supplémentaires, et l'<strong>umask</strong> détermine les permissions par défaut des fichiers créés. Un processus hérite de l'identité et des descripteurs de son parent ; les <strong>signaux</strong> sont des notifications asynchrones, et les <strong>sessions</strong>/groupes de processus organisent le contrôle du terminal et des jobs.</p>
 <p><strong>systemd</strong> modélise les services comme des unités avec des dépendances, des redémarrages, des limites et des journaux. Comprendre le cycle de vie d'un service (unités, <code>ExecStart</code>, <code>Restart</code>, cgroup, <code>journal</code>) permet de diagnostiquer un service mort, un redémarrage en boucle ou un processus orphelin. Le module relie ces mécanismes aux commandes d'observation et aux pièges de permissions, de descripteurs et de signaux.</p>
-<h2 id="11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n'est pas le nom : inode, liens et descripteurs</h2>
+<h3 id="module-01--detail--11-le-fichier-nest-pas-le-nom--inode-liens-et-descripteurs">1.1 Le fichier n'est pas le nom : inode, liens et descripteurs</h3>
 <p>Un nom de fichier pointe vers une entrée de répertoire qui référence un <strong>inode</strong>. L'inode contient les métadonnées (type, propriétaire, groupe, permissions, taille, dates, blocs) et les pointeurs vers les données ; le nom n'est qu'un chemin d'accès. Deux noms peuvent pointer vers le même inode (lien physique), alors qu'un lien symbolique est un fichier distinct contenant un chemin texte.</p>
 <pre><code class="language-bash">stat /etc/passwd
 ls -li /etc/passwd /etc/hosts
@@ -309,7 +409,7 @@ ls -l /proc/$$/fd | head
 </code></pre>
 <p>Un descripteur de fichier (<code>fd</code>) est un entier par processus qui désigne un objet ouvert : fichier, socket, pipe, terminal, timer, éventuellement inotify. Les entrées standard sont <code>0</code> (stdin), <code>1</code> (stdout), <code>2</code> (stderr). Rediriger <code>2&gt;&amp;1</code> relie stderr au même objet que stdout ; <code>exec 3&gt;fichier</code> ouvre un descripteur explicite utilisable plus loin. En diagnostic, <code>ls -l /proc/&lt;pid&gt;/fd</code> et <code>cat /proc/&lt;pid&gt;/fdinfo/&lt;n&gt;</code> montrent ce que le processus tient réellement.</p>
 <p>Les montages forment un arbre de noms par <strong>namespace de montage</strong>. <code>findmnt --target /chemin</code> indique le système de fichiers et les options effectives. Un service lancé avec <code>ProtectSystem=strict</code> ou <code>PrivateTmp=yes</code> peut voir une arborescence différente de la vôtre : ne concluez pas d'un <code>ls</code> dans votre shell à ce que voit le service.</p>
-<h3 id="111-resolution-dun-chemin-et-cycle-de-vie-dun-inode">1.1.1 Résolution d'un chemin et cycle de vie d'un inode</h3>
+<h4 id="module-01--detail--111-résolution-dun-chemin-et-cycle-de-vie-dun-inode">1.1.1 Résolution d'un chemin et cycle de vie d'un inode</h4>
 <p>Quand une application ouvre <code>/var/lib/app/etat.txt</code>, le noyau avance composant par composant depuis la racine, vérifie le bit <code>x</code> sur chaque répertoire traversé et consulte les caches de dentries puis d'inodes. Un parent non traversable renvoie <code>EACCES</code> même si le fichier final est en <code>0666</code> ; <code>namei -l /var/lib/app/etat.txt</code> montre cette chaîne de contrôles. À l'ouverture, le noyau alloue un <code>struct file</code> et un numéro dans la table de descripteurs.</p>
 <p>Un lien physique ajoute une entrée de répertoire vers le même inode et incrémente son compteur de liens ; le noyau libère l'inode et ses blocs seulement lorsque ce compteur est nul <strong>et</strong> qu'aucun descripteur ne le référence, d'où les inodes orphelins comptés par <code>df</code>. Un lien symbolique possède son propre inode et stocke le chemin cible : sa résolution peut échouer en <code>ENOENT</code> ou en boucle (<code>ELOOP</code>, 40 traversées usuelles). Un inode ext4 occupe environ 256 octets : un million de fichiers vides épuise surtout les inodes.</p>
 <pre><code class="language-bash">touch /tmp/a
@@ -318,7 +418,7 @@ ln /tmp/a /tmp/b
 stat -c 'inode=%i liens=%h nom=%n' /tmp/a /tmp/b
 rm /tmp/a &amp;&amp; stat -c 'inode=%i liens=%h nom=%n' /tmp/b
 </code></pre>
-<h2 id="12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</h2>
+<h3 id="module-01--detail--12-permissions-posix-acl-umask-et-bits-spéciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</h3>
 <p>Les neuf bits <code>rwx</code> s'appliquent à l'utilisateur propriétaire (<code>u</code>), au groupe propriétaire (<code>g</code>) et aux autres (<code>o</code>). Un répertoire a besoin de <code>x</code> pour être traversé, de <code>r</code> pour lister les noms et de <code>w</code> pour créer/supprimer des entrées, supprimer un fichier dépend des droits sur le répertoire, pas du fichier lui-même.</p>
 <pre><code class="language-bash">umask 027
 touch /tmp/demo &amp;&amp; ls -l /tmp/demo
@@ -338,10 +438,10 @@ getcap -r / 2&gt;/dev/null | head
 </code></pre>
 <p>Les <strong>capabilities</strong> découpent les pouvoirs de root ; un binaire setuid-root qui n'a besoin que de <code>CAP_NET_BIND_SERVICE</code> ou <code>CAP_NET_RAW</code> devrait utiliser une capability plutôt que setuid. Les attributs étendus (<code>chattr</code>, <code>getfattr</code>) ajoutent des comportements comme <code>immutable</code> (<code>+i</code>) ou <code>append-only</code> (<code>+a</code>) ; ils peuvent bloquer une écriture même pour root.</p>
 <p><strong>Pièges</strong> : un répertoire en <code>777</code> permet à n'importe qui de remplacer un fichier exécuté par un service ; un script setuid est ignoré sur la plupart des noyaux (le bit est sans effet pour les interpréteurs) ; <code>chmod -R</code> sur un mauvais chemin peut casser les permissions de tout un système. Testez avec <code>namei -l /chemin/complet</code> pour voir chaque composant et ses droits.</p>
-<h3 id="121-ordre-devaluation-umask-et-masque-acl">1.2.1 Ordre d'évaluation, umask et masque ACL</h3>
+<h4 id="module-01--detail--121-ordre-dévaluation-umask-et-masque-acl">1.2.1 Ordre d'évaluation, umask et masque ACL</h4>
 <p>Le noyau n'évalue pas les trois classes simultanément : si l'UID effectif est le propriétaire, seuls les bits <code>u</code> s'appliquent, même si le groupe ou « autres » accorde davantage ; sinon il teste l'appartenance au groupe (groupes supplémentaires compris), puis les bits <code>o</code>. Root outrepasse lecture et écriture, mais l'exécution d'un fichier exige encore un bit <code>x</code>. <code>namei -l</code> reproduit cette logique et montre les ACL : une entrée nommée s'intercale avant le groupe de base et un <strong>mask</strong> plafonne ses droits effectifs.</p>
 <p>À la création, le noyau part de <code>0666</code> (fichier) ou <code>0777</code> (répertoire) et applique <code>mode &amp; ~umask</code> : avec <code>027</code>, on obtient <code>0640</code> et <code>0750</code>. Aucun umask n'ajoute <code>x</code> à un fichier ordinaire. Une ACL par défaut (<code>setfacl -d -m g:ops:rw- /srv/data</code>) est recopiée avec son masque dans chaque nouvel enfant. Enfin, le setuid n'est honoré que hors montage <code>nosuid</code>, et <code>chattr +i</code> bloque les écritures root mais reste retirable avec <code>CAP_LINUX_IMMUTABLE</code> : c'est une protection contre l'erreur, pas contre un attaquant root.</p>
-<h2 id="13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</h2>
+<h3 id="module-01--detail--13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</h3>
 <p>Un processus est un espace d'adressage, des descripteurs, un contexte de sécurité et un parent. Le noyau expose son état dans <code>/proc/&lt;pid&gt;</code> : <code>status</code> (UID, GID, threads, limites), <code>cmdline</code>, <code>environ</code>, <code>fd</code>, <code>maps</code>, <code>cgroup</code>, <code>limits</code>. <code>ps</code> et <code>top</code> agrègent ces informations ; <code>pidstat</code> et <code>perf</code> ajoutent le temps et les événements.</p>
 <pre><code class="language-bash">ps -eo pid,ppid,user,stat,wchan:24,comm,args | head -30
 cat /proc/$$/limits
@@ -351,10 +451,10 @@ pstree -ap | head -40
 <p>Les <strong>signaux</strong> sont des notifications : <code>SIGTERM</code> (15) demande un arrêt propre, <code>SIGKILL</code> (9) tue sans permettre de nettoyage, <code>SIGHUP</code> (1) est souvent utilisé pour recharger une configuration, <code>SIGUSR1/2</code> sont libres. Un processus peut ignorer <code>SIGTERM</code> ou être bloqué en <code>D</code> (attente I/O non interruptible) ; <code>kill -9</code> ne libère pas un processus en <code>D</code> et peut laisser des fichiers temporaires ou des verrous. Préférez toujours <code>SIGTERM</code>, attendez, puis escaladez.</p>
 <p>Les <strong>limites</strong> (<code>ulimit</code>, <code>prlimit</code>, <code>/etc/security/limits.conf</code>, unités systemd) encadrent descripteurs, mémoire verrouillée, processus, taille de fichier. Un service qui échoue avec <code>Too many open files</code> a une limite <code>nofile</code> trop basse ou une fuite de descripteurs ; ne l'augmentez qu'après avoir confirmé la fuite.</p>
 <p>Les <strong>sessions</strong> et terminaux expliquent la propagation du signal : fermer un terminal envoie <code>SIGHUP</code> aux tâches non détachées, d'où l'usage de <code>nohup</code>, <code>setsid</code> ou, mieux, de <code>systemd</code>. <code>systemd</code> place chaque service dans un cgroup, suit son processus principal, collecte ses logs et peut le redémarrer.</p>
-<h3 id="131-etats-dun-processus-threads-et-recuperation-des-enfants">1.3.1 États d'un processus, threads et récupération des enfants</h3>
+<h4 id="module-01--detail--131-états-dun-processus-threads-et-récupération-des-enfants">1.3.1 États d'un processus, threads et récupération des enfants</h4>
 <p>La colonne <code>STAT</code> de <code>ps</code> encode l'état réel : <code>R</code> runnable, <code>S</code> sommeil interruptible (réseau, minuteur), <code>D</code> attente d'I/O non interruptible, <code>Z</code> zombie, <code>T</code> arrêté, <code>I</code> thread noyau oisif. Un processus en <code>D</code> ne traite aucun signal tant que l'appel I/O n'a pas rendu la main : <code>kill -9</code> semble alors sans effet, et un stockage bloqué fige tous les processus qui l'attendent. Un zombie a libéré sa mémoire mais garde son <code>task_struct</code> et son PID jusqu'au <code>wait()</code> du parent ; un orphelin est réparenté vers PID 1, qui doit le récolter sinon la table des PIDs s'épuise.</p>
 <p>Un thread partage espace d'adressage et descripteurs (<code>clone()</code> avec <code>CLONE_VM</code>, <code>CLONE_FS</code>, <code>CLONE_FILES</code>) mais possède son propre <code>task_struct</code>, son TID et sa pile noyau, visibles dans <code>/proc/&lt;pid&gt;/task/&lt;tid&gt;</code> ; le <code>pid</code> de <code>ps</code> est le TGID. Côté signaux, chaque tâche tient un ensemble bloqué, un ensemble en attente et une disposition (<code>SIG_DFL</code>, <code>SIG_IGN</code>, handler). <code>SIGKILL</code> et <code>SIGSTOP</code> ne sont pas interceptables ; <code>SIGHUP</code>, <code>SIGINT</code> et <code>SIGTERM</code> le sont. <code>fork()</code> hérite des dispositions, <code>execve()</code> remet les handlers au défaut sauf les signaux ignorés.</p>
-<h2 id="14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</h2>
+<h3 id="module-01--detail--14-unités-systemd-et-journalisation">1.4 Unités systemd et journalisation</h3>
 <p>Une unité de service décrit comment lancer un programme, ses dépendances, son utilisateur, ses limites et son isolation. Le mode le plus sûr est un processus <strong>au premier plan</strong> qui écrit sur stdout/stderr : <code>systemd</code> capture ces flux dans <code>journald</code>, redémarre selon <code>Restart=</code> et arrête avec <code>SIGTERM</code>.</p>
 <pre><code class="language-ini">[Unit]
 Description=Exemple de service durci
@@ -404,11 +504,11 @@ journalctl -u mon-app.service -f
 <li><code>systemctl show &lt;unité&gt; -p ExecMainStatus -p Result -p ExecMainCode</code> : résultat normalisé.</li>
 </ol>
 <p>Pour un override local, utilisez <code>systemctl edit &lt;unité&gt;</code> qui crée <code>/etc/systemd/system/&lt;unité&gt;.d/override.conf</code> ; ne modifiez pas les fichiers fournis par le paquet. Après modification, <code>daemon-reload</code> puis <code>restart</code>.</p>
-<h3 id="141-demarrage-redemarrage-et-lecture-du-journal">1.4.1 Démarrage, redémarrage et lecture du journal</h3>
+<h4 id="module-01--detail--141-démarrage-redémarrage-et-lecture-du-journal">1.4.1 Démarrage, redémarrage et lecture du journal</h4>
 <p><code>Type=simple</code> considère le service démarré dès <code>fork()</code>/<code>exec()</code> ; <code>Type=exec</code> attend le chargement de l'exécutable et détecte un chemin invalide ; <code>Type=notify</code> attend <code>READY=1</code> via <code>sd_notify</code> et distingue démarrage et disponibilité. Avec <code>Type=simple</code>, un service qui meurt 50 ms après le lancement peut sembler actif le temps d'un cycle.</p>
 <p><code>Restart=on-failure</code> redémarre sur code non nul, signal ou timeout, pas sur un arrêt propre ; <code>Restart=always</code> redémarre même après <code>systemctl stop</code>. <code>StartLimitIntervalSec=</code> et <code>StartLimitBurst=</code> (5 départs en 10 s par défaut selon la version) amortissent les boucles : au-delà, l'unité passe en <code>failed</code> avec <code>Result=start-limit-hit</code>. <code>systemctl show</code> expose <code>ExecMainStatus</code>, <code>ExecMainCode</code> et <code>Result</code> : un code 1 est une erreur applicative, 137 (<code>128+9</code>) un <code>SIGKILL</code>, 143 (<code>128+15</code>) un <code>SIGTERM</code>. <code>RestartSec=2s</code> évite de saturer CPU et journaux pendant un crash en boucle.</p>
 <p>Journald indexe les entrées par champs (<code>_PID</code>, <code>_COMM</code>, <code>_SYSTEMD_UNIT</code>, <code>_BOOT_ID</code>, <code>PRIORITY</code>, <code>SYSLOG_IDENTIFIER</code>) : <code>_PID=1234</code> retrouve un processus même après redémarrage de l'unité, <code>-b</code> filtre le boot courant. Sans <code>Storage=persistent</code>, le journal volatil dans <code>/run/log/journal</code> disparaît au reboot. Les directives de durcissement ont des effets précis : <code>PrivateTmp=yes</code> monte un <code>/tmp</code> privé par namespace, <code>ProtectSystem=strict</code> remonte le système en lecture seule, <code>NoNewPrivileges=yes</code> pose <code>PR_SET_NO_NEW_PRIVS</code>, <code>MemoryDenyWriteExecute=yes</code> interdit via seccomp les pages écrites et exécutées.</p>
-<h2 id="15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d'un processus</h2>
+<h3 id="module-01--detail--15-tp-1--service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d'un processus</h3>
 <p><strong>Objectif</strong> : créer un service non privilégié, lui donner juste les droits nécessaires, le lancer avec <code>systemd</code>, puis diagnostiquer un échec volontaire.</p>
 <ol>
 <li>Créez l'utilisateur système et l'arborescence :</li>
@@ -462,7 +562,7 @@ cat /proc/$PID/limits
 ps -T -p $PID -o pid,tid,stat,wchan:24,comm
 </code></pre>
 <p><strong>Critères de réussite</strong> : le service démarre sans root, écrit uniquement dans son répertoire autorisé, s'arrête proprement sur <code>SIGTERM</code>, et vous savez expliquer chaque échec avec une preuve issue de <code>journalctl</code> ou <code>/proc</code>. Vous avez identifié au moins une directive d'isolation qui réduit la surface d'attaque sans casser le service.</p>
-<h2 id="16-quiz">1.6 Quiz</h2>
+<h3 id="module-01--detail--16-quiz">1.6 Quiz</h3>
 <ol>
 <li>Pourquoi supprimer un gros fichier peut-il ne pas libérer d'espace disque ? Quelle commande le montre ?</li>
 <li>Quelle différence entre un lien physique et un lien symbolique vis-à-vis des inodes et des permissions ?</li>
@@ -471,18 +571,16 @@ ps -T -p $PID -o pid,tid,stat,wchan:24,comm
 <li>Pourquoi <code>ProtectSystem=strict</code> nécessite-t-il souvent <code>ReadWritePaths=</code> ?</li>
 <li>Quelles commandes utiliseriez-vous pour comprendre pourquoi un service <code>systemd</code> redémarre en boucle ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce qu'un processus garde un descripteur ouvert vers l'inode : les blocs restent alloués jusqu'à la fermeture. `lsof +L1` liste ces fichiers supprimés encore ouverts.
-2. Un lien physique partage le même inode et les mêmes métadonnées ; un lien symbolique est un fichier séparé qui contient un chemin et possède ses propres permissions. Supprimer la cible d'un lien symbolique le casse.
-3. Parce que supprimer ou renommer une entrée dépend des droits sur le répertoire : un utilisateur peut remplacer un fichier légitime par un autre et perturber le service.
-4. Envoyer d'abord `SIGTERM`, attendre un délai raisonnable, vérifier les logs et l'état du processus. `SIGKILL` empêche le nettoyage des fichiers temporaires, verrous, connexions et tampons ; le processus peut de plus rester bloqué en `D` et ignorer le signal.
-5. Parce que `ProtectSystem=strict` monte `/usr`, `/boot`, `/etc` et le reste en lecture seule ; `ReadWritePaths=` rouvre explicitement uniquement les chemins nécessaires, ce qui limite les dégâts en cas de compromission.
-6. `systemctl status`, `journalctl -u <unité> -b`, `systemctl cat`, `systemd-analyze verify`, `systemctl show -p Result -p ExecMainStatus`, puis lecture de `/proc/<MainPID>` et `strace` si le processus meurt trop vite.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce qu'un processus garde un descripteur ouvert vers l'inode : les blocs restent alloués jusqu'à la fermeture. <code>lsof +L1</code> liste ces fichiers supprimés encore ouverts.</li>
+<li>Un lien physique partage le même inode et les mêmes métadonnées ; un lien symbolique est un fichier séparé qui contient un chemin et possède ses propres permissions. Supprimer la cible d'un lien symbolique le casse.</li>
+<li>Parce que supprimer ou renommer une entrée dépend des droits sur le répertoire : un utilisateur peut remplacer un fichier légitime par un autre et perturber le service.</li>
+<li>Envoyer d'abord <code>SIGTERM</code>, attendre un délai raisonnable, vérifier les logs et l'état du processus. <code>SIGKILL</code> empêche le nettoyage des fichiers temporaires, verrous, connexions et tampons ; le processus peut de plus rester bloqué en <code>D</code> et ignorer le signal.</li>
+<li>Parce que <code>ProtectSystem=strict</code> monte <code>/usr</code>, <code>/boot</code>, <code>/etc</code> et le reste en lecture seule ; <code>ReadWritePaths=</code> rouvre explicitement uniquement les chemins nécessaires, ce qui limite les dégâts en cas de compromission.</li>
+<li><code>systemctl status</code>, <code>journalctl -u &lt;unité&gt; -b</code>, <code>systemctl cat</code>, <code>systemd-analyze verify</code>, <code>systemctl show -p Result -p ExecMainStatus</code>, puis lecture de <code>/proc/&lt;MainPID&gt;</code> et <code>strace</code> si le processus meurt trop vite.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -490,8 +588,8 @@ ps -T -p $PID -o pid,tid,stat,wchan:24,comm
 <li><strong>Les privilèges se réduisent</strong> avec <code>systemd</code>, utilisateur dédié, capabilities et chemins en lecture seule ; testez avec <code>systemd-analyze security</code>.</li>
 <li><strong><code>systemd</code> + <code>journald</code></strong> donnent l'état, le code de sortie et les logs ; diagnostiquez avant de redémarrer en boucle.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Privilèges, capabilities, namespaces et isolation →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Privilèges, capabilities, namespaces et isolation →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -1,5 +1,93 @@
 # Module 6 : OPA Gatekeeper pour Kubernetes
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Gatekeeper est un contrôleur d'admission Kubernetes qui évalue des politiques OPA. Il ajoute à OPA les objets personnalisés (`ConstraintTemplate`, `Constraint`), un webhook d'admission, une boucle d'audit et un reporting d'état. Pour les équipes qui utilisent déjà Rego pour Terraform, il permet de réutiliser le même langage de politique à l'entrée du cluster.
+
+## 2. L'intuition
+
+> **À retenir** : Gatekeeper est un webhook d'admission OPA avec audit et reporting. Le modèle définit le type et le Rego, la contrainte fixe le périmètre, les paramètres et l'action. Sans contrainte, rien ne s'applique. Déployez en `dryrun`, puis `warn`, puis `deny`. Lisez `totalViolations` plutôt que la liste tronquée à 20, gérez les exemptions avec parcimonie et choisissez `failurePolicy` selon la criticité et la disponibilité voulue.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : OPA Gatekeeper pour Kubernetes](assets/parcours/06-gatekeeper.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 Architecture et cycle de vie d'une politique**
+- **6.2 Audit, enforcement et exploitation**
+- **6.3 Écrire des politiques testables et les exploiter**
+
+## 4. Le mécanisme réel
+
+### 6.1 Architecture et cycle de vie d'une politique
+
+Le fonctionnement est cyclique. Lors d'une création ou d'une mise à jour, l'API server envoie une `AdmissionReview` au webhook d'admission de Gatekeeper. Celui-ci identifie les contraintes applicables, évalue le Rego du modèle avec l'objet proposé, les paramètres et le namespace, puis répond : autorisation, refus ou avertissement. En parallèle, un contrôleur d'audit parcourt périodiquement les objets existants et remplit le statut des contraintes. L'audit ne bloque personne : il révèle l'écart entre l'existant et la politique.
+
+Deux objets sont essentiels. Le **ConstraintTemplate** définit un type de contrainte, le schéma de ses paramètres et le code Rego. La **Constraint** est une instance paramétrée de ce type, avec un périmètre `match` et une action `enforcementAction`. Le modèle seul n'applique rien : sans contrainte, aucune évaluation n'a lieu. C'est une erreur fréquente de déployer dix modèles et de croire le cluster protégé alors qu'aucune contrainte n'est instanciée. Le schéma OpenAPI du modèle permet à l'API server de rejeter une contrainte mal formée, ce qui évite les erreurs silencieuses.
+
+Depuis Gatekeeper 3.19, Rego v1 est disponible de façon optionnelle via `targets[].code[].source.version: "v1"`. Le champ historique `rego:` attend du Rego v0 : ne mélangez pas les deux syntaxes. Dans le bloc v1, on n'écrit pas `import rego.v1`. La règle produit des violations avec `violation contains {"msg": msg} if ...`. Le template de labels obligatoires parcourt `input.parameters.labels` et vérifie la présence de chaque label dans `input.review.object.metadata.labels`. Le template de registres autorisés parcourt les conteneurs d'un Deployment, vérifie que l'image commence par un préfixe autorisé et refuse `:latest`. Pensez à couvrir `initContainers`, `ephemeralContainers` et les pods nus : une politique limitée aux conteneurs principaux laisse des angles morts.
+
+La contrainte associée fixe le périmètre. `match.kinds` cible par exemple les Deployments du groupe `apps`, `match.namespaces` ou `excludedNamespaces` désignent les namespaces concernés, et `parameters` alimente le modèle. Une contrainte ne supprime pas les objets déjà présents non conformes ; l'audit les signale. Elle n'intercepte que les créations et mises à jour passant par l'API server. Les objets créés hors admission (static pods, écritures directes dans etcd, sous-ressources) échappent au webhook. Gatekeeper valide et audite, mais ne mute pas et ne génère pas de ressources : pour ajouter un label ou créer un ConfigMap, il faut un autre outil, comme Kyverno.
+
+### 6.2 Audit, enforcement et exploitation
+
+L'audit produit un statut lisible sur chaque contrainte. `status.violations` liste les violations de la dernière passe avec leur action, leur type, leur nom, leur namespace et leur message. Cette liste est bornée par `--constraint-violations-limit`, 20 par défaut : si 37 ressources violent la règle, la liste peut n'en montrer que 20, mais `status.totalViolations` donne le total. `status.auditTimestamp` indique la dernière passe, même sans violation. L'intervalle d'audit est `--audit-interval`, 60 secondes par défaut ; un audit plus fréquent coûte du CPU et des appels API. `status.byPod` montre l'état de chaque pod Gatekeeper : un pod en erreur ou une contrainte non appliquée doit déclencher une alerte.
+
+Le déploiement progressif évite les blocages massifs. Une politique passée directement en `deny` en production peut bloquer des déploiements légitimes et pousser les équipes à demander des exemptions larges. On déploie d'abord en `dryrun` : la contrainte existe, l'audit remplit le statut, mais l'admission n'est pas bloquée. On analyse les violations, on corrige les manifestes et les paramètres, puis on passe en `warn`, où l'admission renvoie un avertissement visible dans `kubectl` et les outils de CI sans bloquer. Enfin, on passe en `deny` lorsque les équipes sont prêtes, avec une procédure d'urgence documentée. Les constats en `warn` ne doivent pas être comptés comme des contrôles bloquants dans un rapport de conformité.
+
+Les exemptions sont un point sensible. `excludedNamespaces` exempte des namespaces nommés pour une contrainte : utilisez des noms explicites plutôt que des jokers larges. Le label `admission.gatekeeper.sh/ignore` permet, selon la configuration d'exemption de l'installation, d'ignorer un namespace ; il faut limiter fortement qui peut poser ce label, car un tenant capable de s'auto-exempter contourne toute la politique. Une ressource globale `Config` permet des exemptions plus larges, réservées aux namespaces système et revues à chaque montée de version. Chaque exception doit avoir un propriétaire, une justification et une date de revue.
+
+La politique d'échec du webhook, `failurePolicy`, décide de ce qui se passe si Gatekeeper est indisponible. En `Fail`, les créations et mises à jour concernées sont bloquées : le contrôle est protégé, mais un incident de disponibilité peut bloquer la production. En `Ignore`, les requêtes passent sans contrôle : la disponibilité est préservée au prix d'un trou de sécurité. On choisit selon la criticité, on surveille la disponibilité, on prévoit plusieurs réplicas et un budget d'interruption. Un exemple chiffré : un cluster reçoit 300 créations ou mises à jour par heure ; un webhook en `Fail` tombé pendant 10 minutes bloque environ 50 opérations. Ce chiffre doit être connu et accepté, ou compensé par une procédure d'urgence.
+
+### 6.3 Écrire des politiques testables et les exploiter
+
+Une bonne politique Gatekeeper sépare les contrôles critiques des conventions. Les images, les privilèges et l'exposition réseau sont critiques ; les labels et les annotations sont souvent des conventions. On versionne les modèles et les contraintes dans Git, avec revue par l'équipe sécurité, et on teste chaque changement avec `gator` hors cluster avant de le déployer. Le CLI `gator` permet d'évaluer des modèles, des contraintes et des ressources dans un cluster de test ou localement selon la version ; vérifiez les sous-commandes disponibles. Testez aussi un vrai cluster jetable pour vérifier le comportement du webhook, de `failurePolicy` et de l'audit.
+
+Un modèle utile reste paramétrable sans être réécrit. Le template de labels obligatoires reçoit la liste des labels dans `input.parameters.labels` : la même définition sert au namespace de développement avec deux labels et à la production avec quatre. Le périmètre `match` et les exclusions vivent dans la contrainte, pas dans le Rego. Pour vérifier le comportement hors cluster, on prépare des objets YAML valides et invalides, puis on exécute `gator` avec le modèle, la contrainte et la ressource ; on teste aussi le cas d'une mise à jour et le cas d'une ressource cluster-scoped. Un modèle qui ne fonctionne que sur un exemple unique et ne gère pas les paramètres finit par être dupliqué en dizaines de contraintes divergentes.
+
+Les messages doivent être précis. Un modèle qui refuse un label manquant doit indiquer quel label et quelle ressource. Un modèle qui refuse une image doit afficher l'image fautive et les préfixes autorisés. Les messages sont lus par des humains dans `kubectl`, dans les pipelines et dans les tickets ; un message trop vague provoque des contournements. On prévoit aussi des métriques et des alertes : nombre de violations par contrainte, latence du webhook, erreurs d'audit, pods non prêts. L'audit est une photo périodique, pas une garantie temps réel : pour les preuves, on exporte régulièrement les statuts vers un stockage immuable ou un SIEM, sinon un rapport écrasé ne survit pas à un audit.
+
+Les limites de Gatekeeper doivent être connues. Il ne voit pas les ressources cloud, il ne couvre pas les objets créés hors API, il ne mute pas, et il dépend de la disponibilité du webhook. Il ne remplace donc pas les politiques sur le plan Terraform ni les garde-fous d'organisation cloud. Dans une architecture de défense en profondeur, il contrôle l'admission Kubernetes, tandis que Conftest/OPA contrôle le plan Terraform et que les politiques d'organisation cloud limitent les API autorisées. Les rapports et exceptions sont revus périodiquement : une politique obsolète doit être retirée, pas laissée en place « au cas où ».
+
+Le TP 5 déroule le cycle complet sur un cluster kind : politiques de labels et d'images, refus effectif, audit de l'existant, exemption et nettoyage. On y apprend à lire les violations, à basculer une contrainte de `dryrun` à `deny`, à vérifier qu'un objet existant non conforme apparaît dans l'audit et à contrôler qu'une exemption ne s'étend pas au-delà de ce qui est justifié. À la fin, on supprime le cluster pour ne pas laisser traîner des ressources.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le modèle Gatekeeper : webhook d'admission, `ConstraintTemplate`, `Constraint`, audit et statut.
+- Écrire des templates Rego v1 modernes (Gatekeeper ≥ 3.19) et les instancier avec des paramètres et un périmètre.
+- Choisir `deny`, `warn` ou `dryrun`, lire les violations d'audit et gérer les exemptions sans créer de trou durable.
+- Connaître les limites de Gatekeeper et le comparer à Kyverno.
+- Réaliser le TP 5 : cluster kind, politiques de labels et d'images, refus, audit de l'existant, exemption et nettoyage.
+
+**Mise en pratique guidée**
+
+- **6.3 TP 5 : Gatekeeper : labels, images, audit et exemption** — installer Gatekeeper dans un cluster kind, appliquer deux politiques, vérifier le refus d'admission, auditer un Deployment préexistant non conforme, tester une exemption et nettoyer.
+  - Étapes : Étape 1 : Cluster et installation · Étape 2 : Appliquer templates et contraintes · Étape 3 : Audit de l'existant · Étape 4 : Admission, refus, exemption
+
+## 6. La vérification
+
+1. Quelle est la différence entre un `ConstraintTemplate` et une `Constraint` ? Que se passe-t-il si l'on crée une contrainte sans template ?
+2. Pourquoi le champ legacy `rego:` ne comprend-il pas `violation contains ... if` ? Comment activer Rego v1 dans un template ?
+3. Un auditeur demande la liste complète des violations. Pourquoi `status.violations` peut-il être incomplet et quels champs utiliser ?
+4. Quels sont les risques de `failurePolicy: Ignore` et de `enforcementAction: warn` pour un contrôle de sécurité ?
+5. Comment un tenant pourrait-il contourner toutes les politiques Gatekeeper via un namespace, et comment réduisez-vous ce risque ?
+
+<details><summary>Réponses</summary>
+
+1. Le `ConstraintTemplate` définit le type de contrainte, le schéma de paramètres et le code Rego ; il crée un CRD. La `Constraint` est une instance de ce type, avec un nom, un périmètre `match` et des paramètres ; c'est elle qui déclenche l'évaluation pour les objets correspondants. Sans template installé, le kind de contrainte n'existe pas et l'API server rejette la création ; un template seul, sans contrainte, n'applique rien.
+2. Parce que le champ `rego:` historique charge du Rego v0, où la syntaxe est `violation[{"msg": msg}] { ... }` sans `if` ni `contains`. Pour utiliser Rego v1, placez le code sous `targets[].code[]` avec `engine: Rego` et `source.version: "v1"` (Gatekeeper 3.19+), puis utilisez `violation contains {"msg": msg} if { ... }` sans `import rego.v1`.
+3. Parce que la liste `status.violations` est tronquée par `--constraint-violations-limit` (20 par défaut) et ne représente que la dernière passe d'audit. Utilisez `status.totalViolations` pour le total de la passe, `status.auditTimestamp` pour la fraîcheur, et exportez les statuts périodiquement vers un stockage d'audit ; pour une vision temps réel, combinez avec les décisions d'admission et les métriques. Ne prenez pas une liste tronquée pour un inventaire exhaustif.
+4. `failurePolicy: Ignore` laisse passer les requêtes si Gatekeeper est indisponible : un incident sur le contrôleur peut ouvrir temporairement l'admission. `enforcementAction: warn` autorise les objets non conformes en émettant seulement un avertissement : les violations ne sont pas bloquées et peuvent s'accumuler. Pour un contrôle critique, utilisez `deny` avec un webhook résilient (plusieurs réplicas, PDB, surveillance) et une procédure d'urgence ; pour le rollout, utilisez `dryrun`/`warn` de façon temporaire et suivie.
+5. En posant le label `admission.gatekeeper.sh/ignore` sur son namespace, si celui-ci est autorisé par la configuration (`--exempt-namespace`) et si le tenant a les droits de modifier le namespace ; ou en obtenant une entrée dans `excludedNamespaces` ou dans la `Config` globale. Réduisez le risque par RBAC strict sur les namespaces et les contraintes, revue des exemptions, audit des changements de labels, absence de wildcard, et surveillance des contraintes désactivées ou des namespaces ignorés.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le modèle Gatekeeper : webhook d'admission, `ConstraintTemplate`, `Constraint`, audit et statut.
@@ -416,3 +504,4 @@ kind delete cluster --name tp5
 5. En posant le label `admission.gatekeeper.sh/ignore` sur son namespace, si celui-ci est autorisé par la configuration (`--exempt-namespace`) et si le tenant a les droits de modifier le namespace ; ou en obtenant une entrée dans `excludedNamespaces` ou dans la `Config` globale. Réduisez le risque par RBAC strict sur les namespaces et les contraintes, revue des exemptions, audit des changements de labels, absence de wildcard, et surveillance des contraintes désactivées ou des namespaces ignorés.
 
 </details>
+<!-- DETAIL:FIN -->

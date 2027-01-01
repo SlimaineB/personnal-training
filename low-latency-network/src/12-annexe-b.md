@@ -1,5 +1,30 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Matériel et firmware** - [ ] Modèle CPU, sockets, cœurs/threads, SMT, microcode, topologie NUMA.
+- [ ] NIC : modèle, firmware, pilote, génération PCIe, slot, nœud NUMA.
+- [ ] Mémoire : canaux peuplés, vitesse, ECC, quantité, alignement.
+- [ ] BIOS/UEFI : profil performance, C-states, turbo, VT-d/IOMMU, Secure Boot.
+- [ ] Switches : modèle, firmware, buffers, QoS, PTP transparent clock.
+- [ ] Alimentation et refroidissement : redondance, température, throttling.
+
+## Parcours du chapitre
+
+- B.1 Audit d'un serveur réseau à faible latence
+- B.2 Checklist de déploiement
+- B.3 Runbook d'incident « latence réseau »
+- B.4 Modèle de rapport de mesure
+- B.5 Checklist sécurité et isolation
+- B.6 Checklist capacité et benchmark
+- B.7 Checklist capture et diagnostic
+- B.8 Checklist go-live et migration
+- B.9 Matrice de diagnostic rapide
+- B.10 Modèle de post-mortem
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Audit d'un serveur réseau à faible latence
 
 **Matériel et firmware**
@@ -169,3 +194,4 @@ Risques résiduels et suivi :
 ```
 
 Un post-mortem doit être relu par les participants et par une personne extérieure au projet. Les actions sont suivies dans un registre unique avec un statut ; une action non testée n'est pas close. Liez chaque action à une modification du runbook, de la conception, des tests ou de la supervision.
+<!-- DETAIL:FIN -->

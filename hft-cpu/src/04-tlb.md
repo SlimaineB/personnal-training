@@ -1,5 +1,128 @@
 # Module 4 : TLB, pagination et huge pages
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un programme manipule des adresses virtuelles ; avant chaque accès, le processeur doit les traduire en adresses physiques. Cette indirection garantit l'isolation entre processus, les protections mémoire et le partage de pages, mais elle a un coût matériel. Le **TLB** (*Translation Lookaside Buffer*) est le cache des traductions récentes ; quand il manque, le **page walker** parcourt les tables de pages, et ce parcours s'ajoute en série à l'accès à la donnée. Sur un parcours aléatoire de plusieurs centaines de mégaoctets, les TLB misses peuvent dominer la latence. Ce chapitre décrit la mécanique, les ordres de grandeur et les compromis entre pages de 4 Kio, 2 Mio et 1 Gio.
+
+## 2. L'intuition
+
+> **À retenir** : la traduction d'adresse est un cache à part entière ; un TLB miss sur des tables froides peut coûter des centaines de cycles et se cumule avec le cache miss ; la portée dépend du nombre d'entrées et de la taille de page ; les pages géantes aident surtout les accès aléatoires sur de grandes structures ; pré-toucher, pré-mapper et éviter les modifications de mapping protègent la queue de latence ; et toute configuration THP/HugeTLB se mesure avec son lot de risques de compaction, de fragmentation et de shootdowns.
+
+## 3. La construction mentale
+
+![Traduction d'adresse, TLB, page walk et pages géantes](assets/diagrams/tlb-pagination.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 Pourquoi la pagination coûte**
+- **5.2 TLB miss, page walk et shootdowns**
+- **5.3 Pages géantes : THP, hugetlbfs et 1 Gio**
+- **5.4 Diagnostic, mesure et méthode**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:tlb-pages-geantes -->
+
+### 5.1 Pourquoi la pagination coûte
+
+Les tables de pages forment un arbre en mémoire qui associe chaque page virtuelle à une page physique et à un ensemble de droits. Sur x86-64 classique, une adresse virtuelle de 48 bits utiles se décompose en quatre indices de 9 bits (**PML4/PGD**, **PUD**, **PMD**, **PTE**) et un offset de 12 bits pour une page de 4 Kio. Chaque table contient 512 entrées de 8 octets, soit exactement 4 Kio. Le registre `CR3` pointe vers la racine PML4 du processus courant. En mode **LA57** (5 niveaux), un niveau PML5 est ajouté au-dessus, ce qui allonge un page walk en cas de TLB miss.
+
+Sans TLB, un accès à une page de 4 Kio nécessiterait quatre lectures de tables (chaque adresse de table suivante dépend de l'entrée précédente) plus la lecture de la donnée : jusqu'à cinq accès mémoire en série. Si les tables sont en DRAM à 100 ns, cela fait environ 400 ns de page walk plus 100 ns pour la donnée, soit 500 ns ou 1 500 cycles à 3 GHz pour un seul accès. C'est pour cela que le TLB existe et qu'un TLB miss sur des tables froides peut coûter plus cher qu'un cache miss ordinaire.
+
+Décodons une adresse concrète, `0x00007f2a3c4d5e6f`. Les formules sont `(adresse >> 39) & 0x1ff` pour PML4, `(adresse >> 30) & 0x1ff` pour PUD, `(adresse >> 21) & 0x1ff` pour PMD, `(adresse >> 12) & 0x1ff` pour PTE et `adresse & 0xfff` pour l'offset. On obtient les indices PML4 = 254, PUD = 168, PMD = 482, PTE = 213 et un offset de `0xe6f` (3 695). Le parcours se lit : entrée 254 de la table racine → table PUD, entrée 168 → table PMD, entrée 482 → table PT, entrée 213 → cadre physique de la page, puis ajout de l'offset. Pour une page de 2 Mio, l'entrée PMD porte le bit `PS` et l'offset est sur 21 bits, soit `0x4d5e6f` : le PTE n'est pas lu. Pour une page de 1 Gio, l'entrée PUD est une feuille et l'offset porte sur 30 bits. Le page walk s'arrête donc un ou deux niveaux plus tôt, et une seule entrée TLB couvre 2 Mio ou 1 Gio.
+
+Le **TLB** est lui-même hiérarchisé : un **L1 dTLB** de quelques dizaines d'entrées, très rapide, et un **STLB** (second-level TLB) de l'ordre de 1 500 à 2 000 entrées partagées entre chargements et stockages. Les CPU modernes ajoutent des *paging-structure caches* qui mémorisent les entrées intermédiaires (PML4, PUD, PMD) afin qu'un miss de TLB ne reparte pas toujours de la racine. La **portée du TLB** (*TLB reach*) est le produit du nombre d'entrées par la taille de page : avec 2 000 entrées de 4 Kio, on couvre environ 8 Mio ; avec des pages de 2 Mio, on couvre environ 4 Gio ; avec des pages de 1 Gio, plusieurs téraoctets (pour un petit nombre d'entrées dédiées aux grosses pages). Attention : ces valeurs sont des ordres de grandeur, les entrées disponibles par taille de page varient fortement selon Intel, AMD et la génération.
+
+### 5.2 TLB miss, page walk et shootdowns
+
+Quand une traduction manque, le matériel consulte d'abord les caches de structures de pages, puis lance le **page walker**. Le coût dépend de la localité des tables : quelques dizaines de cycles si elles sont chaudes en L1/L2, plusieurs dizaines à une centaine si elles sont en LLC, plusieurs centaines si elles sont en DRAM. Sur un accès aléatoire, ce coût s'ajoute à celui du cache miss sur la donnée : d'abord il faut connaître l'adresse physique, ensuite il faut aller chercher la donnée. Un buffer de 1 Gio en pages de 4 Kio contient 262 144 pages ; aucun TLB ne peut le couvrir, donc un parcours aléatoire paie un page walk presque à chaque pas. À l'inverse, un accès séquentiel bénéficie du préfetcheur de TLB et peut sembler insensible au phénomène : c'est pourquoi un benchmark séquentiel ne prouve rien sur le comportement en production.
+
+Un **défaut de page** (*page fault*) est différent d'un TLB miss : il survient quand la page n'est pas mappée ou pas résidente. Le noyau résout le défaut, allouer un cadre physique pour une page anonyme, lire une page de fichier, copier une page en **COW** (*Copy-On-Write*) après un `fork`, puis l'instruction fautive est rejouée. Un défaut est **mineur** si la page est déjà en mémoire (page cache, page zéro, COW) et **majeur** s'il faut lire le stockage. Sur un chemin critique, tout défaut de page est une perturbation : sa résolution coûte au minimum des microsecondes, souvent davantage, et elle peut déclencher des allocations ou de la compaction. D'où les pré-touchers, les pools persistants et les mappings préétablis.
+
+Les **TLB shootdowns** sont une autre source de pics. Modifier un mapping utilisé par d'autres cœurs (`munmap`, `mprotect`, `mremap`, `madvise(MADV_DONTNEED)`, changement de protection) oblige le noyau à invalider les traductions correspondantes sur tous les cœurs qui partagent ce `mm`. Il envoie des **IPI** (*Inter-Processor Interrupts*) : les cœurs cibles sont interrompus, exécutent un court gestionnaire, invalident et acquittent, puis reprennent. Même un cœur « isolé » reçoit ces IPI : l'isolation de l'ordonnanceur n'empêche pas les interruptions de cohérence. Un allocateur qui rend de grandes zones au système ou un `fork` dans un autre thread peut déclencher des rafales de shootdowns corrélées sur tous les threads. En HFT, on pré-mappe, on pré-touche, on garde les pools vivants et on évite les opérations de mappage pendant l'exécution critique ; on peut aussi séparer les composants qui modifient fréquemment leurs mappings dans d'autres processus.
+
+Le **PCID** (*Process-Context Identifier*) permet au TLB de conserver les traductions de plusieurs processus et d'éviter un vidage complet à chaque changement de contexte ; **INVPCID** permet des invalidations ciblées. C'est une des raisons pour lesquelles les mitigations de type KPTI coûtent moins cher sur les processeurs modernes que sur les premiers. Vérifiez la présence de `pcid` dans `/proc/cpuinfo` et l'état des mitigations dans `/sys/devices/system/cpu/vulnerabilities/`.
+
+### 5.3 Pages géantes : THP, hugetlbfs et 1 Gio
+
+Linux propose deux familles de pages géantes. Les **THP** (*Transparent Huge Pages*) laissent le noyau regrouper automatiquement des pages de 4 Kio en blocs de 2 Mio. Le mode global se lit dans `/sys/kernel/mm/transparent_hugepage/enabled` : `always` (allocation transparente, thread `khugepaged` qui replie les régions existantes), `madvise` (seules les zones marquées `MADV_HUGEPAGE` sont éligibles) ou `never`. Le réglage de **défragmentation** (`defrag`) contrôle les tentatives de **compaction** pour créer des blocs contigus ; l'option `defer` limite les compactations synchrones mais laisse `khugepaged` agir en arrière-plan. Les THP sont pratiques, mais elles introduisent de la variabilité : une allocation de 2 Mio peut déclencher une compaction et bloquer, et `khugepaged` peut provoquer des pauses aléatoires. Un système HFT préfère souvent `madvise` avec des zones explicitement marquées et pré-touchées, ou `never` si les pages géantes sont gérées manuellement.
+
+Les pages **HugeTLB / hugetlbfs** sont réservées explicitement dans un pool noyau (`vm.nr_hugepages`, `HugePages_Total` et `HugePages_Free` dans `/proc/meminfo`, `HugePages_Free` par nœud dans `numactl -H`). On les mappe via `mmap(..., MAP_HUGETLB | MAP_HUGE_2MB)` ou via un montage `hugetlbfs`. Avantages : pas de compaction à la demande, pages préexistantes, placement NUMA contrôlable, latence plus prévisible. Inconvénients : dimensionnement statique, risque d'épuisement du pool, gestion manuelle, fragmentation si le pool est mal réparti entre nœuds. Les pages de **1 Gio** (`MAP_HUGE_1GB`) exigent un support matériel (`pdpe1gb` dans les flags CPU) et une réservation très tôt au démarrage, car obtenir un bloc contigu d'un gigaoctet après une longue uptime est difficile.
+
+Le choix dépend du motif d'accès. Sur un accès purement séquentiel déjà bien préfetcheur, une page géante n'apporte presque rien ; sur des accès aléatoires dans des structures de plusieurs centaines de mégaoctets, elle réduit fortement les TLB misses et les page walks. Elle ne remplace ni un pré-toucher, ni un `mlock`, ni un placement NUMA correct, et elle peut augmenter le coût de certaines opérations (allocation, fork, comptabilité mémoire). Mesurez avec et sans, sur votre motif réel, en regardant à la fois la latence médiane, la queue et la consommation mémoire.
+
+### 5.4 Diagnostic, mesure et méthode
+
+Les sources d'information sont réparties entre le noyau et `perf`. `/proc/<pid>/smaps_rollup` résume les tailles résidentes, les pages anonymes et les éventuelles pages géantes d'un processus ; `/proc/<pid>/numa_maps` détaille par VMA la politique et le nombre de pages par nœud ; `/proc/meminfo` montre `AnonHugePages`, `ShmemHugePages`, `HugePages_Total/Free`. `/proc/vmstat` expose `thp_fault_alloc`, `thp_collapse_alloc`, `compact_stall`, `compact_fail` ; une valeur élevée de `compact_stall` signale des allocations qui attendent une compaction. Côté compteurs matériels, `dTLB-loads`, `dTLB-load-misses`, `dTLB-store-misses`, `page-faults` et `dtlb_load_misses.walk_active` (selon CPU) orientent le diagnostic.
+
+```bash
+grep -E 'AnonHugePages|HugePages|Hugepagesize' /proc/meminfo
+cat /sys/kernel/mm/transparent_hugepage/enabled
+cat /sys/kernel/mm/transparent_hugepage/defrag
+cat /proc/<pid>/smaps_rollup | grep -E 'VmRSS|AnonHuge|Hugetlb'
+perf stat -e dTLB-loads,dTLB-load-misses,page-faults,\
+stalled-cycles-backend taskset -c 4 ./bench
+```
+
+Méthode en quatre étapes : (1) identifier le motif, taille de travail, accès aléatoire ou séquentiel, partage entre threads ; (2) mesurer `dTLB-load-misses` et `page-faults` en régime établi, après warm-up ; (3) corriger d'abord les défauts et le placement (pré-toucher, pools, NUMA), puis tester les pages géantes avec la même charge ; (4) vérifier que le gain se voit dans le temps par événement et dans la queue, pas seulement dans un compteur. Le TP 3 compare précisément les régimes 4 Kio, 2 Mio et 1 Gio.
+
+Pièges fréquents : confondre TLB miss et page fault ; croire qu'une page géante supprime les défauts ou accélère un balayage séquentiel ; activer `always` sur une machine chargée et découvrir des pauses de compaction ; oublier de dimensionner le pool HugeTLB par nœud NUMA ; utiliser `madvise` sur une zone non alignée ou déjà peuplée ; mesurer sans warm-up et attribuer au TLB le coût des premiers défauts ; ou déclencher des shootdowns avec des `munmap`/`madvise` répétés dans un autre thread du même processus. Enfin, gardez à l'esprit que les entrées TLB et les paging-structure caches sont des caches : un changement de processus, un `fork` ou une saturation de la LLC par un autre thread peut les faire évincer, ce qui réintroduit des page walks sans qu'aucun paramètre n'ait changé.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décrire la traduction d'adresse virtuelle → physique sur x86-64 : niveaux de tables, rôles de chaque niveau, rôle du TLB et du *page walker*.
+- Calculer et interpréter la portée du TLB (*TLB reach*) et les coûts d'un TLB miss.
+- Choisir entre pages de 4 Ko, 2 Mo (THP ou hugetlbfs) et 1 Go selon l'usage, mesurer leur effet.
+- Éviter les pièges : compaction/khugepaged, fragmentation, épuisement du pool, shootdowns TLB, fork/COW, politiques NUMA.
+- Diagnostiquer un coût de pagination avec `perf` et `smaps_rollup`.
+
+**Mise en pratique guidée**
+
+- **4.6 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go** — mesurer l'effet des pages géantes sur un parcours aléatoire en mémoire, puis vérifier la répartition NUMA.
+  - Étapes : Programme complet prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi un TLB miss sur un gros parcours aléatoire coûte-t-il plus qu'un simple accès cache manqué ?
+2. Qu'est-ce qu'un TLB shootdown et comment un HFT peut-il en provoquer involontairement ?
+3. Quelle est la différence pratique entre THP et hugetlbfs en termes de latence et de prévisibilité ?
+4. Pourquoi une page géante allouée sur le mauvais nœud NUMA peut-elle être contre-productive ?
+5. Que fait `MADV_COLLAPSE` et pourquoi ne faut-il pas l'appeler sur le chemin critique ?
+6. Comment vérifier qu'une région utilise réellement des pages géantes ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'avant de charger la donnée, le CPU doit parcourir les niveaux de tables de pages pour retrouver la traduction :
+    - Si les tables ne sont pas en cache, ces accès s'ajoutent en série au chargement de la donnée.
+
+2. Une invalidation de traduction sur tous les cœurs (IPI) déclenchée par une modification de tables de pages (`munmap`, `mprotect`, `mremap`, changement de mapping)
+    - Elle peut venir d'allocations/libérations, de forks, de protections modifiées ou d'appels `madvise`/`mprotect` dans le hot path.
+
+3. THP est automatique/transparent mais peut dépendre de la compaction, de khugepaged et de la fragmentation, ce qui crée de la variabilité :
+    - Hugetlbfs utilise un pool pré-réservé, plus déterministe mais à dimensionner et à gérer (épuisement, NUMA, overcommit).
+
+4. Parce que la page géante ne réduit pas la latence NUMA : un accès distant sur une page de 2 Mo reste distant, avec en plus une granularité de migration/allocation grossière et un risque de monopoliser de la mémoire distante.
+
+5. Il demande au noyau de replier immédiatement une région en huge page, ce qui peut coûter cher (copie, compaction) :
+    - À faire au démarrage ou hors chemin critique.
+
+6. En lisant `smaps_rollup` (`AnonHugePages`, `HugetlbPages`), `/proc/meminfo`, les compteurs `perf` de TLB/page walks et les statistiques `vmstat` (`thp_*`).
+
+
+> **À retenir**
+> - Le TLB est un cache de traductions ; sa portée en 4 Ko est petite (quelques Mo), d'où l'intérêt des **pages de 2 Mo et 1 Go**.
+> - Un **TLB miss** ajoute un page walk en série, potentiellement des centaines de cycles ; un **shootdown** ajoute des IPI sur d'autres cœurs.
+> - **Pré-réservez, pré-touchez, mlockez** ; évitez les changements de mapping et les cycles allocation/libération sur le hot path.
+> - **Mesurez** avec `perf` et `smaps_rollup` : le nom des compteurs et les tailles de TLB varient selon le CPU.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décrire la traduction d'adresse virtuelle → physique sur x86-64 : niveaux de tables, rôles de chaque niveau, rôle du TLB et du *page walker*.
@@ -424,3 +547,4 @@ Sur une machine où THP est disponible, `thp` réduit généralement les `dTLB-l
 > - Un **TLB miss** ajoute un page walk en série, potentiellement des centaines de cycles ; un **shootdown** ajoute des IPI sur d'autres cœurs.
 > - **Pré-réservez, pré-touchez, mlockez** ; évitez les changements de mapping et les cycles allocation/libération sur le hot path.
 > - **Mesurez** avec `perf` et `smaps_rollup` : le nom des compteurs et les tailles de TLB varient selon le CPU.
+<!-- DETAIL:FIN -->

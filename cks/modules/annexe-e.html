@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Annexe E : Corrigés des TP et de l&#x27;examen blanc | CKS : Kubernetes Security Specialist">
 <meta name="twitter:description" content="Annexe E : Corrigés des TP et de l&#x27;examen blanc (CKS : Kubernetes Security Specialist) : Les corrigés proposent une démarche et des commandes…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe E : Corrigés des TP et de l'examen blanc", "description": "Annexe E : Corrigés des TP et de l'examen blanc (CKS : Kubernetes Security Specialist) : Les corrigés proposent une démarche et des commandes…", "url": "https://slimaineb.github.io/personnal-training/cks/modules/annexe-e.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/annexe-e.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Annexe E : Corrigés des TP et de l'examen blanc", "item": "https://slimaineb.github.io/personnal-training/cks/modules/annexe-e.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,155 +46,143 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : CKS, mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
-<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
-<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Cluster Setup</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
-<li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
-<li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
-<li><a href="module-01.html#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
-<li><a href="module-01.html#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
-<li><a href="module-01.html#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
-<li><a href="module-01.html#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
-<li><a href="module-01.html#18-tp-1-socle-securise">1.8 TP 1 : Socle sécurisé</a></li>
-<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Cluster Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
-<li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
-<li><a href="module-02.html#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
-<li><a href="module-02.html#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 : Durcir les identités et l&#x27;API</a></li>
-<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : System Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
-<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
-<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
-<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
-<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
-<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 : Durcir les nœuds et les Pods</a></li>
-<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
-<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
-<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
-<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
-<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
-<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 : Charges compromises et isolation</a></li>
-<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
-<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
-<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
-<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
-<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
-<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 : Chaîne logistique de bout en bout</a></li>
-<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
-<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
-<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
-<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
-<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 : Détecter et répondre</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKS</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 : Questions courtes (20 points, 2 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 : Exercices pratiques (60 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 : Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
-<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle : Namespace et Pod durcis</a></li>
-<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle : RBAC minimal</a></li>
-<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle : NetworkPolicy deny par défaut et DNS</a></li>
-<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle : Politique d&#x27;audit</a></li>
-<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle : Kyverno : digest, registre, signature</a></li>
-<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle : Falco : règle personnalisée</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-securite">Kubernetes : sécurité</a></li>
-<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
-<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
-<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
-<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
-<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
-<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
-<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
-<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
-<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
-<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
-<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 : Socle sécurisé</a></li>
-<li><a href="#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 : Identités et API</a></li>
-<li><a href="#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</a></li>
-<li><a href="#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</a></li>
-<li><a href="#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</a></li>
-<li><a href="#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 : Détecter et répondre</a></li>
-<li><a href="#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E : Corrigés des TP et de l&#x27;examen blanc</span></p>
-<h1 id="annexe-e-corriges-des-tp-et-de-lexamen-blanc">Annexe E : Corrigés des TP et de l'examen blanc</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 : Socle sécurisé</a></li>
-<li><a href="#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 : Identités et API</a></li>
-<li><a href="#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</a></li>
-<li><a href="#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</a></li>
-<li><a href="#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</a></li>
-<li><a href="#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 : Détecter et répondre</a></li>
-<li><a href="#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li></ul></details>
-<p>Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification.</p>
-<h2 id="e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 : Socle sécurisé</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E : Corrigés des TP et de l&#x27;examen blanc</span></p>
+    <h1>Annexe E : Corrigés des TP et de l&#x27;examen blanc</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="annexe-e--en-bref">En bref</h2>
+<p>Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification. - <strong>NetworkPolicy</strong> : créer <code>default-deny</code> (Ingress + Egress), puis une politique DNS autorisant UDP/TCP 53 vers les Pods <code>kube-dns</code> de <code>kube-system</code> (avec <code>namespaceSelector</code> sur <code>kubernetes.io/metadata.name: kube-system</code> et <code>podSelector</code> <code>k8s-app: kube-dns</code>). Autoriser l'Ingress vers le service applicatif depuis les clients voulus, port du conteneur. Preuve : <code>curl</code> depuis un Pod autorisé (succès), depuis un Pod non marqué ou un autre namespace (timeout), <code>getent hosts</code> (DNS OK).
+- <strong>TLS Ingress</strong> : générer une clé et un certificat auto-signé avec SAN <code>DNS:app.example.test</code> (<code>openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=app.example.test" -addext "subjectAltName=DNS:app.example.test"</code>), créer le Secret TLS dans le namespace de l'Ingress, référencer <code>secretName</code>, tester <code>curl -k --resolve app.example.test:443:&lt;ip&gt; https://app.example.test</code> et <code>openssl s_client -connect &lt;ip&gt;:443 -servername app.example.test</code> (SAN, dates). Cause fréquente d'échec : Secret dans un autre namespace, mauvais nom, TLS non activé, contrôleur Ingress absent.
+- <strong>Métadonnées</strong> : tester <code>curl -sS --max-time 2 http://169.254.169.254/latest/meta-data/</code> depuis un Pod ; appliquer une politique egress qui refuse cette IP (autoriser le DNS par ailleurs). Vérifier que le refus est logique et que le DNS/app fonctionne. En cloud, IMDSv2 + hop limit 1 est la défense côté instance ; la NetworkPolicy est une défense en profondeur.
+- <strong>kubelet</strong> : <code>readOnlyPort: 0</code> dans la configuration kubelet, redémarrage, puis <code>curl http://&lt;node&gt;:10255/pods</code> doit échouer. Pour le port 10250, l'accès anonyme doit être désactivé (<code>authentication.anonymous.enabled: false</code>) et l'autorisation en mode <code>Webhook</code>/<code>RBAC</code> ; vérifier <code>kubectl auth can-i --as=system:anonymous get nodes</code>.
+- <strong>Pod Security</strong> : label <code>pod-security.kubernetes.io/enforce=restricted</code> sur un namespace de lab ; un Pod privilégié est refusé avec un message <code>violates PodSecurity</code>, un Pod durci (runAsNonRoot, seccomp,capabilities drop, allowPrivilegeEscalation false) passe. <code>warn</code> et <code>audit</code> permettent d'observer avant d'imposer.
+- <strong>Assets</strong> : <code>kubectl api-resources</code> et <code>kubectl explain pod.spec.securityContext</code> donnent les champs exacts selon la version ; ne pas se fier à une ancienne syntaxe d'annotation AppArmor.</p>
+<h2 id="annexe-e--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>E.1 Corrigé du TP 1 : Socle sécurisé</li>
+<li>E.2 Corrigé du TP 2 : Identités et API</li>
+<li>E.3 Corrigé du TP 3 : Durcir nœuds et Pods</li>
+<li>E.4 Corrigé du TP 4 : Isolation des charges</li>
+<li>E.5 Corrigé du TP 5 : Chaîne logistique</li>
+<li>E.6 Corrigé du TP 6 : Détecter et répondre</li>
+<li>E.7 Corrigé de l'examen blanc</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p>Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification.</p>
+<h3 id="annexe-e--detail--e1-corrigé-du-tp-1--socle-sécurisé">E.1 Corrigé du TP 1 : Socle sécurisé</h3>
 <ul>
 <li><strong>NetworkPolicy</strong> : créer <code>default-deny</code> (Ingress + Egress), puis une politique DNS autorisant UDP/TCP 53 vers les Pods <code>kube-dns</code> de <code>kube-system</code> (avec <code>namespaceSelector</code> sur <code>kubernetes.io/metadata.name: kube-system</code> et <code>podSelector</code> <code>k8s-app: kube-dns</code>). Autoriser l'Ingress vers le service applicatif depuis les clients voulus, port du conteneur. Preuve : <code>curl</code> depuis un Pod autorisé (succès), depuis un Pod non marqué ou un autre namespace (timeout), <code>getent hosts</code> (DNS OK).</li>
 <li><strong>TLS Ingress</strong> : générer une clé et un certificat auto-signé avec SAN <code>DNS:app.example.test</code> (<code>openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=app.example.test" -addext "subjectAltName=DNS:app.example.test"</code>), créer le Secret TLS dans le namespace de l'Ingress, référencer <code>secretName</code>, tester <code>curl -k --resolve app.example.test:443:&lt;ip&gt; https://app.example.test</code> et <code>openssl s_client -connect &lt;ip&gt;:443 -servername app.example.test</code> (SAN, dates). Cause fréquente d'échec : Secret dans un autre namespace, mauvais nom, TLS non activé, contrôleur Ingress absent.</li>
@@ -202,7 +191,7 @@
 <li><strong>Pod Security</strong> : label <code>pod-security.kubernetes.io/enforce=restricted</code> sur un namespace de lab ; un Pod privilégié est refusé avec un message <code>violates PodSecurity</code>, un Pod durci (runAsNonRoot, seccomp,capabilities drop, allowPrivilegeEscalation false) passe. <code>warn</code> et <code>audit</code> permettent d'observer avant d'imposer.</li>
 <li><strong>Assets</strong> : <code>kubectl api-resources</code> et <code>kubectl explain pod.spec.securityContext</code> donnent les champs exacts selon la version ; ne pas se fier à une ancienne syntaxe d'annotation AppArmor.</li>
 </ul>
-<h2 id="e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 : Identités et API</h2>
+<h3 id="annexe-e--detail--e2-corrigé-du-tp-2--identités-et-api">E.2 Corrigé du TP 2 : Identités et API</h3>
 <ul>
 <li><strong>RBAC</strong> : un Role limite les permissions à un namespace ; un RoleBinding l'attribue dans ce namespace. Un ClusterRole s'utilise avec un RoleBinding pour accorder un accès limité à un namespace (par exemple <code>view</code>) ou avec un ClusterRoleBinding pour tout le cluster. <code>kubectl auth can-i list pods -n secure --as=system:serviceaccount:secure:reader</code> doit répondre <code>yes</code> ; <code>... get secrets</code> (sans nom) <code>no</code>. Le Role avec <code>resourceNames</code> n'autorise que le Secret nommé pour <code>get</code> ; <code>list</code>/<code>watch</code> ne peuvent pas être filtrés par <code>resourceNames</code> de la même manière et doivent être refusés.</li>
 <li><strong>Token</strong> : <code>kubectl create token reader -n secure --duration=1h</code> produit un JWT ; un Pod avec <code>automountServiceAccountToken: true</code> monte <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code>. <code>automountServiceAccountToken: false</code> supprime ce montage. L'API server accepte le token via <code>Authorization: Bearer</code>.</li>
@@ -211,7 +200,7 @@
 <li><strong>Upgrade/bench</strong> : <code>kubeadm upgrade plan</code>, composants versionnés, sauvegarde etcd ; <code>kube-bench</code> signale les écarts ; les corriger dans <code>/var/lib/kubelet/config.yaml</code>, les manifestes statiques et <code>kubeadm-config</code> plutôt que par une modification éphémère en mémoire.</li>
 <li><strong>Exposition API</strong> : filtrer l'accès à 6443 par pare-feu/VPC ; <code>--anonymous-auth=false</code> sur l'apiserver (ou contrôle strict via <code>--anonymous-auth</code> et authorization), certificats clients valides ; éviter <code>cluster-admin</code> pour les utilisateurs normaux ; journaliser les appels.</li>
 </ul>
-<h2 id="e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</h2>
+<h3 id="annexe-e--detail--e3-corrigé-du-tp-3--durcir-nœuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</h3>
 <ul>
 <li><strong>Inventaire</strong> : <code>systemctl list-units --type=service --state=running</code>, <code>ss -lntup</code>, <code>ps aux</code>. Services typiquement inutiles en lab : gestionnaires d'impression, avahi, cups, serveurs de démo, paquets de compilation. Conserver SSH, kubelet, runtime, CNI, kube-proxy selon le cluster. Vérifier les comptes UID 0 (<code>root</code> uniquement sauf comptes de service à justifier) et les binaires setuid.</li>
 <li><strong>Ports</strong> : <code>readOnlyPort: 0</code> et <code>authentication.anonymous.enabled: false</code> dans <code>/var/lib/kubelet/config.yaml</code>, puis <code>sudo systemctl restart kubelet</code>. Vérifier <code>curl http://&lt;node&gt;:10255/pods</code> (échec) et <code>curl -k https://&lt;node&gt;:10250/pods</code> (non autorisé). Les arguments de kubelet peuvent aussi passer par <code>/var/lib/kubelet/kubeadm-flags.env</code> sur kubeadm : vérifier les deux fichiers.</li>
@@ -220,7 +209,7 @@
 <li><strong>AppArmor</strong> : un profil <code>Localhost</code> doit être chargé sur chaque nœud (<code>aa-status</code>). En kind, le profil doit être chargé sur le nœud auquel le Pod est schedulé, ou il faut contourner via <code>RuntimeDefault</code>. Un refus d'écriture se vérifie par <code>touch /tmp/x</code> et <code>dmesg | grep -i apparmor</code>. Si le nœud ne supporte pas AppArmor, le runtime peut ignorer ou refuser ; le décrire dans le rapport.</li>
 <li><strong>Outils</strong> : un manifeste avec <code>privileged: true</code>, <code>hostPath</code>, <code>:latest</code>, sans limites et <code>runAsUser: 0</code> obtient un mauvais score ; après correction (image par digest, non-root, seccomp, capabilities drop, limites, volumes explicites), KubeLinter ne signale plus de règle critique et Kubesec augmente. Les scores ne remplacent pas la vérification humaine.</li>
 </ul>
-<h2 id="e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</h2>
+<h3 id="annexe-e--detail--e4-corrigé-du-tp-4--isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</h3>
 <ul>
 <li><strong>Isolation réseau</strong> : <code>default-deny</code> dans <code>tenant-a</code> et <code>tenant-b</code>, DNS autorisé ; le client <code>tenant-a</code> joint le Service de <code>tenant-a</code> (Ingress autorisé depuis son namespace/label) mais pas celui de <code>tenant-b</code> (son trafic egress doit être limité au nécessaire ; sinon l'Ingress de <code>tenant-b</code> n'accepte pas <code>tenant-a</code>). Penser à autoriser les requêtes du client vers le DNS et à restreindre l'egress sinon le client pourrait tenter d'autres destinations.</li>
 <li><strong>Secrets</strong> : un Role avec <code>resourceNames: [db]</code> et <code>verbs: [get]</code> ne donne pas <code>list</code>; le SA autorisé lit le Secret, un autre SA ou l'utilisateur <code>default</code> échoue. <code>immutable: true</code> fait échouer <code>kubectl patch secret</code>/<code>apply</code> sur les données ; la rotation exige un nouveau Secret/une nouvelle version et la mise à jour des Pods (ou un opérateur qui gère le cycle).</li>
@@ -229,7 +218,7 @@
 <li><strong>Chiffrement</strong> : Cilium WireGuard se vérifie avec <code>wg show</code> sur les nœuds et une capture (le trafic entre nœuds doit être chiffré) ; <code>cilium status</code> indique le mode. Istio <code>PeerAuthentication</code> <code>STRICT</code> exige des certificats pour tous les appels ; un client hors maillage échoue, les sondes/Jobs doivent être migrés ou exempter des ports (<code>excludeInboundPorts</code>) ; vérifier les logs du proxy et la présence du sidecar.</li>
 <li><strong>Socket runtime</strong> : monter <code>/var/run/containerd/containerd.sock</code> dans un Pod permet de créer des conteneurs sur l'hôte, de monter des chemins de l'hôte et d'obtenir les privilèges effectifs du runtime : c'est une évasion. PSS <code>baseline</code>/<code>restricted</code> n'autorise pas <code>hostPath</code> de ce type ; l'admission doit le refuser.</li>
 </ul>
-<h2 id="e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</h2>
+<h3 id="annexe-e--detail--e5-corrigé-du-tp-5--chaîne-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</h3>
 <ul>
 <li><strong>Mauvais manifeste</strong> : KubeLinter/Kubesec signalent <code>latest</code>, <code>privileged</code>, <code>hostPath</code>, absence de limites, <code>runAsUser: 0</code>. Trivy config signale les mauvaises configurations IaC. Correction : image par digest, non-root, <code>readOnlyRootFilesystem</code>, <code>allowPrivilegeEscalation: false</code>, capabilities drop ALL, <code>seccompProfile: RuntimeDefault</code>, limites et requests.</li>
 <li><strong>SBOM/scan</strong> : <code>syft &lt;image&gt; -o cyclonedx-json &gt; sbom.cdx.json</code> ; <code>trivy sbom sbom.cdx.json</code> ou <code>grype sbom:sbom.cdx.json</code>. Une vulnérabilité HIGH/CRITICAL dépend de la date et de l'image : citer un composant et sa version, et vérifier si un correctif est disponible ; sinon, documenter l'atténuation. Trivy/Grype peuvent signaler des CVE sans correctif (<code>--ignore-unfixed</code> les masque mais ne les résout pas).</li>
@@ -237,7 +226,7 @@
 <li><strong>Kyverno/Gatekeeper</strong> : appliquer en <code>Audit</code> d'abord, lire les <code>PolicyReport</code> (Kyverno) ou les événements de refus, puis passer en <code>Enforce</code> sur un namespace de lab. En Kyverno ≥ 1.13, utiliser <code>validate.failureAction</code> et <code>verifyImages[].failureAction</code> (les champs <code>spec.validationFailureAction*</code> sont dépréciés) ; pour une signature hors Rekor, déclarer <code>rekor.ignoreTlog: true</code>. Kyverno ≥ 1.19 déprécie <code>ClusterPolicy</code> au profit des politiques CEL : vérifier la version et adapter le schéma. Une image <code>:latest</code> échoue sur le motif <code>*@sha256:*</code> ou sur la liste de registres autorisés. Pour une vérification de signature, l'image doit être signée et le webhook de vérification joignable ; les namespaces système doivent être exemptés explicitement avec une revue.</li>
 <li><strong>Limites</strong> : une image signée peut contenir du code malveillant si le build est compromis (d'où provenance/revue/SCA) ; une clé volée permet de signer des images malveillantes (d'où KMS/HSM, keyless et rotation) ; si le webhook de vérification est indisponible, <code>failurePolicy: Fail</code> bloque les créations (HA, timeouts, exemptions limitées). La défense en profondeur combine signature, provenance, SBOM, admission, politiques réseau et runtime.</li>
 </ul>
-<h2 id="e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 : Détecter et répondre</h2>
+<h3 id="annexe-e--detail--e6-corrigé-du-tp-6--détecter-et-répondre">E.6 Corrigé du TP 6 : Détecter et répondre</h3>
 <ul>
 <li><strong>Audit</strong> : politique montée dans <code>/etc/kubernetes/audit</code> avec un volume hostPath correspondant et <code>--audit-policy-file</code>, <code>--audit-log-path</code> sur un volume accessible ; vérifier que l'apiserver redémarre (<code>crictl ps</code>, logs). Les événements contiennent <code>user.username</code>, <code>verb</code>, <code>objectRef.resource</code>, <code>objectRef.namespace</code>, <code>responseStatus.code</code>. <code>Metadata</code> ne contient pas le corps de la requête (donc pas la commande <code>exec</code>), <code>Request</code> contient le corps, <code>RequestResponse</code> aussi la réponse.</li>
 <li><strong>Simulation</strong> : le <code>exec</code> apparaît avec l'utilisateur (souvent <code>kubernetes-admin</code> ou <code>system:serviceaccount:...</code>), le verbe <code>create</code> sur la sous-ressource <code>pods/exec</code> ; la commande n'apparaît pas en <code>Metadata</code>. Un <code>cat /etc/shadow</code> échoue si le conteneur est non-root ; l'important est de retrouver l'action et d'identifier l'identité utilisée.</li>
@@ -246,8 +235,8 @@
 <li><strong>Immuabilité</strong> : avec <code>readOnlyRootFilesystem: true</code>, toute écriture hors volumes montés échoue (<code>touch /x</code> → <code>Read-only file system</code>) ; <code>/tmp</code> doit être un <code>emptyDir</code> si besoin. Les attributs <code>chattr +i</code> sur l'hôte empêchent la modification/suppression même par root (selon capabilities/FS) ; vérifier avec <code>lsattr</code>.</li>
 <li><strong>Réponse</strong> : chronologie UTC ; détection (alerte, audit), confinement (NetworkPolicy, cordon), éradication (reconstruire les nœuds/Pods, corriger l'image/le RBAC/le secret, révoquer les tokens), récupération (redéploiement, surveillance). Persistance à vérifier : DaemonSets, CronJobs, webhooks, ClusterRoles/RoleBindings, Secrets, CRD, unités systemd ou clés SSH sur l'hôte, modifications de l'audit/Falco.</li>
 </ul>
-<h2 id="e7-corrige-de-lexamen-blanc">E.7 Corrigé de l'examen blanc</h2>
-<h3 id="partie-1-questions">Partie 1 : Questions</h3>
+<h3 id="annexe-e--detail--e7-corrigé-de-lexamen-blanc">E.7 Corrigé de l'examen blanc</h3>
+<h4 id="annexe-e--detail--partie-1--questions">Partie 1 : Questions</h4>
 <ol>
 <li>
 <p><code>hostNetwork</code> partage la pile réseau et les ports du nœud : le Pod peut écouter sur des ports de l'hôte, joindre les métadonnées et les services locaux, contourner certaines NetworkPolicy (selon CNI), et entre en conflit de ports.</p>
@@ -316,7 +305,7 @@
 </ul>
 </li>
 </ol>
-<h3 id="partie-2-exercices">Partie 2 : Exercices</h3>
+<h4 id="annexe-e--detail--partie-2--exercices">Partie 2 : Exercices</h4>
 <p><strong>Exercice 1</strong></p>
 <ul>
 <li>Namespace <code>secure</code> avec labels <code>enforce/audit/warn: restricted</code> (version <code>latest</code> ou <code>v1.37</code>), puis Pod privilégié refusé (<code>violates PodSecurity</code>), Pod durci accepté. Vérifier les événements et <code>describe</code>.</li>
@@ -337,7 +326,7 @@
 <li>Kyverno : politique <code>validate</code> sur <code>*@sha256:*</code> et registre <code>registry.example/*</code>, test en <code>Audit</code> puis <code>Enforce</code> ; <code>:latest</code> refusé. Gatekeeper équivalent avec <code>ConstraintTemplate</code> Rego et <code>Constraint</code>. Vérifier les événements et les rapports.</li>
 <li>Limites : build compromis (signature valide mais code malveillant → provenance, revue, SCA, isolation du runner) ; clé volée (rotation, KMS, keyless) ; webhook indisponible (HA, timeouts, exemptions strictes, <code>failurePolicy</code> réfléchi) ; registre compromis (contrôle d'accès, immutabilité, miroir, vérification de signature).</li>
 </ul>
-<h3 id="partie-3-cas-dincident">Partie 3 : Cas d'incident</h3>
+<h4 id="annexe-e--detail--partie-3--cas-dincident">Partie 3 : Cas d'incident</h4>
 <p><strong>Cas A</strong></p>
 <ol>
 <li>
@@ -396,8 +385,8 @@
 <li>Vérifier que les Secrets ne sont pas journalisés en clair et que la rotation fonctionne.</li>
 </ul>
 </li>
-</ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D : Aide-mémoire des commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+</ol></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D : Aide-mémoire des commandes</a><a class="next" href="parcours-revision.html"><small>Chapitre suivant</small>Parcours de révision : cks →</a></nav>
   </main>
   <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

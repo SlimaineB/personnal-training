@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : identites-pki | Identités, secrets &amp; PKI</title>
+<meta name="description" content="Parcours de révision : identites-pki (Identités, secrets &amp; PKI) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/identites-pki/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : identites-pki | Identités, secrets &amp; PKI">
+<meta property="og:description" content="Parcours de révision : identites-pki (Identités, secrets &amp; PKI) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/identites-pki/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : identites-pki | Identités, secrets &amp; PKI">
+<meta name="twitter:description" content="Parcours de révision : identites-pki (Identités, secrets &amp; PKI) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : identites-pki", "description": "Parcours de révision : identites-pki (Identités, secrets & PKI) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…", "url": "https://slimaineb.github.io/personnal-training/identites-pki/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Identités, secrets & PKI", "item": "https://slimaineb.github.io/personnal-training/identites-pki/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : identites-pki", "item": "https://slimaineb.github.io/personnal-training/identites-pki/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : Identités, secrets &amp; PKI</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Fondations des identités et du contrôle d&#x27;accès</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : PKI, X.509 et mTLS</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Gestion des secrets avec Vault</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Identité de charge avec SPIFFE/SPIRE</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : KMS, HSM et chiffrement des clés</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : OIDC, OAuth 2.0 et validation JWT</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Exploitation, rotation, audit et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Architecture de plateforme et projet final</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Identités, secrets &amp; PKI</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : identites-pki</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : identites-pki</span></p>
+    <h1>Parcours de révision : identites-pki</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li>Une identité ne vaut que si elle est vérifiable, à durée courte, révocable, journalisée et restaurable ; authentification, autorisation, audit et administration sont quatre fonctions distinctes.</li>
+<li>Les identités non humaines sont majoritaires : inventoriez-les, donnez-leur un propriétaire, réduisez les comptes partagés et déplacez le secret zéro vers une identité de plateforme attestée.</li>
+<li>Une PKI est une chaîne de processus : racine hors ligne, intermédiaires par usage, feuilles courtes avec SAN et EKU corrects, révocation testée et rotation automatisée.</li>
+<li>mTLS authentifie l'appelant, pas ce qu'il peut faire : l'autorisation reste une politique séparée, fondée sur l'identité de la charge ou de l'utilisateur.</li>
+<li>Un coffre protège les secrets s'il est bien administré : politiques par chemin et par environnement, secrets dynamiques, baux courts, audit fail-closed, root token banni de l'exploitation.</li>
+<li>SPIFFE/SPIRE donne à chaque charge une identité courte issue de l'attestation ; supprimer une entrée n'invalide pas un SVID déjà émis, donc combinez TTL courts, révocation et rotation de CA.</li>
+<li>Séparez KEK et DEK, liez le chiffré à son contexte par l'AAD, ne réutilisez jamais un nonce, testez la restauration complète et préparez l'agilité post-quantique.</li>
+<li>OAuth autorise, OIDC authentifie, PKCE protège le code ; validez toujours algorithme, signature, <code>iss</code>, <code>aud</code>, <code>exp</code> et <code>nonce</code>, et n'envoyez jamais un ID token à une API.</li>
+<li>Un JWT volé reste valable jusqu'à expiration et un secret fuité reste exploitable jusqu'à sa révocation : réduisez les durées, liez les jetons au client, testez la rotation et la révocation en conditions réelles.</li>
+<li>En incident comme en architecture : préservez les preuves, confineze vite, corrigez la cause, faites tourner ce qui a été exposé, prouvez le refus des anciennes valeurs et testez les refus autant que les succès.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Pour réviser en deux à quatre heures, suivez cet ordre sans sauter les définitions. Commencez par les fondations (chapitre 1) : sachez distinguer sans hésiter authentification, autorisation, audit et administration, expliquer le secret zéro, le blast radius et la différence entre un secret, une clé, un certificat et un jeton. Passez ensuite à la PKI et au mTLS (chapitre 2) : tracez une chaîne racine, intermédiaire et feuille, citez les champs SAN, EKU, basicConstraints et la démarche de diagnostic d'une panne TLS. Enchaînez avec Vault (chapitre 3) : décrivez le barrier, le scellement, les politiques par chemin, les secrets dynamiques et les pièges du root token. Puis venez à SPIFFE/SPIRE (chapitre 4) : expliquez trust domain, SPIFFE ID, X.509-SVID, JWT-SVID, bundle, attestation et la limite de la révocation par suppression d'entrée.</p>
+<p>Poursuivez avec KMS et HSM (chapitre 5) : dessinez le chiffrement d'enveloppe, nommez le rôle de la KEK, de la DEK, du nonce et de l'AAD, et expliquez la rotation avec rewrap et le crypto-shredding. Attaquez OIDC et JWT (chapitre 6) : choisissez un flux selon le client, décrivez Authorization Code + PKCE, distinguez ID token et access token et listez les vérifications d'un JWT dans l'ordre. Terminez par l'exploitation et l'architecture (chapitres 7 et 8) : expliquez la rotation à double clé, la révocation d'urgence, les propriétés d'un journal exploitable, les phases de réponse à incident, le break-glass et les questions d'une revue d'architecture.</p>
+<p>Trois exercices de rappel actif consolident la révision. Premier exercice : pour chaque module, rédigez en cinq lignes ce que l'outil prouve, ce qu'il ne prouve pas, son mode de panne principal et son test de refus. Deuxième exercice : prenez un scénario de fuite de clé d'API et déroulez les cinq questions de triage, puis les actions des quinze premières minutes, sans regarder le chapitre. Troisième exercice : dessinez de mémoire l'architecture de référence avec l'IdP, la passerelle, l'API, SPIRE, Vault, le KMS et le SIEM, et annotez chaque flèche avec l'identité, le protocole et la politique associés. Si une flèche n'a pas d'identité ou de test de refus, c'est le point à revoir.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Une identité ne vaut que si elle est vérifiable, à durée courte, révocable, journalisée et</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Les identités non humaines sont majoritaires : inventoriez-les, donnez-leur un propriétair</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une PKI est une chaîne de processus : racine hors ligne, intermédiaires par usage, feuille</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : **mTLS authentifie l'appelant, pas ce qu'il peut faire : l'autorisation reste une politique **.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un coffre protège les secrets s'il est bien administré : politiques par chemin et par envi</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : **SPIFFE/SPIRE donne à chaque charge une identité courte issue de l'attestation ; supprimer **.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Séparez KEK et DEK, liez le chiffré à son contexte par l'AAD, ne réutilisez jamais un nonc</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>OAuth autorise, OIDC authentifie, PKCE protège le code ; validez toujours algorithme, sign</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : **Un JWT volé reste valable jusqu'à expiration et un secret fuité reste exploitable jusqu'à **.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>En incident comme en architecture : préservez les preuves, confineze vite, corrigez la cau</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP et de l&#x27;examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Identités, secrets & PKI &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

@@ -1,5 +1,132 @@
 # Module 5 : Mémoire, performance et programmation systèmes
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Optimiser sans mesurer est une perte de temps. Ce module donne d'abord les **ordres de grandeur** du coût des types et des allocations, puis la démarche de mesure (benchmarks reproductibles, profils, comptage d'allocations). Il se termine par les contextes systèmes (`no_std`, `mmap`, I/O tamponnée) et le cadre d'un `unsafe` justifié.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Comprenez le layout et les allocations avant de micro-optimiser ; mesurez d'abord.
+> - Zéro-copie, buffers réutilisés et `with_capacity` donnent souvent les plus gros gains.
+> - Un benchmark fiable contrôle l'environnement, l'échauffement et `black_box`.
+> - `unsafe` est un contrat documenté et testé ; il ne remplace pas une mesure.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : Mémoire, performance et programmation systèmes](assets/parcours/05-performance-systemes.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Layout, pile, tas et coût des types**
+- **Itérateurs, allocation et formatage**
+- **Mesurer : benchmarks, profils, allocations**
+- **Systèmes : no_std, mmap, I/O et unsafe contrôlé**
+
+## 4. Le mécanisme réel
+
+### Layout, pile, tas et coût des types
+
+**Définitions.** Le **layout** d'un type est sa taille, son alignement et la disposition de ses champs. `repr(Rust)` laisse le compilateur réordonner les champs pour réduire le remplissage ; `repr(C)` impose l'ordre du C, nécessaire pour la FFI. La **pile** stocke les valeurs de taille connue à la compilation (dont le triplet d'un `Vec`) ; le **tas** contient les buffers alloués dynamiquement. Un **slice** `&[T]` est un pointeur épais (adresse + longueur) ; `Box<T>` est un pointeur propriétaire vers une valeur sur le tas.
+
+**Analogie.** Un `Vec` est une **étagère extensible** : la longueur dit combien de livres sont rangés, la capacité combien de places sont construites. Quand les livres dépassent la capacité, on déménage toute l'étagère vers une plus grande et on recopie chaque livre. Réserver la bonne capacité évite les déménagements ; réserver 1 000 places pour dix livres immobilise de la place pour rien. Une slice est une **fiche de lecture** (adresse du premier livre + nombre de livres) qui ne possède pas les livres.
+
+**Ordres de grandeur.** `u8` = 1 octet, `u32` = 4, `u64` = 8, `usize` = 8 sur 64 bits. `String` et `Vec<T>` = 24 octets sur la pile (pointeur, longueur, capacité), plus le buffer sur le tas. `Box<T>` = 8 octets sur la pile, plus l'allocation. `Option<u64>` = 16 octets (pas de niche dans les entiers) tandis que `Option<Box<T>>` ou `Option<NonZeroU64>` = 8 octets grâce à la **valeur de niche** (un motif de bits interdit par le type). L'alignement d'un `u64` est 8 ; un `struct { a: u8, b: u64 }` occupe souvent 16 octets à cause du remplissage, tandis qu'un réordonnancement `b` puis `a` peut réduire à 12 ou 16 selon l'alignement global, mesurez avec `std::mem::size_of`.
+
+**Coût de la croissance.** Un `Vec` double généralement sa capacité : pour 1 million d'éléments, on effectue environ 20 réallocations, chacune copiant les éléments existants ; le coût total reste amorti linéaire, mais le pic mémoire peut atteindre le double ou le triple. `Vec::with_capacity(n)` puis `extend` élimine ces copies quand `n` est connu. `shrink_to_fit` libère l'excédent, au prix d'une réallocation.
+
+**Pièges.** Un `Box` par élément dans une collection ajoute une allocation et une indirection par élément ; préférez stocker les valeurs directement. Attention aux `enum` avec une grosse variante : la taille de l'enum est celle de la plus grosse variante plus le discriminant, donc boxer la variante rare (`Box<GrosseVariante>`) réduit la taille de tous les éléments. `mem::size_of` sur un type générique ne doit pas être deviné : imprimez-le.
+
+### Itérateurs, allocation et formatage
+
+Les **itérateurs** sont paresseux et composables : `map`, `filter`, `fold`, `take`, `zip` ne font rien tant qu'on ne consomme pas (`collect`, `for`, `sum`, `count`). Le compilateur monomorphise chaque chaîne et élimine souvent les abstractions ; une boucle indexée équivalente n'est pas nécessairement plus rapide. En revanche, `collect()` matérialise et alloue : collectez seulement quand vous avez besoin de la collection. `collect::<Result<Vec<_>, _>>()` s'arrête à la première erreur et évite les `unwrap` dans une boucle.
+
+**Définitions.** `Cow<'a, T>` (clone-on-write) emprunte tant qu'aucune modification n'est nécessaire et clone en possédé via `to_mut()`. `format!` alloue une nouvelle `String` ; `write!` écrit dans un buffer existant ; `Display`/`Debug` produisent du texte sans nécessairement allouer si l'on écrit dans un buffer. Un **adaptateur** est une méthode d'itérateur qui retourne un nouvel itérateur (`map`, `filter`) sans exécuter le travail.
+
+**Exemple chiffré.** Construire une chaîne avec `s = s + "morceau"` en boucle recopie et réalloue à chaque tour ; pour 10 000 morceaux de 10 octets, cela peut représenter des dizaines de mégaoctets copiés. Utiliser `String::with_capacity(total)` puis `push_str` ne fait aucune réallocation tant que la capacité suffit. De même, `format!("{a}{b}")` dans une boucle chaude alloue à chaque itération ; écrire dans un buffer réutilisé (`String::clear()` conserve la capacité) élimine ces allocations.
+
+**Parsing zéro-copie.** Un parseur efficace renvoie des vues `&str` ou des indices dans le buffer d'entrée plutôt que de nouvelles `String`. Pour un CSV de 100 Mo, copier chaque champ peut doubler la mémoire résidente et déclencher des millions d'allocations ; découper des slices ne coûte qu'un couple pointeur/longueur par champ. `Cow` est utile quand une normalisation est parfois nécessaire (échappement, minuscules) : la plupart des champs restent empruntés, seuls les champs modifiés sont possédés.
+
+**I/O tamponnée.** Lire octet par octet sur un fichier ou un socket sans tampon déclenche un appel système par octet : sur 10 Mo, c'est catastrophique. `BufReader`/`BufWriter` (par exemple 8 à 64 Kio) regroupent les appels ; pour les fichiers mappés en mémoire, `mmap` expose le contenu comme une slice sans copie, au prix de la gestion des pages et des signaux (SIGBUS si le fichier est tronqué). En Tokio, utilisez `AsyncBufReadExt` et des tampons bornés.
+
+**Pièges.** Ne collectez pas un itérateur pour le parcourir une seule fois ; ne formatez pas des logs coûteux quand le niveau est désactivé (vérifiez le niveau avant de construire le message) ; ne mélangez pas `println!` et écriture directe dans le même flux sans raison ; et ne supposez pas qu'un `#[inline]` ou une chaîne d'itérateurs est toujours plus rapide sans mesure.
+
+### Mesurer : benchmarks, profils, allocations
+
+**Définitions.** Un **benchmark** reproductible utilise un échauffement, plusieurs essais, des paramètres contrôlés et `black_box` pour empêcher le compilateur de supprimer le calcul mesuré. Le **profilage** mesure où passe le temps (`perf stat`, `perf record`, flamegraph) ou les allocations (`heaptrack`, `valgrind --tool=massif`, compteur global personnalisé). Un **flamegraph** agrège des échantillons de pile d'appels en rectangles proportionnels au temps.
+
+**Démarche.** 1) Définir l'objectif : latence p99, débit, mémoire résidente, nombre d'allocations. 2) Établir une mesure de référence reproductible et stable (même machine, même charge, mêmes options). 3) Profiler pour trouver le **point chaud** ; ne devinez pas. 4) Optimiser une seule chose à la fois et remesurer. 5) Vérifier que le gain est réel et ne dégrade pas les autres métriques. Sur un service, le temps CPU n'est qu'une partie : la latence d'attente, les allocations et les copies pèsent souvent davantage.
+
+**Outils.** `cargo bench` avec Criterion pour des micro-benchmarks statistiques ; `perf stat -d` pour les compteurs matériels (cycles, branches manquées, cache) ; `perf record`/`perf report` ou `cargo flamegraph` pour le temps par fonction ; `heaptrack` ou un allocateur instrumenté pour les allocations ; `cargo llvm-cov` pour la couverture ; `miri` pour détecter l'UB. Attention aux biais : fréquences turbo, cache froid, nucléation, ordonnancement.
+
+**Exemple de lecture.** Un service qui passe 30 % du temps à parser, 50 % à attendre une base et 20 % à sérialiser : optimiser le parseur de 10 % améliore le temps CPU total de 3 %, mais la latence de bout en bout dépend surtout de la base et des timeouts. À l'inverse, une allocation par requête de 10 000 requêtes/s fait 10 000 allocations/s ; remplacer un `Vec` recréé par un buffer réutilisé peut supprimer l'essentiel de la pression sur l'allocateur.
+
+**Pièges.** Mesurer sans `black_box` peut faire disparaître le code ; mesurer en debug au lieu de release fausse tout ; micro-optimiser une fonction qui ne représente que 2 % du temps ; comparer des machines ou des charges différentes ; oublier que le coût d'une optimisation (complexité, maintenance) doit être justifié. `unsafe` n'est pas une optimisation en soi : il déplace la preuve vers vous.
+
+### Systèmes : no_std, mmap, I/O et unsafe contrôlé
+
+**`no_std`** désigne un contexte sans la bibliothèque standard (embarqué, noyau, chargeur de démarrage) : on dispose de `core` pour les types de base, de `alloc` si un allocateur est fourni, mais pas de `std::fs`, de threads ni d'allocations implicites. Il faut choisir consciemment ce qu'on alloue et gérer les erreurs sans panique imprévue. Une cible `no_std` typique impose aussi une taille de binaire et une RAM très contraintes : chaque `Box`, `Vec` ou formatage se paie.
+
+**I/O bas niveau.** `Read`/`Write` sont les traits de base ; `BufReader`/`BufWriter` ajoutent la tamponisation. Sur Unix, `mmap` projette un fichier dans l'espace d'adressage et permet de le lire comme une slice ; l'écriture nécessite de gérer la synchronisation (`msync`) et les accès concurrents. `O_DIRECT` contourne le cache page mais impose des contraintes d'alignement. Les appels système renvoient souvent un code d'erreur dans `errno` ; `std::io::Error` le convertit, et `ErrorKind` permet de distinguer « interrompu » (`Interrupted`, à réessayer) de « plus de fichiers ouverts » ou « permission refusée ».
+
+**Unsafe contrôlé.** `unsafe` autorise des opérations que le compilateur ne peut pas vérifier (déréférencement de pointeur brut, appel de fonction unsafe, accès à un union, `transmute`, FFI) sans désactiver le borrow checker ni le vérificateur de types. Chaque bloc doit porter un commentaire `// SAFETY:` qui énonce les invariants respectés ; l'API exposée doit rester sûre pour ses appelants. Préférez `MaybeUninit`, `ManuallyDrop`, `bytemuck` et les conversions explicites à `transmute`. Les tests complémentaires (Miri, ASan/UBSan, fuzzing) détectent une partie des erreurs, sans prouver l'absence de bug.
+
+**Exemple.** Un parseur qui lit des entiers dans un buffer réseau peut utiliser `from_ne_bytes` sur des tranches de 4 octets avec vérification de bornes, plutôt qu'un cast de pointeur. Le cast serait plus court mais dépendrait de l'alignement et de l'endianness ; la conversion explicite est sûre et souvent compilée en une seule instruction.
+
+**Pièges.** Convertir un `&[u8]` en `&str` sans vérifier l'UTF-8 est un UB via `from_utf8_unchecked` si les octets sont invalides ; `std::str::from_utf8` est le choix par défaut. Un `Vec` créé depuis un pointeur C avec une capacité erronée provoque une libération invalide. Enfin, en `no_std`, une panique peut être fatale : définissez un comportement de panique cohérent et testez-le.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le layout des types Rust, `Vec`/`String`/`Box`/`Cow`, les allocations et les coûts cachés (clones, collect, formatage).
+- Choisir les bonnes structures : slices, itérateurs, small strings, buffers réutilisés, zéro-copie, `BufWriter`.
+- Mesurer : benchmarks reproductibles (Criterion), allocations, profiling (`perf`, flamegraph, `heaptrack`), micro-optimisations.
+- Utiliser `#[no_std]`, `#[repr]`, `inline`, `unsafe` contrôlé et `mmap`/I/O bas niveau avec discernement.
+- Réaliser le TP 5 : réduire les allocations et les temps d'un microbenchmark de parsing/traitement.
+
+**Mise en pratique guidée**
+
+- **5.4 TP 5 : Benchmark et réduction des allocations** — partir d'une implémentation naïve d'un parseur/traitement (par exemple parser des lignes CSV en `Vec<String>`), la mesurer, puis réduire les allocations et le temps.
+
+## 6. La vérification
+
+1. Pourquoi `Vec::with_capacity` peut-il améliorer les performances, et quand est-ce inutile ?
+2. Pourquoi `Cow` est-il utile dans un parseur, et quels pièges de durée de vie/échappement ?
+3. Pourquoi `Box<dyn Trait>` dans une boucle chaude peut-il coûter cher ?
+4. À quoi sert `black_box` dans un benchmark ?
+5. Pourquoi `unsafe` doit-il être accompagné de tests Miri/sanitizers, et que ne détectent-ils pas ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'il évite les réallocations multiples pendant la croissance de la collection :
+    - Inutile si la capacité par défaut suffit pour peu d'éléments ou si la collection est petite/rare, et une capacité surestimée gaspille la mémoire.
+
+2. Parce qu'il permet d'emprunter l'entrée sans copie et de posséder seulement quand une transformation est nécessaire :
+    - Pièges : durée de vie liée au buffer d'entrée, échappements (JSON, CSV) qui nécessitent une copie, types qui ne peuvent pas emprunter (données générées), et complexité accrue.
+
+3. Parce que chaque appel passe par une vtable (indirection) et empêche souvent l'inlining et les optimisations inter-types :
+    - De plus, allouer un `Box` par élément ajoute une allocation et une indirection mémoire.
+
+4. Pour empêcher le compilateur de supprimer ou de plier le calcul mesuré (participe à la mesure sans que le résultat soit optimisé) :
+    - Il force une barrière d'optimisation.
+
+5. Parce que Miri détecte une partie des comportements indéfinis (aliasing, OOB, données non initialisées, UB dans le code exécuté) et ASan/UBSan détectent des erreurs en FFI/C sur les chemins testés
+    - Ils ne prouvent pas l'absence de bugs, ne couvrent pas tous les chemins et ne détectent pas les courses logiques ou les erreurs de spécification.
+
+
+> **À retenir**
+> - **Layout, `Vec`/`String`, `Cow`, slices** : comprenez les coûts avant de micro-optimiser.
+> - **Mesurez les allocations et le temps** avec des harnais reproductibles et des profils ; optimisez ce qui domine.
+> - **Zéro-copie et buffers réutilisés** sont souvent les plus gros gains dans les parseurs et services.
+> - **`unsafe` = invariants + commentaires + tests (Miri, sanitizers, fuzzing)** ; ne l'utilisez que quand c'est justifié.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le layout des types Rust, `Vec`/`String`/`Box`/`Cow`, les allocations et les coûts cachés (clones, collect, formatage).
@@ -203,3 +330,4 @@ Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure l
 > - **Mesurez les allocations et le temps** avec des harnais reproductibles et des profils ; optimisez ce qui domine.
 > - **Zéro-copie et buffers réutilisés** sont souvent les plus gros gains dans les parseurs et services.
 > - **`unsafe` = invariants + commentaires + tests (Miri, sanitizers, fuzzing)** ; ne l'utilisez que quand c'est justifié.
+<!-- DETAIL:FIN -->

@@ -5,38 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 3 : Code sécurisé, dépendances et revue | Formation DevSecOps Senior</title>
-<meta name="description" content="Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.">
+<meta name="description" content="Module 3 : Code sécurisé, dépendances et revue (Formation DevSecOps Senior) : Une application moderne contient souvent plus de code tiers que de code maison…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/modules/module-03.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 3 : Code sécurisé, dépendances et revue | Formation DevSecOps Senior">
-<meta property="og:description" content="Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.">
+<meta property="og:description" content="Module 3 : Code sécurisé, dépendances et revue (Formation DevSecOps Senior) : Une application moderne contient souvent plus de code tiers que de code maison…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/modules/module-03.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 3 : Code sécurisé, dépendances et revue | Formation DevSecOps Senior">
-<meta name="twitter:description" content="Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.">
+<meta name="twitter:description" content="Module 3 : Code sécurisé, dépendances et revue (Formation DevSecOps Senior) : Une application moderne contient souvent plus de code tiers que de code maison…">
 <link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=c3cac4e348">
-<script src="../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Code sécurisé, dépendances et revue", "description": "Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 3.", "url": "https://slimaineb.github.io/personnal-training/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "Formation DevSecOps Senior", "url": "https://slimaineb.github.io/personnal-training/modules/"}}</script>
+<link rel="stylesheet" href="../assets/site.css?v=433ad34b6e">
+<script src="../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Code sécurisé, dépendances et revue", "description": "Module 3 : Code sécurisé, dépendances et revue (Formation DevSecOps Senior) : Une application moderne contient souvent plus de code tiers que de code maison…", "url": "https://slimaineb.github.io/personnal-training/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "Formation DevSecOps Senior", "url": "https://slimaineb.github.io/personnal-training/modules/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Formation DevSecOps Senior", "item": "https://slimaineb.github.io/personnal-training/modules/"}, {"@type": "ListItem", "position": 3, "name": "Module 3 : Code sécurisé, dépendances et revue", "item": "https://slimaineb.github.io/personnal-training/modules/module-03.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../index.html">DevSecOps <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
-    <a class="btn" href="../formation-devsecops-condense.html">Version condensée</a>
-    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="../formation-devsecops-essentiel.html">Essentiel</a>
+    <a class="btn" href="index.html">Par chapitre</a>
+    <a class="btn" href="../formation-devsecops.html">Cours complet</a>
+    <a class="btn" href="../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -44,218 +46,377 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
-<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
-<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
-<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
-</ul>
-</li>
-<li><a href="module-01.html">Module 1 : Stratégie, risque et fondations DevSecOps</a>
-<ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
-<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
-<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
-<li><a href="module-01.html#14-atelier-de-threat-modeling-stride">1.4 Atelier de threat modeling : STRIDE</a></li>
-<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
-<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
-<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
-<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 : Modèle de menace d&#x27;une plateforme CI/CD</a></li>
-<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Identités, secrets et accès : le socle</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
-<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
-<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
-<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
-<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
-<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
-<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 : De la clé statique à l&#x27;identité éphémère</a></li>
-<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 3 : Code sécurisé, dépendances et revue</a>
 <ul class="toc-sub">
-<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
-<li><a href="#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
-<li><a href="#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
-<li><a href="#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
-<li><a href="#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
-<li><a href="#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 : Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
-<li><a href="#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécurité de la CI/CD et du build</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
-<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
-<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
-<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
-<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
-<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 : Durcir un pipeline compromettable</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Supply chain : SBOM, VEX, provenance et signature</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
-<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
-<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
-<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
-<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
-<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 : De l&#x27;image au consommateur qui vérifie</a></li>
-<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
-<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
-<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
-<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
-<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
-<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
-<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
-<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 : Cluster durci de bout en bout</a></li>
-<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Infrastructure, cloud et IaC : la sécurité par la configuration</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
-<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
-<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
-<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 : Garde-fous IaC et inventaire crypto</a></li>
-<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Runtime, détection et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
-<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
-<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
-<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
-<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 : Playbook, exercice sur table et détection</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : IA, LLM et agents : sécuriser la nouvelle chaîne</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
-<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
-<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
-<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
-<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
-<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
-<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 : Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
-<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Gouvernance, conformité et résilience</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
-<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
-<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
-<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
-<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
-<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
-<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 : Dossier de conformité et politique de vulnérabilités</a></li>
-<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-11.html">Module 11 : Métriques, maturité et feuille de route</a>
 <ul class="toc-sub">
-<li><a href="module-11.html#110-comprendre-les-concepts">11.0 Comprendre les concepts</a></li>
-<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
-<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
-<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
-<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
-<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
-<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
-<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+<li><a href="module-11.html#module-11--1-le-problème">1. Le problème</a></li>
+<li><a href="module-11.html#module-11--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-11.html#module-11--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-11.html#module-11--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-11.html#module-11--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-11.html#module-11--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
-</li>
-<li><a href="annexe-b.html">Annexe B : Échéances 2026-2028 et veille</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
-<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
-<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="annexe-c.html">Annexe C : Checklist d&#x27;audit en 60 points</a>
+<li><a href="parcours-revision.html">Parcours de révision : devsecops</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
-<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
-<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
-<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
-<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
-<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
-<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
-<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
-<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
-</ul>
-</li>
-<li><a href="annexe-d.html">Annexe D : Snippets réutilisables</a>
-<ul class="toc-sub">
-<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
-<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno : vérification d&#x27;image keyless</a></li>
-<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
-<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform : backend chiffré et verrouillé</a></li>
-<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
-</ul>
-</li>
-<li><a href="annexe-e.html">Annexe E : Modèles prêts à l&#x27;emploi</a>
-<ul class="toc-sub">
-<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
-<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
-<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
-<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
-<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
-<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
-</ul>
-</li>
-<li><a href="annexe-f.html">Annexe F : Bibliographie et liens</a>
-<ul class="toc-sub">
-<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
-<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
-<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
-</ul>
-</li>
-<li><a href="annexe-g.html">Annexe G : Corrigés</a>
-<ul class="toc-sub">
-<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
-<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 3 : Code sécurisé, dépendances et revue</span></p>
-<h1 id="module-3-code-securise-dependances-et-revue">Module 3 : Code sécurisé, dépendances et revue</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
-<li><a href="#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
-<li><a href="#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
-<li><a href="#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
-<li><a href="#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
-<li><a href="#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 : Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
-<li><a href="#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Code sécurisé, dépendances et revue</span></p>
+    <h1>Module 3 : Code sécurisé, dépendances et revue</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--1-le-problème">1. Le problème</h2>
+<p>Une application moderne contient souvent plus de code tiers que de code maison : bibliothèques directes et transitives, images de base, actions de CI, générateurs. Le risque ne se limite donc pas aux erreurs de l'équipe. Il faut couvrir deux familles de défauts : la faille classique dans le code (contrôle d'accès incomplet, injection, cryptographie faible, SSRF) et l'exécution de code tiers pendant l'installation ou le build. Les scanners ne remplacent ni les invariants de conception, ni la revue humaine.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Les invariants (validation aux frontières, autorisation par ressource, requêtes paramétrées, échec fermé) valent mieux que l'empilement de scanners.
+- Chaque outil a un angle mort : combinez SAST, SCA, DAST, fuzzing et revue, et transformez les référentiels OWASP et ASVS en tests.
+- Une dépendance s'exécute à l'installation : lockfile, scripts désactivés, délai d'adoption, curation et séparation des jobs privilégiés.
+- La revue humaine et une definition of done testable restent la dernière barrière, y compris pour le code généré par IA.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-code.svg" alt="Carte du chapitre : Module 3 : Code sécurisé, dépendances et revue" loading="lazy"><figcaption>Carte du chapitre : Module 3 : Code sécurisé, dépendances et revue</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Des invariants plutôt qu'une liste de scanners</strong></li>
+<li><strong>OWASP Top 10:2025, ASVS et API Top 10 : des grilles de test</strong></li>
+<li><strong>SAST, SCA, DAST et fuzzing : ce que chaque outil voit, et rate</strong></li>
+<li><strong>Dépendances : le risque se joue à l'installation</strong></li>
+<li><strong>Revue de code, assistants IA et definition of done</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-03--des-invariants-plutôt-quune-liste-de-scanners">Des invariants plutôt qu'une liste de scanners</h3>
+<p>Le code sécurisé s'obtient en rendant les erreurs difficiles à écrire. Validez les entrées aux frontières avec des schémas stricts, refusez les champs inconnus et normalisez les formats. Centralisez l'autorisation par ressource dans une couche unique et appliquez le refus par défaut : vérifier que l'utilisateur est connecté ne suffit pas, il faut vérifier qu'il possède l'objet demandé. C'est la différence entre une route qui charge une facture par son identifiant et une fonction de dépôt qui exige l'identité du propriétaire. Cette seconde forme supprime structurellement le <strong>BOLA</strong> (<em>Broken Object Level Authorization</em>), ou <strong>IDOR</strong>, qui consiste à changer un identifiant pour lire l'objet d'autrui.</p>
+<p>Paramétrez les requêtes au lieu de concaténer les valeurs dans la grammaire SQL. Utilisez des requêtes préparées ou un ORM, et pour les commandes système passez un tableau d'arguments à un appel sans shell intermédiaire : les métacaractères ne sont alors plus réinterprétés. Attention toutefois : un argument correctement transmis peut rester dangereux, comme un outil de conversion d'image capable de lire un fichier arbitraire ou d'activer un décodeur vulnérable. Encodez les sorties selon leur contexte (HTML, attribut, JavaScript, URL, CSS) car un échappement unique ne protège pas partout. Échouez fermé : une erreur de contrôle refusé l'accès, les délais et tailles sont bornés, les messages d'erreur restent génériques et les journaux ne contiennent ni jeton ni donnée personnelle.</p>
+<p>L'analogie du bâtiment reste utile : l'application a plusieurs portes, chaque frontière contrôle les badges, le paramétrage remet le courrier au guichet sans le lire à travers le mur, et BOLA consiste à ouvrir le casier d'un autre avec son propre badge. Un scénario de SSRF montre pourquoi les couches se complètent : un point d'entrée qui télécharge une URL fournie par l'utilisateur peut atteindre le service de métadonnées cloud <code>169.254.169.254</code> et en extraire des identifiants temporaires. Valider le schéma d'URL, contrôler la résolution DNS, bloquer les plages privées, borner les redirections et les délais : chaque mesure ferme une partie du chemin, aucune ne suffit seule.</p>
+<p>Les autres invariants sont la cryptographie éprouvée (TLS récent, AES-GCM avec nonce unique, Argon2id ou bcrypt pour les mots de passe, clés gérées par KMS ou coffre), l'absence de désérialisation de données non fiables, la journalisation structurée des événements de sécurité, et la réduction de surface : retirez les endpoints de debug, les fonctionnalités inutiles et les dépendances mortes. En revue, demandez systématiquement où se trouve la donnée non fiable, quelle frontière elle traverse et quel test prouve le refus.</p>
+<h3 id="module-03--owasp-top-102025-asvs-et-api-top-10--des-grilles-de-test">OWASP Top 10:2025, ASVS et API Top 10 : des grilles de test</h3>
+<p>L'<strong>OWASP Top 10:2025</strong> sert à prioriser les conversations, pas à cocher des cases. Chaque catégorie doit devenir un scénario d'abus et un test.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Catégorie</th>
+<th>Question de revue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Broken Access Control</td>
+<td>Qui a le droit d'accéder à cet objet, et quel test le prouve ?</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Security Misconfiguration</td>
+<td>Que voit un attaquant qui connaît le framework ?</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Software Supply Chain Failures</td>
+<td>D'où vient ce composant, qui l'a construit, l'avons-nous vérifié ?</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Cryptographic Failures</td>
+<td>Où sont les clés, qui y accède, comment tournent-elles ?</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Injection</td>
+<td>Cette entrée est-elle interprétée ou seulement transportée ?</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Insecure Design</td>
+<td>Quel abus de logique métier n'a pas de contre-mesure ?</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Authentication Failures</td>
+<td>Que se passe-t-il après le vol d'un cookie de session ?</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Software or Data Integrity Failures</td>
+<td>Comment sait-on que cet artefact est celui attendu ?</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Security Logging and Alerting Failures</td>
+<td>Si ce contrôle échoue, qui le sait et en combien de temps ?</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Mishandling of Exceptional Conditions</td>
+<td>Que se passe-t-il si une étape échoue ou si un service ne répond pas ?</td>
+</tr>
+</tbody>
+</table>
+<p>La catégorie A03 a pris une place centrale : elle interroge toute la chaîne, du mainteneur du paquet au registre et au job de publication. Un exercice efficace consiste à raconter l'attaque en trois lignes, puis à identifier les contrôles qui cassent le récit : scripts d'installation désactivés, délai d'adoption, job de build isolé, vérification de l'artefact avant publication. Pour A06, aucun scanner ne remplace un abus de logique documenté et une contre-mesure testée, quota ou machine à états par exemple.</p>
+<p>L'<strong>ASVS 5.0</strong> (mai 2025) propose environ 350 exigences réparties en 17 chapitres, avec trois niveaux : L1 socle, L2 standard et L3 haute assurance. Choisissez le niveau par type d'application et par fonction (L2 pour une API exposée, L3 pour l'authentification et l'administration) puis transformez les exigences pertinentes en critères d'acceptation testables. Exemple : « les cookies de session sont <code>Secure</code>, <code>HttpOnly</code>, bornés et renouvelés après authentification », accompagné d'un test qui vérifie ces attributs et le scénario de fixation de session. Copier les 350 lignes dans un tableur sans tests ni propriétaires produit du théâtre de conformité ; commencez par 15 à 25 exigences critiques et étendez au fil de l'eau. L'<strong>API Security Top 10:2023</strong> complète la grille pour les API : BOLA, authentification défaillante, exposition de propriétés sensibles, consommation non bornée, autorisation au niveau fonction, flux métier, SSRF, mauvaise configuration, inventaire incomplet et consommation risquée d'API tierces.</p>
+<h3 id="module-03--sast-sca-dast-et-fuzzing--ce-que-chaque-outil-voit-et-rate">SAST, SCA, DAST et fuzzing : ce que chaque outil voit, et rate</h3>
+<p>Chaque contrôle a un angle mort, et c'est la complémentarité qui crée la couverture. Le scan de <strong>secrets</strong> bloque la fuite avant le commit mais rate les secrets obfusqués ou générés à l'exécution. Le <strong>SAST</strong> (<em>Static Application Security Testing</em>) lit le code source ; le <strong>SCA</strong> (<em>Software Composition Analysis</em>) inventorie les dépendances face aux bases de vulnérabilités ; le <strong>DAST</strong> teste une application en fonctionnement ; le <strong>fuzzing</strong> génère des entrées pour trouver des crashs et violer des invariants. L'analyse d'<strong>IaC</strong> (<em>Infrastructure as Code</em>) vérifie les configurations avant déploiement, et la revue humaine reste le meilleur endroit pour la logique métier et les choix d'architecture.</p>
+<table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Force</th>
+<th>Limite principale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secrets</td>
+<td>Arrête la fuite avant dépôt</td>
+<td>Motifs inconnus, secrets encodés</td>
+</tr>
+<tr>
+<td>SAST</td>
+<td>Motifs dangereux et flux simples</td>
+<td>Bruit, peu de contexte métier</td>
+</tr>
+<tr>
+<td>SCA</td>
+<td>CVE des dépendances directes et transitives</td>
+<td>Ne dit pas si le code vulnérable est atteint</td>
+</tr>
+<tr>
+<td>IaC</td>
+<td>Corrige les mauvaises configurations tôt</td>
+<td>Dérive entre code et réalité</td>
+</tr>
+<tr>
+<td>DAST</td>
+<td>Fautes d'exécution et de configuration</td>
+<td>Couverture partielle, environnement représentatif</td>
+</tr>
+<tr>
+<td>Fuzzing</td>
+<td>Cas limites profonds, crashs</td>
+<td>Temps CPU et corpus nécessaires</td>
+</tr>
+<tr>
+<td>Revue</td>
+<td>Conception, autorisation, logique</td>
+<td>Ne passe pas à l'échelle sans outillage</td>
+</tr>
+</tbody>
+</table>
+<p>Deux familles de SAST cohabitent. L'analyse de motifs, représentée par <strong>Semgrep</strong>, parcourt l'arbre syntaxique abstrait et repère des combinaisons explicables, <code>verify=False</code>, <code>eval</code> sur une donnée de requête, <code>shell=True</code>, faciles à étendre par des règles maison. L'analyse de flux, représentée par <strong>CodeQL</strong>, construit un graphe de données et suit une source non fiable jusqu'à un <em>sink</em> dangereux à travers les fonctions, en s'arrêtant aux assainisseurs reconnus. Elle attrape des injections réparties sur plusieurs fonctions, mais rate la réflexion, le code généré ou les appels dynamiques et produit parfois des faux positifs. Lisez une alerte en distinguant point d'entrée, point sensible et chemin : sans chemin exploitable, ce n'est qu'une hypothèse.</p>
+<p>Organisez la chaîne pour que le bruit ne tue pas la détection. Analysez le diff sur les pull requests et lancez une analyse complète planifiée sur la branche principale, pour ne pas bloquer sur une dette ancienne. Normalisez les résultats en <strong>SARIF</strong>, avec un identifiant stable, un propriétaire et un statut. Chaque règle doit avoir un propriétaire ; les exclusions et les annotations « faux positif » se revoient en pull request. Graduez les portes : avertissement en pré-commit, blocage en PR pour les secrets et les règles haute confiance, traitement nocturne pour le reste, avec des SLA explicites. Un <code>fail-on</code> trop agressif finit contourné par <code>continue-on-error</code>, et vous perdez toute détection.</p>
+<p>Les scanners SCA ne concordent jamais parfaitement : périmètre différent (lockfile seul ou image complète), sources de vulnérabilités différentes (OSV, GHSA, NVD, avis éditeurs) et graphe résolu différemment selon le gestionnaire. Choisissez une source de vérité, documentez le périmètre et dédupliquez par identifiant de vulnérabilité et par composant réellement présent dans l'artefact. Le DAST, avec OWASP ZAP ou des modèles Nuclei ciblés, exige des comptes de test et un environnement représentatif ; le fuzzing et les tests de propriété se réservent aux parseurs, protocoles et fonctions critiques.</p>
+<h3 id="module-03--dépendances--le-risque-se-joue-à-linstallation">Dépendances : le risque se joue à l'installation</h3>
+<p>Une dépendance n'est pas seulement du code lu à l'exécution : c'est aussi du code exécuté pendant l'installation. Avec npm, <code>npm install</code> lance les scripts de cycle de vie du paquet, <code>preinstall</code>, <code>install</code>, <code>postinstall</code>, <code>prepare</code>, avec les droits de l'utilisateur et toutes les variables d'environnement du processus. Un paquet malveillant n'a pas besoin d'être importé pour agir : il suffit qu'il soit installé dans un runner ou sur le poste d'un développeur. En Python, un paquet source sans wheel exécute <code>setup.py</code> ; les wheels sont donc préférables. Le script peut lire <code>~/.npmrc</code>, les jetons de CI, les clés SSH, exfiltrer vers un domaine contrôlé et se réécrire dans d'autres paquets pour persister.</p>
+<p>La <strong>confusion de dépendances</strong> exploite les noms internes : si votre paquet <code>acme-auth</code> n'est pas réservé sur le registre public, un attaquant peut publier un homonyme avec une version plus élevée, et un gestionnaire mal configuré préférera la version publique. Le <strong>typosquatting</strong> et le <em>slopsquatting</em> (un nom inventé par un modèle de langage puis enregistré par un attaquant) suivent la même logique. Le lockfile fige les versions et les empreintes, mais il ne protège pas si la version figée est elle-même malveillante : il faut combiner plusieurs barrières.</p>
+<p>Les mesures minimales sont techniques et vérifiables : lockfile obligatoire et vérifié (<code>npm ci</code>, <code>pnpm install --frozen-lockfile</code>, <code>uv sync --locked</code>, <code>pip install --require-hashes</code>) ; refus des résolutions à la volée ; scripts d'installation désactivés par défaut avec <code>ignore-scripts=true</code>, puis réactivés paquet par paquet dans une liste revue (<code>onlyBuiltDependencies</code> pour pnpm, <code>trustedDependencies</code> pour Bun) ; inspection de l'archive et du contenu réellement appelé avant adoption ; délai de refroidissement pour laisser la communauté détecter un paquet piégé ; registre privé, proxy et curation avec quarantaine. Vérifiez aussi les changements de lockfile en revue : une nouvelle source Git, un tarball ou un changement massif de versions est un signal de sécurité.</p>
+<p>La vague <strong>Mini Shai-Hulud</strong> de mai 2026 a montré la combinaison la plus dangereuse : une PR exécutée dans un contexte privilégié, un cache GitHub Actions empoisonné restauré par la release, un jeton OIDC lu dans la mémoire du runner et une publication via le <em>trusted publishing</em> officiel du projet. Résultat : des dizaines de versions malveillantes signées et publiées par le canal légitime. Les leçons sont architecturales : isolez les workflows de PR, ne partagez pas de cache entre contextes de confiance, ne donnez pas <code>id-token: write</code> à un job qui installe des dépendances non vérifiées, et surveillez les publications inattendues même lorsqu'elles sortent du pipeline officiel. Pour connaître ce qui est réellement embarqué, seul le SBOM généré à partir de l'artefact livré fait foi.</p>
+<h3 id="module-03--revue-de-code-assistants-ia-et-definition-of-done">Revue de code, assistants IA et definition of done</h3>
+<p>La revue humaine reste le contrôle le plus utile pour la logique d'autorisation et les contournements de conception. Une checklist courte suffit si elle est appliquée : l'accès porte-t-il sur l'objet et non seulement sur l'utilisateur ? Le diff expose-t-il jetons, données personnelles ou chemins internes ? Les entrées sont-elles validées, bornées et refusées par défaut ? Aucun secret ni clé réelle n'est ajouté ? La cryptographie s'appuie-t-elle sur des bibliothèques éprouvées ? Que se passe-t-il si une étape échoue, est rejouée ou s'exécute en parallèle ? Le lockfile change-t-il de façon suspecte ? Le workflow élargit-il des permissions ou interpolle-t-il un contexte non fiable ? Les valeurs par défaut sont-elles sûres ? Et surtout, existe-t-il un test qui échoue si le contrôle disparaît ?</p>
+<p>Lisez un diff dans un ordre qui suit le risque : d'abord les configurations, dépendances et fichiers CI, qui changent rarement mais concentrent le pouvoir ; puis les routes et contrôleurs pour l'autorisation et la validation ; ensuite les services et couches de dépôt pour les requêtes et transactions ; enfin les tests, en cherchant le test négatif manquant. Un commentaire utile est précis et propose la correction, par exemple : « la facture est chargée sans filtre sur l'identité, un autre utilisateur peut la lire ; passe par la fonction scopée et ajoute un test croisé entre deux locataires ». Méfiez-vous des diff qui semblent sûrs parce qu'ils appellent une fonction au nom rassurant : vérifiez ce que la fonction fait réellement, notamment si un <code>tenant_id</code> vient du corps de la requête.</p>
+<p>La <strong>definition of done</strong> sécurisée ajoute quelques preuves : tests verts, SAST et secrets sans nouveau constat bloquant, dépendances sans vulnérabilité critique joignable acceptée, revue par un propriétaire de code, données de test non réelles, décision de sécurité documentée et télémétrie ajoutée si le comportement change. Les assistants de code et agents autonomes introduisent trois risques nouveaux : du code plausible mais vulnérable, l'exfiltration de contexte via une injection de prompt dans un fichier ou une dépendance, et des paquets inventés par le modèle qui n'existent pas ou appartiennent à un attaquant. Les contrôles restent les mêmes qu'avant, complétés par un bac à sable sans secrets, une politique réseau en sortie, une approbation humaine pour les écritures et la vérification que chaque dépendance suggérée existe réellement et provient du bon mainteneur.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Utiliser l'ASVS 5.0 et l'OWASP Top 10 2025 comme outils de conception et de revue, pas comme des listes décoratives.</li>
+<li>Expliquer comment fonctionnent SAST, SCA, secrets, DAST et fuzzing, et ce qu'ils ne peuvent pas voir.</li>
+<li>Mettre en place une chaîne d'analyse avec un bruit maîtrisé et des gates proportionnées.</li>
+<li>Durcir la consommation des dépendances (lockfiles, scripts d'installation, confusion, curation, délai d'adoption).</li>
+<li>Conduire une revue de code orientée sécurité et gérer la dette et les faux positifs de façon traçable.</li>
+<li>Intégrer les risques liés aux assistants de code et agents IA dans le développement quotidien.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>3.6 TP 3 : Pipeline d'analyse avec bruit maîtrisé</strong> — monter une chaîne SAST/SCA/secrets sur un dépôt d'entraînement, trier les résultats, corriger, et transformer un constat en règle ou en décision traçable.</li>
+<li>Étapes : Étape 1 : Créer le dépôt vulnérable (15 min) · Étape 2 : Lancer les analyseurs et exporter en SARIF (20 min) · Étape 3 : Trier chaque résultat (20 min) · Étape 4 : Corriger et prouver par un test (25 min)</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un scanner SAST ne peut-il pas remplacer un contrôle sur les scripts d'installation ?</li>
+<li>Quelle est la différence entre analyse de motifs et analyse de flux, et quel type de faux positif produit chacune ?</li>
+<li>Pourquoi le lockfile est-il un objet de revue de sécurité ? Donnez trois signaux suspects dans son diff.</li>
+<li>Expliquez la différence entre typosquatting et <em>slopsquatting</em>.</li>
+<li>Pourquoi <code>npm ci --ignore-scripts</code> peut-il casser une application, et comment gérer les paquets qui ont réellement besoin d'un script ?</li>
+<li>Qu'est-ce qu'une gate « graduée » et pourquoi réduit-elle les contournements ?</li>
+<li>Pourquoi un test d'autorisation négatif est-il plus utile qu'un test qui vérifie seulement le cas nominal ?</li>
+<li>Pourquoi une provenance valide ne protège-t-elle pas d'une version npm publiée par un pipeline détourné ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application :</p>
+<ul>
+<li>Il peut être obfusqué, charger du code à distance ou lire l'environnement.</li>
+<li>Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.</li>
+</ul>
+</li>
+<li>
+<p>L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) :</p>
+<ul>
+<li>L'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il fixe exactement l'arbre résolu.</p>
+<ul>
+<li>Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.</li>
+</ul>
+</li>
+<li>
+<p>Le typosquatting imite un nom existant (par exemple <code>reqeusts</code>) :</p>
+<ul>
+<li>Le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.</li>
+</ul>
+</li>
+<li>
+<p>Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction.</p>
+<ul>
+<li>On les autorise explicitement un par un (par exemple via <code>onlyBuiltDependencies</code>), avec version épinglée, revue et reconstruction dans un environnement sans secrets.</li>
+</ul>
+</li>
+<li>
+<p>Une gate où seuls les constats certains, nouveaux et actionnables bloquent :</p>
+<ul>
+<li>Le reste est averti et suivi avec un SLA.</li>
+<li>Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il prouve que le contrôle est <strong>effectif</strong> : si quelqu'un le retire ou l'oublie, le test échoue.</p>
+<ul>
+<li>Un test nominal passe même quand l'autorisation est absente.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si <code>pull_request_target</code>, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante.</p>
+<ul>
+<li>Il faut contrôler le workflow, l'isolation et le contenu publié.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Le code sécurisé s'obtient par des <strong>invariants</strong> et des tests, pas par une liste d'outils.
+- Le risque majeur des dépendances est <strong>l'exécution de code</strong> (scripts d'installation, publication) autant que les CVE connues.
+- Une chaîne d'analyse durable a <strong>peu de gates bloquantes, beaucoup de contexte et un propriétaire pour chaque règle</strong>.
+- Les assistants IA amplifient les erreurs classiques : la revue humaine et les garde-fous d'exécution restent indispensables.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Utiliser l'ASVS 5.0 et l'OWASP Top 10 2025 comme outils de conception et de revue, pas comme des listes décoratives.</li>
@@ -267,11 +428,11 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
-<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="module-03--detail--30-comprendre-les-concepts">3.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 et 2, notions de développement web/API (entrée, sortie, requête, autorisation par objet), dépendances et gestionnaires de paquets (lockfile, scripts d'installation), Git et revue de code.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -366,14 +527,14 @@
 <td>Approuver sans contexte ou sans comprendre le flux laisse passer le risque</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : une application est un bâtiment avec plusieurs portes (entrées). Valider aux frontières, c'est contrôler les badges à chaque porte ; le paramétrage, c'est remettre un courrier au guichet sans le lire à travers le mur ; BOLA, c'est ouvrir le casier d'un autre avec son propre badge. SAST regarde les plans, DAST essaie les portes, le fuzzing secoue les poignées, SCA inspecte les matériaux fournis.</p>
 <p><strong>Lecture pas à pas d'une fonction exposée</strong> : 1) qui appelle et avec quelle identité ? 2) quelles données entrent et sont-elles validées ? 3) l'autorisation porte-t-elle sur cette ressource précise ? 4) où vont les données (sink) et sont-elles paramétrées/encodées ? 5) que voit-on en cas d'erreur ou de log ? 6) quelles dépendances sont exécutées ? 7) quel test prouve le refus ?</p>
 </blockquote>
 <p>Le code sécurisé repose sur des <strong>invariants</strong> plus que sur une liste de scanners : valider aux frontières, autoriser par ressource et refuser par défaut, paramétrer les requêtes, encoder selon le contexte, utiliser de la cryptographie éprouvée, échouer fermé et journaliser sans données sensibles. Ces principes rendent les erreurs difficiles à écrire : par exemple, une fonction de dépôt qui exige l'identité de l'utilisateur empêche structurellement le <strong>BOLA</strong> (accès à l'objet d'un autre), au lieu de compter sur la discipline de chaque contrôleur.</p>
 <p>Les outils ont des angles morts complémentaires. <strong>SAST</strong> analyse le code mais comprend mal les flux dynamiques et les configurations ; <strong>SCA</strong> trouve les dépendances vulnérables mais pas un <code>postinstall</code> malveillant ; <strong>DAST</strong> teste l'application en cours mais seulement les chemins exposés ; le <strong>fuzzing</strong> trouve des crashs et des invariants mais pas toutes les logiques métier ; le scan de secrets ne voit pas une clé générée à l'exécution. Il faut relier ces contrôles à des risques concrets et réduire le bruit pour qu'ils restent utiles.</p>
 <p>La <strong>chaîne de dépendances</strong> est une surface d'exécution : lockfiles, scripts d'installation, confusion de dépendances, typosquatting, actions CI épinglées par digest, curation et délai d'adoption. Enfin, la revue de code et les assistants IA sont des outils, pas des autorités : ils peuvent suggérer du code vulnérable ou exposer des secrets. Le module apprend à conduire une revue orientée sécurité et à gérer les exceptions de façon traçable.</p>
-<h2 id="31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</h2>
+<h3 id="module-03--detail--31-pourquoi-le-code-et-les-dépendances-restent-la-première-surface">3.1 Pourquoi le code et les dépendances restent la première surface</h3>
 <p>En 2026, une application typique contient <strong>beaucoup plus de code tiers que de code écrit par l'équipe</strong>. Une API de quelques milliers de lignes embarque des centaines de paquets directs et transitifs, des images de base, des actions de CI et des générateurs. Le risque ne se limite donc pas aux erreurs de vos développeurs : il inclut <strong>tout code exécuté à votre place</strong>, y compris pendant l'installation et la construction.</p>
 <p>Deux modes opératoires dominent :</p>
 <ol>
@@ -381,9 +542,9 @@
 <li><strong>L'exécution de code tiers</strong> : un paquet npm exécute <code>postinstall</code> dans votre runner, une source Python exécute <code>setup.py</code>, une action GitHub fait <code>curl | bash</code>, un générateur de code lance un script. L'attaquant n'a pas besoin de trouver une faille dans votre logique : il lui suffit que vous installiez sa version.</li>
 </ol>
 <p>Le « shift left » mal compris consiste à ajouter toujours plus de scanners en espérant couvrir les deux. Un scanner SAST ne voit pas un <code>postinstall</code> malveillant ; un scanner de dépendances ne voit pas une autorisation manquante ; un scanner de secrets ne voit pas une clé générée à l'exécution. Il faut donc <strong>des contrôles différents pour des risques différents</strong>, reliés par des invariants et des tests.</p>
-<h3 id="les-invariants-du-code-securise">Les invariants du code sécurisé</h3>
+<h4 id="module-03--detail--les-invariants-du-code-sécurisé">Les invariants du code sécurisé</h4>
 <p>Le code sécurisé n'est pas une propriété binaire ni la chasse aux injections. C'est l'application systématique de quelques invariants :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Invariant</th>
@@ -428,8 +589,8 @@
 <td>Dépendances de démo en production, endpoints de debug</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="voir-la-difference-sur-du-code-reel">Voir la différence sur du code réel</h3>
+</table>
+<h4 id="module-03--detail--voir-la-différence-sur-du-code-réel">Voir la différence sur du code réel</h4>
 <p><strong>Contrôle d'accès (BOLA/IDOR)</strong>. La version vulnérable vérifie que l'utilisateur est connecté, mais pas que la facture lui appartient :</p>
 <pre><code class="language-python"># Vulnérable : l'identifiant de l'objet vient du client, aucune vérification de propriétaire
 @app.get(&quot;/invoices/&lt;int:invoice_id&gt;&quot;)
@@ -460,9 +621,9 @@ subprocess.run([&quot;convert&quot;, safe_path, &quot;out.png&quot;], check=True
 </code></pre>
 <p><strong>Désérialisation et crypto</strong>. Ne désérialisez jamais de données non fiables avec <code>pickle</code>, <code>yaml.load</code> (sans <code>SafeLoader</code>), <code>ObjectInputStream</code> ou équivalent. Pour les mots de passe, utilisez Argon2id ou bcrypt avec un coût calibré ; pour le chiffrement, AES-GCM avec un nonce aléatoire unique par message et des clés gérées par un KMS/coffre, jamais dans le code.</p>
 <p>Pourquoi ces trois exemples réapparaissent-ils dans presque tous les audits ? Parce qu'ils partagent le même modèle de menace : une donnée contrôlée par l'utilisateur traverse une frontière sans être requalifiée. Dans l'injection SQL, la chaîne <code>email</code> est concaténée dans la grammaire SQL ; peu importe qu'elle soit nettoyée par une liste noire, elle reste du texte interprété par le moteur. La requête paramétrée change ce mécanisme : le moteur reçoit séparément la requête et les valeurs, et ne confond jamais les deux, même si la valeur contient <code>' OR 1=1 --</code>. Dans l'injection de commande, <code>os.system</code> passe la chaîne à <code>/bin/sh</code>, qui réinterprète les métacaractères (<code>;</code>, <code>|</code>, <code>$()</code>). <code>subprocess.run([...], shell=False)</code> ne fait pas d'échappement magique : il transmet directement un tableau d'arguments à <code>execve</code>, sans shell intermédiaire. Il reste cependant nécessaire de valider le chemin ou l'hôte, car un argument bien transmis peut quand même être dangereux (<code>convert</code> peut lire un fichier arbitraire ou déclencher un décodeur vulnérable). Enfin, le BOLA n'est pas une injection : c'est un défaut d'autorisation. Le test à écrire est donc asymétrique : une requête valide de B sur la ressource de A doit renvoyer 404 ou 403, et non 200. Un scénario complet relie ces points : un endpoint <code>/fetch?url=</code> sans liste blanche permet à un attaquant d'atteindre le métadonnées cloud <code>169.254.169.254</code> et d'en extraire des identifiants temporaires ; chaque couche (validation du schéma d'URL, résolution DNS contrôlée, blocage des plages privées, client HTTP avec <code>verify=True</code>, timeouts et redirections bornées) ferme une partie du chemin, et aucune ne suffit seule.</p>
-<h2 id="32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</h2>
-<h3 id="lire-lowasp-top-10-2025">Lire l'OWASP Top 10 2025</h3>
-<div class="table-wrap"><table>
+<h3 id="module-03--detail--32-owasp-top-102025-et-asvs-50--les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</h3>
+<h4 id="module-03--detail--lire-lowasp-top-10-2025">Lire l'OWASP Top 10 2025</h4>
+<table>
 <thead>
 <tr>
 <th>#</th>
@@ -533,10 +694,10 @@ subprocess.run([&quot;convert&quot;, safe_path, &quot;out.png&quot;], check=True
 <td>« Que se passe-t-il si l'étape 2 échoue après l'étape 1, ou si le service appelé ne répond jamais ? »</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Chaque catégorie est une <strong>source de tests</strong>. Pour A01, un test d'autorisation négatif (utilisateur B qui demande la facture de A) ; pour A05, un test qui injecte une apostrophe ou une commande ; pour A10, un test qui coupe la dépendance pendant la transaction. L'OWASP Top 10 sert à prioriser les conversations ; il ne remplace pas une checklist exhaustive.</p>
 <p>Le piège d'une utilisation naïve est de transformer une catégorie en case à cocher (« avons-nous un WAF ? ») au lieu de la relier à un scénario d'abus et à une preuve. Prenez A03 (Software Supply Chain Failures) : la catégorie ne dit pas « installer Dependabot », elle interroge toute la chaîne, du choix du paquet à l'exécution du build. Un exercice utile consiste à dérouler un scénario d'attaque en trois lignes : un mainteneur npm compromis publie une version avec un <code>postinstall</code> qui lit <code>process.env</code>, le job de release l'installe avec un jeton de publication disponible, et la version signée part sur le registre. À partir de ce récit, vous identifiez les controles qui cassent le scénario (scripts désactivés, délai d'adoption, job de build isolé sans jeton, vérification de l'artefact avant publication) et vous savez lesquels tester. Pour A06 (Insecure Design), le test ne peut pas être un scanner : il faut un abus de logique documenté et une contre-mesure testée (quota par utilisateur, limite de taille, machine à états). C'est pour cela que les référentiels sont complémentaires : Top 10 pour la sensibilisation et la priorisation, ASVS pour les exigences vérifiables, API Top 10 pour les API, et vos propres tests de non-régression pour prouver que les contrôles retenus restent actifs.</p>
-<h3 id="asvs-50">ASVS 5.0</h3>
+<h4 id="module-03--detail--asvs-50">ASVS 5.0</h4>
 <p><strong>ASVS 5.0 (mai 2025)</strong> remplace la version 4.0.3 : environ 350 exigences réparties en 17 chapitres, toujours trois niveaux (L1 socle, L2 standard, L3 haute assurance). Les identifiants ont changé pour la grande majorité des exigences (mapping 4.x → 5.0 fourni par l'OWASP). Pour un senior, l'usage le plus rentable est :</p>
 <ol>
 <li><strong>Choisir le niveau cible par type d'application et par fonction</strong> : L2 pour une API exposée, L3 pour l'authentification et les fonctions d'administration. Le niveau se décide par le risque, pas par habitude.</li>
@@ -545,12 +706,12 @@ subprocess.run([&quot;convert&quot;, safe_path, &quot;out.png&quot;], check=True
 <li><strong>Documenter les décisions de sécurité</strong> (<em>security decisions</em>) comme le demande ASVS 5 : c'est ce qui rend l'audit défendable. Une décision, c'est un choix + sa justification + la preuve + le propriétaire.</li>
 </ol>
 <p>L'<strong>API Security Top 10:2023</strong> reste l'édition courante en 2026 : BOLA (API1), Broken Authentication (API2), BOPLA (API3, exposition de propriétés sensibles en masse), consommation non bornée (API4), BFLA (API5, autorisation au niveau fonction), flux métier sensibles (API6), SSRF (API7), mauvaise configuration (API8), inventaire incomplet (API9), consommation non sûre d'API tierces (API10). Les APIs sont aussi des surfaces d'IA : voyez le Module 9.</p>
-<blockquote>
+<blockquote class="piege">
 <p><strong>Piège</strong>
 Copier les 350 exigences ASVS dans un tableur sans les relier à des tests et à des propriétaires produit un « théâtre de conformité ». Choisissez 15 à 25 exigences critiques pour votre produit, écrivez les tests qui échouent si le contrôle disparaît, et ajoutez le reste au fil de l'eau.</p>
 </blockquote>
-<h2 id="33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d'analyse</h2>
-<div class="table-wrap"><table>
+<h3 id="module-03--detail--33-comment-fonctionnent-réellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d'analyse</h3>
+<table>
 <thead>
 <tr>
 <th>Contrôle</th>
@@ -611,8 +772,8 @@ Copier les 350 exigences ASVS dans un tableur sans les relier à des tests et à
 <td>Code owners, checklists, pair review</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="sast-analyse-de-motifs-et-analyse-de-flux">SAST : analyse de motifs et analyse de flux</h3>
+</table>
+<h4 id="module-03--detail--sast--analyse-de-motifs-et-analyse-de-flux">SAST : analyse de motifs et analyse de flux</h4>
 <p>Un SAST comme <strong>Semgrep</strong> analyse l'AST (arbre syntaxique abstrait) et cherche des <strong>motifs</strong> : appels de fonction, arguments, chaînes de caractères, combinaisons. C'est rapide, explicable, et facile à étendre par des règles maison. Un SAST comme <strong>CodeQL</strong> construit en plus une base de données sémantique du code pour suivre les <strong>flux de données</strong> de sources (entrées HTTP, paramètres) vers des sinks (requêtes SQL, <code>eval</code>, <code>exec</code>) en passant par des sanitizeurs.</p>
 <p>Cette différence explique les comportements observés :</p>
 <ul>
@@ -660,7 +821,7 @@ semgrep scan --config p/ci --config ./semgrep-rules --sarif --output semgrep.sar
 gitleaks git --redact --report-format sarif --report-path gitleaks.sarif
 trivy fs --scanners vuln,secret,misconfig --format sarif --output trivy.sarif .
 </code></pre>
-<h3 id="sca-pourquoi-les-scanners-ne-sont-pas-daccord">SCA : pourquoi les scanners ne sont pas d'accord</h3>
+<h4 id="module-03--detail--sca--pourquoi-les-scanners-ne-sont-pas-daccord">SCA : pourquoi les scanners ne sont pas d'accord</h4>
 <p>Un scanner SCA lit vos manifestes et surtout votre <strong>lockfile</strong>, résout le graphe des dépendances et compare les versions aux bases de vulnérabilités (OSV, GHSA, NVD, avis éditeurs). Trois raisons expliquent les divergences entre outils :</p>
 <ol>
 <li><strong>Périmètre</strong> : l'un scanne le système de fichiers (y compris les paquets OS de l'image), l'autre seulement le lockfile applicatif ; l'un inclut les dépendances de développement, l'autre non.</li>
@@ -668,19 +829,19 @@ trivy fs --scanners vuln,secret,misconfig --format sarif --output trivy.sarif .
 <li><strong>Graphe</strong> : les versions résolues dépendent du gestionnaire, des <em>peer dependencies</em>, des résolutions forcées et des paquets optionnels.</li>
 </ol>
 <p>Ne cherchez pas « le bon scanner » : choisissez une source de vérité (souvent OSV + avis éditeurs), documentez le périmètre, et <strong>dédupliquez par identifiant de vulnérabilité et par composant réellement présent dans l'artefact</strong> (le SBOM du Module 5).</p>
-<h3 id="dast-fuzzing-et-tests-de-propriete">DAST, fuzzing et tests de propriété</h3>
+<h4 id="module-03--detail--dast-fuzzing-et-tests-de-propriété">DAST, fuzzing et tests de propriété</h4>
 <p>Le DAST (OWASP ZAP, Nuclei avec templates ciblés) teste l'application qui tourne : authentification, sessions, contrôle d'accès, en-têtes, injections visibles. Il nécessite un environnement représentatif et des comptes de test ; un DAST non authentifié ne voit qu'une fraction de la surface. Le fuzzing (Atheris, Jazzer, <code>go test -fuzz</code>, cargo-fuzz) et les tests basés sur les propriétés (« pour toute entrée, la sortie ne doit jamais contenir… ») trouvent des crashs et des cas limites que ni le SAST ni les tests d'exemple ne voient. Réservez-les aux parseurs, protocoles et fonctions critiques, avec du temps CPU planifié.</p>
-<blockquote>
+<blockquote class="piege">
 <p><strong>Piège</strong>
 Le <code>fail-on</code> trop agressif sur des scanners bruyants pousse les équipes à ajouter <code>continue-on-error: true</code> ou <code>--exit-code 0</code> partout. Vous perdez alors toute détection. Préférez des seuils explicites (ex. échec sur <code>HIGH</code>/<code>CRITICAL</code> exploitables et vérifiés, ou sur les règles personnalisées haute confiance), un rapport visible et un suivi de dette.</p>
 </blockquote>
-<h2 id="34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l'installation</h2>
+<h3 id="module-03--detail--34-dépendances--le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l'installation</h3>
 <p>Une dépendance n'est pas seulement du code lu à l'exécution : c'est <strong>du code exécuté pendant l'installation</strong> (scripts <code>postinstall</code>/<code>prepare</code>, <code>.pth</code> Python, hooks de build) et <strong>du code exécuté dans votre CI</strong> avec vos jetons. Les attaques Shai-Hulud et Mini Shai-Hulud (npm, 2025-2026) ont utilisé des scripts d'installation et des hooks de publication pour voler des identifiants et se propager.</p>
-<h3 id="comprendre-les-scripts-dinstallation">Comprendre les scripts d'installation</h3>
+<h4 id="module-03--detail--comprendre-les-scripts-dinstallation">Comprendre les scripts d'installation</h4>
 <p>Avec npm, <code>npm install</code> exécute pour chaque paquet les scripts de cycle de vie définis dans son <code>package.json</code> : <code>preinstall</code>, <code>install</code>, <code>postinstall</code>, <code>prepare</code> (et pour certains paquets <code>prepublishOnly</code>). Un paquet malveillant n'a donc pas besoin d'être importé par votre code : il suffit qu'il soit installé. Le script s'exécute avec les droits de l'utilisateur qui installe et voit <strong>toutes les variables d'environnement</strong> du processus : jetons de publication, jetons OIDC, chemins de coffres, fichiers <code>~/.npmrc</code>, clés SSH.</p>
 <p>En Python, un paquet source (<code>.tar.gz</code> sans wheel) exécute son <code>setup.py</code> ; les wheels sont préférables. Les index privés et les noms internes ajoutent le risque de <strong>dependency confusion</strong> : si votre paquet interne <code>acme-auth</code> n'est pas réservé sur le registre public, un attaquant peut publier <code>acme-auth</code> sur npm/PyPI avec une version supérieure, et un gestionnaire mal configuré préférera la version publique.</p>
 <p>Le mécanisme d'exploitation tient en quelques étapes qu'il faut savoir reconnaître dans les journaux. L'attaquant publie une version légitime en apparence, puis un script <code>postinstall</code> lit <code>process.env</code> et les fichiers accessibles (<code>~/.npmrc</code>, <code>~/.gitconfig</code>, jetons de CI), exfiltre vers un domaine contrôlé et parfois se réécrit dans d'autres paquets ou modifie le <code>package.json</code> pour persister. Sur un runner CI, ce script s'exécute avec le compte du runner et voit les variables du job, y compris les jetons de publication si le job les expose. Verrouiller les versions ne suffit donc pas : un lockfile fige une version qui peut être malveillante, et une mise à jour de sécurité légitime peut être le vecteur. La défense combine plusieurs barrières : refuser les scripts par défaut, n'autoriser que les paquets qui en ont réellement besoin avec une version épinglée, inspecter l'archive avant adoption, et séparer le job d'installation du job qui détient des privilèges. Lorsque vous inspectez un paquet, lisez aussi les fichiers que le script appelle (<code>install.js</code>, <code>scripts/</code>) et pas seulement la ligne <code>postinstall</code> : un script peut être une ligne anodine qui charge un fichier obfusqué. Enfin, considérez que les paquets de développement s'exécutent aussi sur les postes des développeurs, où se trouvent souvent des jetons de session et des clés SSH.</p>
-<h3 id="mesures-techniques-minimales">Mesures techniques minimales</h3>
+<h4 id="module-03--detail--mesures-techniques-minimales">Mesures techniques minimales</h4>
 <ul>
 <li><strong>Lockfile obligatoire et vérifié</strong> : <code>npm ci</code>, <code>pnpm install --frozen-lockfile</code>, <code>yarn install --immutable</code>, <code>uv sync --locked</code>/<code>pip install --require-hashes</code>. Refusez les installations qui résolvent des versions à la volée.</li>
 <li><strong>Intégrité</strong> : les lockfiles récents contiennent des hashes d'intégrité. Vérifiez qu'ils ne sont pas désactivés ni régénérés sans revue. Un <code>git diff</code> de lockfile dans une PR est un signal de sécurité : de nouveaux paquets, des sources inattendues (Git, tarball, registre non standard) ou un changement massif de versions doivent être revus.</li>
@@ -736,7 +897,7 @@ updates:
   ]
 }
 </code></pre>
-<h3 id="attaques-2026-ce-que-mini-shai-hulud-a-change">Attaques 2026 : ce que Mini Shai-Hulud a changé</h3>
+<h4 id="module-03--detail--attaques-2026--ce-que-mini-shai-hulud-a-changé">Attaques 2026 : ce que Mini Shai-Hulud a changé</h4>
 <p>En mai 2026, la vague <strong>Mini Shai-Hulud</strong> a compromis des dizaines de paquets npm (dont l'écosystème TanStack : 84 versions malveillantes sur 42 paquets, CVE-2026-45321) et des paquets PyPI, puis a touché UiPath, Mistral, guardrails-ai et d'autres, avant une seconde vague liée à AntV (639 versions, 323 paquets). Le vecteur combinait :</p>
 <ol>
 <li>une exécution de code non fiable via <code>pull_request_target</code> (une PR malveillante exécutée dans le contexte privilégié) ;</li>
@@ -745,9 +906,9 @@ updates:
 <li>une publication via le <strong>trusted publishing légitime</strong> du projet, ce qui rend la version malveillante « officielle » et signée.</li>
 </ol>
 <p>Conséquences pratiques : isolez les workflows de PR (pas de cache partagé, pas de secrets, pas d'écriture), traitez les caches comme des <strong>artefacts non fiables</strong> entre contextes de confiance, ne donnez pas <code>id-token: write</code> à un job qui exécute des dépendances non vérifiées, et surveillez les publications inattendues (version, heure, mainteneur, diff) même lorsqu'elles proviennent du pipeline officiel. Une dépendance « de confiance » peut devenir malveillante <strong>à l'intérieur même de votre chaîne de publication</strong>.</p>
-<h3 id="dependances-transitives-et-sbom">Dépendances transitives et SBOM</h3>
+<h4 id="module-03--detail--dépendances-transitives-et-sbom">Dépendances transitives et SBOM</h4>
 <p>Un paquet que vous déclarez peut entraîner des dizaines de dépendances transitives que vous n'avez jamais relues. Le SBOM (Module 5) est le seul moyen fiable de savoir ce qui est réellement dans votre artefact. Combinez-le avec l'analyse de vulnérabilités (OSV, GHSA, NVD) et, quand vous le pouvez, avec l'<strong>atteignabilité</strong> (l'outil indique si le code vulnérable est appelé) et le <strong>VEX</strong>.</p>
-<h2 id="35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et <em>definition of done</em> sécurisée</h2>
+<h3 id="module-03--detail--35-revue-de-code-et-definition-of-done-sécurisée">3.5 Revue de code et <em>definition of done</em> sécurisée</h3>
 <p>La revue humaine reste le meilleur endroit pour attraper les défauts de logique d'autorisation, les secrets d'architecture et les contournements de conception. Une revue efficace tient en quelques questions ciblées. <strong>Checklist de revue (10 points)</strong> :</p>
 <ol>
 <li><strong>Autorisation</strong> : la nouvelle route/fonction vérifie-t-elle l'accès <strong>à l'objet</strong> et pas seulement l'authentification ? Les tests couvrent-ils un utilisateur d'un autre tenant/rôle ?</li>
@@ -764,7 +925,7 @@ updates:
 <p><strong>Comment lire un diff en pratique</strong> : ouvrez d'abord les fichiers de configuration, de dépendances et de CI (ils changent rarement et ont un fort impact) ; puis les contrôleurs et les routes (autorisation, validation) ; puis la logique de service et de dépôt (requêtes, transactions) ; enfin les tests (cherchez le test négatif manquant). Un commentaire de revue utile est précis et propose une correction : « Ici, <code>invoice_id</code> est chargé sans filtre sur <code>user.id</code> : un utilisateur B peut lire la facture de A. Peux-tu passer par <code>get_invoice_for_user</code> et ajouter un test 404 croisé ? »</p>
 <p>Cette méthode a une limite : un diff bien présenté peut sembler correct parce que le code « utilise une fonction sûre » sans que le lecteur vérifie ce qu'elle fait réellement. Scénario fréquent en revue : une route ajoute un paramètre <code>tenant_id</code> lu dans le corps de la requête, puis le transmet au dépôt en croyant que le filtre est implicite. Le diff ne contient aucune chaîne SQL, le SAST ne dit rien, et pourtant un client peut choisir un autre tenant. Le test qui manque est un test d'intégration avec deux tenants : le client A demande l'objet de B, la réponse doit être 403 ou 404, et le journal d'audit doit garder la trace de la tentative. Pour les changements de CI et de dépendances, le raisonnement est le même : cherchez ce qui gagne du pouvoir (nouvelles permissions, nouveau secret exposé, nouveau script exécuté) plutôt que ce qui « a l'air normal ». Documentez dans la PR la décision de sécurité et la preuve associée (test, rapport, schéma) : six mois plus tard, c'est cette trace qui permettra de répondre à un audit ou de comprendre pourquoi une exception avait été acceptée.</p>
 <p><strong>Definition of Done sécurisée (exemple)</strong> : tests unitaires/intégration verts ; SAST et secrets sans nouveau constat bloquant ; dépendances sans vulnérabilité critique/élevée joignable non acceptée ; revue par code owner ; données de test non réelles ; documentation de la décision de sécurité mise à jour ; télémétrie de sécurité ajoutée si le comportement change.</p>
-<h3 id="code-genere-par-ia-le-nouveau-canal">Code généré par IA : le nouveau canal</h3>
+<h4 id="module-03--detail--code-généré-par-ia--le-nouveau-canal">Code généré par IA : le nouveau canal</h4>
 <p>Les assistants de code et agents autonomes sont désormais dans la boucle de développement. Trois risques concrets :</p>
 <ul>
 <li><strong>Code vulnérable plausible</strong> : les modèles produisent du code qui compile et « marche », mais avec des défauts d'autorisation, de validation ou de crypto. La revue humaine ne doit pas être déléguée.</li>
@@ -772,10 +933,10 @@ updates:
 <li><strong>Provenance et licence</strong> : code généré sans traçabilité, dépendances inventées (<em>hallucinated packages</em>) qui peuvent être enregistrées par un attaquant (typosquatting assisté par IA, ou <em>slopsquatting</em>).</li>
 </ul>
 <p>Contrôles : aucun secret dans l'environnement de l'agent ; sandbox et politique réseau en sortie ; approbation humaine pour les actions d'écriture (push, publication, changement d'infrastructure) ; revue de code inchangée ; journalisation des appels d'outils ; inventaire des assistants et extensions autorisés ; vérification que chaque dépendance suggérée existe réellement, est maintenue et provient du bon auteur. Le Module 9 détaille ce point.</p>
-<h2 id="36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 : Pipeline d'analyse avec bruit maîtrisé</h2>
+<h3 id="module-03--detail--36-tp-3--pipeline-danalyse-avec-bruit-maîtrisé">3.6 TP 3 : Pipeline d'analyse avec bruit maîtrisé</h3>
 <p><strong>Objectif</strong> : monter une chaîne SAST/SCA/secrets sur un dépôt d'entraînement, trier les résultats, corriger, et transformer un constat en règle ou en décision traçable.</p>
 <p><strong>Prérequis</strong> : <code>git</code>, <code>gitleaks</code>, <code>semgrep</code>, <code>trivy</code>, <code>grype</code> (ou <code>osv-scanner</code>), <code>jq</code>. Aucun secret réel : toutes les valeurs sont factices et destinées à être détectées.</p>
-<h3 id="etape-1-creer-le-depot-vulnerable-15-min">Étape 1 : Créer le dépôt vulnérable (15 min)</h3>
+<h4 id="module-03--detail--étape-1--créer-le-dépôt-vulnérable-15-min">Étape 1 : Créer le dépôt vulnérable (15 min)</h4>
 <pre><code class="language-bash">mkdir tp3-code &amp;&amp; cd tp3-code
 git init -b main
 mkdir -p app semgrep-rules .github/workflows
@@ -833,7 +994,7 @@ EOF
 
 git add . &amp;&amp; git commit -m &quot;application initiale (vulnérabilités volontaires)&quot;
 </code></pre>
-<h3 id="etape-2-lancer-les-analyseurs-et-exporter-en-sarif-20-min">Étape 2 : Lancer les analyseurs et exporter en SARIF (20 min)</h3>
+<h4 id="module-03--detail--étape-2--lancer-les-analyseurs-et-exporter-en-sarif-20-min">Étape 2 : Lancer les analyseurs et exporter en SARIF (20 min)</h4>
 <pre><code class="language-bash">gitleaks git --redact --report-format sarif --report-path gitleaks.sarif || true
 semgrep scan --config auto --config ./semgrep-rules --sarif --output semgrep.sarif app || true
 trivy fs --scanners vuln,secret,misconfig --format sarif --output trivy.sarif . || true
@@ -842,9 +1003,9 @@ grype dir:. -o sarif &gt; grype.sarif || true
 for f in *.sarif; do echo &quot;== $f&quot;; jq '[.runs[].results[]] | length' &quot;$f&quot; 2&gt;/dev/null || jq '[.results[]] | length' &quot;$f&quot;; done
 </code></pre>
 <p><strong>Résultats attendus (indicatifs)</strong> : gitleaks remonte la clé AWS factice (et éventuellement la valeur Stripe de test via la règle générique <code>generic-api-key</code> selon la version) ; Semgrep remonte l'injection SQL (concaténation), l'injection de commande (<code>shell=True</code>), le TLS désactivé et signale éventuellement la route Flask sans authentification ; Trivy remonte les CVE de <code>flask==2.2.2</code> et <code>requests==2.19.0</code> (des dizaines, dont des critiques/élevées), ainsi que les secrets ; Grype remonte les CVE des dépendances. Les nombres exacts dépendent des bases à jour, ce qui compte est de savoir lire et trier.</p>
-<h3 id="etape-3-trier-chaque-resultat-20-min">Étape 3 : Trier chaque résultat (20 min)</h3>
+<h4 id="module-03--detail--étape-3--trier-chaque-résultat-20-min">Étape 3 : Trier chaque résultat (20 min)</h4>
 <p>Remplissez un tableau :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Résultat</th>
@@ -905,9 +1066,9 @@ for f in *.sarif; do echo &quot;== $f&quot;; jq '[.runs[].results[]] | length' &
 <td>Vérifier si c'est un endpoint public assumé</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Pour un faux positif, écrivez la justification (2 lignes maximum) et la façon de l'exclure (baseline, annotation ciblée, règle ajustée). N'ajoutez jamais une exclusion globale de type <code>--exclude app/</code> sans revue.</p>
-<h3 id="etape-4-corriger-et-prouver-par-un-test-25-min">Étape 4 : Corriger et prouver par un test (25 min)</h3>
+<h4 id="module-03--detail--étape-4--corriger-et-prouver-par-un-test-25-min">Étape 4 : Corriger et prouver par un test (25 min)</h4>
 <ol>
 <li>Supprimez <code>config/settings.py</code> (ou remplacez les valeurs par un exemple non détectable) ; simulez la rotation en indiquant dans un fichier <code>SECURITY.md</code> « clé factice révoquée, rotation effectuée ».</li>
 <li>Corrigez <code>app.py</code> : <code>requests.get(url, verify=True, timeout=5)</code> avec validation de schéma/hôte ; requêtes SQL paramétrées ; <code>subprocess.run(["ping", "-c", "1", host], shell=False)</code> avec validation de <code>host</code> par regex ; contrôle d'accès par propriétaire.</li>
@@ -929,7 +1090,7 @@ rules:
 </code></pre>
 <pre><code class="language-bash">semgrep scan --config ./semgrep-rules --error app
 </code></pre>
-<h3 id="etape-5-hook-pre-commit-et-ci-minimale-20-min">Étape 5 : Hook pre-commit et CI minimale (20 min)</h3>
+<h4 id="module-03--detail--étape-5--hook-pre-commit-et-ci-minimale-20-min">Étape 5 : Hook pre-commit et CI minimale (20 min)</h4>
 <p>Ajoutez <code>.pre-commit-config.yaml</code> (gitleaks + Semgrep), installez-le, testez un échec. Puis créez un workflow de PR avec les permissions minimales :</p>
 <pre><code class="language-yaml">name: security-checks
 on:
@@ -955,10 +1116,10 @@ jobs:
           path: &quot;*.sarif&quot;
 </code></pre>
 <p>Si vous publiez le SARIF dans GitHub Code scanning, ajoutez <code>security-events: write</code> au seul job concerné et justifiez-le. Vérifiez qu'une PR de fork n'obtient ni écriture ni secrets.</p>
-<h3 id="etape-6-decision-de-securite-10-min">Étape 6 : Décision de sécurité (10 min)</h3>
+<h4 id="module-03--detail--étape-6--décision-de-sécurité-10-min">Étape 6 : Décision de sécurité (10 min)</h4>
 <p>Rédigez un court paragraphe : niveau ASVS visé (par exemple L2 pour l'API), règles bloquantes (secrets, règles Semgrep maison haute confiance, CVE critiques exploitables), délai de correction pour le reste (aligné sur la politique du Module 1), propriétaire des règles et procédure de revue des exclusions.</p>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-03--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -993,9 +1154,9 @@ jobs:
 <td>Utilisez <code>jq '.runs[]?'</code> ou l'outil prévu pour fusionner les rapports</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Critères de réussite</strong> : les résultats exportés sont exploitables par un tiers ; aucune exclusion non justifiée ; la gate bloque sur un secret et sur une régression TLS ; le test d'autorisation échoue si on retire le contrôle ; le workflow de PR n'a pas de permission en écriture ; la décision de sécurité tient en un paragraphe avec propriétaire.</p>
-<h2 id="37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</h2>
+<h3 id="module-03--detail--37-vérifiez-votre-compréhension">3.7 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi un scanner SAST ne peut-il pas remplacer un contrôle sur les scripts d'installation ?</li>
 <li>Quelle est la différence entre analyse de motifs et analyse de flux, et quel type de faux positif produit chacune ?</li>
@@ -1059,16 +1220,16 @@ jobs:
 </ul>
 </li>
 </ol>
-<blockquote>
+<blockquote class="retenir">
 <p><strong>À retenir</strong>
 - Le code sécurisé s'obtient par des <strong>invariants</strong> et des tests, pas par une liste d'outils.
 - Le risque majeur des dépendances est <strong>l'exécution de code</strong> (scripts d'installation, publication) autant que les CVE connues.
 - Une chaîne d'analyse durable a <strong>peu de gates bloquantes, beaucoup de contexte et un propriétaire pour chaque règle</strong>.
 - Les assistants IA amplifient les erreurs classiques : la revue humaine et les garde-fous d'exécution restent indispensables.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Identités, secrets et accès : le socle</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Sécurité de la CI/CD et du build →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Identités, secrets et accès : le socle</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Sécurité de la CI/CD et du build →</a></nav>
   </main>
-  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>

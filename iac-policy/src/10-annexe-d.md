@@ -1,5 +1,20 @@
 # Annexe D : Aide-mémoire des commandes
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Commandes utiles pour les TP et le projet. Remplacez les espaces réservés (`<...>`) par vos valeurs ; vérifiez les options dans `--help` et la documentation de votre version. Les commandes qui détruisent des ressources ou modifient un cluster sont signalées. **Chiffrement OpenTofu** : la configuration `terraform { encryption { ... } }` et la variable `TF_VAR_state_passphrase` sont démontrées dans les modules 3, 4 et leur TP. Ne jamais commiter la phrase ou la clé. En cas de perte de clé, l'état chiffré est irrécupérable : testez la restauration de la clé avant toute migration.
+
+## Parcours du chapitre
+
+- D.1 OpenTofu / Terraform
+- D.2 OPA, Rego et Conftest
+- D.3 Gatekeeper
+- D.4 Kyverno 1.20+
+- D.5 Kubernetes, Git et audit
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Commandes utiles pour les TP et le projet. Remplacez les espaces réservés (`<...>`) par vos valeurs ; vérifiez les options dans `--help` et la documentation de votre version. Les commandes qui détruisent des ressources ou modifient un cluster sont signalées.
 
 ## D.1 OpenTofu / Terraform
@@ -192,3 +207,4 @@ jq '.resource_changes[] | {address, type, actions: .change.actions}' plan.json
 ```
 
 **Bonnes pratiques** : ne publiez jamais un plan JSON ou un état sans vérifier qu'il ne contient pas de secrets ; en cas de doute, chiffrez l'artifact et limitez l'accès au stockage. Les commandes de suppression (`destroy`, `delete cluster`, `helm uninstall`, `state rm`) sont destructives : vérifiez le contexte avant exécution.
+<!-- DETAIL:FIN -->

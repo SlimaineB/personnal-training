@@ -1,5 +1,23 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cette annexe fournit des listes de contrôle opérationnelles et des modèles YAML prêts à adapter. Elle complète les modules 1 à 9 : **Falco alerte sans bloquer par défaut**, **Tetragon peut enforcement dans le noyau**, **Cilium porte le CNI et les politiques réseau**. Les noms de champs, de ports, de métriques et d'options varient selon les versions : vérifiez-les dans votre environnement et documentez la version utilisée. À valider avant tout TP ou déploiement de capteur eBPF.
+
+## Parcours du chapitre
+
+- B.1 Checklist de prérequis eBPF
+- B.2 Checklist de déploiement Falco
+- B.3 Checklist de déploiement Tetragon
+- B.4 Checklist de déploiement Cilium et Hubble
+- B.5 Checklist de durcissement des sondes
+- B.6 Checklist de détection et de réponse
+- B.7 Checklist de preuves d'audit
+- B.8 Modèles YAML
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cette annexe fournit des listes de contrôle opérationnelles et des modèles YAML prêts à adapter. Elle complète les modules 1 à 9 : **Falco alerte sans bloquer par défaut**, **Tetragon peut enforcement dans le noyau**, **Cilium porte le CNI et les politiques réseau**. Les noms de champs, de ports, de métriques et d'options varient selon les versions : vérifiez-les dans votre environnement et documentez la version utilisée.
 
 > **Avertissement**
@@ -654,3 +672,4 @@ spec:
 
 > **Piège**
 > `MAY_READ` vaut `4` sur les noyaux Linux courants ; le chemin résolu peut différer dans une image overlay. Plusieurs événements peuvent être émis pour une même lecture (lectures partielles). Vérifiez le volume avant d'activer en production.
+<!-- DETAIL:FIN -->

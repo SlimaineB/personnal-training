@@ -1,5 +1,126 @@
 # Module 10 : Audit, observabilité et réponse à incident
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Auditer, observer et répondre à un incident sont trois activités complémentaires : l'audit trace les événements de sécurité, l'observabilité mesure l'état du système, et la réponse à incident organise la détection, le confinement, la préservation des preuves et le retour à la normale. Ce chapitre montre quoi collecter et dans quel ordre, comment configurer `auditd` sans noyer le système, comment construire des alertes actionnables et comment conduire une réponse qui reste exploitable après l'événement.
+
+## 2. L'intuition
+
+> **À retenir** : collectez d'abord ce qui disparaît au redémarrage, avec une horloge synchronisée et une chaîne de conservation. `auditd` doit être ciblé et exporté hors de la machine ; les SLO et alertes doivent être liés à un symptôme et à une action. Confinement, éradication et rétablissement sont des étapes distinctes : ne nettoyez jamais avant d'avoir préservé la preuve.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 10 : Audit, observabilité et réponse à incident](assets/parcours/10-audit-incident.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **10.1 Que collecter, dans quel ordre et avec quelle horloge**
+- **10.2 `auditd` et durcissement vérifiable**
+- **10.3 Observabilité, SLI, SLO et alertes actionnables**
+- **10.4 Conduire une réponse à incident**
+- **10.5 Exercice de synthèse et pièges de l'incident**
+
+## 4. Le mécanisme réel
+
+### 10.1 Que collecter, dans quel ordre et avec quelle horloge
+
+En réponse à incident, l'**ordre de volatilité** guide la collecte : ce qui disparaît le plus vite se collecte en premier. Les registres CPU et la mémoire passent avant les processus, les sockets et les tables de connexions, puis viennent les fichiers temporaires, les journaux, le disque et enfin les sauvegardes. Un redémarrage, un `kill -9` ou un `nft flush ruleset` prématuré détruit des preuves et peut rouvrir une porte. La règle pratique est : **isoler d'abord, capturer ensuite ce qui risque de disparaître, analyser enfin**. Le confinement lui-même doit rester réversible et tracé.
+
+Les sources Linux utiles sont nombreuses. `journalctl` couvre les services, le noyau (`-k`) et les journaux systemd, avec des filtres par unité, priorité, période ou PID. `/var/log/` contient les journaux applicatifs, l'authentification, `audit/audit.log` et les rotations. `auditd` trace les appels système, les écritures de fichiers, les exécutions et les changements d'identité. `/proc/<pid>/` expose `cmdline`, `exe`, `cwd`, `environ`, `fd`, `maps`, `status` et `cgroup`. `ss`, `ip`, `nft`, `lsof` donnent l'état réseau et les fichiers ouverts. systemd fournit les unités, timers, cgroups et résultats de services, et les métriques (Prometheus, `sar`, `iostat`) montrent la dérive dans le temps.
+
+Une chronologie fiable repose sur des horloges synchronisées. Notez le fuseau, l'heure exacte et la source de temps au début de la collecte (`date --iso-8601=seconds`, `timedatectl`, `chronyc tracking`), puis travaillez en UTC dans le rapport. `journalctl -o short-precise` ajoute les microsecondes ; `-o json` expose `__REALTIME_TIMESTAMP` (heure murale) et `_MONOTONIC_TIMESTAMP` (depuis le démarrage), avec `_BOOT_ID`, `_PID`, `_UID` et `_SYSTEMD_UNIT` pour recoller les entrées. À l'intérieur d'un même démarrage, l'horloge monotone ordonne les événements même si NTP ajuste l'heure murale ; entre machines, seule une synchronisation NTP ou chrony permet de comparer. Si l'heure a sauté pendant l'incident, documentez l'ampleur du saut avant de conclure qu'un événement en a précédé un autre.
+
+Le journal systemd peut être **volatile** (en RAM dans `/run/log/journal`) et disparaître au redémarrage. Pour un serveur, activez la persistance (`Storage=persistent`) et bornez `SystemMaxUse` et `MaxRetentionSec`. Un journal local n'est pas infalsifiable : un attaquant root peut le modifier ou l'effacer. Pour un audit sérieux, exportez en continu vers un collecteur distant protégé en écriture. Vérifiez aussi les angles morts : `logrotate` qui fait tourner un fichier pendant la collecte, limitation de débit de journald qui supprime des messages, `auditd` arrêté ou disque plein, horloge non synchronisée. Un fichier `~/.bash_history` est une preuve faible : le shell n'est pas toujours bash et l'attaquant peut l'effacer.
+
+### 10.2 `auditd` et durcissement vérifiable
+
+**auditd** applique des règles noyau qui tracent des événements comme `execve`, les accès à des fichiers sensibles, les changements d'attributs ou les authentifications. Les règles sont chargées par `augenrules` depuis `/etc/audit/rules.d/*.rules` ou appliquées à chaud avec `auditctl`. Une règle `-w /etc/shadow -p wa -k identity` surveille les écritures et changements d'attribut sur un fichier avec une clé utilisable dans les recherches. Une règle d'exécution peut cibler les processus root : `-a always,exit -F arch=b64 -S execve -F euid=0 -k root_exec`. `ausearch -k identity`, `aureport --auth --summary` et `aureport --failed` restituent les événements.
+
+Le volume est le premier ennemi. Une règle `execve` non filtrée sur chaque processus génère énormément d'événements : à 500 événements par seconde de 500 octets, on obtient 250 Ko/s, soit environ 21,6 Go par jour. Filtrez par `euid`, `auid`, chemin ou clé, et testez le volume avant de généraliser. Sur un système mixte, ajoutez `arch=b32` pour ne pas manquer les binaires 32 bits, et pensez à `execveat`. Les règles doivent être écrites dans `/etc/audit/rules.d/` puis chargées avec `augenrules --load` pour survivre au redémarrage ; un `auditctl -w` tapé à la main disparaît au reboot. La ligne `-e 2` rend les règles immuables jusqu'au prochain redémarrage, ce qui empêche un attaquant de les effacer à chaud.
+
+Le journal d'audit a ses propres limites. `auditctl -s` affiche `enabled`, `backlog_limit`, `backlog` et `lost` : un compteur `lost` non nul signifie que le buffer noyau a débordé et que des événements manquent. Dans `auditd.conf`, bornez `max_log_file`, `num_logs`, `max_log_file_action` et choisissez `space_left_action` et `disk_full_action` : arrêter l'audit, passer en mode dégradé ou arrêter la machine sont des arbitrages entre disponibilité et preuve. Exportez vers un collecteur distant plutôt que de compter sur le disque local, qu'un root compromis peut altérer.
+
+Le durcissement vérifiable complète l'audit. Recensez les binaires setuid (`find / -xdev -perm -4000 -type f`), les capabilities (`getcap -r /`), les règles sudo (`visudo -c`, `sudo -l -U`), les clés `authorized_keys`, les tâches cron, les timers systemd, les unités chargées et les comptes sans mot de passe. Chaque élément doit avoir une justification et un propriétaire. Une baseline enregistrée permet ensuite de détecter les écarts : un nouveau binaire setuid, une nouvelle clé SSH ou une règle sudo ajoutée sont des signaux forts. Auditer sans comparer à une référence se limite à du journalisme d'événements.
+
+### 10.3 Observabilité, SLI, SLO et alertes actionnables
+
+Une bonne alerte est **actionnable** : elle indique un service, un symptôme utilisateur et une action possible. « CPU à 90 % » n'est pas une alerte utile ; « taux d'erreur HTTP 5xx supérieur à 1 % pendant 5 minutes » ou « certificat expirant dans moins de 7 jours » le sont. Définissez des **SLI** (Service Level Indicators), des **SLO** (Service Level Objectives) et un **budget d'erreur**. Un SLO de 99,9 % de disponibilité sur 30 jours laisse `30 × 24 × 60 × 0,001 = 43,2` minutes d'indisponibilité, soit 0,1 % des requêtes en erreur.
+
+Le budget d'erreur se consomme à des rythmes différents. Une panne totale de 5 minutes consomme 11,6 % du budget mensuel ; une dégradation à 1 % d'erreurs pendant 24 heures consomme `0,01 × 24 × 60 / 43,2 ≈ 33 %` du budget. Les alertes de **burn rate** détectent les deux régimes : un seuil élevé sur une fenêtre courte (par exemple un burn rate supérieur à 14,4 sur 1 heure, soit 2 % du budget en une heure) attrape les pannes aiguës ; un seuil plus bas sur une fenêtre longue (6 sur 6 heures, soit 5 % du budget) attrape les dégradations lentes. Vérifiez les calculs avec les fenêtres réelles de votre outil, qui peut lisser les compteurs.
+
+Les métriques système ne suffisent pas : corrélez-les avec les journaux et les traces. Une latence p95 qui monte peut venir d'une base, d'un proxy, d'un handshake TLS ou d'un disque ; les journaux applicatifs et les identifiants de requête permettent de relier la cause. Chaque alerte doit avoir un propriétaire, un runbook et un test. Une alerte qui ne déclenche jamais d'action est du bruit qui épuise l'astreinte ; supprimez-la ou transformez-la en tableau de bord. Après un incident, ajoutez la détection qui aurait réduit le temps de détection, mais retirez aussi ce qui a produit des faux positifs.
+
+L'analogie des voyants d'une voiture est utile : un voyant rouge lié à une action précise aide à s'arrêter et à réparer ; une console couverte d'indicateurs sans priorité finit ignorée. Pour un service critique, préférez quelques signaux liés au parcours utilisateur (disponibilité, latence, erreurs, saturation des ressources critiques, expiration des certificats) plutôt qu'une centaine de métriques techniques sans contexte.
+
+### 10.4 Conduire une réponse à incident
+
+Le cycle de réponse comporte six étapes. **Détecter et qualifier** : impact, périmètre, début, gravité, services et actifs touchés. **Contenir** : isoler la machine, le compte ou le conteneur sans détruire les preuves. **Collecter et analyser** : établir une chronologie, examiner processus, sockets, fichiers modifiés, comptes, règles et journaux. **Éradiquer** : corriger la cause, révoquer les accès, reconstruire si nécessaire. **Rétablir** : redéployer depuis une source saine, vérifier et surveiller de près. **Apprendre** : postmortem sans blâme, actions datées et responsables, mise à jour des runbooks et des détections.
+
+Le confinement doit être réversible et tracé. Sur le réseau, une table `nft` dédiée qui autorise l'IP de gestion et la télémétrie puis bloque le reste est préférable à un `ip link set down` qui coupe aussi l'accès distant et la collecte. Attention : bloquer les nouvelles connexions ne coupe pas une session déjà établie (`ct state established`) ; un `conntrack -D` ciblé peut être nécessaire pour forcer la coupure d'un flux précis. Ne faites pas `nft flush ruleset`, qui ouvrirait des ports et effacerait des compteurs. Sur un processus, `kill -STOP` le gèle en conservant sa mémoire et ses sockets, alors que `kill -9` détruit l'espace d'adressage et ferme les connexions. `systemctl stop` ou un redémarrage de conteneur peut effacer des fichiers temporaires ou une couche éphémère ; préférez un snapshot ou une pause selon le runtime.
+
+La préservation des preuves précède l'éradication. Collectez `ss -tinp`, `lsof -nP`, `/proc/<pid>/exe` (si le binaire est marqué `(deleted)`), les fichiers ouverts via `/proc/<pid>/fd`, `gcore` si le dump mémoire est autorisé, et les journaux dans un répertoire en `0700` créé avec `umask 077`. Calculez une empreinte `sha256sum` de chaque élément et consignez la **chaîne de conservation** : qui a collecté quoi, quand, sur quelle machine, avec quelle commande. Un hash calculé sur la machine compromise ne prouve que l'intégrité de la copie ; refaites le calcul sur une machine de confiance. Comparez `ps` et `/proc` pour repérer les écarts, vérifiez les ports en écoute, les unités et timers systemd, les crontabs, les clés SSH, les binaires setuid et les capabilities.
+
+La collecte de preuves réseau suit le même ordre : sockets et conntrack d'abord, puis journaux et fichiers, puis image disque ou sauvegarde. Pour un compte compromis, verrouillez l'accès (`passwd -l`, `usermod -L`), tuez les sessions, retirez les clés `authorized_keys`, révoquez les jetons et sessions côté fournisseur d'identité, et vérifiez les groupes et règles sudo. Pour un service web, corrélez les journaux d'accès, les erreurs applicatives, les requêtes anormales et les accès aux fichiers ; pour un poste, examinez les processus, les connexions sortantes et les persistances. Le rapport doit distinguer les faits observés, les hypothèses et les actions, avec une chronologie en UTC, les commandes exécutées et les décisions de confinement et leurs effets.
+
+Le **postmortem** sans blâme transforme l'incident en amélioration. Il identifie les causes systémiques (détection tardive, runbook incomplet, droit trop large, sauvegarde non testée) et produit des actions avec un responsable et une échéance. Une reconstruction depuis une image saine est souvent plus sûre qu'un nettoyage en profondeur après une compromission root, mais elle coûte des données et du temps ; ce choix doit être explicite. Dans tous les cas, mettez à jour les règles de détection et les runbooks, pas seulement le bug initial.
+
+### 10.5 Exercice de synthèse et pièges de l'incident
+
+L'atelier de synthèse simule une compromission ou une panne complexe : détecter, qualifier, contenir, préserver les preuves, analyser, éradiquer et rédiger un rapport. Une démarche efficace consiste à ouvrir un journal de bord dès le début, à noter chaque commande et son résultat, et à séparer les observations des interprétations. Avant toute action destructive, demandez : cette action peut-elle attendre la collecte ? Est-elle réversible ? Qui doit être informé ? Sur un système en production, la rapidité ne doit pas se payer par la perte de la chronologie.
+
+Les pièges sont nombreux : redémarrer avant de collecter, se fier à un journal local volatile, oublier le fuseau et la source de temps, activer une règle d'audit trop large qui sature le journal, confondre confinement et suppression de preuves, ou nettoyer un système avant d'avoir compris la porte d'entrée. Un autre piège est de publier des secrets ou des données personnelles dans le rapport ; minimisez et expurgez. Enfin, ne considérez pas un incident clos tant que la cause n'est pas corrigée, les accès révoqués, les systèmes restaurés vérifiés et les détections mises à jour.
+
+| Étape | Question clé | Livrable |
+|---|---|---|
+| Détecter | Que voit l'utilisateur, depuis quand ? | Fiche d'incident, gravité |
+| Contenir | Comment limiter la propagation sans détruire ? | Décision et heure |
+| Préserver | Qu'est-ce qui disparaît si on redémarre ? | Copie, hash, manifeste |
+| Analyser | Quelle chronologie et quelle cause initiale ? | Faits, hypothèses, preuves |
+| Éradiquer | Quelle porte d'entrée et quelle persistance ? | Mesure corrective |
+| Rétablir | Le service est-il sain et surveillé ? | Vérification post-retour |
+| Apprendre | Quelle action évite la récidive ? | Postmortem, actions datées |
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Collecter des preuves reproductibles sans détruire l'état (journald, auditd, `/proc`, réseau, fichiers).
+- Construire une chronologie d'incident à partir de logs, métriques, processus, sockets et règles.
+- Distinguer confinement, éradication, rétablissement et postmortem.
+- Mettre en place une hygiène d'audit durable : journal persistant, rétention, alertes, changements tracés.
+
+**Mise en pratique guidée**
+
+- **10.4 TP 6 : Audit Linux/réseau et incident simulé** — réaliser un audit de base, simuler un service suspect, collecter des preuves, contenir puis nettoyer.
+
+## 6. La vérification
+
+1. Pourquoi faut-il contenir avant de supprimer un processus suspect ?
+2. Pourquoi `journalctl -b` ne suffit-il pas pour un audit après redémarrage ?
+3. Quelle différence entre `auditd` et les LSM SELinux/AppArmor ?
+4. Pourquoi calculer l'empreinte des preuves exportées et noter l'heure système ?
+5. Pourquoi une alerte « CPU à 90 % » est-elle souvent moins utile qu'une alerte sur un SLO ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'arrêter ou supprimer le processus détruit l'état mémoire, les fichiers ouverts, les connexions et parfois les preuves nécessaires pour comprendre la compromission et trouver la persistance ; on isole d'abord pour préserver l'état et limiter l'impact.
+2. Parce que `-b` ne montre que le boot courant et que le journal peut être volatile (en RAM) sans persistance configurée ; un redémarrage efface les entrées. Il faut activer `Storage=persistent` et/ou exporter les journaux vers un collecteur distant.
+3. `auditd` observe et enregistre des événements pour l'audit ; SELinux/AppArmor appliquent une politique de contrôle d'accès obligatoire qui peut bloquer ou restreindre les actions. Ils peuvent se compléter mais ne remplacent pas l'autre.
+4. Pour prouver l'intégrité et l'absence de modification des preuves, et pour établir une chronologie cohérente (fuseau, décalage d'horloge, corrélation entre machines). Sans hash ni horodatage fiable, une preuve est contestable.
+5. Parce qu'un CPU élevé peut être normal ou sans impact utilisateur ; un SLO mesure l'effet réel (latence, taux d'erreur, disponibilité) et oriente l'action. Le CPU est un symptôme à corréler, pas une finalité.
+
+</details>
+
+> **À retenir**
+>
+> - **Préservez avant de supprimer** : ordre de volatilité, confinement réseau, copie et hash des journaux.
+> - **Auditez ce qui compte** : identité, privilèges, persistance, réseau ; activez le journal persistant et exportez hors machine.
+> - **Un incident se termine par un postmortem** : chronologie, causes, actions datées, mise à jour des détections et des runbooks.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Collecter des preuves reproductibles sans détruire l'état (journald, auditd, `/proc`, réseau, fichiers).
@@ -266,3 +387,4 @@ Dans le TP 6, la collecte doit précéder le nettoyage. Le confinement prouve qu
 > - **Préservez avant de supprimer** : ordre de volatilité, confinement réseau, copie et hash des journaux.
 > - **Auditez ce qui compte** : identité, privilèges, persistance, réseau ; activez le journal persistant et exportez hors machine.
 > - **Un incident se termine par un postmortem** : chronologie, causes, actions datées, mise à jour des détections et des runbooks.
+<!-- DETAIL:FIN -->

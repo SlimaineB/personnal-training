@@ -1,5 +1,28 @@
 # Annexe B : Checklists et modèles YAML
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- [ ] Contexte kubeconfig correct (`kubectl config current-context`) et droits vérifiés.
+- [ ] Sauvegarde des manifestes statiques (`/etc/kubernetes/manifests`), de la politique d'audit et des kubeconfigs.
+- [ ] Snapshot etcd récent et testé (ou sauvegarde du cluster de lab).
+- [ ] Modification testée dans un lab ou avec `--dry-run=server`.
+- [ ] Plan de retour arrière : fichiers restaurés, Pods système surveillés.
+- [ ] Fenêtre de maintenance et impact sur `kube-system` évalués. **Cluster**
+
+## Parcours du chapitre
+
+- B.1 Checklist avant de modifier un cluster
+- B.2 Checklist de durcissement
+- B.3 Modèle : Namespace et Pod durcis
+- B.4 Modèle : RBAC minimal
+- B.5 Modèle : NetworkPolicy deny par défaut et DNS
+- B.6 Modèle : Politique d'audit
+- B.7 Modèle : Kyverno : digest, registre, signature
+- B.8 Modèle : Falco : règle personnalisée
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Checklist avant de modifier un cluster
 
 - [ ] Contexte kubeconfig correct (`kubectl config current-context`) et droits vérifiés.
@@ -255,3 +278,4 @@ spec:
   priority: WARNING
   tags: [container, filesystem, mitre_persistence]
 ```
+<!-- DETAIL:FIN -->

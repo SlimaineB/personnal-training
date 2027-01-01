@@ -1,5 +1,25 @@
 # Annexe E : Corrigés des TP et de l'examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Attendu** : un parseur qui découpe une entrée (`&str` ou `&[u8]`) en tokens empruntant l'entrée, avec positions et erreurs typées. pub fn tokenize(input: &str) -> Result<Vec<Spanned<'_>>, ParseError> { todo!() }
+```
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Parseur de tokens zéro-copie
+- E.2 TP 2 : Machine à états typée et CLI
+- E.3 TP 3 : Pool de workers avec file bornée
+- E.4 TP 4 : Serveur TCP line-based avec limites
+- E.5 TP 5 : Benchmark et réduction des allocations
+- E.6 TP 6 : Audit complet d'un projet Rust : grille
+- E.7 Corrigé de l'examen : Partie 1
+- E.8 Corrigé de l'examen : Partie 2
+- E.9 Corrigé de l'examen : Partie 3
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Avertissement sur les corrigés de TP** : les choix d'API, de types et de crates varient selon le contexte. Les corrigés donnent la **démarche**, les **invariants**, les **tests attendus** et les **pièges** ; un TP est réussi si le code compile sans `unsafe` injustifié, que les invariants sont explicites et que les tests couvrent les cas limites, pas si la solution ressemble mot pour mot à celle-ci.
 
 ## E.1 TP 1 : Parseur de tokens zéro-copie
@@ -347,3 +367,4 @@ impl Drop for FastBuf {
 - Exposer `extern "C"` avec `#[no_mangle]` et `#[repr(C)]`, valider pointeurs/longueurs, jamais de panique à travers C : envelopper le corps dans `catch_unwind` ou utiliser une fonction interne `Result` et retourner un code ; les callbacks C appelés depuis Rust doivent être protégés de la même manière (ou documenter qu'ils ne paniquent pas). `Send`/`Sync` selon l'usage réel (pas de `unsafe impl` par défaut ; si le buffer est possédé et non partagé, justifier).
 - `build.rs` : télécharger depuis une URL HTTPS, vérifier un **hash SHA-256 épinglé** dans le dépôt avant extraction (ou vendoriser l'archive dans le dépôt), échouer si mismatch, épingler la version ; idéalement éviter le téléchargement au build et utiliser une source contrôlée. Documenter la provenance.
 - Tests : cas nuls/longueur > capacité (doivent renvoyer erreur, sans `from_raw_parts`), allocation `malloc` puis `from_malloc`/drop sous ASan/LSan/Valgrind, `into_raw` puis libération C, harnais C avec callbacks qui paniquent (doit être rattrapé/abort contrôlé, pas UB), Miri pour les helpers Rust sans appel C (attention à l'allocateur libc non modélisé), fuzzing des entrées vers `parse`/constructeurs, test de hash du `build.rs` (archive altérée → échec). Outils : Miri ne voit pas la FFI C ni `malloc`/`free` réels ; ASan/UBSan/Valgrind ne prouvent pas l'absence de bugs logiques, de courses ou de problèmes de spécification ; les tests ne couvrent que les chemins exercés.
+<!-- DETAIL:FIN -->

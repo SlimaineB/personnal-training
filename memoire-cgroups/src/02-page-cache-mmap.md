@@ -1,5 +1,131 @@
 # Module 2 : Page cache, mmap, writeback et swap
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - Une page de fichier propre s'évince sans I/O ; une page sale attend le writeback ; le shmem attend le swap.
+> - `read`/`write` copient, `mmap` supprime les copies mais multiplie les défauts, `O_DIRECT` et `io_uring` répondent à des besoins spécifiques.
+> - `madvise` et `posix_fadvise` sont des indices dont l'effet dépend du type de mapping ; `drop_caches` n'est pas une solution de production.
+> - Le swap, zswap et zram ajoutent de la latence et une comptabilité propre ; `swap.max=0` rapproche l'OOM.
+> - La PSI dit si les tâches souffrent : `some`, `full`, fenêtres 10/60/300 s, `total` en delta.
+
+## 3. La construction mentale
+
+![Page cache, mmap, writeback et swap](assets/diagrams/page-cache-mmap.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Le cycle de vie d'une page de fichier**
+- **3.2 read/write, mmap, O_DIRECT et io_uring**
+- **3.3 madvise, posix_fadvise et pièges de mesure**
+- **3.4 Swap, zswap, zram et PSI**
+
+## 4. Le mécanisme réel
+
+### 3.1 Le cycle de vie d'une page de fichier
+
+Le **page cache** est la mémoire que le noyau consacre aux fichiers et aux shmem pour éviter de relire le stockage. Quand un programme lit un fichier, le noyau tente de servir la demande depuis ce cache ; s'il manque des pages, il lit le stockage, souvent en anticipant plusieurs pages voisines (**readahead**). Les pages lues sont **propres** (*clean*) : elles correspondent exactement au contenu du disque et peuvent être évincées sans aucune I/O. Une écriture via `write` ou `mmap` les rend **sales** (*dirty*) ; elles doivent alors passer par le **writeback** (écriture asynchrone vers le stockage) avant de pouvoir partir proprement.
+
+Le cycle complet d'une page de 4 Kio comporte six états : absente du cache → propre et inactive après lecture → propre et active après réutilisation → sale après écriture → en cours de writeback → propre à nouveau après écriture, puis éventuellement évincée sous pression. Chaque transition a une signature observable : `pgmajfault` et `pgpgin` augmentent à la lecture froide, `Dirty`/`nr_dirty` à l'écriture, `Writeback` pendant l'écriture, `pgpgout` à la fin, `pgscan`/`pgsteal` à l'éviction. Un refault (`workingset_refault`) signale une page évincée puis rechargée trop vite : le working set dépasse la mémoire disponible.
+
+Le noyau ordonne ces pages sur des listes **LRU** (*Least Recently Used*) séparées : `active_anon`, `inactive_anon`, `active_file`, `inactive_file`, plus `unevictable`. Une page référencée est promue ; une page froide est candidate à l'éviction. L'éviction d'un fichier propre non mappé est presque gratuite : on retire l'entrée du cache et on rend la page au buddy allocator. Une page sale attend son écriture ; une page anonyme attend le swap. **Exemple chiffré** : avec `dirty_ratio=20` sur 32 Gio, le plafond global de pages sales est de 6,4 Gio. Si un service écrit à 1 Gio/s sur un stockage qui encaisse 200 Mio/s, `Dirty` monte environ huit secondes, puis les écrivains sont bridés dans `balance_dirty_pages()` et la latence explose. Un `fsync` dans ce contexte peut attendre des centaines de millisecondes.
+
+**Piège** : lire `Cached` comme « mémoire disponible » ou comme « mémoire perdue ». La bonne lecture est ternaire : `Cached` propre et non mappé ≈ récupérable ; `Cached` sale ≈ récupérable après writeback, donc dépendant du disque ; `Shmem` inclus dans `Cached` ≈ récupérable seulement via swap. **Piège** : croire qu'un `write()` est durable. Il copies les octets dans le page cache puis retourne ; seule la fin du writeback ou un `fsync`/`msync` garantit la persistance. Un fichier supprimé (`unlink`) mais encore ouvert garde ses pages jusqu'à la fermeture des descripteurs (`lsof +L1` les révèle).
+
+**Réglages utiles** : `dirty_background_ratio`/`dirty_background_bytes` déclenche le writeback asynchrone ; `dirty_ratio`/`dirty_bytes` ralentit les écrivains ; `dirty_expire_centisecs` borne l'âge des pages sales ; `vfs_cache_pressure` oriente la récupération des dentries et inodes ; `swappiness` pondère anonyme contre fichier. Ces seuils sont des bornes de fraîcheur et de débit, pas des garanties de performance.
+
+### 3.2 read/write, mmap, O_DIRECT et io_uring
+
+Quatre approches principales s'offrent pour lire ou écrire un fichier, avec des compromis mémoire différents. **`read`/`write`** passent par le page cache et copient entre le noyau et le buffer utilisateur : simple, sûr, mais coûteux en copies et en appels système pour de gros volumes. **`mmap`** crée une VMA qui projette le fichier dans l'espace du processus : aucune copie, mais chaque premier accès à une page déclenche un défaut (mineur si la page est déjà en cache, majeur sinon), et il faut gérer le cycle de vie du mapping. **`O_DIRECT`** contourne le page cache et impose des alignements stricts (512 octets ou 4 Kio) sur les tailles, offsets et adresses ; il ne dispense pas d'un `fsync` pour la persistance. **`io_uring`** soumet et récupère de nombreuses I/O de façon asynchrone via des anneaux partagés (SQ/CQ) ; les buffers enregistrés sont épinglés et comptent dans la mémoire du processus, parfois sous `RLIMIT_MEMLOCK`.
+
+Pour `mmap`, le drapeau change tout. **`MAP_SHARED`** fait passer les écritures par les pages du page cache : un autre processus qui mappe le même fichier voit les modifications, et le contenu finit sur le stockage via writeback ou `msync`. **`MAP_PRIVATE`** partage les pages en lecture, mais la première écriture déclenche un COW vers une page anonyme privée : les modifications ne touchent jamais le fichier et les autres mappeurs ne les voient pas. `MAP_SHARED|MAP_ANONYMOUS` et `shm_open` donnent du **shmem** partagé sans fichier disque. Une page de fichier mappée en lecture reste dans le page cache ; elle apparaît dans le RSS du processus sans être « possédée » par lui au sens de la limite cgroup.
+
+**Ordre de grandeur.** Lire 1 Gio séquentiellement avec `read` et un buffer de 1 Mio demande environ 1 024 appels système et jusqu'à 2 Gio de copies mémoire. Avec `mmap`, le même parcours peut générer de 16 384 à 262 144 défauts mineurs selon le fault-around et les THP. Un défaut mineur coûte typiquement 0,5 à 2 µs ; un défaut majeur dépend de l'I/O, souvent plus de 100 µs sur SSD et plusieurs millisecondes sur disque. Les tables de pages pour 1 Gio représentent 512 tables PTE = 2 Mio. Conclusion : `mmap` n'est pas « plus rapide par principe » ; il déplace le coût vers les défauts de page et la gestion des VMA.
+
+**Choisir en quatre questions.** Fichier lu une seule fois et séquentiellement ? `read` avec un buffer réutilisé suffit. Accès répétés ou aléatoires sur des pages chaudes ? `mmap` évite les copies. Plusieurs processus doivent partager les pages ou écrire dedans ? `MAP_SHARED`, en acceptant la cohérence et le writeback. Cache applicatif hors page cache ou I/O asynchrones massifs ? `O_DIRECT` ou `io_uring`, en mesurant la complexité. **Piège** : un `SIGBUS` survient si le fichier mappé est tronqué pendant l'accès ; gérez-le. **Piège** : `msync(MS_SYNC)` est nécessaire pour garantir la persistance d'un mapping partagé ; `MAP_PRIVATE` ne propage rien au fichier.
+
+### 3.3 madvise, posix_fadvise et pièges de mesure
+
+Les appels `madvise` et `posix_fadvise` sont des **indices**, pas des ordres absolus, et leur contrat diffère selon le type de mapping. Sur une VMA **anonyme privée**, `MADV_DONTNEED` retire les PTE et rend les pages au noyau immédiatement : la prochaine lecture verra zéro, le RSS baisse. Sur un **fichier mappé**, `MADV_DONTNEED` retire seulement les PTE du processus : le RSS baisse, mais les pages restent dans le page cache pour les autres mappeurs. `MADV_FREE` marque des pages anonymes comme paresseusement libérables : une lecture voit encore l'ancienne valeur tant que la page n'est pas récupérée ; sous pression, elle peut disparaître et la lecture suivante verra zéro. C'est acceptable pour un cache applicatif, dangereux pour une structure persistante. `MADV_PAGEOUT` demande le reclaim (swap) de pages et peut réveiller de la latence ; `MADV_WILLNEED` prélecture ; `MADV_SEQUENTIAL`/`MADV_RANDOM` orientent le readahead ; `MADV_DONTFORK` exclut une zone du `fork` ; `MADV_UNMERGEABLE` la soustrait à KSM.
+
+`posix_fadvise` s'applique au fichier, pas au mapping. `POSIX_FADV_DONTNEED` demande l'éviction des pages propres d'une plage : pour un batch qui lit 50 Gio une seule fois, l'appeler par blocs après traitement évite de chasser le working set chaud des autres services. `POSIX_FADV_WILLNEED` est une prélecture indicielle. Ces appels sont souvent plus utiles que `drop_caches`, qui est un instrument de test et non d'exploitation.
+
+**`drop_caches` en détail.** Écrire `1` dans `/proc/sys/vm/drop_caches` libère uniquement les pages propres, non mappées et non épinglées : les pages sales restent, les pages mappées restent, et le shmem n'est pas concerné de la même manière. Écrire `2` libère les objets slab récupérables (dentries, inodes). Écrire `3` combine les deux. Conséquence contre-intuitive : sur un système chargé en `Dirty` ou en `mlock`, l'opération rend très peu de mémoire. En production, elle vide le cache chaud, provoque une salve de défauts majeurs et peut aggraver une tempête d'I/O. Pour comparer un service à cache froid, utilisez une VM neuve ou un `posix_fadvise(DONTNEED)` ciblé.
+
+**Lire les compteurs en delta.** `pgpgin`/`pgpgout` sont des cumuls depuis le boot, en pages de 4 Kio ; `nr_dirty`, `nr_writeback`, `nr_file_pages` sont des jauges ; `pgscan`/`pgsteal` comptent les pages examinées et récupérées. Un `Dirty` élevé avec `Writeback` faible signifie que le débit d'écriture dépasse le stockage. Un `pgsteal/pgscan` qui s'effondre avec `allocstall` qui monte annonce un thrashing. Un `pgscan` élevé avec peu de `pgsteal` et un `MemAvailable` qui ne remonte pas indique que le working set ne tient plus.
+
+**Piège** : boucler sur `MADV_DONTNEED` ou `drop_caches` « pour libérer de la RAM ». La mémoire n'est pas perdue, elle est récupérable ; forcer son éviction dégrade les performances sans régler une pression réelle. **Piège** : croire qu'un page cache élevé est un gaspillage ; c'est le comportement normal d'un système qui utilise sa RAM libre.
+
+### 3.4 Swap, zswap, zram et PSI
+
+Le **swap** est un espace d'échange (partition, fichier ou périphérique compressé) où le noyau écrit les pages anonymes ou shmem pour libérer de la RAM. La PTE devient une entrée de swap non présente contenant un couple `(type, offset)` ; la page passe par un **swap cache** transitoire (`SwapCached`), puis la physique est libérée. Au défaut suivant, le noyau relit la page (**swap-in**, défaut majeur), souvent avec un readahead. Une page shmem (tmpfs, `/dev/shm`) suit le même chemin : un fichier « en RAM » peut donc finir sur le disque de swap, ce qui surprend pour le dimensionnement et pose un problème de confidentialité pour les secrets.
+
+**`vm.swappiness`** (0 à 200, souvent 60) n'est pas un interrupteur. Il pondère la préférence relative entre récupérer de l'anonyme et du fichier dans le reclaim. À 0, le noyau évite le swap tant qu'il reste du cache fichier propre, mais peut encore swapper sous pression aiguë ou si le cgroup n'a plus de fichier à évincer. Un `swappiness` élevé ne déclenche aucun swap sans pression : le noyau ne swappe pas « pour remplir le disque ». **`zswap`** est un cache compressé devant le disque de swap : les pages évincées sont compressées en RAM, et écrites sur le vrai swap seulement si le cache débord. **`zram`** expose un périphérique bloc compressé en RAM monté comme swap : les pages ne quittent jamais la RAM, mais sous forme compressée. Les deux réduisent les I/O, mais le pool consommé est de la mémoire noyau (ou facturée au cgroup selon la configuration). Un OOM peut donc survenir alors que `SwapFree` affiche de l'espace libre.
+
+**Exemple chiffré.** Un cgroup avec `memory.max=50M` et `memory.swap.max=50M` peut garder 100 Mio d'anonyme vivant : 50 Mio en RAM et 50 Mio en swap. Si la charge touche les 100 Mio en boucle, le noyau passe son temps en swap-out/swap-in : `memory.current` reste collé à 50 Mio, `memory.swap.current` à 50 Mio, `pgmajfault` et `memory.pressure` montent, la latence explose. Avec `memory.swap.max=0`, la même charge déclenche un OOM de cgroup dès que l'anonyme dépasse 50 Mio. Conclusion : `swap.max=0` « pour éviter le swap » n'est pas une protection universelle, cela rapproche l'OOM.
+
+La **PSI** (*Pressure Stall Information*) mesure le temps perdu à attendre la mémoire, pas le taux d'occupation. Dans `/proc/pressure/memory` et `memory.pressure`, `some` indique le pourcentage de temps où au moins une tâche a été retardée ; `full`, celui où toutes les tâches non inactives ont été bloquées (notion qui n'existe pas pour le CPU). `avg10`, `avg60`, `avg300` lissent le signal ; `total` est un cumul en microsecondes. Un système à 90 % d'occupation avec `full=0` peut bien fonctionner ; un système à 60 % avec un `full` élevé souffre réellement (reclaim, compaction, swap). Un `avg10` très supérieur à `avg300` signale un épisode récent.
+
+**Piège** : citer `total` comme un pourcentage instantané ; calculez `delta(total) / durée_en_µs`. **Piège** : regarder le PSI du nœud seulement ; comparez-le à celui du cgroup : une pression élevée au nœud mais nulle dans le cgroup oriente vers un voisin bruyant, l'inverse vers la limite du cgroup. **Piège** : oublier que le swap d'un service sensible peut coûter plus cher que la RAM économisée.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le cycle de vie d'une page dans le page cache : lecture, readahead, dirty, writeback, reclaim, éviction.
+- Choisir entre `read`/`write`, `mmap`, `O_DIRECT`, `io_uring` et leurs implications mémoire.
+- Utiliser `madvise`, `posix_fadvise`, `MADV_PAGEOUT`, `MADV_FREE`, `MAP_POPULATE`, `mlock` à bon escient.
+- Comprendre swap, zswap/zram, `swappiness`, la pression (PSI) et les pièges de `/proc/sys/vm/drop_caches`.
+- Réaliser le TP 2 : comparer `mmap` et `read`, observer le page cache et le reclaim sous pression.
+
+**Mise en pratique guidée**
+
+- **2.4 TP 2 : `mmap`, page cache, `madvise` et pression** — comparer les comportements mémoire de `read` et `mmap`, observer le page cache, et voir l'effet du reclaim sous pression.
+  - Étapes : Programme complet prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi `mmap` sur un fichier ne garantit-il pas que le contenu est en RAM après l'appel ?
+2. Que fait `write` sur un fichier, et que garantit `fsync` ?
+3. Pourquoi les pages de `/dev/shm` peuvent-elles être swappées, et quel impact pour un secret ?
+4. Quelle différence entre `MADV_DONTNEED`, `MADV_FREE` et `posix_fadvise(DONTNEED)` ?
+5. Pourquoi `drop_caches` est-il un mauvais outil de diagnostic en production ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que `mmap` crée seulement un mapping virtuel :
+    - Les pages sont lues à la demande lors des défauts de page (sauf `MAP_POPULATE`, et encore, sans garantie de non-éviction ultérieure).
+
+2. `write` copie les données dans le page cache et marque les pages sales :
+    - `fsync` force leur écriture et la mise à jour des métadonnées (selon le FS), garantissant la persistance.
+
+3. Parce que shmem/tmpfs utilise le page cache et est éligible au swap sous pression :
+    - Un secret en `/dev/shm` peut finir sur le disque de swap, ce qui impose de le chiffrer ou d'utiliser des mécanismes dédiés (`mlock`, `memfd_secret`, swap chiffré).
+
+4. `MADV_DONTNEED` sur anon privé libère immédiatement les pages (contenu perdu, remis à zéro) :
+    - Sur fichier, il réduit la résidence sans supprimer le page cache
+    - `MADV_FREE` marque les pages anonymes libérables paresseusement (contenu non garanti après pression)
+    - `posix_fadvise(DONTNEED)` libère le cache d'un fichier après usage (indice, pas garanti).
+
+5. Parce qu'il détruit les caches utiles, ne libère pas les pages sales, fausse les mesures de performance, peut créer des pics et n'adresse pas la cause de la pression mémoire.
+
+
+> **À retenir**
+> - **Page cache = vitesse, pas gaspillage** ; il est récupérable, mais les pages sales et le writeback ont un coût.
+> - **`mmap` échange des copies contre des défauts de page** ; choisissez selon le motif d'accès et mesurez.
+> - **`madvise`/`fadvise` sont des indices** ; ne bouclez pas sur des opérations coûteuses dans le hot path.
+> - **PSI, `memory.current` et `memory.stat`** racontent la pression mieux que le seul `free`.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le cycle de vie d'une page dans le page cache : lecture, readahead, dirty, writeback, reclaim, éviction.
@@ -453,3 +579,4 @@ Puis lisez `file`, `anon`, `inactive_file`, `active_file` dans `memory.stat` pen
 > - **`mmap` échange des copies contre des défauts de page** ; choisissez selon le motif d'accès et mesurez.
 > - **`madvise`/`fadvise` sont des indices** ; ne bouclez pas sur des opérations coûteuses dans le hot path.
 > - **PSI, `memory.current` et `memory.stat`** racontent la pression mieux que le seul `free`.
+<!-- DETAIL:FIN -->

@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 8 : Dimensionner, exploiter, sécuriser et auditer | Mémoire Linux &amp; cgroups</title>
-<meta name="description" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Modules 1-7 · TP associé : TP 6.">
+<meta name="description" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer | Mémoire Linux &amp; cgroups">
-<meta property="og:description" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Modules 1-7 · TP associé : TP 6.">
+<meta property="og:description" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer | Mémoire Linux &amp; cgroups">
-<meta name="twitter:description" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux &amp; cgroups) : Durée : 4 h · Prérequis : Modules 1-7 · TP associé : TP 6.">
+<meta name="twitter:description" content="Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux &amp; cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Dimensionner, exploiter, sécuriser et auditer", "description": "Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux & cgroups) : Durée : 4 h · Prérequis : Modules 1-7 · TP associé : TP 6.", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Dimensionner, exploiter, sécuriser et auditer", "description": "Module 8 : Dimensionner, exploiter, sécuriser et auditer (Mémoire Linux & cgroups) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Mémoire Linux & cgroups", "url": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Mémoire Linux & cgroups", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/"}, {"@type": "ListItem", "position": 3, "name": "Module 8 : Dimensionner, exploiter, sécuriser et auditer", "item": "https://slimaineb.github.io/personnal-training/memoire-cgroups/modules/module-08.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Mémoire Linux &amp; cgroups <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,162 +46,260 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#mode-demploi">Mode d&#x27;emploi</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html">Préliminaires : Les bases indispensables de la mémoire Linux</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
-<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-indispensables-de-la-memoire-linux.html#preliminaires-les-bases-indispensables-de-la-memoire-linux--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Modèle mémoire Linux et comptabilité</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
-<li><a href="module-01.html#12-lire-la-memoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
-<li><a href="module-01.html#14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 : Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Page cache, mmap, writeback et swap</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
-<li><a href="module-02.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
-<li><a href="module-02.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
-<li><a href="module-02.html#24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 : mmap, page cache, madvise et pression</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Allocateurs, fragmentation et grandes pages</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
-<li><a href="module-03.html#32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
-<li><a href="module-03.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
-<li><a href="module-03.html#34-tp-3-fragmentation-thp-et-hugetlbfs">3.4 TP 3 : Fragmentation, THP et hugetlbfs</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : cgroups v2 : architecture, délégation et contrôleurs</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
-<li><a href="module-04.html#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
-<li><a href="module-04.html#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
-<li><a href="module-04.html#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 : Créer, déléguer et limiter un cgroup v2</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Limites mémoire, reclaim, pression et OOM</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
-<li><a href="module-05.html#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
-<li><a href="module-05.html#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
-<li><a href="module-05.html#54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
-<li><a href="module-05.html#55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 : Pression et OOM dans un cgroup</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Mémoire partagée, tmpfs, shmem et secrets</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
-<li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
-<li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
-<li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="module-06.html#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique : segment partagé et inspection</a></li>
-<li><a href="module-06.html#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Conteneurs, Kubernetes et isolation mémoire</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
-<li><a href="module-07.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
-<li><a href="module-07.html#73-isolation-multi-tenant-et-pieges">7.3 Isolation multi-tenant et pièges</a></li>
-<li><a href="module-07.html#74-tp-associe-exercice-de-dimensionnement">7.4 TP associé / exercice de dimensionnement</a></li>
-<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 8 : Dimensionner, exploiter, sécuriser et auditer</a>
 <ul class="toc-sub">
-<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
-<li><a href="#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
-<li><a href="#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
-<li><a href="#84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</a></li>
-<li><a href="#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Mémoire Linux &amp; cgroups</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-memoire-dun-hote">B.1 Audit mémoire d&#x27;un hôte</a></li>
-<li><a href="annexe-b.html#b2-audit-dun-workload-conteneurise">B.2 Audit d&#x27;un workload conteneurisé</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-dimensionnement">B.3 Checklist de dimensionnement</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident-oom">B.4 Modèle de rapport d&#x27;incident OOM</a></li>
-<li><a href="annexe-b.html#b5-modele-de-dimensionnement-multi-tenant">B.5 Modèle de dimensionnement multi-tenant</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-formules-et-ordres-de-grandeur">D.1 Formules et ordres de grandeur</a></li>
-<li><a href="annexe-d.html#d2-aide-memoire-des-commandes">D.2 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d3-fichiers-cles">D.3 Fichiers clés</a></li>
-<li><a href="annexe-d.html#d4-regles-de-decision-rapides">D.4 Règles de décision rapides</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-attribuer-la-memoire-dun-processus">E.1 TP 1 : Attribuer la mémoire d&#x27;un processus</a></li>
-<li><a href="annexe-e.html#e2-tp-2-mmap-page-cache-et-reclaim">E.2 TP 2 : mmap, page cache et reclaim</a></li>
-<li><a href="annexe-e.html#e3-tp-3-fragmentation-thp-hugetlbfs">E.3 TP 3 : Fragmentation, THP, hugetlbfs</a></li>
-<li><a href="annexe-e.html#e4-tp-4-cgroups-v2">E.4 TP 4 : cgroups v2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-pression-et-oom">E.5 TP 5 : Pression et OOM</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-dimensionnement">E.6 TP 6 : Audit et dimensionnement</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : memoire-cgroups</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Dimensionner, exploiter, sécuriser et auditer</span></p>
-<h1 id="module-8-dimensionner-exploiter-securiser-et-auditer">Module 8 : Dimensionner, exploiter, sécuriser et auditer</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
-<li><a href="#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
-<li><a href="#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
-<li><a href="#84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</a></li>
-<li><a href="#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Dimensionner, exploiter, sécuriser et auditer</span></p>
+    <h1>Module 8 : Dimensionner, exploiter, sécuriser et auditer</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Un budget mémoire part du working set mesuré, du pic soutenu et de la composition ; il sépare récupérable et non récupérable.
+- <code>memory.max</code> au-dessus du pic avec marge, <code>memory.high</code> entre régime et <code>max</code>, <code>low/min</code> pour les charges protégées, <code>swap.max</code> selon la latence acceptée.
+- L'overcommit des limites est normal ; le risque vient des pics corrélés, des requests trop serrées, des DaemonSets et de la mémoire noyau.
+- Alertez sur le ratio working set/limite, la PSI, les deltas de <code>memory.events</code> et la dérive, pas sur <code>used</code> ou <code>MemFree</code>.
+- L'audit mémoire et sécurité se fait par scénarios, avec preuves horodatées, tests négatifs et remédiations réversibles.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/budget-alertes.svg" alt="Budget mémoire, alertes et audit" loading="lazy"><figcaption>Budget mémoire, alertes et audit</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>9.1 Construire un budget mémoire</strong></li>
+<li><strong>9.2 Alertes et supervision</strong></li>
+<li><strong>9.3 Exploitation, sécurité mémoire et audit</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-08--91-construire-un-budget-mémoire">9.1 Construire un budget mémoire</h3>
+<p>Dimensionner n'est pas « prendre le pic observé et ajouter 20 % ». Il faut partir d'un <strong>working set</strong> mesuré sous charge, sur un cycle complet (journée, semaine, batch), et distinguer ce qui est récupérable de ce qui ne l'est pas. Pour chaque service, décomposez le budget en postes : <strong>anonyme privé</strong> (working set, base du dimensionnement), <strong>anonyme partagé / shmem</strong> (borné par <code>size</code> et par la limite), <strong>page cache utile</strong> (récupérable, mais à inclure si la performance en dépend), <strong>page cache sale</strong> (dépend du writeback et du stockage), <strong>noyau attribué</strong> (<code>slab</code>, <code>sock</code>, <code>pagetables</code>, <code>kernel_stack</code>, souvent sous-estimé), <strong>huge pages</strong> (granularité 2 Mio/1 Gio, non récupérable comme du cache), <strong>pics de rafale et de traitement</strong> (test de charge, benchmark, replay), et <strong>fragmentation/compaction</strong> (<code>compact_stall</code>, échecs THP).</p>
+<p><strong>Exemple chiffré complet.</strong> Service en régime : 400 Mio d'anonyme (working set), pic de rafale à 700 Mio, 200 Mio de cache utile à la latence, 40 Mio de shmem, 30 Mio de noyau attribué, sidecar de 80 Mio. Le pic du conteneur principal vaut <code>700 + 200 + 40 + 30 = 970 Mio</code> ; avec 20 % de marge, la limite se place vers 1 164 Mio, arrondie à 1 200 Mio. La request se calcule sur le régime soutenu et les besoins de planification : <code>(400 + 200 + 40 + 30) × 1,10 ≈ 737 Mio</code>, soit environ 750 Mio. Le sidecar a son propre cgroup : ajoutez sa request et sa limite au pod, pas au conteneur principal. Le cache utile mérite une décision explicite : le retirer de la request sous-estime la mémoire nécessaire à la performance ; le retirer de la limite laisse le noyau l'évincer sous pression, ce qui peut faire chuter le débit sans OOM. Ne comptez jamais deux fois le même cache (dans le working set et dans une ligne « cache » séparée).</p>
+<p><strong>Choisir <code>max</code>, <code>high</code>, <code>low/min</code>, <code>swap.max</code>.</strong> <code>memory.max</code> se place au-dessus du pic soutenu, avec une marge explicite pour les rafales et les fuites lentes ; trop bas, il provoque des OOM ; trop haut, il laisse un service envahir le nœud et déclencher l'éviction des autres. <code>memory.high</code> se place entre le régime soutenu et <code>max</code> (par exemple 80 à 90 % de <code>max</code>) pour déclencher reclaim et throttling avant la limite dure, sans étrangler le service en régime normal. <code>memory.low</code>/<code>min</code> servent aux charges importantes ou critiques, avec une somme de <code>min</code> réellement garantissable sur le nœud. <code>memory.swap.max</code> borne le swap du service : <code>0</code> rapproche l'OOM, une valeur non nulle ajoute de la latence ; choisissez selon la sensibilité du service. En Kubernetes, les <strong>requests</strong> doivent refléter le besoin réel (working set moyen/pic raisonnable) pour que le scheduler réserve la bonne capacité et que la QoS protège correctement ; ne les sous-estimez pas pour « faire tenir plus de pods ».</p>
+<p><strong>Le piège de l'overcommit.</strong> La somme des limites des pods dépasse souvent la capacité du nœud parce que les pics ne sont pas simultanés : sur un nœud de 8 Gio, des pods totalisant 12 Gio de limites peuvent tenir si leurs working sets restent sous la capacité disponible et si le reclaim fonctionne. Le risque apparaît quand les pics sont <strong>corrélés</strong> ou quand la somme des requests remplit déjà le nœud sans laisser de marge de reclaim. Vérifiez donc trois choses séparément : les requests du scheduler, la somme des limites, et le scénario de pic simultané. Ajoutez les DaemonSets, la mémoire noyau et les réservations système : un nœud peut manquer de mémoire sans qu'aucun pod n'ait atteint sa limite.</p>
+<p><strong>Tests et boucle de réglage.</strong> Éprouvez les scénarios de rafale, de fuite simulée, de fichier géant, de saturation de <code>/dev/shm</code> et de charge multi-tenant ; vérifiez les seuils, les alertes, le comportement de redémarrage et la récupération. Après chaque changement, mesurez <code>memory.events</code> (<code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>), la PSI et la latence applicative sur un cycle complet ; une baisse de RSS obtenue par une éviction agressive du cache n'est pas un gain si le p99 se dégrade.</p>
+<p><strong>Piège</strong> : baser une limite sur un RSS moyen ou sur le pic d'un incident sans marge. <strong>Piège</strong> : additionner les <code>max</code> des enfants sans vérifier le parent et le nœud. <strong>Piège</strong> : oublier huge pages, shmem, noyau attribué et sidecars dans le budget. <strong>Piège</strong> : considérer <code>memory.high</code> comme une seconde limite dure ; c'est un frein qui peut throttler en permanence sans jamais déclencher d'OOM.</p>
+<h3 id="module-08--92-alertes-et-supervision">9.2 Alertes et supervision</h3>
+<p>Une alerte « mémoire &gt; 80 % » est presque toujours mauvaise parce qu'elle mélange trois signaux : le cache récupérable, la pression réelle et la croissance lente. Séparez-les : le <strong>ratio working set / limite</strong> répond à « le service approche-t-il de son plafond ? » ; la <strong>PSI</strong> (<code>some</code> et <code>full</code>) répond à « les tâches perdent-elles du temps à attendre ? » ; <code>memory.events</code> (<code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>) répond à « le noyau a-t-il déjà dû intervenir ? » ; la <strong>dérive</strong> du working set sur une fenêtre longue répond à « le service fuit-il ou grossit-il ? ». Un service à 85 % d'usage mais 40 % de working set avec une PSI nulle est probablement sain ; un service à 60 % avec une PSI <code>some</code> élevée et des <code>memory.events</code> qui montent souffre déjà.</p>
+<p><strong>Indicateurs à suivre.</strong> Par service : <code>working_set</code>, <code>memory.current</code>/<code>memory.max</code>, <code>memory.peak</code>, composition <code>memory.stat</code> (<code>anon</code>, <code>file</code>, <code>shmem</code>, <code>slab</code>), <code>memory.events</code>, <code>memory.pressure</code>. Par nœud : <code>MemAvailable</code>, PSI global, <code>Dirty</code>/<code>Writeback</code>, <code>SUnreclaim</code>, <code>PageTables</code>, <code>numa_*</code>, <code>compact_stall</code>, usage et I/O de swap, évictions Kubernetes, <code>MemoryPressure</code>. Par application : latence p99/p99.9, erreurs, GC, files d'attente, taux de cache, redémarrages <code>OOMKilled</code>. Par stockage : capacité et inodes de <code>emptyDir</code>/<code>/dev/shm</code>, latence si le service écrit beaucoup ou swappe.</p>
+<p><strong>Compteurs monotones.</strong> <code>memory.events</code> et les compteurs d'OOM ne font que croître : une alerte sur leur valeur absolue se déclencherait indéfiniment après un incident. Utilisez une variation (<code>increase</code>/<code>delta</code>) sur une fenêtre courte pour l'incident aigu, et une fenêtre plus longue pour la fuite lente. Combinez un seuil maintenu quelques minutes avec un second seuil de confirmation, et testez l'alerte par injection de charge ou de pression : une règle qui ne s'est jamais déclenchée en test est une hypothèse, pas un garde-fou.</p>
+<p><strong>Exemple de politique lisible.</strong> Alerte <strong>page</strong> si <code>working_set / limite &gt; 0,90</code> pendant 5 minutes, ou si <code>PSI some &gt; 0,20</code> pendant 10 minutes, ou si <code>oom_kill</code> augmente sur 5 minutes. Alerte <strong>ticket</strong> si le working set croît de plus de 10 % par heure pendant 6 heures sans hausse de charge, ou si le ratio dépasse 0,75 sur 7 jours. Chaque alerte nomme le service, le pod, la version, le nœud et le runbook. Ajoutez un indicateur de <strong>marge du nœud</strong> (working sets agrégés + réservations + DaemonSets comparés à l'allocatable) et une alerte <code>MemoryPressure</code>/<code>Evicted</code>, car un pod peut être tué par le nœud sans avoir atteint sa limite.</p>
+<p><strong>Vérifier la définition des métriques.</strong> <code>container_memory_working_set_bytes</code> et <code>container_memory_usage_bytes</code> ne comptent pas la même chose ; les conteneurs <code>POD</code> (pause) et les sidecars sont parfois agrégés ou exclus selon la requête ; <code>kubectl top</code> est échantillonné et arrondi. Écrivez la formule dans le tableau de bord et testez-la sur un pod connu. Une alerte correcte sur une métrique mal définie produit soit du bruit, soit un silence dangereux.</p>
+<p>Pour le <strong>capacity planning</strong>, suivez la tendance du working set par service (p95/p99 sur 7 et 30 jours), la croissance liée aux données (cache, index, sessions, fuites), la marge du nœud, le nombre de pods par nœud, les réservations et les évictions. Prévoyez la capacité avant que le ratio working set/limite ou la pression ne devienne critique, n'attendez pas l'OOM.</p>
+<p><strong>Piège</strong> : alerter sur <code>used</code> ou sur <code>MemFree</code> au lieu du working set, de la PSI et de la dérive. <strong>Piège</strong> : poser un seuil sur un compteur cumulatif. <strong>Piège</strong> : surveiller le pod sans surveiller la marge du nœud et les réservations. <strong>Piège</strong> : faire confiance à un dashboard sans connaître la définition de la métrique.</p>
+<h3 id="module-08--93-exploitation-sécurité-mémoire-et-audit">9.3 Exploitation, sécurité mémoire et audit</h3>
+<p><strong>Gestion des changements.</strong> Toute modification de limite, de paramètre noyau, de swap, de THP, de KSM ou de <code>/dev/shm</code> doit être testée, mesurée et réversible. Versionnez les manifestes et les paramètres (Ansible, Helm, GitOps), documentez les valeurs et les raisons. Pour les <strong>incidents</strong>, un runbook doit dire : collecter métriques, événements kubelet, logs applicatifs, <code>dmesg</code>, <code>memory.events</code> et <code>memory.stat</code> avant de redémarrer ; identifier le niveau (conteneur, pod, nœud) ; mitiguer (augmenter temporairement la limite si le nœud a de la marge, déplacer la charge, redémarrer proprement, ajuster <code>/dev/shm</code>) ; faire un post-mortem avec cause racine et actions de prévention. Pour les <strong>fuites</strong>, une croissance lente et monotone du working set non expliquée par la charge est suspecte : profilez le tas (<code>pprof</code>, <code>valgrind massif</code>, <code>heaptrack</code>, profils jemalloc), comparez <code>smaps_rollup</code> dans le temps, redémarrez de façon planifiée comme mitigation temporaire seulement, et identifiez la cause (objets, caches non bornés, connexions, buffers, shmem).</p>
+<p><strong>Audit de sécurité par scénarios.</strong> Un audit concret part de trois scénarios d'attaque plutôt que d'une liste de cases à cocher. <strong>Scénario 1 : un pod compromis lit la mémoire d'un voisin.</strong> Il tente <code>/proc/&lt;pid&gt;/mem</code>, <code>ptrace</code>, un montage de <code>/sys/fs/cgroup</code> ou <code>/dev/shm</code> de l'hôte, ou un conteneur privilégié. Contrôles : utilisateur non root, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, <code>capabilities.drop: ["ALL"]</code>, <code>hostPID</code>/<code>hostIPC</code> à false, pas de <code>hostPath</code> vers <code>/proc</code>, <code>/sys</code> ou <code>/dev/shm</code>, seccomp et AppArmor/SELinux actifs, <code>cgroupns</code> privé, aucun accès en écriture aux cgroups de l'hôte. <strong>Scénario 2 : un secret fuit par un fichier ou un canal mémoire.</strong> Il peut partir dans un core dump, un log de crash, un volume <code>emptyDir</code> mémoire, <code>/dev/shm</code>, le swap, un snapshot de VM ou une image de conteneur ; contrôlez <code>core_pattern</code>, <code>RLIMIT_CORE</code>, <code>systemd-coredump</code>, swap chiffré ou désactivé, droits de <code>/dev/shm</code>, durée de vie des volumes, et mode d'injection des secrets. <strong>Scénario 3 : un locataire dégrade ou observe les autres.</strong> KSM, THP, zswap et partage de pages sont des mécanismes globaux qui créent des canaux auxiliaires ou des effets de bord ; un locataire peut aussi déclencher de la pression pour évincer les autres ou saturer le nœud. Contrôles : nœuds dédiés pour les charges sensibles, quotas et limites par locataire, <code>priorityClass</code> et protections Guaranteed, surveillance PSI par pod et par nœud, politiques d'éviction testées, KSM limité ou désactivé sur les nœuds multi-tenant hostiles.</p>
+<p><strong>Collecter des preuves.</strong> Un audit reproductible collecte les manifestes YAML des pods et sidecars, <code>kubectl get pod -o yaml</code>, la configuration du runtime, les paramètres noyau et cgroup, les droits des volumes et les résultats de tests négatifs (un pod non privilégié doit échouer à monter <code>/dev/shm</code> de l'hôte). Horodatez, calculez un hash ou conservez les fichiers, et limitez la collecte aux métadonnées : ne copiez jamais de secrets ni de contenu de <code>/proc</code> dans le rapport. Classez les écarts par risque (accès direct à la mémoire de l'hôte, secret exposé, absence d'isolation) et proposez une remédiation réversible : supprimer le privilège, restreindre le volume, activer seccomp, déplacer la charge sur un nœud dédié.</p>
+<p><strong>Hygiène noyau et plateforme.</strong> Maintenez les mises à jour de sécurité, durcissez <code>unprivileged_bpf_disabled</code>, <code>kptr_restrict</code>, <code>dmesg_restrict</code>, <code>perf_event_paranoid</code> ; un conteneur compromis ne doit pas pouvoir lire la mémoire d'autres locataires ni charger du code noyau. Vérifiez la délégation cgroup (<code>Delegate=</code>), l'absence d'accès en écriture au <code>/sys/fs/cgroup</code> de l'hôte dans les conteneurs, et les volumes <code>hostPath</code>. Les volumes mémoire ne sont pas sauvegardés (sauf snapshot applicatif) : ne placez pas de données critiques durables dans tmpfs.</p>
+<p><strong>Piège</strong> : auditer en cochant « non-root : oui » sans tester les montages, les capacités et les volumes. <strong>Piège</strong> : collecter des dumps contenant des secrets dans le rapport d'audit. <strong>Piège</strong> : croire que les cgroups suffisent à isoler la sécurité ; ils isolent la consommation, pas le noyau, les canaux auxiliaires ni les privilèges. <strong>Piège</strong> : corriger un incident OOM sans post-mortem ni test de non-régression ; la même cause reviendra au prochain pic.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Construire un budget mémoire par service et par nœud : working set, pics, cache, noyau, marges.</li>
+<li>Choisir les limites (<code>high</code>, <code>max</code>, <code>low/min</code>, <code>swap.max</code>), les alertes et les indicateurs (PSI, <code>events</code>, working set).</li>
+<li>Organiser l'exploitation : changements, tests de pression, incidents, fuites, redémarrages.</li>
+<li>Auditer la sécurité mémoire : secrets, core dumps, swap, KSM, privilèges, isolation, tmpfs.</li>
+<li>Réaliser le TP 6 : audit mémoire complet et dimensionnement multi-tenant, avec rapport reproductible.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</strong> — produire un rapport d'audit reproductible d'un serveur ou d'un cluster de test, et un dimensionnement argumenté pour 2-3 services.</li>
+<li>Étapes : Script d'audit prêt à copier · Calculateur de budget prêt à copier · Rapport minimal prêt à copier</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une limite <code>memory.max</code> égale au pic mesuré est-elle risquée ?</li>
+<li>Pourquoi le working set est-il un meilleur indicateur que <code>memory.current</code> pour un SLO ?</li>
+<li>Pourquoi les requests ne doivent-elles pas être sous-estimées pour « caser plus de pods » ?</li>
+<li>Pourquoi un audit mémoire doit-il inclure la sécurité ?</li>
+<li>Quels tests de pression faut-il prévoir avant de mettre un service en production ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que les pics futurs varient (rafales, cache, fuites, traitements batch) :</p>
+<ul>
+<li>Sans marge, le premier dépassement déclenche reclaim/OOM, et la limite ne laisse aucun espace pour la variabilité.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>memory.current</code> inclut le page cache récupérable, qui peut être élevé sans impact sur la performance :</p>
+<ul>
+<li>Le working set mesure la mémoire réellement engagée pour le fonctionnement du service.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les requests servent à la planification et à la protection :</p>
+<ul>
+<li>Les sous-estimer conduit à surcharger les nœuds, à déclencher de la pression, des évictions et des OOM, même si les limites semblent tenir sur le papier.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la mémoire contient des secrets, des données d'autres locataires et des mécanismes partagés (KSM, shmem, cgroups, swap, core dumps)</p>
+<ul>
+<li>Un audit qui ignore la sécurité peut recommander des réglages qui exposent des données ou augmentent la surface d'attaque.</li>
+</ul>
+</li>
+<li>
+<p>Une montée progressive jusqu'à la saturation/OOM dans un cgroup, des rafales, un traitement de gros fichier en streaming, une saturation de <code>/dev/shm</code>/volumes mémoire, une pression multi-tenant sur le nœud, et la vérification des alertes, du redémarrage et de la récupération.</p>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Dimensionner avec le working set et les pics, pas avec une moyenne</strong> ; garder des marges et tester la rafale.
+- <strong>Alerter sur PSI, <code>events</code>, working set et tendance</strong>, pas sur le seul pourcentage d'occupation.
+- <strong>L'audit mémoire inclut la sécurité</strong> : secrets, cgroups, KSM, swap, core dumps, privilèges, /dev/shm.
+- <strong>Un rapport reproductible</strong> vaut plus qu'une capture d'écran : commandes, périodes, définitions, limites.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Construire un budget mémoire par service et par nœud : working set, pics, cache, noyau, marges.</li>
@@ -211,13 +310,13 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-7 · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<h3 id="module-08--detail--80-comprendre-les-concepts">8.0 Comprendre les concepts</h3>
 <p>Dimensionner n'est pas « prendre le pic observé et ajouter 20 % ». Il faut d'abord comprendre le <strong>working set</strong> : les pages réellement nécessaires pour que l'application garde ses performances, par opposition aux pages de cache que le noyau peut récupérer. Un service qui a besoin de 1 Go de tas et de 3 Go de page cache peut très bien fonctionner avec une limite de 2 Go si le cache est froid, mais ralentira fortement si le cache est essentiel à son débit. On dimensionne donc par classe de charge et par marge de queue, pas seulement par moyenne.</p>
 <p>L'audit mémoire consiste à croiser plusieurs vues : consommation par cgroup, pression PSI, défauts de page majeurs, swap, récupération, fragmentation, statistiques de l'allocateur et journaux d'OOM. Une fuite se reconnaît à une croissance monotone de la mémoire anonyme ou d'un type d'objet, pas à un RSS élevé ; une fragmentation se voit dans les échecs d'allocation ou de compaction malgré de la RAM libre ; un pic de latence peut venir du reclaim ou de la compaction et non d'une fuite.</p>
 <p>Le module insiste enfin sur le <strong>cycle de vie</strong> : prévoir la montée en charge, les redémarrages, les déploiements, les sauvegardes et les pics de trafic. Les alertes utiles combinent seuil d'usage, vitesse de croissance, PSI et compteurs d'événements, avec un runbook qui dit quoi regarder et quelle action prendre. Un système bien dimensionné n'est pas celui qui ne souffre jamais, c'est celui dont on comprend la marge et dont les dégradations restent bornées et observables.</p>
-<h2 id="81-construire-un-budget-memoire">8.1 Construire un budget mémoire</h2>
+<h3 id="module-08--detail--81-construire-un-budget-mémoire">8.1 Construire un budget mémoire</h3>
 <p>Un budget mémoire crédible part de mesures sous charge, pas d'une moyenne historique. Pour chaque service, établissez :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Poste</th>
@@ -272,7 +371,7 @@
 <td>Marge ou stratégie hugetlbfs</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Règles</strong> :</p>
 <ul>
 <li>Le <strong>working set</strong> (anon + cache actif + shmem + une partie du noyau) est la base du dimensionnement ; le page cache inactif est récupérable, mais son éviction peut coûter des performances.</li>
@@ -282,12 +381,12 @@
 <li><strong>Sum des limites vs capacité du nœud</strong> : l'overcommit des limites est normal (les pics ne sont pas simultanés), mais surveillez l'usage réel, la pression (PSI) et les évictions. Réservez la mémoire système et les DaemonSets.</li>
 <li><strong>Tests</strong> : scénarios de rafale, de fuite simulée, de fichier géant, de saturation de <code>/dev/shm</code>, de charge multi-tenant ; vérifiez les seuils, les alertes, le comportement de redémarrage et la récupération.</li>
 </ul>
-<h3 id="811-du-working-set-au-budget-chiffre-et-le-piege-de-lovercommit">8.1.1 Du working set au budget chiffré, et le piège de l'overcommit</h3>
+<h4 id="module-08--detail--811-du-working-set-au-budget-chiffré-et-le-piège-de-lovercommit">8.1.1 Du working set au budget chiffré, et le piège de l'overcommit</h4>
 <p>Le budget ne se calcule pas en ajoutant « 20 % » à un RSS moyen. Il faut partir du <strong>pic soutenu</strong> et de sa composition, puis distinguer ce qui est récupérable de ce qui ne l'est pas. Exemple pour un service en régime : 400 Mio d'anonyme (working set), un pic de rafale à 700 Mio, 200 Mio de page cache utile à la latence, 40 Mio de shmem, 30 Mio de mémoire noyau attribuée (slab, sockets, tables) et un sidecar de 80 Mio. Le pic du conteneur principal vaut <code>700 + 200 + 40 + 30 = 970 Mio</code> ; avec 20 % de marge, sa limite se place autour de 1 164 Mio, arrondie à 1 200 Mio. La request ne se calcule pas sur le pic de rafale mais sur le régime soutenu et les besoins de planification : <code>(400 + 200 + 40 + 30) × 1,10 ≈ 737 Mio</code>, soit environ 750 Mio. Le sidecar a son propre cgroup : ajoutez sa request et sa limite au pod, pas au conteneur principal.</p>
 <p>Le cache utile mérite une décision explicite. Le retirer de la request sous-estime la mémoire nécessaire à la performance ; le retirer de la limite laisse le noyau évincer le cache sous pression, ce qui peut faire chuter le débit sans OOM. À l'inverse, compter deux fois le même cache (dans le working set et dans une ligne « cache » séparée) conduit à surdimensionner. Les <strong>huge pages</strong>, elles, sont réservées et ne se récupèrent pas comme du page cache : traitez-les comme un poste à part, avec leur granularité (2 Mio ou 1 Gio) et leur pool par nœud. Les pages sales (<code>file_dirty</code>, <code>file_writeback</code>) peuvent retarder le reclaim : prévoyez la latence d'écriture et la limite de writeback, pas seulement l'occupation.</p>
 <p>L'<strong>overcommit</strong> est normal : la somme des limites des pods dépasse souvent la capacité du nœud parce que les pics ne sont pas simultanés. Sur un nœud de 8 Gio, des pods qui totalisent 12 Gio de limites peuvent tenir si leurs working sets restent sous la capacité disponible et si le reclaim fonctionne. Le risque apparaît quand les pics sont <strong>corrélés</strong> (tous les pods traitent le même lot à la même heure, un déploiement recharge les caches, un DaemonSet grossit) ou quand la somme des requests remplit déjà le nœud et que les pics ne laissent aucune marge de reclaim. Vérifiez donc trois choses séparément : les requests du scheduler, la somme des limites et le scénario de pic simultané. Ajoutez les DaemonSets, la mémoire noyau et les réservations système ; un nœud peut manquer de mémoire sans qu'aucun pod n'ait atteint sa propre limite.</p>
 <p><code>memory.high</code> est un outil de lissage, pas une seconde limite dure : placez-le au-dessus du pic soutenu et sous <code>memory.max</code> pour que le noyau ralentisse les allocations et récupère le cache avant d'arriver à l'OOM. S'il est trop bas, le service subit un throttling permanent et des latences inutiles ; s'il est trop haut, il ne sert à rien. Après un changement, mesurez <code>memory.events</code> (<code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>), le PSI et la latence applicative sur un cycle complet ; une baisse de RSS obtenue par une éviction agressive du cache n'est pas un gain si le p99 se dégrade.</p>
-<h2 id="82-alertes-et-supervision">8.2 Alertes et supervision</h2>
+<h3 id="module-08--detail--82-alertes-et-supervision">8.2 Alertes et supervision</h3>
 <p>Indicateurs à suivre par service et par nœud :</p>
 <ul>
 <li><strong>Mémoire</strong> : <code>working_set</code>, <code>memory.current</code>/<code>memory.max</code> (ratio), <code>memory.peak</code>, <code>memory.stat</code> (anon/file/shmem/slab), <code>memory.events</code> (<code>high</code>/<code>max</code>/<code>oom</code>/<code>oom_kill</code>), <code>memory.pressure</code> (<code>some</code>/<code>full</code>).</li>
@@ -298,12 +397,12 @@
 <p><strong>Seuils</strong> : ne posez pas seulement une alerte sur « usage &gt; 80 % » : un page cache élevé est sain ; une alerte sur PSI, sur la dérive du working set (croissance monotone), sur <code>memory.events</code> (oom/high) et sur le ratio working set/limite est plus pertinente. Prévoyez des seuils d'avertissement et critique, une fenêtre de lissage, et des alertes sur les redémarrages/OOM. Testez les alertes (fault injection) et documentez les runbooks.</p>
 <p><strong>Métriques et comptabilité</strong> : dans Prometheus/cAdvisor, vérifiez la définition de <code>container_memory_working_set_bytes</code>, <code>container_memory_usage_bytes</code>, <code>container_memory_cache</code>, <code>container_memory_rss</code>, <code>kube_pod_container_resource_limits</code>, etc. Un panneau peut être trompeur si la métrique inclut le cache ou si l'agrégation est mauvaise ; documentez la formule utilisée.</p>
 <p><strong>Capacity planning</strong> : suivez la tendance du working set par service (p95/p99 sur 7/30 jours), la croissance liée aux données (cache, index, sessions, fuites), la marge du nœud, le nombre de pods par nœud, les réservations, les évictions. Prévoyez la capacité avant que le ratio working set/limite ou la pression ne devienne critique ; n'attendez pas l'OOM.</p>
-<h3 id="821-concevoir-des-alertes-qui-distinguent-croissance-pression-et-cache">8.2.1 Concevoir des alertes qui distinguent croissance, pression et cache</h3>
+<h4 id="module-08--detail--821-concevoir-des-alertes-qui-distinguent-croissance-pression-et-cache">8.2.1 Concevoir des alertes qui distinguent croissance, pression et cache</h4>
 <p>Une alerte « mémoire &gt; 80 % » est presque toujours mauvaise parce qu'elle mélange trois signaux : le cache récupérable, la pression réelle et la croissance lente. Séparez-les. Le <strong>ratio working set / limite</strong> répond à « le service approche-t-il de son plafond ? » ; le <strong>PSI</strong> (<code>some</code> et <code>full</code>) répond à « les tâches perdent-elles du temps à attendre la mémoire ? » ; <code>memory.events</code> (<code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>) répond à « le noyau a-t-il déjà dû intervenir ? » ; la <strong>dérive</strong> du working set sur une fenêtre longue répond à « le service fuit-il ou grossit-il ? ». Un service avec 85 % d'usage mais 40 % de working set et un PSI nul est probablement sain ; un service à 60 % avec un PSI <code>some</code> élevé et des <code>memory.events</code> qui montent souffre déjà.</p>
 <p>Les compteurs de <code>memory.events</code> et les compteurs d'OOM sont monotones : une alerte sur leur valeur absolue se déclencherait indéfiniment après un incident. Utilisez une variation (<code>increase</code>/<code>delta</code>) sur une fenêtre courte pour l'incident aigu, et une fenêtre plus longue pour la fuite lente. Pour éviter les allers-retours, combinez un seuil maintenu quelques minutes avec un second seuil de confirmation, et testez l'alerte par injection de charge ou de pression. Une règle qui ne s'est jamais déclenchée en test est une hypothèse, pas un garde-fou.</p>
 <p>Exemple de politique lisible : alerte <strong>page</strong> si <code>working_set / limite &gt; 0,90</code> pendant 5 minutes <strong>ou</strong> si <code>PSI some &gt; 0,20</code> pendant 10 minutes <strong>ou</strong> si <code>oom_kill</code> augmente sur 5 minutes ; alerte <strong>ticket</strong> si le working set croît de plus de 10 % par heure pendant 6 heures sans hausse de charge, ou si le ratio dépasse 0,75 sur 7 jours. Chaque alerte doit nommer le service, le pod, la version, le nœud et le runbook. Ajoutez un indicateur de <strong>marge du nœud</strong> (working sets agrégés + réservations + DaemonSets comparés à l'allocatable) et une alerte <code>MemoryPressure</code>/<code>Evicted</code>, car un pod peut être tué par le nœud sans avoir atteint sa limite.</p>
 <p>Enfin, vérifiez la <strong>définition des métriques</strong> avant de poser un seuil : <code>container_memory_working_set_bytes</code> et <code>container_memory_usage_bytes</code> ne comptent pas la même chose ; les conteneurs <code>POD</code> (pause) et les sidecars sont parfois agrégés ou exclus selon la requête ; <code>kubectl top</code> est échantillonné et arrondi. Écrivez la formule dans le tableau de bord et testez-la sur un pod connu. Une alerte correcte sur une métrique mal définie produit soit du bruit, soit un silence dangereux.</p>
-<h2 id="83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</h2>
+<h3 id="module-08--detail--83-exploitation-et-sécurité-mémoire">8.3 Exploitation et sécurité mémoire</h3>
 <p><strong>Gestion des changements</strong> : toute modification de limite, de configuration de noyau, de swap, de THP, de KSM ou de <code>/dev/shm</code> doit être testée, mesurée et réversible. Versionnez les manifestes et les paramètres (Ansible, Helm, GitOps), documentez les valeurs et les raisons.</p>
 <p><strong>Incidents</strong> : runbook pour OOM, pression mémoire, fuite, saturation <code>/dev/shm</code>, éviction de nœud ; collecter les métriques, événements kubelet, logs applicatifs, <code>dmesg</code>, <code>memory.events</code>, <code>memory.stat</code> avant de redémarrer ; identifier le niveau (conteneur/pod/nœud) ; corriger ou mitiguer (augmenter la limite temporairement si le nœud a de la marge, déplacer la charge, redémarrer proprement, ajuster <code>/dev/shm</code>) ; faire un post-mortem avec la cause racine et les actions de prévention.</p>
 <p><strong>Fuites</strong> : une croissance lente et monotone du working set, non expliquée par la charge, est suspecte. Outils : profils mémoire (heap profilers, <code>pprof</code>, <code>valgrind massif</code>, <code>heaptrack</code>, <code>jemalloc</code> profiling), suivi des allocations, <code>smaps_rollup</code> par période, comparaison après redémarrage. En conteneur, un redémarrage planifié peut être une mitigation temporaire, pas une solution ; identifiez la fuite (objets, caches non bornés, connexions, buffers, références, shmem).</p>
@@ -316,12 +415,12 @@
 <li><strong>Kernel</strong> : mises à jour de sécurité, <code>unprivileged_bpf_disabled</code>, <code>kptr_restrict</code>, <code>dmesg_restrict</code>, <code>perf_event_paranoid</code> ; un conteneur compromis ne doit pas pouvoir lire la mémoire d'autres locataires ni charger du code noyau.</li>
 <li><strong>Sauvegardes et rétention</strong> : les volumes mémoire ne sont pas sauvegardés (ou seulement via snapshot applicatif) ; les données sensibles ne doivent pas se retrouver dans des core dumps ou des logs de crash.</li>
 </ul>
-<h3 id="831-auditer-la-securite-memoire-par-scenarios-pas-par-cases-a-cocher">8.3.1 Auditer la sécurité mémoire par scénarios, pas par cases à cocher</h3>
+<h4 id="module-08--detail--831-auditer-la-sécurité-mémoire-par-scénarios-pas-par-cases-à-cocher">8.3.1 Auditer la sécurité mémoire par scénarios, pas par cases à cocher</h4>
 <p>Un audit concret part de trois scénarios d'attaque et remonte les contrôles qui les bloquent. <strong>Scénario 1 : un pod compromis lit la mémoire d'un voisin.</strong> Le pod tente d'accéder à <code>/proc/&lt;pid&gt;/mem</code>, d'utiliser <code>ptrace</code>, de monter <code>/sys/fs/cgroup</code> ou <code>/dev/shm</code> de l'hôte, ou d'exploiter un conteneur privilégié. Les contrôles sont : utilisateur non root, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, <code>capabilities.drop: ["ALL"]</code>, <code>hostPID</code>/<code>hostIPC</code> à false, pas de <code>hostPath</code> vers <code>/proc</code>, <code>/sys</code> ou <code>/dev/shm</code>, seccomp et AppArmor/SELinux actifs, <code>cgroupns</code> privé, et aucun accès en écriture aux cgroups de l'hôte.</p>
 <p><strong>Scénario 2 : un secret fuit par un fichier ou un canal mémoire.</strong> Le secret peut partir dans un core dump, un log de crash, un volume <code>emptyDir</code> mémoire, <code>/dev/shm</code>, le swap, un snapshot de VM ou une image de conteneur. Vérifiez la politique de core dump (<code>core_pattern</code>, limites <code>RLIMIT_CORE</code>, <code>systemd-coredump</code>), la présence de swap chiffré ou désactivé, les droits de <code>/dev/shm</code>, la durée de vie des volumes mémoire, et la manière dont les secrets sont montés (fichier, variable d'environnement, agent). Un secret dans une variable d'environnement est visible dans <code>/proc/&lt;pid&gt;/environ</code> pour un processus du même espace de noms ; un secret dans un fichier tmpfs reste en mémoire et peut finir dans un core. Préférez des secrets à durée de vie courte, montés en lecture seule, avec rotation et sans journalisation.</p>
 <p><strong>Scénario 3 : un locataire dégrade ou observe les autres.</strong> KSM, THP, zswap, compression de mémoire et partage de pages sont des mécanismes globaux qui peuvent créer des canaux auxiliaires ou des effets de bord. Un locataire peut aussi déclencher de la pression mémoire pour évincer les pods d'un autre, ou saturer les nœuds avec des <code>emptyDir</code> et des huge pages. Les contrôles sont : nœuds dédiés pour les charges sensibles, quotas et limites par locataire, priorityClass et protections <code>Guaranteed</code>, surveillance du PSI par pod et par nœud, et politiques d'éviction testées. KSM n'est pas « gratuit » : désactivez-le ou limitez-le sur les nœuds multi-tenant hostiles, et vérifiez son état réel (<code>/sys/kernel/mm/ksm/run</code>, pages partagées).</p>
 <p>Un audit reproductible collecte des <strong>preuves</strong> : manifestes YAML des pods et des sidecars, sortie de <code>kubectl get pod -o yaml</code>, configuration du runtime, paramètres noyau et cgroup, droits des volumes, résultats de tests négatifs (un pod non privilégié doit échouer à monter <code>/dev/shm</code> de l'hôte). Horodatez, calculez le hash ou conservez les fichiers, et limitez la collecte aux métadonnées : ne copiez jamais de secrets ni de contenu de <code>/proc</code> dans le rapport. Classez les écarts par risque (accès direct à la mémoire de l'hôte, secret exposé, absence d'isolation) et proposez une remédiation réversible : supprimer le privilège, restreindre le volume, activer seccomp, déplacer la charge sur un nœud dédié. Un audit qui se contente de cocher « non-root : oui » sans tester les montages et les capacités manque l'essentiel.</p>
-<h2 id="84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</h2>
+<h3 id="module-08--detail--84-tp-6--audit-mémoire-et-dimensionnement-multi-tenant">8.4 TP 6 : Audit mémoire et dimensionnement multi-tenant</h3>
 <p><strong>Objectif</strong> : produire un rapport d'audit reproductible d'un serveur ou d'un cluster de test, et un dimensionnement argumenté pour 2-3 services.</p>
 <p><strong>Étape 1 : Inventaire</strong>. Relevez : version du noyau et de Kubernetes/Docker/containerd, cgroup v2, swappiness, overcommit, THP (mode, defrag), KSM, zram/zswap, HugePages (total/libre/par nœud), <code>vm.dirty_*</code>, <code>vm.min_free_kbytes</code>, <code>vm.vfs_cache_pressure</code>, limites de nœud (<code>kube-reserved</code>, <code>system-reserved</code>, <code>evictionHard</code>), QoS des pods, DaemonSets, volumes mémoire, <code>/dev/shm</code>.</p>
 <p><strong>Étape 2 : Mesure</strong>. Sur une fenêtre représentative (par exemple 24 h ou un test de charge) :</p>
@@ -334,8 +433,8 @@
 <p><strong>Étape 4 : Dimensionnement</strong>. Pour chaque service, proposer <code>requests</code>, <code>limits</code> (et <code>high</code>/<code>low</code>/<code>min</code> si pertinent), <code>swap.max</code>, <code>/dev/shm</code> et volumes, avec justification chiffrée et marge. Pour un service type : working set 400 Mo en régime, pic 700 Mo en rafale, page cache utile 200 Mo, sidecar 80 Mo, traitement batch en streaming. Justifiez la limite du conteneur principal, la limite du pod, les requests, la marge de nœud.</p>
 <p><strong>Étape 5 : Test et rapport</strong>. Testez au moins un scénario de saturation (sur un environnement de test) : montée en charge jusqu'à l'OOM ou la pression, vérification des alertes, du comportement de redémarrage et des runbooks. Rédigez un rapport de 3 à 5 pages : résumé, inventaire, mesures, analyse, dimensionnement, risques, plan d'action priorisé, limites de l'audit.</p>
 <p><strong>Critères de réussite</strong> : le rapport permet à un tiers de reproduire les mesures et de comprendre chaque chiffre ; aucune limite n'est proposée sans justification ni marge ; les risques de sécurité et les pièges (cache, shmem, noyau, sidecars) sont traités.</p>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-08--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -375,8 +474,8 @@
 <td>Désactiver les core dumps, filtrer les logs, rotation, audit</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="script-daudit-pret-a-copier">Script d'audit prêt à copier</h3>
+</table>
+<h4 id="module-08--detail--script-daudit-prêt-à-copier">Script d'audit prêt à copier</h4>
 <p>Ce script collecte l'inventaire et les compteurs de la machine dans un fichier texte horodaté. Il ne modifie rien et peut être relancé avant/après un test de charge.</p>
 <pre><code class="language-bash">cat &gt; /tmp/audit-memoire.sh &lt;&lt;'EOF'
 #!/usr/bin/env bash
@@ -424,7 +523,7 @@ for f in memory.current memory.max memory.peak memory.high memory.swap.max memor
 done
 grep -E 'anon |file |shmem |slab |inactive_file |active_file |workingset' &quot;/sys/fs/cgroup/$CG/memory.stat&quot;
 </code></pre>
-<h3 id="calculateur-de-budget-pret-a-copier">Calculateur de budget prêt à copier</h3>
+<h4 id="module-08--detail--calculateur-de-budget-prêt-à-copier">Calculateur de budget prêt à copier</h4>
 <p>Adaptez les six valeurs d'entrée : le script applique une marge, calcule les requests et limites du conteneur principal, ajoute le sidecar et vérifie la cohérence avec la capacité du nœud.</p>
 <pre><code class="language-python">#!/usr/bin/env python3
 working_set_mb = 400
@@ -451,7 +550,7 @@ print(f&quot;part du nœud (limits)     : {limite_pod / capacite_noeud_mb:.1%}&q
 assert limite_app &gt;= pic
 assert requests_pod &lt;= limite_pod &lt;= capacite_noeud_mb
 </code></pre>
-<h3 id="rapport-minimal-pret-a-copier">Rapport minimal prêt à copier</h3>
+<h4 id="module-08--detail--rapport-minimal-prêt-à-copier">Rapport minimal prêt à copier</h4>
 <pre><code class="language-bash">cat &gt; /tmp/rapport-memoire.md &lt;&lt;'EOF'
 # Audit mémoire — &lt;date&gt;
 
@@ -483,7 +582,7 @@ assert requests_pod &lt;= limite_pod &lt;= capacite_noeud_mb
 1. ...
 EOF
 </code></pre>
-<h2 id="85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</h2>
+<h3 id="module-08--detail--85-vérifiez-votre-compréhension">8.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi une limite <code>memory.max</code> égale au pic mesuré est-elle risquée ?</li>
 <li>Pourquoi le working set est-il un meilleur indicateur que <code>memory.current</code> pour un SLO ?</li>
@@ -527,8 +626,8 @@ EOF
 - <strong>Alerter sur PSI, <code>events</code>, working set et tendance</strong>, pas sur le seul pourcentage d'occupation.
 - <strong>L'audit mémoire inclut la sécurité</strong> : secrets, cgroups, KSM, swap, core dumps, privilèges, /dev/shm.
 - <strong>Un rapport reproductible</strong> vaut plus qu'une capture d'écran : commandes, périodes, définitions, limites.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Conteneurs, Kubernetes et isolation mémoire</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Mémoire Linux &amp; cgroups →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Conteneurs, Kubernetes et isolation mémoire</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Mémoire Linux &amp; cgroups →</a></nav>
   </main>
   <p class="print-hint"><strong>Mémoire Linux &amp; cgroups &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

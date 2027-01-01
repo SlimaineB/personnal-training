@@ -1,5 +1,19 @@
 # Avant-propos : CKS, mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours prépare à la certification **CKS : Certified Kubernetes Security Specialist**, délivrée par la CNCF et la Linux Foundation. C'est un examen **pratique de 2 heures**, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter. Le CKS s'adresse aux administrateurs Kubernetes, SRE, platform engineers et security engineers qui savent déjà exploiter un cluster. **Le CKA est obligatoire** : il faut avoir passé et réussi le CKA avant de tenter le CKS (le CKA n'a pas besoin d'être encore valide). Le CKS est valable **2 ans**, coûte **445 USD** avec un retake inclus, et donne accès à deux tentatives de simulateur Killer.sh de 36 heures. La certification s'appuie sur Kubernetes **v1.37** selon la page Linux Foundation consultée en décembre 2026 ; les mises à jour sont trimestrielles.
+
+## Parcours du chapitre
+
+- Les domaines de l'examen
+- Ce que l'examen attend vraiment
+- Parcours et TP
+- Sources de référence
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours prépare à la certification **CKS : Certified Kubernetes Security Specialist**, délivrée par la CNCF et la Linux Foundation. C'est un examen **pratique de 2 heures**, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter.
 
 Le CKS s'adresse aux administrateurs Kubernetes, SRE, platform engineers et security engineers qui savent déjà exploiter un cluster. **Le CKA est obligatoire** : il faut avoir passé et réussi le CKA avant de tenter le CKS (le CKA n'a pas besoin d'être encore valide). Le CKS est valable **2 ans**, coûte **445 USD** avec un retake inclus, et donne accès à deux tentatives de simulateur Killer.sh de 36 heures. La certification s'appuie sur Kubernetes **v1.37** selon la page Linux Foundation consultée en décembre 2026 ; les mises à jour sont trimestrielles.
@@ -62,3 +76,4 @@ Les corrigés sont en **annexe E**. L'examen blanc de 2 heures est en fin de par
 - seccomp : https://kubernetes.io/docs/tutorials/security/seccomp/
 - gVisor : https://gvisor.dev/docs/
 - Kata Containers : https://katacontainers.io/
+<!-- DETAIL:FIN -->

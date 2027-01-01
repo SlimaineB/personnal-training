@@ -1,5 +1,23 @@
 # Examen final : Low-Latency Networking & Kernel Bypass
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Durée conseillée** : 2 h · **Sans documents** pour la partie 1, **avec documents et calculatrice** pour les parties 2 et 3. Les corrigés détaillés sont en **annexe E**. **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.
+
+## Parcours du chapitre
+
+- Barème détaillé et gestion du temps
+- Indications de correction
+- Questions de synthèse (entraînement)
+- Cas supplémentaires
+- Partie 1 : Questions de compréhension (30 points)
+- Partie 2 : Analyse et calcul (30 points)
+- Partie 3 : Études de cas (40 points)
+- Grille d'évaluation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée conseillée** : 2 h · **Sans documents** pour la partie 1, **avec documents et calculatrice** pour les parties 2 et 3. Les corrigés détaillés sont en **annexe E**.
 
 **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.
@@ -122,3 +140,4 @@ Une équipe migre un service de market data vers DPDK pour gagner 30 µs. Après
 | Communication | Confus | Claire | Synthétique, priorisée, actionnable |
 
 > **Consigne de correction** : toute réponse qui propose une optimisation sans mesure, ou qui désactive une protection de sécurité sans analyse de risque documentée, ne peut pas obtenir la note maximale sur le critère concerné.
+<!-- DETAIL:FIN -->

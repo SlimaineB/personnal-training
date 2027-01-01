@@ -1,5 +1,137 @@
 # Module 5 : Sécurité de la chaîne d'approvisionnement
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+>
+> Le module 5 transforme une chaîne de confiance aveugle en chaîne vérifiable : image minimale et non root, dépendances verrouillées, build sans secrets, image identifiée par digest, SBOM et provenance rattachées à ce digest, signature keyless vérifiée par identité et émetteur, registre à tags immuables, et admission qui refuse ce qui n'est pas prouvé. Une signature ne prouve pas l'innocuité ; elle prouve l'origine, à condition de vérifier qui a signé.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : Sécurité de la chaîne d'approvisionnement](assets/parcours/05-supply-chain-security.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 Le modèle de menace : une confiance transitive**
+- **5.2 Images minimales et build reproductible**
+- **5.3 SBOM, provenance et signatures**
+- **5.4 Admission, registre de confiance et analyse statique**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:supply-chain-sbom -->
+
+### 5.1 Le modèle de menace : une confiance transitive
+
+La **chaîne logistique logicielle** (supply chain) couvre tout ce qui entre dans le cluster : code source, dépendances, images de base, binaires, outils de build, registre et pipeline. Le problème central est la **confiance transitive** : le cluster fait confiance à l'image parce qu'elle vient du registre, le registre fait confiance au pipeline parce qu'il détient les identifiants, le pipeline fait confiance au dépôt et aux dépendances. Si un maillon est compromis, l'attaquant n'a pas besoin d'exploiter une faille dans le cluster : il fabrique un artefact qui ressemble à une mise à jour légitime et le déploiement l'accepte. Les attaques SolarWinds, xz ou les actions tierces de CI compromises ne ressemblent pas à des intrusions ; elles ressemblent à des livraisons normales.
+
+Chaque maillon a ses menaces et ses contrôles. Le tableau suivant sert de grille de lecture :
+
+| Maillon | Menace typique | Contrôle |
+|---|---|---|
+| Code et dépendances | Dépendance malveillante, typosquatting, secret committé | Revue, lockfiles, analyse SCA, signatures de paquets |
+| Build | Runner compromis, cache empoisonné, action tierce non épinglée | Runner isolé et éphémère, permissions minimales, provenance |
+| Image | Base vulnérable, binaire ajouté, tag mutable | Image minimale, digest, scan, signature |
+| Registre | Push anonyme, écrasement de tag, image remplacée | Authentification, immutabilité des tags, scan, signature |
+| Déploiement | Manifeste modifié, image non signée, `:latest` | GitOps relu, admission avec vérification, digest |
+| Runtime | Charge compromise, latéralisation | PSS, NetworkPolicy, Falco, immutabilité |
+
+Le **digest** est l'identité immuable d'une image : une empreinte SHA-256 du contenu (`sha256:...`). Un tag comme `v1.2` ou `latest` est un pointeur mutable : le registre peut le faire pointer vers une autre image entre le scan et le déploiement. Un attaquant qui obtient un droit de push, ou qui compromet un miroir, réécrit le tag et livre son image sous un nom familier. Épingler par digest ne suffit pas si le registre lui-même est compromis, mais cela ferme la porte de la substitution silencieuse et rend la vérification de signature significative. La première question d'un modèle de menace est donc : qui peut écrire dans le registre, modifier le pipeline, créer un tag ou changer une politique d'admission ?
+
+Les menaces internes et les erreurs de configuration sont aussi fréquentes que les attaques externes. Un développeur qui pousse un Secret dans une branche, un pipeline qui utilise un jeton CI avec des droits `write-all`, un registre qui autorise l'écrasement des tags, un webhook d'admission qui échoue en mode ouvert, une image de base non mise à jour pendant six mois : chacun crée un chemin d'exploitation. La sécurité de la chaîne ne s'arrête pas à la frontière du cluster ; elle inclut les accès légitimes, la séparation des rôles, les environnements protégés et la revue des changements de pipeline. Une signature prouve qui a signé, pas que le build était sain : si le pipeline est compromis, l'artefact sera signé et malveillant. La défense consiste à rendre la chaîne **vérifiable** de bout en bout, pas à empiler des badges.
+
+### 5.2 Images minimales et build reproductible
+
+Une image conteneur est une pile de couches. Une couche de base vulnérable ou un outil de build compromis contamine tout ce qui en dérive. La première défense est de **réduire la surface** : image finale minimale ou **distroless**, sans shell ni gestionnaire de paquets ni compilateur, utilisateur non root, aucun Secret dans les couches, fichiers inutiles supprimés. Une image Debian complète embarque parfois des centaines de paquets et des milliers de fichiers ; une image distroless Go peut se limiter à un binaire et aux certificats, avec un écart de taille d'un facteur dix à trente (par exemple 900 Mo contre 25 Mo). Le nombre de CVE connues suit souvent la même pente : moins de composants, moins de bibliothèques à scanner et à corriger.
+
+La réduction n'est pas une garantie d'innocuité. Une image minimale peut contenir un binaire setuid oublié, un shell conservé par erreur ou une porte dérobée ajoutée lors du build ; vérifiez le contenu réel avec `docker history`, `syft` ou `dive` plutôt que de vous fier au nom de la distribution. Un autre compromis est le débogage : sans shell, `kubectl exec -it pod -- sh` échoue. Il faut alors utiliser un conteneur éphémère (`kubectl debug`) ou une image de debug séparée qui ne doit jamais être déployée en production. Prévoyez cette procédure avant l'incident, pas pendant.
+
+Un build sain est multi-étapes : l'image de compilation contient les outils, l'image finale ne reçoit que le binaire et les fichiers d'exécution. Les dépendances sont verrouillées (`go.sum`, `Cargo.lock`, `package-lock.json` ou équivalents) et l'installation en CI utilise le mode verrouillé. Les secrets de build ne passent jamais par `ARG`, `ENV` ou `COPY` : une couche d'image conserve l'historique et peut être extraite même si un fichier est supprimé plus tard. Utilisez les secrets BuildKit ou une injection au moment de l'exécution. Pour la **reproductibilité**, un même commit, les mêmes dépendances verrouillées et le même builder doivent produire le même digest ; une différence devient alors un signal d'altération ou de dérive. `SOURCE_DATE_EPOCH`, un ordre de couches stable et un build sans copie de secrets y contribuent.
+
+Exemple de principe, réduit à l'essentiel :
+
+```dockerfile
+FROM golang:1.24-bookworm AS build
+RUN go mod download && go mod verify
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/app /app
+USER 65532:65532
+ENTRYPOINT ["/app"]
+```
+
+L'image finale distroless n'a pas de shell, tourne en UID non nul et ne contient ni compilateur ni code source. La base elle-même doit être mise à jour régulièrement et rescannée après reconstruction : une image minimale construite il y a deux ans reste vulnérable même si elle a peu de paquets. Le pipeline doit pouvoir reconstruire et republier rapidement en cas de CVE critique dans la base ou une dépendance directe. Enfin, ne versionnez jamais de clés SSH, de kubeconfig, de fichier `.env` ou de certificats dans l'image ; un secret dans une couche est un secret exposé.
+
+### 5.3 SBOM, provenance et signatures
+
+Une **SBOM** (Software Bill of Materials) est l'inventaire des composants, versions, licences et relations d'un artefact, aux formats **SPDX** ou **CycloneDX**. Elle répond vite à la question « suis-je affecté par la CVE X ? » et permet de retrouver quelles images déployées contiennent un composant donné, dans quelle version et depuis quand. Un outil comme Syft analyse une image et produit une SBOM ; Trivy peut en générer une et scanner les vulnérabilités ; Grype consomme une SBOM pour évaluer les CVE. Deux outils peuvent produire des SBOM différentes pour la même image, car ils ne détectent pas les mêmes composants (binaires Go statiques, jars Java, wheels Python, dépendances embarquées sans métadonnées). Croisez les résultats et rattachez la SBOM au **digest**, pas au tag ; une SBOM sans correspondance avec l'image réellement exécutée ne sert à rien.
+
+La **provenance** décrit comment l'artefact a été construit : dépôt, commit, workflow, builder, paramètres. Elle se matérialise par une attestation signée, souvent au format in-toto. **SLSA** (Supply-chain Levels for Software Artifacts) définit des niveaux de garantie croissants sur le processus de build : provenance non vérifiée, provenance signée par le build, build hébergé avec isolation, build vérifiable avec sources et paramètres contrôlés. Une attestation SLSA produite par un builder géré indique le dépôt, le commit et le workflow ; `cosign verify-attestation` vérifie la signature et permet à l'admission de contrôler que l'image vient bien du dépôt et de la branche attendus. Une attestation est aussi forte que l'identité qui la signe : un pipeline compromis peut produire une attestation valide pour une image malveillante. Le **VEX** (Vulnerability Exploitability eXchange) documente en plus les vulnérabilités jugées non exploitables dans un contexte donné, avec justification.
+
+Une **signature** lie un artefact à une identité. L'outil de référence est **cosign** dans l'écosystème **Sigstore**, avec **Fulcio** (autorité de certification éphémère) et **Rekor** (journal de transparence). Le mode **keyless** utilise l'identité **OIDC** du runner (GitHub Actions, GitLab, Google) pour obtenir un certificat éphémère lié au workflow : aucune clé privée n'est stockée, mais le certificat porte le sujet et l'émetteur, qui doivent être vérifiés explicitement. Vérifier avec `--certificate-identity-regexp '.*'` et `--certificate-oidc-issuer-regexp '.*'` revient à accepter n'importe quelle identité signée par n'importe qui : utile pour un test, inacceptable pour une politique de production. Avec une clé, la clé privée doit vivre dans un HSM, un KMS ou un coffre, jamais dans le dépôt ou les variables CI en clair.
+
+On signe le **digest**, jamais le tag seul. La signature est stockée à côté de l'image dans le registre (objet OCI) et porte sur le manifeste ou le digest ; la vérification récupère la signature, valide la chaîne de confiance et compare le digest. Rekor ajoute un journal des signatures qui permet de détecter une signature émise sans autorisation et de prouver l'existence d'une signature à un instant donné ; en environnement hors ligne, on peut utiliser un Rekor interne ou désactiver l'upload, mais on perd cette détectabilité a posteriori. Exemple de vérification exigeante :
+
+```bash
+cosign verify \
+  --certificate-identity=https://github.com/org/repo/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+  registry.example/app@sha256:0123456789abcdef
+```
+
+La SBOM, la provenance et la signature ne bloquent rien en elles-mêmes : elles rendent l'artefact identifiable et vérifiable. Le blocage vient de l'admission et de la politique de déploiement, qui doivent refuser une image non signée, un digest inattendu ou une identité de signataire incorrecte.
+
+### 5.4 Admission, registre de confiance et analyse statique
+
+La vérification à l'**admission** est le point où la chaîne devient une barrière. Une politique Kyverno `verifyImages` vérifie la signature et l'identité du signataire ; une règle de validation impose que l'image soit référencée par digest et provienne d'un registre autorisé. OPA Gatekeeper applique des contraintes Rego via `ConstraintTemplate` et `Constraint` ; les `ValidatingAdmissionPolicy` natives de Kubernetes permettent des contrôles CEL sans webhook pour les règles simples (digest, registre, labels). Avant de passer en `Enforce`, testez en `Audit` ou `Warn`, mesurez les refus et corrigez les images ou les manifestes. Excluez les namespaces système avec parcimonie et documentez chaque exclusion : une politique qui matche seulement les `Deployment` ou qui exclut trop largement laisse passer des initContainers, des sidecars injectés ou des Pods créés par un contrôleur.
+
+La politique ne protège que si elle s'applique à tous les chemins de création. Un webhook d'admission peut être contourné par un composant privilégié, par un Pod créé directement, ou par une image déjà en cache sur le nœud si le contrôle ne s'applique qu'au pull. Combinez la vérification à l'admission avec une politique de pull restreinte, un contrôle des images des contrôleurs et une surveillance runtime. Pensez aussi à la disponibilité : une politique qui exige une signature échoue si le webhook de vérification ou le registre est indisponible, selon `failurePolicy`. En production, rendez le contrôle hautement disponible, mettez les décisions en cache et prévoyez une procédure de secours plutôt que de désactiver la sécurité en cas d'incident.
+
+Le **registre de confiance** est le maillon logistique. Un registre interne (Harbor, Artifact Registry, ECR, ACR, GCR) doit imposer l'authentification, le contrôle d'accès en écriture, des tags immuables, une politique de rétention, un scan et la conservation des signatures. Les clusters ne devraient tirer que depuis des registres autorisés ; les `imagePullSecrets` sont dédiés par namespace ou par tenant, à durée courte et à rotation. Un miroir interne doit préserver les digests et les signatures. Un registre « interne » qui accepte les pushes anonymes ou l'écrasement des tags n'est pas plus sûr qu'un registre public.
+
+L'**analyse statique** complète la chaîne en amont : `trivy image` pour les vulnérabilités des images, `grype` sur SBOM, `kube-linter`, `kubesec`, `checkov` ou `conftest` pour les manifestes et l'IaC. Elle ne remplace ni une politique d'admission à l'exécution, ni une revue humaine : elle détecte des motifs connus, pas le comportement d'une application. Définissez des seuils et une procédure d'exception revue par l'équipe sécurité, archivez les rapports avec le digest, et évitez les `|| true` qui désarment les contrôles en CI. En CD, revérifiez la signature et le digest au moment du déploiement, même si l'image a déjà été scannée : entre le build et le déploiement, le registre a pu changer, le tag être déplacé ou la politique modifiée.
+
+Un scénario d'audit utile : une image est poussée avec un tag `v2`, scannée propre, puis le tag est réécrit vers une image piégée avant le déploiement. Sans digest ni signature, le cluster tire la nouvelle image sans alerte. Avec digest épinglé dans le manifeste, identité de signataire vérifiée à l'admission et registre à tags immuables, la substitution échoue à trois endroits. C'est cette redondance qui fait la robustesse de la chaîne, pas un outil unique.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- construire, scanner, signer, vérifier et bloquer.
+
+**Mise en pratique guidée**
+
+- **5.6 TP 5 : Chaîne logistique de bout en bout** — construire, scanner, signer, vérifier et bloquer.
+  - Étapes : Préparation : cluster, registre local et Kyverno · Étape 1 : Analyser un mauvais manifeste · Étape 2 : Réécrire un manifeste durci · Étape 3 : SBOM et scan de vulnérabilités
+
+## 6. La vérification
+
+1. Pourquoi un tag `:latest` est-il dangereux dans un manifeste, et que proposez-vous à la place ?
+2. À quoi sert une SBOM et pourquoi ne bloque-t-elle pas une attaque ?
+3. Quelle différence entre signature et provenance ?
+4. Pourquoi le mode keyless de cosign repose-t-il sur OIDC et quelles vérifications faut-il faire ?
+5. Pourquoi une politique d'admission qui vérifie les signatures peut-elle bloquer le cluster en cas de panne du contrôleur ?
+6. Quels contrôles empêchent une image d'un registre public non approuvé d'être exécutée ?
+7. Pourquoi `kubesec` ou `kube-linter` ne suffisent-ils pas à sécuriser le cluster ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Un tag est mutable : le registre peut pointer vers une image différente à tout moment, sans changement de manifeste. Utilisez un digest `image@sha256:...` verrouillé, mis à jour par un pipeline contrôlé et signé.
+2. La SBOM inventorie composants et versions pour l'inventaire, la réponse à incident et le scan de vulnérabilités. Elle ne prouve pas l'absence de code malveillant ni l'intégrité de l'image ; elle doit être signée/associée au digest et complétée par la signature et les contrôles d'admission.
+3. La signature prouve que l'artefact a été signé par une identité (et que le digest n'a pas changé). La provenance décrit l'origine et le processus de build (dépôt, commit, workflow, builder) ; elle peut être signée et liée au niveau SLSA.
+4. Keyless s'appuie sur une identité OIDC obturée par Sigstore (Fulcio/Rekor) pour signer à la place d'une clé statique. À la vérification, il faut exiger l'identité (`--certificate-identity`) et l'émetteur (`--certificate-oidc-issuer`) attendus, sinon n'importe quelle identité valide pourrait signer.
+5. Si le webhook de vérification est indisponible et que `failurePolicy: Fail`, l'admission refuse les créations (souvent les Pods système aussi). Il faut HA, timeouts, mise en cache, et exemptions très contrôlées pour les composants système.
+6. Une politique d'admission qui whitelist les registres (préfixe ou domaine), exigeant un digest et/ou une signature ; un miroir interne des images approuvées ; un pare-feu sortant des nœuds limité au registre ; la revue des manifestes.
+7. Ce sont des analyses statiques de motifs : elles ne voient pas les vulnérabilités de l'image à l'exécution, les secrets dynamiques, les comportements runtime, les politiques réseau effectives, ni les erreurs d'admission. Elles doivent être combinées à l'admission, au scan d'images, à la signature, aux politiques réseau et au runtime security.
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 6 h · **Objectif** : réduire la surface des images, comprendre et sécuriser la chaîne CI/CD → registre → cluster, signer/vérifier les artefacts et bloquer les charges non conformes.
 **Prérequis** : modules 1 à 4, Docker/OCI, notions CI/CD, TLS.
 
@@ -716,3 +848,4 @@ kind delete cluster --name cks-supply || true
 6. Une politique d'admission qui whitelist les registres (préfixe ou domaine), exigeant un digest et/ou une signature ; un miroir interne des images approuvées ; un pare-feu sortant des nœuds limité au registre ; la revue des manifestes.
 7. Ce sont des analyses statiques de motifs : elles ne voient pas les vulnérabilités de l'image à l'exécution, les secrets dynamiques, les comportements runtime, les politiques réseau effectives, ni les erreurs d'admission. Elles doivent être combinées à l'admission, au scan d'images, à la signature, aux politiques réseau et au runtime security.
 </details>
+<!-- DETAIL:FIN -->

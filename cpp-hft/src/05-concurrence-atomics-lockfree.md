@@ -1,5 +1,115 @@
 # Module 5 : Concurrence, atomics et lock-free
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le HFT privilégie les architectures **single-writer** : un thread possède le carnet, un autre la stratégie, un autre le risque ou l'exécution, et les échanges passent par des files bornées. Pour que cette organisation soit correcte, il faut comprendre le modèle mémoire C++, les ordres d'accès, et les pièges des files sans verrou. Ce chapitre donne le minimum solide pour écrire et tester un composant concurrent.
+
+## 2. L'intuition
+
+> **À retenir** : un état mutable a un seul écrivain ; les échanges passent par des files SPSC bornées, alignées et sans allocation, avec `release`/`acquire` autour des données. `relaxed` pour les statistiques, `seq_cst` en cas de doute, `volatile` jamais pour synchroniser. Testez avec TSan et mesurez la contention : un atomic partagé est un goulot d'étranglement déguisé.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : Concurrence, atomics et lock-free](assets/parcours/05-concurrence-atomics-lockfree.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Data race, atomicité et ordres mémoire**
+- **File SPSC bornée sans allocation**
+- **Mutex, spinlock et compteurs par cœur**
+- **Affinité, polling, ordonnancement et test**
+
+## 4. Le mécanisme réel
+
+### Data race, atomicité et ordres mémoire
+
+Une **data race** se produit quand deux threads accèdent à la même donnée, au moins l'un en écriture, sans synchronisation. En C++, ce n'est pas seulement « imprévisible » : c'est un comportement indéfini. Le compilateur et le CPU peuvent réordonner les accès, garder des valeurs en cache, déplacer des instructions. Le **modèle mémoire** C++ définit ce qui est permis et quelles relations de synchronisation garantissent la visibilité. Une opération `std::atomic<T>` est **atomique** : elle apparaît indivisible aux autres threads. Mais l'atomicité seule ne dit rien de l'ordre des autres variables.
+
+Quatre ordres principaux se lisent comme des contrats :
+
+| Ordre | Ce qui est garanti | Usage typique |
+|---|---|---|
+| `relaxed` | atomicité seule, aucun ordre autour | compteurs statistiques indépendants |
+| `release` (écriture) | tout ce qui précède est publié avec la valeur | publier un buffer après l'avoir rempli |
+| `acquire` (lecture) | tout ce qui a été publié avant la valeur lue est visible | lire le buffer après l'indicateur |
+| `acq_rel` | `acquire` + `release` | opération lecture-modification-écriture |
+| `seq_cst` | ordre total entre toutes les opérations `seq_cst` | cas douteux, protocoles complexes |
+
+La relation **synchronizes-with** se noue quand une écriture `release` sur une variable atomique est lue par un `acquire` sur la même variable : tout ce que le producteur a écrit avant le `release` devient visible au consommateur après l'`acquire`. Le protocole type : le producteur remplit un buffer non atomique, puis publie un indice ou un drapeau avec `release` ; le consommateur lit l'indice avec `acquire`, puis lit le buffer. L'analogie : le `release` est le coup de tampon apposé sur un colis déjà emballé ; l'`acquire` est la vérification du tampon avant d'ouvrir le colis. Un compteur où personne ne dépend d'autres données peut utiliser `relaxed` et coûte moins cher ; `seq_cst`, valeur par défaut, simplifie le raisonnement mais ajoute des contraintes. `volatile` n'offre ni atomicité ni synchronisation entre threads : ne l'utilisez jamais pour cela.
+
+```cpp
+// Schéma, pas un programme complet :
+// producteur : buffer.data = ...; flag.store(1, release);
+// consommateur : if (flag.load(acquire) == 1) lire buffer.data;
+```
+
+Un exemple pédagogique avec deux threads montre la mécanique : un compteur atomique est incrémenté 100 000 fois pendant que le consommateur lit en boucle avec `acquire`. La dernière valeur affichée dépend de l'ordonnancement (souvent proche de 99 999), et ce n'est pas un bug : c'est une démonstration de publication, pas de déterminisme. Compilez avec `-fsanitize=thread` pour vérifier l'absence de course. Pour un drapeau qui protège un buffer non atomique, `release`/`acquire` est le minimum correct.
+
+### File SPSC bornée sans allocation
+
+Une file **SPSC** (*Single Producer, Single Consumer*) a exactement un producteur et un consommateur. C'est le composant d'échange idéal entre deux threads propriétaires d'états. Le schéma classique utilise deux indices **monotones** (qui ne reviennent jamais à zéro) : `head`, écrit uniquement par le producteur, et `tail`, écrit uniquement par le consommateur. La différence `head - tail` donne le nombre d'éléments sans ambiguïté entre plein et vide ; des indices modulo seraient égaux dans les deux cas. La capacité doit être une **puissance de deux** pour remplacer le modulo par un masque `& (Capacity - 1)`, beaucoup moins coûteux qu'une division ; un `static_assert` vérifie cette contrainte à la compilation.
+
+Le protocole de `push` : le producteur lit son `head` en `relaxed` (il est seul à l'écrire), lit `tail` en `acquire` pour voir les places libérées, refuse si `head - tail == Capacity`, écrit la donnée dans `slots[head & mask]`, puis publie `head + 1` avec `release`. Le protocole de `pop` : le consommateur lit son `tail` en `relaxed`, lit `head` en `acquire` pour voir les publications, refuse si `tail == head`, copie `slots[tail & mask]` dans sa sortie, puis publie `tail + 1` avec `release` pour libérer le slot. L'ordre est essentiel : écrire la donnée **avant** le `release` de `head`, et lire `head` en `acquire` **avant** la donnée. Les indices `head` et `tail` sont sur des lignes de cache séparées (`alignas(64)`) pour éviter le false sharing.
+
+```text
+Capacité 1024 (masque 1023), producteur pousse 0..99999, consommateur somme :
+100000 messages reçus, somme = 0 + 1 + ... + 99999 = 4 999 950 000
+```
+
+Le type stocké `T` doit être copiable ou déplaçable sans allocation pendant l'opération ; pour de gros messages, stockez des indices ou déplacez des poignées plutôt que de recopier 64 octets à chaque fois. Le fruit de `size()` lit les deux indices avec `acquire` et rend un instantané approximatif : utile pour un diagnostic, pas pour une décision métier. En production, ajoutez un **backoff** quand la file est pleine ou vide : `_mm_pause()` quelques tours, puis `std::this_thread::yield()`, selon le contexte et le CPU. Une boucle d'attente active sans pause consomme un cœur et peut affamer d'autres tâches. Enfin, étendre ce schéma à plusieurs producteurs ou consommateurs (MPMC) change radicalement la complexité : préférez des files par cœur ou une bibliothèque éprouvée plutôt qu'un anneau maison non testé.
+
+### Mutex, spinlock et compteurs par cœur
+
+Le **mutex** (`std::mutex`) reste excellent quand la section critique est rare, non déterministe ou de taille variable : il est lisible et correct. Il se prend via un verrou RAII (`std::lock_guard`, `std::unique_lock`), jamais par `lock()`/`unlock()` manuels. Sous contention, les threads se bloquent, le noyau intervient et la latence de queue augmente. Un **spinlock** (boucle d'attente sur un drapeau atomique) peut être pire qu'un mutex sur un système préemptif : si le détenteur est désordonné, les autres brûlent leur quantum à tourner. Ne l'utilisez que sur un système correctement isolé, avec mesure et backoff, et jamais pour protéger une section qui peut dormir ou bloquer.
+
+Un compteur global atomique paraît simple mais devient un point de sérialisation si tous les cœurs l'incrémentent à haute fréquence : chaque `fetch_add` provoque un ping-pong de ligne de cache. La solution est le **compteur par cœur** ou par thread : un tableau de `N` compteurs alignés sur 64 octets, chacun incrémenté en `relaxed` par un seul thread. Avec 4 threads et 100 000 incréments chacun, le total final vaut exactement `400 000`, tandis que la version non alignée/partagée peut coûter plusieurs fois plus cher. La somme exacte est faite à l'arrêt ou par le thread propriétaire ; une lecture en cours de session est une approximation cohérente par compteur. Attention à la sémantique métier : un compteur de risque ou une position ne tolère pas une approximation ; ces grandeurs restent sur un thread propriétaire unique.
+
+Le piège de capture dans une boucle de threads : `for (int t = 0; t < N; ++t) threads.emplace_back([&, t] { ... });`. Capturer `t` par copie (`[&, t]`) est crucial, car `t` change à chaque itération et le thread peut démarrer après l'itération suivante ; sans copie, plusieurs threads liraient la même valeur finale et écriraient dans le même compteur. De même, un `std::vector<std::thread>` doit être `reserve` ou ne pas être utilisé pendant que les threads le modifient. `std::jthread` et un `stop_token` simplifient l'arrêt coopératif.
+
+### Affinité, polling, ordonnancement et test
+
+Épingler un thread sur un cœur (`pthread_setaffinity_np`, `sched_setaffinity`, `taskset -c`) réduit les migrations et améliore la localité, mais n'isole pas des IRQ, des kthreads ou d'autres tâches qui partagent le cœur. Pour un thread de polling réseau, choisissez un cœur dédié, surveillez les interruptions et la fréquence. Un thread temps réel (`SCHED_FIFO`) mal utilisé peut affamer le système : limitez la priorité, prévoyez un watchdog et documentez la politique. L'**attente active** (`while (!ready)`) réduit la latence de réveil mais consomme 100 % d'un cœur, empêche les états C bas et masque parfois un problème de disponibilité ; ajoutez un repli (`pause`, `yield`, sommeil court) selon la phase et mesurez latence et usage CPU.
+
+Pour tester un composant concurrent, la démarche est toujours la même : un test mono-thread vérifie la logique (remplissage complet, refus du push suivant, vidage, ordre FIFO) ; un test producteur/consommateur pousse 10 millions de messages et vérifie somme, ordre et absence de perte ; on mesure la latence par message (p50, p99, maximum) avec `steady_clock` ; on compare à une variante protégée par mutex ; on compile avec `-fsanitize=thread` et on exécute les tests ; enfin on fait varier la capacité (64, 1024, 65536) et le backoff pour comprendre l'effet sur la latence et les rejets. Les critères de réussite : TSan propre, aucun message perdu, ordre conservé, mesures sur plusieurs runs et explication honnête des limites (backoff, préemption, topologie).
+
+TSan détecte les data races et les synchronisations incorrectes, mais il ne prouve pas la correction d'un protocole mémoire : une exécution sans alerte ne couvre pas tous les entrelacements. Complétez par des tests de stress (producteur et consommateur à des vitesses variables, pauses aléatoires), des tests de remplissage/vidage aux bornes et une revue du protocole `release`/`acquire`. TSan ne signale pas non plus le false sharing ni les performances : c'est le rôle de `perf c2c` et des mesures de latence. Enfin, TSan et ASan ne se combinent pas dans un même binaire et ralentissent l'exécution ; gardez des configurations séparées et des tests dédiés.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre le modèle mémoire C++ et distinguer data race, atomicité et ordre mémoire.
+- Utiliser `std::atomic`, `memory_order_relaxed`, `acquire`/`release` et les fences à bon escient.
+- Écrire une file SPSC bornée sans verrou, sans allocation et sans fausse répartition.
+- Choisir entre mutex, spinlock, compteurs par cœur et passage de messages.
+- Tester et mesurer un composant concurrent avec TSAN et des charges réalistes.
+
+**Mise en pratique guidée**
+
+- **5.5 TP 5 : File SPSC sans verrou et test de stress** — implémenter et tester le ring buffer SPSC du module, puis le comparer à une version protégée par mutex.
+
+## 6. La vérification
+
+1. Pourquoi `volatile` n'est-il pas un mécanisme de synchronisation C++ ?
+2. Pourquoi `relaxed` suffit-il pour `head`/`tail` dans le SPSC du module ? Est-ce suffisant pour les données du message ?
+3. Quelle relation garantit qu'un consommateur voit les données écrites avant un `release` ?
+4. Pourquoi un `fetch_add` partagé entre cœurs ralentit-il quand on augmente le nombre de threads ?
+5. Quand un mutex est-il préférable à un spinlock ?
+
+<details>
+<summary>Réponses</summary>
+
+1. `volatile` empêche certaines optimisations d'accès mais ne garantit ni atomicité ni ordre entre threads ; il ne crée pas de relation *synchronizes-with*.
+2. Les indices atomiques garantissent l'unicité des slots, mais les données écrites dans le slot doivent être publiées par le `release` de `head` et lues après l'`acquire` de `head` (ou par une synchronisation équivalente). Sans cela, le consommateur peut lire des données obsolètes ou une data race.
+3. La relation `release`/`acquire` (ou `seq_cst`) : l'écriture `release` de l'indicateur synchronise avec la lecture `acquire` de cet indicateur, rendant visibles les écritures précédentes.
+4. Chaque incrément exclusif invalide la ligne chez les autres cœurs, forçant des transferts de cache et une sérialisation de la ligne.
+5. Quand la section critique peut être longue, bloquer, ou quand le nombre de threads dépasse le nombre de cœurs disponibles ; le mutex évite de brûler du CPU et laisse l'ordonnanceur travailler.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre le modèle mémoire C++ et distinguer data race, atomicité et ordre mémoire.
@@ -225,3 +335,4 @@ Agréger les compteurs par cœur ou par thread supprime la contention ; on peut 
 3. La relation `release`/`acquire` (ou `seq_cst`) : l'écriture `release` de l'indicateur synchronise avec la lecture `acquire` de cet indicateur, rendant visibles les écritures précédentes.
 4. Chaque incrément exclusif invalide la ligne chez les autres cœurs, forçant des transferts de cache et une sérialisation de la ligne.
 5. Quand la section critique peut être longue, bloquer, ou quand le nombre de threads dépasse le nombre de cœurs disponibles ; le mutex évite de brûler du CPU et laisse l'ordonnanceur travailler.
+<!-- DETAIL:FIN -->

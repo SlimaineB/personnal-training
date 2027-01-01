@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Les bases de Rust : premiers pas | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Durée : 8 à 10 heures en tapant et modifiant les exemples. Public : débutant en Rust…">
+<meta name="description" content="Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/les-bases-de-rust-premiers-pas.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Les bases de Rust : premiers pas | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Durée : 8 à 10 heures en tapant et modifiant les exemples. Public : débutant en Rust…">
+<meta property="og:description" content="Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/les-bases-de-rust-premiers-pas.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Les bases de Rust : premiers pas | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Durée : 8 à 10 heures en tapant et modifiant les exemples. Public : débutant en Rust…">
+<meta name="twitter:description" content="Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Les bases de Rust : premiers pas", "description": "Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Durée : 8 à 10 heures en tapant et modifiant les exemples. Public : débutant en Rust…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/les-bases-de-rust-premiers-pas.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/les-bases-de-rust-premiers-pas.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Les bases de Rust : premiers pas", "description": "Les bases de Rust : premiers pas (Rust pour ingénieurs systèmes) : Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/les-bases-de-rust-premiers-pas.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/les-bases-de-rust-premiers-pas.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Les bases de Rust : premiers pas", "item": "https://slimaineb.github.io/personnal-training/rust/modules/les-bases-de-rust-premiers-pas.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,177 +46,264 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Les bases de Rust : premiers pas</span></p>
-<h1 id="les-bases-de-rust-premiers-pas">Les bases de Rust : premiers pas</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="#r13-ou-continuer">R.13 Où continuer</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Les bases de Rust : premiers pas</span></p>
+    <h1>Les bases de Rust : premiers pas</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</h2>
+<p>Rust est un langage compilé en code natif, sans ramasse-miettes, dont la promesse centrale est de garantir la sûreté mémoire et l'absence de data races à la compilation. Pour un débutant, la difficulté n'est pas la syntaxe : elle vient du <strong>modèle de propriété</strong> et du <strong>borrow checker</strong>. Ce premier chapitre installe les réflexes nécessaires pour lire les erreurs du compilateur et écrire des programmes simples avant d'attaquer les modules spécialisés.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="les-bases-de-rust-premiers-pas--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Rust compile en natif et vérifie types, propriété et emprunts avant l'exécution.
+- <code>cargo check</code>, <code>fmt</code>, <code>clippy</code> et <code>test</code> forment la boucle quotidienne.
+- <code>Option</code> et <code>Result</code> rendent absence et échec visibles ; <code>panic!</code> est pour les bugs.
+- Un <code>enum</code> et un <code>match</code> exhaustif valent mieux qu'un booléen ou une sentinelle.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/00-bases-rust.svg" alt="Carte du chapitre : Les bases de Rust : premiers pas" loading="lazy"><figcaption>Carte du chapitre : Les bases de Rust : premiers pas</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>De l'installation au premier binaire</strong></li>
+<li><strong>Variables, types et mutabilité</strong></li>
+<li><strong>Structures, énumérations et pattern matching</strong></li>
+<li><strong>Collections, itérateurs et modules Cargo</strong></li>
+<li><strong>Erreurs, outils quotidiens et pièges de débutant</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="les-bases-de-rust-premiers-pas--de-linstallation-au-premier-binaire">De l'installation au premier binaire</h3>
+<p><strong>Définitions.</strong> <code>rustc</code> est le compilateur ; <strong>Cargo</strong> est l'orchestrateur qui crée le projet, résout les dépendances, lance les tests et produit la documentation. Un <strong>crate</strong> est une unité de compilation et de distribution : un binaire (<code>src/main.rs</code>) et/ou une bibliothèque (<code>src/lib.rs</code>), décrite par <code>Cargo.toml</code>. Une <strong>édition</strong> (2015, 2018, 2021, 2024) est le dialecte syntaxique du crate, déclaré dans le manifeste ; elle ne change pas la version du compilateur installé. Le <strong>mode debug</strong> active les vérifications de débordement, le <strong>mode release</strong> optimise et les désactive par défaut.</p>
+<p><strong>Analogie.</strong> Un crate est une cuisine de restaurant : <code>Cargo.toml</code> est la recette et la liste des fournisseurs, <code>Cargo.lock</code> fige les lots exacts livrés, le compilateur joue le chef qui contrôle chaque geste avant le service, et <code>cargo run</code> sert une dégustation (debug) tandis que <code>cargo build --release</code> sort le plat de production. L'ownership est la règle du couteau unique : un seul responsable à la fois, qu'on peut prêter pour lire la recette ou confier pour couper, mais pas les deux simultanément.</p>
+<p>Le cycle quotidien tient en quelques commandes ; chacune observe une étape différente :</p>
+<table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Ce qu'elle fait</th>
+<th>À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cargo new mon_projet</code></td>
+<td>crée <code>Cargo.toml</code>, <code>src/main.rs</code> et un dépôt Git</td>
+<td><code>--vcs none</code> évite un dépôt imbriqué</td>
+</tr>
+<tr>
+<td><code>cargo check</code></td>
+<td>vérifie types et emprunts sans produire de binaire</td>
+<td>plus rapide que <code>build</code>, ne teste pas l'exécution</td>
+</tr>
+<tr>
+<td><code>cargo run</code></td>
+<td>compile en debug puis exécute</td>
+<td>premier build crée <code>target/</code> et télécharge</td>
+</tr>
+<tr>
+<td><code>cargo test</code></td>
+<td>compile et exécute les tests</td>
+<td>les tests unitaires vivent dans le même fichier</td>
+</tr>
+<tr>
+<td><code>cargo build --release</code></td>
+<td>optimise</td>
+<td>débordements d'entiers non détectés par défaut</td>
+</tr>
+<tr>
+<td><code>cargo fmt</code>, <code>cargo clippy</code></td>
+<td>formatage et lint</td>
+<td>à lancer avant chaque commit</td>
+</tr>
+</tbody>
+</table>
+<p><code>fn main()</code> est le point d'entrée. Un bloc renvoie sa dernière expression sans point-virgule ; ajouter un <code>;</code> transforme l'expression en instruction et produit le type unité <code>()</code>. Les macros se reconnaissent au <code>!</code> (<code>println!</code>, <code>format!</code>, <code>vec!</code>) et sont développées à la compilation.</p>
+<p><strong>Pièges.</strong> Ne versionnez jamais <code>target/</code>. Lisez toujours le premier message <code>error[E....]</code> : les suivants sont souvent des conséquences en cascade. <code>cargo check</code> ne remplace pas un test à l'exécution ; un binaire peut très bien compiler puis paniquer sur ses données. Enfin, ne confondez pas édition et version du compilateur : <code>rustc --version</code> indique l'outil, <code>Cargo.toml</code> le dialecte.</p>
+<h3 id="les-bases-de-rust-premiers-pas--variables-types-et-mutabilité">Variables, types et mutabilité</h3>
+<p>Par défaut, une variable est <strong>immuable</strong> ; <code>mut</code> autorise la réécriture. Le <strong>shadowing</strong> consistant à redéclarer un nom crée une nouvelle variable qui masque la précédente : c'est pratique pour transformer une valeur tout en gardant un nom lisible. La mutabilité est une propriété déclarée, pas un détail interne.</p>
+<p>Les types essentiels sont les entiers signés (<code>i8</code> à <code>i128</code>, <code>isize</code>), non signés (<code>u8</code> à <code>u128</code>, <code>usize</code>), les flottants (<code>f32</code>, <code>f64</code>), <code>bool</code>, <code>char</code>, les tableaux de taille fixe, les tuples, les slices et les types possédés comme <code>String</code> et <code>Vec&lt;T&gt;</code>. Les conversions numériques ne sont jamais implicites : il faut écrire <code>as</code>, <code>TryFrom</code> ou <code>From</code>. Un <code>i32</code> occupe 4 octets et vaut de l'ordre de ±2,1 milliards ; un <code>usize</code> est la taille d'un indice mémoire, 8 octets sur une machine 64 bits. En debug, <code>i32::MAX + 1</code> panique ; en release, le débordement enveloppe silencieusement, d'où l'intérêt de <code>checked_add</code>, <code>wrapping_add</code> ou <code>saturating_add</code> selon l'intention.</p>
+<p><strong>Définitions utiles.</strong> Une <strong>référence</strong> <code>&amp;T</code> emprunte une valeur sans en prendre la propriété ; <code>&amp;mut T</code> autorise la modification de façon exclusive. Une <strong>slice</strong> <code>&amp;[T]</code> est une vue composée d'un pointeur et d'une longueur ; <code>&amp;str</code> est une slice d'octets UTF-8 validée. <code>String</code> possède un buffer sur le tas, <code>&amp;str</code> ne possède rien.</p>
+<p><strong>Pièges.</strong> Les chaînes UTF-8 ne s'indexent pas par entier : un <code>char</code> n'a pas forcément un octet, et indexer <code>s[0]</code> ne compile pas. Préférez les itérateurs de caractères ou d'octets, ou <code>chars().nth(n)</code> à bon escient. Utilisez <code>usize</code> pour les indices et longueurs, les types signés pour les différences et les calculs métier.</p>
+<h3 id="les-bases-de-rust-premiers-pas--structures-énumérations-et-pattern-matching">Structures, énumérations et pattern matching</h3>
+<p>Une <strong>structure</strong> regroupe des champs nommés ou positionnels ; ses champs sont privés par défaut hors du module. Une <strong>énumération</strong> définit un ensemble fermé de variantes, éventuellement porteuses de données. Le <strong>pattern matching</strong> (<code>match</code>, <code>if let</code>, <code>while let</code>) déstructure ces valeurs et vérifie que tous les cas sont couverts : le compilateur refuse un <code>match</code> non exhaustif. C'est l'outil qui remplace les chaînes de conditions et les sentinelles <code>null</code>.</p>
+<p>Un <code>enum</code> bien choisi rend les états impossibles explicites. Par exemple, <code>enum Etat { EnAttente, Connecte { id: u64 }, Ferme(Erreur) }</code> force le traitement de chaque cas et interdit de lire un <code>id</code> quand on est <code>EnAttente</code>. Les <code>Option&lt;T&gt;</code> et <code>Result&lt;T, E&gt;</code> sont eux-mêmes des énumérations de la bibliothèque standard : <code>Some</code>/<code>None</code> et <code>Ok</code>/<code>Err</code>.</p>
+<p><strong>Pièges.</strong> Ne mettez pas un <code>_ =&gt;</code> fourre-tout dès le premier jet : vous perdrez l'avertissement quand une variante sera ajoutée. Préférez un <code>match</code> exhaustif et laissez le compilateur vous guider. De même, un <code>struct</code> avec un booléen <code>est_valide</code> combiné à cinq champs optionnels cache souvent un <code>enum</code> ou des newtypes validés.</p>
+<h3 id="les-bases-de-rust-premiers-pas--collections-itérateurs-et-modules-cargo">Collections, itérateurs et modules Cargo</h3>
+<p>La bibliothèque standard fournit <code>Vec&lt;T&gt;</code> (tableau dynamique), <code>String</code> (texte possédé UTF-8), <code>HashMap&lt;K, V&gt;</code> (table de hachage), <code>BTreeMap</code>, <code>VecDeque</code>, <code>HashSet</code>, etc. <code>Vec</code> et <code>String</code> séparent <strong>longueur</strong> (éléments utiles) et <strong>capacité</strong> (places réservées) : dépasser la capacité déclenche une réallocation qui recopie les éléments. <code>Vec::with_capacity(n)</code> évite des déménagements quand <code>n</code> est connu, mais réserver trop gaspille.</p>
+<p>Les <strong>itérateurs</strong> sont paresseux : <code>iter()</code>, <code>map</code>, <code>filter</code>, <code>take</code>, <code>collect</code> forment une chaîne qui ne travaille qu'à la consommation. <code>collect()</code> matérialise et alloue ; <code>for</code> désucre en boucle d'itérateur. Préférer <code>iter()</code> à l'indexation manuelle est souvent plus clair et parfois plus rapide, car le compilateur élimine les vérifications de bornes inutiles.</p>
+<p><strong>Modules et dépendances.</strong> Un module regroupe code et visibilité (<code>pub</code>, <code>pub(crate)</code>) ; <code>mod</code> déclare, <code>use</code> importe. Cargo déclare les dépendances dans <code>[dependencies]</code>, avec une version et éventuellement des features. Le fichier <code>Cargo.lock</code> fige les versions résolues : versionnez-le pour un binaire, et utilisez <code>--locked</code> en CI. Ne confondez pas une dépendance de développement (<code>[dev-dependencies]</code>) avec une dépendance de production : le graphe réel se lit avec <code>cargo tree</code>, pas seulement dans le manifeste.</p>
+<p><strong>Pièges.</strong> <code>HashMap</code> n'a pas d'ordre stable ; ne basez jamais un format sérialisé ou un affichage reproductible sur son itération. Une chaîne de <code>clone()</code> dans une boucle chaude est un signal d'alerte. Et une dépendance déclarée avec <code>*</code> ou une version trop large peut casser demain : préférez une version mineure bornée et un lockfile relu.</p>
+<h3 id="les-bases-de-rust-premiers-pas--erreurs-outils-quotidiens-et-pièges-de-débutant">Erreurs, outils quotidiens et pièges de débutant</h3>
+<p><code>Option&lt;T&gt;</code> exprime l'absence, <code>Result&lt;T, E&gt;</code> un échec récupérable. L'opérateur <code>?</code> propage l'échec en convertissant l'erreur via <code>From</code> et renvoie tôt. <code>unwrap()</code> et <code>expect()</code> sont acceptables pour un prototype ou un invariant réellement impossible ; sur une entrée externe, ils transforment une erreur attendue en panique. <code>panic!</code> sert à signaler un bug, pas une requête invalide.</p>
+<p><strong>Définitions.</strong> Le <strong>type unité</strong> <code>()</code> est l'absence de valeur utile. <strong>Exhaustivité</strong> signifie que tous les cas d'un <code>enum</code> sont traités. Le <strong>lint</strong> est un avertissement automatisé sur un motif suspect, fourni par <code>clippy</code>.</p>
+<p><strong>Outils quotidiens.</strong> <code>cargo fmt</code> normalise le style ; <code>cargo clippy -- -D warnings</code> traite les avertissements comme des erreurs ; <code>cargo test</code> exécute les tests unitaires, d'intégration et de documentation ; <code>cargo doc --open</code> construit la documentation ; <code>cargo check --message-format=short</code> compacte les erreurs. Prenez l'habitude de lancer <code>fmt</code>, <code>clippy</code> et <code>test</code> avant de partager du code.</p>
+<p><strong>Pièges fréquents.</strong> Modifier une variable sans <code>mut</code> ; oublier que <code>String</code> et <code>&amp;str</code> sont deux types distincts ; croire qu'une affectation copie systématiquement (<code>String</code> est déplacé) ; indexer une <code>str</code> ; utiliser <code>unwrap()</code> sur une entrée réseau ; ignorer les avertissements de <code>clippy</code> ; confondre <code>==</code> et <code>PartialEq</code> sur les flottants (<code>NaN != NaN</code>, ne comparez pas des flottants avec <code>==</code>) ; enfin, abuser de <code>clone()</code> pour faire taire le borrow checker au lieu de repenser la propriété.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="les-bases-de-rust-premiers-pas--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Installer Rust, créer un projet avec Cargo et exécuter un programme.</li>
+<li>Comprendre les variables, les types, les fonctions, les conditions, les boucles et les collections.</li>
+<li>Découvrir l'ownership, les emprunts et les slices par l'usage, avant d'entrer dans les détails du module 1.</li>
+<li>Écrire des structures, des énumérations et du pattern matching, et gérer les erreurs avec <code>Result</code>.</li>
+<li>Connaître les outils quotidiens (<code>cargo check</code>, <code>fmt</code>, <code>clippy</code>, <code>test</code>) et les pièges de débutant.</li>
+</ul>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Expliquez sans notes : Installer Rust, créer un projet avec Cargo et exécuter un programme.</li>
+<li>Expliquez sans notes : Comprendre les variables, les types, les fonctions, les conditions, les boucles et les collections.</li>
+<li>Expliquez sans notes : Découvrir l'ownership, les emprunts et les slices par l'usage, avant d'entrer dans les détails du module 1.</li>
+<li>Expliquez sans notes : Écrire des structures, des énumérations et du pattern matching, et gérer les erreurs avec <code>Result</code>.</li>
+<li>Expliquez sans notes : Connaître les outils quotidiens (<code>cargo check</code>, <code>fmt</code>, <code>clippy</code>, <code>test</code>) et les pièges de débutant.</li>
+</ol></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Installer Rust, créer un projet avec Cargo et exécuter un programme.</li>
@@ -227,7 +315,7 @@
 </blockquote>
 <p><strong>Durée</strong> : 8 à 10 heures en tapant et modifiant les exemples. <strong>Public</strong> : débutant en Rust, avec une expérience de programmation dans un autre langage ou une forte motivation systèmes. <strong>Prérequis</strong> : savoir utiliser un terminal et éditer un fichier. Aucune connaissance préalable de Rust n'est nécessaire ; des notions de C, Go, Python ou Java facilitent la lecture de certains parallèles.</p>
 <p>Rust est un langage compilé, sans ramasse-miettes, dont l'ambition est de garantir la sûreté mémoire et des accès concurrents sans data races à la compilation. Pour un débutant, la difficulté principale n'est pas la syntaxe : c'est le <strong>modèle de propriété</strong> (<code>ownership</code>) et le <strong>borrow checker</strong>. Ce chapitre donne les bases pour écrire et lire des programmes simples. Le module 1 reprend ensuite l'ownership en profondeur ; le module 2 les traits et les erreurs ; le module 3 la concurrence ; le module 4 l'asynchrone ; le module 5 la performance ; le module 6 <code>unsafe</code> et la FFI.</p>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : savoir ouvrir un terminal, se déplacer dans une arborescence et éditer un fichier ; comprendre ce qu'est une fonction, une variable, une condition et une boucle dans un autre langage. Aucune connaissance préalable de Rust n'est nécessaire, mais il faut accepter de lire les messages du compilateur avant d'exécuter le programme.</p>
 <p>Avant de taper le premier exemple, fixez ces mots :</p>
 <ul>
@@ -252,7 +340,7 @@ cargo build (debug ou --release) ──▶ binaire natif ──▶ exécution
       │
       └─▶ cargo test / clippy / fmt / doc (mêmes sources, autres contrôles)
 </code></pre>
-<h2 id="r1-comment-rust-sexecute">R.1 Comment Rust s'exécute</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r1-comment-rust-sexécute">R.1 Comment Rust s'exécute</h3>
 <p>Un programme Rust est compilé en code machine natif. Le compilateur <code>rustc</code> transforme le code source en binaire ; Cargo orchestre la compilation, les dépendances, les tests et la documentation. Il n'y a pas de machine virtuelle ni de ramasse-miettes à l'exécution : la mémoire est libérée de façon déterministe, notamment quand une valeur qui possède une ressource sort de portée.</p>
 <p>Pour créer un projet :</p>
 <pre><code class="language-bash">cargo new bonjour
@@ -280,7 +368,7 @@ cargo build --release
 </code></pre>
 <p><code>fn main()</code> est le point d'entrée. <code>println!</code> est une <strong>macro</strong>, reconnaissable au <code>!</code> ; elle vérifie le format à la compilation et ajoute une nouvelle ligne. Une expression sans point-virgule est renvoyée comme valeur de la fonction ou du bloc ; un point-virgule transforme l'expression en instruction et produit <code>()</code>. Cette distinction devient importante dès qu'une fonction retourne une valeur.</p>
 <p>Les éditions de Rust (2015, 2018, 2021, 2024) définissent des changements de syntaxe et de sémantique. Un projet Cargo déclare son édition dans <code>Cargo.toml</code> ; les exemples de ce chapitre restent compatibles avec les éditions récentes. Les messages du compilateur sont particulièrement détaillés : lisez-les en entier, ils indiquent souvent la cause et la correction. Une erreur de borrow checker n'est pas un bug du compilateur, mais une information sur la propriété des valeurs.</p>
-<h2 id="r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r2-variables-types-et-mutabilité">R.2 Variables, types et mutabilité</h3>
 <p>Par défaut, une variable Rust est <strong>immuable</strong>. Pour la modifier, il faut écrire <code>mut</code>. Rust autorise aussi le <strong>shadowing</strong> : redéclarer une variable avec le même nom crée une nouvelle variable qui masque la précédente. Cela permet de transformer une valeur tout en gardant un nom lisible.</p>
 <pre><code class="language-rust">fn main() {
     let x = 10;
@@ -323,7 +411,7 @@ cargo build --release
 }
 </code></pre>
 <p>L'accès à un tableau par index est vérifié à l'exécution : <code>nombres[10]</code> panique. Si l'index vient de l'extérieur, utilisez <code>nombres.get(10)</code>, qui renvoie <code>Option&lt;&amp;i32&gt;</code>, puis traitez le cas absent.</p>
-<h2 id="r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</h3>
 <p>Une fonction déclare ses types de paramètres et son type de retour. La dernière expression sans point-virgule est la valeur de retour ; <code>return</code> reste possible pour un retour anticipé. Les blocs <code>if</code>, <code>loop</code>, <code>while</code> et <code>for</code> sont des expressions : ils peuvent produire une valeur.</p>
 <pre><code class="language-rust">fn prix_ttc(prix_ht: f64, tva: f64) -&gt; f64 {
     (prix_ht * (1.0 + tva) * 100.0).round() / 100.0
@@ -356,7 +444,7 @@ fn main() {
 </code></pre>
 <p><code>1..=3</code> est une plage inclusive (1, 2, 3) ; <code>1..3</code> est exclusive (1, 2). <code>loop</code> est une boucle infinie qui peut renvoyer une valeur via <code>break valeur</code>. <code>if</code> est une expression, mais les deux branches doivent avoir le même type. Rust n'a pas de conversion implicite entre <code>i32</code> et <code>i64</code> ou entre <code>f32</code> et <code>f64</code> : écrivez <code>x as i64</code> quand vous avez vérifié que la conversion est sûre, ou utilisez <code>i64::from(x)</code> pour les conversions infaillibles.</p>
 <p>Les fonctions courtes et explicites sont la norme. Une fonction qui ne fait pas d'effet de bord et renvoie une valeur est plus facile à tester. Les paramètres sont immuables par défaut ; pour modifier une valeur appartenant à l'appelant, il faut prendre un emprunt mutable explicite (<code>&amp;mut T</code>), ce que nous voyons dans la section suivante.</p>
-<h2 id="r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r4-ownership-et-emprunts--premier-contact">R.4 Ownership et emprunts : premier contact</h3>
 <p>Chaque valeur a un <strong>propriétaire</strong> unique. Quand le propriétaire sort de portée, la valeur est libérée. Une affectation déplace (<code>move</code>) la propriété pour les types qui possèdent une ressource, comme <code>String</code> ou <code>Vec</code> ; les types simples comme les entiers, les booléens ou les chars sont <code>Copy</code> et sont copiés bit à bit. Pour prêter une valeur sans transférer la propriété, on utilise une <strong>référence</strong> : <code>&amp;T</code> pour lire, <code>&amp;mut T</code> pour modifier.</p>
 <pre><code class="language-rust">fn main() {
     let s1 = String::from(&quot;bonjour&quot;);
@@ -391,7 +479,7 @@ fn ajouter_suffixe(s: &amp;mut String) {
 <li>Une référence ne doit jamais survivre à la valeur qu'elle emprunte. Le compilateur vérifie cette durée de vie ; les annotations <code>'a</code> explicites, vues au module 1, servent à exprimer les relations entre plusieurs références.</li>
 </ul>
 <p>Le borrow checker peut sembler strict au début. Lisez le message : il indique souvent où a lieu le premier emprunt, où le second entre en conflit, et pourquoi la valeur est déplacée. Beaucoup d'erreurs se corrigent en réduisant la portée d'un emprunt, en restructurant les données ou en séparant lecture et écriture. Le module 1 traite les slices, les structs emprunteuses, les lifetimes et les choix de conception.</p>
-<h2 id="r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r5-structures-énumérations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</h3>
 <p>Une <code>struct</code> regroupe des champs nommés. Un bloc <code>impl</code> ajoute des méthodes et des fonctions associées. Une <code>enum</code> énumère des variantes, éventuellement porteuses de données ; combinée à <code>match</code>, elle permet de rendre les états impossibles explicites et de traiter chaque cas. <code>Option&lt;T&gt;</code> et <code>Result&lt;T, E&gt;</code> sont des énumérations de la bibliothèque standard.</p>
 <pre><code class="language-rust">#[derive(Debug, Clone, PartialEq)]
 struct Commande {
@@ -446,7 +534,7 @@ fn main() {
 </code></pre>
 <p><code>#[derive(Debug)]</code> génère l'affichage de débogage utilisé par <code>{:?}</code> ; <code>Clone</code> permet <code>.clone()</code>, <code>PartialEq</code> permet <code>==</code>. Les dérivations ne sont pas magiques : <code>Clone</code> sur une structure coûte ce que coûtent ses champs, et une égalité doit avoir du sens pour le type.</p>
 <p><code>match</code> doit être <strong>exhaustif</strong> : chaque variante possible doit être couverte, ou un cas générique <code>_</code> doit exister. C'est une protection, pas une contrainte agaçante : quand vous ajoutez une variante à une énumération, le compilateur vous montre tous les <code>match</code> à mettre à jour. <code>if let</code> est un raccourci pour un seul cas, <code>let...else</code> (Rust 1.65+) permet de sortir tôt si un motif ne correspond pas.</p>
-<h2 id="r6-collections-et-iterateurs">R.6 Collections et itérateurs</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r6-collections-et-itérateurs">R.6 Collections et itérateurs</h3>
 <p>Les collections principales sont <code>Vec&lt;T&gt;</code> (tableau dynamique), <code>String</code> (texte UTF-8 possédé), <code>HashMap&lt;K, V&gt;</code> (table de hachage), <code>BTreeMap&lt;K, V&gt;</code> (ordre trié), <code>HashSet&lt;T&gt;</code> et <code>BTreeSet&lt;T&gt;</code>. Elles possèdent leurs éléments ; pour les parcourir sans les consommer, utilisez <code>.iter()</code> ou <code>&amp;collection</code>.</p>
 <pre><code class="language-rust">use std::collections::HashMap;
 
@@ -480,7 +568,7 @@ fn main() {
 </code></pre>
 <p>Les itérateurs sont <strong>paresseux</strong> : <code>map</code>, <code>filter</code> et <code>take</code> ne font rien tant qu'un consommateur (<code>collect</code>, <code>sum</code>, <code>for</code>, <code>count</code>, <code>find</code>, etc.) ne les parcourt pas. Cela permet des chaînes lisibles et souvent optimisées par le compilateur, mais il faut savoir quand une allocation est créée : <code>collect()</code> matérialise une collection, <code>sum()</code> réduit à une valeur.</p>
 <p>Attention à la propriété dans les boucles : <code>for element in collection</code> consomme la collection (elle ne sera plus utilisable après), <code>for element in &amp;collection</code> emprunte chaque élément (<code>&amp;T</code>), <code>for element in &amp;mut collection</code> permet de modifier les éléments (<code>&amp;mut T</code>). Pour un <code>Vec</code> de types <code>Copy</code>, préférez <code>.iter().copied()</code> quand vous voulez des valeurs, ou <code>.iter()</code> si vous voulez seulement lire. Pour un <code>String</code>, l'indexation par octet n'est pas autorisée comme en C : une chaîne UTF-8 n'est pas une séquence d'octets indexable sans risque. Utilisez <code>.chars()</code>, <code>.bytes()</code>, <code>.as_str()</code> ou des slices de chaînes avec précaution ; le module 1 détaille les slices et les frontières UTF-8.</p>
-<h2 id="r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r7-modules-cargo-et-dépendances">R.7 Modules, Cargo et dépendances</h3>
 <p>Un projet Cargo est un <strong>crate</strong>. Le fichier <code>src/main.rs</code> est la racine d'un binaire ; <code>src/lib.rs</code> est la racine d'une bibliothèque. Les modules organisent le code à l'intérieur d'un crate avec <code>mod</code>, et la visibilité est privée par défaut ; <code>pub</code> expose un élément à l'extérieur du module.</p>
 <pre><code class="language-rust">mod calcul {
     pub fn tva(montant: f64, taux: f64) -&gt; f64 {
@@ -503,7 +591,7 @@ edition = &quot;2021&quot;
 serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }
 </code></pre>
 <p><code>Cargo.lock</code> fige les versions exactes résolues pour un binaire ou une application. Il doit être versionné pour une application ; pour une bibliothèque, la convention est de ne pas le versionner ou de le laisser à la discrétion de l'utilisateur selon l'écosystème. Les dépendances ne sont pas gratuites : abordez-les avec les mêmes questions que dans les autres langages (mainteneur, licence, surface d'attaque, poids de compilation, alternatives). Le module 7 détaille <code>cargo audit</code>, <code>cargo deny</code>, le fuzzing et la supply chain.</p>
-<h2 id="r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : <code>Option</code> et <code>Result</code></h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r8-gestion-des-erreurs--option-et-result">R.8 Gestion des erreurs : <code>Option</code> et <code>Result</code></h3>
 <p>Rust distingue les erreurs <strong>attendues</strong>, modélisées par <code>Result&lt;T, E&gt;</code>, des bugs ou des états impossibles, qui peuvent provoquer une panique. <code>Option&lt;T&gt;</code> représente une valeur peut-être absente ; <code>Result&lt;T, E&gt;</code> représente un succès <code>Ok(T)</code> ou un échec <code>Err(E)</code>. L'opérateur <code>?</code> propage l'erreur à l'appelant sans écrire de <code>match</code> répétitif.</p>
 <pre><code class="language-rust">#[derive(Debug)]
 enum ErreurCommande {
@@ -537,7 +625,7 @@ fn main() {
 </code></pre>
 <p><code>parse()</code> renvoie un <code>Result&lt;i64, ParseIntError&gt;</code> ; <code>map_err</code> transforme l'erreur de la bibliothèque en erreur métier, puis <code>?</code> la propage. Dans un vrai projet, vous implémenteriez <code>std::fmt::Display</code> et <code>std::error::Error</code> pour votre type d'erreur, ou utiliseriez une bibliothèque comme <code>thiserror</code> pour les bibliothèques et <code>anyhow</code> pour les applications. Le module 2 traite les erreurs typées, les conversions <code>From</code>, les erreurs de bibliothèque et les frontières d'API.</p>
 <p>À l'inverse, <code>unwrap()</code>, <code>expect()</code> et l'indexation directe paniquent en cas d'absence ou de dépassement. Ils sont acceptables dans un test, un prototype ou un cas où l'invariant est réellement garanti par le code environnant. En production, préférez <code>unwrap_or</code>, <code>unwrap_or_else</code>, <code>match</code>, <code>if let</code>, <code>?</code> ou une erreur explicite. Une panique dans un thread peut être isolée, mais dans le thread principal elle termine le processus : traitez les entrées externes sans paniquer.</p>
-<h2 id="r9-outils-quotidiens">R.9 Outils quotidiens</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r9-outils-quotidiens">R.9 Outils quotidiens</h3>
 <pre><code class="language-bash">cargo check
 cargo fmt
 cargo clippy --all-targets --all-features
@@ -565,7 +653,7 @@ mod tests {
 }
 </code></pre>
 <p><code>#[cfg(test)]</code> compile le module seulement pendant les tests ; <code>#[test]</code> marque une fonction de test. Pour tester un résultat qui peut être <code>Err</code>, utilisez <code>assert!(resultat.is_err())</code> ou <code>match</code>. Le module 7 montre les tests de propriétés, le fuzzing et Miri pour le code <code>unsafe</code>.</p>
-<h2 id="r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r10-pièges-fréquents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</h3>
 <ul>
 <li><strong>Déplacer sans le vouloir.</strong> <code>let b = a;</code> déplace un <code>String</code> ou un <code>Vec</code>. Utilisez <code>&amp;a</code> pour prêter, ou <code>a.clone()</code> seulement si une copie possédée est réellement nécessaire.</li>
 <li><strong>Cloner pour faire taire le borrow checker.</strong> Un <code>.clone()</code> dans une boucle chaude peut transformer une opération gratuite en allocation. Comprenez d'abord quel emprunt est en conflit.</li>
@@ -580,17 +668,17 @@ mod tests {
 <li><strong>Ignorer les avertissements.</strong> Un avertissement de type, de variable inutilisée ou de <code>clippy</code> révèle souvent un bug. Gardez la compilation propre.</li>
 <li><strong>Oublier <code>cargo check</code> pendant l'édition.</strong> Un retour rapide du compilateur vaut mieux qu'une longue session de corrections à la fin.</li>
 </ul>
-<h2 id="r11-exercices-guides">R.11 Exercices guidés</h2>
-<h3 id="exercice-1-prix-ttc-et-conversion">Exercice 1 : Prix TTC et conversion</h3>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r11-exercices-guidés">R.11 Exercices guidés</h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--exercice-1--prix-ttc-et-conversion">Exercice 1 : Prix TTC et conversion</h4>
 <p>Écrivez une fonction <code>prix_ttc(prix_ht: f64, tva: f64) -&gt; f64</code> qui arrondit au centime. Écrivez ensuite <code>lire_montant(texte: &amp;str) -&gt; Result&lt;f64, String&gt;</code> qui accepte un nombre positif ou nul et renvoie une erreur lisible sinon. Affichez le prix TTC pour plusieurs entrées, y compris une entrée invalide.</p>
-<h3 id="exercice-2-commande-et-statut">Exercice 2 : Commande et statut</h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--exercice-2--commande-et-statut">Exercice 2 : Commande et statut</h4>
 <p>Définissez une structure <code>Commande</code> avec <code>id: String</code>, <code>client: String</code> et <code>total_cents: u32</code>, ainsi qu'une énumération <code>Statut</code> avec <code>EnAttente</code>, <code>Payee</code> et <code>Refusee(String)</code>. Écrivez une fonction <code>afficher_statut(statut: &amp;Statut)</code> qui utilise <code>match</code> et affiche une phrase pour chaque variante. Testez les trois variantes.</p>
-<h3 id="exercice-3-compter-les-mots">Exercice 3 : Compter les mots</h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--exercice-3--compter-les-mots">Exercice 3 : Compter les mots</h4>
 <p>Écrivez <code>compter_mots(texte: &amp;str) -&gt; Vec&lt;(String, usize)&gt;</code> qui compte les mots en minuscules, sans ponctuation simple, puis renvoie les paires triées par fréquence décroissante et ordre alphabétique. Testez avec <code>"Bonjour, le monde ! Le monde est grand."</code>.</p>
-<h3 id="exercice-4-validation-avec-result">Exercice 4 : Validation avec <code>Result</code></h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--exercice-4--validation-avec-result">Exercice 4 : Validation avec <code>Result</code></h4>
 <p>Définissez une fonction <code>valider_commande(id: &amp;str, montant_cents: i64) -&gt; Result&lt;(), String&gt;</code> qui refuse un identifiant vide ou un montant négatif. Utilisez <code>?</code> dans une fonction <code>traiter(id: &amp;str, montant: &amp;str) -&gt; Result&lt;i64, String&gt;</code> qui parse puis valide le montant. Testez un cas valide, un identifiant vide et un montant invalide.</p>
-<h2 id="r12-corriges-des-exercices">R.12 Corrigés des exercices</h2>
-<h3 id="corrige-1-prix-ttc-et-conversion">Corrigé 1 : Prix TTC et conversion</h3>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r12-corrigés-des-exercices">R.12 Corrigés des exercices</h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--corrigé-1--prix-ttc-et-conversion">Corrigé 1 : Prix TTC et conversion</h4>
 <pre><code class="language-rust">fn prix_ttc(prix_ht: f64, tva: f64) -&gt; f64 {
     (prix_ht * (1.0 + tva) * 100.0).round() / 100.0
 }
@@ -620,7 +708,7 @@ fn main() {
 <li><code>is_finite()</code> écarte <code>NaN</code> et l'infini ; <code>NaN</code> n'est pas inférieur à zéro, donc sans ce test il passerait la validation.</li>
 <li>Le calcul en <code>f64</code> est acceptable ici pour un exercice d'affichage ; pour de la facturation réelle, travaillez en centimes entiers ou avec une bibliothèque décimale.</li>
 </ul>
-<h3 id="corrige-2-commande-et-statut">Corrigé 2 : Commande et statut</h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--corrigé-2--commande-et-statut">Corrigé 2 : Commande et statut</h4>
 <pre><code class="language-rust">#[derive(Debug)]
 struct Commande {
     id: String,
@@ -661,7 +749,7 @@ fn main() {
 <li>Le motif <code>Statut::Refusee(raison)</code> lie la chaîne contenue dans la variante ; on peut la lire sans la cloner.</li>
 <li><code>match</code> est exhaustif : ajouter une variante au <code>enum</code> produira une erreur de compilation ici, ce qui force la mise à jour.</li>
 </ul>
-<h3 id="corrige-3-compter-les-mots">Corrigé 3 : Compter les mots</h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--corrigé-3--compter-les-mots">Corrigé 3 : Compter les mots</h4>
 <pre><code class="language-rust">use std::collections::HashMap;
 
 fn compter_mots(texte: &amp;str) -&gt; Vec&lt;(String, usize)&gt; {
@@ -699,7 +787,7 @@ fn main() {
 <li><code>entry(...).or_insert(0)</code> évite un double accès au dictionnaire.</li>
 <li>Le tri utilise une comparaison en deux temps : fréquence décroissante, puis mot croissant. <code>sort_by</code> prend une fermeture qui compare deux références.</li>
 </ul>
-<h3 id="corrige-4-validation-avec-result">Corrigé 4 : Validation avec <code>Result</code></h3>
+<h4 id="les-bases-de-rust-premiers-pas--detail--corrigé-4--validation-avec-result">Corrigé 4 : Validation avec <code>Result</code></h4>
 <pre><code class="language-rust">fn valider_commande(id: &amp;str, montant_cents: i64) -&gt; Result&lt;(), String&gt; {
     if id.trim().is_empty() {
         return Err(String::from(&quot;identifiant vide&quot;));
@@ -732,7 +820,7 @@ fn main() {
 <li>Le message d'erreur est applicable à un humain ; dans une API, vous utiliseriez plutôt une erreur typée avec un code stable et un message séparé.</li>
 <li>Les tests couvrent un cas valide et trois cas d'échec ; ajoutez des bornes (montant nul, espaces, identifiant composé d'espaces) pour verrouiller le comportement.</li>
 </ul>
-<h2 id="r13-ou-continuer">R.13 Où continuer</h2>
+<h3 id="les-bases-de-rust-premiers-pas--detail--r13-où-continuer">R.13 Où continuer</h3>
 <p>Vous savez maintenant créer un projet Cargo, écrire des fonctions, manipuler les types et collections de base, structurer des données avec <code>struct</code> et <code>enum</code>, traiter les cas avec <code>match</code> et gérer les erreurs avec <code>Result</code>. Vous avez aussi rencontré l'ownership, les emprunts et les slices, qui sont le cœur de Rust.</p>
 <p>Le module 1 approfondit l'ownership, le borrowing, les lifetimes et les slices, avec un TP de parseur de tokens sans copie. Le module 2 traite les traits, la généricité et les erreurs typées ; le module 3 la concurrence ; le module 4 l'asynchrone ; le module 5 la performance et les allocations ; le module 6 <code>unsafe</code>, <code>Pin</code> et la FFI ; le module 7 la sécurité de la chaîne d'outils ; le module 8 l'architecture d'un projet réel.</p>
 <p>Si vous débutez, pratiquez les exercices avant de passer au module 1 : la syntaxe doit devenir fluide pour que votre attention se porte sur la propriété et les invariants. Si vous venez de C ou de Go, méfiez-vous des réflexes de copie implicite et de libération manuelle : en Rust, le compilateur vérifie la durée de vie des emprunts, mais il ne devine pas votre intention. Écrivez des fonctions courtes, laissez les messages du compilateur vous guider et testez chaque petite étape.</p>
@@ -746,8 +834,8 @@ fn main() {
 <li><code>cargo check</code>, <code>fmt</code>, <code>clippy</code> et <code>test</code> font partie de la boucle de développement normale.</li>
 <li>Ne clonez pas et n'utilisez pas <code>unsafe</code> pour contourner le borrow checker : comprenez d'abord ce qu'il vous signale.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 : Ownership, borrowing, lifetimes →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 : Ownership, borrowing, lifetimes →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

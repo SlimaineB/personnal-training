@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes | Linux &amp; réseau</title>
-<meta name="description" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux &amp; réseau) : Durée : 4 h · Prérequis : modules 1 et 2, notions d&#x27;adressage…">
+<meta name="description" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux &amp; réseau) : Le réseau Linux se lit couche par couche : une interface porte…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-04.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes | Linux &amp; réseau">
-<meta property="og:description" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux &amp; réseau) : Durée : 4 h · Prérequis : modules 1 et 2, notions d&#x27;adressage…">
+<meta property="og:description" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux &amp; réseau) : Le réseau Linux se lit couche par couche : une interface porte…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-04.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux &amp; réseau) : Durée : 4 h · Prérequis : modules 1 et 2, notions d&#x27;adressage…">
+<meta name="twitter:description" content="Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux &amp; réseau) : Le réseau Linux se lit couche par couche : une interface porte…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes", "description": "Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux & réseau) : Durée : 4 h · Prérequis : modules 1 et 2, notions d'adressage…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes", "description": "Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes (Linux & réseau) : Le réseau Linux se lit couche par couche : une interface porte…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-04.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,180 +46,290 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="#45-quiz">4.5 Quiz</a></li>
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</span></p>
-<h1 id="module-4-reseau-linux-interfaces-namespaces-veth-bridges-et-routes">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="#45-quiz">4.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</span></p>
+    <h1>Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--1-le-problème">1. Le problème</h2>
+<p>Le réseau Linux se lit couche par couche : une interface porte des adresses, le voisinage associe une adresse IP à une adresse MAC, la table de routage choisit le prochain saut et le forwarding transmet les paquets entre interfaces. Comprendre cet empilement permet de diagnostiquer un conteneur isolé, un pont qui ne commute pas ou une route qui semble absente sans mélanger les couches. Ce chapitre construit un laboratoire mental avec des namespaces, des paires <code>veth</code> et un bridge, puis montre comment suivre un paquet de bout en bout.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : le réseau Linux se diagnostique dans l'ordre lien, adresse, route, voisin, pont, forwarding, MTU. Un <code>veth</code> est un câble qui exige deux extrémités actives, un bridge commute au niveau 2 et ne route que s'il porte une adresse avec le forwarding actif. La table de routage choisit le préfixe le plus long, et le retour doit être vérifié autant que l'aller.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/04-reseau-linux.svg" alt="Carte du chapitre : Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes" loading="lazy"><figcaption>Carte du chapitre : Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>4.1 Interfaces, adresses, voisinage et MTU</strong></li>
+<li><strong>4.2 Namespaces réseau et paires veth</strong></li>
+<li><strong>4.3 Bridges, forwarding, tables de routage et politique</strong></li>
+<li><strong>4.4 Construire et diagnostiquer un réseau virtuel</strong></li>
+<li><strong>4.5 Pièges et modèle mental du réseau Linux</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-04--41-interfaces-adresses-voisinage-et-mtu">4.1 Interfaces, adresses, voisinage et MTU</h3>
+<p>Une <strong>interface</strong> est un objet du noyau (<code>lo</code>, <code>eth0</code>, <code>ens3</code>, <code>veth...</code>, <code>br0</code>, <code>vxlan...</code>) qui porte des adresses IPv4 et IPv6, des routes, des compteurs et des files. Deux indicateurs sont souvent confondus : <code>UP</code> signifie que l'interface est activée administrativement, tandis que <code>LOWER_UP</code> indique que le support ou le pair est présent. Une interface <code>UP</code> sans <code>LOWER_UP</code> ne peut pas transmettre, ce qui explique bien des pannes de <code>veth</code>. <code>ip -br link</code>, <code>ip -br addr</code>, <code>ip -s link</code> et <code>ip neigh</code> donnent respectivement l'état, les adresses, les compteurs et le cache de voisinage.</p>
+<p>Le <strong>voisinage</strong> résout l'adresse IP du prochain saut en adresse MAC : <strong>ARP</strong> (Address Resolution Protocol) pour IPv4, <strong>ND</strong> (Neighbor Discovery) pour IPv6. On ne résout jamais la MAC de la destination finale si elle est derrière un routeur : on résout celle de la passerelle. Les états d'une entrée voisine racontent son histoire : <code>REACHABLE</code> est utilisée, <code>STALE</code> doit être vérifiée, <code>DELAY</code> et <code>PROBE</code> envoient des sollicitations, et <code>FAILED</code> ou <code>INCOMPLETE</code> signalent une résolution impossible, souvent à cause d'un mauvais sous-réseau, d'un VLAN ou d'un filtrage.</p>
+<p>Une <strong>route</strong> est choisie par le préfixe le plus long : pour <code>10.10.0.5</code>, une route <code>10.10.0.0/24</code> l'emporte sur <code>10.0.0.0/8</code>, elle-même prioritaire sur le défaut <code>0.0.0.0/0</code>. À préfixe égal, la métrique la plus basse gagne. <code>ip route get 10.10.0.5</code> demande au noyau la décision réelle, avec l'interface, la source et la passerelle : c'est la commande à lancer avant de lire une table de routage à plat. Une route <code>link</code> indique une destination directement attachée ; sinon, une passerelle <code>via</code> doit être joignable dans le même sous-réseau, faute de quoi le noyau refuse la route avec <code>Nexthop has invalid gateway</code>.</p>
+<p>La <strong>MTU</strong> (Maximum Transmission Unit) est la taille maximale d'une unité IP sur un lien : 1500 octets sur Ethernet standard, 65536 sur loopback, environ 1450 pour VXLAN, 1420 pour WireGuard. Le <strong>MSS</strong> (Maximum Segment Size) est la taille maximale des données TCP dans un segment, généralement MTU moins 40 octets d'en-têtes IP et TCP. Pour tester une MTU de 1500 sans fragmentation, <code>ping -M do -s 1472</code> envoie 1472 octets de charge utile, soit 1500 avec les 28 octets IP et ICMP. Une MTU incohérente entre deux extrémités peut laisser passer les petits paquets et bloquer silencieusement les gros.</p>
+<h3 id="module-04--42-namespaces-réseau-et-paires-veth">4.2 Namespaces réseau et paires veth</h3>
+<p>Un <strong>namespace réseau</strong> possède sa propre pile : interfaces, adresses, routes, voisinage, règles de filtrage, ports d'écoute et compteurs. Un processus dans ce namespace ne voit que ses interfaces, et l'hôte ne voit pas sa <code>lo</code>. C'est la primitive qui isole les conteneurs et qui permet de construire des laboratoires sans toucher au réseau réel. <code>ip netns add lab-a</code> crée un namespace nommé, conservé par un montage sous <code>/var/run/netns/</code> ; <code>ip netns exec lab-a &lt;commande&gt;</code> exécute une commande dedans, et <code>nsenter -t &lt;pid&gt; -n</code> entre dans celui d'un processus.</p>
+<p>Un namespace neuf n'a qu'une interface <code>lo</code>, désactivée. Sans <code>ip link set lo up</code>, même <code>127.0.0.1</code> ne répond pas, ce qui surprend au premier essai. Une paire <strong>veth</strong> (virtual Ethernet) est un câble virtuel point à point : chaque extrémité est une interface, et une trame envoyée sur l'une arrive sur l'autre avec les mêmes règles de liaison de données (adresse de destination, MTU, VLAN). Déplacer une extrémité dans un namespace la fait disparaître de la vue de l'hôte et change son index ; c'est normal, et <code>ip -d link</code> montre le lien entre les deux extrémités.</p>
+<p>Le montage typique consiste à créer <code>veth-a</code> et <code>veth-a-br</code>, à déplacer <code>veth-a</code> dans le namespace <code>lab-a</code>, puis à attacher <code>veth-a-br</code> à un bridge côté hôte. Les deux extrémités doivent être <code>UP</code> et avoir un carrier : une seule extrémité <code>DOWN</code> coupe le lien. Les compteurs sont indépendants à chaque bout, ce qui est un outil de localisation : un paquet émis sur <code>veth-a</code> incrémente <code>TX</code> côté <code>veth-a</code> et <code>RX</code> côté <code>veth-a-br</code>. Si <code>TX</code> monte d'un côté mais pas <code>RX</code> de l'autre, la perte est au niveau de la paire ou du pont.</p>
+<p>L'analogie du fil électrique est fidèle : le <code>veth</code> transporte, mais ne décide ni de l'adresse ni de la route. Un serveur qui écoute sur <code>0.0.0.0:8080</code> dans un namespace n'est joignable depuis l'hôte que si une adresse et une route existent sur le lien, et si le pare-feu l'autorise. <code>readlink /proc/&lt;pid&gt;/ns/net</code> identifie le namespace réseau d'un processus, tandis que <code>nsenter -n -m -u -i -p</code> permet d'entrer dans la vue d'un conteneur pour comparer avec l'hôte.</p>
+<h3 id="module-04--43-bridges-forwarding-tables-de-routage-et-politique">4.3 Bridges, forwarding, tables de routage et politique</h3>
+<p>Un <strong>bridge</strong> Linux est un commutateur logiciel de niveau 2 : il apprend les adresses MAC source et les associe à ses ports dans une <strong>FDB</strong> (Forwarding Database). Si la MAC destination est connue, la trame est envoyée sur le seul port concerné ; sinon elle est inondée vers tous les autres ports, comme une diffusion. <code>bridge link</code>, <code>bridge fdb show</code> et <code>ip -d link show br0</code> montrent les ports et les apprentissages. Un bridge peut aussi porter une adresse IP : il sert alors de passerelle aux machines ou aux namespaces attachés. Sans port actif, il ne commute rien ; sans adresse IP et sans forwarding, il ne route pas vers d'autres réseaux.</p>
+<p>Le <strong>forwarding</strong> est désactivé par défaut (<code>net.ipv4.ip_forward=0</code>). Pour qu'une machine route entre deux interfaces, il faut l'activer, idéalement seulement sur la machine prévue et de façon persistante dans <code>/etc/sysctl.d/</code>. Un point crucial : activer le forwarding ne fournit pas Internet à un réseau privé ; il faut aussi une route de retour et, si les adresses sont privées, du NAT ou un routage explicite. Un bridge Linux n'active pas STP par défaut : une boucle de câbles peut créer une tempête de trames. Le forwarding se vérifie avec <code>sysctl net.ipv4.ip_forward</code> et en observant les compteurs des interfaces.</p>
+<p>Le <strong>rp_filter</strong> (reverse path filtering) vérifie que le paquet arrive par l'interface par laquelle la route de retour sortirait. En mode strict (<code>1</code>), il rejette le trafic asymétrique ou multi-homed ; en mode lâche (<code>2</code>), il exige seulement qu'une route de retour existe sur une autre interface ; <code>0</code> désactive le contrôle. Sur un hôte avec deux liens dans le même sous-réseau, une réponse peut sortir par le mauvais lien : le <code>ping</code> sortant fonctionne, mais les réponses manquent. Ne désactivez pas <code>rp_filter</code> sans comprendre l'asymétrie ni documenter la raison.</p>
+<p>Les tables et règles de routage vont plus loin que la table <code>main</code>. <code>ip rule</code> sélectionne une table selon la source, la destination, le marqueur ou l'interface d'entrée, puis <code>ip route show table all</code> affiche toutes les tables. Les priorités par défaut consultent d'abord la table <code>local</code> (priorité 0), puis <code>main</code> (32766), puis <code>default</code> (32767). Une règle <code>from 10.20.0.0/24 lookup 100</code> permet un routage par politique, utile au multi-homing, aux VPN et aux architectures à plusieurs zones. Le piège est de créer une règle sans route de retour ou de rendre une route asymétrique sans prévoir le <code>rp_filter</code>.</p>
+<p>Un bridge qui doit servir de routeur cumule donc deux rôles : commutation L2 entre ses ports et routage L3 s'il porte une adresse et que le forwarding est actif. Le paquet traverse d'abord la décision de routage, qui choisit une livraison locale ou une transmission, puis la sortie. En cas de panne, distinguez toujours : le port est-il actif, la MAC est-elle apprise, l'adresse est-elle portée par la bonne interface, la route existe-t-elle, le forwarding est-il actif, et le retour passe-t-il par le même chemin ?</p>
+<h3 id="module-04--44-construire-et-diagnostiquer-un-réseau-virtuel">4.4 Construire et diagnostiquer un réseau virtuel</h3>
+<p>Le laboratoire de référence relie deux namespaces à un bridge de l'hôte. Le plan d'adressage peut être <code>10.10.0.0/24</code> : <code>br0</code> en <code>10.10.0.1</code>, <code>lab-a</code> en <code>10.10.0.2</code>, <code>lab-b</code> en <code>10.10.0.3</code>. Pour chaque namespace, vérifiez <code>lo</code> active, l'adresse sur <code>veth</code>, l'état du lien et la route par défaut vers <code>10.10.0.1</code>. Côté hôte, créez <code>br0</code>, attachez les extrémités <code>veth-a-br</code> et <code>veth-b-br</code>, activez le forwarding si les namespaces doivent sortir du sous-réseau, et vérifiez <code>bridge fdb show</code> après un premier <code>ping</code>.</p>
+<p>La méthode de diagnostic suit le paquet couche par couche :</p>
+<ol>
+<li><strong>Lien</strong> : <code>ip -br link</code> et <code>ip -s link</code> ; les deux extrémités du <code>veth</code> sont-elles <code>UP</code> et <code>LOWER_UP</code> ? Les <code>TX</code> d'un côté correspondent-ils aux <code>RX</code> de l'autre ?</li>
+<li><strong>Adresse</strong> : <code>ip -br addr</code> ; l'interface attendue porte-t-elle la bonne adresse et le bon préfixe ?</li>
+<li><strong>Route</strong> : <code>ip route get &lt;destination&gt;</code> ; l'interface, la source et la passerelle sont-elles celles attendues dans les deux sens ?</li>
+<li><strong>Voisin</strong> : <code>ip neigh</code> ; une entrée <code>INCOMPLETE</code> ou <code>FAILED</code> indique un problème L2 ou de sous-réseau.</li>
+<li><strong>Pont</strong> : <code>bridge fdb show</code> et <code>bridge link</code> ; le port est-il actif et la MAC destination apprise ?</li>
+<li><strong>Filtrage et MTU</strong> : <code>ping -M do -s &lt;taille&gt;</code> et une capture ciblée <code>tcpdump -i &lt;iface&gt; -nn icmp</code> pour voir où le paquet s'arrête.</li>
+</ol>
+<p>Un exemple chiffré aide à raisonner : un <code>veth</code> avec une MTU 1500 dans un tunnel VXLAN de MTU 1450 laisse passer le handshake TCP et les petites requêtes, mais les segments de 1460 octets de données disparaissent si l'ICMP <code>fragmentation needed</code> est filtré. Le symptôme « la connexion s'établit mais se fige au premier gros transfert » est donc un problème de MTU, pas de routage. De même, un bridge sans adresse IP peut commuter des trames entre <code>lab-a</code> et <code>lab-b</code> sans permettre à ces derniers de joindre l'hôte ou Internet.</p>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Première vérification</th>
+<th>Cause fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INCOMPLETE</code> dans <code>ip neigh</code></td>
+<td><code>ip -br addr</code>, sous-réseau</td>
+<td>Mauvaise adresse ou VLAN</td>
+</tr>
+<tr>
+<td><code>TX</code> monte, pas <code>RX</code></td>
+<td><code>ip -s link</code> des deux bouts</td>
+<td><code>veth</code> opposé <code>DOWN</code></td>
+</tr>
+<tr>
+<td>Ping local OK, extérieur KO</td>
+<td><code>ip route get</code>, forwarding</td>
+<td>Route absente ou <code>ip_forward=0</code></td>
+</tr>
+<tr>
+<td>Ping sortant OK, réponses KO</td>
+<td><code>rp_filter</code>, routes retour</td>
+<td>Asymétrie multi-homed</td>
+</tr>
+<tr>
+<td>Handshake OK, gros flux bloqué</td>
+<td><code>ping -M do -s 1472</code></td>
+<td>MTU tunnel ou PMTU</td>
+</tr>
+</tbody>
+</table>
+<h3 id="module-04--45-pièges-et-modèle-mental-du-réseau-linux">4.5 Pièges et modèle mental du réseau Linux</h3>
+<p>Le premier piège est de confondre les couches : une interface <code>UP</code> ne dit rien sur la route, une route correcte ne dit rien sur le voisin, et un voisin résolu ne dit rien sur le forwarding. Le deuxième est de croire qu'une route par défaut gagne toujours : elle ne s'applique qu'en dernier recours, après toutes les routes plus spécifiques. Le troisième est d'activer le forwarding en oubliant le NAT ou la route de retour : dans un laboratoire, un namespace peut joindre l'hôte mais pas le réseau externe. Le quatrième est de modifier une interface ou une route à chaud sans noter l'état initial, ce qui rend toute marche arrière difficile.</p>
+<p>Pour progresser, adoptez un rituel : <code>ip -br link</code>, <code>ip -br addr</code>, <code>ip route get</code>, <code>ip neigh</code>, puis capture ciblée. À chaque étape, formulez une hypothèse et cherchez la commande qui la réfute. Un <code>ip route get</code> montre la décision pour une destination et une source données ; n'oubliez pas de tester le chemin retour depuis la destination. Un namespace ou un conteneur est un processus comme un autre : vérifiez dans quel namespace vous exécutez réellement la commande, car <code>ip addr</code> dans votre shell ne voit pas la pile d'un conteneur.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Lire et configurer interfaces, adresses, voisinage ARP/ND et tables de routage avec <code>ip</code>.</li>
+<li>Créer des namespaces réseau, des paires <code>veth</code>, des bridges et des routes statiques.</li>
+<li>Comprendre le forwarding, <code>rp_filter</code>, les tables de routage et le routage par politique.</li>
+<li>Diagnostiquer un paquet qui ne sort pas ou qui ne revient pas, couche par couche.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</strong> — créer deux conteneurs-namespaces reliés par un bridge, leur donner des adresses, tester le L2 et le routage, puis observer les ralentissements et les pannes.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>ip -br link</code> peut-il afficher <code>DOWN</code> sur une interface alors qu'elle a une adresse IP ?</li>
+<li>Quelle différence entre une route ajoutée par <code>ip route add</code> et le forwarding activé par <code>sysctl</code> ?</li>
+<li>Un hôte a deux interfaces dans le même sous-réseau ; pourquoi cela peut-il créer des réponses asymétriques ?</li>
+<li>Que signifie un voisin ARP <code>FAILED</code> ? Citez trois causes.</li>
+<li>Pourquoi un bridge Linux a-t-il besoin d'une adresse IP pour être une passerelle, alors qu'un switch physique n'en a pas besoin pour commuter ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Une interface <code>DOWN</code> peut conserver ses adresses mais ne transmet pas de paquets. L'adresse IP est une configuration, pas une preuve d'état opérationnel ; il faut vérifier <code>UP</code> et <code>LOWER_UP</code>.</li>
+<li>Une route indique où envoyer un paquet pour une destination ; le forwarding autorise le noyau à <strong>recevoir</strong> un paquet destiné à une autre machine et à le retransmettre. Les deux sont nécessaires pour router.</li>
+<li>Les réponses peuvent sortir par une interface différente de celle où la requête est arrivée ; le client ou <code>rp_filter</code> peut rejeter la réponse, et les tables ARP peuvent se mélanger.</li>
+<li>Que la résolution d'adresse L2 n'a pas abouti : mauvais sous-réseau, VLAN absent, interface opposée <code>DOWN</code>, filtrage ARP/ND, ou voisin inexistant.</li>
+<li>Un switch physique commute des trames sans les router ; le bridge Linux peut commuter <strong>et</strong> router. Pour router, il lui faut une adresse IP dans le sous-réseau et des routes ; pour commuter seulement, aucun IP n'est requis.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong><code>ip route get</code></strong> dit exactement ce que le noyau va faire ; vérifiez les deux extrémités d'un <code>veth</code> et l'état <code>UP</code>/<code>LOWER_UP</code>.</li>
+<li><strong>Namespaces + veth + bridge</strong> reproduisent un réseau de conteneurs sur une seule machine ; le forwarding et les routes par défaut sont deux réglages distincts.</li>
+<li><strong>MTU, ARP/ND et <code>rp_filter</code></strong> sont les causes fréquentes de pannes « invisibles » ; mesurez avant de changer une route.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Lire et configurer interfaces, adresses, voisinage ARP/ND et tables de routage avec <code>ip</code>.</li>
@@ -228,10 +339,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2, notions d'adressage IP · <strong>TP associé</strong> : TP 3.</p>
-<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-04--detail--40-comprendre-les-concepts">4.0 Comprendre les concepts</h3>
+<h4 id="module-04--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 et 2, savoir lire une adresse IPv4/IPv6, un préfixe CIDR et une adresse MAC.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -281,8 +392,8 @@
 <td>Une MTU incohérente peut bloquer les gros paquets sans couper le handshake.</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-deux-namespaces-relies-par-un-pont">Schéma : deux namespaces reliés par un pont</h3>
+</table>
+<h4 id="module-04--detail--schéma--deux-namespaces-reliés-par-un-pont">Schéma : deux namespaces reliés par un pont</h4>
 <pre><code class="language-text">namespace lab-a                    hote                         namespace lab-b
 +------------------+        +----------------------+        +------------------+
 | lo               |        | br0 10.10.0.1/24     |        | lo               |
@@ -293,7 +404,7 @@
 
 paquet -&gt; route (plus long prefixe) -&gt; voisin ARP/ND -&gt; bridge/FDB -&gt; interface
 </code></pre>
-<h3 id="lecture-pas-a-pas-suivre-un-paquet-couche-par-couche">Lecture pas à pas : suivre un paquet couche par couche</h3>
+<h4 id="module-04--detail--lecture-pas-à-pas--suivre-un-paquet-couche-par-couche">Lecture pas à pas : suivre un paquet couche par couche</h4>
 <ol>
 <li>Relevez l'état avec <code>ip -br link</code>, <code>ip -br addr</code>, <code>ip route show table main</code> et <code>ip neigh show</code> : séparez un problème d'adresse, de route et de résolution L2.</li>
 <li>Demandez la décision réelle du noyau avec <code>ip route get &lt;destination&gt;</code> : lisez interface, source, passerelle et éventuel <code>via</code>.</li>
@@ -306,7 +417,7 @@ paquet -&gt; route (plus long prefixe) -&gt; voisin ARP/ND -&gt; bridge/FDB -&gt
 <p>Le réseau Linux s'organise en couches : une <strong>interface</strong> porte une adresse et des routes ; le voisinage (ARP en IPv4, NDP en IPv6) associe une adresse IP à une adresse MAC ; la table de routage choisit le prochain saut ; le forwarding transmet les paquets entre interfaces. Une route par défaut ne s'applique que si aucune route plus spécifique ne correspond ; les métriques, les tables multiples et les règles de politique permettent de router selon la source, le type de service ou l'interface.</p>
 <p>Un <strong>namespace réseau</strong> isole interfaces, routes, voisinage, sockets et règles ; une paire <strong>veth</strong> est un câble virtuel entre deux namespaces ; un <strong>bridge</strong> relie plusieurs ports en L2 et apprend les MAC. Un conteneur ou une VM repose souvent sur ces primitives : l'interface du conteneur est une extrémité du veth, l'autre est rattachée au bridge ou au datapath du CNI. Comprendre ce montage permet de lire <code>ip addr</code>, <code>ip route</code>, <code>ip neigh</code>, <code>bridge fdb</code> et <code>conntrack</code> sans mélanger les couches.</p>
 <p>Le diagnostic doit suivre le paquet : quelle interface, quelle source, quelle destination, quelle route, quelle passerelle, quel voisin, quel NAT, quel filtrage ? Une route absente, un <code>rp_filter</code> strict, un forwarding désactivé, un MTU trop grand ou un bridge sans adresse de passerelle expliquent la plupart des pannes. Le module construit un laboratoire avec network namespaces et montre comment reproduire, observer et corriger un chemin réseau de bout en bout.</p>
-<h2 id="41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</h2>
+<h3 id="module-04--detail--41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</h3>
 <p>Le noyau Linux représente chaque interface par un objet <code>net_device</code> : <code>lo</code>, <code>eth0</code>, <code>ens3</code>, <code>veth...</code>, <code>br...</code>, <code>vxlan...</code>, <code>tun...</code>. Une interface peut être <code>UP</code> (administrativement activée) et <code>LOWER_UP</code> (support/carrier présent). Elle peut porter plusieurs adresses, IPv4 et IPv6, des routes, des règles de filtrage et des files d'attente.</p>
 <pre><code class="language-bash">ip -br link
 ip -br addr
@@ -317,10 +428,10 @@ ip -s link show dev eth0
 </code></pre>
 <p><code>ip -br</code> donne une vue compacte. <code>ip -s link</code> sépare les compteurs <code>RX</code>/<code>TX</code> : paquets, erreurs, drops, collisions. Des <code>dropped</code> qui augmentent avec <code>RX</code>/<code>TX</code> normaux orientent vers des ring buffers saturés, des règles de filtrage ou une file qdisc ; des <code>errors</code>/<code>crc</code> vers la couche physique ou virtuelle. <code>ip neigh</code> montre les entrées ARP (IPv4) et NDP (IPv6) : un voisin en <code>FAILED</code> ou <code>INCOMPLETE</code> signifie qu'une résolution L2 manque, souvent à cause d'un VLAN, d'un sous-réseau différent ou d'un filtrage.</p>
 <p>Chaque interface a une <strong>MTU</strong>. Ethernet standard : 1500 ; VXLAN : 1450 ou moins selon la surcharge ; WireGuard : 1420 typique ; loopback : 65536. Une MTU incohérente entre deux extrémités provoque des paquets perdus silencieusement ou des fragments. Vérifiez avec <code>ip link show dev eth0</code>, <code>ping -M do -s 1472</code> (1500 moins 20 IP et 8 ICMP) et <code>tracepath</code> (qui tente de découvrir la PMTU). Le champ <code>MSS</code> négocié en TCP vaut généralement MTU - 40.</p>
-<h3 id="411-route-voisinage-et-cycle-de-vie-dune-entree-arp">4.1.1 Route, voisinage et cycle de vie d'une entrée ARP</h3>
+<h4 id="module-04--detail--411-route-voisinage-et-cycle-de-vie-dune-entrée-arp">4.1.1 Route, voisinage et cycle de vie d'une entrée ARP</h4>
 <p>La table de routage est consultée par <strong>plus long préfixe</strong> : pour <code>10.10.0.5</code>, une route <code>10.10.0.0/24 dev veth-a</code> l'emporte sur <code>10.0.0.0/8</code>, elle-même avant le défaut <code>0.0.0.0/0</code>. À préfixe égal, la métrique la plus basse gagne ; une route <code>link</code> indique que la destination est attachée directement à l'interface, sinon il faut une passerelle <code>via</code>. <code>ip route get 10.10.0.5</code> affiche la décision complète (interface, source, passerelle), ce qui évite de deviner en lisant <code>ip route</code> à plat.</p>
 <p>Quand la route pointe vers un voisin du même L2, le noyau consulte le cache ARP/ND : une entrée <code>REACHABLE</code> est utilisée directement, <code>STALE</code> déclenche une vérification, <code>DELAY</code>/<code>PROBE</code> envoie des sollicitations et <code>FAILED</code> signifie que la résolution n'a pas abouti. Une requête ARP est un broadcast limité au domaine de diffusion : un hôte ne résout jamais l'adresse MAC d'une machine située derrière un routeur, seulement celle de sa passerelle. Un voisin qui ne répond pas génère une file de paquets en attente puis un <code>FAILED</code> ; les entrées expirent et sont purgées par le ramasse-miettes du voisinage (<code>gc_stale_time</code>). Les compteurs <code>ip -s link</code> complètent la lecture : <code>RX dropped</code> peut venir d'un ring saturé ou d'un filtrage, tandis qu'une erreur CRC oriente vers le média ou la virtualisation.</p>
-<h2 id="42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</h2>
+<h3 id="module-04--detail--42-namespaces-réseau-et-paires-veth">4.2 Namespaces réseau et paires veth</h3>
 <p>Un namespace réseau possède sa propre pile : interfaces, adresses, routes, règles <code>netfilter</code>, ports d'écoute, compteurs. Un processus dans un namespace ne voit que ses interfaces ; un processus hôte ne voit pas <code>lo</code> du namespace. C'est la base des conteneurs et de tout lab réseau isolé.</p>
 <pre><code class="language-bash">sudo ip netns add lab-a
 sudo ip netns list
@@ -335,10 +446,10 @@ sudo ip netns exec lab-a ip link set veth-a up
 sudo ip netns exec lab-a ip addr add 10.10.0.1/24 dev veth-a
 </code></pre>
 <p>Les extrémités doivent être dans le même sous-réseau ou reliées par des routes. Si vous déplacez une interface dans un namespace, elle disparaît de la vue de l'hôte ; c'est normal. Pour entrer dans le namespace avec un shell, <code>sudo nsenter -t &lt;pid&gt; -n -m -u -i -p bash</code> ou <code>sudo ip netns exec lab-a bash</code>.</p>
-<h3 id="421-ce-que-transporte-reellement-un-veth">4.2.1 Ce que transporte réellement un veth</h3>
+<h4 id="module-04--detail--421-ce-que-transporte-réellement-un-veth">4.2.1 Ce que transporte réellement un veth</h4>
 <p>Une paire <code>veth</code> relie deux <code>net_device</code> par leur fonction de transmission : une trame déposée sur une extrémité est remise à l'autre comme si elle arrivait d'un câble, avec les mêmes règles L2 (adresse destination, VLAN, MTU). Les deux extrémités doivent être <code>UP</code> <strong>et</strong> avoir un carrier ; une extrémité <code>DOWN</code> coupe le lien même si l'autre est configurée. Les compteurs <code>ip -s link</code> sont indépendants à chaque bout : un paquet émis sur <code>veth-a</code> incrémente <code>TX</code> côté <code>veth-a</code> et <code>RX</code> côté <code>veth-a-br</code>, ce qui permet de localiser une perte avant ou après le pont. Un <code>veth</code> peut fonctionner en point à point sans bridge, ou être rattaché à un bridge par <code>master br0</code> ; le nom de l'interface n'a aucune incidence sur le routage.</p>
 <p>Le namespace réseau isole aussi les sockets : un serveur qui écoute sur <code>0.0.0.0:8080</code> dans <code>ns-a</code> n'est pas joignable depuis l'hôte sans route ni adresse sur le lien correspondant. Un processus peut rester dans le namespace de montage de l'hôte tout en étant dans un namespace réseau différent ; l'identité se lit par l'inode de <code>/proc/&lt;pid&gt;/ns/net</code>, que <code>nsenter -n</code> utilise pour rattacher un shell à un conteneur.</p>
-<h2 id="43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</h2>
+<h3 id="module-04--detail--43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</h3>
 <p>Un <strong>bridge Linux</strong> est un commutateur logiciel de niveau 2 : il apprend les adresses MAC et commute les trames entre ses ports. Il peut aussi porter une adresse IP pour que l'hôte communique avec les namespaces qui y sont attachés. Les noms de ports et leurs états sont visibles dans <code>bridge link</code>, <code>bridge fdb show</code> et <code>ip -d link show br0</code>.</p>
 <p>Le <strong>forwarding</strong> est désactivé par défaut par interface et globalement pour IPv4 (<code>net.ipv4.ip_forward=0</code>). Pour router entre deux interfaces, il faut l'activer, sur la machine de lab uniquement :</p>
 <pre><code class="language-bash">sudo sysctl -w net.ipv4.ip_forward=1
@@ -353,10 +464,10 @@ ip rule show
 ip -6 route get 2001:4860:4860::8888
 </code></pre>
 <p><strong>Pièges classiques</strong> : une route par défaut vers une passerelle qui n'est pas dans le même sous-réseau est ignorée (<code>Nexthop has invalid gateway</code>) ; deux interfaces dans le même sous-réseau créent des routes ambiguës ; le forwarding activé sans NAT n'offre pas Internet aux namespaces ; un bridge sans port <code>UP</code> ne commute rien ; il faut vérifier les deux extrémités d'un <code>veth</code> (une extrémité <code>DOWN</code> suffit à tout bloquer).</p>
-<h3 id="431-apprentissage-du-bridge-forwarding-et-regles-de-routage">4.3.1 Apprentissage du bridge, forwarding et règles de routage</h3>
+<h4 id="module-04--detail--431-apprentissage-du-bridge-forwarding-et-règles-de-routage">4.3.1 Apprentissage du bridge, forwarding et règles de routage</h4>
 <p>Un bridge Linux apprend en observant les trames : à chaque trame reçue, il enregistre le couple adresse source/port dans sa <strong>FDB</strong> (<code>bridge fdb show</code>) avec un temps de vieillissement. Si la MAC destination est connue, la trame est envoyée sur le seul port concerné ; sinon elle est <strong>inondée</strong> vers tous les autres ports (unknown unicast flooding), de même que les diffusions. Le STP n'est pas actif par défaut sur un bridge Linux (<code>stp_state 0</code>) : une boucle de câbles peut donc créer une tempête de trames. Le bridge commute au L2 ; pour qu'il serve de passerelle, il porte une adresse IP et le noyau route les paquets qui lui sont destinés, ou qui traversent ses ports si <code>ip_forward</code> est actif.</p>
 <p>Le chemin d'un paquet routé se décompose ainsi : décision de routage d'entrée, livraison locale si la destination est une adresse locale (table <code>local</code>, priorité 0), sinon transmission si <code>net.ipv4.ip_forward=1</code> et si la route de sortie existe, avec décrément du TTL. Les règles <code>ip rule</code> s'appliquent avant les tables : la règle 0 consulte <code>local</code>, la 32766 consulte <code>main</code>, la 32767 consulte <code>default</code> ; une règle <code>from 10.20.0.0/24 lookup 100</code> peut imposer une autre table pour une source donnée. <code>rp_filter=1</code> (strict) exige que la route de retour vers la source sorte par l'interface d'arrivée, <code>2</code> (lâche) vérifie seulement qu'une route de retour existe dans n'importe quelle interface, <code>0</code> désactive le contrôle. Sur un hôte multi-homed avec deux liens dans le même sous-réseau, le trafic retour peut emprunter le mauvais lien (asymétrie) : la strict reverse path le rejette et le client voit des réponses manquantes, alors que le <code>ping</code> sortant fonctionne.</p>
-<h2 id="44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</h2>
+<h3 id="module-04--detail--44-tp-3--construire-un-réseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</h3>
 <p><strong>Objectif</strong> : créer deux conteneurs-namespaces reliés par un bridge, leur donner des adresses, tester le L2 et le routage, puis observer les ralentissements et les pannes.</p>
 <ol>
 <li>Créez deux namespaces et le bridge :</li>
@@ -425,7 +536,7 @@ sudo ip link del br-a || true
 sudo ip link del br-b || true
 </code></pre>
 <p><strong>Critères de réussite</strong> : les namespaces se joignent en L2 et via la passerelle ; vous savez expliquer pourquoi <code>ping</code> échoue quand un <code>veth</code> est <code>DOWN</code>, quand la route par défaut manque, quand la MTU est trop grande ou quand le forwarding est désactivé. Vous savez lire <code>bridge fdb</code>, <code>ip neigh</code>, <code>ip route get</code> et <code>ip -s link</code>.</p>
-<h2 id="45-quiz">4.5 Quiz</h2>
+<h3 id="module-04--detail--45-quiz">4.5 Quiz</h3>
 <ol>
 <li>Pourquoi <code>ip -br link</code> peut-il afficher <code>DOWN</code> sur une interface alors qu'elle a une adresse IP ?</li>
 <li>Quelle différence entre une route ajoutée par <code>ip route add</code> et le forwarding activé par <code>sysctl</code> ?</li>
@@ -433,17 +544,15 @@ sudo ip link del br-b || true
 <li>Que signifie un voisin ARP <code>FAILED</code> ? Citez trois causes.</li>
 <li>Pourquoi un bridge Linux a-t-il besoin d'une adresse IP pour être une passerelle, alors qu'un switch physique n'en a pas besoin pour commuter ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Une interface `DOWN` peut conserver ses adresses mais ne transmet pas de paquets. L'adresse IP est une configuration, pas une preuve d'état opérationnel ; il faut vérifier `UP` et `LOWER_UP`.
-2. Une route indique où envoyer un paquet pour une destination ; le forwarding autorise le noyau à **recevoir** un paquet destiné à une autre machine et à le retransmettre. Les deux sont nécessaires pour router.
-3. Les réponses peuvent sortir par une interface différente de celle où la requête est arrivée ; le client ou `rp_filter` peut rejeter la réponse, et les tables ARP peuvent se mélanger.
-4. Que la résolution d'adresse L2 n'a pas abouti : mauvais sous-réseau, VLAN absent, interface opposée `DOWN`, filtrage ARP/ND, ou voisin inexistant.
-5. Un switch physique commute des trames sans les router ; le bridge Linux peut commuter **et** router. Pour router, il lui faut une adresse IP dans le sous-réseau et des routes ; pour commuter seulement, aucun IP n'est requis.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Une interface <code>DOWN</code> peut conserver ses adresses mais ne transmet pas de paquets. L'adresse IP est une configuration, pas une preuve d'état opérationnel ; il faut vérifier <code>UP</code> et <code>LOWER_UP</code>.</li>
+<li>Une route indique où envoyer un paquet pour une destination ; le forwarding autorise le noyau à <strong>recevoir</strong> un paquet destiné à une autre machine et à le retransmettre. Les deux sont nécessaires pour router.</li>
+<li>Les réponses peuvent sortir par une interface différente de celle où la requête est arrivée ; le client ou <code>rp_filter</code> peut rejeter la réponse, et les tables ARP peuvent se mélanger.</li>
+<li>Que la résolution d'adresse L2 n'a pas abouti : mauvais sous-réseau, VLAN absent, interface opposée <code>DOWN</code>, filtrage ARP/ND, ou voisin inexistant.</li>
+<li>Un switch physique commute des trames sans les router ; le bridge Linux peut commuter <strong>et</strong> router. Pour router, il lui faut une adresse IP dans le sous-réseau et des routes ; pour commuter seulement, aucun IP n'est requis.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -451,8 +560,8 @@ sudo ip link del br-b || true
 <li><strong>Namespaces + veth + bridge</strong> reproduisent un réseau de conteneurs sur une seule machine ; le forwarding et les routes par défaut sont deux réglages distincts.</li>
 <li><strong>MTU, ARP/ND et <code>rp_filter</code></strong> sont les causes fréquentes de pannes « invisibles » ; mesurez avant de changer une route.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Stockage, systèmes de fichiers et I/O</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : TCP/IP, sockets et diagnostic de flux →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Stockage, systèmes de fichiers et I/O</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : TCP/IP, sockets et diagnostic de flux →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

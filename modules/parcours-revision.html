@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : devsecops | Formation DevSecOps Senior</title>
+<meta name="description" content="Parcours de révision : devsecops (Formation DevSecOps Senior) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : devsecops | Formation DevSecOps Senior">
+<meta property="og:description" content="Parcours de révision : devsecops (Formation DevSecOps Senior) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : devsecops | Formation DevSecOps Senior">
+<meta name="twitter:description" content="Parcours de révision : devsecops (Formation DevSecOps Senior) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=433ad34b6e">
+<script src="../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : devsecops", "description": "Parcours de révision : devsecops (Formation DevSecOps Senior) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en…", "url": "https://slimaineb.github.io/personnal-training/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Formation DevSecOps Senior", "url": "https://slimaineb.github.io/personnal-training/modules/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Formation DevSecOps Senior", "item": "https://slimaineb.github.io/personnal-training/modules/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : devsecops", "item": "https://slimaineb.github.io/personnal-training/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../index.html">DevSecOps <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="../formation-devsecops-essentiel.html">Essentiel</a>
+    <a class="btn" href="index.html">Par chapitre</a>
+    <a class="btn" href="../formation-devsecops.html">Cours complet</a>
+    <a class="btn" href="../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 : IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 : Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 : Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#module-11--1-le-problème">1. Le problème</a></li>
+<li><a href="module-11.html#module-11--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-11.html#module-11--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-11.html#module-11--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-11.html#module-11--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-11.html#module-11--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : devsecops</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : devsecops</span></p>
+    <h1>Parcours de révision : devsecops</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>Identité avant tout</strong> : réduisez le nombre de secrets, raccourcissez leur durée de vie, fédérez par OIDC et donnez un propriétaire à chaque identité non humaine.</li>
+<li><strong>Une fuite se traite par la révocation</strong> : révoquer, enquêter, propager, nettoyer ensuite ; un secret exposé est compromis même s'il a été supprimé.</li>
+<li><strong>Le code et les dépendances sont une surface d'exécution</strong> : invariants, moindre privilège, revue humaine et contrôles à l'installation ou au build.</li>
+<li><strong>La CI/CD est une cible</strong> : permissions minimales, actions épinglées, runners isolés, aucun code non fiable avec des secrets, environnements protégés.</li>
+<li><strong>La confiance se prouve</strong> : build une fois, promotion par digest, SBOM, provenance, signature et vérification à l'admission en <code>Enforce</code>.</li>
+<li><strong>Ne confondez pas déclaré et appliqué</strong> : une politique réseau, une admission ou une règle d'audit ne protège que si elle est réellement en vigueur et testée.</li>
+<li><strong>L'IaC déplace le risque vers l'état, le plan et la dérive</strong> : protégez le state, relisez le plan, testez les politiques, réconciliez la dérive.</li>
+<li><strong>La détection se corrèle et se prépare</strong> : télémétrie commune, règles à faible bruit, playbooks testés, isolez et préservez avant d'analyser.</li>
+<li><strong>L'agent est un utilisateur privilégié</strong> : moindre agence, point d'application des politiques, approbation avec diff, bac à sable sans secrets, AI-BOM et serveurs MCP inventoriés.</li>
+<li><strong>La conformité et la maturité se prouvent par le fonctionnement</strong> : preuves natives conservées, SLA mesurés, exceptions expirantes, restauration testée, métriques de risque et feuille de route priorisée.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Ce parcours reprend le cours sans le relire intégralement. Faites d'abord la checklist de maîtrise sans notes, puis répondez aux questions à l'écrit ou à l'oral en deux ou trois phrases, enfin rejouez l'exercice de synthèse. Un point coché sans exemple concret ni preuve à montrer n'est pas maîtrisé.</p>
+<h3 id="parcours-revision--checklist-de-maîtrise">Checklist de maîtrise</h3>
+<ul>
+<li>[ ] Identité, secret et autorisation : OIDC, politique de confiance, cycle de vie des identités non humaines, réponse à une fuite.</li>
+<li>[ ] Code et dépendances : invariants, OWASP Top 10:2025, ASVS, rôles de SAST, SCA, DAST, fuzzing et analyse IaC.</li>
+<li>[ ] CI/CD : permissions minimales, épinglage, OIDC, runners éphémères, aucun code non fiable avec secrets.</li>
+<li>[ ] Confiance vérifiable : SBOM, VEX, provenance SLSA, signatures Sigstore, et limites de chaque preuve.</li>
+<li>[ ] Conteneurs et Kubernetes : PSS, RBAC, NetworkPolicy, admission, GitOps, détection runtime réellement appliqués.</li>
+<li>[ ] IaC et cloud : state protégé, plan relu, politiques testées, dérive, SCP, journalisation, CBOM post-quantique.</li>
+<li>[ ] Détection et réponse : corrélation, règles testées, cinq playbooks, horloges NIS2, CRA, DORA, RGPD et AI Act.</li>
+<li>[ ] IA et agents : moindre agence, PDP/PEP, approbations, bac à sable, risques MCP, AI-BOM, règles d'usage.</li>
+<li>[ ] Gouvernance et conformité : exigence transformée en contrôle, preuve native, exception expirante, politique de vulnérabilités, CVD.</li>
+<li>[ ] Résilience : restauration testée, RPO/RTO mesurés, crise hors bande, scénario de perte de la CI.</li>
+<li>[ ] Métriques et maturité : indicateurs de risque, loi de Goodhart, preuves de maturité, priorisation par impact et effort.</li>
+<li>[ ] Changement : golden path, champions, preuves visibles, escalade des risques et non des personnes.</li>
+</ul>
+<h3 id="parcours-revision--questions-dauto-évaluation">Questions d'auto-évaluation</h3>
+<ol>
+<li>Pourquoi une clé statique cloud est-elle un problème de conception, et comment une politique de confiance OIDC trop large annule-t-elle le bénéfice de l'éphémère ?</li>
+<li>Quels contrôles cassent une dépendance compromise à l'installation, et que garantit réellement une provenance SLSA ?</li>
+<li>Pourquoi une NetworkPolicy <code>default-deny</code> déclarée peut-elle ne rien bloquer ?</li>
+<li>Où se situe la fenêtre TOCTOU d'un pipeline Terraform, et comment la fermer ?</li>
+<li>Que change le CBOM dans une migration post-quantique, et pourquoi le symétrique n'est-il pas urgent ?</li>
+<li>Comment écrire une règle Falco utile sans alerter sur chaque opération légitime ?</li>
+<li>Pourquoi les délais DORA partent-ils de la classification alors que le plafond de 24 heures part de la connaissance ?</li>
+<li>Qu'est-ce que le « lethal trifecta », et pourquoi une instruction système n'est-elle pas un contrôle ?</li>
+<li>Quels risques spécifiques ajoute un serveur MCP lancé par un développeur dans son IDE ?</li>
+<li>Pourquoi une preuve collectée en continu vaut-elle mieux qu'une preuve reconstituée avant audit, et quels signes montrent qu'un programme fonctionne en police ?</li>
+</ol>
+<h3 id="parcours-revision--exercice-de-synthèse">Exercice de synthèse</h3>
+<p>Une entreprise édite un SaaS et une version logicielle installée chez des clients européens. Un assistant de code ajoute une dépendance inconnue, une publication de paquet interne survient hors workflow de release, et un Pod exécute un shell avec accès réseau sortant. Rédigez une page : trois actions immédiates, preuves à préserver, horloges de notification et leur point de départ, contrôles CI, admission et PDP, preuve par exigence CRA, et indicateur de sortie.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Identité avant tout</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une fuite se traite par la révocation</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le code et les dépendances sont une surface d'exécution</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La CI/CD est une cible</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La confiance se prouve</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Ne confondez pas déclaré et appliqué</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>L'IaC déplace le risque vers l'état, le plan et la dérive</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La détection se corrèle et se prépare</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>L'agent est un utilisateur privilégié</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La conformité et la maturité se prouvent par le fonctionnement</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-a.html"><small>Chapitre précédent</small>← Annexe A : Glossaire</a><a class="next" href="index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

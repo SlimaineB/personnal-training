@@ -1,5 +1,95 @@
 # Module 4 : Panorama des outils du marché
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Il n'existe pas de meilleur outil universel, seulement un meilleur compromis pour une taille, une équipe, une stack, un budget et des obligations. Évaluez les fonctions séparément, partez d'un cas d'usage, appliquez d'abord les critères éliminatoires, mesurez pendant un pilote sur vos données réelles, calculez un TCO à trois ans et préparez une sortie testée.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Panorama des outils du marché](assets/parcours/04-outils-marche.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Une pile de fonctions, pas un produit**
+- **4.2 Trois modes d'achat et un TCO complet**
+- **4.3 Construire une grille de sélection et mener un pilote**
+- **4.4 Verrouillage, migration et stratégie de sortie**
+
+## 4. Le mécanisme réel
+
+### 4.1 Une pile de fonctions, pas un produit
+
+Le marché de l'observabilité ne se résume pas à un produit unique : c'est une **pile de fonctions** spécialisées. On y trouve la collecte et le stockage de métriques (Prometheus, VictoriaMetrics, Mimir, Thanos, InfluxDB), les tableaux de bord et l'alerting (Grafana, Alertmanager, Kibana), la gestion des logs (Loki, Elasticsearch/OpenSearch, Splunk, Graylog, services cloud), les traces et l'APM (*Application Performance Monitoring* : Jaeger, Tempo, OpenTelemetry, Datadog, Dynatrace, New Relic), le profilage continu (Pyroscope, Parca), la surveillance synthétique et le RUM, la supervision d'infrastructure et de réseau (Zabbix, Checkmk, Nagios/Icinga, Netdata), la gestion d'incident et d'astreinte (PagerDuty, Opsgenie, Grafana OnCall), et les fonctions cloud natives. Une suite peut couvrir plusieurs de ces fonctions, mais il faut les évaluer **une par une** : une excellente plateforme de métriques peut proposer des logs coûteux ou un tracing immature.
+
+Les frontières bougent en permanence. Les éditeurs ajoutent des briques, les fournisseurs cloud intègrent OpenTelemetry, les acteurs du log et du SIEM étendent leur périmètre. Cette convergence simplifie l'intégration et réduit le nombre de fournisseurs, mais elle brouille les comparaisons tarifaires et augmente le risque de dépendance. Une architecture typique sépare le **plan de données** (transport, stockage, indexation des signaux) du **plan d'usage** (requêtes, visualisation, alertes, gestion d'incident). Les applications sont instrumentées avec les SDK OpenTelemetry ou des bibliothèques natives ; des agents collectent et expédient en OTLP ou en remote write ; des interfaces standard réduisent le coût de substitution au niveau de la collecte (OTLP, PromQL, W3C Trace Context). En revanche, les dashboards, les règles, les runbooks et les intégrations restent souvent propres à l'outil : c'est là que se concentre le verrouillage réel.
+
+Les volumes expliquent pourquoi une évaluation par pilier est indispensable. Pour un million de requêtes par jour, un log de 400 octets produit 400 Mo bruts quotidiens, soit environ 12 Go par mois avant compression. Les traces, à 20 spans de 500 octets et 5 % d'échantillonnage, pèsent environ 0,5 Go par jour. Les métriques agrégées restent dans l'ordre de quelques mégaoctets à quelques gigaoctets par jour selon la cardinalité et l'intervalle. Les logs dominent souvent la facture, les traces suivent, les métriques restent modérées lorsqu'elles sont bien conçues : une plateforme peut être très compétitive sur les métriques et ruineuse sur les logs. Comparer les outils sur un seul chiffre agrégé masque ces écarts.
+
+Le choix entre les moteurs de métriques dépend de la taille, de l'équipe et des contraintes. Prometheus reste la référence pour la collecte locale, l'écosystème d'exporters et PromQL. Thanos ajoute le stockage objet et les requêtes multi-clusters via des sidecars ; Mimir se positionne comme un service multi-tenant horizontal ; VictoriaMetrics met en avant la simplicité d'exploitation et la compression. Un pilote avec vos propres requêtes, votre cardinalité et votre rétention vaut mieux qu'un jeu de démonstration. Pour les logs, la question centrale est le modèle d'indexation et le coût d'ingestion ; pour les traces, la qualité de la propagation du contexte et la politique d'échantillonnage ; pour le synthétique et le RUM, la couverture des localisations et la protection des données personnelles.
+
+### 4.2 Trois modes d'achat et un TCO complet
+
+Trois modèles d'achat structurent les arbitrages. L'**open source auto-hébergé** offre le contrôle, la portabilité et une licence logicielle nulle, mais transfère à l'équipe l'exploitation, les montées de version, la sécurité, la haute disponibilité et l'astreinte de la plateforme. Le **SaaS** transfère une partie de l'exploitation, monte en charge facilement, mais ajoute un coût à l'usage, une dépendance réseau et des questions de confidentialité, de localisation et de sortie. Le **cloud natif** est intégré à l'environnement et simple à démarrer, mais devient souvent coûteux à fort volume et complique le multi-cloud.
+
+Le **TCO** (*Total Cost of Ownership*, coût total de possession) dépasse la facture mensuelle. Il additionne l'ingestion, le stockage, les requêtes, les licences ou sièges, le calcul, le personnel d'exploitation, la formation, les intégrations, le temps de migration et le coût d'un incident causé par un outil mal configuré. Un outil gratuit peut coûter cher en temps d'ingénieur ; un SaaS apparemment cher peut économiser une astreinte de plateforme. Le TCO se calcule sur trois ans, avec des hypothèses explicites et contestables. On distingue aussi les coûts fixes (machines, abonnements), les coûts variables (Go ingérés, séries actives, requêtes, rétention) et les coûts humains (exploitation, formation, migration). Plus la plateforme est auto-hébergée, plus la part humaine est visible ; plus elle est managée, plus le coût marginal suit le volume.
+
+Un exemple chiffré du TP illustre la sensibilité. Pour 200 000 séries actives, 40 Go de logs par jour et 10 Go de traces par jour, une hypothèse d'auto-hébergement combine 1 500 USD de machines par mois, un stockage à 0,08 USD par Go et par mois sur trois mois de rétention, et 0,25 équivalent temps plein (ETP) à 9 000 USD par mois, soit environ 4 110 USD mensuels. L'offre SaaS additionne un abonnement de 500 USD, les métriques à 0,10 USD pour 100 séries (200 USD), les logs à 0,30 USD par Go (360 USD), les traces à 0,20 USD par Go (60 USD) et 0,05 ETP résiduel (450 USD), soit environ 1 570 USD mensuels. Sur trente-six mois, l'écart atteint 91 440 USD en faveur du SaaS dans ces hypothèses. Doublez la cardinalité ou les logs et l'arbitrage peut basculer : le but n'est pas de mémoriser un gagnant, mais de rendre les hypothèses visibles.
+
+Les modèles de prix réagissent différemment à la densité. Un tarif par hôte est simple mais défavorable avec les conteneurs et les microservices, où le nombre d'hôtes ne reflète plus le volume. Un tarif par série encourage à maîtriser la cardinalité, mais 200 hôtes à 25 USD coûtent 5 000 USD quel que soit le nombre de conteneurs, tandis que 500 000 séries à 0,10 USD pour 100 séries coûtent 500 USD et 2 millions de séries coûtent 2 000 USD sans hôte supplémentaire. Un tarif par siège ne bouge pas avec le volume mais limite l'accès des développeurs. Demandez toujours un devis sur trois scénarios (nominal, pic, croissance) et vérifiez les dépassements, minimums contractuels et conditions de rétention.
+
+### 4.3 Construire une grille de sélection et mener un pilote
+
+Une grille utile combine des **critères éliminatoires** et des **critères pondérés**. Les éliminatoires s'appliquent avant tout calcul : conformité et localisation des données, intégration avec l'identité (SSO, SAML, OIDC), contrôle d'accès, support de la stack technique, rétention requise, API et infrastructure-as-code, possibilité d'exporter les données. Un seul « non » écarte l'option, car une bonne note de fonctionnalités ne compense pas un risque bloquant. Les critères pondérés couvrent la couverture fonctionnelle, le coût à trois ans, la charge d'exploitation, la performance à votre cardinalité, la sécurité, la portabilité, l'expérience utilisateur et la qualité du support. Des poids indicatifs : coût à trois ans 20 %, couverture 15 %, exploitation 15 %, performance et limites 15 %, sécurité et conformité 15 %, portabilité et sortie 10 %, expérience utilisateur 10 %.
+
+La grille ne vaut que si elle est testée. Faites varier les poids les plus contestés et observez si le classement s'inverse : un choix qui bascule pour cinq points de pondération relève de l'arbitrage politique plus que du calcul. Séparez les critères **mesurés pendant le pilote** des critères **promis par le fournisseur**. Un pilote utile dure quatre à six semaines, sur des données réelles anonymisées et avec les requêtes et alertes de l'équipe. Mesurez le nombre de séries réellement ingérées, la latence p95 des requêtes de diagnostic, le temps nécessaire pour créer et tester une alerte, la précision des alertes, le temps de migration d'un dashboard et le délai de réponse du support. Impliquez les personnes qui seront d'astreinte : un outil que les développeurs n'utilisent pas ne réduira pas le MTTR.
+
+Le cas d'usage prioritaire guide le reste. Si l'objectif est de réduire le MTTR d'un parcours critique, les critères sont la rapidité de recherche, la corrélation entre métriques, logs et traces, la qualité de l'alerting et la facilité de diagnostic à trois heures du matin. Si l'objectif est la conformité, les critères sont la résidence des données, l'audit, la rétention et la sortie. Écrivez une recommandation d'une page : contexte, critères éliminatoires, résultats du pilote, coût à trois ans, risques résiduels, clause de sortie et date de réexamen. Une décision documentée survit aux changements d'équipe et permet de mesurer plus tard si le pari était bon.
+
+> **Piège : confondre démonstration et preuve.** Une démo montre des fonctionnalités sur un jeu de données propre et petit. Votre production a une cardinalité irrégulière, des pics, des logs mal structurés, des identifiants dans les URL et des équipes pressées. Seul un pilote sur vos volumes et vos requêtes révèle les limites réelles. De même, ne comparez pas un prix public par hôte à un prix par Go sans convertir vos volumes dans le même modèle.
+
+### 4.4 Verrouillage, migration et stratégie de sortie
+
+Le **verrouillage** (*lock-in*) peut être technique (format propriétaire, API spécifique), opérationnel (runbooks, compétences, habitudes) ou commercial (contrat, remises, engagement). Les standards ouverts réduisent le risque mais ne l'éliminent pas : OpenTelemetry standardise le transport, PromQL est largement compatible, mais les dashboards, les règles d'alerte, les intégrations d'incident et les modèles de permissions restent souvent spécifiques. Une stratégie de sortie crédible comprend l'export périodique des données, la documentation des schémas, un format de règles lisible, des tests de restauration et une procédure de migration. Sans test de restauration, la stratégie de sortie reste théorique.
+
+La migration se fait par **coexistence**, pas par big-bang. On inventorie les cas d'usage, les alertes et les propriétaires ; on déploie la nouvelle plateforme en double collecte ; on compare les alertes et les coûts ; on migre d'abord les signaux critiques ; on forme les équipes ; puis on décommissionne l'ancien outil. Cette approche permet de comparer les alertes réelles avant de couper, et de revenir en arrière si un parcours régresse. Un « lift and shift » qui recopie les mêmes mauvaises alertes dans un outil plus cher ne résout rien. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte) plutôt que le pourcentage de migration.
+
+La migration d'un monitoring legacy (Zabbix, Nagios, scripts maison) suit la même logique. De nombreux inventaires de métriques et d'alertes sont obsolètes : le passage est l'occasion de supprimer les alertes jamais actionnables, de normaliser les noms de services et d'introduire des SLO. En contrepartie, certains contrôles historiques (certificats, sauvegardes, équipements réseau) ne doivent pas disparaître sans successeur. Cartographiez les responsabilités et vérifiez la parité fonctionnelle avant de décommissionner.
+
+En production, le contexte métier impose des contraintes supplémentaires. Pour un acteur de marché, une alerte qui arrive après la séance ou un tableau de bord qui met trente secondes à s'afficher n'est pas exploitable. Exigez du pilote des mesures de latence à votre cardinalité, un test de bascule vers l'outil de secours et une estimation du coût d'une minute d'indisponibilité. Pour une entreprise régulée, la localisation des données, les sous-traitants, les clauses de sortie et la capacité à prouver l' intégrité des journaux d'audit pèsent autant que les fonctionnalités.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Situer les outils par fonction : métriques, logs, traces, profils, synthétique, RUM, APM, infrastructure, incident.
+- Comparer les familles open source, managées et SaaS sur les fonctionnalités, l'exploitation, le coût et le verrouillage.
+- Construire une grille de sélection reproductible et éviter les décisions fondées sur une démo commerciale.
+- Estimer un TCO sur plusieurs années et prévoir une stratégie de migration ou de coexistence.
+- Réaliser le TP 4 : matrice de choix et calcul de TCO sur un scénario réaliste.
+
+**Mise en pratique guidée**
+
+- **4.4 TP 4 : Matrice de choix et TCO** — construire une matrice de décision et calculer un TCO simplifié sur 36 mois pour deux scénarios.
+
+## 6. La vérification
+
+1. Pourquoi faut-il évaluer les fonctions d'une suite séparément ?
+2. Quels coûts sont souvent oubliés dans un TCO d'observabilité ?
+3. Citez deux critères éliminatoires fréquents dans un appel d'offres.
+4. Comment réduire le risque de verrouillage lors d'un choix d'outil ?
+5. Pourquoi un pilote avec ses propres données est-il plus utile qu'une démonstration commerciale ?
+
+> **À retenir**
+> Il n'existe pas de « meilleur outil » universel : il existe un **meilleur compromis** pour une taille, une équipe, un budget, une stack et des exigences de conformité. Décidez avec des critères explicites, des données réelles et une stratégie de sortie, pas avec la longueur d'une liste de fonctionnalités.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Situer les outils par fonction : métriques, logs, traces, profils, synthétique, RUM, APM, infrastructure, incident.
@@ -181,3 +271,4 @@ print("decision=saaS" if saas_month < self_month else "decision=self_hosted")
 
 > **À retenir**
 > Il n'existe pas de « meilleur outil » universel : il existe un **meilleur compromis** pour une taille, une équipe, un budget, une stack et des exigences de conformité. Décidez avec des critères explicites, des données réelles et une stratégie de sortie, pas avec la longueur d'une liste de fonctionnalités.
+<!-- DETAIL:FIN -->

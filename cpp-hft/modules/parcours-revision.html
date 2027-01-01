@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : cpp-hft | C/C++ pour le HFT</title>
+<meta name="description" content="Parcours de révision : cpp-hft (C/C++ pour le HFT) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : cpp-hft | C/C++ pour le HFT">
+<meta property="og:description" content="Parcours de révision : cpp-hft (C/C++ pour le HFT) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : cpp-hft | C/C++ pour le HFT">
+<meta name="twitter:description" content="Parcours de révision : cpp-hft (C/C++ pour le HFT) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : cpp-hft", "description": "Parcours de révision : cpp-hft (C/C++ pour le HFT) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : cpp-hft", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-c-premiers-pas.html">Les bases de C : premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Optimisation, compilateur et microarchitecture</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Mémoire, caches, TLB et NUMA</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Réseau, sockets et I/O faible latence</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Décodage binaire, carnet et risque</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Mesure, benchmark et performance en CI</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : cpp-hft</span></p>
+    <h1>Parcours de révision : cpp-hft</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>Correction d'abord</strong> : un débordement signé, une lecture hors bornes, une fuite ou une data race rendent toute mesure de performance vide de sens. Warnings stricts, sanitizers et tests passent avant l'optimisation.</li>
+<li><strong>Le build est un produit</strong> : compilateur et dépendances épinglés, options par cible, configurations Release et diagnostic séparées, artefact hashé, reproductible et signé. Un incident se rejoue avec le même binaire.</li>
+<li><strong>Le layout est une décision</strong> : types de largeur fixe, unités explicites, champs triés par alignement, <code>static_assert</code> sur taille et offsets, AoS ou SoA selon la boucle chaude. Le format filaire se documente et se valide octet par octet.</li>
+<li><strong>Zéro allocation dans le hot path</strong> : arènes et pools pré-alloués au démarrage, pré-touch des pages, vues <code>std::span</code> et <code>string_view</code> non propriétaires, aucun conteneur qui alloue par message.</li>
+<li><strong>La mémoire physique gouverne</strong> : caches, TLB et NUMA coûtent plus que les instructions. Alignez les objets contentieux, éliminez le false sharing, placez les buffers sur le nœud du thread qui les utilise.</li>
+<li><strong>Single-writer et SPSC</strong> : un état mutable, un propriétaire ; des files bornées à indices monotones, alignées, avec écriture des données puis <code>release</code> de l'indice et lecture <code>acquire</code> avant les données. <code>relaxed</code> pour les statistiques, jamais pour publier des données ; <code>volatile</code> n'est pas une synchronisation.</li>
+<li><strong>Un parseur ne fait jamais confiance à l'entrée</strong> : vérifier taille, longueur, bornes et valeurs avant toute lecture, gérer doublons, gaps et hors ordre, exposer un état incomplet du carnet plutôt que de corrompre l'état.</li>
+<li><strong>Le risque est local, borné et testé</strong> : limites de quantité, position, notionnel et débit, kill switch qui bloque les nouveaux ordres mais autorise les annulations, décisions idempotentes et traçables, réconciliation et rejeu.</li>
+<li><strong>La latence est une distribution</strong> : warm-up, échantillons suffisants, p50/p99/p99.9/max, boucle ouverte pour éviter le coordinated omission, conditions de mesure documentées, <code>perf</code> et les PMU pour expliquer, baseline en CI pour protéger.</li>
+<li><strong>L'exploitabilité fait partie du système</strong> : états explicites et modes dégradés avec cause et retour, logs et métriques hors hot path, configuration validée et hashée, runbook et tests de défaillance. Un moteur qui ne s'arrête ni ne se réconcilie proprement n'est pas plus sûr parce qu'il est rapide.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Ce parcours tient en 2 à 4 heures et suppose une première lecture du condensé. Il alterne relecture active, questions et exercices courts. Écrivez vos réponses avant de relire le chapitre : la récupération en mémoire est ce qui fixe les connaissances.</p>
+<h3 id="parcours-revision--séance-1--socle-et-outillage-60-à-75-minutes">Séance 1 : socle et outillage (60 à 75 minutes)</h3>
+<p>Relisez les chapitres 1 à 4 en vous posant les questions suivantes. Pour le C : quelles sont les quatre étapes de la compilation, et quel outil observe chacune ? Quelle est la différence entre un débordement non signé et un débordement signé ? Comment l'ordre des champs change-t-il <code>sizeof</code> ? Quels sont les trois bugs mémoire classiques et comment les sanitizers les détectent-ils ? Pour le C++ : qu'est-ce que le RAII, la règle de zéro, une référence pendante, le déplacement et l'élision de copie ? Pour la lecture de code : déroulez les sept étapes sur un petit extrait de parseur ou de calcul de notionnel. Pour le build : pourquoi ASan et TSan ne se combinent-ils pas, que fait <code>-DNDEBUG</code> à un <code>assert</code>, et pourquoi <code>-march=native</code> interdit-il la portabilité ?</p>
+<p>Exercice court : écrire un <code>struct</code> de 5 champs dont la taille passe de 24 à 16 octets par simple réordonnancement, avec <code>static_assert</code> sur <code>sizeof</code> et <code>offsetof</code>. Puis écrire un <code>CMakeLists.txt</code> minimal avec deux cibles et une option de sanitizer liée correctement en compilation et en liaison. Vérifiez de mémoire les commandes <code>cmake -S . -B build</code>, <code>cmake --build</code>, <code>ctest</code>.</p>
+<h3 id="parcours-revision--séance-2--layout-microarchitecture-et-mémoire-60-à-75-minutes">Séance 2 : layout, microarchitecture et mémoire (60 à 75 minutes)</h3>
+<p>Relisez les chapitres 5 à 7. Questions : pourquoi <code>std::span</code> ne prolonge-t-il pas la durée de vie d'un buffer ? Quand choisir AoS plutôt que SoA ? Quels sont les coûts approximatifs de L1, L2, L3 et DRAM ? Qu'est-ce que le false sharing et comment le confirmer avec <code>perf c2c</code> ? Pourquoi le pré-touch doit-il être fait par le thread et sur le nœud qui utiliseront la mémoire ? Qu'explique un taux élevé de <code>branch-misses</code> ? Quelle différence entre <code>-O3</code>, LTO et PGO ?</p>
+<p>Exercices courts : calculer le nombre de pages de 4 Ko et de lignes de cache de 64 octets dans un buffer de 2 Mo, puis le nombre de défauts de page évités par le pré-touch. Comparer mentalement une boucle qui lit 8 octets par élément en AoS et en SoA sur 1 000 000 d'éléments : quels octets sont chargés ? Réécrire une condition imprévisible en version sans branche et expliquer dans quels cas elle est plus lente. Imaginer un compteur par cœur non aligné et décrire le symptôme observé quand on passe de 1 à 4 threads.</p>
+<h3 id="parcours-revision--séance-3--concurrence-réseau-et-décodage-60-à-75-minutes">Séance 3 : concurrence, réseau et décodage (60 à 75 minutes)</h3>
+<p>Relisez les chapitres 8 à 10. Questions : définir data race, atomicité, relation synchronizes-with et les cinq ordres mémoire. Pourquoi les indices d'une file SPSC sont-ils monotones ? Quelles opérations entourent l'écriture du slot et sa lecture ? Pourquoi un spinlock peut-il être pire qu'un mutex ? Quels sont les niveaux de la pile réseau et leurs coûts respectifs ? Pourquoi <code>recvfrom</code> peut-il tronquer un datagramme sans erreur ? Quelles vérifications fait un parseur avant de lire chaque champ ? Comment traiter un doublon, un gap, un message hors ordre et un saut de session ? Que doit faire un kill switch aux ordres en vol ?</p>
+<p>Exercices courts : écrire de mémoire le protocole <code>push</code>/<code>pop</code> d'un SPSC avec <code>release</code>/<code>acquire</code>, puis le comparer au cours. À partir d'un en-tête de 12 octets et d'une charge de 28, calculer les offsets de <code>seq</code>, <code>symbol</code>, <code>bid</code>, <code>bid_qty</code>, <code>ask</code>, <code>ask_qty</code>. Calculer le notionnel d'un ordre de 300 unités à 12 345 centimes et dire s'il passe un plafond de 3 000 000 centimes. Décrire les états d'une machine à états et les transitions interdites.</p>
+<h3 id="parcours-revision--séance-4--mesure-architecture-et-projet-45-à-60-minutes">Séance 4 : mesure, architecture et projet (45 à 60 minutes)</h3>
+<p>Relisez les chapitres 11 à 13. Questions : pourquoi la moyenne est-elle insuffisante et combien d'échantillons pour un p99.9 stable ? Qu'est-ce que le coordinated omission et comment le détecter ? Quels compteurs <code>perf</code> regarder pour un problème de cache, de TLB, de branche ou de planification ? Quelles sont les règles d'un microbenchmark reproductible ? Qu'est-ce qu'un test de performance en CI sain ? Pourquoi une file non bornée est-elle dangereuse ? Quels signaux d'observabilité sont minimaux ? Que contient un runbook ? Quelles preuves exigées pour le projet final ?</p>
+<p>Exercice synthèse : concevoir sur papier la topologie d'un mini moteur (générateur, gateway, market data, stratégie, risque, exécution, journal), nommer le propriétaire de chaque état, la capacité et la politique de chaque file, le budget de latence par étage et les trois tests de défaillance prioritaires. Si le temps le permet, coder le parseur et un test de fuzz court plutôt que de relire une troisième fois.</p>
+<h3 id="parcours-revision--astuces-de-révision">Astuces de révision</h3>
+<ul>
+<li>Expliquez chaque notion à voix haute en une phrase, puis en trois phrases avec un exemple chiffré ; si vous bloquez, c'est le chapitre à relire.</li>
+<li>Écrivez les commandes reflexes sans aide : <code>cmake</code>, <code>ctest</code>, <code>perf stat</code>, <code>numactl -H</code>, <code>nm -C</code>, <code>taskset -c</code>, lecture d'un <code>gdb</code> minimal.</li>
+<li>Pour les chiffres, retenez les ordres de grandeur et sachez les justifier, pas les décimales.</li>
+<li>Refaites les calculs de layout, de notionnel, de pages et de pourcentages à la main : ce sont les questions les plus faciles à poser à l'oral.</li>
+<li>Les liens « Approfondir » du condensé pointent vers la section exacte du cours complet : utilisez-les pour combler un point précis, pas pour relire tout le module.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Correction d'abord</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le build est un produit</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le layout est une décision</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Zéro allocation dans le hot path</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La mémoire physique gouverne</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Single-writer et SPSC</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un parseur ne fait jamais confiance à l'entrée</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le risque est local, borné et testé</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La latence est une distribution</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>L'exploitabilité fait partie du système</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP, ateliers et examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

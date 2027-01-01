@@ -1,5 +1,23 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce glossaire reprend les termes employés dans les modules 00 à 09 et les complète par les notions nécessaires à la lecture des TP, de l'examen et des annexes. Les définitions décrivent le comportement attendu dans le cadre du cours ; les noms d'options, de champs et de hooks évoluent selon les versions du noyau, des distributions et des outils : vérifiez toujours la documentation de la version installée. `ATT&CK` (A.7), `BCC` (A.2), `BPF token` (A.1), `bpftool` (A.1), `bpftrace` (A.2), `BTF` (A.1), `canari` (A.7), `CAP_*` (A.1), `cardinalité` (A.2), `cgroup` (A.1, A.6), `Cilium` (A.5), `CiliumNetworkPolicy` (A.5), `Cluster Mesh` (A.5), `CO-RE` (A.1), `comm` (A.1), `confinement` (A.7), `corrélation` (A.7), `CRI / crictl` (A.6), `déduplication` (A.7), `drops` (A.1, A.3), `eBPF` (A.1), `exec_id` (A.4), `Falco` (A.3), `Falcosidekick` (A.3), `Falco Talon` (A.3), `fentry/fexit` (A.2), `GitOps` (A.7), `helper` (A.1), `Hook` (A.2), `Hubble` (A.5), `identité` (A.5), `IoA` / `IoC` (A.7), `JIT` (A.1), `kprobe` / `kretprobe` (A.2), `kill switch` (A.7), `kmod` (A.3), `L7 / FQDN` (A.5), `libbpf` (A.1), `LSM` (A.1), `map` (A.1), `MITRE ATT&CK` (A.7), `modern_ebpf` (A.3), `mTLS` (A.5), `multi-tenant` (A.7), `namespace` (A.6), `NetworkPolicy` (A.5), `NTP` (A.7), `OCI` (A.6), `OpenTelemetry` (A.7), `Override` (A.4), `perf buffer` (A.1), `PID / TID / TGID` (A.1), `Post` (A.4), `preuve d'audit` (A.7), `RBAC` (A.6), `ring buffer` (A.1), `RPO / RTO` (A.7), `runbook` (A.7), `sampling` (A.2), `seccomp` (A.6), `sélecteur Tetragon` (A.4), `ServiceAccount` (A.6), `SIEM` (A.7), `Sigkill` (A.4), `Signal` (A.4), `SLO` (A.7), `SPIFFE / SVID` (A.6), `surcoût` (A.7), `tail call` (A.1), `TC / TCX` (A.2), `Tetragon` (A.4), `TracingPolicy` (A.4), `TracingPolicyNamespaced` (A.4), `tracepoint` (A.2), `TTP` (A.7), `unprivileged_bpf_disabled` (A.1), `uprobe / uretprobe` (A.2), `verifier` (A.1), `vmlinux.h` (A.1), `XDP` (A.2).
+
+## Parcours du chapitre
+
+- A.1 Fondations eBPF et noyau
+- A.2 Hooks, sondes et outils d'observation
+- A.3 Falco
+- A.4 Tetragon et enforcement
+- A.5 Cilium, Hubble et réseau
+- A.6 Conteneurs, Kubernetes et identité
+- A.7 Détection, preuve, incident et exploitation
+- A.8 Index alphabétique
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce glossaire reprend les termes employés dans les modules 00 à 09 et les complète par les notions nécessaires à la lecture des TP, de l'examen et des annexes. Les définitions décrivent le comportement attendu dans le cadre du cours ; les noms d'options, de champs et de hooks évoluent selon les versions du noyau, des distributions et des outils : vérifiez toujours la documentation de la version installée.
 
 > **Mode d'emploi**
@@ -180,3 +198,4 @@ Ce glossaire reprend les termes employés dans les modules 00 à 09 et les compl
 ## A.8 Index alphabétique
 
 `ATT&CK` (A.7), `BCC` (A.2), `BPF token` (A.1), `bpftool` (A.1), `bpftrace` (A.2), `BTF` (A.1), `canari` (A.7), `CAP_*` (A.1), `cardinalité` (A.2), `cgroup` (A.1, A.6), `Cilium` (A.5), `CiliumNetworkPolicy` (A.5), `Cluster Mesh` (A.5), `CO-RE` (A.1), `comm` (A.1), `confinement` (A.7), `corrélation` (A.7), `CRI / crictl` (A.6), `déduplication` (A.7), `drops` (A.1, A.3), `eBPF` (A.1), `exec_id` (A.4), `Falco` (A.3), `Falcosidekick` (A.3), `Falco Talon` (A.3), `fentry/fexit` (A.2), `GitOps` (A.7), `helper` (A.1), `Hook` (A.2), `Hubble` (A.5), `identité` (A.5), `IoA` / `IoC` (A.7), `JIT` (A.1), `kprobe` / `kretprobe` (A.2), `kill switch` (A.7), `kmod` (A.3), `L7 / FQDN` (A.5), `libbpf` (A.1), `LSM` (A.1), `map` (A.1), `MITRE ATT&CK` (A.7), `modern_ebpf` (A.3), `mTLS` (A.5), `multi-tenant` (A.7), `namespace` (A.6), `NetworkPolicy` (A.5), `NTP` (A.7), `OCI` (A.6), `OpenTelemetry` (A.7), `Override` (A.4), `perf buffer` (A.1), `PID / TID / TGID` (A.1), `Post` (A.4), `preuve d'audit` (A.7), `RBAC` (A.6), `ring buffer` (A.1), `RPO / RTO` (A.7), `runbook` (A.7), `sampling` (A.2), `seccomp` (A.6), `sélecteur Tetragon` (A.4), `ServiceAccount` (A.6), `SIEM` (A.7), `Sigkill` (A.4), `Signal` (A.4), `SLO` (A.7), `SPIFFE / SVID` (A.6), `surcoût` (A.7), `tail call` (A.1), `TC / TCX` (A.2), `Tetragon` (A.4), `TracingPolicy` (A.4), `TracingPolicyNamespaced` (A.4), `tracepoint` (A.2), `TTP` (A.7), `unprivileged_bpf_disabled` (A.1), `uprobe / uretprobe` (A.2), `verifier` (A.1), `vmlinux.h` (A.1), `XDP` (A.2).
+<!-- DETAIL:FIN -->

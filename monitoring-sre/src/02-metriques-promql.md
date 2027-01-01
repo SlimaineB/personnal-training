@@ -1,5 +1,95 @@
 # Module 2 : Métriques et PromQL
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Un compteur se lit avec `rate()`, une jauge avec `delta()`, un histogramme avec `histogram_quantile()` après agrégation des buckets. La cardinalité se maîtrise à la source ; les ratios s'agrègent avant division ; les règles se testent comme du code. Une requête ou une alerte posée sur une plage trop large coûte cher sans rien apporter.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : Métriques et PromQL](assets/parcours/02-metriques-promql.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Types de métriques et bonnes pratiques d'exposition**
+- **2.2 PromQL : sélectionner, agréger, corréler**
+- **2.3 Recording rules, alerting rules et tests**
+- **2.4 Utiliser PromQL et éviter les pièges**
+
+## 4. Le mécanisme réel
+
+### 2.1 Types de métriques et bonnes pratiques d'exposition
+
+Une **série temporelle** Prometheus est identifiée par un nom de métrique et un ensemble de labels, par exemple `http_requests_total{service="api",method="GET",code="200"}`. Chaque échantillon associe un horodatage à une valeur. Les labels servent à filtrer et agréger ; ils ne doivent jamais contenir de valeur à forte cardinalité comme un identifiant utilisateur, un identifiant de trace, une URL brute ou un message d'erreur, car chaque combinaison distincte crée une série en mémoire et sur disque. La **cardinalité** est le nombre de séries actives ; c'est le principal facteur de coût et de fragilité d'une plateforme.
+
+Quatre types couvrent la majorité des besoins. Un **counter** (compteur) ne fait qu'augmenter, ou repart de zéro au redémarrage : il compte des requêtes, des erreurs, des octets, et se lit avec `rate()` ou `increase()`. Un **gauge** (jauge) monte et descend : température, mémoire utilisée, taille de file, nombre de connexions ; il se lit directement ou avec `delta()` et les fonctions `*_over_time`. Un **histogram** compte les observations dans des intervalles cumulatifs bornés par le label `le`, plus `_sum` et `_count` ; il permet de calculer des quantiles agrégés avec `histogram_quantile()`, au prix d'une série par borne et par combinaison de labels. Un **summary** calcule des quantiles côté client : moins de séries, mais des quantiles non agrégeables entre instances.
+
+Le choix entre histogramme et summary est un compromis entre agrégation, précision et coût. Pour une latence qu'on veut agréger par service et par route, l'histogramme s'impose ; pour un quantile strictement local à une instance, le summary peut suffire. Un histogramme à `N` bornes expose `N + 1` séries de buckets (le `+Inf` inclus) plus `_sum` et `_count`, soit `N + 3` séries par combinaison de labels. Passer de 14 à 7 bornes fait passer 17 séries à 10, soit environ 41 % de séries en moins ; attention, changer les bornes modifie les quantiles calculés pendant la période de transition. Choisissez les bornes autour des seuils du SLO (par exemple 100 ms, 250 ms, 500 ms, 1 s, 2 s, 5 s), gardez le bucket `+Inf` et documentez la convention.
+
+Les bonnes pratiques d'exposition sont simples mais souvent négligées. Une métrique doit avoir un nom stable et un sens unique ; les unités font partie du nom (`_seconds`, `_bytes`, `_total` pour un compteur). Le nombre de labels doit rester borné et leur valeur normalisée : `route="/product/:id"` plutôt que l'URL complète, `status="5xx"` plutôt que chaque code si le détail n'est pas utile. Les métriques dérivées redondantes (`bytes_total`, `KB_total`, `MB_total`) sont inutiles : la conversion se fait à la requête. Enfin, une métrique non lue par un tableau de bord, une alerte ou une analyse de capacité coûte sans créer de valeur ; sa suppression relève de la gouvernance, pas seulement de la performance.
+
+### 2.2 PromQL : sélectionner, agréger, corréler
+
+PromQL est un langage d'interrogation, pas un langage de programmation généraliste. Une requête sélectionne des séries par nom et labels, applique des fonctions temporelles sur des vecteurs de plage, puis des opérations vectorielles (filtres, agrégations, jointures). La distinction entre **vecteur instantané** (une valeur par série à l'instant présent) et **vecteur de plage** (une série d'échantillons sur une durée comme `[5m]`) explique la plupart des erreurs de débutant : `rate(http_requests_total)` échoue car `rate()` exige une plage, et `rate(http_requests_total[5m])` calcule un débit par seconde sur cinq minutes.
+
+Quelques fonctions structurent la pratique. `rate()` et `increase()` transforment un compteur en débit ou en variation totale et gèrent les remises à zéro ; `delta()` s'utilise sur une jauge. Les agrégateurs `sum`, `avg`, `min`, `max`, `count` se combinent avec `by (labels)` ou `without (labels)` pour choisir les dimensions conservées. Les opérateurs de comparaison et les filtres booléens (`>`, `==`, `and`, `unless`, `on`, `ignoring`) permettent de corréler deux vecteurs ; une jointure `on(instance) group_left(team)` échoue silencieusement si le label d'appariement manque d'un côté. Les fonctions `histogram_quantile(0.95, sum by (le) (rate(..._bucket[5m])))` exigent d'agréger d'abord les buckets par `le`, puis de calculer le quantile.
+
+Le **lookback** de 5 minutes par défaut explique un comportement parfois déroutant : une requête instantanée ne lit pas seulement l'échantillon exact à l'instant `t`, elle cherche la dernière valeur dans cette fenêtre. Une cible arrêtée continue donc de répondre quelques minutes avant que sa série ne devienne « stale ». Un échantillon manquant crée un trou, pas un zéro ; une alerte `sum(rate(...)) == 0` ne se déclenche pas si la série a disparu, car elle ne voit rien plutôt qu'un zéro. D'où l'importance des alertes basées sur `absent()` ou sur un volume minimal pour les signaux critiques.
+
+Trois règles de calcul évitent les erreurs classiques. Premièrement, pour un ratio, agrège séparément le numérateur et le dénominateur avant de diviser : `sum(rate(erreurs[5m])) / sum(rate(total[5m]))` n'est pas équivalent à une moyenne des ratios par instance. Deuxièmement, pour un quantile d'histogramme, agrège les buckets par `le` avant `histogram_quantile`, sinon le résultat n'a pas de sens. Troisièmement, adapte la plage à l'intervalle de scrape : une fenêtre de `rate` doit contenir au moins quatre points, sinon un scrape manqué crée des variations artificielles. Dans Grafana, `$__rate_interval` ajuste automatiquement la fenêtre au pas du graphique.
+
+La sélection doit être **précoce et précise**. Filtrer sur des labels indexés (`env="prod"`, `service="api"`) avant d'appliquer les fonctions coûteuses réduit le nombre de séries balayées. Éviter les regex non ancrées comme `path=~".*"` et les plages de trente jours sur des panneaux rafraîchis toutes les cinq secondes. Une requête sur 1 000 séries en `[5m]` avec un scrape de 15 secondes lit environ 20 000 échantillons ; la même requête en `[30d]` en lit 172,8 millions, soit 8 640 fois plus, sans qu'aucune métrique n'ait augmenté. Comprendre ce coût fait partie du métier.
+
+### 2.3 Recording rules, alerting rules et tests
+
+Les **recording rules** pré-calculent une requête et stockent le résultat comme une nouvelle série. Elles déplacent le coût hors des requêtes interactives et permettent à plusieurs panneaux ou alertes de partager le même calcul. Par exemple, une règle `service:http_errors:ratio5m` calcule le ratio d'erreurs par service toutes les 30 secondes ; le tableau de bord lit ensuite une série agrégée au lieu de recalculer le ratio sur toutes les instances. Le prix est une latence d'évaluation (jusqu'à l'intervalle de la règle), une série supplémentaire par label et un risque de cardinalité si le `by (...)` est trop fin. N'enregistrez pas une règle que personne ne lit, et surveillez les évaluations échouées et leur durée.
+
+Les **alerting rules** associent une expression PromQL, une durée `for`, des labels et des annotations. La durée `for` filtre les pics isolés : une alerte qui exige deux minutes de condition vraie laisse passer une erreur transitoire mais retarde la détection d'une vraie panne de deux minutes. Le compromis se règle selon le bruit du signal et la criticité du parcours. Les labels (`severity`, `service`, `team`) servent au routage et au groupement dans Alertmanager ; les annotations (`summary`, `description`, `runbook_url`, `dashboard_url`) donnent à l'humain réveillé le contexte et l'action. Une alerte sans runbook ni critère de résolution est une notification, pas une alerte exploitable.
+
+Les règles doivent être du **code** : versionnées, revues et testées. L'outil `promtool` vérifie la syntaxe des fichiers et permet d'écrire des tests unitaires de règles avec des séries d'entrée et des résultats attendus à des instants donnés. Un test typique vérifie qu'une alerte ne se déclenche pas sur un pic court, qu'elle se déclenche après la durée `for` lorsque le seuil est franchi, et qu'elle se résout quand le signal revient. Testez aussi les cas limites : absence de données, volume très faible, label manquant, division par zéro. Une règle YAML valide n'est pas une règle qui notifie la bonne personne au bon moment.
+
+Quelques pièges reviennent souvent. Utiliser `for: 0` sur un signal bruité provoque des tempêtes. Oublier de convertir les unités (fraction vs pourcentage) décale les seuils d'un facteur 100. Écrire une expression qui scanne trente jours d'historique toutes les minutes sature le moteur pendant un incident. Mettre un identifiant unique dans un label d'alerte empêche le groupement et multiplie les notifications. Enfin, considérer qu'une règle silencieuse est une règle saine : une alerte qui ne s'est jamais déclenchée depuis six mois mérite une revue, car elle est peut-être cassée, ou inutile.
+
+### 2.4 Utiliser PromQL et éviter les pièges
+
+Le TP du module propose de calculer des débits, des ratios et des quantiles d'histogramme sur des données de production synthétiques. L'ordre de travail recommandé est toujours le même : formuler la question en français, identifier la métrique et les labels, choisir la fenêtre, agréger au bon niveau, puis vérifier le résultat sur un cas connu. Par exemple, pour « quel est le taux d'erreur 5xx du service de paiement sur cinq minutes ? », on écrit `sum(rate(http_requests_total{service="pay",code=~"5.."}[5m])) / sum(rate(http_requests_total{service="pay"}[5m]))`. Le dénominateur inclut tous les codes, y compris les 2xx et 3xx, et les timeouts si une métrique dédiée existe.
+
+Un **quantile d'histogramme** se calcule et s'interprète avec prudence. `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service="api"}[5m])))` donne une estimation du 95e centile, interpolée à l'intérieur du bucket concerné. Le résultat est approximatif : des buckets trop larges lissent la distribution, et des buckets mal choisis autour du SLO rendent la mesure inutile. Vérifiez que le dénominateur (`_count`) est cohérent et que le volume est suffisant ; un p95 calculé sur cinq requêtes n'a pas de valeur statistique. Comparez aussi la moyenne et le p50 : sur 1 000 requêtes dont 950 à 100 ms et 50 à 3 s, la moyenne vaut 245 ms, le p50 vaut 100 ms et le p95 vaut 3 s. Un p50 rassurant peut masquer une queue lente.
+
+Le dépannage PromQL suit une démarche simple. Si une requête ne renvoie rien, vérifiez le nom de la métrique, les labels et la plage : un label mal orthographié ou une série expirée donne un résultat vide. Si les valeurs semblent trop basses, vérifiez l'unité et la fenêtre. Si le résultat contient trop de séries, ajoutez une agrégation et réduisez les labels. Si le moteur ralentit, raccourcissez la plage, filtrez plus tôt, évitez les regex larges et pré-calculez avec une recording rule. Enfin, n'oubliez pas que la qualité d'un tableau de bord dépend de la qualité des métriques exposées : PromQL ne peut pas inventer un label qui n'existe pas.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Choisir le bon type de métrique (counter, gauge, histogram, summary) et nommer correctement une métrique.
+- Maîtriser les sélecteurs, les fenêtres, `rate`, `increase`, les agrégations et les jointures PromQL.
+- Calculer des quantiles avec `histogram_quantile` et expliquer les limites d'un histogramme.
+- Écrire des recording rules et des alerting rules testables avec `promtool`.
+- Réaliser le TP 2 : calculer un taux d'erreur, un p95 et un burn rate à partir de séries synthétiques.
+
+**Mise en pratique guidée**
+
+- **2.4 TP 2 : Requêtes PromQL et quantiles d'histogramme** — écrire les requêtes PromQL d'un service et vérifier le calcul d'un p95 à partir de buckets cumulatifs.
+
+## 6. La vérification
+
+1. Pourquoi `rate()` est-il préférable à `delta()` pour un counter ?
+2. Quelle est la différence de coût et d'agrégation entre histogram et summary ?
+3. Pourquoi une moyenne de ratios par instance peut-elle être trompeuse ?
+4. À quoi sert `for` dans une règle d'alerte, et quel est son inconvénient ?
+5. Comment tester une règle d'alerte Prometheus avant de la déployer ?
+
+> **À retenir**
+> PromQL récompense la **cohérence des labels** et la **maîtrise des fenêtres**. Une bonne métrique est peu cardinale, correctement typée et mesurée au bon endroit ; une bonne alerte est une requête lisible, testée, associée à un seuil justifié et à une action.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Choisir le bon type de métrique (counter, gauge, histogram, summary) et nommer correctement une métrique.
@@ -261,3 +351,4 @@ print("promql_p95=histogram_quantile(0.95, sum by (le) (rate(http_request_durati
 
 > **À retenir**
 > PromQL récompense la **cohérence des labels** et la **maîtrise des fenêtres**. Une bonne métrique est peu cardinale, correctement typée et mesurée au bon endroit ; une bonne alerte est une requête lisible, testée, associée à un seuil justifié et à une action.
+<!-- DETAIL:FIN -->

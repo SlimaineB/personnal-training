@@ -1,5 +1,120 @@
 # Module 8 : Résilience, incident et conformité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Chaque défaillance a un détecteur, une réponse automatique bornée et une décision humaine ; le split-brain se prévient par quorum et fencing. Un timeout est un état inconnu : on interroge et on réconcilie, on ne réémet jamais à l'aveugle. La réconciliation compare journaux, venue, positions et compensation, et toute correction financière est validée et tracée. Les preuves se conservent en ajout seul avec chaîne de conservation ; l'incident se pilote avec un commandant, une chronologie, une sévérité réévaluée et un post-mortem avec actions vérifiables.
+
+## 3. La construction mentale
+
+![Résilience, incident et conformité](assets/diagrams/resilience-incident.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 Taxonomie des défaillances et réponses bornées**
+- **8.2 Reconnexion, resynchronisation et ordre inconnu**
+- **8.3 Réconciliation et preuves exploitables**
+- **8.4 Commandement d'incident, sévérité et post-mortem**
+- **8.5 Exemple chiffré et pièges**
+- **Pièges fréquents de la résilience**
+
+## 4. Le mécanisme réel
+
+### 8.1 Taxonomie des défaillances et réponses bornées
+
+Une plateforme de trading échoue rarement d'une seule façon à la fois. Une session tombe, un flux de market data saute, une position diverge, un ordre reste sans réponse, le composant de risque devient indisponible. La **résilience** consiste à détecter, contenir et récupérer sans créer de risque supplémentaire ; elle n'est pas l'absence de panne, mais l'absence d'aggravation. Un redémarrage automatique qui renvoie des ordres non réconciliés transforme une panne technique en perte financière.
+
+Le vocabulaire de la réponse tient en quelques termes. Un **mode de défaillance** est une façon dont un composant peut échouer ; il doit avoir un détecteur, un seuil, une action automatique et une action humaine. Le **MTTD** (Mean Time To Detect) mesure le délai moyen de détection : un incident non détecté peut envoyer des ordres pendant des minutes. La **contenance** regroupe les actions immédiates qui limitent l'impact (kill switch, isolement d'une session, gel d'une stratégie). Une réponse est dite **bornée** quand elle a une limite de durée, de volume ou de périmètre et qu'elle est réversible ou escaladée : un redémarrage en boucle sur une file saturée ou une resynchronisation qui écrase le carnet sans snapshot valide ne sont pas des réponses bornées.
+
+| Défaillance | Détecteur | Réponse automatique bornée | Décision humaine |
+| --- | --- | --- | --- |
+| Session venue perdue | heartbeat, erreur TCP/TLS, logout | arrêt des envois, session marquée DOWN, reconnexion avec backoff | vérifier séquence, ordres ouverts, réconcilier |
+| Gap de market data | saut de séquence, compteur | carnet marqué incomplet, décisions gelées, demande de snapshot | valider le snapshot, reprendre ou réduire |
+| Accusé perdu / timeout | timer par `ClOrdID` | gel du retry, interrogation de la venue | réconcilier, confirmer ou annuler |
+| Exécution partielle | cumul des fills | mise à jour position et reliquat | vérifier prix, quantité, risque |
+| Position incohérente | comparaison périodique | kill switch nouveaux ordres, alerte SEV1 | investiguer, corriger avec trace |
+| Saturation de file | profondeur, latence d'attente | backpressure ou drop marqué | réduire le périmètre, augmenter la capacité |
+| Panne d'horloge | offset/dérive PTP | mesures marquées invalides, alerte | requalifier les timestamps, vérifier les décisions |
+| Risk indisponible | heartbeat, timeout | blocage des nouveaux ordres | décider reprise ou arrêt selon la politique |
+| Stockage indisponible | erreur d'écriture, espace | buffer borné puis arrêt si plein | basculer, purger, rejouer, préserver les preuves |
+| Configuration invalide | validation au démarrage | refus de démarrer | corriger la version, revoir, redéployer |
+
+Le **split-brain** est un mode de défaillance spécifique aux architectures actives/actives ou aux bascules automatiques : deux instances se croient leaders et envoient des ordres pour le même compte. On s'en protège par une élection de leader avec quorum, un **jeton de fencing** (un numéro d'époque refusé par la venue ou le composant d'envoi s'il est périmé) et une vérification d'identité de session. Un basculement sans fencing doit être interdit sur le chemin des ordres. De même, un redémarrage automatique doit être conditionné à l'état de réconciliation : si l'état local est inconnu, le redémarrage passe en mode observation (lecture seule) et n'envoie rien jusqu'à validation.
+
+La **dégradation** doit être ordonnée et documentée : quels flux continuent, quels symboles sont gelés, quelles stratégies passent en lecture seule, quelles limites sont réduites. Un mode dégradé qui laisse une stratégie trader sans carnet fiable est plus dangereux que l'arrêt. Définissez les transitions et les critères de retour à la normale, et évitez les bascules répétées (*flapping*) par hystérésis, backoff et verrou manuel après N échecs. Chaque transition produit un événement horodaté et une alerte, même si l'état revient à la normale.
+
+### 8.2 Reconnexion, resynchronisation et ordre inconnu
+
+La **reconnexion** se déroule en phases contrôlées. D'abord **détecter** la perte et geler les nouveaux envois pour la session concernée. Ensuite **authentifier** et rétablir la session en vérifiant les séquences attendues ; en cas de trou, demander un *resend* ou décider d'une resynchronisation complète selon la politique. Puis **réconcilier les ordres** : lister les ordres ouverts et ceux dont l'accusé est inconnu à partir des journaux locaux et des identifiants client, interroger la venue (statut par `ClOrdID`, `OrderID`, exécutions), et ne jamais réémettre un ordre inconnu sous un nouvel identifiant. Enfin **reconstruire le carnet** par snapshot suivi du replay des incréments, vérifier séquence et fraîcheur, et seulement alors réautoriser les décisions.
+
+L'**ordre inconnu** est le cas critique : son état final (accepté, rejeté, exécuté) n'est pas confirmé. Un *timeout* ne signifie pas « ordre non envoyé », il signifie « état inconnu ». La règle est absolue : ne pas réémettre à l'aveugle, mais interroger la venue et attendre la réconciliation. Un ordre renvoyé avec un nouveau `ClOrdID` peut doubler la position. L'**idempotence** repose sur des identifiants stables et un cache persistant : `ClOrdID` généré avant l'envoi et jamais régénéré lors d'un retry, mapping `ClOrdID -> OrderID`, journal d'état par ordre avec ses transitions, et réponse à un doublon comme un accusé de l'ordre existant. Un cache uniquement en mémoire disparaît au redémarrage : persistez-le ou prenez l'identifiant de la venue comme source de vérité.
+
+Un retry doit avoir une politique explicite : nombre maximal, backoff avec *jitter*, fenêtre de validité, et arrêt sur erreur de validation, un rejet métier n'est pas un timeout. Pour les flux de market data, la **resynchronisation** gère la combinaison snapshot + incréments : demander un snapshot avec son numéro de séquence, mettre en tampon les incréments reçus pendant la récupération, appliquer ceux postérieurs au snapshot, détecter les trous et marquer le carnet invalide jusqu'à complétude. Un snapshot ancien appliqué sans tampon perd les mises à jour intermédiaires ; un snapshot récent appliqué sans contrôle de séquence peut créer un état incohérent. Si le snapshot est indisponible, choisissez explicitement entre attendre avec backoff ou arrêter la stratégie : ne continuez jamais sur un carnet marqué incomplet.
+
+### 8.3 Réconciliation et preuves exploitables
+
+La **réconciliation** compare au moins quatre sources : les journaux locaux d'ordres et de décisions, les accusés et exécutions de la venue, les positions et soldes du compte, et les enregistrements de compensation ou de back-office. Elle tourne au démarrage, après chaque reconnexion et à cadence régulière. Les écarts peuvent porter sur une quantité, un prix, un statut, des frais, un horodatage ou un identifiant ; chacun reçoit un statut (ouvert, expliqué, corrigé, accepté avec justification), un propriétaire, une échéance et une preuve. Une réconciliation automatique peut proposer une correction, mais une correction de position financière est validée par un humain autorisé et tracée. Un contrôle de complétude qui ne compare que les totaux peut masquer deux erreurs qui se compensent : comparez aussi les ensembles d'identifiants et les transitions d'état.
+
+Les **preuves** d'audit doivent être complètes, horodatées avec un domaine d'horloge identifié, intègres et accessibles aux personnes autorisées. « Intègre » implique un stockage en ajout seul ou avec chaînage de hachages, un contrôle d'accès en lecture, une journalisation des accès et une rétention adaptée. Séparez les journaux d'audit des journaux de debug et protégez les clés de signature ou d'horodatage. Un log applicatif reconstruit après incident, ou stocké dans un système où un opérateur peut modifier sans trace, n'est pas une preuve fiable. Pour un audit, préparez un **dossier** structuré par incident ou période : journaux d'ordres et d'exécutions, messages bruts, journaux de session FIX, configurations versionnées avec hash, versions de code, journaux d'accès, alertes, métriques, chronologie, décisions, communications, réconciliations signées.
+
+La **chaîne de conservation** documente qui a accédé aux preuves, quand, pour quel motif, et comment l'intégrité est vérifiée. On utilise un stockage immuable ou **WORM** (*Write Once Read Many*, support non réinscriptible), des sauvegardes chiffrées, des clés d'accès séparées et une procédure de **gel** (*legal hold*) en cas de litige ou d'enquête. Testez périodiquement la restauration des journaux et la lisibilité des archives : une rétention de sept ans sur un format illisible ou sans schéma est inutile. La **conformité** varie selon la juridiction, l'instrument et le statut de l'entité : conservation des ordres et exécutions, meilleure exécution, surveillance des abus de marché, reporting, contrôle des accès, gestion des incidents, continuité. Transformez chaque exigence en contrôle technique testable et documentez durées de rétention, règles de purge et destinataires autorisés. Un changement de rétention ou de schéma de journal se valide avec la conformité avant déploiement.
+
+### 8.4 Commandement d'incident, sévérité et post-mortem
+
+Un incident de trading se pilote avec des rôles explicites, même en petite équipe. Le **commandant d'incident** coordonne, décide et arbitre ; il ne fait pas le diagnostic technique en parallèle. L'**officier technique** (ou les experts par composant) investigue et propose des actions. Le **responsable communication** prépare les messages vers le trading, le risque, la direction, la conformité et éventuellement la venue. Le **scribe** tient une chronologie horodatée des faits, hypothèses, décisions, actions et preuves. En incident prolongé, prévoyez une relève et un journal de passation. L'objectif n'est pas la bureaucratie : c'est d'éviter les décisions contradictoires et les actions non tracées.
+
+Les communications sont courtes, factuelles et datées : état actuel, impact connu ou estimé, actions en cours, prochaine mise à jour, demande éventuelle. Ne présentez jamais une hypothèse non vérifiée comme un fait, et distinguez la communication interne de la communication réglementaire ou client, qui suit ses propres procédures et délais. Conservez les messages dans le dossier d'incident, car ils font partie des preuves. Pour tout incident touchant ordres, positions ou données personnelles, vérifiez auprès de la conformité l'obligation de notification et le délai applicable.
+
+La **sévérité** reflète l'impact réel et potentiel : perte financière, exposition non maîtrisée, ordres non réconciliés, données de marché invalides exploitées, indisponibilité d'une venue, atteinte à la sécurité ou à la conformité. Un score automatique comme celui de l'atelier est une aide, pas un jugement : une même panne peut passer de SEV3 à SEV1 quand on découvre que des stratégies ont tradé sur un carnet faux. Pour chaque niveau, définissez délai de prise en charge, autorité décisionnelle, canal, fréquence de communication, obligation de post-mortem et de notification.
+
+La **chronologie** d'incident inclut au minimum : détection (heure, source, première alerte), qualification (impact, périmètre, sévérité), confinement (kill switch, gel), diagnostic (hypothèses, preuves), correction (changement, validation), réconciliation (ordres, positions, soldes, sign-off), reprise (critères, heure) et clôture (leçons, actions). Notez les temps d'horloge et leur domaine, conservez les timestamps bruts, et attribuez chaque décision à un acteur avec l'information dont il disposait : cela distingue une erreur de jugement d'un défaut de procédure ou de donnée. Le **post-mortem** est sans blâme mais exigeant sur les faits : que s'est-il passé, pourquoi les contrôles n'ont-ils pas détecté ou contenu plus tôt, quel a été l'impact chiffré, quelles hypothèses étaient fausses, quelles actions corrigent la cause et lesquelles améliorent détection ou impact. Chaque action a un propriétaire, une échéance, un critère de vérification et un suivi ; « faire plus attention » n'est pas une action. Ajoutez des tests de non-régression : scénario de chaos, test de reconnexion, alerte injectée, exercice de rollback.
+
+### 8.5 Exemple chiffré et pièges
+
+Prenons un incident concret. À 09:31:12, la séquence du flux d'un symbole passe de 4 812 à 4 815 : trois messages manquent. Le détecteur marque le carnet incomplet et gèle les décisions pour ce symbole en 40 ms (MTTD local). Un snapshot est demandé ; il arrive à 09:31:12,480 avec la séquence 4 820. Les incréments reçus pendant l'attente (4 815 à 4 820) sont tamponnés puis appliqués après le snapshot. À 09:31:12,512 le carnet est cohérent et frais, la reprise est autorisée. Impact : aucune décision sur 0,5 s pour un symbole, zéro ordre émis sur un état incomplet. Contre-exemple : si le système avait continué à trader pendant 500 ms à 10 ordres/s sur un carnet faux, il aurait pu envoyer 5 ordres sur des prix erronés, chacun ensuite à réconcilier et potentiellement à corriger.
+
+Autre exemple, un **écart de position** : journal local +200 actions, venue +100. On gèle les nouveaux ordres, on compare les ensembles d'identifiants d'exécution, on trouve un doublon local sur un `exec_id` et on le déduplique. La position corrigée est validée par un humain autorisé, l'écart documenté (statut « corrigé », cause, preuve), puis la reprise se fait avec des limites réduites ; sans explication, elle attendrait l'analyse complète.
+
+### Pièges fréquents de la résilience
+
+- **Redémarrer automatiquement et renvoyer les ordres en attente** sans réconciliation : doublons et positions fantômes.
+- **Réémettre un ordre inconnu avec un nouveau `ClOrdID`**, ou considérer un timeout comme un échec définitif.
+- **Continuer à trader sur un carnet marqué incomplet** ou appliquer un snapshot sans tamponner les incréments.
+- **Écraser des journaux pour « repartir propre »**, ou stocker les preuves dans un système modifiable sans trace.
+- **Basculer automatiquement sans fencing** : split-brain et double envoi sur le même compte.
+- **Déclarer l'incident terminé dès que le prix revient**, sans réconciliation ni sign-off.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Identifier les modes de défaillance d'une plateforme de trading et les réponses associées.
+- Organiser la détection, la décision, la communication et la réconciliation d'un incident.
+- Produire des preuves exploitables pour l'audit et la conformité.
+- Réaliser l'atelier : qualifier un incident et choisir les actions immédiates.
+
+**Mise en pratique guidée**
+
+- **8.2 Atelier : Qualifier un incident** — calculer une sévérité, choisir les actions immédiates et lister les preuves à conserver.
+  - Étapes : Extension de l'atelier : risk indisponible et actions autorisées · Cas d'incident : position divergente après reconnexion
+
+## 6. La vérification
+
+1. Quels modes de défaillance devez-vous détecter en priorité ?
+2. Pourquoi un redémarrage automatique peut-il aggraver un incident ?
+3. Que compare une réconciliation ?
+4. Quelles preuves conserver pour un audit ?
+5. Pourquoi séparer mitigation et cause racine ?
+
+> **À retenir**
+> La résilience est une **chaîne de détection, contention, récupération et preuve**. Le kill switch, la réconciliation et la traçabilité sont des contrôles de sécurité ; un incident sans preuves est un incident non maîtrisé.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Identifier les modes de défaillance d'une plateforme de trading et les réponses associées.
@@ -250,3 +365,4 @@ La réponse à incident suit toujours le même ordre : **détecter, qualifier, c
 
 > **À retenir**
 > La résilience est une **chaîne de détection, contention, récupération et preuve**. Le kill switch, la réconciliation et la traçabilité sont des contrôles de sécurité ; un incident sans preuves est un incident non maîtrisé.
+<!-- DETAIL:FIN -->

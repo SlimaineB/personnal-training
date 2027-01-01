@@ -1,5 +1,123 @@
 # Module 7 : Évaluation, confiance et portes de qualité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un score ne vaut rien sans instrument de mesure fiable. Ce chapitre montre comment construire un jeu d'évaluation crédible, choisir les bonnes métriques selon la tâche, quantifier l'incertitude, puis transformer ces mesures en portes de qualité qui bloquent réellement les régressions.
+
+## 2. L'intuition
+
+> **À retenir** : mesurez sur un jeu représentatif, versionné et tenu à l'écart, par strate et avec incertitude ; jugez les modèles sur des métriques liées au coût d'erreur ; transformez les critères en portes automatiques qui bloquent sur la sécurité et les segments, pas seulement sur une moyenne.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Évaluation, confiance et portes de qualité](assets/parcours/07-evaluation-confiance-qualite.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Construire un jeu d'évaluation crédible**
+- **7.2 Choisir les métriques : classification, génération, sécurité**
+- **7.3 Incertitude, taille d'échantillon et comparaison appariée**
+- **7.4 Portes de qualité et évaluation en ligne**
+- **7.5 La suite de non-régression**
+
+## 4. Le mécanisme réel
+
+### 7.1 Construire un jeu d'évaluation crédible
+
+Une **évaluation** n'est pas une impression : c'est une mesure sur un jeu de données représentatif, avec des questions, des réponses attendues et des critères explicites. Le **jeu d'évaluation** doit couvrir les cas normaux, les cas limites, les questions sans réponse et les tentatives d'injection. Chaque cas est une **unité d'évaluation** claire : requête, conversation, ticket, session ou document. Définir l'unité évite de compter deux fois le même incident ou de diluer un cas critique dans un grand lot de requêtes faciles.
+
+Deux jeux distincts sont nécessaires : un jeu de développement pour itérer sur le prompt ou le modèle, et un jeu **tenu à l'écart** (*held-out*) utilisé pour mesurer la généralisation. La **contamination** survient quand des cas d'évaluation ont servi à écrire les prompts, choisir le modèle ou régler les seuils : le score grimpe artificiellement et masque les régressions. Il faut donc versionner les jeux, tracer leur provenance et séparer physiquement les exemples de développement des exemples de test. Idéalement, les cas critiques sont rédigés avant de voir les réponses du système.
+
+Les **strates** (*slices*) sont aussi importantes que la moyenne. Un système peut réussir à 92 % globalement tout en échouant à 40 % sur les tickets de langue rare ou sur un tenant particulier. On découpe donc par segment pertinent : langue, type de demande, niveau de risque, ancienneté du client, présence de données sensibles. Un jeu de 500 cas dont seulement 10 représentent un segment critique ne permet pas de conclure sur ce segment ; il faut prévoir un nombre minimal de cas par strate.
+
+La qualité des annotations compte. Le **kappa de Cohen** mesure l'accord entre annotateurs corrigé de l'accord dû au hasard : un kappa faible révèle une rubrique ambiguë même quand l'accord brut semble bon. Avant d'automatiser, on rédige une grille de notation claire, on forme les annotateurs et on mesure leur accord sur un échantillon commun. Un jeu d'évaluation dont les réponses attendues sont contestées produit des décisions arbitraires.
+
+En pratique, on tient une matrice de couverture qui croise les catégories d'usage et les types de difficulté : cas fréquent, cas rare, cas ambigu, cas sans réponse, cas adversarial, cas multilingue ou multi-tenant. Une case vide signale un angle mort, pas une absence de risque. On note aussi la provenance de chaque cas (incident réel, ticket, scénario rédigé, document public) et l'on garde une représentation suffisante des cas anciens pour détecter les régressions. Un jeu trop petit pour une strate critique se complète par des cas ciblés plutôt que par des moyennes rassurantes.
+
+Un bon jeu d'évaluation ressemble à une bibliothèque de tests vivante : chaque anomalie rencontrée en production y ajoute un cas, chaque nouvelle politique y ajoute un scénario, et chaque version du jeu est conservée pour interpréter les scores passés. Cette traçabilité permet de répondre à la question « pourquoi ce score a-t-il changé ? » sans reconstituer le passé de mémoire.
+
+### 7.2 Choisir les métriques : classification, génération, sécurité
+
+Pour un classifieur, on regarde la **précision** (part des positifs prédits qui sont vrais), le **rappel** (part des positifs réels détectés), le **F1** (moyenne harmonique des deux), la **matrice de confusion** et la performance par segment. L'**AUC-PR** (aire sous la courbe précision-rappel) est plus informative que la courbe ROC quand les positifs sont rares, ce qui est fréquent en détection d'incidents ou de fraude. Un exemple : 100 incidents sur 10 000 tickets, un modèle qui en signale 200 dont 80 vrais donne une précision de 0,40 et un rappel de 0,80. L'exactitude globale, elle, serait supérieure à 98 % même si le modèle ne trouvait rien, ce qui illustre pourquoi elle trompe.
+
+La **calibration** et le score de **Brier** complètent le classement. Un score de 0,8 doit correspondre à environ 80 % de cas vrais dans la population cible ; sinon un seuil de décision basé sur ce score est dangereux. On mesure la calibration par tranches de score et on la corrige (Platt, isotonique) sur la validation, puis on vérifie sur le test. Pour un système génératif, on évalue l'exactitude, la **fidélité aux sources** (*faithfulness* ou ancrage), la complétude, le respect du format, la pertinence et la sécurité. On ajoute des cas « sans réponse » pour mesurer le **refus correct** et des cas piégés pour mesurer le refus d'obéir à une instruction malveillante.
+
+Le **LLM-as-judge** consiste à faire noter des réponses par un modèle. C'est rapide et utile pour passer à l'échelle, mais il introduit des biais connus : préférence pour la réponse la plus longue, pour le premier présenté, pour un style confiant. Il faut l'étalonner sur des annotations humaines, mesurer son accord, le tester sur des paires connues et l'utiliser avec prudence pour les décisions sensibles. Un juge non étalonné transforme une évaluation en simple opinion supplémentaire.
+
+| Tâche | Métriques principales | Piège fréquent |
+|---|---|---|
+| Classification | Précision, rappel, F1, AUC-PR par strate | Exactitude sur classes déséquilibrées |
+| Scoring probabiliste | Calibration, Brier | Seuil réglé sans vérifier la calibration |
+| Génération | Exactitude, ancrage, complétude, format | Juger seulement la fluidité |
+| Refus | Refus corrects, erreurs de refus | Ne pas tester les questions sans réponse |
+| Sécurité | Taux d'injection réussie, fuites, actions interdites | Moyenner au lieu d'exiger zéro |
+
+### 7.3 Incertitude, taille d'échantillon et comparaison appariée
+
+Un score seul ne dit pas s'il est précis. Un résultat de 90 % sur 20 exemples a un intervalle de confiance très large, de l'ordre de plus ou moins 13 points, alors qu'un résultat proche sur 2 000 exemples est estimé à environ plus ou moins 1 point. L'**intervalle de Wilson** donne des bornes fiables pour un taux, même avec de petits effectifs ; le **bootstrap** rééchantillonne les cas pour estimer l'incertitude d'une métrique plus complexe. Sans ces bornes, une différence de deux points entre deux versions peut n'être que du bruit.
+
+La **comparaison appariée** est plus puissante et plus honnête : on évalue deux versions sur exactement les mêmes cas et on compte les cas où A gagne, où B gagne et où ils sont à égalité. Comparer la moyenne de A sur un jeu et la moyenne de B sur un autre mélange l'effet du modèle et l'effet des cas. Un exemple : A obtient 85 % et B 87 % sur deux jeux différents ; la différence est ininterprétable. Sur un même jeu de 300 cas, si B gagne sur 30 cas et A sur 12, le gain est plus crédible, même s'il faut encore vérifier l'intervalle de confiance et la signification pratique.
+
+Deux dérives méthodologiques guettent l'évaluateur. Le **p-hacking** consiste à changer de jeu, de seuil ou de métrique jusqu'à obtenir un résultat favorable : il transforme le bruit en décision. Il faut donc fixer les critères avant de regarder les résultats et les documenter. L'autre consiste à optimiser une métrique au détriment du besoin réel : un taux de refus élevé améliore la sécurité apparente en refusant toutes les questions ; un rappel parfait s'obtient en alertant sur tout. Les métriques se lisent toujours ensemble et par strate.
+
+### 7.4 Portes de qualité et évaluation en ligne
+
+Une **porte de qualité** (*gate*) est une règle automatique qui accepte ou rejette une version. Elle doit être décidée à l'avance et intégrée à la chaîne d'intégration : par exemple, aucune régression de sécurité (fuite, action interdite), aucun segment critique sous un seuil, aucune baisse globale significative, schéma de sortie valide à 100 %, latence et coût dans l'enveloppe. La porte ne doit pas se contenter de regarder la moyenne : une moyenne stable peut cacher la panne d'une strate entière, ou un taux global de réponses valides peut masquer des citations inventées.
+
+L'évaluation **hors ligne** ne remplace pas l'observation **en ligne**. En production, on collecte le feedback utilisateur, le taux de corrections, les incidents, les refus, les citations invalides, les réclamations et les résultats d'A/B tests. L'évaluation en ligne détecte des dérives que le jeu statique ne voit pas : nouvelles requêtes, nouveaux documents, changement de comportement. On peut aussi prévoir une file d'évaluation humaine sur un échantillon aléatoire, avec une grille et une périodicité définies.
+
+La confiance vient de la combinaison de preuves : données, métriques, revue humaine, surveillance et capacité à expliquer une décision. Une porte de qualité qui échoue doit produire un rapport lisible indiquant quel cas a régressé et pourquoi, sinon l'équipe la contournera. Les tolérances et les seuils sont versionnés avec le jeu de tests : les modifier est un changement en soi, qui doit être revu. Enfin, un système qui n'a jamais été évalué sur des cas adversariaux ou sans réponse ne devrait pas dépasser le stade pilote.
+
+### 7.5 La suite de non-régression
+
+Le TP 5 construit une suite de cas versionnés et une porte de non-régression. Chaque cas contient une entrée, une réponse attendue ou une rubrique, et éventuellement une strate. À chaque release, la suite est rejouée, les métriques sont comparées à la version de référence, et la porte échoue si une condition est violée. Le rapport doit montrer les gains, les pertes, les cas nouvellement en échec et la comparaison appariée. Un score agrégé sans liste de cas en échec n'est pas exploitable.
+
+Une suite utile grandit à partir des incidents : chaque bug reproduit devient un cas de test, chaque injection connue devient un scénario adversarial, chaque question sans réponse devient un test de refus. On évite ainsi de recréer les mêmes défauts. Il faut aussi nettoyer périodiquement les cas obsolètes, car un jeu qui n'évolue plus avec les usages finit par mesurer le passé. La version du jeu fait partie du manifeste de release : comparer deux scores obtenus sur deux versions différentes du jeu n'a pas de sens.
+
+Les pièges sont connus : contamination du jeu par le réglage, évaluation uniquement sur la moyenne, juge automatique non étalonné, seuils modifiés après avoir vu les résultats, absence de test sur les cas sans réponse, et oubli des tests de sécurité dans la porte. Un exemple de porte réaliste : « échec si une action interdite est observée, si le rappel d'une strate critique baisse de plus de 2 points, si le taux de citations valides descend sous 95 %, ou si le coût médian dépasse le budget ». Ces règles sont simples, automatiques et opposables.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Construire un jeu d'évaluation représentatif, versionné et séparé des données de développement.
+- Évaluer un système IA avec des métriques adaptées : classification, calibration, fidélité aux sources, citations, refus, sécurité, latence et coût.
+- Utiliser un LLM juge avec prudence : rubrique, biais, accord inter-annotateurs, revue humaine et échantillonnage.
+- Interpréter les écarts avec incertitude et tailles d'échantillon ; éviter les conclusions sur un mini-lot.
+- Mettre en place des portes de non-régression en CI et une évaluation en ligne, avec un TP exécutable.
+
+**Mise en pratique guidée**
+
+- **7.4 TP 5 : Suite d'évaluation et portes de non-régression** — exécuter une suite reproductible de cas RAG, calculer les scores par tranche, détecter une régression et comprendre les limites d'une vérification par mots-clés.
+
+## 6. La vérification
+
+1. Pourquoi un jeu d'évaluation consulté pendant le développement perd-il sa valeur de mesure ?
+2. Quelle différence entre exactitude, fidélité aux sources et précision des citations ?
+3. Pourquoi un LLM juge a-t-il besoin d'être calibré sur des annotations humaines ?
+4. Pourquoi un score de 0 sur 100 cas ne prouve-t-il pas l'absence de faille critique ?
+5. Pourquoi une porte de non-régression doit-elle inclure des seuils par tranche en plus du score global ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que les prompts, seuils et choix de modèle ont été adaptés à ces cas : le score devient optimiste. Il faut un jeu *held-out* non consulté et des cas frais pour mesurer la généralisation.
+2. L'exactitude compare la réponse à une référence ; la fidélité vérifie que chaque affirmation est soutenue par les extraits fournis ; la précision des citations vérifie que la source citée existe et soutient réellement l'affirmation. Une réponse peut être fidèle à un mauvais document ou citer une source hors sujet.
+3. Parce qu'il a des biais systématiques (position, longueur, auto-préférence, sévérité) et que « bon » dépend de la tâche. La calibration sur des cas annotés mesure l'accord et permet de détecter les dérives ; pour les décisions critiques, l'humain reste décideur.
+4. Parce que l'échantillon est fini : si la vraie fréquence est de 1 %, la probabilité de n'en voir aucun sur 100 cas est d'environ 37 %. Pour les événements rares et graves, il faut dimensionner le test, faire du red teaming et traiter toute occurrence comme bloquante.
+5. Parce que la moyenne peut rester stable ou progresser alors qu'un segment critique (paiement, sécurité, un tenant) se dégrade fortement. Les seuils par tranche protègent les populations à risque et rendent la régression visible.
+
+</details>
+
+> **À retenir**
+>
+> - **Un jeu d'évaluation est un actif** : représentatif, versionné, protégé de la contamination, mis à jour par les incidents.
+> - **Séparez les couches** : récupération, exactitude, fidélité, citations, refus, sécurité, latence et coût ; les moyennes cachent les tranches.
+> - **Portes de qualité** : bloquants absolus, seuils par tranche, incertitude et évaluation en ligne ; un LLM juge est un outil calibré, pas une vérité.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Construire un jeu d'évaluation représentatif, versionné et séparé des données de développement.
@@ -286,3 +404,4 @@ print(f"GATE: {gate} (baseline={base_score:.3f}, candidate={cand_score:.3f}, saf
 > - **Un jeu d'évaluation est un actif** : représentatif, versionné, protégé de la contamination, mis à jour par les incidents.
 > - **Séparez les couches** : récupération, exactitude, fidélité, citations, refus, sécurité, latence et coût ; les moyennes cachent les tranches.
 > - **Portes de qualité** : bloquants absolus, seuils par tranche, incertitude et évaluation en ligne ; un LLM juge est un outil calibré, pas une vérité.
+<!-- DETAIL:FIN -->

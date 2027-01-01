@@ -1,5 +1,146 @@
 # Module 7 : Sécurité, supply chain et chaîne d'outils
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+La mémoire sûre de Rust ne protège ni d'une dépendance malveillante, ni d'une erreur de logique, ni d'un secret journalisé, ni d'un script de build compromis. Un projet Rust moderne est un assemblage de dizaines ou de centaines de crates, de proc-macros et de workflows CI : chaque maillon est une surface d'attaque. Ce module adopte une posture d'audit : connaître les menaces, réduire et verrouiller les dépendances, écrire du code qui résiste aux entrées hostiles, et rendre la chaîne de livraison traçable.
+
+## 2. L'intuition
+
+> **À retenir**
+> - La sûreté mémoire ne couvre ni les dépendances, ni la logique, ni les secrets, ni la chaîne de build.
+> - Verrouillez (`--locked`), auditez (`audit`, `deny`, revue des `build.rs`) et réduisez le graphe.
+> - Validez et bornez toute entrée avant d'allouer, décoder ou récurser ; protégez les secrets.
+> - CI : format, lint, tests, audit, fuzzing/Miri ciblés, artefacts reproductibles et signés.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Sécurité, supply chain et chaîne d'outils](assets/parcours/07-securite-supply-chain.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Menaces sur un projet Rust**
+- **Dépendances et build : verrouiller, auditer, réduire**
+- **Écrire du code sûr face à des entrées hostiles**
+- **CI/CD, build reproductible et réponse à incident**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:supply-chain-sbom -->
+
+### Menaces sur un projet Rust
+
+**Définitions.** La **chaîne d'approvisionnement** (supply chain) regroupe les dépendances, outils, scripts de build, registres, caches et workflows qui produisent un artefact ; une faille dans un maillon compromet le binaire final. Le **typosquatting** consiste à publier un crate au nom proche d'un crate populaire (`serde_json` vs `serde_jason`) pour piéger une faute de frappe. Une version **yankée** n'est plus proposée aux nouvelles résolutions mais reste utilisable par les lockfiles existants. La **feature unification** fusionne les features demandées par plusieurs dépendances pour un même build : une feature activée par un voisin peut élargir le code compilé de manière inattendue. Un **build.rs** est un script exécuté à la compilation avec les droits de l'utilisateur ou du runner CI ; une **proc-macro** s'exécute dans le compilateur et peut lire des fichiers, lancer des processus ou exfiltrer des données.
+
+**Analogie.** Un projet est une **cuisine de traiteur** qui livre des repas à des clients. Les crates sont les fournisseurs, `Cargo.lock` est le bon de commande exact, `build.rs` est un livreur qui entre dans la cuisine pendant la préparation, et le SBOM est la liste des lots servis. Une serrure sur la porte d'entrée ne sert à rien si un fournisseur compromis ajoute un ingrédient pendant la cuisson : il faut contrôler les fournisseurs, les livraisons et la traçabilité des plats sortis.
+
+**Menaces typiques.** Un mainteneur de dépendance voit son compte compromis et publie une version malveillante ; une dépendance tire une dépendance transitive vulnérable ; un `build.rs` lit des variables d'environnement contenant un jeton CI ; un cache CI empoisonné réutilise un artefact non relu ; une feature « all » active une bibliothèque native fragile ; un avis RustSec concerne une crate utilisée en profondeur ; un registre miroir ou un dépôt Git non épinglé change sous vos pieds. Les dépendances ne sont pas seulement du code : ce sont des personnes, des comptes, des scripts et des artefacts.
+
+**Surface d'attaque.** Les données externes (réseau, fichiers, CLI, FFI) sont évidemment hostiles, mais la chaîne de build l'est aussi : un crate de développement n'est pas compilé dans le binaire final, mais son `build.rs` s'exécute pendant les tests et la CI. Les secrets (jetons, clés) fuient par les logs, les variables d'environnement affichées, les core dumps, les messages d'erreur ou les copies mémoire non effacées. Une attaque par déni de service peut venir d'une entrée qui déclenche une allocation disproportionnée (longueur 32 bits annoncée avant tout contenu, JSON imbriqué profondément, bombe zip 1000:1) ou une récursion non bornée.
+
+**Pièges.** Croire qu'un crate très téléchargé est automatiquement sûr ; croire que `Cargo.lock` rend une dépendance inoffensive ; croire que Rust protège des injections, des autorisations manquantes ou des failles cryptographiques. Le `--locked` fige les versions, pas leur contenu : une version peut être yankée ou un dépôt Git peut être réécrit si la source n'est pas épinglée par commit.
+
+### Dépendances et build : verrouiller, auditer, réduire
+
+**Définitions et outils.** `Cargo.lock` enregistre les versions exactes et les sommes de contrôle ; `--locked` fait échouer Cargo si le build devait modifier le lockfile, ce qui garantit que la CI teste exactement les versions relues. Les **avis RustSec** sont une base de vulnérabilités connues dans les crates ; `cargo audit` compare le lockfile aux avis et signale aussi les versions yankées. `cargo deny` applique une politique configurable dans `deny.toml` (avis, licences autorisées, sources, versions multiples, doublons). `cargo vet` et `cargo crev` organisent des attestations de revue humaine des dépendances. `cargo tree` affiche le graphe réel avec les features et les versions multiples.
+
+**Analogie.** `cargo tree -d` est le **plan des fournisseurs** : il révèle qu'une même marchandise arrive en trois versions incompatibles, chacune tirant ses propres sous-traitants. `cargo audit` compare la liste des lots livrés aux rappels de sécurité publiés ; il ne voit que ce qui est déjà connu et publié, pas une porte dérobée inédite.
+
+| Geste | But | Limite |
+|---|---|---|
+| `cargo tree -d` | repérer les versions multiples | ne juge pas la qualité |
+| `cargo audit` | avis RustSec et versions yankées | ne voit que le publié |
+| `cargo deny check` | politique licences/sources/avis | dépend de la configuration |
+| `cargo vet` / `crev` | revue humaine attestée | coût de maintien |
+| revue de `build.rs` | détecter scripts hostiles | manuelle, chronophage |
+| `cargo metadata` | inventaire exact des crates | pas une évaluation de risque |
+
+**Politique de dépendances.** Minimisez le nombre de crates et préférez les bibliothèques bien maintenues, à licence compatible et à historique lisible. Épinglez les sources Git par commit (`rev = "..."`) et vérifiez les registres miroirs. Auditez les `build.rs` et les proc-macros des dépendances critiques, ou remplacez-les par une alternative sans script. Révisez les mises à jour par lots plutôt qu'une par jour : c'est plus efficace et cela limite les surprises. Utilisez `--locked` en CI et dans les builds reproductibles. Pour les dépendances internes, un workspace et une politique de propriété claire réduisent l'inventaire.
+
+**Feature unification.** Les features Cargo sont **additives** : activer une feature ne peut qu'ajouter du code ou des dépendances. Par conséquent, une feature demandée par une dépendance transitive s'applique à votre build. Auditez avec `cargo tree -e features` les features réellement actives, en particulier celles qui activent du code natif, du réseau ou de l'`unsafe`. Ne concevez pas vos propre features de manière à casser la compilation si deux d'entre elles sont actives en même temps.
+
+**Pièges.** Un `cargo audit` vert ne signifie pas « aucune vulnérabilité », seulement « aucune connue dans la base ». Un avis peut concerner une fonctionnalité que vous n'utilisez pas : lisez la portée, ne mettez pas à jour aveuglément. Un lockfile jamais mis à jour accumule des versions obsolètes ; un lockfile mis à jour sans revue laisse entrer du code neuf. Ne commitez jamais de jeton dans `.cargo/config.toml`.
+
+### Écrire du code sûr face à des entrées hostiles
+
+**Validation aux frontières.** Toute donnée externe doit être validée avant d'être utilisée pour dimensionner une allocation, indexer, décoder ou lancer une récursion. Définissez des bornes explicites : taille maximale de message (par exemple 1 Mio), longueur maximale de chaîne, profondeur maximale d'imbrication (par exemple 32), nombre maximal d'éléments. Refusez tôt avec une erreur typée. **Ne faites jamais confiance à une longueur annoncée** : un en-tête qui dit « 4 milliards d'octets » ne doit pas provoquer `Vec::with_capacity(4_000_000_000)` avant d'avoir lu le contenu ; allouez par blocs plafonnés ou utilisez `try_reserve` pour transformer l'échec d'allocation en erreur.
+
+**Bombes de désérialisation.** Un format autorisant la récursion (JSON, XML, structures arborescentes) peut provoquer un débordement de pile ; un format de compression peut se décompresser avec un ratio énorme ; un texte peut contenir des millions de délimiteurs. Limitez la profondeur, la taille décompressée, le nombre de tokens et le temps de traitement. Un parseur zéro-copie reste vulnérable s'il accepte une entrée de 10 Gio.
+
+**Secrets.** Un secret (mot de passe, clé, jeton) ne doit apparaître ni dans les logs, ni dans `Debug`, ni dans les messages d'erreur, ni dans les variables d'environnement exposées au build. `secrecy` masque le `Debug` et restreint l'accès explicite (`expose_secret`) ; `zeroize` efface la mémoire à la destruction. Attention : `String` et `Vec` peuvent être réalloués et laisser des copies ; `zeroize` fonctionne sur les buffers que vous contrôlez. Les secrets ne doivent pas être passés en arguments de ligne de commande (visibles dans `ps`) ; utilisez un fichier ou un descripteur. Prévoyez la rotation et ne réutilisez jamais un secret entre environnements.
+
+**Cryptographie applicative.** Utilisez des bibliothèques éprouvées (`RustCrypto`, `ring`, wrappers audités) plutôt que d'écrire votre propre primitive. Un **AEAD** (chiffrement authentifié avec données associées, par exemple AES-GCM ou ChaCha20-Poly1305) chiffre et authentifie en même temps. Un **nonce** ne doit jamais être réutilisé avec la même clé : utilisez un compteur unique ou un nonce aléatoire de taille suffisante (par exemple 96 bits pour AES-GCM) et documentez la stratégie. Les mots de passe se stockent avec une fonction de dérivation lente (Argon2id, scrypt, bcrypt), jamais avec un simple hachage rapide. Comparez les secrets en temps constant (`subtle`), pas avec `==` qui peut fuiter par le temps d'exécution.
+
+**Débordements et paniques.** En release, les débordements d'entiers enveloppent ; si une longueur ou un index peut déborder, utilisez `checked_add`/`checked_sub`, `try_into` et des bornes explicites. Une panique dans un handler de requête peut être acceptable si elle est isolée, mais une panique dans une bibliothèque ou à travers une FFI ne l'est pas. Enfin, les erreurs doivent être **génériques côté client** et **détaillées côté journal** : ne renvoyez pas une trace de pile ou un chemin de fichier à un attaquant.
+
+**Pièges.** Valider après avoir alloué ; utiliser `unwrap()` sur un `parse()` d'entrée ; journaliser un corps de requête contenant des données personnelles ou des jetons ; implémenter un « chiffrement maison » ; réutiliser un IV/nonce ; comparer des tokens avec `==` ; oublier que le mode debug peut afficher des structures entières. Enfin, les tests de sécurité doivent inclure des cas hostiles (taille maximale, profondeur maximale, UTF-8 invalide, chaîne sans terminateur) et pas seulement des cas nominaux.
+
+### CI/CD, build reproductible et réponse à incident
+
+**Définitions.** Un **build reproductible** produit les mêmes octets à partir des mêmes entrées, options et versions d'outils ; on le vérifie en comparant les empreintes (hashes) de deux builds indépendants. Un **SBOM** (Software Bill of Materials) est l'inventaire des composants et de leurs versions. La **provenance** (par exemple SLSA) atteste du dépôt, du commit et du workflow qui ont produit un artefact ; les signatures (Sigstore/cosign) lient un artefact à une identité. Un **cache CI** réutilise des compilations ou des téléchargements ; s'il est partagé ou empoisonné, il peut injecter du code.
+
+**Pipeline minimal.** À chaque changement : `cargo fmt --check` ; `cargo clippy --all-targets -- -D warnings` ; `cargo test --locked` ; `cargo audit` et `cargo deny check` ; pour les zones sensibles, fuzzing court, Miri et sanitizers ; construction avec `--locked --release` et options de reproductibilité documentées ; génération d'un SBOM et signature de l'artefact. Les secrets CI doivent être limités aux jobs qui en ont besoin, avec des permissions minimales et sans exposition aux pull requests non fiables. Les actions et images doivent être épinglées par digest ou commit, pas par tag mouvant.
+
+**Reproductibilité.** Fixez la chaîne d'outils (`rust-toolchain.toml` avec une version et des composants précis), le lockfile, les variables d'environnement pertinentes et le répertoire de build. Évitez les chemins absolus et les dates injectées dans le binaire ; si la date de build est nécessaire, passez-la par une variable contrôlée. Vérifiez la reproductibilité par un second build dans un conteneur propre, pas dans le même cache.
+
+**Réponse à un avis de sécurité.** Identifiez la version et la fonctionnalité concernées, la portée réelle dans votre graphe (`cargo tree -i crate`), les conditions d'exploitation et les atténuations possibles. Décidez : mise à jour, rétrogradation, désactivation de feature, correctif local documenté avec échéance. Testez le changement, déployez avec un retour arrière prévu, puis mettez à jour le lockfile et la documentation. N'improvisez pas un correctif cryptographique sous pression : isolez l'incident, limitez l'exposition et communiquez.
+
+**TP d'audit.** Prenez un projet réel ou fourni, produisez un rapport structuré : inventaire des dépendances et versions multiples, résultats d'`audit`/`deny`, revue des `build.rs` et proc-macros, features actives, entrées non validées, secrets potentiels, état de la CI, reproductibilité, plan de remédiation priorisé. La checklist détaillée se trouve dans les annexes du cours.
+
+**Pièges.** Un pipeline vert ne garantit pas l'absence de faille ; il garantit que les contrôles prévus ont passé. Un artefact signé peut avoir été construit depuis un code compromis : la signature prouve l'origine, pas l'innocuité. Un cache partagé entre branches ouvre la porte à l'empoisonnement. Enfin, ne stockez pas les journaux de build contenant des secrets : nettoyez les variables et les sorties.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Sécuriser la chaîne de build et les dépendances : Cargo.lock, audit, licences, vulnérabilités, crates malveillantes, build scripts.
+- Écrire du code Rust résistant : validation des entrées, gestion des secrets, crypto via bibliothèques éprouvées, erreurs sûres, permissions.
+- Utiliser les outils : `cargo audit`, `cargo deny`, `cargo vet`/`cargo crev`, `cargo fuzz`, Miri, sanitizers, Clippy, `cargo-geiger`.
+- Organiser la CI/CD : builds reproductibles, tests multi-cibles, SBOM, signatures, déploiement minimal.
+- Comprendre les menaces spécifiques à Rust et les limites des outils.
+- Réaliser l'audit de sécurité d'un projet (lien avec le TP 6).
+
+**Mise en pratique guidée**
+
+- **7.5 TP associé : Audit complet (TP 6, Module 8)** — Sécuriser la chaîne de build et les dépendances : Cargo.lock, audit, licences, vulnérabilités, crates malveillantes, build scripts.
+
+## 6. La vérification
+
+1. Pourquoi `Cargo.lock` est-il important pour les applications, et pourquoi `--locked` en CI ?
+2. Pourquoi un `build.rs` est-il une surface d'attaque, et comment limiter le risque ?
+3. Pourquoi `cargo audit` ne suffit-il pas à garantir la sécurité ?
+4. Pourquoi ne faut-il jamais implémenter sa propre crypto, et que vérifier dans une bibliothèque crypto ?
+5. Pourquoi la désérialisation peut-elle provoquer un déni de service, et comment s'en protéger ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'il fixe les versions exactes des dépendances transitives, assurant des builds reproductibles et évitant qu'une mise à jour surprenante introduise une régression ou une vulnérabilité
+    - `--locked` échoue si le lock n'est pas à jour ou si Cargo devrait le modifier, garantissant que la CI teste exactement les versions verrouillées.
+
+2. Parce qu'il s'exécute à la compilation avec les droits de l'utilisateur/CI et peut exécuter du code arbitraire, lire des secrets, écrire des fichiers, accéder au réseau
+    - Limitez les dépendances qui en contiennent, auditez-les, isolez la CI, minimisez les secrets et utilisez des environnements éphémères.
+
+3. Parce qu'il ne connaît que les avis publiés dans la base RustSec :
+    - Une vulnérabilité non encore signalée, une crate malveillante, un bug logique, un `unsafe` incorrect ou une mauvaise configuration ne sont pas détectés.
+
+4. Parce que la crypto est facile à mal implémenter (nonces, padding, constant-time, aléa, side-channels) et que les erreurs sont souvent invisibles
+    - Utilisez des bibliothèques éprouvées, vérifiez les versions/avis, l'usage correct des API (AEAD, RNG cryptographique, gestion des nonces/clés), les tests et la documentation.
+
+5. Parce qu'une entrée peut demander des allocations énormes, une récursion profonde, des structures complexes ou un temps de calcul excessif :
+    - Limitez les tailles/profondeur, utilisez des lecteurs bornés, validez avant d'allouer, configurez des timeouts et des limites de ressources, testez avec fuzzing.
+
+
+> **À retenir**
+> - **La sûreté mémoire de Rust ne protège pas des dépendances, de la logique, des secrets ni de la chaîne de build.**
+> - **`Cargo.lock` + `--locked`, `cargo audit`/`deny`, revue des `build.rs`/proc-macros, SBOM et builds reproductibles.**
+> - **Crypto éprouvée, validation aux frontières, moindre privilège, pas de secrets dans les logs/core.**
+> - **CI : fmt, clippy, tests, audit, fuzzing/Miri/sanitizers pour les zones sensibles, artefacts signés.**
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Sécuriser la chaîne de build et les dépendances : Cargo.lock, audit, licences, vulnérabilités, crates malveillantes, build scripts.
@@ -358,3 +499,4 @@ Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open sour
 > - **`Cargo.lock` + `--locked`, `cargo audit`/`deny`, revue des `build.rs`/proc-macros, SBOM et builds reproductibles.**
 > - **Crypto éprouvée, validation aux frontières, moindre privilège, pas de secrets dans les logs/core.**
 > - **CI : fmt, clippy, tests, audit, fuzzing/Miri/sanitizers pour les zones sensibles, artefacts signés.**
+<!-- DETAIL:FIN -->

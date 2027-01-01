@@ -1,5 +1,110 @@
 # Module 10 : Projet réel et runbook
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Un système de trading se livre avec son dossier de conception, ses contrats et ADR, ses exigences chiffrées et ses preuves traçables. Un critère d'acceptation est observable et reproductible ; une preuve est liée à une version de code, de configuration et de données. Le rejeu n'est déterministe que si toutes les entrées (ticks, carnets, référentiels, versions) sont figées. Le runbook se construit par symptôme, se teste par un tiers et se versionne ; cutover, migration et décommissionnement sont réversibles, avec un seul émetteur d'ordres par compte. Le TCO et l'exploitabilité font partie de la conception, pas de l'après-coup.
+
+## 3. La construction mentale
+
+![Cycle de vie d'un ordre et runbook](assets/diagrams/cycle-vie-ordre.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **10.1 Dossier de conception, contrats et décisions d'architecture**
+- **10.2 Critères d'acceptation, traçabilité et preuves**
+- **10.3 Rejeu déterministe et données de référence**
+- **10.4 Runbook, cutover et décommissionnement**
+- **10.5 Coût, exploitabilité et pièges du projet**
+- **Pièges fréquents du projet**
+
+## 4. Le mécanisme réel
+
+### 10.1 Dossier de conception, contrats et décisions d'architecture
+
+Le projet final relie toutes les briques : ingestion du market data, reconstruction du carnet, décision, contrôles pré-trade, envoi d'ordres, gestion des accusés et exécutions, stockage des ticks, supervision, sécurité et conformité. Le livrable n'est pas seulement du code : c'est un **système exploitable**, avec une architecture, des contrats, des preuves et des procédures. Le **dossier de conception** versionné décrit les venues, symboles, sessions, flux, schémas de messages, séquences, files, budgets de latence, limites de risque, dépendances, modes de défaillance et choix. Il inclut un schéma de topologie, les identités, les secrets (par référence), les environnements et les procédures de déploiement. Un ingénieur qui n'a pas participé au projet doit pouvoir comprendre et exploiter le système à sa lecture.
+
+Les **contrats** sont aussi explicites entre composants internes qu'avec la venue : schémas de messages avec version, unités (prix en ticks ou centimes, quantités entières, timestamps en nanosecondes avec domaine), contraintes (champs obligatoires, bornes, cardinalités), garanties de livraison (au plus une fois, au moins une fois, exactly-once avec idempotence), ordres de séquence, règles de compatibilité et exemples valides et invalides. Un contrat sans test de validation n'est pas un contrat. C'est souvent à l'interface entre le carnet, la décision et le risque que naissent les incohérences.
+
+Les **ADR** (*Architecture Decision Records*, décisions d'architecture) consignent le problème, les options, les critères, la décision, les conséquences et les conditions de révision : choix d'un bus de messages, d'un format binaire, d'un modèle de stockage, d'une topologie active/passive ou active/active, d'un mécanisme d'idempotence, d'une stratégie de partitionnement. Une décision réversible se reprend à faible coût ; une décision irréversible (format de données historique, protocole de session, modèle d'identité) mérite davantage de preuves. La revue d'architecture associe exploitation, sécurité et risque, pas seulement des développeurs.
+
+Les **exigences non fonctionnelles** sont chiffrées : budget de latence par étage, débit soutenu et en rafale, disponibilité attendue, RTO/RPO, rétention, capacité de stockage, nombre de symboles, limites de la venue, coût mensuel cible, niveau de sécurité, observabilité et maintenabilité. « Rapide », « fiable » ou « scalable » ne sont pas des exigences. Reliez chaque exigence à un test d'acceptation et à une preuve ; si une exigence n'est pas mesurable en recette, indiquez la méthode de mesure en production et le risque résiduel assumé.
+
+### 10.2 Critères d'acceptation, traçabilité et preuves
+
+Un **critère d'acceptation** est observable, reproductible et défini avant l'exécution : condition initiale, action, résultat attendu, tolérance, preuve. « Le carnet est correct » n'en est pas un ; « après un snapshot et le rejeu de 10 000 incréments avec 3 gaps injectés, le carnet reconstruit est identique au carnet de référence sur tous les niveaux et la séquence finale est 20 007 » en est un. Les tests couvrent chemins nominaux, erreurs, limites, pannes et transitions : démarrage à froid, warm-up, gap, reconnexion, doublon, timeout, rejet, exécution partielle, saturation, rotation de secret, rollback et rejeu.
+
+La **matrice de traçabilité** relie besoin, exigence, test, résultat, preuve et responsable. Une exigence sans test est un risque non couvert ; un test sans exigence peut être exploratoire mais ne prouve pas l'acceptation. Pour chaque preuve, indiquez emplacement, format, horodatage, version du code et de la configuration, et environnement. Un rapport sans version d'artefact ni jeu de données n'est pas une preuve exploitable.
+
+| Domaine | Preuve attendue | Tolérance exemple | Piège |
+| --- | --- | --- | --- |
+| Latence | histogrammes avec charge, `n`, fenêtre | p99 <= budget à charge cible | moyenne seule, charge fermée |
+| Intégrité carnet | replay + comparaison de référence | 0 écart sur séquences | ignorer les gaps injectés |
+| Risk | scénarios limites et rejets | 100 % des limites testées | cas nominal seulement |
+| Reconnexion | coupure + ordres en vol | 0 doublon, 0 ordre inconnu non résolu | ne pas tester l'accusé perdu |
+| Sécurité | scan, SBOM, signature, audit | 0 constat bloquant | preuve non liée à l'artefact |
+| Rollback | exercice chronométré | RTO respecté, réconciliation OK | procédure jamais exécutée |
+
+### 10.3 Rejeu déterministe et données de référence
+
+Le projet doit démontrer sa **rejouabilité** : à partir des ticks stockés, on doit pouvoir reconstruire un carnet et rejouer une décision dans les mêmes conditions. Un rejeu reproductible fige toutes les entrées : ticks avec timestamps de venue et de réception, carnets initiaux, **données de référence** (symboles, `tick_size`, `lot_size`, calendriers, limites), versions de schéma, code et artefacts, configuration, graine de génération, paramètres de stratégie, fuseau et domaine d'horloge. Rendez explicites ou éliminez les facteurs non déterministes : heure courante, aléatoire non seedé, cache partagé, ordre d'itération d'un dictionnaire ou d'une file concurrente.
+
+Organisez le rejeu en trois niveaux : **rejeu brut** (relire les événements, vérifier décodage et séquences), **rejeu de carnet** (reconstruire les carnets et comparer aux snapshots de référence), **rejeu de décision** (exécuter la stratégie et comparer les ordres émis, contrôles pré-trade inclus). Pour chaque niveau, définissez le critère de comparaison : égalité exacte des champs, tolérance sur les timestamps, ensemble des ordres ou métriques agrégées. Une comparaison qui ignore les timestamps peut manquer un changement de latence ; une égalité exacte des identifiants peut échouer à cause d'un compteur non réinitialisé. Le stockage préserve l'ordre et les versions (Parquet partitionné, colonnes typées, schéma compatible, provenance) ; les données historiques ne sont pas modifiées en place. Pour les données sensibles ou personnelles, appliquez minimisation, chiffrement et rétention, et anonymisez tout rejeu de production en environnement de développement.
+
+### 10.4 Runbook, cutover et décommissionnement
+
+Un **runbook** utile est organisé par **symptôme**, pas seulement par composant : pas de ticks, latence élevée, gap, session down, accusé manquant, position divergente, rejets en masse, kill switch actif, stockage saturé, alerte sécurité. Pour chaque symptôme, donnez signaux observables, questions de qualification, actions immédiates ordonnées, actions interdites, critères d'escalade, propriétaire, commandes paramétrées et preuves à collecter. Les commandes ne contiennent ni identifiants en dur ni secrets : les variables viennent de l'environnement ou d'un outil qui résout les identifiants via le coffre.
+
+Le diagnostic procède par élimination : cohérence temporelle et fraîcheur, connectivité et authentification, séquences et carnet, files et capacité, risque et limites, stockage. Ne redémarrez jamais un composant avant d'avoir conservé journaux et état, et vérifiez si le redémarrage peut réémettre des ordres ou perdre un carnet en cours de rattrapage. Incluez des **arbres de décision** simples : par exemple, si un gap est récupérable par snapshot en moins de `X` ms, resynchroniser et reprendre ; sinon geler la stratégie et escalader. Fixez `X` selon le risque et la volatilité, pas au hasard, et testez le runbook avec une personne qui n'a pas écrit le système : les ambiguïtés et connaissances tacites apparaissent immédiatement. Datez et versionnez-le ; un runbook périmé est dangereux.
+
+Une **migration** (nouvelle passerelle, nouveau format, nouveau stockage, nouvelle venue) se fait par étapes réversibles : préparer les deux chemins, exécuter en parallèle ou en ombre, comparer, basculer un périmètre limité, étendre, puis décommissionner. Le **cutover** prévoit fenêtre, gel des changements, communication, plan de retour arrière et réconciliation post-bascule. Si deux systèmes peuvent envoyer des ordres, un seul doit y être autorisé pour chaque compte à tout instant, avec un fencing vérifiable. La migration de données suit **expand/contract** : ajouter le nouveau schéma sans casser les lecteurs, écrire dans les deux formats pendant une période, migrer par lots avec reprise et contrôle de comptage, basculer la lecture, puis retirer l'ancien format après vérification. Le décommissionnement révoque les identifiants, archive ou supprime les données selon la rétention, et met à jour inventaire, runbooks, alertes et tests : un ancien système oublié avec une connexion active est une porte dérobée.
+
+### 10.5 Coût, exploitabilité et pièges du projet
+
+Le **TCO** (coût total de possession) dépasse la facture de calcul : stockage des ticks et des journaux, réplication, bande passante et multicast, licences, environnements de recette, observabilité, coffre et HSM, audits, astreinte et coût des incidents. Modélisez le coût unitaire (par gigaoctet ingéré, par million de messages, par symbole, par ordre) et vérifiez qu'il reste compatible avec la valeur de la stratégie. Une rétention trop longue sans compression ni archivage coûte plus que la valeur des données ; trop courte, elle empêche rejeu et conformité. La **capacité** se dimensionne avec les pics, les réplicas, les snapshots, les compactions, les rejeux et la marge d'exploitation ; n'oubliez pas les rafales (réindexation, rattrapage après panne, rejeu de plusieurs jours). Pour chaque composant, sachez quel est le premier goulot d'étranglement et quelle action le soulage : horizontal, vertical, archivage ou réduction de périmètre.
+
+L'**exploitabilité** se conçoit dès l'architecture : journaux structurés, métriques, traces, sondes de santé, commandes de diagnostic, sauvegarde et restauration, drainage, moyen de désactiver proprement un composant. Un système sans mode lecture seule ni moyen de geler une stratégie individuellement oblige à des arrêts brutaux. Un **Operational Readiness Review** avant mise en production vérifie : runbook testé, astreinte formée, alertes acquittées, accès contrôlés, sauvegardes restaurées, rollback exercé. Le go/no-go est une décision nommée, horodatée et documentée, fondée sur les preuves et les risques résiduels, pas sur une démonstration.
+
+### Pièges fréquents du projet
+
+- **Livrer seulement du code** : ni dossier de conception, ni contrats versionnés, ni runbook exécutable.
+- **Confondre démonstration et preuve** : un « ça marche » verbal sans version d'artefact ni données de test.
+- **Rejeu dépendant de l'heure courante, d'un fichier modifié à la main ou d'un ordre non déterministe**.
+- **Runbook jamais exécuté** par quelqu'un d'autre que son auteur, ou procédure de rollback non chronométrée.
+- **Cutover sans fencing** : deux systèmes autorisés à envoyer sur le même compte.
+- **Ancien système encore connecté** après décommissionnement, credentials non révoqués.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Assembler les briques du cours dans une plateforme de market data et de passerelle d'ordres.
+- Produire un dossier de conception, un runbook et des preuves d'acceptation.
+- Définir les critères de mise en production, de basculement et de rollback.
+- Réaliser l'atelier final : valider les preuves et rendre un verdict.
+
+**Mise en pratique guidée**
+
+- **10.2 Atelier : Valider les preuves finales** — vérifier les preuves minimales et rendre un verdict de mise en production.
+  - Étapes : Extension de l'atelier : preuves pondérées, hypothèses et coût · Post-mortem de projet et préparation de l'exploitation · Pièges fréquents du projet
+
+## 6. La vérification
+
+1. Quels éléments composer le dossier de conception ?
+2. Quelles preuves sont nécessaires avant la production ?
+3. Pourquoi le rejeu doit-il être reproductible ?
+4. Que doit contenir le runbook de reconnexion ?
+5. Pourquoi un verdict automatique ne suffit-il pas ?
+
+> **À retenir**
+> Le livrable d'une plateforme de trading est un **système prouvé et réversible** : architecture, contrats, runbook, preuves d'acceptation, sécurité et rollback. La mise en production est une décision humaine fondée sur des preuves, pas sur un feu vert automatique.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Assembler les briques du cours dans une plateforme de market data et de passerelle d'ordres.
@@ -251,3 +356,4 @@ La méthode attendue est moins « le script affiche PRET » que « voici la preu
 
 > **À retenir**
 > Le livrable d'une plateforme de trading est un **système prouvé et réversible** : architecture, contrats, runbook, preuves d'acceptation, sécurité et rollback. La mise en production est une décision humaine fondée sur des preuves, pas sur un feu vert automatique.
+<!-- DETAIL:FIN -->

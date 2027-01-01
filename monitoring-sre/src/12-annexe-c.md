@@ -1,5 +1,24 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les fonctionnalités, les prix et les versions évoluent : vérifiez toujours la documentation de la version déployée. - Google, *Site Reliability Engineering* : <https://sre.google/sre-book/table-of-contents/>
+- Google, *The Site Reliability Workbook* : <https://sre.google/workbook/table-of-contents/>
+- Google, *Building Secure and Reliable Systems* : <https://sre.google/books/building-secure-and-reliable-systems/>
+- NIST, *Guide to Cloud Computing Security and Privacy* : <https://csrc.nist.gov/pubs/sp/800/144/final>
+- FinOps Foundation, *FinOps Framework* : <https://www.finops.org/framework/>
+
+## Parcours du chapitre
+
+- C.1 SRE et fiabilité
+- C.2 Métriques, Prometheus et OpenTelemetry
+- C.3 Logs, traces, profils et visualisation
+- C.4 Outils du marché
+- C.5 Sécurité, conformité et coût
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les sources ci-dessous sont les documentations officielles et ouvrages de référence à privilégier. Les fonctionnalités, les prix et les versions évoluent : vérifiez toujours la documentation de la version déployée.
 
 ## C.1 SRE et fiabilité
@@ -59,3 +78,4 @@ Les sources ci-dessous sont les documentations officielles et ouvrages de réfé
 - CIS, *Controls* : <https://www.cisecurity.org/controls>
 - OpenTelemetry, *Security* et bonnes pratiques des collecteurs : <https://opentelemetry.io/docs/security/>
 - Grafana, *Manage metrics cost and cardinality* : <https://grafana.com/docs/grafana-cloud/billing-and-usage/>
+<!-- DETAIL:FIN -->

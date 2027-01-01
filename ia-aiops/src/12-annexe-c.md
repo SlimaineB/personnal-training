@@ -1,5 +1,25 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les sources primaires (référentiels, articles fondateurs, documentations officielles) priment sur les tutoriels et les articles de blog, souvent simplifiés ou datés. Vérifiez la version et la date de chaque source, ainsi que l'état du droit applicable avant toute décision. - **OWASP** : *Top 10 for LLM Applications 2025* (`genai.owasp.org/llm-top-10/`) et *Top 10 for Agentic Applications 2026* (publié en décembre 2025) ; OWASP ASVS, Cheat Sheet Series et guides sur les agents, les serveurs MCP et le *least agency*.
+- **MITRE ATLAS** (`atlas.mitre.org`) : matrice des techniques adversariales contre les systèmes d'IA, avec études de cas et contre-mesures ; à relier à MITRE ATT&CK pour l'infrastructure.
+- **NIST** : *AI Risk Management Framework (AI RMF 1.0)*, NIST AI 100-1, et *Generative AI Profile*, NIST AI 600-1 ; NIST SP 800-61 pour la réponse à incident (révision en vigueur) ; NIST SP 800-207 (zéro confiance).
+- **ISO/IEC** : ISO/IEC 42001:2023 (système de management de l'IA), ISO/IEC 23894:2023 (gestion des risques IA), ISO/IEC 27001 pour la sécurité de l'information. Les textes sont payants ; les guides d'utilisation publics aident à s'orienter.
+- **Union européenne** : règlement (UE) 2024/1689, dit **AI Act**, et actes d'exécution ; **AI Omnibus** et textes modificatifs publiés ou en cours d'adoption : vérifier le statut exact et le calendrier d'application en vigueur. **RGPD** (règlement (UE) 2016/679), lignes directrices de l'EDPB (dont l'avis sur les modèles d'IA et les recommandations aux utiliser avec prudence) et recommandations de la CNIL sur l'IA.
+- **Collèges professionnels** : guides de l'ANSSI sur l'IA et la sécurité, publications ENISA sur la sécurité de l'IA, recommandations sectorielles (santé, finance) selon le contexte.
+
+## Parcours du chapitre
+
+- Cadres de sécurité, risques et conformité
+- SRE, observabilité, MLOps et FinOps
+- LLM, RAG, agents et évaluation
+- Sécurité des LLM, vie privée et prompt injection
+- Outils du cours et laboratoires
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les sources primaires (référentiels, articles fondateurs, documentations officielles) priment sur les tutoriels et les articles de blog, souvent simplifiés ou datés. Vérifiez la version et la date de chaque source, ainsi que l'état du droit applicable avant toute décision.
 
 ## Cadres de sécurité, risques et conformité
@@ -46,3 +66,4 @@ Les sources primaires (référentiels, articles fondateurs, documentations offic
 - **Standards et protocoles** : OpenTelemetry (OTLP, W3C Trace Context), HTTP/JSON (RFC 9110, RFC 8259), MCP (*Model Context Protocol*, spécification et guide de sécurité), OAuth 2.1/OpenID Connect pour les identités non humaines à examiner selon le fournisseur.
 - **Conteneurs et systèmes** : documentation Kubernetes (RBAC, NetworkPolicy, Pod Security), documentation Linux (`systemd`, `cgroups`, `nftables`) pour relier les contrôles applicatifs aux contrôles d'exploitation.
 - **Cours liés dans ce dépôt** : module IA du parcours **DevSecOps** (OWASP, agents, MCP, AI-BOM, cadre réglementaire), **Linux & réseau en pratique** (réseau, TLS, journalisation, audit), **CPU & HFT** et **Mémoire Linux & cgroups** (performance, isolation, dimensionnement des charges d'inférence).
+<!-- DETAIL:FIN -->

@@ -1,5 +1,124 @@
 # Module 8 : Sécurité, isolation et durcissement
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+La sécurité d'un système de trading est un château fort : des zones (réseau public, DMZ, zone d'exécution, management), des portes contrôlées et une règle, **le moindre privilège**. Le kernel bypass augmente le risque, car une application qui pilote la NIC contourne les garde-fous du noyau.
+
+- **Qui peut approcher les actifs** (ordres, clés, positions, journaux) et par où : réseau, fichier, mémoire, périphérique, humain ?
+- **Quels contrôles** : mTLS, filtrage VLAN, IOMMU, seccomp, LSM, secrets dans un coffre, kill switch indépendant.
+- **Que se passe-t-il si un contrôle tombe ?** Refus (*fail-closed*) pour les ordres, mode dégradé documenté pour le reste.
+
+![Zones, frontières et contrôles : extérieur, DMZ, zone d'exécution et plan de management séparé](assets/11-securite.svg)
+
+## 3. La construction mentale
+
+![Zones, frontières et contrôles de sécurité](assets/diagrams/securite.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 Modèle de menace et frontières de confiance**
+- **8.2 Isolation en profondeur : du matériel à l'application**
+- **8.3 Segmentation réseau, secrets et journalisation**
+- **8.4 Chaîne d'approvisionnement, DDoS, kill switch et audit**
+
+## 4. Le mécanisme réel
+
+### 8.1 Modèle de menace et frontières de confiance
+
+La sécurité d'un système de trading ne se résume pas à un pare-feu. Le modèle de menace inclut l'accès physique à la baie, le vol de secrets, l'altération du code, l'injection d'ordres, la fuite de market data, le déni de service, l'erreur de configuration et l'insider. Un modèle utile part des **actifs** et des **flux**, pas des outils. Les actifs sont l'intégrité des ordres et des positions, les limites de risque, les données de marché, les credentials et clés de session, le code et la configuration, les journaux d'audit, la disponibilité du service et la réputation réglementaire. Les acteurs sont l'attaquant externe, l'insider malveillant ou négligent, la chaîne d'approvisionnement et les défaillances de processus. Le risque se lit comme probabilité × impact, avec une tolérance explicite par actif. L'objectif est de réduire le risque **sans créer un chemin critique plus lent ou plus fragile**.
+
+| Actif | Menace principale | Impact | Contrôle prioritaire |
+|---|---|---|---|
+| Ordres et positions | Injection, altération, rejeu | Perte financière, conformité | Authentification, intégrité, limites, kill switch |
+| Market data | Écoute, altération, spam, perte | Décision erronée, arrêt | Réseau dédié ou mTLS, validation, gaps, débit |
+| Credentials et clés | Vol, fuite dans logs ou dépôt | Compromission de session | Coffre, rotation, portée minimale, hors environnement |
+| Code et configuration | Altération de build, dépendance piégée | Exécution arbitraire | Build reproductible, signatures, revue, SBOM |
+| Journal d'audit | Effacement, altération, fuite | Non-conformité, perte de preuve | Append-only, horodatage, accès restreint |
+| Disponibilité | DDoS, saturation, boucle | Perte d'opportunité, incident | Bornes, backpressure, mode dégradé, redondance |
+
+Les **frontières de confiance** doivent apparaître sur le schéma : Internet ou réseau de l'exchange vers la bordure, bordure vers le réseau de données, réseau de données vers le serveur, serveur vers la NIC ou le périphérique virtualisé, serveur vers le plan de management, et pipeline de build vers la production. Chaque franchissement doit avoir un contrôle identifié : filtrage, authentification, chiffrement, journalisation, ou absence physique de route. La méthode **STRIDE** (*Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege*, usurpation, altération, répudiation, divulgation, déni de service, élévation de privilèges) aide à couvrir les catégories, mais elle ne remplace pas l'analyse des chemins réels et des modes de défaillance. Un actif sans menace identifiée est souvent un actif oublié.
+
+### 8.2 Isolation en profondeur : du matériel à l'application
+
+L'isolation commence au matériel et descend jusqu'au processus. Au niveau **physique**, baie fermée, accès journalisé, réseau de management séparé et équipements sans Internet non maîtrisé réduisent la surface. Au niveau **CPU et mémoire**, isolation des cœurs (`isolcpus`, `nohz_full`), cohérence NUMA, hugepages et `mlock` protègent la performance et limitent les fuites de pages, sans remplacer une isolation de sécurité. L'**IOMMU** (*Input-Output Memory Management Unit*) protège la mémoire des accès DMA d'un périphérique compromis ou mal configuré ; sans lui, un pilote ou un périphérique VFIO peut lire et écrire la mémoire de l'hôte. Le **VFIO** (*Virtual Function I/O*) expose un périphérique à l'espace utilisateur ou à une VM avec cette traduction ; groupes IOMMU et ACS conditionnent la granularité.
+
+| Niveau | Mécanismes | Ce qui est protégé | Piège fréquent |
+|---|---|---|---|
+| Physique | Baie, accès, alimentation, console | Vol, coupure, altération | Console partagée sans traçabilité |
+| CPU / mémoire | Isolation, NUMA, `mlock`, hugepages | Bruit, fuite de pages, performance | SMT non maîtrisé, pages non verrouillées |
+| Périphérique | IOMMU, VFIO, groupes, ACS | DMA arbitraire, accès NIC | IOMMU désactivé pour gagner des µs |
+| Noyau | Namespaces, cgroups v2, capabilities, seccomp, LSM | Élévation, accès aux ressources | Profil trop large ou non testé |
+| Réseau | Netns, VRF, VLAN, ACL, eBPF cgroup | Mouvement latéral, fuite | Management sur le même VLAN |
+| Application | Utilisateur dédié, allowlist, validation, limites | Injection, crash, abus | Secrets en variable d'environnement |
+
+Pour un composant en **kernel bypass**, l'isolation doit être repensée. DPDK accède souvent aux périphériques via VFIO, aux hugepages et à des opérations privilégiées ; AF_XDP charge des programmes eBPF et ouvre des sockets spécifiques. Un processus **root** qui contourne la pile noyau contourne aussi une partie des contrôles réseau traditionnels (netfilter, iptables, certaines ACL locales). Compensez par un filtrage au niveau du switch ou du VF, un network namespace dédié, des **capabilities** minimales (`CAP_NET_RAW`, `CAP_BPF`, parfois `CAP_SYS_ADMIN` seulement si indispensable), un profil **seccomp** autorisant uniquement les appels système nécessaires et un **LSM** (*Linux Security Module* : AppArmor ou SELinux). Si le fournisseur ou le pilote impose root, isolez le composant sur une machine ou une VM dédiée et documentez l'exception comme risque résiduel.
+
+Le **moindre privilège** se vérifie par les capacités effectives et les appels système, pas par le fichier de service. Un service systemd se durcit avec `User=`, `NoNewPrivileges=yes`, `PrivateTmp=yes`, `ProtectSystem=strict`, `ProtectHome=yes`, `RestrictAddressFamilies=`, `SystemCallFilter=`, `MemoryDenyWriteExecute=` et `CapabilityBoundingSet=`. Testez ensuite démarrage, pilotes, hugepages, timestamping et latence : une politique qui casse le chemin chaud ne sera pas maintenue. Pour les conteneurs, évitez `--privileged`, `hostPID`, `hostNetwork` non nécessaires et les montages sensibles. Vérifiez l'état réel avec `getpcaps`, `systemd-analyze security`, `ss -lntp` ou `dmesg | grep -i iommu` plutôt que le fichier de déploiement.
+
+### 8.3 Segmentation réseau, secrets et journalisation
+
+Le plan de **données** (market data, ordres, PTP) et le plan de **management** (SSH, métriques, journaux, déploiement) doivent être séparés physiquement ou par VLAN/VRF avec filtrage. Le management ne doit pas être joignable depuis le plan de données, sauf flux explicitement autorisés et journalisés. Le plan de données applique un **deny par défaut** : seuls les couples source/destination/port nécessaires sont ouverts, et le trafic sortant est filtré lui aussi pour qu'un serveur compromis ne puisse pas exfiltrer vers Internet. Pour les flux critiques, préférez des ACL stateless sur switch ou des filtres matériels aux règles dynamiques d'un hôte qui pourraient être modifiées par une compromission locale. La segmentation ne doit pas créer de dépendance critique : un annuaire ou un contrôleur d'accès placé sur le chemin de données est à la fois un point de panne et une cible. Vérifiez aussi la **fuite de métadonnées** : DNS, NTP, mises à jour automatiques, télémétrie ou journaux de connexion peuvent révéler l'activité.
+
+| Zone | Contenu | Accès autorisé | Contrôle |
+|---|---|---|---|
+| Management | SSH, Ansible, collecte, sauvegardes | Bastion, comptes nominatifs | MFA, journalisation, VLAN dédié |
+| Ingestion marché | Multicast ou unicast exchange | Flux exchange uniquement | ACL, IGMP/SSM, débit, capture déclenchée |
+| Sortie ordres | Sessions FIX/TCP vers exchange | Destinations et ports précis | mTLS ou lien dédié, limites, kill switch |
+| Temps | Grandmaster et switches PTP | Équipements PTP | Domaine PTP, ACL, surveillance offset |
+| Build / artefacts | Registry, dépôt, CI | Production en pull-only | Signature, scan, RBAC |
+| Hors bande | Console, alimentation | Astreinte | Accès physique et journal |
+
+Les **secrets** (clés privées, mots de passe de session, jetons d'API) doivent être générés par un générateur cryptographique, stockés dans un coffre ou un KMS, distribués avec une portée minimale et une durée courte, puis lus au démarrage ou à la rotation. Jamais dans un dépôt, une image de conteneur, une variable d'environnement lisible par tous, un fichier en clair ou un argument de ligne de commande visible dans `ps`. Le processus garde le secret en mémoire verrouillée (`mlock`), désactive les core dumps et l'efface après usage. La rotation doit être testée : un secret expiré doit produire une alerte claire et une procédure de renouvellement, pas une panne silencieuse. Les sessions **FIX/TCP** doivent être authentifiées, protégées contre le rejeu et, si le réseau n'est pas physiquement dédié, chiffrées. **mTLS** (*mutual TLS*, TLS mutuel) apporte authentification mutuelle et intégrité, mais ajoute un handshake, de la CPU et une gestion de certificats : mesurez son coût et réutilisez les sessions. Un **rejeu** se prévient par des numéros de séquence ou des identifiants uniques et une fenêtre de validité.
+
+Les **journaux d'audit** doivent être **asynchrones** sur le chemin critique : l'application écrit dans un buffer borné ou un ring buffer local, un collecteur fiable exporte vers un stockage append-only ou WORM (*Write Once Read Many*). Si le buffer est plein, choisissez explicitement entre bloquer (sécurité forte, latence impactée) et abandonner l'événement (latence préservée, preuve incomplète) ; cette décision doit être documentée par type d'événement. Un journal d'audit contient l'horodatage synchronisé, l'identité, l'action, la cible, le résultat et un identifiant de corrélation, et il est protégé en lecture comme en écriture. Les journaux peuvent contenir des ordres et des données sensibles : chiffrez-les au repos, limitez les rôles autorisés, fixez la rétention et journalisez les accès.
+
+### 8.4 Chaîne d'approvisionnement, DDoS, kill switch et audit
+
+La **chaîne d'approvisionnement** inclut dépendances logicielles, images de conteneurs, pilotes, firmwares NIC/BIOS, switches et outils de build. Épinglez versions et empreintes, générez un **SBOM** (*Software Bill of Materials*, inventaire des composants), scannez les vulnérabilités, signez les artefacts et vérifiez les signatures avant déploiement, construisez de façon reproductible et isolez le CI pour qu'une proposition non revue n'accède pas aux secrets de production. Un pilote ou firmware ancien est un risque de sécurité ; un firmware récent mais non testé est un risque de régression. Combinez veille, tests en préproduction, fenêtre de déploiement et rollback. Le **DDoS** peut viser le débit, les ressources (connexions, CPU, mémoire) ou l'application (messages malformés, boucles d'ordres, market data corrompue) : défendez par le filtrage amont, les limites de débit et de rafale, la validation stricte des longueurs et des champs, les files bornées avec backpressure, les timeouts, les quotas et la dégradation contrôlée. Un flux de market data saturé ne doit pas affamer le flux d'ordres : séparez queues, cœurs et budgets.
+
+Le **kill switch** doit pouvoir être déclenché par une personne autorisée ou automatiquement sur seuil, être indépendant du composant en cause, être testé régulièrement, et son déclenchement être journalisé et réversible selon une procédure claire. La réponse à incident suit un cycle : détecter, qualifier (sévérité, périmètre, impact), contenir (kill switch, isolation, révocation de secret), préserver les preuves, éradiquer, rétablir, puis tirer les leçons dans un post-mortem sans blâme. Une procédure qui dépend d'un outil indisponible pendant l'incident doit être doublée d'un plan hors bande. Les exercices de tabletop et les simulations de perte de secret ou de compromission valent mieux qu'une politique non testée.
+
+L'atelier du module 8 audite une configuration fictive : application en root, IOMMU désactivé, seccomp absent, réseau dédié mais mTLS désactivé, secrets en variable d'environnement, journal d'audit activé mais synchrone, dépendances non épinglées et kill switch jamais testé. Le script produit sept constats triés par sévérité, les plus graves étant root, IOMMU, secrets et kill switch. Un contrôle sans test ni preuve est une déclaration d'intention : pour chacun, définissez le mécanisme, la menace couverte, le coût en latence, la méthode de test et la preuve conservée. Les pièges transverses sont de durcir sans mesurer (un profil seccomp peut provoquer un repli silencieux ou un crash différé), de donner root par facilité, de désactiver IOMMU sans analyse, de confondre isolation et performance (épingler IRQ et application sur le même cœur crée une famine), de trop journaliser sur le chemin chaud, et de croire le fichier de déploiement plutôt que l'état effectif. Chaque contrôle doit avoir un propriétaire et une revue périodique, sinon une exception temporaire devient permanente.
+
+> **À retenir** : La sécurité à faible latence est une isolation par couches avec un chemin de contrôle testé. Moindre privilège, sessions authentifiées, secrets dans un coffre et tournants, journalisation asynchrone et kill switch indépendant sont des exigences, pas des options. Le kernel bypass ne dispense ni d'IOMMU, ni de segmentation, ni de preuves : mesurez le coût de chaque contrôle et gardez l'exploitation hors du chemin critique.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Construire un modèle de menace pour un chemin de trading à faible latence.
+- Isoler les composants sans ajouter de sauts inutiles : namespaces, capabilities, seccomp, IOMMU, réseaux dédiés.
+- Protéger les sessions, les secrets, les journaux et la chaîne de build.
+- Réaliser l'atelier : auditer une configuration et produire un plan de remédiation.
+
+**Mise en pratique guidée**
+
+- **8.2 Atelier : Auditer une configuration** — détecter les écarts majeurs et proposer une remédiation priorisée.
+  - Étapes : Plan de remédiation en trois vagues · Vérification après durcissement
+
+## 6. La vérification
+
+1. Pourquoi un bypass kernel peut-il affaiblir la sécurité ?
+2. Quels contrôles remplacent un firewall stateful sur le chemin critique ?
+3. Comment protéger les secrets sans les mettre dans l'environnement ?
+4. Pourquoi le kill switch doit-il être testé et indépendant ?
+5. Quels risques crée une dépendance non épinglée ?
+6. Quelles frontières de confiance devez-vous identifier sur un schéma de trading ?
+7. Pourquoi un processus DPDK root contourne-t-il une partie des contrôles réseau et comment compensez-vous ?
+8. Comment concilier audit asynchrone et preuve d'intégrité en cas de crash ?
+9. Quels tests prouvent qu'un kill switch est réellement indépendant de l'application ?
+10. Quels éléments d'un SBOM et d'un build reproductible réduisent le risque de chaîne d'approvisionnement ?
+
+> **À retenir**
+> La sécurité à faible latence est une **isolation par couches** avec un chemin de contrôle testé. Moindre privilège, sessions authentifiées, secrets protégés, journalisation asynchrone et kill switch sont des exigences, pas des options.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Construire un modèle de menace pour un chemin de trading à faible latence.
@@ -341,3 +460,4 @@ Après l'atelier, transformez chaque constat en action : responsable, échéance
 
 > **À retenir**
 > La sécurité à faible latence est une **isolation par couches** avec un chemin de contrôle testé. Moindre privilège, sessions authentifiées, secrets protégés, journalisation asynchrone et kill switch sont des exigences, pas des options.
+<!-- DETAIL:FIN -->

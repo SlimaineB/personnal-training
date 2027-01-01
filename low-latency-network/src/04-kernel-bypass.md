@@ -1,5 +1,118 @@
 # Module 4 : Kernel bypass et frameworks
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+Le noyau est un excellent chef d'orchestre : il route, filtre, protège, garantit TCP et fournit des outils de diagnostic. Mais chaque paquet y subit des interruptions, des copies et des réveils. Le **kernel bypass** consiste à confier les paquets critiques à votre application, qui pilote directement la carte réseau.
+
+- **Ce qu'on gagne** : moins d'interruptions, moins de copies, moins de changements de contexte, donc une latence plus basse et plus régulière.
+- **Ce qu'on perd** : routage, pare-feu, TCP prêt à l'emploi, `tcpdump` et compteurs habituels, une partie de l'isolation.
+- **Les familles** : **AF_XDP** garde un pied dans le noyau via des rings partagés ; **DPDK** pilote tout en espace utilisateur ; **RDMA** écrit directement dans la mémoire d'une autre machine ; **Onload** imite les sockets ; **eBPF/XDP** filtre très tôt dans le chemin.
+
+![Chemin kernel et kernel bypass : ce qui disparaît du chemin critique et ce qui reste à votre charge](assets/04-kernel-vs-bypass.svg)
+
+## 3. La construction mentale
+
+![Chemin du noyau et kernel bypass](assets/diagrams/chemin-bypass.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Ce que l'on gagne et ce que l'on perd**
+- **4.2 Les grandes familles, de AF_XDP à Onload**
+- **4.3 Mémoire, hugepages, NUMA et premier contact**
+- **4.4 Capacité, dimensionnement et profils**
+- **4.5 Pièges fréquents et validation**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:kernel-bypass -->
+
+### 4.1 Ce que l'on gagne et ce que l'on perd
+
+Le **kernel bypass** consiste à traiter les paquets dans une application ou un pilote en espace utilisateur, sans traverser la pile réseau du noyau. Le motif est clair : supprimer les interruptions, les copies mémoire, les changements de contexte et les réveils qui dominent le p99. Dans le même mouvement, on perd les services du noyau : routage, pare-feu, pile TCP, API de sockets, outils de diagnostic et une partie de l'isolation. C'est un choix d'architecture, pas un réglage de performance. Un bypass mal isolé peut contourner des politiques de sécurité et rendre l'observation difficile.
+
+Le **poll mode** est le mécanisme central : au lieu d'attendre une interruption, un cœur demande en boucle si un descripteur est prêt. La latence de réveil disparaît, mais un cœur est dédié et consomme en permanence, même sans trafic. La capacité se raisonne en cycles par paquet, en nombre de cœurs et en taille de lots. Le **batch** (traiter plusieurs paquets à la fois) amortit les coûts de boucle et de cache, mais un lot trop grand ajoute de la latence au premier paquet arrivé. La **backpressure** (contre-pression) est la politique qui dit quoi faire quand le consommateur ne suit plus : ralentir le producteur, jeter des paquets de façon contrôlée, ou laisser la file grandir. Un bypass sans politique de perte explicite peut échouer silencieusement.
+
+Le vocabulaire minimal pour lire la suite : **DPDK** (Data Plane Development Kit) est une bibliothèque de pilotes poll-mode et de gestion mémoire en espace utilisateur ; **AF_XDP** est un socket du noyau qui expose des rings de paquets à l'utilisateur ; **XDP** (eXpress Data Path) est un point d'exécution eBPF très tôt dans la réception ; **RDMA** (Remote Direct Memory Access) permet d'accéder à la mémoire d'une autre machine via la carte réseau, avec **RoCE** (RDMA over Converged Ethernet) comme variante sur Ethernet ; **Onload** accélère TCP en espace utilisateur tout en gardant l'API socket ; **io_uring** est une file de soumission et de complétion asynchrone pour les entrées-sorties, mais ce n'est pas un contournement de la pile TCP.
+
+### 4.2 Les grandes familles, de AF_XDP à Onload
+
+**AF_XDP** expose quatre rings : RX et TX pour les paquets, FILL pour les buffers fournis au noyau et COMPLETION pour les buffers rendus. L'utilisateur enregistre une zone mémoire appelée **UMEM**, découpée en trames de 2 ou 4 Ko, attache un programme XDP qui redirige les paquets vers la socket via `XDP_REDIRECT`, puis interroge les rings. En mode **zero-copy**, la NIC écrit directement dans l'UMEM par DMA ; en mode **copy**, le noyau copie depuis `sk_buff`, ce qui reste souvent plus rapide qu'un socket classique mais conserve une partie du coût. Vérifiez le mode réellement actif, car un repli silencieux en mode copie change la latence. AF_XDP ne fournit pas TCP : l'application gère le protocole ou s'en tient à UDP/IP brut, et un chemin `XDP_PASS` peut conserver l'accès au noyau pour le contrôle et le management.
+
+**DPDK** fournit des pilotes poll-mode (PMD), un environnement d'abstraction EAL pour les cœurs, la mémoire et le PCI, des **mempools** de tampons `mbuf`, des fonctions de réception et d'émission par lots (`rx_burst`/`tx_burst`), des règles `rte_flow` et un chemin d'exception pour le management. Il donne un très haut débit par cœur mais l'application doit tout prendre en charge : analyse des en-têtes, buffers, ordonnancement, télémétrie et cycle de vie. Certains pilotes sont dits *bifurcated* : le contrôle reste dans le noyau avec des contraintes de version de pilote et de firmware. Prévoyez la montée en compétence et l'outillage avant de choisir DPDK.
+
+**RDMA/RoCE** repose sur les *verbs* : paires de files (**QP**, Queue Pair) et files de complétion (**CQ**, Completion Queue). L'application enregistre des régions mémoire (**MR**, Memory Region) et une clé d'accès (`rkey`), puis poste des opérations `SEND`, `RECV`, `WRITE` ou `READ` ; les opérations *one-sided* comme `READ` et `WRITE` n'utilisent pas le processeur de la cible. La latence est très faible et le CPU libéré, mais le réseau doit être configuré avec soin : **PFC** (Priority Flow Control) pour éviter les pertes, **ECN** et **DCQCN** pour la congestion, MTU et isolation des QP. Un RoCEv2 sans perte ou avec une congestion mal réglée peut geler un lien par boucle de PFC. InfiniBand est plus déterministe mais impose son écosystème.
+
+**Onload** accélère TCP sur les NIC Solarflare/XtremeScale via une bibliothèque qui intercepte l'API socket (`LD_PRELOAD` ou liaison directe), avec des chemins partagés et un repli vers le noyau. L'application garde TCP, les sockets et une grande partie de l'outillage ; le gain vient du chemin utilisateur et de l'affinité. Le coût est une dépendance matérielle, une licence, des versions de noyau à suivre et une observabilité spécifique (`onload_stackdump`, compteurs dédiés). C'est souvent le compromis le moins invasif quand l'application est déjà en sockets et que la latence TCP doit baisser.
+
+**eBPF/XDP** attache un programme vérifié tôt dans la réception (mode pilote, générique ou déchargé dans la carte) et décide `XDP_PASS`, `XDP_DROP`, `XDP_TX`, `XDP_REDIRECT` (vers un autre port, une `cpumap` ou une socket AF_XDP) ou `XDP_ABORTED`. Le mode générique copie davantage et arrive plus tard que le mode pilote. XDP ne remplace pas une pile TCP complète : c'est un outil de filtrage, de politique, d'équilibrage et d'observabilité à coût très bas. Le vérificateur, les limites d'instructions, l'absence de nombres flottants et la gestion des *maps* imposent une discipline de développement. Enfin, **io_uring** réduit les coûts d'appels système et de copies avec des files partagées et des opérations `SEND`/`RECV`/`SEND_ZC`, mais TCP et UDP restent dans le noyau avec les mêmes files et la même congestion. Un `SQPOLL` mal configuré consomme un cœur et peut ajouter de la latence de réveil.
+
+### 4.3 Mémoire, hugepages, NUMA et premier contact
+
+Le chemin poll-mode est très sensible aux défauts de page, à la TLB et à la localité mémoire. Les **hugepages** sont des pages de 2 Mo ou 1 Go au lieu des pages usuelles de 4 Ko. L'ordre de grandeur est frappant : 512 entrées de TLB couvrent 2 Mo avec des pages de 4 Ko, mais 1 Go avec des pages de 2 Mo, et 512 Go avec des pages de 1 Go. Un pool de plusieurs centaines de mégaoctets en pages de 4 Ko provoque des milliers de parcours de tables de pages ; en hugepages, ces coûts disparaissent presque.
+
+La réservation se fait idéalement au démarrage, par exemple avec les paramètres noyau `default_hugepagesz=1G hugepagesz=1G hugepages=8`, ou après démarrage via `vm.nr_hugepages` pour les pages de 2 Mo. Réserver après coup fonctionne si la mémoire est peu fragmentée ; sinon `HugePages_Free` reste bas et l'allocation échoue. Vérifiez `/proc/meminfo` (`HugePages_Total`, `HugePages_Free`, `HugePages_Resv`) et `/sys/kernel/mm/hugepages/`. Un montage `hugetlbfs` avec des permissions correctes est nécessaire. DPDK accepte `--socket-mem` et `--huge-dir` ; `--huge-unlink` accélère le redémarrage mais empêche le partage entre processus.
+
+Le **mempool** doit être dimensionné par file : additionnez les descripteurs des rings RX et TX, les lots en cours, les buffers applicatifs en vol et les caches par cœur. Quatre files avec 2 048 descripteurs représentent déjà 8 192 mbufs ; ajoutez par exemple 4 × 4 096 buffers en vol et vous dépassez 30 000 mbufs, soit environ 60 Mo à 2 Ko hors en-têtes. Les buffers doivent être préalloués et recyclés, jamais alloués dans le chemin chaud. Côté processeur, l'isolation (`isolcpus`, `nohz_full`, `rcu_nocbs`) évite que l'ordonnanceur, les timers ou les interruptions perturbent le polling ; l'affinité et la localité NUMA entre NIC, cœurs et mémoire restent aussi critiques qu'au chapitre 2.
+
+```text
+NIC -> DMA -> ring RX -> poll (cœur isolé) -> lot -> décision -> ring TX -> DMA -> NIC
+                 ^                                   |
+                 +---- buffers préalloués (mempool) ----+
+```
+
+### 4.4 Capacité, dimensionnement et profils
+
+La capacité d'un chemin bypass se calcule rarement à partir du seul débit brut. Il faut des **cycles par paquet** (parfois appelés cycles/pkt), la fréquence du cœur, la taille des lots et le taux d'utilisation que l'on accepte. Un cœur à 3 GHz qui traite un paquet en 100 cycles peut théoriquement en traiter 30 millions par seconde, soit 120 Gbit/s pour des paquets de 64 octets, en supposant aucun autre coût, aucune contention mémoire et un lot parfait. En pratique, les accès mémoire, les défauts de cache, les écritures PCIe et les files d'attente réduisent fortement ce chiffre. Mesurez la capacité par profil : paquets de 64 octets, tailles réalistes de messages, lots de 1, 8, 32, 64.
+
+Le **dimensionnement** doit couvrir trois régimes : la charge nominale avec marge, la rafale (burst) qui remplit temporairement les rings, et la saturation avec politique de rejet. Pour chaque régime, vérifiez le p99, les drops, l'occupation des rings et le CPU par cœur. Un système qui tient le débit mais dont un cœur sature dès la rafale n'a pas de capacité sûre. Un système qui jette proprement les paquets au-delà d'un seuil et le journalise est souvent préférable à un système qui s'effondre silencieusement.
+
+```bash
+cat /proc/meminfo | grep -i huge
+numactl -H
+ethtool -l eth0
+```
+
+Les compromis à documenter avant d'adopter un bypass sont : le gain mesuré, la complexité de build et de déploiement, le support des pilotes et firmwares, l'observabilité (compteurs, captures), la sécurité (IOMMU, privilèges, root), les compétences nécessaires, le coût matériel et la capacité de retour arrière. Un bypass qui gagne 20 µs mais empêche de diagnostiquer une panne ou de patcher un pilote n'est pas un bon investissement. Un bon dossier prévoit les compteurs applicatifs, les métriques de ring et de drops, un chemin de management sur le noyau, et un **plan de repli** testé, par exemple un retour à la pile kernel ou à une NIC secondaire.
+
+### 4.5 Pièges fréquents et validation
+
+Le piège numéro un est de croire que DPDK ou AF_XDP est « automatiquement plus rapide ». Sans hugepages montées, sans placement NUMA, avec un ring trop petit ou un CPU sur un mauvais nœud, on obtient un système rapide en moyenne et aveugle en cas d'incident. Le deuxième piège est de croire au mode zero-copy sans vérifier le mode réellement actif : un repli silencieux en copie ou en mode générique change à la fois la latence et la consommation CPU. Le troisième est d'oublier le **cycle de vie** : buffers non libérés, memory leaks dans un mempool, descripteurs non rendus, logs dans le chemin chaud.
+
+Un autre piège est de traiter le bypass comme une optimisation locale alors qu'il change l'architecture. Les paquets qui ne passent plus par le noyau échappent au pare-feu, aux règles de routage, à la comptabilité réseau et à une partie des sondes. Il faut donc compenser : filtrage au niveau du switch ou de la machine virtuelle, compteurs applicatifs, télémétrie dédiée, chemins de management séparés. Enfin, les versions de pilote, de firmware et de bibliothèque font partie de la définition du système : un `rte_flow` qui fonctionne avec une version échoue silencieusement avec une autre.
+
+> **À retenir** : Le kernel bypass échange des interruptions et des copies contre la perte des services du noyau. Choisissez la famille selon le besoin réel : AF_XDP pour rester intégré, DPDK pour la performance extrême, RDMA pour la mémoire distante, Onload pour accélérer TCP sans réécrire l'application, XDP pour filtrer tôt. Poll mode, hugepages, NUMA et mempool sont indissociables, et un bypass sans observabilité, isolation et retour arrière n'est pas prêt pour la production.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre les coûts du chemin kernel et les modèles de contournement : polling, AF_XDP, DPDK, RDMA, Onload, io_uring.
+- Choisir un framework selon la latence, le débit, la sécurité, l'observabilité et les compétences de l'équipe.
+- Dimensionner les cœurs, la mémoire hugepages et les queues d'un chemin poll-mode.
+- Réaliser le TP 4 : comparer la capacité de plusieurs profils kernel/bypass.
+
+**Mise en pratique guidée**
+
+- **4.2 TP 4 : Comparer des profils de capacité** — calculer la capacité et le nombre de cœurs nécessaires pour un trafic cible selon trois profils.
+
+## 6. La vérification
+
+1. Quels services du kernel perd-on avec un bypass complet ?
+2. Quelle différence entre AF_XDP, DPDK et RDMA ?
+3. Pourquoi le poll-mode consomme-t-il du CPU même sans trafic ?
+4. Quel est le rôle des hugepages et de l'isolation CPU ?
+5. Quels critères non fonctionnels doivent accompagner le choix d'un framework ?
+
+> **À retenir**
+> Le kernel bypass supprime des coûts mais déplace la complexité vers l'application et l'exploitation. Choisissez-le avec un **budget de latence**, une **capacité mesurée**, une **isolation** et un plan d'observabilité, pas par mode.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre les coûts du chemin kernel et les modèles de contournement : polling, AF_XDP, DPDK, RDMA, Onload, io_uring.
@@ -251,3 +364,4 @@ Dans le TP 4, chaque chiffre doit être accompagné de son hypothèse (`Mpps/cœ
 
 > **À retenir**
 > Le kernel bypass supprime des coûts mais déplace la complexité vers l'application et l'exploitation. Choisissez-le avec un **budget de latence**, une **capacité mesurée**, une **isolation** et un plan d'observabilité, pas par mode.
+<!-- DETAIL:FIN -->

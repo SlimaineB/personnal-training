@@ -1,5 +1,40 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- [ ] La première rangée répond à « le service est-il sain ? » (SLO, golden signals).
+- [ ] Chaque panneau répond à une question précise et possède un titre explicite.
+- [ ] Unités, échelles et seuils sont cohérents ; les couleurs ne sont pas le seul codage.
+- [ ] Les événements de déploiement et de changement sont visibles.
+- [ ] Les séries sont agrégées et filtrables par service, environnement et région.
+- [ ] Le nombre de séries par panneau et la plage par défaut sont maîtrisés.
+- [ ] Les requêtes coûteuses sont pré-calculées ou mises en cache.
+- [ ] Les liens vers traces, logs et runbooks sont présents.
+- [ ] Le dashboard est versionné et déployé par pipeline.
+- [ ] Un nouvel arrivant comprend le dashboard en moins de deux minutes. - [ ] L'alerte est liée à un SLO, à un symptôme utilisateur ou à un risque imminent actionnable.
+- [ ] Elle possède un propriétaire, une sévérité et un runbook.
+- [ ] Le seuil et la fenêtre sont justifiés par des données historiques.
+- [ ] La durée `for` évite les faux positifs sans retarder excessivement la détection.
+- [ ] Les annotations contiennent la valeur observée, le seuil, le service et les liens utiles.
+- [ ] La règle est testée (`promtool test rules` ou équivalent) et passée en revue.
+- [ ] Une revue d'astreinte a confirmé qu'elle conduit à une action ou à un ticket.
+- [ ] Les doublons et alertes dérivées sont gérés par groupement ou inhibition.
+- [ ] Les silences éventuels ont une durée, un motif et un auteur.
+
+## Parcours du chapitre
+
+- B.1 Fiche de SLO
+- B.2 Revue d'un dashboard
+- B.3 Revue d'une alerte
+- B.4 Modèle de runbook
+- B.5 Modèle de postmortem
+- B.6 Passation d'astreinte
+- B.7 Checklist sécurité d'un pipeline d'observabilité
+- B.8 Checklist FinOps de l'observabilité
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Fiche de SLO
 
 ```text
@@ -148,3 +183,4 @@ Partage et suivi :
 - [ ] Requêtes et dashboards coûteux revus.
 - [ ] Coût comparé à la valeur (MTTR, incidents évités, conformité).
 - [ ] Décisions de réduction avec propriétaire, gain estimé et risque documenté.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,27 @@
 # Annexe D : Formulaire, ordres de grandeur et aide-mémoire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- **Latence d'un étage** : $\Delta t = t_{\text{sortie}} - t_{\text{entrée}}$, mesurée avec la même horloge ou des horloges synchronisées.
+- **Débit** : $D = N / \Delta T$ ; pour une file, $D \le 1 / (t_{\text{prod}} + t_{\text{cons}})$ en pipeline strictement séquentiel, davantage avec parallélisme.
+- **Cycles par accès** : $C = (\text{TSC}_{\text{fin}} - \text{TSC}_{\text{début}}) / N_{\text{accès}}$, à fréquence TSC connue et stable.
+- **Part de messages perdus** : $(N_{\text{émis}} - N_{\text{reçus}}) / N_{\text{émis}}$, à surveiller en cas de rafale.
+- **Portée TLB approximative** : $\text{entrées TLB} \times \text{taille de page}$.
+- **Temps de propagation** : $t \approx d / v$ avec $v \approx c / n$ dans la fibre ($n \approx 1,47$, soit ≈ 204 000 km/s, ≈ 4,9 µs/km).
+- **Little's law** : $L = \lambda W$ (nombre moyen dans le système = débit × temps de séjour), utile pour dimensionner les files et détecter l'accumulation.
+- **Capacité d'un anneau** : avec des indices monotones, nombre d'éléments = `head - tail` ; libre = `N - (head - tail)`. Attention au mod 2^64 en théorie. **Topologie et matériel**
+
+## Parcours du chapitre
+
+- D.1 Ordres de grandeur (à vérifier sur votre matériel)
+- D.2 Formules utiles
+- D.3 Aide-mémoire des commandes
+- D.4 Fichiers et paramètres clés
+- D.5 Règles de décision rapides
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Ordres de grandeur (à vérifier sur votre matériel)
 
 | Élément | Ordre de grandeur | Remarque |
@@ -154,3 +176,4 @@ journalctl -k --since '1 hour ago'
 - **Pics après démarrage** → défauts de page, allocations, compaction/khugepaged, warm-up incomplet.
 - **Dégradation progressive** → fuite, fragmentation, fréquence/thermique, file qui grossit, logs.
 - **Résultats instables** → bruit, ordonnancement des essais, charge de fond, hyperviseur ; randomiser et répéter.
+<!-- DETAIL:FIN -->

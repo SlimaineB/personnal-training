@@ -1,5 +1,48 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- **CRA** : page ENISA *Cyber Resilience Act*, Commission européenne (DG CONNECT), plateforme unique de signalement, normes harmonisées et avis techniques.
+- **NIS2** : loi nationale de transposition, CSIRT national, avis du groupe de coopération NIS.
+- **DORA** : RTS/ITS publiés au Journal officiel (signalement, gestion du risque tiers, TLPT), listes d'entités et de prestataires critiques.
+- **AI Act** : Bureau européen de l'IA, codes de pratique GPAI, AI Omnibus.
+- **Technique** : avis GitHub *Actions security* (lockfiles, immutable releases, attestations), blogs OWASP, OpenSSF (SLSA, Scorecard), CycloneDX/SPDX, NIST, CISA KEV/EPSS, ENISA.
+- **Menaces** : avis de sécurité des registres (npm, PyPI, crates.io, Go), bases OpenSSF *malicious packages*, publications des éditeurs de scanners, rapports d'incidents majeurs. Cochez chaque point : **Oui** (preuve disponible), **Partiel** (mesure en cours), **Non** (écart), **N/A**. Chaque « Non » doit devenir une action avec propriétaire et date.
+
+## Parcours du chapitre
+
+- B.1 Échéances réglementaires et normatives
+- B.2 Jalons cryptographiques (post-quantique)
+- B.3 Sources de veille à suivre
+- Identités et secrets (1-8)
+- Code et dépendances (9-16)
+- CI/CD et build (17-24)
+- Supply chain et artefacts (25-30)
+- Conteneurs et Kubernetes (31-38)
+- Cloud et IaC (39-44)
+- Runtime, détection et réponse (45-50)
+- IA et agents (51-54)
+- Gouvernance, conformité et résilience (55-60)
+- D.1 Workflow de build durci (GitHub Actions)
+- D.2 Politique Kyverno : vérification d'image keyless
+- D.3 Politique Conftest (Rego v1)
+- D.4 Socle Terraform : backend chiffré et verrouillé
+- D.5 Fichier `security.txt` (RFC 9116)
+- E.1 Canvas de modèle de menace (1 page)
+- E.2 Registre des exceptions
+- E.3 Post-mortem sans blâme (structure)
+- E.4 Politique de divulgation coordonnée (résumé publiable)
+- E.5 Matrice de notification d'incident (à remplir avant incident)
+- E.6 Fiche agent IA / AI-BOM
+- Réglementation et institutions
+- Référentiels et spécifications
+- Outils cités
+- G.1 Corrigés des travaux pratiques
+- G.2 Corrigé de l'examen final
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition |
 |---|---|
 | **Admission controller** | Composant Kubernetes qui intercepte les créations/modifications de ressources et accepte, refuse ou mute selon des politiques (Kyverno, OPA Gatekeeper, ValidatingAdmissionPolicy). |
@@ -558,3 +601,4 @@ Acknowledgments: https://acme.example/security/thanks
 - **Garde-fous (8 pts)** : point d'application des politiques entre modèle et outils ; identité propre de l'agent, aucun PAT d'écriture organisationnelle ; jetons par outil, courte durée, émis après décision d'un service de politique ; outils en lecture seule ou ouverts en PR uniquement, merge interdit ; approbation humaine pour commentaires, écriture d'incident, exécution réseau ; bac à sable éphémère sans secrets ni réseau libre, egress allowlist ; RAG : index isolé par tenant/classification, sources signées ou vérifiées, contenu étiqueté non fiable, filtrage à l'ingestion, journalisation des sources ; validation de schéma des appels d'outils et des sorties ; tests d'évaluation d'injection en CI.
 - **Réponse 24 h (6 pts)** : désactiver l'agent et révoquer ses identifiants (PAT, clé d'API, jetons OIDC, sessions) ; retirer les workflows qu'il a ajoutés et bloquer les PR ouvertes par l'agent ; faire tourner les secrets accessibles depuis ses environnements ; préserver les journaux (prompts, appels d'outils, journaux d'audit GitHub, accès au serveur RAG/MCP) ; rechercher les actions exécutées et exfiltrations ; nettoyer/restaurer l'index RAG ; examiner les dépôts piégés ; informer les propriétaires de données ; qualifier l'incident réglementaire (RGPD 72 h, NIS2/CRA selon impact, AI Act selon système) ; corriger le document piégé et la source ; renforcer la surveillance.
 - **Inventaire et gouvernance (5 pts)** : AI-BOM/fiche agent (modèle, version, prompts, MCP, outils, données, propriétaire) ; inventaire des identités non humaines ; politique d'usage (données autorisées, outils approuvés, rétention, interdiction de secrets) ; évaluations adversariales et critères d'acceptation ; rôle AI Act (fournisseur/déployeur, système à haut risque ou non, transparence) ; base légale et AIPD RGPD ; journalisation et procédure de retrait d'urgence ; exigences de sécurité et gestion des vulnérabilités pour le serveur MCP.
+<!-- DETAIL:FIN -->

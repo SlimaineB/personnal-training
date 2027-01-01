@@ -1,5 +1,27 @@
 # Annexe E : Corrigés des TP, ateliers et examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les corrigés donnent les résultats attendus et les points clés d'analyse. Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables. **Résultats du script** :
+
+## Parcours du chapitre
+
+- E.1 TP 1 : SLI, SLO et politique d'erreur
+- E.2 TP 2 : PromQL et histogramme
+- E.3 TP 3 : Dimensionnement et collecteur
+- E.4 TP 4 : Matrice de choix et TCO
+- E.5 TP 5 : Trace et corrélation de logs
+- E.6 TP 6 : Alertes et astreinte
+- E.7 Atelier 7 : SLO de parcours « ajout au panier »
+- E.8 Atelier 8 : Audit de cardinalité
+- E.9 Atelier 9 : Sécurité, gouvernance et coût
+- E.10 Atelier 10 : Incident et maturité
+- E.11 Corrigé de l'examen : Partie 1 (QCM)
+- E.12 Corrigé de l'examen : Partie 2
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les corrigés donnent les résultats attendus et les points clés d'analyse. Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
 
 ## E.1 TP 1 : SLI, SLO et politique d'erreur
@@ -393,3 +415,4 @@ groups:
 5. Améliorations mesurables : réduire les pages par garde et le taux de doublons :
     - Augmenter le taux d'alertes actionnables et réduire le MTTA.
     - Game day : simuler une régression de taxe en préproduction, dérouler le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, débriefer et mettre à jour les actions.
+<!-- DETAIL:FIN -->

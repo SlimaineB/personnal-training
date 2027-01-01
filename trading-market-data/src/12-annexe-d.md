@@ -1,5 +1,26 @@
 # Annexe D : Aide-mémoire messages et commandes
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Le séparateur réel est SOH (`\x01`). Le `BodyLength` et le checksum doivent être calculés sur les bonnes portions et vérifiés avant usage. import math
+
+## Parcours du chapitre
+
+- D.1 Champs FIX fréquents
+- D.2 Squelette de message FIX
+- D.3 Commandes d'exploitation
+- D.4 Calculs Python utiles
+- D.5 Contrôles avant envoi
+- D.6 Schéma de tick minimal
+- D.7 Types de messages FIX et valeurs fréquentes
+- D.8 Correspondance fonctionnelle ITCH / OUCH
+- D.9 Commandes de diagnostic complémentaires
+- D.10 Snippets Python de contrôle
+- D.11 Aide-mémoire de calculs et de contrôles
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Champs FIX fréquents
 
 | Tag | Signification | Exemple |
@@ -187,3 +208,4 @@ Le snippet d'idempotence est volontairement minimal : en production, le registre
 - Réconciliation : comparer les ensembles d'identifiants, les quantités, les prix, les statuts, les positions, les soldes et les frais ; un total égal ne garantit pas l'absence de deux erreurs compensées.
 - Kill switch : bloquer les nouveaux ordres, autoriser annulations, statuts, réconciliation et flatten contrôlé ; tester régulièrement.
 - Sécurité : pas de secret dans les logs, market data sans capacité d'ordre, risque et kill switch indépendants, artefacts signés et vérifiés.
+<!-- DETAIL:FIN -->

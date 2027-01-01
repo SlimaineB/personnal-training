@@ -1,5 +1,97 @@
 # Module 6 : Détection, investigation et réponse à incident
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> La détection se construit par scénarios et par corrélation, pas par un outil unique. Corrélez sur pod UID, cgroup, identifiant d'exécution et fenêtre UTC, en séparant les faits et en signalant les lacunes. Collectez avant de supprimer, confinez par paliers, testez le kill switch et écrivez une chronologie vérifiable.
+
+## 3. La construction mentale
+
+![Chaîne d'attaque et points de détection](assets/diagrams/chaine-attaque-detection.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 MITRE ATT&CK et scénarios de détection**
+- **6.2 Corrélation multi-sources et chronologie**
+- **6.3 Preuves, faux positifs et pièges de l'investigation**
+- **6.4 Confinement gradué, kill switch et runbooks**
+
+## 4. Le mécanisme réel
+
+### 6.1 MITRE ATT&CK et scénarios de détection
+
+MITRE ATT&CK est une base de tactiques et de techniques d'attaquants, dont une matrice dédiée aux conteneurs. Elle sert à structurer la couverture : pour chaque technique, on note la source qui la voit, la règle qui alerte, le test négatif qui vérifie l'absence de faux positif et l'angle mort qui reste. Une technique n'est pas une règle : plusieurs signaux peuvent la couvrir, ou aucun. Un **TTP** (*Tactics, Techniques and Procedures*) décrit le mode opératoire d'un attaquant ; un **IoC** (*Indicator of Compromise*) est un artefact observable comme un hash, une adresse IP ou un nom de domaine, qui se périme vite ; un **IoA** (*Indicator of Attack*) est un comportement suspect, plus robuste au changement d'outil. Une détection mature privilégie les IoA et utilise les IoC comme enrichissement.
+
+Parmi les tactiques pertinentes pour les conteneurs, on retrouve l'accès initial par image piégée ou service exposé, l'exécution de shell ou de binaire téléchargé, la persistance par cron, sidecar ou jeton, l'élévation de privilèges par pod privilégié ou montage de l'hôte, l'évasion par manipulation des journaux ou des namespaces, l'accès aux crédentiels par lecture de secrets ou de fichiers sensibles, la découverte par balayage réseau ou DNS, le mouvement latéral par jeton ou Service, la collecte et l'exfiltration par envoi HTTP ou DNS, et l'impact par minage ou destruction. Ces tactiques se recoupent : un shell peut être une exécution, une évasion et un mouvement latéral selon le contexte. La matrice doit donc être lue comme une carte de signaux, pas comme une liste de cases à cocher.
+
+Les scénarios de détection combinent plusieurs sources. Un **shell ou reverse shell** est vu par Falco et par une politique d'exécution Tetragon, tandis que la connexion sortante apparaît dans Hubble ; un `kubectl exec` légitime et une maintenance déclenchent les mêmes signaux, d'où l'importance du parent, de l'utilisateur, du pod et de la destination. Un **crypto-minage** se repère par un CPU anormal, un binaire non signé ou renommé, une connexion vers un pool et un téléchargement ; le nom du binaire ne suffit pas. Un **pod privilégié ou une évasion** doit d'abord être bloqué par l'admission, puis détecté au runtime par les capacités, les montages de l'hôte, `nsenter` ou l'usage de `/proc`. Un **mouvement latéral** par jeton de ServiceAccount peut utiliser un trafic réseau légitime en L3/L4 : il faut l'audit Kubernetes, l'identité et une ligne de base comportementale. Une **exfiltration** par DNS ou HTTP est aidée par Hubble L7/DNS, mais un tunnel chiffré exige des métriques de volume et l'analyse des destinations.
+
+Le piège commun à tous ces scénarios est de chercher un produit unique qui détecterait tout. Falco ne voit pas les verdicts réseau, Hubble ne voit pas les fichiers, Tetragon ne corrèle pas seul l'audit Kubernetes, et les journaux applicatifs ne voient pas les appels système. La valeur vient de la composition et des tests négatifs : chaque scénario doit avoir un cas qui déclenche, un cas légitime qui ne déclenche pas et un cas voisin qui déclenche encore, sinon la détection n'est ni fiable ni maintenable. Un scénario sans test négatif produit des alertes que l'équipe apprend à ignorer ; un scénario sans test positif donne une fausse assurance.
+
+### 6.2 Corrélation multi-sources et chronologie
+
+La corrélation joint des événements de sources différentes par des clés stables et une fenêtre temporelle. Falco apporte des règles comportementales sur les processus, fichiers et appels système, avec un risque de transport et de faux positifs. Tetragon apporte des hooks précis, des actions noyau et des événements structurés avec identifiant d'exécution. Hubble et Cilium apportent les flux, verdicts, DNS et L7. L'audit Kubernetes apporte les appels API, les `exec`, les changements de spécifications, les créations de jetons. Les métriques et journaux applicatifs apportent le contexte métier. Aucune source n'est complète ; chacune a sa force, sa limite et ses clés utiles.
+
+Les clés de jointure robustes sont le namespace et l'UID de pod, l'identifiant de conteneur, le PID hôte, l'identifiant d'exécution de Tetragon, l'adresse IP à un instant donné et surtout une fenêtre UTC. Les noms de pods et les adresses IP se recyclent : il faut conserver l'UID et l'heure. Les nœuds doivent être synchronisés par NTP ou chrony, car quelques secondes de décalage suffisent à casser une jointure. Une chronologie se construit en listant chaque événement avec son horodatage UTC, sa source, son acteur et sa preuve ; les événements perdus doivent être signalés comme lacunes. Deux capteurs qui voient la même action ne font pas deux faits indépendants : on déduplique par clé stable et on compte une action avec deux preuves.
+
+Un exemple de chronologie illustre la méthode. À 06:12:01 UTC, Falco signale la lecture d'un jeton de ServiceAccount par `cat` dans un pod suspect. À la même seconde, Tetragon observe l'exécution de `curl` par un shell parent dans le même pod. À 06:12:02, Hubble montre un flux autorisé vers un nom interne résolu en DNS. À 06:12:05, après application d'une quarantaine réseau, Hubble montre un verdict `DROPPED` vers la même destination, tandis que le pod reste `Running`. Cette suite d'événements raconte une progression : accès à un secret, préparation d'un outil, tentative de sortie, confinement. La chronologie distingue ce qui est prouvé par un capteur, ce qui est déduit et ce qui reste inconnu.
+
+Les pièges de corrélation sont l'utilisation de l'IP seule, du nom de pod recyclé ou du PID comme clé unique, et la tentation de combler les trous par hypothèse. Une alerte Falco et un événement Tetragon sur le même `execve` ne sont pas deux confirmations indépendantes ; ils partagent la même action. À l'inverse, une lecture de jeton et une connexion sortante à quelques secondes d'intervalle sont deux faits différents qui, reliés par le pod et la fenêtre, deviennent une intention probable. La règle pratique est de séparer les faits, les sources et le niveau de confiance, puis de formuler la conclusion avec la prudence correspondante. Un rapport d'incident qui surinterprète une corrélation perd sa valeur au premier contre-interrogatoire.
+
+### 6.3 Preuves, faux positifs et pièges de l'investigation
+
+Un conteneur est éphémère. Supprimer un pod détruit sa couche inscriptible, ses journaux locaux et une partie de son état ; le recréer peut effacer les traces avant qu'elles n'aient été collectées. L'ordre de volatilité guide la collecte : d'abord la mémoire et les processus, puis les spécifications du pod, les journaux et événements, les flux Hubble, l'audit Kubernetes et enfin les images. Pour chaque artefact, on note la source, la commande ou l'export utilisé, l'heure UTC, la taille, l'opérateur et une empreinte SHA-256. Les secrets, jetons et données clients sont masqués dans le rapport, mais l'original reste conservé sous accès restreint avec une durée de conservation définie.
+
+La **chaîne de preuve** relie le prélèvement à la restitution. Elle comprend l'identité du collecteur, l'horodatage, l'empreinte, l'emplacement d'archive et le niveau d'accès. Un journal copié sans source, sans heure UTC ni hash est contestable ; une capture d'écran sans contexte ne prouve pas qu'un contrôle a fonctionné. Les preuves doivent être stockées dans un système immuable ou versionné, et la restauration doit être testée. Un export SIEM filtré par une requête de recherche incomplète ne remplace pas l'export complet de la période : il faut documenter la requête et le périmètre. Enfin, le rapport d'incident sépare ce qui est factuel, ce qui est interprété et ce qui reste à confirmer.
+
+Les faux positifs viennent souvent d'activités légitimes : `kubectl exec` d'exploitation, sauvegardes, sondes de supervision, images de débogage, scripts de maintenance. Ils se traitent par des exceptions étroites portant sur le binaire, le namespace, l'image, le parent ou le chemin, jamais par une désactivation globale. En cas de désaccord entre sources, on privilégie celle qui est la plus proche de l'action : Tetragon pour une exécution, Hubble pour un refus réseau, l'audit Kubernetes pour un changement d'objet. On compare les horodatages et on documente l'écart. Le taux de faux positifs est un indicateur de santé : s'il grimpe, la confiance des équipes baisse et les vraies alertes finissent par être ignorées.
+
+L'analogie de l'enquête sur une scène jetable résume le module. Falco voit les gestes dans la pièce, Tetragon les badges et les hooks, Hubble les portes. L'enquêteur fige les images avant que la pièce ne disparaisse, reconstitue la chronologie, puis ferme les portes sans brûler la pièce. Tuer un processus ou supprimer un pod peut être nécessaire, mais seulement après avoir collecté ce qui doit l'être et décidé ce qui doit être prouvé. Sur un hedge fund, un incident peut toucher un moteur de marché, une clé courtier ou des données clients : la réponse doit être rapide, graduée et documentée en UTC, avec des preuves exploitables par la direction des risques et, le cas échéant, le régulateur.
+
+### 6.4 Confinement gradué, kill switch et runbooks
+
+Le confinement n'est pas une action unique mais une échelle. Au premier palier, on observe : Falco et Tetragon en `Post`, alertes horodatées, aucune action sur le flux. Au deuxième, on isole le réseau du pod par une politique de quarantaine ciblée ; Hubble prouve le refus, le pod reste `Running` et les preuves sont préservées. Au troisième, on révoque l'identité ou les jetons du ServiceAccount et on vérifie que les appels API échouent. Au quatrième, on neutralise le processus par un `Sigkill` ciblé ou une action équivalente, après collecte. Au cinquième, on coupe le workload ou le nœud, avec le risque de perdre des preuves. Le **kill switch** global, qui arrête un namespace ou applique une politique cluster-wide, est un dernier recours testé, limité par label et réversible, avec un journal de décision.
+
+Une règle d'or résume la graduation : ne tuez pas un processus si préserver la preuve et couper le réseau suffisent ; ne laissez pas une exfiltration continuer le temps de « tout collecter ». Le bon palier dépend de la vitesse de l'attaque, de la sensibilité de l'actif et de la qualité des preuves déjà collectées. Une décision de confinement doit être prise avec des seuils connus d'avance, par un rôle identifié, et consignée avec l'heure UTC, l'acteur, l'action, la source et le fichier de preuve. Le **runbook** versionne la procédure : triage, rôles, critères de sortie, collecte, confinement, éradication, restauration, post-mortem. Un runbook jamais rejoué en exercice ne résiste pas à trois heures du matin.
+
+Un incident de trading se joue en minutes : une politique de quarantaine prête, un canal de communication hors bande, un journal de décisions horodaté, une personne habilitée à décider et une procédure de retour arrière. Le TP du module simule une chaîne d'attaque avec vol de jeton et tentative d'exfiltration, déclenche Falco, Tetragon et Hubble, collecte les preuves, confine sans détruire le pod, puis rédige un rapport en UTC. C'est l'occasion de vérifier que les capteurs se complètent, que les alertes sont dédupliquées, que la preuve de refus est exportée et que le confinement peut être levé proprement. Un exercice réussi n'est pas celui où tout s'arrête, c'est celui où l'on peut expliquer ce qui s'est passé, ce qui a été prouvé et ce qui reste incertain.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- simuler vol de jeton et exfiltration, détecter avec Falco, Tetragon et Hubble, collecter, confiner sans détruire, rapporter en UTC.
+
+**Mise en pratique guidée**
+
+- **6.6 TP 6 : Chaîne d'attaque simulée, détection croisée, confinement et rapport** — simuler vol de jeton et exfiltration, détecter avec Falco, Tetragon et Hubble, collecter, confiner sans détruire, rapporter en UTC.
+  - Étapes : Étape 1 : Cluster, Cilium/Hubble, Tetragon et Falco · Étape 2 : Cible, attaquant et collecte de référence · Étape 3 : Simuler la chaîne d'attaque · Étape 4 : Détection croisée et collecte
+
+## 6. La vérification
+
+1. Pourquoi faut-il collecter les preuves avant de supprimer un pod, et quels artefacts sont les plus volatils ?
+2. Comment corréler Falco, Tetragon et Hubble sans compter deux fois le même fait, et quelles clés utilisez-vous ?
+3. Quelle différence entre IoC et IoA, et pourquoi privilégier un IoA pour détecter un attaquant qui change d'outil ?
+4. Donnez deux pièges d'un kill switch et les contrôles qui les réduisent.
+5. Que doit contenir une chronologie d'incident exploitable par un audit ou un régulateur ?
+
+<details><summary>Réponses</summary>
+
+1. Un pod supprimé emporte couche inscriptible, processus et souvent journaux ; une recréation efface l'état. Les plus volatils sont mémoire/processus et état runtime, puis specs, logs, événements, flux Hubble et audit K8s. Chaque prélèvement est horodaté UTC, sourcé, hashé, à accès restreint.
+2. En notant la source de chaque fait, le pod UID, le conteneur, le PID/`exec_id` et une fenêtre UTC ; une action vue par deux capteurs est une confirmation, pas deux événements. On synchronise les horloges par NTP et on documente les événements perdus.
+3. L'IoC est un artefact (hash, IP, nom) qui change dès que l'attaquant recycle son outil ; l'IoA décrit un comportement (lecture de jeton SA, exec suspect, sortie anormale) qui reste vrai si le binaire est renommé. L'IoA a plus de faux positifs : ligne de base et exceptions étroites.
+4. Un kill switch trop large coupe un namespace ou un moteur ; non testé, il échoue ou bloque le rollback ; il peut détruire des preuves. Contrôles : portée label/namespace, double validation ou break-glass journalisé, tests canari, désactivation immédiate, journal de décision.
+5. Une suite horodatée UTC avec source, acteur, action, pod/ressource, confiance, fichier de preuve et hash ; la décision et l'heure de chaque confinement ; les événements perdus, écarts horlogers, accès et rétention. Sans source ni UTC, le rapport n'est pas défendable.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 6.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -294,3 +386,4 @@ Archivez rapport et preuves selon la rétention, puis supprimez le cluster. Vér
 5. Une suite horodatée UTC avec source, acteur, action, pod/ressource, confiance, fichier de preuve et hash ; la décision et l'heure de chaque confinement ; les événements perdus, écarts horlogers, accès et rétention. Sans source ni UTC, le rapport n'est pas défendable.
 
 </details>
+<!-- DETAIL:FIN -->

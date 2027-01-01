@@ -1,5 +1,24 @@
 # Examen final : Identités, secrets & PKI
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cet examen couvre l'ensemble des modules 1 à 8. Les réponses doivent être rédigées en français, de façon structurée et justifiée. Pour les QCM, une seule réponse est correcte sauf mention contraire ; aucune justification n'est demandée pour les QCM. Pour les autres parties, une réponse sans justification ne rapporte que la moitié des points. Les corrigés détaillés et le barème par question figurent en **Annexe E**. - Lisez chaque scénario jusqu'au bout : plusieurs questions portent sur des **défauts de raisonnement**, pas seulement sur des définitions.
+- Quand une commande ou une configuration est demandée, précisez les options de sécurité nécessaires (durée, audience, algorithme, politique, vérification) et non seulement le nom de l'outil.
+- Ne proposez jamais de désactiver la vérification TLS, de supprimer les journaux ou de partager un compte comme solution.
+- Les exemples de noms, domaines et identifiants sont fictifs ; adaptez-les à votre réponse.
+
+## Parcours du chapitre
+
+- Consignes et pièges d'énoncé
+- Partie 1 : QCM (10 questions × 2 points = 20 points)
+- Partie 2 : Vrai ou faux justifié (5 affirmations × 4 points = 20 points)
+- Partie 3 : Questions courtes (5 questions × 6 points = 30 points)
+- Partie 4 : Cas pratiques (2 cas × 15 points = 30 points)
+- Barème récapitulatif
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 2 heures · **Barème** : 100 points · **Documents autorisés** : aucun (sauf l'aide-mémoire des commandes si votre formateur l'autorise explicitement) · **Matériel** : calculatrice inutile.
 
 Cet examen couvre l'ensemble des modules 1 à 8. Les réponses doivent être rédigées en français, de façon structurée et justifiée. Pour les QCM, une seule réponse est correcte sauf mention contraire ; aucune justification n'est demandée pour les QCM. Pour les autres parties, une réponse sans justification ne rapporte que la moitié des points. Les corrigés détaillés et le barème par question figurent en **Annexe E**.
@@ -141,3 +160,4 @@ c. Quelles mesures techniques et humaines empêchent la récidive ? (4 points)
 | **Total** | | | **100** |
 
 **Critères d'évaluation transverses** : exactitude technique, justification des choix, prise en compte du moindre privilège, de la rotation/révocation, de l'audit et de la disponibilité, absence de proposition contraire aux bonnes pratiques (désactivation TLS, partage de secret, suppression des journaux). Les corrigés complets, les réponses attendues et le barème détaillé sont en **Annexe E**.
+<!-- DETAIL:FIN -->

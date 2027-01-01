@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 3 : Stockage, systèmes de fichiers et I/O | Linux &amp; réseau</title>
-<meta name="description" content="Module 3 : Stockage, systèmes de fichiers et I/O (Linux &amp; réseau) : Durée : 3 h 30 · Prérequis : module 1 · TP associé : TP 2.">
+<meta name="description" content="Module 3 : Stockage, systèmes de fichiers et I/O (Linux &amp; réseau) : Le stockage est le lieu où les performances et la durabilité se jouent en même temps. Un…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-03.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 3 : Stockage, systèmes de fichiers et I/O | Linux &amp; réseau">
-<meta property="og:description" content="Module 3 : Stockage, systèmes de fichiers et I/O (Linux &amp; réseau) : Durée : 3 h 30 · Prérequis : module 1 · TP associé : TP 2.">
+<meta property="og:description" content="Module 3 : Stockage, systèmes de fichiers et I/O (Linux &amp; réseau) : Le stockage est le lieu où les performances et la durabilité se jouent en même temps. Un…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-03.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 3 : Stockage, systèmes de fichiers et I/O | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 3 : Stockage, systèmes de fichiers et I/O (Linux &amp; réseau) : Durée : 3 h 30 · Prérequis : module 1 · TP associé : TP 2.">
+<meta name="twitter:description" content="Module 3 : Stockage, systèmes de fichiers et I/O (Linux &amp; réseau) : Le stockage est le lieu où les performances et la durabilité se jouent en même temps. Un…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Stockage, systèmes de fichiers et I/O", "description": "Module 3 : Stockage, systèmes de fichiers et I/O (Linux & réseau) : Durée : 3 h 30 · Prérequis : module 1 · TP associé : TP 2.", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Stockage, systèmes de fichiers et I/O", "description": "Module 3 : Stockage, systèmes de fichiers et I/O (Linux & réseau) : Le stockage est le lieu où les performances et la durabilité se jouent en même temps. Un…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 3 : Stockage, systèmes de fichiers et I/O", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-03.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,181 +46,243 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="#36-quiz">3.6 Quiz</a></li>
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Stockage, systèmes de fichiers et I/O</span></p>
-<h1 id="module-3-stockage-systemes-de-fichiers-et-io">Module 3 : Stockage, systèmes de fichiers et I/O</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="#36-quiz">3.6 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Stockage, systèmes de fichiers et I/O</span></p>
+    <h1>Module 3 : Stockage, systèmes de fichiers et I/O</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--1-le-problème">1. Le problème</h2>
+<p>Le stockage est le lieu où les performances et la durabilité se jouent en même temps. Un système peut manquer d'inodes sans manquer d'espace, un fichier supprimé peut continuer d'occuper un disque, et un <code>write()</code> réussi ne garantit pas qu'une panne de courant ne perdra pas les données. Ce chapitre suit le chemin d'une écriture du périphérique bloc jusqu'au disque et montre comment diagnostiquer espace, latence et saturation sans se tromper d'indicateur.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : <code>df</code> et <code>du</code> ne parlent pas du même objet, et les inodes peuvent s'épuiser avant les blocs. Un fichier supprimé encore ouvert occupe toujours l'espace. <code>write()</code> copie dans le page cache, seul <code>fsync()</code> garantit la durabilité, et <code>iostat</code> se lit avec le débit, la latence et la profondeur de file ensemble.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/03-stockage-fichiers-io.svg" alt="Carte du chapitre : Module 3 : Stockage, systèmes de fichiers et I/O" loading="lazy"><figcaption>Carte du chapitre : Module 3 : Stockage, systèmes de fichiers et I/O</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>3.1 Du périphérique bloc au système de fichiers</strong></li>
+<li><strong>3.2 Espace, inodes, fichiers supprimés et fichiers creux</strong></li>
+<li><strong>3.3 Le chemin d'une écriture : page cache, writeback et fsync</strong></li>
+<li><strong>3.4 Monter proprement et mesurer les I/O</strong></li>
+<li><strong>3.5 Méthode et pièges du stockage</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-03--31-du-périphérique-bloc-au-système-de-fichiers">3.1 Du périphérique bloc au système de fichiers</h3>
+<p>Un disque est exposé comme un <strong>périphérique bloc</strong> (<code>/dev/sda</code>, <code>/dev/nvme0n1</code>, <code>/dev/vda</code>), éventuellement découpé en partitions, assemblé par LVM (<code>/dev/mapper/vg-lv</code>), chiffré ou transformé en volume RAID. Le noyau adresse des secteurs logiques, souvent 512 octets annoncés ou 4096 octets physiques ; le système de fichiers raisonne en blocs et en inodes. Un point de montage attache ce système de fichiers à l'arbre des noms, et les options de montage modifient son comportement.</p>
+<p>Avant toute opération, établissez la topologie : <code>lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL</code>, <code>blkid</code>, <code>findmnt --real</code> et <code>cat /proc/partitions</code>. <code>lsblk</code> montre l'empilement disque, partition, LVM, montage ; <code>blkid</code> donne types et UUID. Dans <code>/etc/fstab</code>, référencez les volumes par UUID ou label, jamais par <code>/dev/sdX</code> dont l'ordre peut changer au redémarrage. Les systèmes de fichiers ont des profils différents : ext4 est stable et journalisé, XFS performant sur gros volumes mais ne se réduit pas, Btrfs et ZFS apportent snapshots et checksums, tmpfs vit en mémoire, overlayfs compose des couches pour les conteneurs.</p>
+<p>Un disque annonce <code>512</code> ou <code>4096</code> octets par secteur, et une écriture de 100 octets déclenche souvent une lecture-modification-écriture d'un bloc complet, plus la mise à jour de l'inode et du journal. <code>blockdev --getss</code> et <code>dumpe2fs -h</code> montrent ces tailles. Formater détruit les données : vérifiez toujours le périphérique et son point de montage avant un <code>mkfs</code>, et méfiez-vous des montages cachés sous un répertoire déjà rempli.</p>
+<h3 id="module-03--32-espace-inodes-fichiers-supprimés-et-fichiers-creux">3.2 Espace, inodes, fichiers supprimés et fichiers creux</h3>
+<p><code>df -h</code> compte les blocs du système de fichiers, tandis que <code>du</code> additionne la taille des fichiers visibles. Un écart important s'explique par plusieurs causes : fichiers supprimés encore ouverts (<code>lsof +L1</code>), montages cachés sous un répertoire non vide, inodes épuisés alors qu'il reste des blocs (<code>df -i</code>), blocs réservés à root (souvent 5 % sur ext4), ou fichiers creux dont la taille logique dépasse les blocs réellement alloués. Diagnostiquez toujours l'espace et les inodes ensemble : des millions de petits fichiers vides peuvent saturer <code>df -i</code> sans faire bouger <code>df -h</code>.</p>
+<p>Un <strong>fichier sparse</strong> (creux) a une grande taille apparente mais peu de blocs réels : <code>truncate -s 10G fichier</code> fixe la taille logique sans écrire les blocs, alors que <code>fallocate -l 10G fichier</code> réserve réellement l'espace. Comparez <code>ls -l</code> ou <code>du --apparent-size</code> avec <code>du -h</code> : l'écart mesure les blocs non alloués. Pour un ext4 de 100 Gio formaté avec environ un inode par 16 Kio, on obtient à peu près 6,5 millions d'inodes, soit une capacité qui peut être épuisée par une prolifération de fichiers minuscules.</p>
+<p>L'analogie du casier est utile : <code>df</code> regarde le volume total du local, <code>du</code> la taille des cartons visibles, et un carton déjà jeté mais encore tenu par quelqu'un continue d'encombrer. Un montage caché, lui, revient à poser une étagère devant une porte : les fichiers d'origine existent toujours derrière, mais ne sont plus visibles tant que le montage est en place. Utilisez <code>du -xhd1 /var</code> pour ne pas traverser d'autres systèmes de fichiers, <code>find /var -xdev -type f -size +500M</code> pour localiser les gros fichiers, et <code>lsof +L1</code> pour traquer les fichiers supprimés encore ouverts.</p>
+<h3 id="module-03--33-le-chemin-dune-écriture--page-cache-writeback-et-fsync">3.3 Le chemin d'une écriture : page cache, writeback et fsync</h3>
+<p>Par défaut, <code>write()</code> ne copie pas directement sur le disque : il dépose les données dans le <strong>page cache</strong>, la copie mémoire des fichiers tenue par le noyau, et rend la main rapidement. Les pages modifiées deviennent <strong>dirty</strong> ; le <strong>writeback</strong> les écrit plus tard vers le stockage, selon des seuils comme <code>vm.dirty_background_ratio</code>, <code>vm.dirty_ratio</code> et <code>vm.dirty_expire_centisecs</code>. Un crash entre <code>write()</code> et le writeback peut donc perdre des données que l'application croyait écrites. Seul <code>fsync()</code> (ou <code>fdatasync()</code> selon les métadonnées nécessaires) force l'écriture sur le support et attend le résultat.</p>
+<p>L'analogie est celle de la lettre déposée dans un bac de sortie : <code>write()</code> la met dans le bac et vous rend la main ; le facteur passera plus tard. <code>fsync()</code> correspond à attendre que le facteur ait pris la lettre et confirmé. <code>sync</code> vide les caches du noyau mais n'ordonne pas une transaction applicative et ne remplace pas <code>fsync</code> dans un journal d'écriture (WAL), où il faut synchroniser données et journal dans le bon ordre. <code>O_DIRECT</code> contourne le page cache, mais exige des tailles et des offsets alignés et ne dispense pas de raisonner la durabilité.</p>
+<p>Les calculs aident à voir l'ordre de grandeur : sur une machine à 8 Gio de RAM, <code>dirty_background_ratio=10</code> déclenche le writeback de fond vers 800 Mio de pages sales, et <code>dirty_ratio=20</code> freine les écrivains vers 1,6 Gio. Une panne dans cette fenêtre peut perdre jusqu'à ces volumes. En diagnostic, lisez <code>Dirty</code> et <code>Writeback</code> dans <code>/proc/meminfo</code> et ne videz jamais <code>drop_caches</code> en production : cela dégrade les performances sans simuler correctement une panne.</p>
+<h3 id="module-03--34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</h3>
+<p>Une entrée <code>/etc/fstab</code> fiable utilise un UUID et des options explicites : <code>defaults,noatime,nofail</code> pour un volume de données, avec <code>nosuid</code>, <code>nodev</code> et <code>noexec</code> quand le volume ne porte ni binaires ni fichiers spéciaux. <code>noatime</code> évite de mettre à jour l'heure d'accès à chaque lecture ; <code>nofail</code> évite qu'un disque absent bloque le démarrage, mais doit être réservé aux volumes non critiques. Testez toujours avec <code>mount -a</code> et <code>findmnt</code> avant de redémarrer, et contrôlez les unités <code>.mount</code> si le volume est géré par systemd.</p>
+<p>Les I/O se lisent avec plusieurs dimensions : débit (Mio/s), IOPS, taille des requêtes, latence moyenne (<code>await</code>), profondeur de file (<code>aqu-sz</code>) et taux d'occupation (<code>%util</code>). <code>iostat -xz 1</code> montre <code>r/s</code>, <code>w/s</code>, <code>rkB/s</code>, <code>wkB/s</code>, <code>await</code> et <code>aqu-sz</code>. Un exemple chiffré : 800 lectures et 1 200 écritures de 4 Kio par seconde donnent 2 000 IOPS et 8 Mio/s ; avec un <code>await</code> de 5 ms, la loi de Little donne <code>aqu-sz = débit × latence = 2000 × 0,005 = 10</code> requêtes en moyenne. Au même débit avec <code>await</code> de 20 ms, la file moyenne monte à 40 : la latence vient surtout de l'attente, pas du temps de service.</p>
+<p><code>vmstat</code>, <code>iotop</code>, <code>/proc/pressure/io</code> et <code>fio</code> complètent le tableau. Un <code>%util</code> à 100 % sur un disque virtuel ou NVMe ne signifie pas forcément saturation, car plusieurs requêtes peuvent être traitées en parallèle ; croisez-le avec <code>await</code>, <code>aqu-sz</code> et la latence applicative. Un test <code>fio</code> en <code>--bs=4k --rw=randread --iodepth=32</code> mesure les IOPS aléatoires, tandis qu'un <code>--bs=1M --rw=write --iodepth=16</code> mesure le débit séquentiel ; <code>--direct=1</code> évite le cache. Un fichier qui tient dans le page cache fausse toute mesure, et <code>dd</code> sans <code>conv=fdatasync</code> mesure surtout la vitesse d'écriture en mémoire.</p>
+<h3 id="module-03--35-méthode-et-pièges-du-stockage">3.5 Méthode et pièges du stockage</h3>
+<p>La séquence de diagnostic est stable : topologie (<code>lsblk</code>, <code>findmnt</code>), espace et inodes (<code>df -h</code>, <code>df -i</code>), consommation visible (<code>du -xhd1</code>), fichiers supprimés ou tenus ouverts (<code>lsof +L1</code>), puis mesures (<code>iostat -xz</code>, <code>vmstat</code>, pression E/S). Ce n'est qu'après avoir identifié la cause qu'on envisage <code>logrotate</code>, une rétention, un quota, une extension de volume ou un changement de système de fichiers. Une augmentation de taille de disque sans correction de la cause (logs non bornés, snapshots accumulés) ne fait que repousser l'incident.</p>
+<p>Les pièges classiques : comparer <code>df</code> et <code>du</code> sans penser aux fichiers supprimés ouverts ; oublier <code>df -i</code> ; confondre taille logique et blocs alloués d'un fichier creux ; monter un volume sur un répertoire non vide et croire les données perdues ; croire qu'un <code>write()</code> réussi est durable ; ou interpréter un <code>%util</code> élevé comme une saturation certaine. Utilisez toujours les UUID dans <code>fstab</code>, gardez une sauvegarde avant toute manipulation de partition ou de système de fichiers, et vérifiez l'intégrité physique (<code>smartctl</code>, <code>dmesg</code>) quand les erreurs précèdent la lenteur.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Relire les périphériques bloc, partitions, LVM, systèmes de fichiers et points de montage.</li>
+<li>Distinguer espace utilisé, espace réservé, inodes, fichiers supprimés ouverts et sparse files.</li>
+<li>Comprendre le chemin d'une écriture : page cache, writeback, <code>fsync</code>, <code>O_DIRECT</code>, files d'attente.</li>
+<li>Montrer un disque de façon persistante et propre avec <code>fstab</code> ou une unité <code>systemd.mount</code>.</li>
+<li>Mesurer les I/O avec <code>iostat</code>, <code>vmstat</code>, <code>iotop</code>, <code>fio</code> et diagnostiquer un disque saturé.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</strong> — créer un disque de test, le formater, le monter de façon persistante et observer les performances et l'espace.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi utilise-t-on UUID ou label dans <code>fstab</code> plutôt que <code>/dev/sdb1</code> ?</li>
+<li>Un serveur affiche <code>No space left on device</code> alors que <code>df -h</code> montre 20 % libres. Citez trois causes.</li>
+<li>Quelle différence entre <code>write()</code> et <code>fsync()</code> ? Pourquoi <code>sync</code> seul ne suffit-il pas toujours à garantir une transaction applicative ?</li>
+<li>Pourquoi <code>iostat</code> peut-il montrer <code>%util</code> élevé sans que le disque soit réellement saturé ?</li>
+<li>Pourquoi <code>truncate -s 10G</code> ne réserve-t-il pas 10 Gio sur le disque ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que l'ordre des lettres <code>/dev/sdX</code> peut changer après ajout de disque ou redémarrage ; l'UUID/label identifie le système de fichiers de façon stable.</li>
+<li>Inodes épuisés (<code>df -i</code>), fichiers supprimés encore ouverts (<code>lsof +L1</code>), blocs réservés (<code>tune2fs -m</code>), quota, montage caché ou snapshot.</li>
+<li><code>write()</code> place les données dans le page cache ; <code>fsync()</code> force l'écriture des données et métadonnées du fichier sur le stockage. <code>sync</code> agit sur le système global sans garantie de durabilité transactionnelle ; une application doit écrire, <code>fsync</code> et ordonner ses journaux selon son protocole.</li>
+<li>Sur les périphériques rapides ou virtuels, <code>%util</code> est une approximation du temps où la file est non vide, pas de la bande passante ; il faut lire <code>await</code>, <code>aqu-sz</code>, le débit et la latence applicative.</li>
+<li>Parce que <code>truncate</code> crée un fichier creux : seule la taille logique est modifiée, les blocs sont alloués à l'écriture.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong><code>df</code> pour les blocs, <code>du</code> pour les fichiers, <code>lsof +L1</code> pour les inodes retenus, <code>df -i</code> pour les inodes.</strong></li>
+<li><strong>UUID/label + <code>fstab</code>/systemd mount</strong> : testez avec <code>mount -a</code> et <code>findmnt</code>, prévoyez le retour arrière.</li>
+<li><strong>Mesurez l'I/O</strong> avec <code>iostat -xz</code>, <code>vmstat</code> et un test <code>fio</code> sur un volume dédié, pas sur un fichier en cache.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Relire les périphériques bloc, partitions, LVM, systèmes de fichiers et points de montage.</li>
@@ -230,10 +293,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : module 1 · <strong>TP associé</strong> : TP 2.</p>
-<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-03--detail--30-comprendre-les-concepts">3.0 Comprendre les concepts</h3>
+<h4 id="module-03--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : module 1, commandes <code>df</code>, <code>du</code>, <code>mount</code> et notions de fichiers et de processus.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -278,8 +341,8 @@
 <td>Comparer des IOPS sans taille de requête ni latence donne une vision fausse.</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-chemin-dune-ecriture-et-points-de-durabilite">Schéma : chemin d'une écriture et points de durabilité</h3>
+</table>
+<h4 id="module-03--detail--schéma--chemin-dune-écriture-et-points-de-durabilité">Schéma : chemin d'une écriture et points de durabilité</h4>
 <pre><code class="language-text">application
     |
     | write()  -&gt; copie dans le page cache, retour rapide
@@ -292,7 +355,7 @@ durabilite pour ce fichier (si le cache materiel est conforme)
 
 fsync != sauvegarde != replication != transaction applicative
 </code></pre>
-<h3 id="lecture-pas-a-pas-diagnostiquer-espace-io-et-durabilite">Lecture pas à pas : diagnostiquer espace, I/O et durabilité</h3>
+<h4 id="module-03--detail--lecture-pas-à-pas--diagnostiquer-espace-io-et-durabilité">Lecture pas à pas : diagnostiquer espace, I/O et durabilité</h4>
 <ol>
 <li>Établissez la topologie avec <code>lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL</code>, <code>blkid</code> et <code>findmnt --real</code> avant toute opération de montage.</li>
 <li>Comparez <code>df -h</code>, <code>df -i</code> et <code>du -xhd1 /var</code> : cherchez d'abord les inodes épuisés, les montages cachés et les fichiers supprimés avec <code>lsof +L1</code>.</li>
@@ -305,7 +368,7 @@ fsync != sauvegarde != replication != transaction applicative
 <p>Un <strong>périphérique bloc</strong> expose des blocs adressables ; un <strong>système de fichiers</strong> organise ces blocs en fichiers, répertoires, inodes et métadonnées. Entre les deux, il peut y avoir du RAID, du LVM, du chiffrement, du cache ou un loop device. <strong>Monter</strong> un système de fichiers consiste à l'attacher à un point de montage de l'arborescence ; les options de montage (<code>ro</code>, <code>noatime</code>, <code>nosuid</code>, <code>nodev</code>, <code>noexec</code>, tailles de journal) changent le comportement et la sécurité. Un système de fichiers monté « sale » ou non démonté proprement peut nécessiter une vérification avant d'être utilisé.</p>
 <p>Le chemin d'une écriture passe par le <strong>page cache</strong>, puis par le <strong>writeback</strong> vers le stockage. <code>fsync</code>/<code>fdatasync</code> forcent la durabilité ; <code>sync</code> vide les tampons ; un crash avant le writeback peut perdre des données si l'application n'a pas synchronisé ce qu'elle considérait comme durable. Les fichiers <strong>sparse</strong> réservent de l'espace logique sans allouer tous les blocs physiques ; les <strong>inodes</strong> peuvent manquer avant l'espace disque, et un fichier supprimé mais encore ouvert continue d'occuper de l'espace.</p>
 <p>Les I/O se mesurent avec la latence, le débit, les IOPS, la taille des requêtes, la profondeur de file et l'utilisation du stockage. <code>iostat</code>, <code>vmstat</code>, <code>iotop</code>, <code>/proc/diskstats</code> et <code>blktrace</code>/<code>bpftrace</code> donnent des vues complémentaires. Le module apprend à distinguer un problème de capacité, de fragmentation, de saturation, de journalisation ou de latence applicative, et à choisir les options de montage et de système de fichiers en fonction du besoin réel.</p>
-<h2 id="31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</h2>
+<h3 id="module-03--detail--31-du-périphérique-bloc-au-système-de-fichiers">3.1 Du périphérique bloc au système de fichiers</h3>
 <p>Un disque est exposé comme un périphérique bloc (<code>/dev/sda</code>, <code>/dev/nvme0n1</code>, <code>/dev/vda</code>), découpé éventuellement en partitions ou utilisé via LVM (<code>/dev/mapper/vg-lv</code>). Le noyau voit des <strong>secteurs</strong> ; le système de fichiers organise des blocs et des inodes. Un point de montage attache ce système de fichiers à l'arbre des noms.</p>
 <pre><code class="language-bash">lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
 blkid
@@ -315,10 +378,10 @@ ls -l /dev/disk/by-uuid/ /dev/disk/by-id/ | head -20
 </code></pre>
 <p><code>lsblk</code> montre l'empilement (disque → partition → LVM → montage) ; <code>lsblk -f</code> affiche les UUID et types de systèmes de fichiers. Utilisez les <strong>UUID</strong> ou les labels dans <code>/etc/fstab</code>, jamais <code>/dev/sdX</code> qui peut changer d'ordre au redémarrage. <code>findmnt --real</code> masque les montages virtuels (<code>proc</code>, <code>sysfs</code>, <code>cgroup2</code>).</p>
 <p>On distingue les <strong>systèmes de fichiers</strong> : ext4 (stable, journalisation, réservation de blocs pour root, <code>fsck</code> après crash), XFS (journalisation, bon pour gros volumes, <code>xfs_repair</code>, pas de réduction), Btrfs/ZFS (snapshots, checksums, sous-volumes), tmpfs (RAM), overlay (conteneurs). Le choix dépend des besoins de snapshot, de croissance, de réparation et de performances ; ne formatez jamais un périphérique sans avoir vérifié <code>lsblk</code> et le point de montage.</p>
-<h3 id="311-du-disque-aux-blocs-secteurs-partitions-et-mapping">3.1.1 Du disque aux blocs : secteurs, partitions et mapping</h3>
+<h4 id="module-03--detail--311-du-disque-aux-blocs--secteurs-partitions-et-mapping">3.1.1 Du disque aux blocs : secteurs, partitions et mapping</h4>
 <p>Un disque est adressé en unités logiques (<code>LBA</code>), souvent 512 octets annoncés ou 4096 octets physiques (512e/4Kn). Une table de partitions (MBR limitée à 2 TiB, GPT au-delà) découpe cette plage, alignée en général sur 1 MiB. Le système de fichiers raisonne en blocs, typiquement 4096 octets : une écriture de 100 octets provoque une lecture-modification-écriture d'un bloc complet, plus l'inode et le journal. <code>blockdev --getss /dev/sda</code> et <code>dumpe2fs -h</code> montrent ces tailles effectives.</p>
 <p>Au-dessus, LVM crée un périphérique virtuel via <code>device-mapper</code> : les extents physiques (<code>PE</code>, souvent 4 MiB) sont assemblés en extents logiques et chaque bio est traduit vers le disque réel. <code>lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS</code> montre l'empilement : identifiez le niveau où se situe la limite avant d'agrandir.</p>
-<h2 id="32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</h2>
+<h3 id="module-03--detail--32-espace-inodes-fichiers-supprimés-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</h3>
 <p><code>df -h</code> compte les blocs du système de fichiers ; <code>du</code> additionne la taille des fichiers visibles. Un écart important s'explique par :</p>
 <ul>
 <li>des fichiers supprimés encore ouverts (<code>lsof +L1</code>) ;</li>
@@ -335,10 +398,10 @@ du -h --apparent-size /tmp/sparse; du -h /tmp/sparse
 </code></pre>
 <p><code>fallocate -l 10G /tmp/fichier</code> alloue réellement les blocs ; <code>truncate -s 10G</code> crée un fichier creux sans écrire les données. Les journaux applicatifs et snapshots sont des sources classiques de croissance ; <code>logrotate</code>, la rétention et les quotas (<code>quota</code>, <code>xfs_quota</code>, <code>systemd</code> <code>RuntimeMaxUse</code>) bornent l'espace.</p>
 <p><strong>Piège du montage caché</strong> : si <code>/mnt/data</code> contient déjà des fichiers et qu'on monte un disque par-dessus, <code>du /mnt/data</code> après montage ne voit plus les fichiers d'origine. Démontez ou vérifiez avec <code>mount --bind</code> avant de conclure à une disparition.</p>
-<h3 id="321-chiffrer-les-ecarts-et-lepuisement-des-inodes">3.2.1 Chiffrer les écarts et l'épuisement des inodes</h3>
+<h4 id="module-03--detail--321-chiffrer-les-écarts-et-lépuisement-des-inodes">3.2.1 Chiffrer les écarts et l'épuisement des inodes</h4>
 <p>Un ext4 de 100 GiB avec la réservation root par défaut à 5 % réserve 5 GiB : <code>df</code> affiche environ 95 GiB utilisables et calcule le taux non-root sur cette base. La réservation protège les écritures système et la fragmentation ; <code>tune2fs -m 1</code> la réduit consciemment sur un volume de données. Un écart <code>df</code>/<code>du</code> sans fichier supprimé ouvert peut venir du journal ext4, de snapshots ou de fichiers alloués invisibles.</p>
 <p>L'épuisement des <strong>inodes</strong> est indépendant de l'espace : ext4 répartit environ un inode par 16 Kio au formatage, soit pour 100 GiB environ 6,5 millions d'inodes occupant ~1,6 Gio à 256 octets. Des millions de fichiers de 0 octet laissent <code>df -h</code> calme mais <code>df -i</code> à 100 % ; XFS alloue les inodes dynamiquement mais consomme alors de l'espace. Pour un fichier creux, <code>du -h</code> mesure les blocs réels tandis que <code>du --apparent-size</code> et <code>ls -l</code> montrent la taille logique : <code>truncate -s 10G</code> n'alloue rien jusqu'à l'écriture.</p>
-<h2 id="33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d'une écriture : page cache, writeback, sync</h2>
+<h3 id="module-03--detail--33-le-chemin-dune-écriture--page-cache-writeback-sync">3.3 Le chemin d'une écriture : page cache, writeback, sync</h3>
 <p>Par défaut, <code>write()</code> copie les données dans le <strong>page cache</strong> et rend la main avant que les données soient sur le disque. Le noyau écrit ensuite les pages sales (<code>dirty</code>) vers le périphérique via le <strong>writeback</strong> (<code>pdflush</code> historique, aujourd'hui <code>kworker</code>), selon <code>vm.dirty_background_ratio</code>, <code>vm.dirty_ratio</code> et <code>vm.dirty_expire_centisecs</code>. Un crash entre <code>write()</code> et le writeback perd les données non synchronisées ; un <code>fsync(fd)</code> force l'écriture des données et des métadonnées du fichier.</p>
 <pre><code class="language-bash">grep -E 'Dirty|Writeback|Cached' /proc/meminfo
 sysctl vm.dirty_background_ratio vm.dirty_ratio vm.dirty_expire_centisecs
@@ -350,10 +413,10 @@ df -h /var; du -sh /var
 <pre><code class="language-bash">for d in /sys/block/*/queue/scheduler; do echo -n &quot;$d: &quot;; cat &quot;$d&quot;; done
 cat /sys/block/nvme0n1/queue/nr_requests 2&gt;/dev/null
 </code></pre>
-<h3 id="331-dimensionner-le-writeback-et-raisonner-durabilite">3.3.1 Dimensionner le writeback et raisonner durabilité</h3>
+<h4 id="module-03--detail--331-dimensionner-le-writeback-et-raisonner-durabilité">3.3.1 Dimensionner le writeback et raisonner durabilité</h4>
 <p>Sur une machine à 8 Gio de RAM, <code>vm.dirty_background_ratio=10</code> déclenche le writeback de fond vers 800 Mio de pages sales et <code>vm.dirty_ratio=20</code> freine les écrivains vers 1,6 Gio ; <code>dirty_expire_centisecs=3000</code> borne l'âge d'une page sale. Entre <code>write()</code> et <code>fsync()</code>, une panne peut donc perdre jusqu'à la fenêtre de writeback même si <code>write()</code> a réussi. Un WAL impose l'ordre : données, <code>fsync()</code>, journal, <code>fsync()</code> ; <code>fdatasync()</code> évite les métadonnées inutiles à la récupération. <code>sync</code> vide les caches du noyau mais n'ordonne pas une transaction applicative et ne remplace pas <code>fsync</code> ni le cache matériel.</p>
 <p><code>O_DIRECT</code> contourne le page cache mais exige des tailles, offsets et adresses alignés sur le bloc logique (512 ou 4096 octets) ; un accès non aligné échoue ou retombe sur le cache, et la latence du dispositif devient directement visible. <code>fallocate</code> réserve des blocs (parfois non écrits) tandis que <code>truncate</code> n'étend que la taille logique. Pour diagnostiquer, observez <code>Dirty</code> dans <code>/proc/meminfo</code> plutôt que de vider globalement les caches.</p>
-<h2 id="34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</h2>
+<h3 id="module-03--detail--34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</h3>
 <p>Une entrée <code>/etc/fstab</code> typique utilise UUID et options explicites :</p>
 <pre><code class="language-text">UUID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx /srv/data ext4 defaults,noatime,nofail 0 2
 </code></pre>
@@ -370,10 +433,10 @@ fio --name=randread --filename=/srv/data/test.bin --size=1G --bs=4k --rw=randrea
 rm -f /srv/data/test.bin
 </code></pre>
 <p><strong>Pièges</strong> : tester sur un fichier qui tient dans le page cache fausse les résultats ; <code>dd</code> avec <code>conv=fdatasync</code> est un test simple mais limité ; les quotas et snapshots peuvent remplir un système de fichiers malgré <code>du</code> ; un disque en erreur (<code>dmesg</code>, <code>smartctl -a</code>) peut ralentir tout le système avant de tomber.</p>
-<h3 id="341-interpreter-iostat-debit-iops-et-loi-de-little">3.4.1 Interpréter <code>iostat</code> : débit, IOPS et loi de Little</h3>
+<h4 id="module-03--detail--341-interpréter-iostat--débit-iops-et-loi-de-little">3.4.1 Interpréter <code>iostat</code> : débit, IOPS et loi de Little</h4>
 <p>Si le disque traite 800 lectures et 1 200 écritures de 4 Kio par seconde, il fournit 2 000 IOPS et <code>2000 × 4 Kio = 8 Mio/s</code>. Avec un <code>await</code> moyen de 5 ms, la <strong>loi de Little</strong> donne <code>aqu-sz = débit × latence = 2000 × 0,005 = 10</code> requêtes en moyenne. Un <code>await</code> de 20 ms au même débit implique 40 requêtes en attente : la latence vient surtout de la file, pas du temps de service. Un test séquentiel en blocs de 1 Mio peut saturer la bande passante avec peu d'IOPS : un disque peut être saturé en IOPS sans l'être en débit, ou l'inverse.</p>
 <p><code>%util</code> mesure le temps où la file est non vide ; sur un NVMe ou un disque virtuel, il peut afficher 100 % avec plusieurs requêtes parallèles et du débit encore disponible. Croisez donc <code>r/s</code>, <code>w/s</code>, <code>rkB/s</code>, <code>wkB/s</code>, <code>await</code>, <code>aqu-sz</code> et la latence applicative. Dans <code>fio</code>, <code>--bs=4k --rw=randread --iodepth=32</code> teste les IOPS aléatoires, <code>--bs=1M --rw=write --iodepth=16</code> le débit séquentiel, et <code>--direct=1</code> rend la mesure reproductible.</p>
-<h2 id="35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</h2>
+<h3 id="module-03--detail--35-tp-2--loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</h3>
 <p><strong>Objectif</strong> : créer un disque de test, le formater, le monter de façon persistante et observer les performances et l'espace.</p>
 <ol>
 <li>Créez une image disque de 2 GiB et attachez-la à un loop device :</li>
@@ -431,7 +494,7 @@ sudo losetup -d &quot;$LOOP&quot;
 rm -f /tmp/linux-lab.img
 </code></pre>
 <p><strong>Critères de réussite</strong> : vous savez créer et monter un système de fichiers sans réutiliser un mauvais périphérique, lire UUID et options effectives, distinguer <code>df</code> et <code>du</code>, et expliquer pourquoi un montage temporaire ne survit pas au reboot.</p>
-<h2 id="36-quiz">3.6 Quiz</h2>
+<h3 id="module-03--detail--36-quiz">3.6 Quiz</h3>
 <ol>
 <li>Pourquoi utilise-t-on UUID ou label dans <code>fstab</code> plutôt que <code>/dev/sdb1</code> ?</li>
 <li>Un serveur affiche <code>No space left on device</code> alors que <code>df -h</code> montre 20 % libres. Citez trois causes.</li>
@@ -439,17 +502,15 @@ rm -f /tmp/linux-lab.img
 <li>Pourquoi <code>iostat</code> peut-il montrer <code>%util</code> élevé sans que le disque soit réellement saturé ?</li>
 <li>Pourquoi <code>truncate -s 10G</code> ne réserve-t-il pas 10 Gio sur le disque ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce que l'ordre des lettres `/dev/sdX` peut changer après ajout de disque ou redémarrage ; l'UUID/label identifie le système de fichiers de façon stable.
-2. Inodes épuisés (`df -i`), fichiers supprimés encore ouverts (`lsof +L1`), blocs réservés (`tune2fs -m`), quota, montage caché ou snapshot.
-3. `write()` place les données dans le page cache ; `fsync()` force l'écriture des données et métadonnées du fichier sur le stockage. `sync` agit sur le système global sans garantie de durabilité transactionnelle ; une application doit écrire, `fsync` et ordonner ses journaux selon son protocole.
-4. Sur les périphériques rapides ou virtuels, `%util` est une approximation du temps où la file est non vide, pas de la bande passante ; il faut lire `await`, `aqu-sz`, le débit et la latence applicative.
-5. Parce que `truncate` crée un fichier creux : seule la taille logique est modifiée, les blocs sont alloués à l'écriture.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que l'ordre des lettres <code>/dev/sdX</code> peut changer après ajout de disque ou redémarrage ; l'UUID/label identifie le système de fichiers de façon stable.</li>
+<li>Inodes épuisés (<code>df -i</code>), fichiers supprimés encore ouverts (<code>lsof +L1</code>), blocs réservés (<code>tune2fs -m</code>), quota, montage caché ou snapshot.</li>
+<li><code>write()</code> place les données dans le page cache ; <code>fsync()</code> force l'écriture des données et métadonnées du fichier sur le stockage. <code>sync</code> agit sur le système global sans garantie de durabilité transactionnelle ; une application doit écrire, <code>fsync</code> et ordonner ses journaux selon son protocole.</li>
+<li>Sur les périphériques rapides ou virtuels, <code>%util</code> est une approximation du temps où la file est non vide, pas de la bande passante ; il faut lire <code>await</code>, <code>aqu-sz</code>, le débit et la latence applicative.</li>
+<li>Parce que <code>truncate</code> crée un fichier creux : seule la taille logique est modifiée, les blocs sont alloués à l'écriture.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -457,8 +518,8 @@ rm -f /tmp/linux-lab.img
 <li><strong>UUID/label + <code>fstab</code>/systemd mount</strong> : testez avec <code>mount -a</code> et <code>findmnt</code>, prévoyez le retour arrière.</li>
 <li><strong>Mesurez l'I/O</strong> avec <code>iostat -xz</code>, <code>vmstat</code> et un test <code>fio</code> sur un volume dédié, pas sur un fichier en cache.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Privilèges, capabilities, namespaces et isolation</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Privilèges, capabilities, namespaces et isolation</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

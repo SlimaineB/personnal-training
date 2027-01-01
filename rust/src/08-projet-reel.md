@@ -1,5 +1,167 @@
 # Module 8 : Concevoir un projet Rust réel
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un service ou un outil Rust réussi n'est pas seulement du code qui compile : c'est une architecture dont le **domaine** est isolé, des **frontières** validées, des ressources bornées et une exploitation observables. Ce dernier module assemble les briques des modules précédents dans une démarche de conception : séparer les responsabilités, traiter un flux réseau avec framing et limites, dimensionner la concurrence avec Little, instrumenter sans fuiter de secrets, puis tester et auditer ce qui compte.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Domaine au centre, adaptateurs autour, dépendances qui pointent vers l'intérieur.
+> - Framing, limites, backpressure, timeouts et arrêt propre sont non négociables pour un service réseau.
+> - Logs structurés, métriques peu cardinales, traces corrélées, jamais de secrets.
+> - Tests différentiels, propriétés et fuzzing pour les parseurs ; Miri/sanitizers pour l'`unsafe` ; audit outillé et revue humaine.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 8 : Concevoir un projet Rust réel](assets/parcours/08-projet-reel.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Architecture : domaine, adaptateurs et composition**
+- **Parsing zéro-copie et traitement de flux**
+- **Réseau, concurrence et observabilité**
+- **Tests, revue et audit**
+- **Livraison, exploitation et pièges de bout en bout**
+
+## 4. Le mécanisme réel
+
+### Architecture : domaine, adaptateurs et composition
+
+**Définitions.** Le **domaine** contient les types et règles métier, sans I/O, sans runtime et sans format de transport ; il doit rester testable seul. Un **adaptateur** traduit le réseau, le stockage, la CLI ou la FFI en types du domaine et inversement. La **composition** (`main`) charge la configuration, construit les adaptateurs et câble le domaine ; c'est le seul endroit qui connaît tous les composants. Une **frontière de confiance** est le point où des données ou du code externe entrent dans le système : réseau, fichier, CLI, FFI, dépendance. Un **workspace** Cargo regroupe plusieurs crates ; la direction des dépendances doit être explicite, idéalement `domaine` ne dépend de personne, `adaptateurs` dépend du domaine, `app` dépend des deux, et `#![forbid(unsafe_code)]` s'applique hors FFI.
+
+**Analogie.** Un service est un **aéroport**. Le domaine est le règlement de sécurité et les types de billets valides ; les adaptateurs sont les guichets (réseau, stockage, CLI) qui traduisent les demandes ; `main` est la tour de contrôle qui câble les services. Une frontière de confiance est le contrôle des passeports : on ne laisse pas entrer un bagage non contrôlé dans la zone sûre. La backpressure est le nombre limité de places dans la salle d'embarquement : au-delà, on ferme l'accès ou on fait attendre en amont plutôt que d'empiler les passagers sur la piste.
+
+**Workspace type.** On peut viser par exemple trois crates : `domaine` (types, invariants, aucune dépendance externe), `infra` (réseau, stockage, sérialisation, traduction d'erreurs), `app` (configuration, `main`, câblage). Les dépendances pointent vers l'intérieur : `app -> infra -> domaine`. Un test du domaine ne compile pas de serveur ni de base de données ; un changement de protocole reste dans `infra`. Cette séparation réduit aussi le temps de compilation incrémental, car le cœur change moins souvent que les adaptateurs.
+
+**Typestate et états invalides.** Représentez les phases par des types plutôt que par des booléens ou des entiers : `Client<NonConnecte>` et `Client<Connecte>`, avec des marqueurs `PhantomData`, rendent les transitions invalides impossibles à compiler. Ne multipliez pas les phases pour autant : gardez celles qui portent un invariant réel (authentifié, validé, payé). Un `enum` fermé de commandes ou d'états reste souvent plus lisible qu'une hiérarchie de traits.
+
+**Taxonomie d'erreurs.** Distinguez trois familles : **erreur de domaine** (règle métier violée, réponse 4xx ou message utilisateur précis), **erreur d'infrastructure** (base indisponible, timeout, réseau : 5xx ou retry avec backoff borné), **bug interne** (invariant cassé : journal d'alerte, 500 générique). La frontière traduit chaque famille en réponse externe sûre et en cause interne journalisée avec un identifiant de corrélation. `thiserror` convient aux bibliothèques ; `anyhow` au binaire ; les deux peuvent coexister si la conversion est explicite.
+
+**Configuration.** Chargez la configuration au démarrage, validez-la et transformez-la en une structure typée ; refusez de démarrer si une valeur requise manque ou est incohérente. Distinguez valeurs par défaut, fichier, variables d'environnement et arguments, avec une priorité documentée. Ne lisez pas l'environnement au milieu d'une requête : cela rend les tests et le comportement imprévisibles. Les secrets viennent d'un fichier ou d'un magasin dédié, pas de la ligne de commande.
+
+**Pièges.** Mettre la logique métier dans les handlers HTTP ; faire dépendre le domaine d'un framework ; exposer directement des types de transport dans le domaine ; démarrer un serveur avec une configuration invalide détectée seulement à la première requête ; journaliser des données personnelles ou des jetons. Un autre piège classique est l'adaptateur qui « fuit » : un `sqlx::Error` remonte jusqu'au client, révélant le schéma ou la requête SQL.
+
+### Parsing zéro-copie et traitement de flux
+
+**Définitions.** Le **framing** définit où commence et où finit un message dans un flux d'octets ; TCP n'a pas de notion de message. Une **lecture partielle** (`partial read`) signifie qu'une lecture renvoie moins que demandé, voire un seul octet : c'est normal. Un **budget mémoire** est la quantité maximale de données qu'une connexion, une file ou le processus accepte d'accumuler. Un parseur **zéro-copie** produit des vues (`&str`, `&[u8]`, indices) sur le buffer d'entrée au lieu de nouvelles allocations.
+
+**Analogie.** Un flux TCP est un **ruban de papier** qui arrive par morceaux : on ne peut pas supposer qu'une phrase entière est là à chaque lecture. Le framing est la règle qui dit « une phrase se termine par un point » ou « les quatre premiers octets donnent la longueur ». Le buffer est une table de travail de taille fixe ; quand une phrase est incomplète, on attend le morceau suivant ; quand elle dépasse la taille maximale, on coupe la connexion au lieu de laisser la table déborder.
+
+**Protocole line-based borné.** Un serveur lit dans un buffer de 64 Kio, cherche `\n`, traite la ligne complète, puis compacte le reste (`copy_within`) ou fait glisser un curseur. Si aucune ligne n'est trouvée et que le buffer est plein, il répond par une erreur ou ferme : c'est la borne contre les lignes géantes. Une ligne vide est valide ou ignorée selon la spécification ; une ligne en UTF-8 invalide renvoie une erreur de protocole, pas une panique. La taille maximale et le temps d'inactivité sont des paramètres explicites, testés.
+
+**Budget mémoire chiffré.** 1 000 connexions simultanées avec un buffer de 64 Kio immobilisent 64 Mio, même si elles n'envoient rien ; avec un buffer de 8 Kio, 8 Mio. Le choix est un compromis entre mémoire et nombre de fragments à recoller. Ajoutez à cela les files de requêtes (par exemple 1 024 entrées de 2 Kio, soit 2 Mio) et les tampons d'écriture : le budget total se calcule avant la mise en production, pas après le premier OOM.
+
+**Zéro-copie et lifetimes.** Un parseur peut renvoyer `enum Commande<'a> { Lire(&'a str), Ecrire { cle: &'a str, valeur: &'a str } }` ; les champs pointent dans la ligne du buffer. La ligne doit rester vivante pendant le traitement, ce qui est le cas si l'on traite puis jette avant de réutiliser le buffer. Si les données doivent être conservées au-delà (file asynchrone, stockage), copiez seulement le nécessaire (`to_owned`) ou utilisez un `Arc<str>`. Pour un parseur de nombres, vérifiez les bornes avec `str::parse` ou `checked_*` plutôt qu'un cast.
+
+**Tests d'un parseur.** Testez une entrée valide, une ligne vide, un champ manquant, un octet nul, un UTF-8 invalide, une ligne exactement à la taille maximale, une ligne une de plus, et un flux coupé au milieu d'un message. Ajoutez un test différentiel contre une implémentation naïve si la spécification est subtile, et un fuzzing court sur la fonction de parsing. Un parseur zéro-copie est vulnérable aux mêmes entrées hostiles que les autres : la performance ne dispense pas des bornes.
+
+**Pièges.** Utiliser `read_to_string` sans limite sur un socket ; supposer qu'un `read` renvoie tout le message ; allouer un `String` par ligne dans un serveur à fort débit ; gérer `\r\n` sans décider de la convention ; oublier que `\n` peut se trouver à l'intérieur d'un champ binaire ; conserver des `&str` vers un buffer réutilisé. Chacun de ces pièges est une source de bug fonctionnel ou de sécurité.
+
+### Réseau, concurrence et observabilité
+
+**Little et dimensionnement.** La loi de Little `L = λ × W` relie le nombre moyen de requêtes en vol `L`, le débit `λ` et le temps de séjour moyen `W`. Un service à 2 000 requêtes/s et 20 ms de traitement moyen a environ 40 requêtes en vol ; un timeout de 2 s peut en accumuler jusqu'à 4 000 si le débit ne baisse pas. Pour dimensionner un pool de workers ou un sémaphore, prenez le débit cible et la latence au percentile élevé, pas seulement la moyenne. Un pool trop petit sérialise et fait monter la latence ; trop grand, il consomme mémoire et amplifie la contention.
+
+**Backpressure et arrêt.** Chaque file est bornée ; chaque connexion a un timeout d'inactivité et une échéance de requête ; chaque opération coûteuse (base, appel externe) passe par un sémaphore. Quand le système sature, rejetez tôt (`503` ou fermeture) plutôt que d'empiler. À l'arrêt, cessez d'accepter, laissez les requêtes en cours finir dans un délai maximal (par exemple 10 s), puis annulez et libérez. Le **drain** doit être testé : un serveur qui ne s'arrête jamais bloque les déploiements.
+
+**Observabilité.** Trois signaux complémentaires : **logs structurés** (clé/valeur, niveau, horodatage, identifiant de corrélation), **métriques** peu cardinales (compteurs d'erreurs par classe, histogrammes de latence, jauges de files et de connexions) et **traces** distribuées pour suivre une requête. N'utilisez jamais l'identifiant utilisateur ou l'URL brute comme étiquette de métrique : la cardinalité explose. Masquez ou omettez les secrets et les données personnelles dans les logs. Un journal d'audit séparé peut être nécessaire pour les actions sensibles.
+
+**SLO et alertes.** Un **SLO** (objectif de niveau de service) définit par exemple 99,9 % de requêtes réussies en moins de 200 ms sur 30 jours glissants. Le **budget d'erreur** correspondant est de 0,1 %, soit environ 43 minutes par mois. Alertez sur les symptômes (taux d'erreur, latence p99, saturation des files) et sur la consommation rapide du budget, pas seulement sur le CPU. Un tableau de bord qui montre le budget restant aligne l'exploitation et le développement.
+
+**Concurrence et partage.** Préférez des tâches possédant leurs données et des canaux bornés aux structures partagées. Si un état doit être partagé, utilisez `Arc` pour l'immutable, un verrou court ou un acteur dédié pour le mutable. Évitez de tenir un verrou à travers un `.await` ; utilisez `tokio::sync::Mutex` seulement si c'est nécessaire, et mesurez le temps d'attente. Un pool de workers peut être supervisé par un `JoinSet` borné, avec remontée des paniques et redémarrage contrôlé.
+
+**Pièges.** Les tâches détachées qui échouent en silence ; les files non bornées ; les retries sans backoff ni jitter qui amplifient une panne ; les timeouts absents sur les appels sortants ; les logs en texte libre non corrélables ; les métriques à cardinalité élevée ; l'arrêt brutal qui perd les requêtes acceptées. Enfin, un service qui ne mesure pas sa latence réelle ne peut pas tenir un SLO.
+
+### Tests, revue et audit
+
+**Pyramide et coût.** Les tests unitaires du domaine sont nombreux, rapides et déterministes ; les tests d'intégration montent les adaptateurs (base en conteneur, serveur sur port éphémère) ; les tests de bout en bout sont rares et lents. Chaque niveau prouve une propriété différente. Un test unitaire prouve une règle ; un test d'intégration prouve un câblage ; un test de charge prouve un comportement sous contrainte. Ne cherchez pas à tout prouver au niveau le plus coûteux.
+
+| Type de test | Ce qu'il prouve | Coût | Limite |
+|---|---|---|---|
+| unitaire | logique, cas limites | faible | ne voit pas l'intégration |
+| intégration | câblage, protocole, I/O | moyen | dépend de l'environnement |
+| propriété | invariants sur des entrées variées | moyen | nécessite de bonnes propriétés |
+| différentiel | équivalence avec une référence | moyen | la référence peut être fausse |
+| fuzzing | robustesse aux entrées hostiles | élevé en temps | ne prouve pas l'absence de bug |
+| Miri | UB dans le code exercé | très lent | couverture limitée |
+| sanitizers | erreurs mémoire/UB à l'exécution | élevé | dépend des chemins testés |
+| Loom | entrelacements sur un modèle | très ciblé | ne remplace pas les tests réels |
+| mutation | qualité des tests | moyen | coûteux à grande échelle |
+
+**Tests de propriétés et différentiels.** Pour un parseur, générez des entrées aléatoires structurées et vérifiez des invariants : le parseur ne panique pas, la concaténation des champs reconstruit l'entrée, les bornes sont respectées. Un test différentiel compare votre parseur rapide à une implémentation naïve lente sur les mêmes entrées : toute divergence est un bug (ou une ambiguïté de spécification à documenter). Le fuzzing complète en explorant les cas malformés sans logique métier.
+
+**Tests de concurrence et d'annulation.** Testez l'arrêt pendant une requête, l'annulation d'un futur à mi-parcours, la panique d'un worker, la saturation de la file et le timeout d'un client lent. Utilisez des timeouts dans les tests pour qu'un blocage échoue au lieu de geler la CI. Pour les structures verrouillées, écrivez un test de stress avec plusieurs threads et un invariant vérifiable (somme conservée, nombre de messages). Loom aide sur de petits modèles d'atomes et de verrous, mais ne remplace pas un test d'intégration réaliste.
+
+**Revue de code.** Lisez d'abord les **frontières** : entrées externes validées ? bornes ? erreurs traduites ? secrets absents des logs ? Ensuite la **concurrence** : verrous tenus trop longtemps, `.await` sous verrou, tâches non supervisées, files non bornées. Puis la **propriété** : clones inutiles, allocations dans les boucles chaudes, `unwrap` sur entrée externe, `unsafe` sans `SAFETY`. Enfin les tests : cas hostiles, timeouts, assertions sur les erreurs, pas seulement le chemin heureux. Le style vient après ; `rustfmt` et `clippy` s'en chargent en grande partie.
+
+**Audit outillé et manuel.** L'audit combine `cargo audit`, `cargo deny`, `cargo tree -d`, revue des `build.rs` et proc-macros, inventaire des features, vérification des secrets dans le dépôt et l'historique, et revue manuelle des zones sensibles. Les outils trouvent des motifs connus ; la revue trouve les erreurs de conception. Le rapport doit classer les constats par gravité et proposer une remédiation avec échéance et test de non-régression.
+
+**Pièges.** Écrire des tests qui n'assertent rien ; tester uniquement le succès ; utiliser `sleep` pour synchroniser des threads ; mocker le domaine au point de ne plus tester que le mock ; considérer une couverture de 100 % comme une garantie ; oublier de tester les messages d'erreur et les codes de statut. Un test doit échouer pour la bonne raison quand le code est cassé : vérifiez-le par mutation ou en cassant volontairement l'implémentation.
+
+### Livraison, exploitation et pièges de bout en bout
+
+**Chaîne de livraison.** Le binaire est construit avec `--locked --release`, des options de reproductibilité documentées et une chaîne d'outils épinglée. La CI exécute format, lint, tests, audit et, pour les zones sensibles, fuzzing/Miri/sanitizers. L'artefact est accompagné d'un SBOM, d'une provenance et d'une signature ; le déploiement se fait par étapes (canari, pourcentage progressif) avec des indicateurs de santé et un retour arrière testé. Les migrations de données sont compatibles avec l'ancienne et la nouvelle version pendant le déploiement.
+
+**Exploitation.** Un service expose un endpoint de santé (vivacité et disponibilité distinctes), des métriques et des logs corrélés. Les alertes visent les symptômes visibles par l'utilisateur et la saturation imminente, pas chaque exception. Un runbook documente les gestes d'incident : identifier le périmètre, atténuer (désactiver une feature, réduire la charge, revenir en arrière), communiquer, puis corriger et ajouter un test. Les configurations de production sont versionnées et revues comme du code.
+
+**Sécurité en production.** Moindre privilège pour le processus et le conteneur, système de fichiers en lecture seule si possible, limites de ressources (mémoire, CPU, fichiers ouverts), TLS vérifié côté client avec des certificats renouvelables, en-têtes de sécurité aux frontières HTTP, et rotation des secrets. Ne désactivez pas la vérification TLS pour « faire marcher » un appel interne : corrigez la chaîne de confiance. Limitez les ports d'écoute et les sorties réseau au strict nécessaire.
+
+**Pièges transversaux.** Un service qui ne démarre pas si une dépendance externe est absente au lieu de servir en mode dégradé ou d'échouer proprement ; une configuration par défaut dangereuse en production (mode debug, auth désactivée) ; un retour arrière impossible faute de compatibilité de schéma ; des logs non structurés impossibles à agréger ; des métriques qui ne mesurent pas la bonne unité (secondes vs millisecondes) ; des tests de charge qui ne correspondent pas au profil réel. Enfin, la dette de dépendances non mises à jour se transforme en incident le jour où une faille critique tombe.
+
+**Synthèse du parcours.** Vous savez maintenant concevoir des types qui portent les invariants, gérer la propriété et les erreurs, choisir entre threads et async, borner les ressources, mesurer avant d'optimiser, isoler l'`unsafe` et sécuriser la chaîne de livraison. La pratique consiste à appliquer ces réflexes sur un petit projet complet : un service line-based ou un outil d'analyse de fichiers, avec domaine séparé, adaptateurs testés, limites explicites, métriques et audit automatisé.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir l'architecture d'un service ou outil Rust : frontières, modules, types, dépendances, erreurs et extensibilité.
+- Construire un pipeline de parsing zéro-copie, un serveur réseau robuste, une observabilité exploitable et un déploiement sûr.
+- Organiser les tests (unitaires, intégration, propriétés, fuzzing, Miri/sanitizers, charge) et la revue de code.
+- Mener un audit complet et prioriser les corrections.
+- Réaliser le TP 6 : audit d'un projet Rust réel et plan de remédiation.
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Pourquoi les types du domaine ne doivent-ils pas dépendre de Tokio ou de la base de données ?
+2. Pourquoi un flux TCP doit-il être « framé », et que se passe-t-il sans framing ?
+3. Pourquoi une architecture à crates multiples peut-elle améliorer la sécurité et la vitesse de build ?
+4. Quels tests privilégier pour un parseur binaire, et pourquoi ?
+5. Pourquoi `cargo audit` et Clippy ne suffisent-ils pas pour un audit de sécurité ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que le domaine doit rester testable, réutilisable et indépendant des choix d'infrastructure :
+    - Les dépendances I/O/runtime dans le domaine couplent la logique métier à un runtime et rendent les tests plus lourds et les changements plus coûteux.
+    - Les adaptateurs traduisent les entrées/sorties.
+
+2. Parce que TCP est un flux d'octets sans frontières de messages : les lectures peuvent contenir un message partiel, plusieurs messages ou des octets d'un message suivant.
+    - Sans framing (longueur, délimiteur, codec), le parseur ne sait pas où commence/finit un message et peut désynchroniser ou allouer sans limite.
+
+3. Parce que les dépendances d'une crate `core` sans I/O sont plus petites et plus faciles à auditer :
+    - Les frontières empêchent les dépendances lourdes (Tokio, TLS, base) de contaminer le domaine, réduisent les features et découpent les compilations
+    - La crate `unsafe`/FFI peut être isolée et testée séparément.
+
+4. Des tests de propriétés (aller-retour, invariants, absence de panique sur entrées arbitraires), du fuzzing avec corpus et comparaison à une implémentation de référence, des tests de cas limites et de tailles invalides, et Miri/sanitizers si `unsafe`
+    - Parce que les parseurs binaires sont exposés à des entrées malformées et que les bugs y sont souvent des cas limites ou des dépassements.
+
+5. Parce qu'ils ne détectent que les problèmes connus ou certains motifs : un `cargo audit` ne voit pas les vulnérabilités inconnues, la logique, les secrets, les mauvaises configurations, les `build.rs` malveillants ou l'absence de limites
+    - Clippy analyse la forme du code, pas les exigences de sécurité ni le comportement à l'exécution.
+
+
+> **À retenir**
+> - **Domaine au centre, adaptateurs autour, dépendances minimales et verrouillées.**
+> - **Framing, limites, backpressure, timeouts et arrêt propre** sont non négociables pour un service réseau.
+> - **Observabilité structurée et sans secrets** : logs, métriques, traces, corrélation.
+> - **Tests différentiels + propriétés + fuzzing** pour les parseurs ; Miri/sanitizers pour l'`unsafe` ; audit outillé ET revue manuelle.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir l'architecture d'un service ou outil Rust : frontières, modules, types, dépendances, erreurs et extensibilité.
@@ -322,3 +484,4 @@ La taille de la revue compte : au-delà de quelques centaines de lignes, l'atten
 > - **Framing, limites, backpressure, timeouts et arrêt propre** sont non négociables pour un service réseau.
 > - **Observabilité structurée et sans secrets** : logs, métriques, traces, corrélation.
 > - **Tests différentiels + propriétés + fuzzing** pour les parseurs ; Miri/sanitizers pour l'`unsafe` ; audit outillé ET revue manuelle.
+<!-- DETAIL:FIN -->

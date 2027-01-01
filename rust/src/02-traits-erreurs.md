@@ -1,5 +1,126 @@
 # Module 2 : Traits, généricité, abstraction zéro coût et erreurs
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un trait est un contrat de comportements ; un générique est la promesse que le code fonctionnera pour tout type respectant ce contrat ; un `enum` est un ensemble fermé de cas. Ce module apprend à choisir entre ces trois outils d'abstraction sans perdre en performance ni en clarté, puis à placer l'échec dans le système de types avec `Result`, `Option` et `?`.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Un trait est un contrat ; la cohérence vous empêche d'implémenter pour les autres.
+> - Génériques = spécialisation et performance ; `dyn Trait` = flexibilité ; `enum` = exhaustivité.
+> - Erreurs typées et stables dans les bibliothèques, contexte enrichi aux frontières.
+> - `?` propage et convertit ; `panic!` signale un bug et ne traverse pas une frontière.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : Traits, généricité, abstraction zéro coût et erreurs](assets/parcours/02-traits-erreurs.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Traits, cohérence et types associés**
+- **Généricité, monomorphisation et dispatch**
+- **Erreurs : Result, typage et contexte**
+- **Machine à états typée et CLI**
+
+## 4. Le mécanisme réel
+
+### Traits, cohérence et types associés
+
+**Définitions.** Un **trait** est un ensemble de méthodes qu'un type peut implémenter ; il décrit ce que le type sait faire, pas comment il est représenté. Une **implémentation par défaut** fournit un comportement réutilisable que le type peut surcharger. La **règle de l'orphelin** (ou cohérence) impose qu'une implémentation soit permise seulement si le trait ou le type est local à la crate : cela garantit qu'aucune dépendance ne peut ajouter une implémentation conflictuelle sur votre type. Un **newtype** (`struct Metres(u64)`) est un type local qui enveloppe un type étranger ; il permet de contourner proprement la règle et d'ajouter des invariants.
+
+**Analogie.** Un trait est le **menu d'un restaurant** : il liste les plats qu'un fournisseur sait préparer, pas sa recette interne. La cohérence est la règle de la carte : vous ne pouvez pas ajouter un plat au menu d'un autre restaurant. Le newtype est une enseigne que vous créez pour votre propre établissement autour d'un produit acheté ailleurs.
+
+**Type associé ou paramètre générique.** Un **type associé** (`trait Iterateur { type Item; }`) est unique pour chaque implémentation : un type ne peut avoir qu'un seul `Item`. Un paramètre générique (`From<T>`) autorise plusieurs implémentations pour un même type cible. Le choix guide l'API : `Iterator` utilise `Item` car un itérateur a un seul type d'élément, tandis que `From` doit accepter plusieurs sources. Les bornes se combinent (`T: Clone + Send + 'static`), et les **supertraits** (`trait MonTrait: Debug`) exigent que l'implémenteur satisfasse aussi le contrat parent.
+
+**Pièges.** Implémenter `Display` sur un nouveau type plutôt que sur un tuple brut évite les conflits et clarifie les messages. Ne mettez pas un trait sur tout : une fonction qui prend un `Vec<String>` concret est souvent plus lisible qu'une cascade de génériques. Et rappelez-vous qu'un trait peut avoir des méthodes génériques ou renvoyer `Self`, ce qui le rend non **object-safe** (incompatible avec `dyn Trait`).
+
+### Généricité, monomorphisation et dispatch
+
+Un **générique** (`fn afficher<T: Display>(x: T)`) est résolu à la compilation : pour chaque type concret utilisé, le compilateur génère une version spécialisée du code, c'est la **monomorphisation**. Le **dispatch statique** en résulte : appel direct, inlining possible, aucune indirection, mais un binaire qui grossit avec le nombre de types et des temps de compilation plus longs. Le **dispatch dynamique** (`&dyn Trait`, `Box<dyn Trait>`) utilise une **vtable** (table de pointeurs de fonctions) et un pointeur de données : un seul code est partagé entre des types hétérogènes, au prix d'un appel indirect et d'inlining limité.
+
+**Analogie.** Le dispatch statique est un cuisinier prévu à l'avance pour un plat précis : on peut préparer le poste de travail avant le service. Le dispatch dynamique est un traiteur appelé par téléphone via son numéro (la vtable) : on accepte n'importe quel traiteur, mais chaque appel compose un numéro. Un `enum` est un menu fermé : toutes les commandes sont connues, et le `match` vérifie qu'aucune n'est oubliée.
+
+**Object safety.** Un trait peut être utilisé derrière `dyn Trait` si ses méthodes ne sont pas génériques, ne renvoient pas `Self` par valeur, ne prennent pas `self` par valeur sans précaution, et ne font pas référence à `Self` dans des positions incompatibles. Les méthodes `where Self: Sized` permettent d'exclure une méthode de l'interface dynamique.
+
+**Chiffres et arbitrage.** Dans une boucle de 10 millions d'itérations, une indirection de vtable a un coût modeste par appel, mais elle empêche l'inlining et la vectorisation ; l'écart observé va souvent de quelques pour cent à un facteur deux selon la partie critique. À l'inverse, un générique instancié pour 200 types peut produire un binaire beaucoup plus volumineux. La bonne question n'est pas « statique ou dynamique ? » mais « ai-je besoin d'hétérogénéité à l'exécution ? ». Pour un protocole réseau fermé, un `enum` est souvent le meilleur choix : exhaustivité, pas de vtable, données localisées ; pour un point d'extension ouvert (plugins, backends), `dyn Trait` est naturel.
+
+**Pièges.** `Box<dyn Trait>` alloue sur le tas : dans une collection de milliers d'éléments, préférez un `enum` ou une slice de références. Ne vous battez pas pour éviter toute vtable avant d'avoir mesuré ; ne l'ajoutez pas non plus par confort dans un chemin critique.
+
+### Erreurs : Result, typage et contexte
+
+**Définitions.** `Result<T, E>` représente un succès `Ok(T)` ou un échec `Err(E)` ; `Option<T>` représente une présence `Some(T)` ou une absence `None`. L'opérateur `?` remonte l'erreur et effectue une conversion via le trait `From`. `thiserror` génère des types d'erreur et des implémentations pour les bibliothèques ; `anyhow` fournit une erreur effacée avec contexte pour les binaires. `Error::source()` conserve la cause technique sous forme de chaîne, indispensable au diagnostic.
+
+**Analogie.** Une erreur typée est un **formulaire administratif** avec des cases précises : le service appelant sait si le problème vient de la connexion, de la validation ou d'un conflit. `anyhow` est un **dossier de synthèse** annoté de notes : pratique pour un humain, mais peu exploitable par du code qui doit réagir différemment selon la cause. Les bibliothèques exposent des formulaires stables ; les applications assemblent un dossier lisible.
+
+**Stratégie recommandée.** Dans une bibliothèque, définissez un `enum` d'erreurs par domaine, implémentez `Display`, `Error` et `From` pour les erreurs de bas niveau ; documentez la stabilité. Dans un binaire, `anyhow::Context` permet d'ajouter « lors de la lecture de config.toml » sans multiplier les types. À la frontière HTTP ou CLI, traduisez les catégories internes en messages externes sûrs sans divulguer de chemins ou de détails sensibles.
+
+**Règles.** Réservez `unwrap()` aux tests et aux invariants manifestement impossibles (par exemple, un littéral constant analysé avec succès), jamais aux entrées utilisateur, aux fichiers ou au réseau. Un `panic!` ne doit pas traverser une frontière `extern "C"` ni un worker critique ; utilisez `catch_unwind` avec parcimonie et conversion en erreur. `Option` n'est pas un « mini-Result » sans information : si l'absence doit être journalisée, donnez-lui une raison (un type d'erreur ou un message).
+
+**Pièges.** `?` exige que l'erreur se convertisse ; si `From` n'existe pas, écrivez `.map_err(...)` ou créez la variante. Ne perdez pas la cause : `map_err(|_| MonErreur)` efface le diagnostic. Un `match` imbriqué sur des `Result` se simplifie souvent par `?`, `ok_or`, `transpose` ou `collect::<Result<Vec<_>, _>>()`.
+
+### Machine à états typée et CLI
+
+Le **typestate** encode une phase dans un paramètre de type : `Client<NonConnecte>` et `Client<Connecte>` sont deux types distincts, et seules les méthodes pertinentes existent sur chacun. Des marqueurs zéro taille (`PhantomData<NonConnecte>`) permettent de porter l'état sans coût mémoire. Une transition invalide, comme envoyer une requête avant la connexion, devient une erreur de compilation et non un `if` oublié à l'exécution.
+
+**Exemple.** Un tunnel de paiement peut passer par `Brouillon`, `Valide` et `Paye`. La validation renvoie `Paiement<Valide>` seulement après contrôle des champs ; impossible d'appeler la fonction de remboursement sur un `Brouillon`. Le compilateur garantit le séquencement sans base de données ni booléen fuyant. Attention : les transitions qui échouent renvoient un `Result`, ce qui préserve l'invariant.
+
+**CLI.** `clap` (ou un parseur manuel) sépare l'analyse des arguments de la logique. Définissez une structure de **configuration** validée, puis une fonction `run(config) -> Result<()>` testable sans ligne de commande. Les erreurs d'usage sortent avec un code non nul et un message sur stderr ; les erreurs internes sont journalisées avec contexte. Un binaire bien structuré sépare `main` (plomberie, code de sortie) du reste (bibliothèque testable).
+
+**Pièges.** Le typestate ne remplace pas la validation d'entrées externes : un message réseau ne porte pas de type Rust. Il excite aussi les types si on multiplie les phases : gardez les états réellement porteurs d'invariants. Pour un CLI, ne mettez pas de `println!` dans le cœur métier : cela complique les tests et mélange stdout (données) et stderr (diagnostic).
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre monomorphisation, dispatch statique vs dynamique, et leurs impacts sur la taille du binaire et la performance.
+- Concevoir des traits cohérents (méthodes, types associés, génériques) et éviter les pièges de cohérence et d'objet-safety.
+- Choisir les bonnes abstractions : génériques, `impl Trait`, `dyn Trait`, enums, fonctions ; comprendre `enum` fermé vs trait ouvert.
+- Concevoir une gestion d'erreurs claire : `Result`/`Option`, erreurs typées, `From`, `thiserror`/`anyhow`, contexte, `?`.
+- Réaliser le TP 2 : une machine à états typée et un CLI robuste avec erreurs et tests.
+
+**Mise en pratique guidée**
+
+- **2.4 TP 2 : Machine à états typée et CLI** — modéliser un petit protocole (par exemple une session de commande : connexion, authentification, prêt, fermeture) avec des types qui interdisent les transitions invalides, et construire un CLI robuste.
+
+## 6. La vérification
+
+1. Pourquoi les génériques augmentent-ils la taille du binaire, et quand préférer `dyn Trait` ?
+2. Quelle différence entre `thiserror` et `anyhow`, et où utiliser chacun ?
+3. Pourquoi est-il déconseillé de paniquer sur une entrée utilisateur invalide ?
+4. Quand utiliser `TryFrom` plutôt que `From` ?
+5. Pourquoi un `enum` est-il parfois préférable à un trait pour modéliser un protocole ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que la monomorphisation génère une version du code par type concret :
+    - `dyn Trait` donne un seul code avec vtable, utile pour des types hétérogènes ou réduire la taille, au prix d'une indirection et d'optimisations moindres.
+
+2. `thiserror` génère des implémentations d'erreurs typées pour bibliothèques/domaines :
+    - `anyhow` fournit une erreur effacée avec contexte pour applications/tests.
+    - Utilisez `thiserror` dans les API publiques pour permettre aux appelants de réagir, `anyhow` aux frontières applicatives où le typage détaillé n'est pas nécessaire.
+
+3. Parce qu'une entrée invalide est un cas prévu et récupérable : la fonction doit retourner une erreur typée pour que l'appelant ou le CLI l'affiche et continue, sans faire tomber le processus ni révéler de détails internes.
+
+4. Quand la conversion peut échouer (plage, validation, format) :
+    - `From` doit être infaillible et totale, sinon `TryFrom`/`TryInto` avec un type d'erreur.
+
+5. Parce que l'ensemble des cas est fermé, le `match` exhaustif garantit qu'aucun cas n'est oublié et le compilateur optimise le discriminant :
+    - Un trait est ouvert et adapté à l'extensibilité par des types extérieurs, mais ne donne pas cette exhaustivité.
+
+
+> **À retenir**
+> - **Génériques = performance et types forts ; `dyn` = flexibilité et code plus petit** : choisissez selon l'usage et mesurez.
+> - **Enums pour les protocoles fermés, traits pour les comportements ouverts** ; les deux se combinent.
+> - **Erreurs typées dans les bibliothèques, contexte aux frontières** ; `?` + `From`/`Error::source` ; pas de `unwrap` pour les cas prévus.
+> - **Les newtypes validés** rendent les invariants explicites.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre monomorphisation, dispatch statique vs dynamique, et leurs impacts sur la taille du binaire et la performance.
@@ -300,3 +421,4 @@ enum Session {
 > - **Enums pour les protocoles fermés, traits pour les comportements ouverts** ; les deux se combinent.
 > - **Erreurs typées dans les bibliothèques, contexte aux frontières** ; `?` + `From`/`Error::source` ; pas de `unwrap` pour les cas prévus.
 > - **Les newtypes validés** rendent les invariants explicites.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition |
 |---|---|
 | **Admission controller** | Composant qui intercepte les requêtes API avant persistance pour les valider ou les modifier (Pod Security Admission, webhooks, ValidatingAdmissionPolicy). |
@@ -37,3 +48,4 @@
 | **Trivy / Grype** | Scanners de vulnérabilités d'images, de systèmes de fichiers, de configurations et de SBOM. |
 | **ValidatingAdmissionPolicy** | Politique d'admission CEL intégrée à Kubernetes, sans webhook externe. |
 | **Verification (cosign)** | Contrôle de signature d'image lié à une identité et un émetteur attendus, exploitable par une politique d'admission. |
+<!-- DETAIL:FIN -->

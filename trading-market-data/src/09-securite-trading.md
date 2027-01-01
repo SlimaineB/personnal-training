@@ -1,5 +1,120 @@
 # Module 9 : Sécurité des systèmes de trading
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Le modèle de menace part des actifs (ordres, positions, secrets, risk, kill switch, artefacts) et des traversées de frontières. Identités séparées par stratégie et environnement, mTLS, validation stricte avant tout effet de bord, anti-rejeu par séquence et idempotence. Secrets dans un coffre avec rotation et accès d'urgence tracé ; moindre privilège et segmentation jusqu'aux services ; kill switch et risk indépendants et testés. Protégez la chaîne de build et les fournisseurs, détectez par le comportement et la corrélation, et en incident : contenir, préserver les preuves avant de restaurer.
+
+## 3. La construction mentale
+
+![Sécurité des systèmes de trading](assets/diagrams/securite-trading.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **9.1 Modèle de menace, actifs et frontières de confiance**
+- **9.2 Sessions, identités, validation des messages et anti-rejeu**
+- **9.3 Secrets, accès d'urgence, segmentation et kill switch**
+- **9.4 Chaîne d'approvisionnement et risque fournisseur**
+- **9.5 Détection comportementale, réponse et preuves**
+- **Pièges fréquents de la sécurité**
+
+## 4. Le mécanisme réel
+
+### 9.1 Modèle de menace, actifs et frontières de confiance
+
+Une plateforme de trading est une cible de choix : un ordre non autorisé coûte cher, une fuite de stratégie détruit un avantage, une indisponibilité bloque une position. Un **modèle de menace** utile part des **actifs** et des chemins d'attaque, pas d'une liste de produits. Les actifs prioritaires sont les ordres et leur intention (stratégie, signal, quantité, prix), les positions et soldes, les credentials de session et clés de signature, les limites de risque et le kill switch, le code et les artefacts de build, les données de marché et leur intégrité, les journaux d'audit et les données de référence. Pour chacun, notez la valeur pour l'attaquant, la confidentialité, l'intégrité et la disponibilité attendues, ainsi que son propriétaire.
+
+Les **acteurs** incluent l'attaquant externe opportuniste ou ciblé, l'insider malveillant ou négligent, le fournisseur ou prestataire compromis, la chaîne d'approvisionnement logicielle, le compte de service mal configuré et l'erreur d'exploitation. Les **frontières de confiance** séparent Internet et accès distants, le réseau bureautique, le réseau de production, la zone de market data, la zone d'ordres, la zone d'administration, la zone de build et le coffre de secrets. Chaque traversée de frontière doit être identifiée, authentifiée, autorisée, chiffrée si nécessaire et journalisée. Un pare-feu qui cloisonne un réseau « interne » ne dispense pas de ces contrôles.
+
+| Menace | Exemple concret | Contrôle préventif | Détection |
+| --- | --- | --- | --- |
+| Usurpation de session | vol de clé FIX, fixation de session | mTLS, clé par session, allowlist IP, rotation | erreurs d'auth, nouvelle IP, double session |
+| Injection d'ordre | champ malformé, prix ou quantité aberrants | validation de schéma, contrôles pré-trade, rejet | rejets, ordres hors limites, `ClOrdID` inattendu |
+| Rejeu de message | rejeu d'un ordre valide capturé | séquence, nonce, horodatage, idempotence | doublons, séquence incohérente, âge du message |
+| Élévation de privilèges | service market data autorisé à trader | identités séparées, ACL réseau, moindre privilège | appel d'API interdit, changement de rôle |
+| Compromission de build | dépendance malveillante, artefact modifié | lockfile, signature, provenance, revue | écart de hash, dépendance nouvelle, alerte scanner |
+| Abus insider | modification de limite, export de stratégie | MFA, séparation des tâches, double validation | accès hors horaires, export anormal, changement de config |
+| Déni de service | saturation de la passerelle, épuisement de file | quotas, backpressure, limitation de débit | latence, drops, épuisement ressource |
+| Fuite de secrets | secret dans un log ou une image | masquage, coffre, scan de secrets | alerte scanner, accès coffre anormal |
+
+Un modèle de menace se lit par **scénarios** : « un attaquant obtient un accès en lecture au dépôt ; peut-il modifier un artefact déployé ? », « un fournisseur de market data est compromis ; peut-il envoyer un ordre ? », « un opérateur de supervision peut-il désactiver le risk ? ». Pour chaque scénario, identifiez les contrôles qui cassent la chaîne et ceux qui ne font que ralentir. Un contrôle ni testé ni surveillé n'est pas une garantie.
+
+### 9.2 Sessions, identités, validation des messages et anti-rejeu
+
+Une session de trading doit être **nominative pour le service** : une identité par stratégie, par environnement et si possible par venue, jamais un compte partagé. Authentifiez mutuellement les parties lorsque le protocole le permet (**mTLS**, TLS mutuel où chaque côté présente un certificat), chiffrez le transport si le réseau n'est pas physiquement dédié, et restreignez les sources par adresse ou attestation d'identité. Les clés et certificats ont une durée de vie courte et se renouvellent sans interruption. Côté FIX, vérifiez `SenderCompID`, `TargetCompID`, séquences, `SendingTime` avec une tolérance de dérive, `PossDupFlag` et `OrigSendingTime` ; refusez les messages trop anciens ou trop futurs et journalisez le rejet sans divulguer de secret.
+
+La **validation des messages** s'effectue avant tout effet de bord : schéma, types, bornes, champs obligatoires, taille maximale, cohérence croisée (symbole autorisé pour le compte, quantité multiple du lot, prix multiple du tick, devise, côté), et refus des champs inconnus selon la politique. Un message syntaxiquement valide mais absurde métier : prix à zéro, quantité négative, notionnel énorme, instrument non autorisé : doit être rejeté par le pré-trade, pas par la venue. L'**injection** peut venir d'un champ texte, d'un identifiant, d'une désérialisation ou d'un parseur : pas d'évaluation dynamique, taille de message bornée, et les erreurs de parsing sont traitées comme des événements de sécurité.
+
+Contrôlez le **débit et la répétition** : quota par session et par stratégie, limite de messages par seconde, détection des rafales anormales, protection contre le rejeu par séquence et idempotence. Une session compromise peut envoyer des ordres parfaitement valides : la détection repose alors sur le comportement (volume, instruments, horaires, prix, annulations) et sur la capacité à révoquer vite l'identité. Prévoyez une procédure de **révocation de session** : couper l'identité, invalider les clés, annuler les ordres ouverts via un canal séparé, réconcilier et préserver les preuves.
+
+### 9.3 Secrets, accès d'urgence, segmentation et kill switch
+
+Un secret ne doit exister qu'à l'endroit où il est utilisé et pour la durée nécessaire. Utilisez un coffre ou un **HSM** (module de sécurité matériel) pour les racines de confiance, des secrets dynamiques à durée courte pour les sessions et les bases, et une enveloppe de chiffrement avec rotation des clés de données. Le processus de trading reçoit une référence ou un jeton éphémère, pas un mot de passe permanent. En mémoire, évitez les copies inutiles, les logs et les dumps : en cas de compromission, considérez que tout secret chargé a pu fuir et rotationnez-le. Les variables d'environnement sont lisibles par le processus et parfois par des diagnostics ; préférez un agent local ou une API de coffre avec attestation.
+
+Les **logs** sont filtrés à la source : liste noire des champs sensibles (mot de passe, clé, jeton, compte), masquage structurel, pas de dump de message brut contenant un secret, contrôle des journaux de debug en production. Scannez dépôts, images et artefacts à la recherche de secrets : un secret trouvé dans l'historique Git reste compromis même après suppression du fichier, il faut le rotationner. Les sauvegardes et exports sont chiffrés et soumis aux mêmes contrôles d'accès que la production.
+
+L'**accès d'urgence** (*break-glass*) est un cas à part : il doit rester possible quand le coffre ou l'authentification normale est indisponible, mais jamais silencieux. Concevez-le avec une identité dédiée, un secret scellé, une double validation ou un code à usage unique, une alerte immédiate, une durée de validité courte et une révocation automatique. L'usage est justifié, revu après coup et limité aux opérations nécessaires (annuler des ordres, activer le kill switch), pas à la modification des limites ni à l'export des données. Testez la procédure et vérifiez que l'alerte arrive vraiment.
+
+La **segmentation** sépare réseau et identités par fonction : zone market data en lecture seule, zone d'ordres, zone de risque, zone d'administration, zone de stockage, zone de build. Un service de market data ne doit posséder ni identité d'envoi d'ordres, ni route vers la passerelle d'ordres, ni permission de modifier les limites. Un service de décision ne doit pas pouvoir modifier sa propre limite ni désactiver le kill switch. Limitez les flux sortants (*egress*) aux destinations nécessaires : une exfiltration ou un appel de commande vers l'extérieur est un signal fort. Appliquez le **moindre privilège** aux humains comme aux services : rôles séparés entre développeur, déployeur, opérateur, risk manager et auditeur, séparation des tâches pour les limites, les contreparties et les corrections de position, revue périodique des droits, suppression des comptes inactifs. Les sessions d'administration passent par un bastion avec MFA et enregistrement, jamais par un accès direct depuis un poste bureautique.
+
+Le **kill switch** et le **risk** sont des actifs de sécurité de premier ordre. Ils doivent être indépendants du chemin de décision (composant ou canal distinct), protégés contre la modification non autorisée et capables de fonctionner en mode dégradé. Un kill switch qui partage processus, base ou identité avec la stratégie peut être désactivé par la même compromission. Prévoyez au moins deux mécanismes : un arrêt logiciel avec authentification forte et double validation, et un arrêt d'infrastructure (coupure réseau, arrêt de session côté venue) documenté. Le kill switch laisse passer les annulations, les interrogations de statut et la réconciliation ; il est testé périodiquement, y compris en conditions dégradées, et son état est visible et journalisé.
+
+### 9.4 Chaîne d'approvisionnement et risque fournisseur
+
+La **chaîne de build** transforme code et dépendances en artefact exécuté ; chaque étape se protège. Dépôts avec revue obligatoire et branches protégées, *lockfiles* et versions épinglées, dépendances internes miroirées et scannées, construction reproductible dans un environnement isolé, artefacts signés et publiés avec provenance (**SBOM**, nomenclature des composants logiciels, et attestations de build), déploiement qui vérifie signature et digest. Un pipeline compromis peut modifier le code sans toucher au dépôt : limitez ses droits, séparez les secrets de build des secrets de production et journalisez les accès aux artefacts. Les mises à jour de dépendances passent par revue et tests, pas par fusion automatique sans contrôle.
+
+Le **risque fournisseur** couvre logiciels, données de marché, venues, hébergeurs et prestataires. Évaluez sécurité et continuité, exigences contractuelles (notification d'incident, audit, localisation des données, réversibilité), dépendances critiques et plans de sortie. Pour une venue ou un fournisseur de market data, vérifiez authentification, intégrité du flux, séparation des flux, procédures en cas de compromission et capacité à fournir des preuves. Un fournisseur compromis peut injecter des données ou des messages : traitez ses entrées comme non fiables et validez-les comme toute autre source.
+
+### 9.5 Détection comportementale, réponse et preuves
+
+La détection d'un abus sur une plateforme de trading ne se limite pas aux signatures : un ordre autorisé peut être malveillant. Construisez des détections sur les comportements et les invariants métier : ordre sur un instrument hors du périmètre de la stratégie, quantité ou notionnel dépassant l'historique, pic d'annulations, envoi depuis une nouvelle adresse ou session, connexion hors horaires, changement de limite hors procédure, accès au coffre sans déploiement associé, export massif de ticks ou de positions, lecture de secrets par un service qui ne les utilise pas, binaire non signé, configuration modifiée sans changement approuvé. Chaque détection précise sa source, son seuil, sa fenêtre, son risque de faux positif et la réponse attendue.
+
+**Corrélez** les journaux de session, d'ordres, d'accès, de configuration, de build et d'infrastructure dans un système central avec horodatage cohérent et identifiants communs (`ClOrdID`, identité de service, session, adresse, hash d'artefact). Une alerte isolée sur un rejet est du bruit ; la même identité qui échoue en authentification, se reconnecte depuis une autre adresse puis envoie un ordre hors limite est une chaîne d'attaque. Utilisez des **tokens canaris** (credentials factices, fichiers leurres, comptes de test) pour détecter accès non autorisés et exfiltrations. Surveillez aussi les contrôles eux-mêmes : kill switch désactivé, journal d'audit arrêté, agent de sécurité absent, horloge non synchronisée sont des alertes de haute gravité. Classez les alertes par gravité et conséquence (accès à une capacité d'envoi, modification du risk ou du kill switch, fuite de secret, altération d'artefact, exfiltration, déni de service), avec pour chaque niveau un délai d'accusé, un canal, un responsable et une escalade. Testez les détections par exercices contrôlés et mesurez faux positifs et temps de détection.
+
+En cas de suspicion de compromission, la priorité est de protéger les actifs et de préserver les preuves, pas de rétablir le service au plus vite. La séquence est : **détecter et qualifier** (identités, ordres, données, gravité) ; **contenir** (révoquer identités et secrets concernés, isoler les hôtes, bloquer les flux, activer le kill switch si des ordres peuvent partir) ; **préserver** (copier journaux, images mémoire si nécessaire, captures réseau, horodatages, configurations, hashes) ; **éradiquer** (corriger, reconstruire à partir d'artefacts propres) ; **récupérer** (réconciliation complète, vérification des positions et ordres, surveillance renforcée) ; **clôturer** (rapport, actions, notification réglementaire si requise). Ne réutilisez pas une machine compromise sans reconstruction vérifiée ; ne rotationnez pas un secret avant d'avoir compris son usage, sauf risque immédiat, car vous perdriez une preuve.
+
+Les **preuves** de sécurité comprennent journaux d'authentification et de session, journaux d'accès au coffre, journaux de configuration et de changement, alertes et acquittements, captures réseau, hashes des artefacts déployés, résultats de scan, SBOM, rapports d'analyse, chronologie et décisions. Préservez l'intégrité par hash ou signature et documentez la chaîne de conservation. Pour les journaux de trading liés à un incident, appliquez un gel de rétention et empêchez toute purge automatique ; vérifiez que les preuves restent lisibles avec leurs schémas et versions d'outils.
+
+### Pièges fréquents de la sécurité
+
+- **Compte partagé entre stratégies** ou identité de service réutilisée entre environnements : attribution impossible, usurpation facilitée.
+- **Clé de session dans une variable d'environnement, un log ou une image** : fuite silencieuse et durable.
+- **Croire que le réseau interne est sûr** : segmentation absente, service market data capable d'envoyer des ordres.
+- **Kill switch dans le même processus que la stratégie**, ou accès d'urgence non révoqué.
+- **Dépendance ou artefact non signé** déployé sans vérification de digest ni SBOM.
+- **Rotationner un secret avant d'avoir collecté les preuves**, ou ne jamais tester détections et alertes.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Construire un modèle de menace pour une plateforme de trading.
+- Protéger les sessions, les identités, les secrets et les ordres contre l'injection et l'usurpation.
+- Sécuriser la chaîne de build, les accès et le kill switch sans dégrader la capacité de réponse.
+- Réaliser l'atelier : auditer une configuration et prioriser les remédiations.
+
+**Mise en pratique guidée**
+
+- **9.2 Atelier : Auditer une configuration** — identifier les écarts et proposer un plan de remédiation priorisé.
+  - Étapes : Extension de l'atelier : priorisation par risque et effort · Cas d'incident : clé de session exfiltrée · Pièges fréquents
+
+## 6. La vérification
+
+1. Quels actifs protéger en priorité dans une plateforme de trading ?
+2. Pourquoi la séparation market data / ordres est-elle critique ?
+3. Comment protéger les secrets et les sessions ?
+4. Pourquoi le kill switch doit-il être indépendant du chemin de décision ?
+5. Quelles preuves de sécurité conserver pour un audit ?
+
+> **À retenir**
+> La sécurité d'une plateforme de trading est une **séparation des privilèges et des chemins** : identités fortes, secrets protégés, sessions chiffrées, build signé, kill switch testé et détection des abus. Un ordre autorisé à tort est déjà un incident.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Construire un modèle de menace pour une plateforme de trading.
@@ -253,3 +368,4 @@ Un audit de sécurité produit des constats **vérifiés par des preuves**, pas 
 
 > **À retenir**
 > La sécurité d'une plateforme de trading est une **séparation des privilèges et des chemins** : identités fortes, secrets protégés, sessions chiffrées, build signé, kill switch testé et détection des abus. Un ordre autorisé à tort est déjà un incident.
+<!-- DETAIL:FIN -->

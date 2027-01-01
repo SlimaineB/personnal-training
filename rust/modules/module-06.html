@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 6 : Unsafe, FFI, Pin et interopérabilité | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-5.">
+<meta name="description" content="Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : unsafe ne désactive ni le borrow checker ni le vérificateur de types : il…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-06.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 6 : Unsafe, FFI, Pin et interopérabilité | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-5.">
+<meta property="og:description" content="Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : unsafe ne désactive ni le borrow checker ni le vérificateur de types : il…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-06.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 6 : Unsafe, FFI, Pin et interopérabilité | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-5.">
+<meta name="twitter:description" content="Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : unsafe ne désactive ni le borrow checker ni le vérificateur de types : il…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Unsafe, FFI, Pin et interopérabilité", "description": "Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : Durée : 5 h · Prérequis : Modules 1-5.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Unsafe, FFI, Pin et interopérabilité", "description": "Module 6 : Unsafe, FFI, Pin et interopérabilité (Rust pour ingénieurs systèmes) : unsafe ne désactive ni le borrow checker ni le vérificateur de types : il…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 6 : Unsafe, FFI, Pin et interopérabilité", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-06.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,169 +46,267 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Unsafe, FFI, Pin et interopérabilité</span></p>
-<h1 id="module-6-unsafe-ffi-pin-et-interoperabilite">Module 6 : Unsafe, FFI, Pin et interopérabilité</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Unsafe, FFI, Pin et interopérabilité</span></p>
+    <h1>Module 6 : Unsafe, FFI, Pin et interopérabilité</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--1-le-problème">1. Le problème</h2>
+<p><code>unsafe</code> ne désactive ni le borrow checker ni le vérificateur de types : il ouvre la porte à quelques opérations que le compilateur ne sait pas prouver, et vous en devenez le garant. La FFI (interface de fonctions étrangères, ici C) est le cas d'usage principal, avec les structures auto-référentes et les optimisations mémoire. Ce module apprend à écrire une frontière <code>unsafe</code> étroite, documentée et testée, plutôt qu'à répandre du <code>unsafe</code> dans le code métier.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <code>unsafe</code> est un contrat d'invariants accompagné d'un commentaire <code>SAFETY</code> et d'une API sûre.
+- Préférez les conversions explicites (<code>MaybeUninit</code>, <code>ManuallyDrop</code>, <code>bytemuck</code>) à <code>transmute</code>.
+- <code>Pin</code> fixe les données auto-référentes ; ne l'ajoutez pas sans comprendre quel champ doit rester stable.
+- FFI : ABI claire, propriété documentée, callbacks sans panique, validation à la frontière.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/06-unsafe-ffi.svg" alt="Carte du chapitre : Module 6 : Unsafe, FFI, Pin et interopérabilité" loading="lazy"><figcaption>Carte du chapitre : Module 6 : Unsafe, FFI, Pin et interopérabilité</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Ce que signifie unsafe</strong></li>
+<li><strong>Pin, Unpin et auto-référence</strong></li>
+<li><strong>Interopérabilité C : ABI, layout et propriété</strong></li>
+<li><strong>Vérifier l'unsafe : outillage et méthode</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-06--ce-que-signifie-unsafe">Ce que signifie unsafe</h3>
+<p><strong>Définitions.</strong> Le <strong>comportement indéfini</strong> (UB, undefined behavior) est une situation où le programme n'a plus aucune sémantique garantie : lecture non initialisée, accès hors bornes, aliasing invalide, références nulles ou désalignées, panique à travers une ABI C, <code>transmute</code> incompatible. Les symptômes peuvent apparaître très loin de la faute, ou ne jamais apparaître dans vos tests. Un <strong>invariant de sûreté</strong> est une condition que le code sûr attend et que le code <code>unsafe</code> doit garantir : pointeur valide, aligné, initialisé, vivant assez longtemps, unicité d'emprunt. Un <strong>bloc <code>unsafe</code></strong> autorise une liste précise d'opérations (déréférencement de pointeur brut, appel d'une fonction <code>unsafe</code>, accès à un <code>union</code>, accès à un champ de <code>static mut</code>, <code>transmute</code>) qui restent sinon interdites.</p>
+<p><strong>Analogie.</strong> <code>unsafe</code> est un <strong>passage de douane</strong> : dans la zone sûre, le compilateur contrôle tout ; à la frontière, vous signez une déclaration (« ce pointeur est aligné et vivant », « cette allocation appartient à C », « cette callback ne panique pas »). Le commentaire <code>// SAFETY:</code> est cette déclaration. Sans lui, le relecteur ne peut pas savoir pourquoi l'opération est valide, et le prochain changement de code le cassera sans avertissement.</p>
+<p><strong>Outils de base.</strong> Un <strong>pointeur brut</strong> <code>*const T</code> ou <code>*mut T</code> porte une adresse et une <strong>provenance</strong> (l'allocation d'origine) ; il peut être nul ou invalide et ne se déréférence qu'avec un contrat. <code>MaybeUninit&lt;T&gt;</code> représente un emplacement non initialisé ; on ne lit <code>T</code> qu'après initialisation complète, ce qui compte pour les types à niches où toute valeur de bits n'est pas valide. <code>ManuallyDrop&lt;T&gt;</code> empêche le destructeur automatique ; il sert à transférer la propriété à une API externe, au risque d'une fuite ou d'une double libération. <code>mem::transmute</code> réinterprète les bits sans contrôle : évitez-le au profit de <code>from_le_bytes</code>, <code>as</code>, <code>bytemuck</code> ou conversions explicites.</p>
+<p><strong>Règles d'écriture.</strong> Isolez chaque opération <code>unsafe</code> dans une petite fonction ou un module, exposez une API <strong>sûre</strong> dont les invariants sont vérifiés à l'entrée, et documentez la section <code># Safety</code> des fonctions <code>unsafe</code> publiques. Écrivez le commentaire <code>SAFETY</code> avant le code, avec les invariants concrets, puis ajoutez des tests ciblés (cas limites, pointeurs nuls, chaînes vidées, tailles extrêmes). Les preuves partielles que sont Miri, ASan/UBSan, fuzzing et revue humaine se complètent ; aucune ne garantit l'absence totale d'UB.</p>
+<p><strong>Pièges.</strong> <code>unsafe</code> n'est pas un raccourci de performance : déréférencer un pointeur brut sans bornes peut être plus lent qu'une slice vérifiée à cause des aliasing rules et empêcher des optimisations. Ne mélangez pas <code>unsafe</code> et code métier dans un même gros bloc : un bloc de 200 lignes est invérifiable. Et ne croyez pas qu'un test qui passe sous Miri prouve la sûreté : Miri vérifie un modèle, pas toutes les entrées ni toutes les cibles.</p>
+<h3 id="module-06--pin-unpin-et-auto-référence">Pin, Unpin et auto-référence</h3>
+<p><strong>Définitions.</strong> <code>Pin&lt;P&gt;</code> est un pointeur qui garantit que la valeur pointée ne sera pas déplacée tant que le pin vit. <code>Unpin</code> est un trait automatique marquant les types qu'on peut déplacer sans casser de références internes ; la plupart des types ordinaires sont <code>Unpin</code>. Un type <strong>auto-référent</strong> contient un pointeur vers une partie de lui-même (par exemple un futur qui stocke un pointeur vers ses variables locales). Le <strong>pinage structurel</strong> désigne la décision, pour un type composite, de pinner ou non chacun de ses champs ; les macros <code>pin_project</code> aident à écrire ces projections sans <code>unsafe</code>.</p>
+<p><strong>Analogie.</strong> <code>Pin</code> est un <strong>clou qui fixe le meuble au sol</strong> : on peut encore lire ou modifier ce qui est dedans, mais on ne le déplace plus, car des câbles internes relient ses tiroirs. <code>Unpin</code> est une étiquette « ce meuble n'a pas de câble interne, on peut le déplacer ». Un futur async est un meuble câblé : ses <code>.await</code> peuvent créer des références vers ses locaux, d'où le pinage.</p>
+<p><strong>Pourquoi c'est important.</strong> La machine à états produite par <code>async fn</code> peut être auto-référente. Le runtime la place sur le tas (<code>Box::pin</code>) ou dans un emplacement stable avant de la poller, et ne la déplace plus. <code>Pin</code> empêche l'utilisateur de faire <code>mem::replace</code> ou <code>swap</code> sur la valeur épinglée sans <code>unsafe</code>. Pour les futurs écrits à la main, on implémente <code>Future</code> avec <code>Pin&lt;&amp;mut Self&gt;</code> et on projette les champs avec précaution ; pour la majorité du code, on n'écrit jamais <code>Pin</code> soi-même.</p>
+<p><strong>Cas FFI et données stables.</strong> Certaines bibliothèques C conservent un pointeur vers une structure Rust après l'appel (callbacks, handles opaques). Si la structure bouge, le pointeur devient pendouillant : allouez-la en <code>Box</code> (adresse stable) ou épinglez-la, et documentez que l'adresse reste valide jusqu'à la destruction. Inversement, ne renvoyez jamais à C un pointeur vers une variable de pile locale.</p>
+<p><strong>Pièges.</strong> <code>Pin&lt;Box&lt;T&gt;&gt;</code> ne rend pas un <code>T</code> magiquement immobile si vous accédez à <code>&amp;mut T</code> sans précaution : c'est le contrat d'API qui garantit qu'aucun <code>mem::swap</code> n'a lieu. Ne dérivez pas <code>Unpin</code> sur un type qui contient un champ auto-référent : vous autorisez le déplacement qui casse l'invariant. Enfin, <code>Pin</code> n'est pas une solution de synchronisation ; il ne protège pas les accès concurrents.</p>
+<h3 id="module-06--interopérabilité-c--abi-layout-et-propriété">Interopérabilité C : ABI, layout et propriété</h3>
+<p><strong>Définitions.</strong> L'<strong>ABI</strong> (Application Binary Interface) est la convention d'appel, de nommage et de disposition des types à la frontière avec un autre langage. <code>#[repr(C)]</code> impose l'ordre et l'alignement des champs compatibles C ; <code>#[no_mangle]</code> expose un symbole sans nom mangé ; <code>extern "C" fn</code> déclare une fonction appelable depuis C. Les types Rust comme <code>String</code>, <code>Vec</code> ou <code>&amp;str</code> ne sont <strong>pas</strong> compatibles avec C : il faut utiliser des pointeurs, des longueurs, <code>CString</code>/<code>CStr</code> pour les chaînes terminées par un octet nul, et des types à taille fixe (<code>u32</code>, <code>i64</code>, <code>c_int</code>) pour les entiers.</p>
+<p><strong>Propriété à la frontière.</strong> Chaque transfert de mémoire doit avoir un propriétaire unique et documenté. Un motif classique : Rust alloue un <code>Box&lt;T&gt;</code>, le passe à C via <code>Box::into_raw</code>, C l'utilise et le renvoie, puis Rust le récupère avec <code>Box::from_raw</code> pour le détruire. Si C doit libérer, fournissez une fonction <code>extern "C"</code> de destruction et documentez l'allocateur ; ne laissez jamais deux côtés libérer le même bloc. Pour une chaîne, <code>CString::into_raw</code> et <code>CString::from_raw</code> suivent le même principe ; côté C, un pointeur reçu n'est valable que pendant la durée convenue.</p>
+<p><strong>Callbacks et <code>user_data</code>.</strong> Une bibliothèque C appelle souvent une fonction de rappel avec un pointeur opaque. Le motif sûr consiste à passer un <code>Box&lt;T&gt;</code> converti en <code>*mut c_void</code> (<code>user_data</code>), et la callback <code>extern "C"</code> le reconvertit pour accéder à l'état Rust. Toute <strong>panique ne doit jamais traverser la frontière</strong> : <code>extern "C"</code> qui panique est un UB (ou un abort selon les versions et options). Enveloppez le corps dans <code>std::panic::catch_unwind</code> si la callback peut échouer, ou déclarez que la panique est impossible et testez-le. Ne stockez pas de référence Rust dans <code>user_data</code> sans garantie de durée de vie ; préférez un pointeur possédé jusqu'à l'appel de destruction.</p>
+<p><strong>Exemple de flux.</strong> Un analyseur C fournit des tokens via une callback. Côté Rust, on construit un <code>Contexte { compteur, erreurs }</code> en <code>Box</code>, on passe <code>user_data = &amp;mut *contexte as *mut _ as *mut c_void</code>, la callback reçoit le pointeur, vérifie le cas nul, reconvertit en <code>&amp;mut Contexte</code> pour la durée de l'appel et traite le token. Après l'appel, on récupère le <code>Box</code> avec <code>Box::from_raw</code> et on inspecte le résultat. Chaque ligne <code>unsafe</code> correspond à une phrase du contrat : pointeur non nul, aligné, vivant pendant l'appel, accès exclusif.</p>
+<p><strong>Validations.</strong> Un wrapper sûr doit vérifier à l'entrée : pointeurs non nuls, tailles crédibles, encodage UTF-8 (<code>CStr::to_str</code> ou <code>from_utf8</code>), entier dans les bornes, version d'ABI. Refusez plutôt que de déborder. Si la bibliothèque C attend une chaîne terminée par <code>\0</code>, ne passez pas un <code>&amp;str</code> directement : <code>CString::new</code> échoue si la chaîne contient un octet nul, ce qui est préférable à une troncature silencieuse.</p>
+<p><strong>Pièges.</strong> Utiliser <code>CString</code> mais garder un pointeur après le drop de la <code>CString</code> ; oublier <code>#[repr(C)]</code> sur une structure partagée ; supposer que <code>bool</code> C et <code>bool</code> Rust ont la même représentation pour toutes les ABI ; passer une longueur en <code>usize</code> à une API qui attend <code>u32</code> ; ne pas vérifier qu'un callback C n'est pas appelé après la destruction de l'état. Chaque piège de ce type est un bug mémoire, pas un simple décalage fonctionnel.</p>
+<h3 id="module-06--vérifier-lunsafe--outillage-et-méthode">Vérifier l'unsafe : outillage et méthode</h3>
+<p><strong>Outils.</strong> <strong>Miri</strong> interprète le code et détecte une partie des UB (accès hors bornes, aliasing, use-after-free, données non initialisées) sur des tests et des petites entrées. <strong>ASan</strong> (AddressSanitizer) détecte les erreurs mémoire à l'exécution, <strong>UBSan</strong> les comportements indéfinis du C/C++, <strong>TSan</strong> les data races dans du code mixte. Le <strong>fuzzing</strong> (<code>cargo-fuzz</code>, <code>libFuzzer</code>, <code>AFL</code>) génère des entrées malformées pour les parseurs et les frontières. Ces outils ont chacun un coût, une couverture et des angles morts ; combinez-les selon le risque.</p>
+<p><strong>Méthode de revue.</strong> Pour chaque <code>unsafe</code> : quel invariant ? qui le garantit ? que se passe-t-il si l'appelant viole le contrat (documenté comme UB ou panique contrôlée) ? la durée de vie est-elle prouvée par le type ou seulement par un commentaire ? existe-t-il un test qui exerce le cas limite ? Peut-on réduire la surface en encapsulant l'opération dans une fonction sûre plus petite ? Un <code>unsafe</code> de 3 lignes relisible est préférable à un bloc de 50 lignes.</p>
+<p><strong>Frontière de panique.</strong> Documentez et testez le comportement en cas d'erreur C : codes de retour, <code>errno</code>, pointeurs nuls. Côté Rust, <code>catch_unwind</code> exige <code>UnwindSafe</code> ; ne l'utilisez pas comme contrôle de flux. En compilation <code>panic = "abort"</code>, une panique tue le processus : c'est acceptable pour un binaire qui préfère redémarrer, pas pour une bibliothèque insérée dans un processus hôte.</p>
+<p><strong>Pièges.</strong> Croire que Miri valide les performances ; il est très lent. Croire que le fuzzing prouve la sûreté : il trouve ce qu'il trouve dans le temps imparti. Oublier de tester la version release, où les débordements enveloppent et où l'optimiseur exploite les UB. Et surtout, ajouter <code>unsafe</code> pour « gagner 5 % » sans mesure ni revue : le coût de maintenance dépasse largement le gain.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre les invariants que Rust garantit en code sûr et les responsabilités que <code>unsafe</code> transfère au programmeur.</li>
+<li>Écrire et auditer des blocs <code>unsafe</code> corrects : pointeurs bruts, <code>MaybeUninit</code>, <code>from_raw_parts</code>, <code>ManuallyDrop</code>, <code>transmute</code> (à éviter).</li>
+<li>Comprendre <code>Pin</code>, <code>Unpin</code> et l'auto-référence, et pourquoi les futurs et certains objets FFI les utilisent.</li>
+<li>Interopérer avec C : ABI, types, chaînes, callbacks, erreurs, mémoire, build (cc, bindgen), <code>extern "C"</code>, <code>#[no_mangle]</code>.</li>
+<li>Tester et sécuriser : Miri, ASan/UBSan, fuzzing, revue des invariants et frontières de confiance.</li>
+</ul>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>transmute</code> est-il particulièrement dangereux, même sans utiliser la valeur obtenue ?</li>
+<li>Quelle est la différence entre <code>ManuallyDrop</code> et <code>mem::forget</code> ?</li>
+<li>Pourquoi <code>Pin</code> existe-t-il, et pourquoi la plupart des types sont-ils <code>Unpin</code> ?</li>
+<li>Qui doit libérer un pointeur alloué par une bibliothèque C ? Et un <code>CString::into_raw</code> ?</li>
+<li>Pourquoi une panique traversant une frontière <code>extern "C"</code> est-elle un problème ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que <code>transmute</code> peut produire une valeur invalide pour le type cible (booléen hors 0/1, référence nulle, enum hors variante, niches) ce qui est immédiatement un comportement indéfini, indépendamment de son utilisation ultérieure</p>
+<ul>
+<li>Il ignore aussi les tailles et l'alignement.</li>
+</ul>
+</li>
+<li>
+<p><code>mem::forget</code> consomme la valeur et empêche son drop (fuite volontaire ou transfert vers FFI) :</p>
+<ul>
+<li><code>ManuallyDrop</code> enveloppe la valeur et empêche le drop automatique, mais vous pouvez toujours utiliser/dropper explicitement via <code>ManuallyDrop::drop</code> ou <code>into_inner</code>.</li>
+<li>Les deux peuvent fuir si mal utilisés</li>
+<li><code>ManuallyDrop</code> est plus contrôlable dans les structures.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un futur ou une structure auto-référencée peut contenir des pointeurs vers ses propres champs :</p>
+<ul>
+<li>Déplacer la valeur invaliderait ces pointeurs.</li>
+<li><code>Pin</code> empêche le déplacement (via les API pertinentes) pour les types non-<code>Unpin</code>.</li>
+<li>La plupart des types ne contiennent pas d'auto-références, donc implémentent automatiquement <code>Unpin</code>.</li>
+</ul>
+</li>
+<li>
+<p>Un pointeur alloué par une bibliothèque C doit être libéré par la fonction de libération fournie par cette bibliothèque (ou selon sa documentation), pas par l'allocateur Rust.</p>
+<ul>
+<li>Un <code>CString::into_raw</code> doit être repris par <code>CString::from_raw</code> (ou libéré par le mécanisme prévu) car la mémoire vient de l'allocateur Rust.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'ABI C ne prévoit pas le déroulement (unwinding) des paniques Rust :</p>
+<ul>
+<li>Traverser la frontière peut provoquer un comportement indéfini ou un abort.</li>
+<li>Il faut rattraper (<code>catch_unwind</code>) ou garantir l'absence de panique dans le code appelé depuis C.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong><code>unsafe</code> = contrat d'invariants</strong> : commentaire <code>SAFETY</code>, API <code>unsafe</code> documentée, tests ciblés.
+- <strong>Évitez <code>transmute</code> ; utilisez <code>MaybeUninit</code>, <code>ManuallyDrop</code>, <code>bytemuck</code>, conversions explicites.</strong>
+- <strong><code>Pin</code> pour les données auto-référencées</strong> (futurs, FFI avec adresse stable) ; laissez les macros/crates gérer la projection.
+- <strong>FFI : ABI claire, propriété de la mémoire sans ambiguïté, callbacks sans panique, frontière validée et testée.</strong></p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre les invariants que Rust garantit en code sûr et les responsabilités que <code>unsafe</code> transfère au programmeur.</li>
@@ -218,8 +317,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-5.</p>
-<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-06--detail--60-comprendre-les-concepts">6.0 Comprendre les concepts</h3>
+<h4 id="module-06--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : maîtriser ownership, emprunts, <code>Result</code>, <code>Box</code> et les bases de la compilation Rust (modules 1 à 5). Savoir lire une signature C et comprendre ce qu'est une ABI aide, mais les conventions essentielles sont rappelées.</p>
 <p>Avant d'écrire <code>unsafe</code>, fixez ces mots :</p>
 <ul>
@@ -249,7 +348,7 @@ C alloue     ──foo_new───▶ C utilise ──foo_free──▶ C libè
 <p><code>unsafe</code> ne désactive pas les règles du langage : il autorise un bloc à réaliser des opérations que le compilateur ne peut pas vérifier, à condition que le programmeur garantisse un ensemble d'<strong>invariants de sûreté</strong>. Un bloc <code>unsafe</code> est donc un contrat local : quelles hypothèses doivent être vraies (pointeur non nul et aligné, donnée initialisée, absence d'aliasing, durée de vie valide, thread-safety) et qui en est responsable. Le commentaire de sécurité qui accompagne le bloc n'est pas une formalité : il documente le raisonnement que les outils automatiques ne peuvent pas faire.</p>
 <p>Les <strong>pointeurs bruts</strong> (<code>*const T</code>, <code>*mut T</code>) ne portent ni durée de vie ni garantie d'aliasing ; les convertir en références exige de prouver que l'objet est vivant, aligné, initialisé et qu'aucune référence incompatible n'existe. <strong><code>Pin</code></strong> répond à un problème précis : garantir qu'une valeur ne sera plus déplacée en mémoire, ce qui est nécessaire pour les futures auto-référents et certaines structures liées à des adresses stables. <code>ManuallyDrop</code> et <code>mem::forget</code> contrôlent la destruction mais peuvent fuir des ressources ; ils servent surtout à transférer une propriété à une API externe.</p>
 <p>La <strong>FFI</strong> ajoute une frontière de langage et d'ABI : types <code>#[repr(C)]</code>, conventions d'appel, propriété des allocations, codes d'erreur, callbacks qui doivent respecter <code>UnwindSafe</code>/pas de panique à travers la frontière, et gestion des threads. Le module recommande de réduire la surface <code>unsafe</code> au minimum, d'encapsuler chaque contrat dans une API sûre, et de vérifier avec Miri, sanitizers, tests et fuzzing. Un <code>unsafe</code> non testé n'est pas une optimisation, c'est une dette de sécurité.</p>
-<h2 id="61-ce-que-signifie-unsafe">6.1 Ce que signifie <code>unsafe</code></h2>
+<h3 id="module-06--detail--61-ce-que-signifie-unsafe">6.1 Ce que signifie <code>unsafe</code></h3>
 <p>En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data races, accès hors bornes, lectures non initialisées, aliasing invalide, etc.). <code>unsafe</code> permet d'effectuer certaines opérations que le compilateur ne peut pas vérifier, sans désactiver le vérificateur de manière globale. Un bloc <code>unsafe</code> peut appeler des fonctions <code>unsafe</code>, déréférencer des pointeurs bruts, accéder à des champs <code>union</code>, utiliser <code>transmute</code>, <code>from_raw_parts</code>, <code>get_unchecked</code>, implémenter des traits <code>unsafe</code> (<code>Send</code>, <code>Sync</code>), etc.</p>
 <p><strong>Un bloc <code>unsafe</code> n'est pas un checked-out magique</strong> : le compilateur continue de vérifier le borrow checker, les types et les lifetimes. Vous devez garantir les <strong>invariants de sûreté</strong> (safety invariants) que le code sûr attend. Chaque bloc doit avoir un commentaire <code>// SAFETY:</code> expliquant pourquoi les conditions sont remplies ; une API <code>unsafe fn</code> doit documenter ses préconditions dans une section <code># Safety</code> (et Clippy <code>missing_safety_doc</code> le rappelle).</p>
 <p>La bonne façon de raisonner est de distinguer <strong>ce que le compilateur prouve</strong> et <strong>ce que vous devez prouver</strong>. Le compilateur garantit qu'une référence valide ne pointe pas vers un objet détruit, que deux <code>&amp;mut</code> ne s'aliassent pas en code sûr, que les accès indexés sont dans les bornes, que les types sont correctement alignés et que les threads ne partagent pas de données non <code>Sync</code>. Un pointeur brut (<code>*const T</code>, <code>*mut T</code>) peut être nul, non aligné, pendant ou pointer vers de la mémoire non initialisée : le compilateur ne sait rien de sa validité, et le déréférencement est <code>unsafe</code>. Un bloc <code>unsafe</code> est donc une promesse que <strong>vous</strong> faites au compilateur : « les conditions que tu ne peux pas vérifier sont vraies ici ». Si la promesse est fausse, le comportement indéfini peut se manifester bien plus tard, dans du code sûr qui consomme la valeur, ou être « optimisé » de façon surprenante par LLVM. Une bonne API Rust ne demande pas à l'appelant de faire confiance à un pointeur sans contrat : elle encapsule l'<code>unsafe</code> dans une petite fonction qui valide ou documente ses préconditions, et expose une interface sûre (<code>&amp;[T]</code>, <code>Result</code>, itérateur) au reste du programme.</p>
@@ -268,7 +367,7 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 <p><strong><code>MaybeUninit&lt;T&gt;</code></strong> : pour les données non initialisées (FFI, buffers, <code>Vec::set_len</code> après écriture). Ne lisez jamais une <code>MaybeUninit</code> non initialisée (sauf en <code>&amp;[u8]</code> de bytes via <code>assume_init_ref</code> de <code>[MaybeUninit&lt;u8&gt;]</code>), et assurez-vous que le type n'a pas de niche qui rendrait une valeur non initialisée invalide. <code>Vec::from_raw_parts</code>/<code>set_len</code> exigent que les éléments soient initialisés et que la capacité/allocateur correspondent exactement.</p>
 <p><strong><code>ManuallyDrop</code></strong> : empêche le drop automatique quand vous transférez la propriété à une API ou que vous gérez la destruction vous-même ; un oubli de drop explicite fuit la ressource, un double drop est UB.</p>
 <p><strong>Pointeurs bruts</strong> : <code>*const T</code>, <code>*mut T</code> ; peuvent être nuls, non alignés, pendants (déréférencement UB). Créez les références seulement quand les conditions de validité/aliasing/durée de vie sont assurées ; ne créez pas deux <code>&amp;mut</code> aliasés, même temporairement. <code>NonNull&lt;T&gt;</code> pour un pointeur non nul ; <code>ptr::addr_of!</code>/<code>addr_of_mut!</code> pour prendre l'adresse d'un champ sans créer de référence (utile pour les unions/structs non initialisées).</p>
-<h3 id="611-provenance-maybeuninit-et-transfert-de-propriete">6.1.1 Provenance, <code>MaybeUninit</code> et transfert de propriété</h3>
+<h4 id="module-06--detail--611-provenance-maybeuninit-et-transfert-de-propriété">6.1.1 Provenance, <code>MaybeUninit</code> et transfert de propriété</h4>
 <p>Un pointeur brut porte une <strong>provenance</strong> : il n'est valide que pour l'allocation dont il est issu et pour les accès autorisés par l'opération qui l'a créé. Miri modélise ces règles avec Stacked Borrows/Tree Borrows et signale des accès qui « marchent » sur l'architecture mais violent le modèle mémoire de Rust : utiliser un pointeur après avoir créé une référence <code>&amp;mut</code> sur la même allocation, ou calculer un pointeur par <code>offset</code> hors de son allocation. La conséquence pratique est que les pointeurs bruts ne se manipulent pas comme des entiers : conservez-les associés à une seule allocation, ne mélangez pas plusieurs pointeurs dérivés du même <code>Box</code> pour écrire concurremment, et repassez par les API standard dès que possible.</p>
 <p>Le motif le plus courant en code bas niveau est de construire une valeur non initialisée puis de la remplir avant de l'exposer. <code>MaybeUninit&lt;T&gt;</code> indique au compilateur que les octets peuvent être arbitraires ; écrire dans <code>MaybeUninit</code> ne crée pas de référence, et <code>assume_init()</code> n'est autorisé qu'après initialisation complète du type. Pour un type avec niches (référence, booléen, enum), lire des octets non initialisés comme <code>T</code> est immédiatement UB, même si la valeur n'est jamais utilisée. Voici deux opérations correctes et leurs contrats :</p>
 <pre><code class="language-rust">use std::mem::MaybeUninit;
@@ -291,7 +390,7 @@ fn main() {
 </code></pre>
 <p><strong>Lecture pas à pas du bloc.</strong> Pour <code>MaybeUninit</code>, <code>MaybeUninit::&lt;u32&gt;::uninit()</code> réserve un emplacement sans valeur valide ; <code>brut.write(0xdead_beef)</code> initialise l'emplacement sans créer de référence. <code>assume_init()</code> est <code>unsafe</code> car il promet que les quatre octets sont désormais initialisés et valides pour <code>u32</code> ; l'assertion vérifie la valeur avant toute utilisation. Pour le <code>Box</code>, <code>Box::into_raw(boite)</code> transfère la propriété au pointeur brut sans libérer l'allocation. Entre <code>into_raw</code> et <code>from_raw</code>, personne d'autre ne doit créer de référence ni libérer le pointeur. <code>Box::from_raw(brut_ptr)</code> reprend exactement la même allocation et la même disposition, puis le <code>Box</code> la libère à la fin de <code>main</code>. Ne remplacez jamais <code>from_raw</code> par un <code>drop</code> manuel ou par <code>free</code> : ce serait une double libération ou un mauvais allocateur.</p>
 <p><code>Box::into_raw</code> et <code>Box::from_raw</code> doivent toujours être appariés ; entre les deux, le pointeur est la seule propriété et l'allocation reste vivante même si la fonction retourne tôt. Pour <code>Vec</code>, <code>from_raw_parts(ptr, len, cap)</code> exige que <code>ptr</code> vienne de l'allocateur de <code>Vec</code>, que <code>len &lt;= cap</code>, que les <code>len</code> premiers éléments soient initialisés et que <code>cap</code> corresponde à la capacité réelle ; <code>set_len</code> exige les mêmes conditions pour les nouveaux éléments. Une erreur sur ces invariants provoque UB, souvent bien après l'appel (au drop ou à la réallocation suivante). <code>ManuallyDrop</code> est l'outil symétrique quand on veut empêcher le destructeur de libérer ce qu'une API externe vient de prendre en charge.</p>
-<h2 id="62-pin-unpin-et-auto-reference">6.2 <code>Pin</code>, <code>Unpin</code> et auto-référence</h2>
+<h3 id="module-06--detail--62-pin-unpin-et-auto-référence">6.2 <code>Pin</code>, <code>Unpin</code> et auto-référence</h3>
 <p><code>Pin&lt;P&gt;</code> garantit que la cible d'un pointeur ne bouge pas (adresse stable) tant que le pin existe. Pourquoi ? Certains futurs (<code>async</code>) peuvent contenir des références vers leur propre contenu (générateurs auto-référencés) ; déplacer un tel futur invaliderait ces références. <code>Pin</code> empêche de déplacer la valeur (via les API immobilières) pour les types qui ne sont pas <code>Unpin</code>.</p>
 <ul>
 <li><strong><code>Unpin</code></strong> : la plupart des types ordinaires (sans auto-référence) l'implémentent automatiquement ; pour ceux-là, <code>Pin&lt;&amp;mut T&gt;</code> ne restreint pas réellement les opérations (<code>T: Unpin</code> permet <code>Pin::into_inner</code>). Les futurs <code>async</code> générés peuvent ne pas être <code>Unpin</code> ; <code>Box::pin(future)</code> ou <code>tokio::spawn</code> gèrent cela.</li>
@@ -300,12 +399,12 @@ fn main() {
 </ul>
 <p><strong>Contrat de <code>Pin</code> et projection.</strong> <code>Pin&lt;P&gt;</code> ne protège pas magiquement n'importe quel type : il interdit le déplacement à travers un <code>Pin</code> seulement parce que les API qui créent un <code>Pin</code> exigent <code>T: Unpin</code> (cas sûr, où le déplacement est sans conséquence) ou sont <code>unsafe</code> (<code>Pin::new_unchecked</code>, avec pour contrat que la valeur ne bougera plus). <code>Pin::into_inner</code> exige <code>T: Unpin</code> ; <code>Pin::get_mut</code> aussi ; pour accéder à un champ d'un type épinglé non <code>Unpin</code>, il faut une <strong>projection</strong> qui préserve l'épinglage. La faire à la main avec <code>Pin::new_unchecked</code> est délicat car il faut garantir que les champs épinglés ne sont jamais déplacés, même lors d'un <code>Drop</code> ou d'un remplacement partiel du parent ; les crates <code>pin-project</code>/<code>pin-project-lite</code> génèrent cette projection et vérifient les conditions à la compilation. En pratique, on n'écrit de code <code>Pin</code> manuel que pour des primitives de runtime ou des wrappers FFI qui exposent une adresse stable à du code C ; dans tout autre cas, <code>Box::pin</code> et les macros de projection suffisent. Le prix de cette garantie est une contrainte d'API : <code>tokio::spawn</code> demande <code>Send + 'static</code>, et un futur qui emprunte des données locales ne peut pas être envoyé sur une tâche ainsi ; <code>thread::scope</code> n'a pas d'équivalent async, il faut soit posséder les données (<code>Arc</code>), soit rester dans la tâche parente avec <code>join!</code>.</p>
 <p><strong>FFI et <code>Pin</code></strong> : les objets C peuvent contenir des pointeurs vers eux-mêmes ou être enregistrés après leur création ; si un callback ou un handle conserve l'adresse, la valeur ne doit pas être déplacée (ou doit être allouée sur le tas). Documentez la durée de vie et la stabilité de l'adresse.</p>
-<h2 id="63-interoperabilite-c">6.3 Interopérabilité C</h2>
+<h3 id="module-06--detail--63-interopérabilité-c">6.3 Interopérabilité C</h3>
 <p><strong>ABI et types</strong> : <code>extern "C"</code> pour les fonctions appelées depuis C ou exportées vers C ; <code>#[no_mangle] pub extern "C" fn ...</code> pour exporter. Les types FFI doivent être <code>#[repr(C)]</code> (ou <code>#[repr(transparent)]</code>) et ne pas contenir de types Rust non FFI (String, Vec, références avec lifetimes, enums sans repr). Utilisez les types C exacts (<code>c_int</code>, <code>c_char</code>, <code>size_t</code> via <code>std::ffi</code>/<code>core::ffi</code>, <code>libc</code>/<code>nix</code>), et vérifiez tailles/alignements sur les plateformes cibles.</p>
 <p><strong>Chaînes</strong> : <code>CString</code>/<code>CStr</code> pour les chaînes C (NUL-terminées) ; attention à l'UTF-8 et aux octets invalides ; <code>String</code> n'est pas NUL-terminé ; <code>&amp;str</code> n'est pas compatible tel quel avec <code>char*</code> sans conversion et sans garantir la durée de vie. <code>CString::new</code> peut échouer si le contenu contient un octet nul ; ne perdez pas le propriétaire avant l'appel.</p>
 <p><strong>Mémoire et propriété</strong> : définissez clairement qui alloue et qui libère. Un pointeur retourné par une bibliothèque C doit être libéré par la fonction de libération correspondante, jamais par <code>drop</code> de Rust, sauf API explicite (par exemple <code>foo_free</code>). Si Rust alloue pour C (<code>Box::into_raw</code>, <code>CString::into_raw</code>), la libération doit correspondre (reprendre le <code>Box</code>/<code>CString</code> via <code>from_raw</code> et drop). Ne mélangez pas les allocateurs (<code>malloc</code>/<code>free</code> vs allocateur Rust) sans garanties. Fournissez des fonctions de destruction pour les ressources opaques.</p>
 <p><strong>Callbacks</strong> : <code>extern "C" fn</code> (pas de closure capturante) ; passer un pointeur <code>void*</code>/<code>user_data</code> et convertir en pointeur typé dans le callback avec les bonnes précautions. Les paniques à travers une frontière <code>extern "C"</code> sont UB (ou abort selon Rust) : ne laissez jamais une panique traverser ; enveloppez dans <code>catch_unwind</code>, ou utilisez <code>extern "C-unwind"</code> seulement si l'ABI C le supporte et que vous comprenez les conséquences. Les locks (<code>Mutex</code>) et le runtime async ne doivent pas être traversés par des callbacks C sans précaution (réentrance, threads).</p>
-<h3 id="631-callbacks-user_data-et-frontiere-de-panique">6.3.1 Callbacks : <code>user_data</code> et frontière de panique</h3>
+<h4 id="module-06--detail--631-callbacks--user_data-et-frontière-de-panique">6.3.1 Callbacks : <code>user_data</code> et frontière de panique</h4>
 <p>Un callback C typique reçoit un pointeur <code>void*</code> fourni à l'enregistrement (<code>user_data</code>) et des arguments scalaires. Côté Rust, le callback doit être un <code>extern "C" fn</code> (une fermeture capturante ne peut pas être convertie en pointeur de fonction C) ; l'état est passé via <code>user_data</code>, alloué et libéré par l'appelant, avec un contrat clair sur sa durée de vie et son alignement. Le pointeur doit rester valide jusqu'au désenregistrement, ce qui interdit de le créer depuis une variable locale qui sort de portée avant que C n'ait fini d'appeler. Une panique dans le callback ne doit jamais remonter à travers l'ABI C : rattrapez-la à l'intérieur avec <code>catch_unwind</code> et renvoyez un code d'erreur ou journalisez-la. Le code suivant illustre les deux points :</p>
 <pre><code class="language-rust">use std::ffi::c_void;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -336,7 +435,7 @@ fn main() {
 <p><strong>Lecture pas à pas du callback.</strong> <code>extern "C" fn traiter</code> utilise l'ABI C et ne capture aucun environnement : C ne saurait pas quoi mettre dans une closure capturante. <code>user_data: *mut c_void</code> est le seul canal pour retrouver l'état Rust ; le commentaire <code>SAFETY</code> énonce que l'appelant garantit un <code>i32</code> vivant et non aliasé pendant l'appel. <code>catch_unwind(AssertUnwindSafe(...))</code> rattrape la panique provoquée par <code>valeur == 0</code> avant qu'elle ne traverse la frontière C. Les deux appels de <code>main</code> montrent le cas normal (<code>5</code>) et le cas d'erreur (<code>0</code>) : <code>accumulateur</code> reste à <code>5</code>, et aucune panique n'atteint l'appelant. Si <code>traiter</code> était appelé depuis plusieurs threads, <code>user_data</code> ne suffirait plus : il faudrait protéger l'état par un <code>Mutex</code> ou garantir l'appel sur un seul thread.</p>
 <p>Le callback est déclaré <code>extern "C"</code> et ne capture rien ; l'état vit dans <code>accumulateur</code>, que <code>main</code> garde vivant pendant les appels. Si <code>traiter</code> était appelé depuis un autre thread, il faudrait garantir l'absence de course sur <code>accumulateur</code> (par exemple via un <code>Mutex</code> ou en n'appelant que depuis le thread propriétaire). Enfin, la signature doit correspondre exactement à celle attendue par C (<code>c_int</code>, <code>size_t</code>, <code>c_void</code>), et les codes de retour doivent être documentés pour que C sache distinguer succès, erreur d'entrée et panique rattrapée.</p>
 <p><strong>Erreurs</strong> : conventions C (code de retour, <code>errno</code>, pointeur d'erreur) ; ne perdez pas le contexte. <code>std::io::Error::last_os_error()</code> pour <code>errno</code> ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.</p>
-<h3 id="exemple-complet-c-et-rust">Exemple complet C et Rust</h3>
+<h4 id="module-06--detail--exemple-complet-c-et-rust">Exemple complet C et Rust</h4>
 <p>Plutôt qu'un fragment, voici un exemple minimal compilable qui appelle une fonction C depuis Rust. Créez un répertoire de travail avec les deux fichiers suivants :</p>
 <pre><code class="language-c">/* petit.c */
 #include &lt;stdint.h&gt;
@@ -379,7 +478,7 @@ rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
 <p><strong>En production / DevOps</strong> : isolez l'<code>unsafe</code> dans une petite crate ou un module avec une API sûre, des commentaires <code>SAFETY</code> et une couverture Miri/sanitizers. Une mise à jour de bibliothèque C ou de bindings peut changer l'ABI, les tailles de types ou le comportement en cas d'erreur : épinglez la version, testez sur la cible réelle et gardez un test de fumée qui exerce la frontière. En CI, activez ASan/UBSan pour la FFI ; Miri ne voit pas le code C.</p>
 <p><strong>À savoir expliquer</strong> : la différence entre <code>unsafe</code> et « code non vérifié », pourquoi <code>transmute</code> peut créer une valeur invalide sans être utilisée, comment <code>Box::into_raw</code>/<code>from_raw</code> transfèrent la propriété, pourquoi une panique ne doit pas traverser <code>extern "C"</code>, et ce que <code>Pin</code> empêche exactement.</p>
 </blockquote>
-<h2 id="64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</h2>
+<h3 id="module-06--detail--64-vérifiez-votre-compréhension">6.4 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi <code>transmute</code> est-il particulièrement dangereux, même sans utiliser la valeur obtenue ?</li>
 <li>Quelle est la différence entre <code>ManuallyDrop</code> et <code>mem::forget</code> ?</li>
@@ -431,8 +530,8 @@ rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
 - <strong>Évitez <code>transmute</code> ; utilisez <code>MaybeUninit</code>, <code>ManuallyDrop</code>, <code>bytemuck</code>, conversions explicites.</strong>
 - <strong><code>Pin</code> pour les données auto-référencées</strong> (futurs, FFI avec adresse stable) ; laissez les macros/crates gérer la projection.
 - <strong>FFI : ABI claire, propriété de la mémoire sans ambiguïté, callbacks sans panique, frontière validée et testée.</strong></p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Mémoire, performance et programmation systèmes</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Sécurité, supply chain et chaîne d&#x27;outils →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Mémoire, performance et programmation systèmes</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Sécurité, supply chain et chaîne d&#x27;outils →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

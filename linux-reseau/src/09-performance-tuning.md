@@ -1,5 +1,115 @@
 # Module 9 : Performance réseau, tuning et exploitation
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Optimiser le réseau ne consiste pas à recopier une liste de `sysctl`. Le débit et la latence dépendent d'une chaîne où chaque étage a une capacité et une file : application, socket, TCP, IP, qdisc, pilote, anneau de la carte, IRQ, PCIe et réseau. Ce chapitre apprend à lire les compteurs en deltas, à comprendre le rôle des offloads et des files, à calculer un BDP ou un bufferbloat, et à mesurer proprement avant/après.
+
+## 2. L'intuition
+
+> **À retenir** : lisez les compteurs en deltas et reliez chaque symptôme à un étage du chemin. Un buffer plus grand augmente le débit mais peut créer du bufferbloat et de la latence. Le BDP fixe la fenêtre nécessaire, les offloads et les IRQ déterminent le coût CPU, et le keep-alive TLS réduit souvent la latence plus sûrement qu'un réglage de socket. Mesurez une variable à la fois, sur une charge représentative.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 9 : Performance réseau, tuning et exploitation](assets/parcours/09-performance-tuning.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **9.1 Où passe le temps d'un paquet**
+- **9.2 Offloads, ring buffers, IRQ et multi-queue**
+- **9.3 Files d'attente, TCP et buffers**
+- **9.4 DNS, TLS et couche applicative**
+- **9.5 Mesurer un profil de performance reproductible**
+
+## 4. Le mécanisme réel
+
+### 9.1 Où passe le temps d'un paquet
+
+Le chemin entrant simplifié est : carte réseau, DMA dans le **ring buffer**, interruption ou polling NAPI, softirq `NET_RX`, pile IP/TCP, file de la socket, réveil de l'application. Le chemin sortant est : application, socket, TCP/IP, qdisc, pilote, carte, DMA. Chaque étape peut être le goulot : anneau trop petit qui perd des paquets, un seul cœur qui traite toutes les interruptions, qdisc qui déborde, fenêtre TCP trop petite, table conntrack pleine, application qui ne lit pas assez vite.
+
+Les compteurs se lisent en **deltas** sur une fenêtre, jamais en valeur absolue. `ethtool -S eth0` expose les compteurs du pilote (`rx_dropped`, `rx_fifo_errors`, `rx_missed_errors`, `tx_dropped`, noms variables selon le matériel), `ip -s link` donne la vue noyau, `tc -s qdisc` montre les paquets envoyés, perdus et le backlog, `/proc/interrupts` indique sur quel CPU arrivent les interruptions, et `/proc/softirqs` montre l'activité `NET_RX`. `nstat -az` agrège les compteurs TCP/IP et permet de repérer `TcpExtListenOverflows` ou `TcpRetransSegs`.
+
+Un calcul de débit de paquets illustre le coût CPU. Une trame Ethernet minimale de 64 octets occupe 84 octets sur le fil avec le préambule, l'entête et l'intervalle inter-trames : à 1 Gb/s, cela fait `1e9 / (84 × 8) ≈ 1,49` million de trames par seconde ; à 10 Gb/s, environ 14,9 millions. À 3 GHz, cela laisse environ 2 microsecondes de CPU par paquet à 1 Gb/s et 0,2 microseconde à 10 Gb/s. Un seul cœur ne peut donc pas traiter toute la pile complète à 10 Gb/s, d'où l'importance de RSS, des offloads, des files multiples et d'une affinité correcte.
+
+L'analogie de l'autoroute aide : le débit en octets est le nombre de voitures, mais le coût CPU dépend du nombre de véhicules, pas de leur chargement. Un flux de petites requêtes DNS ou HTTP sature beaucoup plus tôt en paquets qu'un transfert massif en gros segments. `iperf3` en gros segments peut atteindre 10 Gb/s avec peu de paquets, tandis qu'une charge de millions de petites requêtes sature les softirqs et les files bien avant.
+
+### 9.2 Offloads, ring buffers, IRQ et multi-queue
+
+Les **offloads** déléguent au matériel des opérations coûteuses : calcul de checksum (`rx`/`tx`), segmentation (`TSO`/`GSO` à l'envoi, `GRO` à la réception), agrégation (`LRO`, souvent à éviter car elle peut casser le forwarding), et répartition des flux (`RSS`). `ethtool -k eth0` montre l'état après négociation, `ethtool -K` le modifie. Désactiver un offload pour « voir les paquets » peut saturer le CPU et créer la panne que l'on cherche ; en virtualisation, certains offloads sont émulés ou limités par l'hyperviseur.
+
+Les **ring buffers** absorbent les rafales entre la carte et le noyau. Leur taille se règle avec `ethtool -g` et `ethtool -G`. Un calcul simple : un anneau de 256 descripteurs avec des trames de 1 500 octets représente environ 384 Ko, soit à peu près 307 microsecondes de trafic à 10 Gb/s ou 3,1 millisecondes à 1 Gb/s. Passer à 4 096 descripteurs porte le tampon à environ 6,1 Mo, soit 4,9 millisecondes à 10 Gb/s, mais chaque descripteur pointe un buffer mémoire : à 4 096 entrées, on peut approcher 8 Mio par anneau RX, à multiplier par le nombre de files. Un anneau trop petit perd en rafale ; un anneau trop grand masque un CPU lent, ajoute de la latence et retarde la détection du goulot.
+
+Les **interruptions** peuvent être réparties par `irqbalance` ou manuellement via `/proc/irq/<n>/smp_affinity_list`. Les cartes multi-queues créent plusieurs couples file/IRQ (`ethtool -l`, `ethtool -L combined N`). Sur un serveur NUMA, placez les IRQ et les files près du socket de la carte (`/sys/class/net/eth0/device/numa_node`). La **coalescence** (`ethtool -c`) regroupe les paquets pour réduire les interruptions au prix de la latence : un gain CPU peut coûter des dizaines de microsecondes sur le premier paquet. `RPS` (Receive Packet Steering) répartit la réception au niveau logiciel si la carte n'a qu'une file, `RFS` oriente vers le CPU de l'application qui lit la socket, et `XPS` choisit la file d'émission. Ces réglages sont puissants mais fragiles : mesurez `%soft` et `%irq` avec `mpstat -P ALL`, vérifiez `ethtool -S` et comparez débit et latence.
+
+Un piège classique est de vouloir « équilibrer » les IRQ sans mesurer : déplacer une file sur un autre cœur peut éloigner la mémoire NUMA et dégrader la latence. Un autre est de modifier le nombre de files pendant un pic de trafic. Procédez par étapes, une variable à la fois, et conservez les valeurs initiales pour revenir en arrière.
+
+### 9.3 Files d'attente, TCP et buffers
+
+Le **qdisc** est la file de sortie du noyau. Le défaut courant est `fq_codel`, qui combine équité et faible latence ; `fq` est souvent utilisé avec BBR ; `cake` gère bien le shaping ; `pfifo_fast` est simple mais moins protecteur. Un qdisc ne crée pas de bande passante, mais un buffer trop profond crée du **bufferbloat** : la latence explose sous charge. Exemple chiffré : un qdisc qui retient 1 000 paquets de 1 500 octets stocke 1,5 Mo ; sur un lien limité à 10 Mb/s (1,25 Mo/s), cela ajoute jusqu'à 1,2 seconde de latence au dernier paquet. `tc -s qdisc show dev eth0` montre les paquets envoyés, perdus, le backlog et les dépassements.
+
+Les buffers TCP sont réglés par `net.ipv4.tcp_rmem` et `tcp_wmem` (minimum, défaut, maximum) et par `net.core.rmem_max`/`wmem_max` pour les applications qui appellent `setsockopt()`. La relation `débit ≤ fenêtre / RTT` permet de calculer le besoin : à 1 Gb/s et 20 ms de RTT, le BDP est de 2,5 Mo ; à 10 Gb/s et 10 ms, 12,5 Mo ; à 10 Gb/s et 100 ms, 125 Mo. Un buffer par défaut de quelques mégaoctets plafonne donc un flux unique sur un lien à grand BDP. Attention au coût mémoire : 1 000 flux qui poussent chacun leur buffer à 6 Mo consomment 6 Go de mémoire noyau, arbitrés par `net.ipv4.tcp_mem` ; augmenter les maxima n'est pas gratuit.
+
+Le choix de l'algorithme de congestion compte : CUBIC réagit aux pertes en adaptant `cwnd` au temps écoulé, BBR estime le débit et le RTT minimal du goulot pour éviter de remplir les files. BBR peut aider sur les liens à forte perte ou grand BDP, mais il peut être plus agressif ; changez-le après mesure, avec une charge représentative. `sysctl net.ipv4.tcp_congestion_control` et `tcp_available_congestion_control` montrent l'état et les options. Côté tunnel, la MTU utile baisse : VXLAN consomme environ 50 octets, WireGuard environ 60 en IPv4 et 80 en IPv6, IPsec 50 à 73 selon le mode, ce qui amène la MTU interne vers 1450, 1420 ou 1400 et le MSS vers 1410 ou moins. Un MSS incohérent ou un ICMP `fragmentation needed` filtré produit le trou noir PMTU.
+
+conntrack et netfilter ont aussi un coût par paquet et par flux : des millions de connexions courtes peuvent saturer les softirqs ou la table conntrack. Réduire le NAT, utiliser `notrack` pour les flux sans état et dimensionner `nf_conntrack_max` font partie des optimisations possibles, mais la première question reste : le goulot est-il le CPU, la file, la fenêtre ou l'application ?
+
+### 9.4 DNS, TLS et couche applicative
+
+Une grande partie de la latence perçue vient du DNS, des handshakes TLS et des connexions répétées. Chaque nouvelle connexion coûte au moins un aller-retour TCP, plus un aller-retour TLS 1.3 (deux ou plus en TLS 1.2), avant le premier octet applicatif. Avec un RTT de 20 ms, une API qui répond en 150 ms perçoit environ 190 ms si la connexion n'est pas réutilisée ; à 100 requêtes par seconde, cela impose de maintenir un pool de connexions et de limiter les handshakes. La loi de Little s'applique : `concurrence = débit × latence`.
+
+Le coût CPU des handshakes n'est pas négligeable. Une signature RSA-2048 coûte de l'ordre de la milliseconde de CPU par handshake, contre un ordre de grandeur moins pour ECDSA P-256 ; AES-GCM avec AES-NI atteint plusieurs gigaoctets par seconde par cœur, mais sans accélération matérielle on retombe à quelques centaines de mégaoctets par seconde. À 5 000 connexions par seconde, les handshakes peuvent consommer plusieurs cœurs avant même de traiter une requête. La reprise de session, les certificats ECDSA courts et un keep-alive bien réglé changent davantage le coût qu'un réglage fin de buffer TCP.
+
+`curl -w` décompose les phases et `ss -ti` donne `rtt`, `cwnd`, `bytes_acked` et parfois `delivery_rate`. Un `time_namelookup` élevé oriente vers le cache DNS, `ndots`, les suffixes de recherche ou un résolveur lent ; un `time_appconnect` élevé oriente vers TLS (version, reprise, chaîne, algorithme). Si IPv6 est mal routé, Happy Eyeballs attend souvent environ 250 ms avant de basculer en IPv4 : testez `curl -4` et `curl -6` séparément. Les proxys et équilibreurs ajoutent des sauts, des timeouts et du buffering ; vérifiez que les tickets de session TLS sont partagés ou que la reprise n'est pas cassée par une rotation trop fréquente, sinon le taux de reprise tombe à zéro et la facture CPU monte.
+
+### 9.5 Mesurer un profil de performance reproductible
+
+La méthode compte plus que les réglages. Établissez une **baseline** documentée : version du noyau, pilote et firmware, modèle de carte, nombre de CPU, gouverneur de fréquence, affinité des IRQ, qdisc, buffers, MTU, nombre de flux et charge. Mesurez ensuite débit, latence médiane et p99, pertes, CPU (`%soft`, `%irq`, `%user`, `%sys`), retransmissions et erreurs. Changez **une seule variable**, mesurez le delta, puis décidez de conserver ou de revenir en arrière. Les moyennes sur un seul essai sont trompeuses : la queue de latence et la variance racontent souvent plus que la moyenne.
+
+Les tests de charge doivent être représentatifs : `iperf3` pour le débit TCP, `wrk` ou un générateur HTTP pour les requêtes, `fio` pour le stockage, `netem` pour simuler latence, gigue et perte. Attention aux limites : un test sur `lo` ou `veth` mesure la pile TCP et l'application, pas la carte, les IRQ matérielles ni le PCIe. Un test loopback peut donner 40 Gb/s sans rien dire de la performance réseau réelle. Avec `netem`, précisez le sens et la distribution : appliquer 50 ms de latence des deux côtés donne 100 ms de RTT. `tc qdisc replace` doit être testé avec un plan de retour et des compteurs avant/après.
+
+Les optimisations typiques se classent par goulot : CPU saturé sur un cœur pour les softirqs → RSS, files multiples, affinité, coalescence mesurée ; pertes dans l'anneau → ring buffer et vitesse de recouvrement ; débit plafonné sur un flux → BDP, buffers, algorithme de congestion ; latence sous charge → qdisc, bufferbloat, shaping ; handshakes coûteux → keep-alive, reprise TLS, HTTP/2 ou HTTP/3 ; table conntrack pleine → dimensionnement ou réduction du NAT. Aucune de ces actions n'est bonne dans l'absolu : chacune déplace un coût.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Cartographier le chemin de performance : NIC, IRQ, NAPI, qdisc, pile IP/TCP, socket, application.
+- Lire les compteurs avant/après : `ethtool`, `ip -s link`, `/proc/interrupts`, `ss -ti`, `nstat`, `tc -s`.
+- Connaître les réglages utiles (ring buffers, offloads, RPS/RFS/XPS, qdisc, buffers TCP, IRQ) et leurs risques.
+- Mener un test de charge reproductible et distinguer bande passante, latence, pertes et CPU.
+
+**Mise en pratique guidée**
+
+- **9.5 Atelier : Profil de performance et test de charge reproductible** — comparer un débit et une latence avant/après un délai réseau et un réglage, avec des preuves.
+  - Étapes : 9.5.1 Interpréter les mesures et éviter les faux positifs
+
+## 6. La vérification
+
+1. Pourquoi `%soft` élevé sur un cœur unique alors que les autres sont idle est-il suspect ?
+2. Quelle différence entre `RPS` et `RSS` ? Quand `XPS` intervient-il ?
+3. Pourquoi augmenter les ring buffers peut-il dégrader la latence ?
+4. Quelle est la relation entre fenêtre TCP, RTT et débit maximal d'un flux ?
+5. Pourquoi un test de débit sur `lo` ne représente-t-il pas le chemin d'une NIC réelle ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que la NIC ou une seule file RX envoie toutes les interruptions/softirqs à un seul CPU ; la charge réseau ne scale pas avec les cœurs et peut saturer ce CPU (`ksoftirqd`), malgré des cœurs idle.
+2. `RSS` répartit les flux dans le matériel de la NIC sur plusieurs files ; `RPS` fait la répartition logicielle dans le noyau si la NIC a peu de files. `XPS` sélectionne la file TX en sortie selon le CPU émetteur.
+3. Parce que les paquets s'accumulent plus longtemps dans le ring avant d'être traités, ce qui augmente la latence et peut créer du bufferbloat ; en plus, les drops peuvent simplement se déplacer.
+4. `débit ≤ fenêtre / RTT` (en octets/seconde) ; pour un débit et un RTT donnés, il faut une fenêtre en vol au moins égale à `débit × RTT`. Les pertes et le contrôle de congestion réduisent en plus le débit effectif.
+5. Parce que `lo` évite la NIC, le DMA, les IRQ, les offloads et les qdisc matériels ; il mesure surtout la pile TCP/IP et l'application, avec un RTT quasi nul et sans contention réelle.
+
+</details>
+
+> **À retenir**
+>
+> - **Profilez avant de tuner** : compteurs NIC, IRQ/%soft, qdisc, `ss -ti`, CPU ; un changement à la fois.
+> - **Le débit d'un flux dépend de la fenêtre et du RTT** ; buffers et qdisc échangent souvent latence contre absorption des rafales.
+> - **Testez sur une topologie représentative** (namespaces pour la logique, matériel réel pour les offloads/IRQ) et documentez le retour arrière.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Cartographier le chemin de performance : NIC, IRQ, NAPI, qdisc, pile IP/TCP, socket, application.
@@ -273,3 +383,4 @@ Un test de performance se conclut toujours par : charge et nombre de flux, RTT m
 > - **Profilez avant de tuner** : compteurs NIC, IRQ/%soft, qdisc, `ss -ti`, CPU ; un changement à la fois.
 > - **Le débit d'un flux dépend de la fenêtre et du RTT** ; buffers et qdisc échangent souvent latence contre absorption des rafales.
 > - **Testez sur une topologie représentative** (namespaces pour la logique, matériel réel pour les offloads/IRQ) et documentez le retour arrière.
+<!-- DETAIL:FIN -->

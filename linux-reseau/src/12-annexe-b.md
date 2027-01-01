@@ -1,5 +1,24 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Identités et accès** - [ ] Comptes nominatifs, pas de compte générique partagé ; comptes de service sans shell ni mot de passe (`nologin`), UID dédiés.
+- [ ] SSH : `PermitRootLogin no`, `PasswordAuthentication no` si clés seulement, groupe d'accès restreint (`AllowUsers`/`AllowGroups`), `MaxAuthTries`, bannière ou logs d'accès, `AuthorizedKeysFile` protégé.
+- [ ] MFA ou bastion pour les accès administrateur exposés ; clés avec passphrase ; révocation des départs et rotation.
+- [ ] `sudoers` : règles par commande et par rôle (`visudo`, fichiers dans `/etc/sudoers.d`), pas de `NOPASSWD: ALL` large, `Defaults use_pty`, journalisation des commandes.
+
+## Parcours du chapitre
+
+- B.1 Durcissement d'un serveur Linux
+- B.2 Réseau, routage et nftables
+- B.3 Diagnostic d'incident réseau
+- B.4 Modèle de rapport d'audit ou d'incident
+- B.5 Runbook « service HTTP inaccessible »
+- B.6 Checklist de TP (à joindre au rendu)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Durcissement d'un serveur Linux
 
 **Identités et accès**
@@ -93,3 +112,4 @@
 - [ ] Nettoyage effectué (`ip netns del`, `nft delete table`, `umount`, suppression des fichiers temporaires), état initial restauré.
 - [ ] Risques identifiés et ce qui aurait été différent en production.
 - [ ] Trois enseignements ou erreurs rencontrées, avec la commande qui a permis de trancher.
+<!-- DETAIL:FIN -->

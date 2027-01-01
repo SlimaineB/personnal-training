@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Annexe E : Corrigés des TP et de l&#x27;examen | IaC &amp; Policy as Code">
 <meta name="twitter:description" content="Annexe E : Corrigés des TP et de l&#x27;examen (IaC &amp; Policy as Code) : Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe E : Corrigés des TP et de l'examen", "description": "Annexe E : Corrigés des TP et de l'examen (IaC & Policy as Code) : Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Annexe E : Corrigés des TP et de l'examen", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-e.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IaC &amp; Policy as Code <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,166 +46,166 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#avertissement-lab-cloud-etat-et-couts">Avertissement lab : cloud, état et coûts</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
-<li><a href="avant-propos.html#sources-primaires-et-bibliographie">Sources primaires et bibliographie</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-du-script-a-la-plateforme-declarative">1.1 Du script à la plateforme déclarative</a></li>
-<li><a href="module-01.html#12-etat-plan-et-drift-la-source-de-verite-nest-pas-le-code-seul">1.2 État, plan et drift : la source de vérité n&#x27;est pas le code seul</a></li>
-<li><a href="module-01.html#13-environnements-git-et-promotion">1.3 Environnements, Git et promotion</a></li>
-<li><a href="module-01.html#14-policy-as-code-du-reglement-au-controle-executable">1.4 Policy as Code : du règlement au contrôle exécutable</a></li>
-<li><a href="module-01.html#15-modele-de-menace-de-la-chaine-iac">1.5 Modèle de menace de la chaîne IaC</a></li>
-<li><a href="module-01.html#16-anti-patterns-et-echelle-de-maturite">1.6 Anti-patterns et échelle de maturité</a></li>
-<li><a href="module-01.html#17-quiz">1.7 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
-<li><a href="module-02.html#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
-<li><a href="module-02.html#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-concevoir-des-modules-reutilisables">3.1 Concevoir des modules réutilisables</a></li>
-<li><a href="module-03.html#32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</a></li>
-<li><a href="module-03.html#33-etat-avance-backend-distant-verrouillage-et-chiffrement">3.3 État avancé : backend distant, verrouillage et chiffrement</a></li>
-<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécuriser la chaîne IaC</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
-<li><a href="module-04.html#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
-<li><a href="module-04.html#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
-<li><a href="module-04.html#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
-<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-opa-et-rego-mecanismes-et-style">5.1 OPA et Rego : mécanismes et style</a></li>
-<li><a href="module-05.html#52-politiques-pour-iac-ce-quon-verifie-et-a-quel-etage">5.2 Politiques pour IaC : ce qu&#x27;on vérifie et à quel étage</a></li>
-<li><a href="module-05.html#53-opa-cli-conftest-et-integration-ci">5.3 OPA CLI, Conftest et intégration CI</a></li>
-<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-architecture-et-cycle-de-vie-dune-politique">6.1 Architecture et cycle de vie d&#x27;une politique</a></li>
-<li><a href="module-06.html#62-audit-enforcement-et-exploitation">6.2 Audit, enforcement et exploitation</a></li>
-<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 : Gatekeeper : labels, images, audit et exemption</a></li>
-<li><a href="module-06.html#64-quiz">6.4 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Kyverno : politiques Kubernetes natives</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
-<li><a href="module-07.html#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
-<li><a href="module-07.html#74-quiz">7.4 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-cible">8.1 Architecture cible</a></li>
-<li><a href="module-08.html#82-cycle-de-vie-des-politiques-et-des-exceptions">8.2 Cycle de vie des politiques et des exceptions</a></li>
-<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds</a></li>
-<li><a href="module-08.html#84-operations-derive-incidents-et-amelioration-continue">8.4 Opérations : dérive, incidents et amélioration continue</a></li>
-<li><a href="module-08.html#85-maturite-et-feuille-de-route">8.5 Maturité et feuille de route</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</a></li>
-<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</a></li>
-<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C : Politique Rego et tests (20 points)</a></li>
-<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</a></li>
-<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E : Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d&#x27;une politique</a></li>
-<li><a href="annexe-b.html#b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d&#x27;exception</a></li>
-<li><a href="annexe-b.html#b5-modele-dadr-architecture-decision-record">B.5 Modèle d&#x27;ADR (Architecture Decision Record)</a></li>
-<li><a href="annexe-b.html#b6-modele-de-menace-simplifie">B.6 Modèle de menace simplifié</a></li>
-<li><a href="annexe-b.html#b7-modele-de-runbook">B.7 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-de-post-mortem-sans-blame">B.8 Modèle de post-mortem sans blâme</a></li>
-<li><a href="annexe-b.html#b9-matrice-raci-type">B.9 Matrice RACI type</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-iac-opentofu-et-terraform">C.1 IaC : OpenTofu et Terraform</a></li>
-<li><a href="annexe-c.html#c2-politiques-opa-rego-et-conftest">C.2 Politiques : OPA, Rego et Conftest</a></li>
-<li><a href="annexe-c.html#c3-admission-kubernetes-gatekeeper-et-kyverno">C.3 Admission Kubernetes : Gatekeeper et Kyverno</a></li>
-<li><a href="annexe-c.html#c4-chaine-dapprovisionnement-identites-et-secrets">C.4 Chaîne d&#x27;approvisionnement, identités et secrets</a></li>
-<li><a href="annexe-c.html#c5-referentiels-et-reglementations">C.5 Référentiels et réglementations</a></li>
-<li><a href="annexe-c.html#c6-lecture-recommandee">C.6 Lecture recommandée</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-opentofu-terraform">D.1 OpenTofu / Terraform</a></li>
-<li><a href="annexe-d.html#d2-opa-rego-et-conftest">D.2 OPA, Rego et Conftest</a></li>
-<li><a href="annexe-d.html#d3-gatekeeper">D.3 Gatekeeper</a></li>
-<li><a href="annexe-d.html#d4-kyverno-120">D.4 Kyverno 1.20+</a></li>
-<li><a href="annexe-d.html#d5-kubernetes-git-et-audit">D.5 Kubernetes, Git et audit</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
-<li><a href="#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
-<li><a href="#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
-<li><a href="#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
-<li><a href="#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
-<li><a href="#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li>
+<li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : iac-policy</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E : Corrigés des TP et de l&#x27;examen</span></p>
-<h1 id="annexe-e-corriges-des-tp-et-de-lexamen">Annexe E : Corrigés des TP et de l'examen</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
-<li><a href="#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
-<li><a href="#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
-<li><a href="#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
-<li><a href="#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
-<li><a href="#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li></ul></details>
-<p>Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement.</p>
-<h2 id="e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</h2>
-<h3 id="resultats-attendus">Résultats attendus</h3>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E : Corrigés des TP et de l&#x27;examen</span></p>
+    <h1>Annexe E : Corrigés des TP et de l&#x27;examen</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="annexe-e--en-bref">En bref</h2>
+<p>Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement. 1. <code>tofu init</code> télécharge <code>hashicorp/local</code> et <code>hashicorp/random</code>, crée <code>.terraform</code> et <code>.terraform.lock.hcl</code>. Le lock file contient les versions et checksums ; il se commit dans un vrai dépôt.
+2. <code>tofu validate</code> renvoie <code>Success! The configuration is valid.</code>
+3. Le plan initial avec <code>env=dev</code>, <code>service=risk-api</code>, <code>replicas=2</code> annonce <code>4 to add</code> : <code>random_pet.suffix</code>, <code>random_password.token</code>, <code>local_file.manifest</code> et <code>local_sensitive_file.token</code>. La data source <code>local_file.seed</code> est lue pendant le plan et n'est pas comptée.
+4. <code>tofu apply tfplan</code> crée <code>generated-&lt;release&gt;.manifest</code> et <code>generated-&lt;release&gt;.token</code>. Le manifeste contient le service, l'environnement, les réplicas, le nom de release et <code>seed_sha256</code>. La sortie <code>token</code> est masquée par <code>(sensitive value)</code>.
+5. <code>tofu plan -var="env=qa" ...</code> échoue sur la validation de <code>env</code> avec le message prévu.
+6. Changer <code>replicas</code> de 2 à 3 modifie uniquement <code>local_file.manifest</code> (<code>~</code>) ; le mot de passe et le <code>random_pet</code> ne sont pas recréés.
+7. Après ajout manuel de <code>manual_drift=true</code>, <code>tofu plan -detailed-exitcode</code> renvoie <code>2</code> et propose une mise à jour en place qui retire la ligne. Après apply, le code vaut <code>0</code>.
+8. <code>tofu state rm local_sensitive_file.token</code> suivi d'un plan montre une création <code>+</code> du fichier de jeton : l'état ne connaît plus la ressource, le fichier existe encore. Ne pas appliquer : restaurer l'état ou réimporter.</p>
+<h2 id="annexe-e--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>E.1 TP 1 : Cycle local, drift et état</li>
+<li>E.2 TP 2 : Modules, environnements, état chiffré et tests</li>
+<li>E.3 TP 3 : Pipeline local sécurisé</li>
+<li>E.4 TP 4 : Politiques OPA/Rego</li>
+<li>E.5 TP 5 : Gatekeeper</li>
+<li>E.6 TP 6 : Kyverno 1.20</li>
+<li>E.7 Examen final : corrigé et barème</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p>Corrigés indicatifs : plusieurs solutions correctes sont possibles. Les extraits supposent les versions indiquées dans les modules ; adaptez les noms, versions et options à votre environnement. Les valeurs de secrets sont factices ou générées localement.</p>
+<h3 id="annexe-e--detail--e1-tp-1--cycle-local-drift-et-état">E.1 TP 1 : Cycle local, drift et état</h3>
+<h4 id="annexe-e--detail--résultats-attendus">Résultats attendus</h4>
 <ol>
 <li><code>tofu init</code> télécharge <code>hashicorp/local</code> et <code>hashicorp/random</code>, crée <code>.terraform</code> et <code>.terraform.lock.hcl</code>. Le lock file contient les versions et checksums ; il se commit dans un vrai dépôt.</li>
 <li><code>tofu validate</code> renvoie <code>Success! The configuration is valid.</code></li>
@@ -215,7 +216,7 @@
 <li>Après ajout manuel de <code>manual_drift=true</code>, <code>tofu plan -detailed-exitcode</code> renvoie <code>2</code> et propose une mise à jour en place qui retire la ligne. Après apply, le code vaut <code>0</code>.</li>
 <li><code>tofu state rm local_sensitive_file.token</code> suivi d'un plan montre une création <code>+</code> du fichier de jeton : l'état ne connaît plus la ressource, le fichier existe encore. Ne pas appliquer : restaurer l'état ou réimporter.</li>
 </ol>
-<h3 id="points-de-vigilance-et-erreurs-frequentes">Points de vigilance et erreurs fréquentes</h3>
+<h4 id="annexe-e--detail--points-de-vigilance-et-erreurs-fréquentes">Points de vigilance et erreurs fréquentes</h4>
 <ul>
 <li><code>random_pet</code> n'est pas recréé au changement de <code>replicas</code> : si c'est le cas, vérifiez qu'une entrée du <code>random_pet</code> ou un <code>locals</code> ne dépend pas par erreur de <code>replicas</code>.</li>
 <li><code>seed.txt</code> doit exister avant le plan (data source locale) et être référencé via <code>${path.module}</code>.</li>
@@ -223,10 +224,10 @@
 <li><code>tofu plan</code> sans <code>-var</code> échoue car <code>env</code> et <code>service</code> n'ont pas de valeur par défaut ; fournissez-les ou créez un fichier <code>terraform.tfvars</code> non secret.</li>
 <li>Distinguer le lock file des providers (<code>.terraform.lock.hcl</code>) du verrou d'état (backend). En local, le verrouillage distribué n'est pas équivalent à un backend distant.</li>
 </ul>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="annexe-e--detail--nettoyage">Nettoyage</h4>
 <p>Destroy des ressources avec les mêmes variables, suppression des fichiers générés, du plan, de l'état et du dossier <code>.terraform</code> (voir module 2).</p>
-<h2 id="e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</h2>
-<h3 id="resultats-attendus_1">Résultats attendus</h3>
+<h3 id="annexe-e--detail--e2-tp-2--modules-environnements-état-chiffré-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</h3>
+<h4 id="annexe-e--detail--résultats-attendus_1">Résultats attendus</h4>
 <ul>
 <li>Le module <code>release_bundle</code> expose des variables validées (<code>env</code> limité à <code>dev</code>, <code>staging</code>, <code>prod</code>, <code>replicas</code> entre 1 et 10), crée <code>random_pet</code>, <code>random_password</code>, <code>local_file "release_manifest"</code> et <code>local_sensitive_file</code>, et expose les sorties utiles.</li>
 <li><code>tofu test -verbose</code> dans le module exécute deux scénarios : <code>manifest_content</code> (run <code>apply</code>, assertions sur <code>environment=dev</code> et <code>replicas=2</code>) et <code>env_invalide</code> (run <code>plan</code>, <code>expect_failures = [var.env]</code>). Les deux passent.</li>
@@ -241,7 +242,7 @@
 }
 </code></pre>
 <p>le plan ne montre aucune destruction/création du fichier ; <code>tofu state list</code> affiche <code>module.bundle.local_file.manifest_v2</code> (ou l'adresse correspondant à votre nom de module) et plus l'ancienne adresse.</p>
-<h3 id="erreurs-frequentes">Erreurs fréquentes</h3>
+<h4 id="annexe-e--detail--erreurs-fréquentes">Erreurs fréquentes</h4>
 <ul>
 <li><code>expect_failures</code> sur un run <code>apply</code> alors que la validation échoue au plan : utiliser <code>command = plan</code>.</li>
 <li>Bloc <code>moved</code> placé à la racine avec les adresses sans <code>module.bundle</code> : les adresses doivent correspondre au niveau où le bloc est déclaré. À l'intérieur du module, utilisez les adresses locales ; à la racine, préfixez par <code>module.bundle</code>.</li>
@@ -250,10 +251,10 @@
 <li>Un test qui laisse des fichiers <code>generated-*</code> : vérifiez que le test utilise bien un <code>run</code> avec apply/destroy ou nettoyez ces fichiers après le test.</li>
 <li>Providers non verrouillés : commitez <code>.terraform.lock.hcl</code> et vérifiez les plateformes ciblées avec <code>tofu providers lock</code>.</li>
 </ul>
-<h3 id="nettoyage_1">Nettoyage</h3>
+<h4 id="annexe-e--detail--nettoyage_1">Nettoyage</h4>
 <p>Détruire les ressources des deux environnements avec leurs passphrases, puis supprimer les répertoires d'état et de travail. Avec un backend distant, nettoyer les buckets/tables uniquement après vérification qu'ils ne servent plus.</p>
-<h2 id="e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</h2>
-<h3 id="resultats-attendus_2">Résultats attendus</h3>
+<h3 id="annexe-e--detail--e3-tp-3--pipeline-local-sécurisé">E.3 TP 3 : Pipeline local sécurisé</h3>
+<h4 id="annexe-e--detail--résultats-attendus_2">Résultats attendus</h4>
 <ul>
 <li>Le plan est créé avec <code>TF_VAR_state_passphrase</code>, <code>tofu plan -out=../artifacts/tfplan</code>, puis converti avec <code>tofu show -json</code>. Le dossier <code>artifacts/</code> contient <code>tfplan</code>, <code>tfplan.json</code>, <code>SHA256SUMS</code>.</li>
 <li>Le fichier de plan est chiffré par OpenTofu (<code>enforced = true</code>) et ne laisse pas lire les valeurs en clair avec <code>grep</code>. Le JSON de plan est considéré comme un artifact sensible (métadonnées et valeurs éventuelles) : permissions restreintes, stockage protégé, pas de publication publique.</li>
@@ -266,7 +267,7 @@
 <li><code>drift.sh</code> renvoie <code>0</code> sans dérive. Après modification manuelle de <code>generated-release.txt</code> ou de l'état, il renvoie <code>2</code> et le plan propose de corriger l'écart. Après réconciliation par le code, il revient à <code>0</code>.</li>
 <li><code>audit.sh</code> écrit un journal lisible contenant timestamp, commit, opérateur, version de l'outil, hash du lock et hash du plan ; il ne contient ni passphrase ni jeton.</li>
 </ul>
-<h3 id="erreurs-frequentes_1">Erreurs fréquentes</h3>
+<h4 id="annexe-e--detail--erreurs-fréquentes_1">Erreurs fréquentes</h4>
 <ul>
 <li><code>tofu init -lockfile=readonly</code> échoue si le lock file n'existe pas ou n'est pas à jour : commiter le lock ou lancer <code>tofu init</code> sans readonly lors de la mise à jour contrôlée.</li>
 <li>Le hash change si le plan est régénéré : c'est normal ; l'approbation doit porter sur le nouveau plan. Ne jamais contourner la vérification du hash.</li>
@@ -276,10 +277,10 @@
 <li><code>tofu destroy</code> avec le chiffrement actif exige aussi la passphrase ; ne supprimez pas la clé avant d'avoir détruit ou sauvegardé l'état.</li>
 <li>Dans le workflow OIDC modèle, le job <code>apply</code> doit utiliser un rôle différent du <code>plan</code>, un environnement protégé et une condition <code>sub</code> étroite ; ne pas donner <code>id-token: write</code> à tous les jobs.</li>
 </ul>
-<h3 id="nettoyage_2">Nettoyage</h3>
+<h4 id="annexe-e--detail--nettoyage_2">Nettoyage</h4>
 <p>Détruire les ressources locales avec <code>tofu destroy -auto-approve</code> et la passphrase, puis supprimer <code>artifacts</code>, les fichiers générés, <code>.terraform</code>, l'état et le lock de lab si nécessaire. Vérifier qu'aucun secret ne reste dans les fichiers temporaires.</p>
-<h2 id="e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</h2>
-<h3 id="politique-attendue">Politique attendue</h3>
+<h3 id="annexe-e--detail--e4-tp-4--politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</h3>
+<h4 id="annexe-e--detail--politique-attendue">Politique attendue</h4>
 <p>La politique complète de référence est celle de 5.2.2. Les points de correction essentiels :</p>
 <pre><code class="language-rego">package main
 
@@ -298,7 +299,7 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li><code>default allow := false</code> et <code>allow if count(deny) == 0</code> : un refus non vide bloque l'allow.</li>
 <li>Les actions <code>delete</code> ne déclenchent pas les contrôles de création/mise à jour ; les champs absents ne doivent pas provoquer d'erreur d'évaluation (gardes <code>is_string</code>, <code>is_object</code>, <code>object.get</code>).</li>
 </ul>
-<h3 id="tests-attendus">Tests attendus</h3>
+<h4 id="annexe-e--detail--tests-attendus">Tests attendus</h4>
 <p>Les tests de 5.2.3 couvrent tags manquants, EBS non chiffré, mauvaise région, image non autorisée, image valide et <code>allow</code>. Ajoutez au minimum :</p>
 <ul>
 <li>un test S3 non chiffré avec le message exact ;</li>
@@ -322,7 +323,7 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
   }
 }
 </code></pre>
-<h3 id="resultats-des-commandes">Résultats des commandes</h3>
+<h4 id="annexe-e--detail--résultats-des-commandes">Résultats des commandes</h4>
 <ul>
 <li><code>opa fmt -w policy/</code>, <code>opa check --strict policy/</code>, <code>opa test -v policy/</code> et <code>conftest verify --policy policy/</code> passent.</li>
 <li><code>conftest test --policy policy fixtures/valid_plan.json</code> et <code>fixtures/deploy-good.yaml</code> renvoient <code>0</code>.</li>
@@ -330,7 +331,7 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li><code>opa eval</code> sur <code>data.main.deny</code> retourne l'ensemble complet ; <code>data.main.allow</code> vaut <code>true</code> sur le plan valide et <code>false</code> sur l'invalide.</li>
 <li>Le test de mutation (retirer une condition de chiffrement dans une copie) fait échouer <code>opa test</code>, puis la restauration fait repasser les tests.</li>
 </ul>
-<h3 id="erreurs-frequentes_2">Erreurs fréquentes</h3>
+<h4 id="annexe-e--detail--erreurs-fréquentes_2">Erreurs fréquentes</h4>
 <ul>
 <li>Paquet nommé autre que <code>main</code> sans <code>--namespace</code>/<code>--all-namespaces</code> : Conftest ignore silencieusement les règles. Gardez <code>package main</code> ou ciblez le paquet.</li>
 <li>Politique testée sur HCL brut au lieu du plan JSON : la structure de <code>input</code> est différente ; utilisez <code>tofu show -json</code> pour le plan.</li>
@@ -338,8 +339,8 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li>Vérifier seulement « il existe un deny » : un test doit vérifier l'ensemble exact des messages pour détecter les faux positifs et les règles manquantes.</li>
 <li>Oublier que <code>sensitive</code> ne supprime pas les valeurs sensibles du plan JSON : ne publiez pas l'artifact.</li>
 </ul>
-<h2 id="e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</h2>
-<h3 id="resultats-attendus_3">Résultats attendus</h3>
+<h3 id="annexe-e--detail--e5-tp-5--gatekeeper">E.5 TP 5 : Gatekeeper</h3>
+<h4 id="annexe-e--detail--résultats-attendus_3">Résultats attendus</h4>
 <ul>
 <li>Le cluster kind <code>tp5</code> est créé, Gatekeeper est installé dans <code>gatekeeper-system</code> avec la version de chart vérifiée, et les CRD Gatekeeper sont présents.</li>
 <li><code>legacy-bad</code> est créé dans <code>default</code> avant les contraintes, sans labels requis et avec <code>docker.io/nginx:latest</code>. Après la passe d'audit (environ 60 s, attendez plus au démarrage), il apparaît dans <code>status.violations</code> des deux contraintes (<code>K8sRequiredLabels</code> et <code>K8sAllowedRepos</code>) ; <code>status.totalViolations</code> est renseigné.</li>
@@ -353,7 +354,7 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li>Le test avec <code>enforcementAction: warn</code> montre que l'objet est créé avec un avertissement ; remettre ensuite <code>deny</code>.</li>
 <li>Le test négatif d'affaiblissement du template (condition de dépôt retirée) laisse passer l'image non autorisée ; la restauration rétablit le refus. En conditions réelles, tester avec <code>gator</code> et/ou <code>--dry-run=server</code> en CI.</li>
 </ul>
-<h3 id="erreurs-frequentes_3">Erreurs fréquentes</h3>
+<h4 id="annexe-e--detail--erreurs-fréquentes_3">Erreurs fréquentes</h4>
 <ul>
 <li>Appliquer les contraintes avant que les CRD des templates soient établies : appliquez <code>templates.yaml</code>, attendez les CRD, puis <code>constraints.yaml</code>.</li>
 <li>Schéma OpenAPI absent ou incomplet : la contrainte peut être rejetée ou les paramètres non validés. Déclarez <code>type: object</code> et <code>labels</code> de type tableau de chaînes.</li>
@@ -363,8 +364,8 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li><code>failurePolicy: Ignore</code> : si Gatekeeper est indisponible, les admissions ne sont pas bloquées ; c'est un choix de disponibilité qui réduit la protection. Pour les contrôles critiques, préférez une haute disponibilité et une procédure d'urgence testée.</li>
 <li>Nettoyage : supprimer les contraintes avant les templates, puis désinstaller le chart et supprimer le cluster kind.</li>
 </ul>
-<h2 id="e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</h2>
-<h3 id="resultats-attendus_4">Résultats attendus</h3>
+<h3 id="annexe-e--detail--e6-tp-6--kyverno-120">E.6 TP 6 : Kyverno 1.20</h3>
+<h4 id="annexe-e--detail--résultats-attendus_4">Résultats attendus</h4>
 <ul>
 <li>Kyverno est installé avec le chart compatible avec la version 1.20+ (exemple : chart 3.10.0 pour Kyverno 1.20.0) et les valeurs <code>features.policyExceptions.enabled=true</code> et <code>features.policyExceptions.namespace=policy-exceptions</code>. Les CRD <code>policies.kyverno.io</code> sont présents.</li>
 <li>Les politiques CEL (<code>ValidatingPolicy</code>, <code>MutatingPolicy</code>, <code>GeneratingPolicy</code>, éventuellement <code>ImageValidatingPolicy</code>) sont acceptées. Aucun ancien <code>ClusterPolicy</code> n'est utilisé : en 1.20, les types legacy ne s'exécutent plus.</li>
@@ -373,7 +374,7 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li><code>legacy-batch</code> dans <code>default</code>, sans label <code>team</code> mais avec l'annotation <code>security.company.com/ticket-id</code>, est admis par l'exception <code>policies.kyverno.io/v1</code> ; sans l'annotation, ou pour un autre nom, le refus revient. L'exception contient <code>policyRefs</code>, <code>matchConditions</code> et un contrôle compensatoire <code>validations</code>.</li>
 <li>Les <code>PolicyReport</code>/<code>ClusterPolicyReport</code> montrent les résultats des politiques sur les ressources existantes, avec des <code>fail</code> pour les non-conformes et des <code>skip</code> pour l'exception. Les objets refusés à l'admission ne sont pas persistés : leur tentative peut ne pas apparaître comme ressource en échec dans un rapport.</li>
 </ul>
-<h3 id="erreurs-frequentes_4">Erreurs fréquentes</h3>
+<h4 id="annexe-e--detail--erreurs-fréquentes_4">Erreurs fréquentes</h4>
 <ul>
 <li>Utiliser <code>kyverno.io/v1</code> <code>ClusterPolicy</code> : aucune exécution en 1.20. Migrer vers <code>policies.kyverno.io/v1</code> (<code>ValidatingPolicy</code>, etc.).</li>
 <li>Oublier <code>validationActions: [Deny]</code> ou utiliser un mauvais <code>matchConstraints</code> (apiGroups <code>apps</code>, ressources <code>deployments</code>, opérations <code>CREATE</code>/<code>UPDATE</code>).</li>
@@ -384,14 +385,14 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 <li><code>ImageValidatingPolicy</code> : nécessite des clés/racines de confiance et des images signées ; documentez le prérequis plutôt que de simuler une validation d'image non testée.</li>
 <li>Nettoyage : supprimer politiques et exceptions, désinstaller Kyverno, supprimer namespaces et cluster kind.</li>
 </ul>
-<h2 id="e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</h2>
-<h3 id="partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</h3>
+<h3 id="annexe-e--detail--e7-examen-final--corrigé-et-barème">E.7 Examen final : corrigé et barème</h3>
+<h4 id="annexe-e--detail--partie-a--connaissances-20-points">Partie A : Connaissances (20 points)</h4>
 <p><strong>A1 (4 pts)</strong> <code>sensitive = true</code> demande à l'outil de masquer la valeur dans l'affichage et de la traiter comme sensible dans certaines sorties/plans, mais la valeur reste en clair dans l'état, dans les fichiers de plan, dans les sorties JSON détaillées, les sauvegardes, les logs mal filtrés et les environnements d'exécution. Ce n'est ni un chiffrement, ni un contrôle d'accès. Contrôles complémentaires : chiffrement de l'état et des plans, stockage des secrets dans un coffre/KMS avec accès minimal et rotation, réduction des secrets dans les variables/plan (secret manager, ressources éphémères, <code>manage_master_user_password</code>), masquage des logs, permissions strictes sur états/artifacts, audit des accès. 1 point pour le masquage, 1 pour au moins trois endroits, 2 pour les contrôles et la distinction affichage/protection.</p>
 <p><strong>A2 (4 pts)</strong> SSE-KMS chiffre côté serveur : le stockage et le fournisseur voient les objets chiffrés au repos, mais un appelant autorisé à déchiffrer avec la clé KMS peut lire la valeur. Le chiffrement client OpenTofu chiffre avant d'écrire l'état ou le plan, avec une clé dérivée ou fournie localement (PBKDF2/AES-GCM, KMS externe, etc.) : même un lecteur du bucket ou une sauvegarde volée ne voit que du chiffré, ce qui protège contre une compromission du stockage, des sauvegardes ou des logs. Il ne protège pas contre une personne qui exécute <code>tofu</code> avec la clé ni contre le rejeu d'un ancien état. En cas de perte de clé/passphrase, l'état et les plans chiffrés sont irrécupérables sans <code>fallback</code>/sauvegarde de clé : prévoir sauvegarde, rotation et procédure de récupération testée. 2 points pour la comparaison, 2 pour la perte de clé/limites.</p>
 <p><strong>A3 (4 pts)</strong> Risques : (1) blast radius commun, un rôle apply compromis ou une erreur de pipeline peut écrire dans tous les environnements ; (2) erreur de sélection de workspace (<code>terraform workspace select prod</code> oublié) ou variable/workspace mal ciblé applique le mauvais changement ; (3) états dans un même backend : permissions, verrouillage et audit communs ; séparation des approbations difficile et risque de copier un état d'un environnement à l'autre. Alternatives : un répertoire/état/backend par environnement, comptes ou projets cloud séparés, rôles OIDC distincts <code>plan</code>/<code>apply</code>/<code>drift</code> par environnement, environnements CI protégés et approbation liée au plan, promotion par version de module. 3 risques (2 pts) et alternative (2 pts).</p>
 <p><strong>A4 (4 pts)</strong> Le plan est revu avant l'apply et l'approbation doit porter sur l'artifact exact ; le hash lie l'approbation au contenu du plan. Si l'apply replanifie, l'état ou les ressources ont pu changer (drift, autre apply, expiration de credentials, variable modifiée), les valeurs peuvent différer et les politiques revues ne plus correspondre : c'est une fenêtre TOCTOU. L'apply doit donc recevoir le plan enregistré, vérifier le hash/checksum et l'identité de l'approbateur. 2 pts pour le lien approbation/plan, 2 pour le risque de replanification.</p>
 <p><strong>A5 (4 pts)</strong> <code>ConstraintTemplate</code> définit le type de contrainte (CRD), le schéma des paramètres et la logique Rego ; <code>Constraint</code> est l'instance qui fixe les paramètres, le périmètre (<code>match</code>) et l'action (<code>deny</code>/<code>dryrun</code>/<code>warn</code>). Sans contrainte, un template ne contrôle rien. Kyverno : <code>ValidatingPolicy</code> valide et refuse ; <code>MutatingPolicy</code> modifie l'objet ; <code>GeneratingPolicy</code> crée des ressources (par exemple un ConfigMap par namespace) ; <code>ImageValidatingPolicy</code> vérifie signatures/attestations d'images. L'ancien <code>ClusterPolicy</code> n'est plus exécuté par les contrôleurs ni le CLI en 1.20 : il faut migrer vers les types <code>policies.kyverno.io/v1</code> et les exceptions CEL. 2 pts Gatekeeper, 2 pts Kyverno.</p>
-<h3 id="partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</h3>
+<h4 id="annexe-e--detail--partie-b--analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</h4>
 <p><strong>B1.1 (4 pts)</strong> Classement attendu :</p>
 <ul>
 <li><strong>Critique : RDS remplacée avec <code>storage_encrypted</code> passant de <code>true</code> à <code>false</code></strong> : remplacement de la base de production, risque de perte de données/disponibilité de trading et non-conformité de chiffrement. S'il n'y a pas de snapshot final, la perte peut être définitive.</li>
@@ -515,7 +516,7 @@ resource &quot;aws_db_instance&quot; &quot;positions&quot; {
 </code></pre>
 <p>Ne pas exposer le mot de passe dans un <code>output</code> ; si une sortie contient une donnée sensible, la marquer <code>sensitive = true</code>, ce qui reste un masquage d'affichage, pas un chiffrement. Pour la base, préférer un mot de passe géré par le service (<code>manage_master_user_password</code> selon provider) ou une ressource éphémère/secret manager ; <code>sensitive</code> ne suffit pas.</p>
 <p>Points : versions/lock + backend distant chiffré/verrouillé (2 pts) ; secret sans valeur en dur + <code>sensitive</code> + source externe/rotation (1 pt) ; chiffrement, sauvegarde, <code>skip_final_snapshot=false</code>, tags (1 pt).</p>
-<h3 id="partie-c-politique-rego-20-points">Partie C : Politique Rego (20 points)</h3>
+<h4 id="annexe-e--detail--partie-c--politique-rego-20-points">Partie C : Politique Rego (20 points)</h4>
 <p><strong>C1 (12 pts)</strong> Exemple de politique complète :</p>
 <pre><code class="language-rego">package main
 
@@ -669,7 +670,7 @@ test_latest_image_denied if {
 }
 </code></pre>
 <p>Ajoutez un test <code>delete</code> (aucun deny) et un test d'image valide (<code>deny == set()</code>). 8 pts : au moins quatre scénarios (positif, chiffrement, tag, image) et messages exacts ; 2 pts pour <code>:latest</code>/delete ; 1 pt pour lisibilité/assertions d'ensemble exact.</p>
-<h3 id="partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</h3>
+<h4 id="annexe-e--detail--partie-d--politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</h4>
 <p><strong>D1.1 (4 pts)</strong> Non : le template utilise le champ legacy <code>targets[].rego</code> (Rego v0), la syntaxe <code>violation[{"msg": msg}]</code> sans <code>if</code>, et ne déclare pas de version v1. Correction complète :</p>
 <pre><code class="language-yaml">apiVersion: templates.gatekeeper.sh/v1
 kind: ConstraintTemplate
@@ -774,12 +775,12 @@ spec:
     approved-by: &quot;platform-security&quot;
 </code></pre>
 <p>Valeurs Helm : <code>features.policyExceptions.enabled=true</code>, <code>features.policyExceptions.namespace=policy-exceptions</code> (vérifier les noms dans votre version du chart). Limiter le namespace évite que n'importe quelle équipe crée une exception dans son propre namespace ; avec RBAC strict, seuls les administrateurs sécurité peuvent créer/modifier les exceptions, et chaque exception est revue/expirée. 3 pts pour l'exception correcte (policyRefs, match étroit, contrôle compensatoire, expiration), 2 pts pour l'activation/limitation et la justification.</p>
-<h3 id="partie-e-cas-dincident-20-points">Partie E : Cas d'incident (20 points)</h3>
+<h4 id="annexe-e--detail--partie-e--cas-dincident-20-points">Partie E : Cas d'incident (20 points)</h4>
 <p><strong>E1 (5 pts)</strong> Deux problèmes distincts : (1) <strong>modification non autorisée en production</strong>, le security group de la base accepte <code>0.0.0.0/0:5432</code>, ce qui expose potentiellement la base à Internet ; l'appel vient d'un rôle humain <code>platform-admin</code> dont les identifiants étaient dans un coffre partagé, donc il faut supposer une compromission de ces identifiants ou un usage interne non tracé ; (2) <strong>exposition de secret dans un artifact CI et accès anormal</strong>, le plan contient un mot de passe en clair et a été téléchargé par un compte de service inattendu, ce qui suggère une compromission du stockage CI/compte de service et une fuite du secret. Actifs : base de production et données de trading, security group/réseau, rôle IAM <code>platform-admin</code>, secrets dans le plan, stockage CI/artifacts, comptes de service et pipelines, état IaC. Vérifier prioritairement : journaux CloudTrail/console de l'appel de 23:40 (identité, IP, MFA, actions, sessions), si d'autres ressources ont été modifiées, logs de connexions/base et flux réseau vers le port 5432, portée des secrets présents dans le plan et leur validité, logs de téléchargement des artifacts et identité du compte de service, modifications de workflows/identités CI. 5 pts : deux problèmes, actifs et vérifications prioritaires.</p>
 <p><strong>E2 (5 pts)</strong> Ordre proposé : préserver les preuves (exporter les logs, ne pas supprimer l'artifact ni les traces) ; déclencher la cellule incident et informer le risk owner ; <strong>containment réseau</strong> : retirer <code>0.0.0.0/0</code> du security group (restaurer les CIDR approuvés ou isoler la base tout en maintenant le chemin de trading nécessaire avec une règle d'urgence revue), vérifier qu'aucune exfiltration n'a eu lieu ; <strong>révoquer</strong> les sessions/identifiants du rôle <code>platform-admin</code> et du compte de service CI suspect, désactiver les clés/jetons concernés, tourner le mot de passe de la base et les autres secrets présents dans le plan ; restreindre l'accès au stockage d'artifacts et geler les pipelines non essentiels ; tracer chaque action (ticket, horodatage, opérateur), communiquer avec les équipes trading pour ne pas couper l'activité ; ne pas se contenter d'une correction manuelle silencieuse. 5 pts : préservation, confinement, rotation/révocation, continuité, traçabilité.</p>
 <p><strong>E3 (5 pts)</strong> Corriger la dérive par le chemin normal : modifier la configuration IaC (ou utiliser un plan d'urgence revu) pour rétablir les règles réseau attendues, faire un plan, le faire approuver et l'appliquer ; vérifier que le job de drift revient à <code>0</code>. Rétablir la confiance dans l'état/artifacts : vérifier l'intégrité de l'état (hash/version/sauvegarde, accès), le chiffrer/rotation des clés si la passphrase ou l'état a pu être exposé, examiner tous les accès état/artifacts, supprimer les versions d'artifacts contenant le secret et vérifier la rétention ; confirmer que les identifiants compromis sont révoqués, tourner les secrets, vérifier les journaux de la base et du réseau (pas d'accès non autorisé), vérifier les workflows CI et les autres téléchargements. Clôturer après une période de surveillance, un post-mortem et la mise à jour des contrôles ; conserver les preuves. 5 pts : réconciliation, vérification état/secrets, contrôles de non-réexposition, clôture/preuves.</p>
-<p><strong>E4 (5 pts)</strong> Améliorations durables : (1) <strong>identités</strong> : supprimer le partage du rôle <code>platform-admin</code> et les secrets de coffre d'équipe, utiliser OIDC/sessions courtes par personne, MFA, break-glass approuvé et révoqué automatiquement, moindre privilège et séparation plan/apply ; (2) <strong>pipeline/artifacts</strong> : ne jamais mettre de secret en clair dans un plan (secret manager/ressources éphémères, rotation), chiffrer et restreindre les artifacts, signer/attester les plans, vérifier le hash, isoler les comptes de service par job et alerter sur les téléchargements anormaux ; (3) <strong>politiques/détection</strong> : politique Conftest bloquant les security groups <code>0.0.0.0/0</code> sur bases et les secrets en clair, politiques Kubernetes équivalentes, drift planifié + SIEM/alertes sur modifications manuelles, revue des accès et tests de restauration. Preuves à conserver : journaux CloudTrail/console, logs d'accès aux artifacts et téléchargements, hash/approbations des plans, journaux de rotation/révocation, chronologie et post-mortem, résultats des politiques et du job de drift, preuves de surveillance post-incident. 5 pts : trois améliorations concrètes (3 pts) et preuves d'audit (2 pts).</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D : Aide-mémoire des commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+<p><strong>E4 (5 pts)</strong> Améliorations durables : (1) <strong>identités</strong> : supprimer le partage du rôle <code>platform-admin</code> et les secrets de coffre d'équipe, utiliser OIDC/sessions courtes par personne, MFA, break-glass approuvé et révoqué automatiquement, moindre privilège et séparation plan/apply ; (2) <strong>pipeline/artifacts</strong> : ne jamais mettre de secret en clair dans un plan (secret manager/ressources éphémères, rotation), chiffrer et restreindre les artifacts, signer/attester les plans, vérifier le hash, isoler les comptes de service par job et alerter sur les téléchargements anormaux ; (3) <strong>politiques/détection</strong> : politique Conftest bloquant les security groups <code>0.0.0.0/0</code> sur bases et les secrets en clair, politiques Kubernetes équivalentes, drift planifié + SIEM/alertes sur modifications manuelles, revue des accès et tests de restauration. Preuves à conserver : journaux CloudTrail/console, logs d'accès aux artifacts et téléchargements, hash/approbations des plans, journaux de rotation/révocation, chronologie et post-mortem, résultats des politiques et du job de drift, preuves de surveillance post-incident. 5 pts : trois améliorations concrètes (3 pts) et preuves d'audit (2 pts).</p></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D : Aide-mémoire des commandes</a><a class="next" href="parcours-revision.html"><small>Chapitre suivant</small>Parcours de révision : iac-policy →</a></nav>
   </main>
   <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

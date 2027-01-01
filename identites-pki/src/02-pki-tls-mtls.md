@@ -1,5 +1,107 @@
 # Module 2 : PKI, X.509 et mTLS
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Une **PKI** (Public Key Infrastructure, infrastructure à clés publiques) n'est pas un simple script d'émission : c'est une chaîne de production complète avec des autorités de certification (CA), des profils de certificats, des processus d'émission, de distribution, de révocation et de rotation, ainsi que des propriétaires et des journaux. Le certificat X.509 relie une clé publique à un sujet et à des usages ; il permet de vérifier une signature ou de terminer une poignée de main TLS (Transport Layer Security, sécurité de la couche transport). Une PKI interne mal cloisonnée peut être plus dangereuse qu'un certificat public, car des dizaines de services internes l'acceptent implicitement.
+
+## 2. L'intuition
+
+> **À retenir** : la PKI est une chaîne de processus, pas un fichier. Racine hors ligne, intermédiaires par usage, feuilles courtes avec SAN et EKU corrects, mTLS qui authentifie le client avant d'appliquer une autorisation séparée, et révocation testée : c'est cet ensemble qui protège les flux, pas le certificat isolé.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : PKI, X.509 et mTLS](assets/parcours/02-pki-tls-mtls.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Concevoir la hiérarchie et le cycle de vie**
+- **2.2 Anatomie et vérification d'un certificat X.509**
+- **2.3 TLS et mTLS : ce que la poignée de main prouve**
+- **2.4 Révocation, rotation et diagnostic**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:pki-mtls -->
+
+### 2.1 Concevoir la hiérarchie et le cycle de vie
+
+Une conception robuste sépare les rôles. La **CA racine** est auto-signée et constitue l'ancre de confiance : sa clé est idéalement conservée hors ligne dans un HSM (Hardware Security Module, module matériel de sécurité) et n'est utilisée que Rarement, avec une cérémonie et une sauvegarde sous double contrôle. Les **CA intermédiaires** sont signées par la racine et émettent les certificats finaux ; on en crée une par domaine d'usage et par environnement (production, staging, clients, partenaires), de sorte qu'une compromission en staging ne puisse pas usurper la production. Les **certificats feuilles** ont une durée courte : 90 jours au maximum pour l'Internet public, souvent une heure à 24 heures pour des charges internes. Plus la durée est courte, plus la fenêtre d'exploitation d'un attaquant se réduit, mais plus l'automatisation de l'émission et du renouvellement devient critique.
+
+Deux garde-fous structurent la hiérarchie. Le champ `pathlen` limite la profondeur des sous-CA : `pathlen:1` sur la racine et `pathlen:0` sur l'intermédiaire empêchent une CA non prévue de signer d'autres CA. Les **Name Constraints** restreignent les noms qu'une CA peut signer, ce qui limite les dégâts si sa clé fuit. À chaque niveau, il faut documenter qui détient la clé privée, dans quel HSM ou coffre, qui peut demander un certificat, quels noms sont autorisés, quelle durée et quels usages s'appliquent, comment révoquer et comment le renouvellement est automatisé. Une PKI sans révocation testée n'est pas une PKI complète.
+
+Analogiquement, la racine est le sceau d'un État, l'intermédiaire le guichet qui délivre les passeports, le certificat le passeport lui-même, le **SAN** (Subject Alternative Name) la liste des pays où il est valable et l'**EKU** (Extended Key Usage) la mention du type de voyage. Le passeport prouve l'identité, pas le droit d'entrer dans un bâtiment précis ; l'autorisation reste une décision séparée.
+
+### 2.2 Anatomie et vérification d'un certificat X.509
+
+Un certificat X.509 v3 contient un émetteur, un sujet, une clé publique, un numéro de série, une fenêtre de validité, des extensions et une signature. Tous les champs ne se valent pas. Le **CN** (Common Name, nom commun) reste utile pour l'affichage ou certains annuaires, mais les navigateurs et clients modernes vérifient l'hôte à partir du SAN ; un certificat sans SAN ou avec un CN seul sera refusé par `curl`, Go, Java ou un navigateur. Le SAN peut contenir des noms DNS, des adresses IP, des URI ou des adresses électroniques. Un certificat `*.lab.internal` couvre `payments.lab.internal` mais pas `a.b.lab.internal` ni `lab.internal` ; un SAN DNS ne couvre pas une adresse IP et inversement.
+
+L'**EKU** précise l'usage applicatif : `serverAuth` pour un serveur, `clientAuth` pour un client, `codeSigning` pour du code, `emailProtection` pour la messagerie. Un certificat serveur ne doit pas servir de certificat client, et un certificat sans EKU ou avec trop d'usages élargit inutilement la surface. Le **Key Usage** contraint les opérations cryptographiques : une feuille porte typiquement `digitalSignature`, éventuellement `keyEncipherment` pour d'anciens échanges RSA, tandis qu'une CA porte `keyCertSign` et `cRLSign`. Mettre `CA:TRUE` ou `keyCertSign` sur une feuille crée un risque d'usurpation d'autorité. `basicConstraints` doit être `CA:FALSE` sur les feuilles.
+
+Pour les tailles et algorithmes, retenez les repères 2026 : RSA 2048 bits reste accepté pour la compatibilité, RSA 3072 ou 4096 pour les racines et les signatures de longue durée ; ECDSA P-256 offre environ 128 bits de sécurité et P-384 environ 192 bits ; Ed25519 convient aux signatures modernes si la chaîne d'outils le supporte. Les orientations de migration post-quantique tendent à déprécier RSA et ECC pour les systèmes critiques à horizon 2030-2035 : l'agilité cryptographique et l'inventaire des algorithmes doivent être conçus dès maintenant.
+
+La vérification d'un certificat suit toujours le même ordre : chaîne de confiance jusqu'à la racine, période de validité, correspondance du nom (SAN), usages, révocation et correspondance de la clé privée. Une commande d'inspection utile consiste à afficher sujet, émetteur, dates, numéro de série et extensions, puis à vérifier la chaîne avec `openssl verify` en passant la racine dans `-CAfile` et l'intermédiaire dans `-untrusted`, et en testant explicitement le nom avec `-verify_hostname`. Comparer les empreintes SHA-256 de la clé publique du certificat et de la clé privée détecte immédiatement un mauvais appariement après une copie de fichiers. Le piège classique est de tester avec `-CAfile intermediate.crt` pour faire passer une chaîne cassée : dans ce cas l'intermédiaire est traité comme racine, ce qui masque le défaut au lieu de le corriger.
+
+### 2.3 TLS et mTLS : ce que la poignée de main prouve
+
+TLS apporte confidentialité, intégrité et authentification du serveur ; l'authentification du client est optionnelle et c'est précisément l'objet de **mTLS** (mutual TLS, TLS mutuel). En TLS 1.3, le client envoie un `ClientHello` avec les versions, les suites et une part d'échange de clés ; le serveur répond, chiffre la suite du handshake, présente son certificat et signe une preuve de possession de sa clé privée. Le client vérifie le certificat et la signature, puis les deux terminent avec `Finished`. En mTLS, le client présente aussi son certificat dans la suite chiffrée, et le serveur le vérifie avant de traiter la requête.
+
+TLS 1.3 n'utilise que des suites **AEAD** (Authenticated Encryption with Associated Data, chiffrement authentifié) comme `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` ou `TLS_CHACHA20_POLY1305_SHA256` ; l'échange de clés est éphémère, ce qui assure la confidentialité persistante, et le certificat serveur n'est plus visible en clair sur le réseau. En TLS 1.2, il faut désactiver les suites faibles (RC4, 3DES, CBC non authentifié, échange RSA, SHA-1) et privilégier ECDHE avec AES-GCM ou ChaCha20-Poly1305. TLS 1.0 et 1.1 sont à proscrire. Attention : TLS 1.3 protège le canal mais n'indique pas qui est le client ; sans certificat client ou jeton, le serveur ignore l'identité de l'appelant.
+
+En mTLS, le serveur vérifie la chaîne jusqu'à une CA de confiance, la date, l'EKU `clientAuth`, le SAN et la révocation, puis mappe l'identité à une autorisation. Accepter « n'importe quel certificat signé par la CA » n'est pas une autorisation : tous les certificats émis par cette CA auraient les mêmes droits. L'identité extraite du SAN, par exemple `alice.payments.lab.internal`, sert de clé de décision applicative ; l'application décide si ce sujet peut lire `payments` ou seulement `reports`. Si un proxy termine mTLS et transmet l'identité au backend, celui-ci doit faire confiance au proxy ( réseau isolé, mTLS proxy vers backend) et supprimer tout en-tête entrant non vérifié, sinon n'importe qui peut injecter `X-Client-Cert`. Enfin, séparez les CA par usage : si la même autorité émet des certificats serveur et client, un serveur compromis peut se présenter comme client.
+
+### 2.4 Révocation, rotation et diagnostic
+
+Un certificat expiré n'est plus valide, mais un certificat volé reste valide jusqu'à son expiration si personne ne le révoque. Les mécanismes de révocation ont des compromis différents. La **CRL** (Certificate Revocation List) est une liste signée par la CA, vérifiable hors ligne mais qui grandit et dont la fraîcheur dépend du client. L'**OCSP** (Online Certificate Status Protocol) interroge la CA en temps réel : plus frais, mais sensible à la latence, à la disponibilité et à la vie privée, avec des échecs silencieux fréquents. L'**OCSP stapling** fait joindre une réponse signée par le serveur, ce qui évite la requête client mais impose de gérer le renouvellement du staple. Les **certificats courts** réduisent la fenêtre d'exploitation sans dépendre d'une vérification de révocation, à condition que l'automatisation et l'horloge soient fiables. **ACME** (Automatic Certificate Management Environment) automatise l'émission et le renouvellement, mais ne dispense ni de protéger la clé privée ni de surveiller les échecs.
+
+La bonne stratégie combine courte durée, rotation automatisée et révocation d'urgence testée. Avec cert-manager, un objet `Certificate` définit le Secret cible, la durée, la marge de renouvellement, l'émetteur, les usages et les noms DNS. Une marge de renouvellement d'au moins un tiers de la durée et une alerte sur l'état `Ready=False` évitent qu'un certificat de 24 heures expire pendant un week-end si le contrôleur est indisponible. Le piège est de croire qu'une rotation de la CA ou du certificat serveur suffit : les clients qui épinglent une feuille ou une empreinte de clé sans plan de rotation provoqueront une panne massive ; préférez un épinglage de CA ou de SPKI avec une période de recouvrement.
+
+Le diagnostic d'une panne PKI/TLS suit un ordre simple, du plus probable au plus profond. Vérifiez d'abord l'heure sur le client et le serveur : un décalage supérieur à la tolérance fait échouer `notBefore`, `notAfter` et les signatures de jetons. Vérifiez ensuite le nom appelé face au SAN, puis la chaîne : le serveur envoie-t-il l'intermédiaire ? Une erreur `unable to get local issuer certificate` signale souvent un intermédiaire manquant. Contrôlez les usages (EKU serveur ou client), la correspondance entre clé privée et certificat, la révocation et enfin la version et les suites négociées. Avec `openssl s_client`, l'option `-servername` envoie le SNI (Server Name Indication, nom du serveur demandé) et `-verify_hostname` impose la vérification du nom. Un `Verify return code: 0` peut apparaître alors que le serveur a refusé le client en mTLS : l'alerte arrive après, il faut lire aussi les alertes et les journaux du serveur.
+
+| Symptôme | Cause fréquente | Réflexe |
+|---|---|---|
+| `certificate has expired` | Horloge décalée ou renouvellement en échec | Vérifier `date -u`, l'alerte et le contrôleur |
+| `unable to get local issuer` | Intermédiaire absent de la chaîne | Envoyer le certificat intermédiaire |
+| `hostname mismatch` | Nom absent du SAN | Émettre avec le bon SAN |
+| Refus mTLS côté serveur | EKU `clientAuth` absent ou CA non fiable | Contrôler le certificat client et la CA |
+| `unknown CA` | Racine non distribuée ou mauvaise | Vérifier le bundle de confiance |
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- construire une racine et une intermédiaire, émettre un certificat serveur et un certificat client avec SAN, vérifier chaîne/date/SAN, établir une session mTLS, refuser un client sans certificat ou révoqué, puis révoquer et vérifier.
+
+**Mise en pratique guidée**
+
+- **2.7 TP 1 : CA locale, certificats, mTLS et révocation** — construire une racine et une intermédiaire, émettre un certificat serveur et un certificat client avec SAN, vérifier chaîne/date/SAN, établir une session mTLS, refuser un client sans certificat ou révoqué, puis révoquer et vérifier.
+  - Étapes : Étape 1 : Préparer l'arborescence et la racine · Étape 2 : Créer et signer l'intermédiaire · Étape 3 : Émettre le certificat serveur avec SAN · Étape 4 : Émettre le certificat client via la base de la CA
+
+## 6. La vérification
+
+1. Pourquoi une racine de CA ne doit-elle jamais signer directement des certificats feuilles ?
+2. Un client reçoit `unable to get local issuer certificate`. Quelles sont les causes probables et comment diagnostiquer ?
+3. À quoi servent le SAN et l'EKU ? Donnez un exemple de certificat mal configuré pour chaque champ.
+4. En TLS 1.3, le certificat client est-il visible sur le réseau ? Pourquoi ?
+5. Pourquoi la révocation par CRL est-elle souvent insuffisante en pratique, et comment la combiner avec les certificats courts ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que la clé de la racine doit être protégée au maximum et rarement utilisée. Signer directement avec elle rend sa compromission catastrophique (toute la PKI est à refaire), empêche la rotation par environnement et mélange les usages. L'intermédiaire isole l'émission, peut être révoqué et limité par EKU/name constraints. La racine ne signe que les intermédiaires, idéalement hors ligne.
+
+2. Causes : le serveur n'envoie pas l'intermédiaire ; le client ne possède pas la racine ou possède l'ancienne ; la chaîne est dans le mauvais ordre ; le client ne fait pas confiance au magasin système ; un proxy intercepte. Diagnostic : `openssl s_client -showcerts` pour voir les certificats envoyés, `openssl verify -CAfile root -untrusted intermediate chain` hors ligne, vérification de l'émetteur du certificat avec `openssl x509 -noout -issuer`, et contrôle du truststore du client (Go, Java, curl utilisent des magasins différents).
+
+3. Le SAN liste les noms/IP couverts par le certificat ; l'EKU restreint l'usage (serveur, client, signature). Mal configuré : un certificat serveur avec seulement le CN et sans SAN est rejeté par les clients modernes ; un certificat client avec `serverAuth` uniquement ne sera pas accepté pour mTLS ; un certificat feuille avec `CA:TRUE` peut être utilisé pour signer.
+
+4. Non, en TLS 1.3 le certificat client est envoyé après le `ServerHello`, dans une partie chiffrée du handshake. Seule la demande de certificat (`CertificateRequest`) et les métadonnées de handshake non chiffrées sont visibles ; le certificat et la signature `CertificateVerify` sont protégés. En TLS 1.2, le certificat client était envoyé avant `ChangeCipherSpec` et restait souvent visible.
+
+5. La CRL peut être volumineuse, peu fraîche, non téléchargée ou ignorée par les clients ; l'OCSP ajoute latence et points de défaillance et révèle l'usage. Les certificats courts réduisent la fenêtre d'exploitation à la durée de vie sans dépendre d'un service de révocation, mais il faut une automatisation fiable et une révocation immédiate en cas de compromission (suppression de l'entrée dans Vault/SPIRE, CRL/OCSP, blocage applicatif). Combinez les deux et testez le chemin de révocation.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 4 h 30 avec TP · **Objectif** : maîtriser la chaîne de confiance, lire et vérifier un certificat sans magie, exploiter TLS 1.3 et mTLS, comprendre révocation et rotation, et construire une PKI de lab reproductible.
 **Prérequis** : module 1, ligne de commande Unix, notions de cryptographie asymétrique, OpenSSL 3.x installé.
 
@@ -503,3 +605,4 @@ rm -rf ~/lab-identites-pki/tp1
 5. La CRL peut être volumineuse, peu fraîche, non téléchargée ou ignorée par les clients ; l'OCSP ajoute latence et points de défaillance et révèle l'usage. Les certificats courts réduisent la fenêtre d'exploitation à la durée de vie sans dépendre d'un service de révocation, mais il faut une automatisation fiable et une révocation immédiate en cas de compromission (suppression de l'entrée dans Vault/SPIRE, CRL/OCSP, blocage applicatif). Combinez les deux et testez le chemin de révocation.
 
 </details>
+<!-- DETAIL:FIN -->

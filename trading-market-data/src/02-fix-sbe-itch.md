@@ -1,5 +1,113 @@
 # Module 2 : FIX, FIXT, SBE, ITCH et OUCH
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : FIX est un protocole texte lisible, mais sa difficulté réside dans la session : séquences, heartbeats, resend, déduplication persistante. SBE, ITCH et OUCH sont compacts et rapides mais sensibles au schéma, à l'endianness et aux offsets ; un octet décalé fabrique un prix plausible. ITCH diffuse le market data, OUCH porte les ordres. La sécurité des sessions et les tests d'interopérabilité font partie du contrat de production, pas d'une étape optionnelle.
+
+## 3. La construction mentale
+
+![Session FIX et cycle de vie des messages](assets/diagrams/session-fix.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 FIX : un protocole texte, mais surtout une session à états**
+- **2.2 Heartbeats, timers et reprise après gap**
+- **2.3 SBE, ITCH et OUCH : le binaire et ses pièges**
+- **2.4 Sécurité des sessions et interopérabilité**
+- **Pièges fréquents du protocole**
+
+## 4. Le mécanisme réel
+
+### 2.1 FIX : un protocole texte, mais surtout une session à états
+
+**FIX** (Financial Information eXchange) est un standard de messages texte `tag=valeur`. Un message est encadré par un en-tête et une queue. L'en-tête contient au minimum `8` (BeginString, version du protocole), `9` (BodyLength, longueur du corps en octets), `35` (MsgType, type de message), `49` (SenderCompID) et `56` (TargetCompID) pour l'identité, `34` (MsgSeqNum) pour la séquence et `52` (SendingTime) pour l'horodatage. Le corps porte la sémantique métier : `11` ClOrdID, `55` Symbol, `54` Side, `38` OrderQty, `40` OrdType, `44` Price, `59` TimeInForce, `150` ExecType, `39` OrdStatus. La queue contient `10` CheckSum, toujours en dernier.
+
+Le **séparateur** réel est le caractère SOH (octet `0x01`), noté `|` dans les exemples pédagogiques. Le **BodyLength** couvre le corps depuis le tag `35` jusqu'au délimiteur précédant `10` ; le **CheckSum** est la somme des octets du message modulo 256, sur trois chiffres, et couvre tout jusqu'au délimiteur précédant `10`. Retenez que le checksum est un contrôle d'intégrité, pas une authentification : un attaquant peut le recalculer. Le **dictionnaire de données** (DataDictionary) décrit les types, les champs obligatoires, les valeurs autorisées et les règles de répétition ; il doit être versionné et associé à la version négociée au logon.
+
+Analogie : FIX ressemble à une conversation téléphonique administrative. Le texte est lisible, mais ce qui compte est le **protocole de conversation** : qui parle, à quel tour, quel numéro de message, que faire si un message manque, comment signaler qu'on n'entend plus l'autre. Une session FIX est **duplex** : chaque côté tient un compteur sortant (incrémenté à chaque message émis, y compris les messages d'administration) et un compteur entrant attendu. Un crash avant la persistance du compteur, un reset non coordonné ou un bug de rejeu désynchronisent les deux côtés. La politique de reprise doit être **négociée** : `141=Y` (ResetOnLogon), `789` (NextExpectedMsgSeqNum), plages de reprise. Un `SequenceReset-Reset` (`35=4`, `123=N`) force la séquence et peut masquer une perte de messages applicatifs : à traiter comme une alerte, pas comme un détail.
+
+```text
+8=FIX.4.4|9=...|35=D|49=STRAT1|56=VENUE|34=42|52=...|
+58=...|11=ORD-00042|55=ACME|54=1|38=100|40=2|44=10125|59=0|
+10=123|
+```
+
+La **machine à états** d'une session est le cœur du sujet : déconnecté, logon envoyé, actif, récupération, test en attente. En état actif, tout message applicatif doit voir sa séquence validée avant traitement. Un écart déclenche soit un `ResendRequest` (`35=2` avec `7=BeginSeqNo` et `16=EndSeqNo`), soit une reconnexion complète avec reset si l'écart est trop grand ou non supporté. Les messages rejoués portent `43=Y` (**PossDupFlag**, signalant une possible duplication) et `122` (OrigSendingTime, heure d'origine). Le flag signale une possibilité, pas une certitude : la déduplication doit être **applicative et persistante**, à partir des identifiants métier (`ClOrdID`, `ExecID`, `OrderID`). Un `NewOrderSingle` rejoué et non filtré crée un second ordre ; un `ExecutionReport` rejoué double la position.
+
+### 2.2 Heartbeats, timers et reprise après gap
+
+Le **HeartBtInt** (tag `108`) est l'intervalle négocié en secondes. Chaque côté envoie un **Heartbeat** (`35=0`) s'il n'a rien émis pendant l'intervalle et considère la session morte après un multiple de cet intervalle sans réception (souvent 1,5 à 2,5 fois). Un **TestRequest** (`35=1`, `112=TestReqID`) force le pair à répondre immédiatement par un Heartbeat portant le même `112`. Ce couple distingue une session simplement silencieuse d'une session réellement morte. Les **timers** de timeout doivent utiliser une horloge monotone, tandis que l'historique d'audit utilise l'horloge murale ; les valeurs trop agressives créent du bruit et des faux positifs, les valeurs trop laxistes laissent des ordres orphelins.
+
+Le cas d'échec classique est le resend qui inclut des messages d'administration (Logon, Heartbeat) : le standard prévoit de les remplacer par un `SequenceReset-GapFill` (`35=4`, `123=Y`). Si votre implémentation rejoue un Logon ou un Heartbeat comme un message applicatif, elle crée des effets de bord. Autre piège : un `PossDupFlag=Y` arrive alors que le même `ClOrdID` a déjà été traité et acquitté ; la bonne réponse est de renvoyer l'état existant (accusé de l'ordre déjà connu), pas de créer un nouvel ordre ni de rejeter en boucle. Enfin, un heartbeat ne prouve pas que la logique applicative fonctionne : surveillez aussi le **temps depuis le dernier message utile** et la cohérence de séquence, pas seulement la présence d'un battement.
+
+### 2.3 SBE, ITCH et OUCH : le binaire et ses pièges
+
+**SBE** (Simple Binary Encoding) décrit les messages dans un schéma XML : types primitifs, offsets fixes, longueurs, énumérations, blocs répétitifs (`groups`) et champs à longueur variable. Les gains sont réels : pas de parsing texte, messages compacts, accès direct par offset, meilleure localité mémoire. Les risques le sont tout autant. Un champ ajouté dans un schéma mal conçu décale les offsets suivants ; il faut prévoir des blocs versionnés (`sinceVersion`, `blockLength`, `numInGroup`) et des champs d'extension en fin de bloc. L'**endianness** (ordre des octets d'un entier, généralement little-endian en SBE) doit être connue du décodeur. Les **valeurs sentinelles** (`nullValue`, `minValue`, `maxValue`) ne doivent jamais être confondues avec des valeurs métier. Les longueurs variables et les compteurs de groupes doivent être **bornés** avant toute lecture, sous peine de dépassement buffer ou de déni de service. Enfin, le **hash du schéma** doit être vérifié au démarrage ou au handshake : refuser une version inconnue vaut mieux que deviner.
+
+**ITCH** est un flux de market data binaire, généralement diffusé en multicast, organisé par séquence de messages. On y retrouve des familles stables malgré les variations par venue : événements système (ouverture, pause, fermeture), répertoire d'instruments (tick size, lot, localisation), ajout d'ordre, ajout attribué à un participant, exécution d'ordre (`Order Executed`), annulation partielle ou totale (`Order Cancel`, `Order Delete`), trades non liés à un ordre visible, et enchères d'ouverture/clôture. **OUCH** est au contraire un protocole d'order entry binaire point à point : `Enter Order`, `Cancel Order`, `Modify Order`, `Replace Order`, avec des réponses `Accepted`, `Rejected`, `Executed`, `Canceled`, `Pending New`, `Pending Replace`, `Pending Cancel`. Les identifiants `User Order Reference` et `Order Token` portent la corrélation avec l'ordre interne, et la sémantique d'un `Modify` (notamment la perte éventuelle de priorité au carnet) doit être testée venue par venue.
+
+Le point crucial du binaire est qu'un décalage d'un seul octet ne plante pas toujours : il produit un prix ou une quantité **plausible mais faux**. C'est plus dangereux qu'une exception. D'où la règle du **parsing défensif** : vérifier la taille totale du buffer, borner chaque offset et chaque longueur, valider les énumérations et les bornes métier, isoler chaque message dans son unité de traitement, et journaliser l'empreinte brute en cas de rejet. Un parseur doit renvoyer une erreur typée avec le tag ou l'offset fautif, jamais laisser remonter un `IndexError` ou un `KeyError` non maîtrisé.
+
+### 2.4 Sécurité des sessions et interopérabilité
+
+Une session FIX de production doit être **authentifiée** (identifiants de session, secret tournant ou certificat TLS mutuel) et **chiffrée** si le réseau n'est pas physiquement isolé. Les identifiants ne doivent jamais apparaître dans les logs, les messages de rejet ou les métriques. Le **moindre privilège** s'applique aux `CompID` : une session de market data ne doit pas pouvoir envoyer d'ordres, une session de compensation ne doit pas pouvoir annuler des ordres. Côté réseau, ajoutez filtrage par source, limitation de débit par session, contrôle de taille des messages, détection de réutilisation de séquence, révocation de certificats et rotation des secrets. Un flux multicast non authentifié peut être injecté ou empoisonné si l'accès au réseau n'est pas contrôlé : segmentation VLAN/VRF, IGMP snooping, filtres et signatures lorsque la venue les propose.
+
+Un adaptateur ne se valide pas sur un seul message heureux. Construisez une **matrice de tests d'interopérabilité** avec un oracle clair (état attendu, sortie attendue, code de rejet attendu, trace attendue) :
+
+| Famille | Scénarios à couvrir | Ce qu'on cherche à prouver |
+| --- | --- | --- |
+| Logon | nominal, mauvais secret, CompID inversés, version refusée, ResetOnLogon | La session ne s'ouvre que dans les conditions négociées |
+| Séquences | gap simple, gap multiple, doublon `PossDupFlag`, GapFill, Reset | Le rejeu ne perd ni ne duplique aucun ordre |
+| Timers | heartbeat manquant, TestRequest sans réponse, TCP coupé, demi-fermeture | La détection de panne et la reconnexion sont bornées |
+| Ordres | New, Replace accepté/rejeté, Cancel en course avec un fill, tick invalide | Les états et la position restent cohérents |
+| Market data | add/modify/delete, exécution puis suppression, gap, snapshot | Le carnet reconstruit est exact pour chaque séquence |
+| SBE / binaire | ancien/nouveau schéma, longueur maximale, groupe vide, sentinelle | Le décodeur refuse proprement l'incompatible |
+| Fuzzing | tronqué, longueur énorme, tag inconnu, checksum faux | Aucun crash, aucune valeur plausible fabriquée |
+
+Automatisez ces tests dans la chaîne d'intégration continue (CI, Continuous Integration) et exécutez-les contre un simulateur conforme au dictionnaire ou un banc de test de la venue. Un adaptateur qui n'a jamais rencontré de gap ni de doublon en test ne les gérera pas en production.
+
+### Pièges fréquents du protocole
+
+- **Parser avec `split('|')`** sans contrôler BodyLength, checksum et valeurs autorisées : un champ contenant le séparateur ou un message tronqué passe inaperçu.
+- **Traiter un gap** en ignorant les messages hors séquence ou en avançant le compteur local : vous perdez l'ordre ou mélangez deux histoires.
+- **Réutiliser un `ClOrdID`** après timeout pour « gagner du temps » : la venue peut le considérer comme un doublon ou un nouvel ordre selon sa politique contractuelle.
+- **Confondre `ExecType` (`150`) et `OrdStatus` (`39`)** : l'un décrit l'événement d'exécution, l'autre l'état de l'ordre ; les deux ne se déduisent pas toujours l'un de l'autre.
+- **Supposer que le checksum protège l'intégrité contre un attaquant** : il détecte une corruption accidentelle, pas une falsification.
+- **Oublier de persister** les compteurs de séquence et les correspondances d'identifiants avant l'envoi : un redémarrage suffit à créer un trou ou un doublon.
+- **Croire qu'un schéma SBE récent peut lire un flux ancien** sans gestion de version : le résultat est une valeur fausse, pas une erreur.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Lire et produire des messages FIX/FIXT en comprenant les sessions, les séquences et les heartbeats.
+- Distinguer les protocoles texte et binaires, et choisir un encodage selon la latence et le contrat.
+- Reconnaître les messages de market data et d'ordre (ITCH/OUCH, SBE) et leurs champs critiques.
+- Réaliser le TP 2 : construire, parser et valider un message FIX synthétique.
+
+**Mise en pratique guidée**
+
+- **2.2 TP 2 : Construire et parser un message FIX** — générer un `NewOrderSingle` synthétique, calculer le checksum, le parser et vérifier les champs critiques.
+  - Étapes : Complément : séquenceur de session et gestion des gaps
+
+## 6. La vérification
+
+1. Quels champs composent l'en-tête et la queue FIX ?
+2. À quoi servent les heartbeats et les test requests ?
+3. Pourquoi les numéros de séquence sont-ils critiques ?
+4. Quel est l'intérêt de SBE, et quel risque introduit-il ?
+5. Pourquoi faut-il valider un message avant de l'utiliser ?
+
+> **À retenir**
+> Un message de trading est un **contrat versionné** : champs obligatoires, séquence, checksum, schéma et validation. Le format binaire réduit le coût mais augmente l'exigence de discipline sur les schémas et les versions.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Lire et produire des messages FIX/FIXT en comprenant les sessions, les séquences et les heartbeats.
@@ -312,3 +420,4 @@ Pour le TP 2, ajoutez un test avec un checksum faux, un champ manquant et un num
 
 > **À retenir**
 > Un message de trading est un **contrat versionné** : champs obligatoires, séquence, checksum, schéma et validation. Le format binaire réduit le coût mais augmente l'exigence de discipline sur les schémas et les versions.
+<!-- DETAIL:FIN -->

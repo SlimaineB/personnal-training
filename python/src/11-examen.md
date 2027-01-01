@@ -1,5 +1,17 @@
 # Examen final : Python moderne
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour le code et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**. Pour chaque question, une seule réponse est correcte.
+
+## Parcours du chapitre
+
+- Partie 1 : QCM (20 questions, 1 point chacune)
+- Partie 2 : Exercices (4 exercices, 20 points chacun)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 2 heures · **Matériel autorisé** : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · **Total** : 100 points.
 
 **Consignes** : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour le code et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en **annexe E**.
@@ -192,3 +204,4 @@ Une CLI ingère chaque nuit des fichiers JSONL fournis par un partenaire via HTT
 3. Identifiez quatre risques de sécurité concrets dans ce contexte et donnez une contre-mesure pour chacun. (4 pts)
 4. Rédigez les étapes essentielles d'un workflow CI (installation, qualité, tests, build) et expliquez deux pratiques qui rendent la CI reproductible et moins exposée. (4 pts)
 5. Donnez deux métriques d'exploitation à surveiller, deux leviers de performance à mesurer avant d'optimiser, et deux points de la checklist de revue de code. Esquissez enfin un plan de rollback en trois étapes. (3 pts)
+<!-- DETAIL:FIN -->

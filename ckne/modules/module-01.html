@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 1 : Cœur réseau, CNI et IPAM | Kubernetes Networking : préparation CKNE</title>
-<meta name="description" content="Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Durée : 5 h · Objectif : comprendre et administrer le réseau des Pods, du…">
+<meta name="description" content="Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Le premier module installe le socle : un Pod est un processus isolé dans un…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/ckne/modules/module-01.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 1 : Cœur réseau, CNI et IPAM | Kubernetes Networking : préparation CKNE">
-<meta property="og:description" content="Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Durée : 5 h · Objectif : comprendre et administrer le réseau des Pods, du…">
+<meta property="og:description" content="Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Le premier module installe le socle : un Pod est un processus isolé dans un…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/ckne/modules/module-01.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 1 : Cœur réseau, CNI et IPAM | Kubernetes Networking : préparation CKNE">
-<meta name="twitter:description" content="Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Durée : 5 h · Objectif : comprendre et administrer le réseau des Pods, du…">
+<meta name="twitter:description" content="Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Le premier module installe le socle : un Pod est un processus isolé dans un…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Cœur réseau, CNI et IPAM", "description": "Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Durée : 5 h · Objectif : comprendre et administrer le réseau des Pods, du…", "url": "https://slimaineb.github.io/personnal-training/ckne/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ckne/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Kubernetes Networking : préparation CKNE", "url": "https://slimaineb.github.io/personnal-training/ckne/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Cœur réseau, CNI et IPAM", "description": "Module 1 : Cœur réseau, CNI et IPAM (Kubernetes Networking : préparation CKNE) : Le premier module installe le socle : un Pod est un processus isolé dans un…", "url": "https://slimaineb.github.io/personnal-training/ckne/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ckne/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Kubernetes Networking : préparation CKNE", "url": "https://slimaineb.github.io/personnal-training/ckne/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Kubernetes Networking : préparation CKNE", "item": "https://slimaineb.github.io/personnal-training/ckne/"}, {"@type": "ListItem", "position": 3, "name": "Module 1 : Cœur réseau, CNI et IPAM", "item": "https://slimaineb.github.io/personnal-training/ckne/modules/module-01.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Kubernetes Networking &amp; CKNE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,153 +46,280 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#ce-que-dit-le-blueprint-officiel">Ce que dit le blueprint officiel</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 1 : Cœur réseau, CNI et IPAM</a>
 <ul class="toc-sub">
-<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
-<li><a href="#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
-<li><a href="#13-la-specification-cni">1.3 La spécification CNI</a></li>
-<li><a href="#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
-<li><a href="#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
-<li><a href="#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
-<li><a href="#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
-<li><a href="#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 : Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
-<li><a href="#19-quiz">1.9 Quiz</a></li>
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Service Networking, DNS et Gateway API</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
-<li><a href="module-02.html#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
-<li><a href="module-02.html#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
-<li><a href="module-02.html#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
-<li><a href="module-02.html#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
-<li><a href="module-02.html#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 : Publier une application, DNS et Gateway API</a></li>
-<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Gestion avancée du trafic</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
-<li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
-<li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
-<li><a href="module-03.html#34-multi-cluster-decouverte-et-equilibrage">3.4 Multi-cluster : découverte et équilibrage</a></li>
-<li><a href="module-03.html#35-tp-3-egress-controle-bgp-et-multi-cluster">3.5 TP 3 : Egress contrôlé, BGP et multi-cluster</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécurité réseau et politiques</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
-<li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
-<li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
-<li><a href="module-04.html#44-tls-pour-gateway-api">4.4 TLS pour Gateway API</a></li>
-<li><a href="module-04.html#45-identite-des-charges-spiffespire-et-mtls">4.5 Identité des charges : SPIFFE/SPIRE et mTLS</a></li>
-<li><a href="module-04.html#46-authentification-et-autorisation-au-niveau-pod">4.6 Authentification et autorisation au niveau Pod</a></li>
-<li><a href="module-04.html#47-tp-4-zero-confiance-tls-et-identite-de-charge">4.7 TP 4 : Zéro confiance, TLS et identité de charge</a></li>
-<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Observabilité réseau</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
-<li><a href="module-05.html#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
-<li><a href="module-05.html#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
-<li><a href="module-05.html#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
-<li><a href="module-05.html#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
-<li><a href="module-05.html#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 : Incidents réseau et postmortem</a></li>
-<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKNE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-30-points-3-points-chacune">Partie 1 : Questions courtes (30 points, 3 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-40-points">Partie 2 : Exercices pratiques (40 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-30-points-15-points-chacun">Partie 3 : Cas d&#x27;incident (30 points, 15 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-diagnostic-reseau">B.2 Checklist de diagnostic réseau</a></li>
-<li><a href="annexe-b.html#b3-modele-service-deployment-et-networkpolicy">B.3 Modèle : Service, Deployment et NetworkPolicy</a></li>
-<li><a href="annexe-b.html#b4-modele-gateway-api-avec-tls-et-redirection">B.4 Modèle : Gateway API avec TLS et redirection</a></li>
-<li><a href="annexe-b.html#b5-modele-pod-multi-interface">B.5 Modèle : Pod multi-interface</a></li>
-<li><a href="annexe-b.html#b6-modele-egress-gateway-cilium">B.6 Modèle : Egress gateway Cilium</a></li>
-<li><a href="annexe-b.html#b7-modele-promql-dalerte">B.7 Modèle : PromQL d&#x27;alerte</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-reseau">Kubernetes réseau</a></li>
-<li><a href="annexe-c.html#cni-et-projets">CNI et projets</a></li>
-<li><a href="annexe-c.html#gateway-api-et-exposition">Gateway API et exposition</a></li>
-<li><a href="annexe-c.html#multi-cluster">Multi-cluster</a></li>
-<li><a href="annexe-c.html#securite-et-identite">Sécurité et identité</a></li>
-<li><a href="annexe-c.html#observabilite">Observabilité</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-inspection">Contexte et inspection</a></li>
-<li><a href="annexe-d.html#namespace-reseau-et-nud">Namespace réseau et nœud</a></li>
-<li><a href="annexe-d.html#cni-ipam-et-bgp">CNI, IPAM et BGP</a></li>
-<li><a href="annexe-d.html#services-dns-et-regles">Services, DNS et règles</a></li>
-<li><a href="annexe-d.html#multus">Multus</a></li>
-<li><a href="annexe-d.html#gateway-api-et-tls">Gateway API et TLS</a></li>
-<li><a href="annexe-d.html#politiques">Politiques</a></li>
-<li><a href="annexe-d.html#capture-et-reseau">Capture et réseau</a></li>
-<li><a href="annexe-d.html#observabilite">Observabilité</a></li>
-<li><a href="annexe-d.html#promql-a-adapter">PromQL à adapter</a></li>
-<li><a href="annexe-d.html#securite-et-contexte-dexamen">Sécurité et contexte d&#x27;examen</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-corrige-du-tp-1-rayons-x-dun-pod-cni-multus-et-capture">E.1 Corrigé du TP 1 : Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-2-publier-une-application-dns-et-gateway-api">E.2 Corrigé du TP 2 : Publier une application, DNS et Gateway API</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-3-egress-bgp-et-multi-cluster">E.3 Corrigé du TP 3 : Egress, BGP et multi-cluster</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-4-zero-confiance-tls-et-identite">E.4 Corrigé du TP 4 : Zéro confiance, TLS et identité</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-5-incidents-et-postmortem">E.5 Corrigé du TP 5 : Incidents et postmortem</a></li>
-<li><a href="annexe-e.html#e6-corrige-de-lexamen-blanc">E.6 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : ckne</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Cœur réseau, CNI et IPAM</span></p>
-<h1 id="module-1-cur-reseau-cni-et-ipam">Module 1 : Cœur réseau, CNI et IPAM</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
-<li><a href="#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
-<li><a href="#13-la-specification-cni">1.3 La spécification CNI</a></li>
-<li><a href="#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
-<li><a href="#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
-<li><a href="#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
-<li><a href="#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
-<li><a href="#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 : Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
-<li><a href="#19-quiz">1.9 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Cœur réseau, CNI et IPAM</span></p>
+    <h1>Module 1 : Cœur réseau, CNI et IPAM</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--1-le-problème">1. Le problème</h2>
+<p>Le premier module installe le socle : un Pod est un processus isolé dans un namespace réseau Linux, relié aux autres par des interfaces virtuelles et des routes, puis branché par un plugin CNI. Comprendre ce chemin évite de chercher un « bug Kubernetes » là où il n'y a qu'une route absente, une MTU trop grande ou un pool d'adresses épuisé.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Le réseau Kubernetes est d'abord du Linux : namespaces, paires veth, bridges, routes, conntrack et MTU sont les vraies preuves. Le CNI est un contrat appelé par le kubelet, pas un routeur magique. Trois plans d'adresses ne doivent jamais se chevaucher : Pod CIDR, Service CIDR et réseau des nœuds. Un Pod bloqué avant d'être <code>Running</code> accuse souvent l'IPAM ou la sandbox, pas l'application. Enfin, un diagnostic se mène dans l'ordre : objet, adresses, routes, datapath, politique, puis capture.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/01-core-cni.svg" alt="Carte du chapitre : Module 1 : Cœur réseau, CNI et IPAM" loading="lazy"><figcaption>Carte du chapitre : Module 1 : Cœur réseau, CNI et IPAM</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Le modèle réseau et les trois plans d'adresses</strong></li>
+<li><strong>Namespaces, veth, bridge et routage</strong></li>
+<li><strong>CNI, configuration et IPAM</strong></li>
+<li><strong>Multus et Pods multi-interfaces</strong></li>
+<li><strong>Diagnostiquer paquet par paquet</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-01--le-modèle-réseau-et-les-trois-plans-dadresses">Le modèle réseau et les trois plans d'adresses</h3>
+<p>Kubernetes promet quatre choses aux Pods : une <strong>adresse IP unique dans le cluster</strong>, la capacité de joindre tout autre Pod <strong>sans NAT</strong>, la possibilité pour les nœuds et les Pods de communiquer, et une adresse source identique pour un flux vu de l'extérieur et pour son propre trafic entrant. Pour tenir cette promesse, le cluster sépare trois espaces d'adressage qu'il ne faut jamais faire se chevaucher.</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>À quoi il sert</th>
+<th>Exemple courant</th>
+<th>Qui l'attribue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pod CIDR</strong></td>
+<td>Adresse de chaque Pod</td>
+<td><code>10.244.0.0/16</code></td>
+<td>Contrôleur ou CNI selon le mode d'IPAM</td>
+</tr>
+<tr>
+<td><strong>Service CIDR</strong></td>
+<td>Adresse virtuelle des Services ClusterIP</td>
+<td><code>10.96.0.0/12</code></td>
+<td>kube-apiserver au démarrage</td>
+</tr>
+<tr>
+<td><strong>Node CIDR</strong></td>
+<td>Adresse des machines hébergeant les nœuds</td>
+<td><code>192.168.50.0/24</code></td>
+<td>Réseau ou cloud sous-jacent</td>
+</tr>
+</tbody>
+</table>
+<p>Un chevauchement entre ces plages, ou avec le réseau d'entreprise, un VPC ou la plage de métadonnées cloud <code>169.254.169.254</code>, produit des routes ambiguës : un paquet censé joindre un service part vers un Pod, ou l'inverse. Le diagnostic devient alors trompeur, car chaque couche semble fonctionner isolément.</p>
+<p>Le Pod CIDR est découpé en blocs attribués aux nœuds. Avec un bloc <code>/24</code> par nœud dans un <code>/16</code>, on obtient 256 blocs et au plus 254 adresses utilisables par nœud après retrait de l'adresse réseau et du broadcast. En mode overlay, les Pods d'un même nœud se parlent via un bridge local, tandis que le trafic inter-nœuds est encapsulé dans VXLAN, Geneve, IPIP ou WireGuard. En routage natif, les préfixes des blocs sont annoncés au réseau par des routes statiques ou par BGP, sans tunnel. Un <strong>overlay</strong> économise la configuration réseau mais ajoute un en-tête, consomme du CPU et réduit la MTU utile ; le routage natif expose les préfixes Pods au réseau et demande que le retour soit correctement routé.</p>
+<p>L'expression « sans NAT » mérite un exemple chiffré. Un Pod client <code>10.244.1.5</code> sur le nœud A envoie un paquet à un Pod serveur <code>10.244.2.7</code> sur le nœud B. Le client route vers sa passerelle locale, en général <code>10.244.1.1</code>, le paquet traverse la paire veth et arrive sur le bridge ou l'interface de l'hôte. La table de routage du nœud A reconnaît le bloc <code>10.244.2.0/24</code> et l'envoie vers le tunnel ou le next-hop L3 du nœud B. Là, le paquet est dé-encapsulé et livré au bon veth. L'adresse source reste <code>10.244.1.5</code> de bout en bout : c'est ce qui permet aux politiques réseau de raisonner sur des adresses de Pods stables. Les exceptions à cette règle concernent surtout le trafic externe via NodePort ou LoadBalancer, et les passerelles de sortie qui pratiquent un SNAT volontaire.</p>
+<p>Le cycle de vie d'une adresse de Pod suit la création de la <strong>sandbox</strong>. Le scheduler place le Pod sur un nœud, le kubelet crée un namespace réseau avec l'interface <code>lo</code>, puis appelle le plugin CNI avec la commande <code>ADD</code>. Le plugin crée les interfaces, attribue l'adresse, installe les routes et les règles, et renvoie l'IP, le masque, la passerelle et les routes. Le kubelet démarre ensuite les conteneurs. À la suppression, <code>DEL</code> nettoie l'interface et l'IPAM récupère l'adresse. Un échec à ce stade laisse le Pod en <code>ContainerCreating</code> avec un événement comme <code>FailedCreatePodSandBox</code> : ce n'est pas un problème d'application, mais de branchement réseau.</p>
+<h3 id="module-01--namespaces-veth-bridge-et-routage">Namespaces, veth, bridge et routage</h3>
+<p>Un <strong>namespace réseau</strong> est un compartiment Linux isolant les interfaces, les routes, les règles de routage, les sockets et les compteurs de connexions. Deux Pods sur le même nœud ne partagent donc ni table de routage ni cache ARP. Sur le nœud, on entre dans ce compartiment avec <code>nsenter -t &lt;pid&gt; -n</code>, où <code>&lt;pid&gt;</code> est celui du processus <code>pause</code> qui tient la sandbox, repéré par <code>crictl pods</code> et <code>crictl inspectp</code>.</p>
+<p>Une paire <strong>veth</strong> (virtual Ethernet) est un câble virtuel à deux extrémités : l'une s'appelle <code>eth0</code> dans le Pod, l'autre porte un nom comme <code>veth*</code>, <code>cali*</code> ou <code>lxc*</code> sur l'hôte. Un <strong>bridge</strong> (<code>cni0</code>, <code>docker0</code>, <code>br-*</code>) est un commutateur logiciel de couche 2 qui relie les extrémités des Pods d'un même nœud. Attention à l'analogie : le câble veth relie l'appartement au couloir, le bridge est le commutateur d'étage, mais ce n'est pas un routeur. Pour qu'un Pod sorte de son sous-réseau, il faut une route par défaut vers l'IP du bridge, une adresse sur ce bridge côté hôte, et <code>net.ipv4.ip_forward=1</code>. Le bridge apprend les adresses MAC et dirige les trames ; c'est le noyau de l'hôte qui prend la décision IP et envoie vers le tunnel ou l'interface physique.</p>
+<p>Pour lire un chemin, utilisez <code>ip route get &lt;destination&gt;</code>. La commande indique l'interface de sortie, la passerelle et l'adresse source choisies. Un résultat inattendu doit faire examiner <code>ip rule show</code> et les tables secondaires, car des règles de routage ou une VRF peuvent modifier le trajet. Vérifiez aussi <code>rp_filter</code> : en mode strict, un paquet dont l'adresse source n'est pas cohérente avec l'interface d'arrivée est rejeté silencieusement, ce qui provoque des pannes asymétriques difficiles à voir. Enfin, une route de retour doit exister : annoncer un préfixe de Pods sans que le réseau sache revenir vers le nœud source ne produit aucun flux utile.</p>
+<p>Les règles de filtrage et de traduction peuvent être en <code>iptables</code> classique, <code>iptables-nft</code>, <code>nftables</code>, IPVS ou eBPF. Ne présumez jamais le mode : lisez la ConfigMap <code>kube-proxy</code>, les arguments du DaemonSet ou l'état du CNI. <strong>conntrack</strong> (connection tracking) est la table du noyau qui suit les connexions et mémorise les traductions. Quand un DNAT transforme une ClusterIP en IP de Pod, conntrack garde la correspondance pour réécrire les paquets de retour. C'est aussi pour cela que supprimer une règle ne coupe pas toujours une connexion établie : le flux reste suivi jusqu'à expiration. <code>conntrack -L</code> montre les tuples, <code>conntrack -S</code> les échecs d'insertion, et vider la table avec <code>-F</code> coupe tous les flux du nœud.</p>
+<p>La <strong>MTU</strong> (Maximum Transmission Unit) est la taille maximale d'un paquet sur un lien. Chaque encapsulation réduit la taille utile : VXLAN et Geneve ajoutent environ 50 octets, IPIP environ 20, WireGuard 60 à 80 selon l'adressage externe. Avec une MTU physique de 1500, un tunnel VXLAN laisse environ 1450 octets utiles ; WireGuard descend souvent autour de 1420. Le piège est vicieux : les petits paquets comme DNS ou ICMP passent, mais les réponses volumineuses et les handshakes TLS échouent. Le test <code>ping -M do -s 1472</code> vérifie une MTU de 1500 (1472 + 20 octets IP + 8 octets ICMP), et <code>ping -M do -s 1432</code> teste environ 1450. Dans le doute, comparez la MTU du Pod, de l'interface de l'hôte, du bridge et du tunnel.</p>
+<h3 id="module-01--cni-configuration-et-ipam">CNI, configuration et IPAM</h3>
+<p><strong>CNI</strong> (Container Network Interface) n'est pas un produit mais une spécification d'exécutables. Le kubelet appelle un binaire avec des variables d'environnement et un document JSON sur l'entrée standard, puis lit un JSON de sortie. Quatre commandes structurent le contrat : <code>ADD</code> attache l'interface et configure le réseau, <code>DEL</code> détache et libère les ressources en devant rester idempotente, <code>CHECK</code> vérifie l'état attendu, et <code>VERSION</code> déclare la version de spécification supportée. Les variables importantes sont <code>CNI_COMMAND</code>, <code>CNI_CONTAINERID</code>, <code>CNI_NETNS</code>, <code>CNI_IFNAME</code> (souvent <code>eth0</code>), <code>CNI_PATH</code> et <code>CNI_ARGS</code> qui porte notamment le namespace et le nom du Pod.</p>
+<p>La configuration par défaut se lit dans <code>/etc/cni/net.d/</code> et les binaires vivent généralement dans <code>/opt/cni/bin/</code>. Le premier fichier <code>.conflist</code> par ordre lexicographique est celui que le kubelet charge. Un <code>conflist</code> décrit une <strong>chaîne de plugins</strong> : le premier pose l'interface et l'IP, les suivants ajoutent des capacités comme <code>portmap</code> pour les ports d'hôte, <code>tuning</code> pour la MTU ou les sysctls, ou un plugin de sécurité. Un piège fréquent est d'éditer ce fichier à la main sur un seul nœud : un cluster géré par DaemonSet ou Helm le réécrit au redémarrage. Modifiez la source et vérifiez le résultat sur chaque nœud.</p>
+<p>Le mode <code>bridge</code> avec IPAM <code>host-local</code> est pédagogique : il crée <code>cni0</code>, branche le veth, attribue une adresse depuis une plage locale et installe une route par défaut. En production, les CNI courants ont des profils différents. <strong>Calico</strong> fait du routage L3 avec BGP ou de l'encapsulation IPIP/VXLAN, des IPPools et des politiques riches. <strong>Cilium</strong> s'appuie sur eBPF pour le datapath, le load-balancing et l'observabilité, avec des politiques L7 et un maillage multi-cluster. <strong>Flannel</strong> reste simple, souvent en VXLAN, mais sans NetworkPolicy native complète. <strong>Antrea</strong> utilise Open vSwitch ou eBPF. Le choix entre overlay et routage natif est un compromis d'exploitation : l'overlay est portable, le routage natif est plus direct mais dépend de l'infrastructure.</p>
+<p><strong>IPAM</strong> (IP Address Management) attribue, réserve et libère les adresses. Trois familles existent : l'IPAM local au nœud, où chaque nœud possède un bloc fixe ; l'IPAM distribué à blocs, où les nœuds prennent dynamiquement des blocs dans un pool commun (Calico, Cilium) ; et l'IPAM cloud, où les adresses sont attachées aux interfaces du fournisseur. L'IPAM local explique une panne contre-intuitive : un nœud sature son bloc alors que le cluster a encore de la place, car il ne peut pas emprunter le bloc d'un autre. Le symptôme est un Pod bloqué en <code>ContainerCreating</code> avec un message d'épuisement, pas une erreur de routage.</p>
+<p>Pour dimensionner, prenez un Pod CIDR <code>10.244.0.0/16</code> : il offre 65 536 adresses. Des blocs <code>/24</code> donnent 256 nœuds et 254 Pods utilisables par nœud ; des blocs <code>/26</code> donnent 1 024 nœuds mais seulement 62 Pods par nœud ; des blocs <code>/22</code> tombent à 64 nœuds pour environ 1 022 Pods par nœud. Le nombre réel de Pods dépend aussi de <code>--max-pods</code> de kubelet et de la mémoire. Calico utilise souvent un <code>blockSize</code> de <code>/26</code> par défaut, Cilium un masque <code>/24</code> par nœud dans son mode <code>cluster-pool</code>. En <strong>dual-stack</strong>, le Pod reçoit une IPv4 et une IPv6 : les plages apiserver, contrôleur, kubelet et CNI doivent toutes être activées, et les politiques comme les ACL doivent autoriser les deux familles. Agrandir un Pod CIDR ou changer le Service CIDR n'est pas anodin : cela impose de vérifier les chevauchements et de reconfigurer les composants.</p>
+<h3 id="module-01--multus-et-pods-multi-interfaces">Multus et Pods multi-interfaces</h3>
+<p><strong>Multus</strong> est un méta-plugin CNI qui ajoute des interfaces secondaires à un Pod. Il lit des objets <code>NetworkAttachmentDefinition</code> (<strong>NAD</strong>), une CRD qui décrit un réseau supplémentaire, puis appelle un ou plusieurs plugins pour créer <code>net1</code>, <code>net2</code>, etc. <code>eth0</code> reste l'interface par défaut. Pour l'activer, Multus s'installe comme DaemonSet et dépose un fichier <code>00-multus.conf</code> en tête de <code>/etc/cni/net.d/</code> ; s'il n'est pas le premier fichier chargé, les annotations sont ignorées.</p>
+<p>Un cas d'usage typique est un Pod qui a un plan de gestion sur <code>eth0</code> et un plan de données sur un VLAN dédié. La NAD peut utiliser <code>macvlan</code>, <code>ipvlan</code>, <code>sriov</code> ou un autre plugin, avec un IPAM comme <code>whereabouts</code> pour éviter les doublons entre nœuds. Le Pod déclare ses réseaux dans l'annotation <code>k8s.v1.cni.cncf.io/networks</code>. La route par défaut reste généralement sur <code>eth0</code> ; pour sortir par <code>net1</code>, il faut ajouter une route ou une politique de routage, et un Pod multi-interface ne devient pas routeur sans <code>ip_forward</code> et routes de retour.</p>
+<p>Les pannes sont souvent lisibles dans les événements : une NAD absente ou dans un autre namespace laisse le Pod en <code>ContainerCreating</code> avec <code>failed to find network attachment definition</code>. Un plugin <code>macvlan</code> sans interface parente valide échoue au moment de l'<code>ADD</code>. Vérifiez le réseau réellement attaché avec l'annotation <code>network-status</code>, puis <code>ip -br addr</code> et <code>ip route</code> dans le Pod.</p>
+<h3 id="module-01--diagnostiquer-paquet-par-paquet">Diagnostiquer paquet par paquet</h3>
+<p>Face à un Pod injoignable, procédez du moins intrusif au plus intrusif : état de l'objet et événements, réseau du Pod, DNS, adressage et route, datapath local, datapath inter-nœuds, politique, puis Service. <code>kubectl get pod -o wide</code> donne l'IP et le nœud ; <code>describe</code> et <code>get events</code> révèlent les échecs de sandbox ou de CNI ; <code>nsenter</code> ou <code>kubectl exec</code> montrent ce que voit réellement le Pod. Ne modifiez rien avant d'avoir cette photographie, sinon vous masquez l'état initial.</p>
+<p>Une comparaison simple localise le fautif : si un Pod du même nœud communique et qu'un Pod d'un autre nœud échoue, le suspect est le tunnel, la route inter-nœuds ou la MTU. Si aucun ne communique, regardez le Pod, sa politique ou le CNI local. Si le nom DNS échoue mais que l'IP fonctionne, le problème est DNS. Si le Pod répond mais pas le Service, regardez les EndpointSlices, le port et les règles du datapath.</p>
+<p>La capture ciblée est la preuve ultime : <code>tcpdump</code> sur l'interface veth côté hôte, dans le namespace du Pod, ou sur l'interface de tunnel. Un paquet visible sur le veth mais absent dans le Pod indique un filtrage ou une interface locale ; visible chez le client mais pas chez le serveur, il pointe l'encapsulation, la route, la MTU ou une règle intermédiaire. Sur un tunnel, précisez l'interface, car une capture sur <code>any</code> montre à la fois le paquet externe et le paquet interne. Un <code>ICMP echo request</code> sans réponse peut venir du retour manquant ; un ARP répété sans réponse pointe un problème L2 local ; un <code>SYN</code> sans <code>SYN-ACK</code> peut venir d'un filtrage, d'une route de retour ou d'une MTU qui laisse passer les petits paquets mais pas TLS.</p>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Première vérification</th>
+<th>Cause fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod bloqué en <code>ContainerCreating</code></td>
+<td>Événements, logs CNI</td>
+<td>IPAM épuisé, binaire CNI absent, NAD invalide</td>
+</tr>
+<tr>
+<td>Pod sans IP</td>
+<td><code>get pod -o wide</code>, événements</td>
+<td>CNI non configuré, sandbox en échec</td>
+</tr>
+<tr>
+<td>Ping même nœud KO</td>
+<td><code>ip addr</code>, bridge, <code>ip route</code></td>
+<td><code>ip_forward</code> à 0, bridge down, pare-feu hôte</td>
+</tr>
+<tr>
+<td>Ping autre nœud KO</td>
+<td>Routes, tunnel, MTU, capture</td>
+<td>Route manquante, mauvais CIDR, tunnel down</td>
+</tr>
+<tr>
+<td>Gros paquets bloqués</td>
+<td><code>ping -M do</code>, MTU</td>
+<td>Encapsulation sous-estimée</td>
+</tr>
+<tr>
+<td>DNS KO seulement</td>
+<td><code>/etc/resolv.conf</code>, CoreDNS, port 53</td>
+<td>Politique bloquant 53, <code>ndots</code>, cache</td>
+</tr>
+<tr>
+<td>Service KO, Pods OK</td>
+<td>EndpointSlice, datapath, conntrack</td>
+<td>Mauvais selector, port cible, règles</td>
+</tr>
+<tr>
+<td>Trafic asymétrique</td>
+<td>Captures des deux côtés, conntrack</td>
+<td>Retour par un autre chemin, NAT, <code>rp_filter</code></td>
+</tr>
+</tbody>
+</table>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>observer de bout en bout le réseau d'un Pod et créer un Pod à deux interfaces.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>1.8 TP 1 : Rayons X d'un Pod, CNI, Multus et capture</strong> — observer de bout en bout le réseau d'un Pod et créer un Pod à deux interfaces.</li>
+<li>Étapes : Partie A : Observer · Partie B : Multus · Critères de réussite</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une plage de Service CIDR ne doit-elle pas chevaucher le Pod CIDR ou le réseau de destination ?</li>
+<li>Que se passe-t-il si <code>net.ipv4.ip_forward=0</code> sur un nœud ?</li>
+<li>Quelles sont les quatre commandes principales de la spécification CNI et que doit garantir <code>DEL</code> ?</li>
+<li>Un <code>NetworkAttachmentDefinition</code> est créé dans le namespace <code>prod</code> ; un Pod dans <code>dev</code> peut-il l'utiliser sans référence explicite au namespace ? Pourquoi ?</li>
+<li>Pourquoi <code>macvlan</code> peut-il empêcher l'hôte de communiquer avec ses Pods ? Quelle alternative existe ?</li>
+<li>Un Pod joint le Service mais le serveur ne répond pas ; quelles vérifications faites-vous dans l'ordre ?</li>
+<li>Vous devez accueillir 400 nœuds avec 40 Pods chacun ; quel découpage du Pod CIDR proposez-vous ? Justifiez.</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le routage deviendrait ambigu : le nœud enverrait vers le Service des paquets destinés à une IP réelle (ou l'inverse), et les politiques NAT/sans NAT pourraient boucler.</li>
+<li>Les paquets entre deux interfaces du nœud ne sont pas routés : Pods sur des bridges ou nœuds différents ne communiquent pas, sauf si le trafic passe entièrement par un datapath qui n'utilise pas la pile de routage (eBPF native routing selon les cas) ou par encapsulation gérée au-delà.</li>
+<li><code>ADD</code>, <code>DEL</code>, <code>CHECK</code>, <code>VERSION</code>. <code>DEL</code> doit être idempotente : supprimer un Pod déjà supprimé, une interface absente ou une IP déjà libérée ne doit pas échouer, et doit libérer l'IPAM.</li>
+<li>Non, sauf si la NAD est marquée comme réseau global ou si une NAD est créée/référencée dans le namespace du Pod ; Multus résout la référence par nom et namespace. En pratique, créez la NAD dans le même namespace ou utilisez un nom qualifié autorisé par la configuration Multus.</li>
+<li>macvlan crée des interfaces avec des MAC enfants sur la même carte parente ; l'hôte et le parent ne voient pas toujours les échanges internes. <code>ipvlan</code> (mode L3/L2) ou un bridge Linux avec veth évite cette limitation ; vérifiez toutefois le support du switch.</li>
+<li>EndpointSlice du Service et ports, règles kube-proxy/conntrack, écoute du serveur (<code>ss -lntp</code>), politique réseau, tables de routage et <code>tcpdump</code> des deux côtés.</li>
+<li>400 nœuds × 40 Pods = 16 000 Pods : un /18 ne suffit pas dès qu'on aligne les blocs par nœud. Avec un /24 par nœud (256 adresses), il faut 400 blocs /24 : un /16 n'en contient que 256, donc prévoir au moins un /15 (512 blocs /24) ou, avec marge, un /14 (1 024 blocs /24). Avec un /26 par nœud (64 adresses, suffisant pour 40 Pods), il faut 400 blocs /26 : un /17 en contient 512, alors qu'un /18 n'en contient que 256. Choisir un Pod CIDR plus grand que /18 (par exemple /14 en /24 par nœud, ou /17 en /26 par nœud), vérifier le chevauchement et la compatibilité CNI.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
 <strong>Prérequis</strong> : niveau CKA, Linux réseau, <code>ip</code>, <code>iptables</code>/<code>nftables</code>, <code>tcpdump</code>, <code>nsenter</code>.</p>
-<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="module-01--detail--10-comprendre-les-concepts">1.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut déjà maîtriser</strong> : les namespaces réseau Linux (<code>ip netns</code>), les paires <code>veth</code>, les bridges, la table de routage (<code>ip route</code>, <code>ip rule</code>), <code>iptables</code>/<code>nftables</code>, <code>conntrack</code>, <code>tcpdump</code> et <code>nsenter</code>. Si un paquet traversant un namespace Linux vous paraît abstrait, revoyez d'abord : interface → route → voisin ARP → sortie sur le lien.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -281,17 +409,17 @@
 <td>Une interface secondaire a sa propre route et ses propres politiques ; identifiez quelle interface porte quel flux</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : un Pod est un appartement avec sa propre adresse (IP), la paire <code>veth</code> est le câble privé qui le relie au couloir, le bridge est le commutateur d'étage, et le CNI est le technicien qui branche le câble et installe les panneaux de signalisation (routes). Le Service, vu au module 2, sera plutôt un standard téléphonique : un numéro stable qui ne correspond à aucun appartement.</p>
 <p><strong>Lien avec le diagnostic</strong> : chaque terme ci-dessus correspond à un point de contrôle. IPAM → <code>IPPool</code>/blocs épuisés ; veth/bridge → <code>ip -br link</code> et compteurs ; route → <code>ip route get</code> ; MTU → <code>ping -M do</code> ; conntrack → <code>conntrack -L -S</code> ; CNI → journaux kubelet/containerd et <code>FailedCreatePodSandBox</code>. Le module suit ce chemin dans l'ordre.</p>
 </blockquote>
 <p>Le modèle réseau de Kubernetes repose sur une promesse simple : chaque <strong>Pod</strong> reçoit une adresse IP propre et peut joindre les autres Pods sans NAT. Pour tenir cette promesse, le cluster superpose trois plans d'adresses qui ne doivent jamais se chevaucher : le <strong>Pod CIDR</strong> (adresses des Pods, découpé par nœud ou par pool IPAM), le <strong>Service CIDR</strong> (adresses virtuelles des Services) et le <strong>Node CIDR</strong> (adresses des machines). Un chevauchement crée des routes ambiguës : un paquet destiné à un service ou à un Pod peut partir vers le mauvais réseau.</p>
 <p>Le <strong>CNI</strong> (<em>Container Network Interface</em>) est un contrat entre le kubelet et un plugin réseau : à la création d'une sandbox, le kubelet appelle <code>ADD</code> avec un identifiant de sandbox ; le plugin crée les interfaces, routes et règles, puis renvoie l'IP, le masque, la passerelle et les routes. <code>DEL</code> libère l'interface et l'adresse. Le plugin peut utiliser des primitives Linux (namespaces, veth, bridges, iptables/nftables, routes) ou un datapath eBPF, et il délègue souvent l'attribution des adresses à un <strong>IPAM</strong> (par nœud, par pool, par CRD). Le Pod n'est donc pas « dans Kubernetes » : c'est un processus dans un namespace réseau Linux, relié aux autres par un câble virtuel et des routes.</p>
 <p>Comprendre ce chemin est indispensable au diagnostic. Un Pod sans connectivité peut avoir un problème d'IPAM épuisé, de CNI non installé, de route absente, de politique réseau, de DNS ou de MTU d'encapsulation. Le module suit le paquet couche par couche et montre comment lire les interfaces, les routes, les voisinages et les compteurs côté nœud et côté Pod. Les Pods multi-interfaces (Multus) ajoutent plusieurs attachements CNI, chacun avec son réseau et ses politiques : il faut alors savoir quelle interface porte quel trafic.</p>
-<h2 id="11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</h2>
+<h3 id="module-01--detail--11-le-modèle-réseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</h3>
 <p>Kubernetes impose quatre règles : chaque Pod a une <strong>adresse IP unique dans le cluster</strong>, chaque Pod peut joindre tous les autres <strong>sans NAT</strong>, les nœuds peuvent joindre les Pods (et inversement selon les politiques), et un Pod voit son propre trafic sortant et entrant avec la <strong>même adresse</strong>.</p>
 <p>Le cluster superpose trois plans d'adresses distincts.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Plan</th>
@@ -320,10 +448,10 @@
 <td>L'infrastructure</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Ces plages <strong>ne doivent jamais se chevaucher</strong>, ni entre elles, ni avec les réseaux que les Pods doivent joindre (réseau d'entreprise, VPC, services externes, plage des métadonnées cloud <code>169.254.169.254</code>). Un chevauchement provoque des routes ambiguës : le paquet part vers le Pod au lieu du service, ou l'inverse.</p>
 <p>Le Pod CIDR est découpé par nœud. Dans le mode classique, chaque nœud reçoit un bloc (<code>10.244.3.0/24</code> par exemple) et le CNI installe une route vers le bloc de chaque autre nœud. Les Pods d'un même nœud passent par le bridge local ; entre nœuds, le paquet est encapsulé (VXLAN, IPIP, Geneve, WireGuard) ou routé nativement (BGP, réseau L3 sous-jacent).</p>
-<h3 id="ce-que-sans-nat-veut-dire-concretement">Ce que « sans NAT » veut dire concrètement</h3>
+<h4 id="module-01--detail--ce-que--sans-nat--veut-dire-concrètement">Ce que « sans NAT » veut dire concrètement</h4>
 <p>Prenons un Pod client <code>10.244.1.5</code> sur le nœud A qui joint un Pod serveur <code>10.244.2.7</code> sur le nœud B. Le client route vers la passerelle du bridge (<code>10.244.1.1</code>), le paquet traverse la paire veth, arrive sur <code>cni0</code>, puis la table du nœud A reconnaît <code>10.244.2.0/24</code> et l'envoie vers le tunnel ou le next-hop L3 du nœud B, qui le livre au Pod serveur. L'adresse source reste <code>10.244.1.5</code> de bout en bout : c'est la règle « sans NAT » entre Pods, et c'est ce qui permet aux NetworkPolicies de raisonner sur des IP de Pods stables. Les exceptions sont le trafic externe NodePort/LoadBalancer (SNAT selon <code>externalTrafficPolicy</code>) et l'egress gateway (module 3). En overlay, l'en-tête externe transporte le paquet original : la MTU doit être réduite et une capture sur l'interface physique montre l'encapsulation.</p>
 <pre><code class="language-text">Pod A (10.244.1.5)                    Nœud A                         Nœud B                 Pod B (10.244.2.7)
 ┌──────────────┐   veth    ┌──────────────┐   vxlan/ipip    ┌──────────────┐   veth   ┌──────────────┐
@@ -339,7 +467,7 @@
 <p><strong>En production / hedge fund</strong>
 Dans une infrastructure de trading régulée, ce schéma est la pièce à produire lors d'un audit de segmentation : <em>quel flux, de quelle IP à quelle IP, par quel chemin, avec quel contrôle et quelle trace ?</em> Conservez la topologie du datapath (overlay vs routage natif, BGP annoncé, plages) dans le dossier d'architecture. Un auditeur DORA/NIS2 ne se contente pas d'un « c'est isolé » : il demande la preuve que le chemin inter-nœuds est bien celui attendu et que la capture ou les flow logs confirment le refus.</p>
 </blockquote>
-<h3 id="cycle-de-vie-dune-adresse-de-pod">Cycle de vie d'une adresse de Pod</h3>
+<h4 id="module-01--detail--cycle-de-vie-dune-adresse-de-pod">Cycle de vie d'une adresse de Pod</h4>
 <pre><code class="language-text">scheduler → liaison Pod/nœud → kubelet → sandbox → CNI ADD → IP attribuée
                                                     ↓
                                            IPAM réserve, datapath installé
@@ -356,8 +484,8 @@ Dans une infrastructure de trading régulée, ce schéma est la pièce à produi
 <p><strong>À l'examen</strong>
 Une tâche « le Pod n'a pas de connectivité » peut venir d'une IPAM épuisée, d'un CNI en échec, d'une politique, d'un DNS ou d'une route. Le symptôme visible est identique ; la méthode de diagnostic doit discriminer la couche.</p>
 </blockquote>
-<h2 id="12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</h2>
-<h3 id="namespaces-veth-et-bridge">Namespaces, veth et bridge</h3>
+<h3 id="module-01--detail--12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</h3>
+<h4 id="module-01--detail--namespaces-veth-et-bridge">Namespaces, veth et bridge</h4>
 <p>Un conteneur vit dans un namespace réseau : interfaces, routes, règles, sockets et compteurs conntrack lui sont propres. Le kubelet le manipule souvent via <code>nsenter -t &lt;pid&gt; -n</code>. Un Pod n'a pas de processus PID utilisable dans un nœud distant : sur le nœud, on retrouve le namespace du Pod via <code>/var/run/netns/cni-*</code> ou via le conteneur <code>pause</code>.</p>
 <pre><code class="language-bash"># Sur le nœud, lister les namespaces réseau des Pods vus par CRI
 sudo crictl pods
@@ -387,7 +515,7 @@ cat /sys/class/net/cali1234abcd/iflink    # index de l'extrémité Pod
 </code></pre>
 <p>Un bridge local (<code>cni0</code>, <code>docker0</code>, <code>br-*</code>) relie les veth des Pods d'un même nœud. Un bridge n'a pas de routage par lui-même : il faut une IP sur une interface du bridge, une route dans le Pod via cette IP, et une route de retour sur le nœud.</p>
 <p>Une paire veth est un câble virtuel : <code>eth0</code> vit dans le namespace du Pod, l'autre extrémité (<code>veth*</code>, <code>cali*</code>) dans l'hôte et est rattachée au bridge. Le bridge apprend les MAC en L2 et dirige le paquet vers le bon port ou la passerelle. Il ne décide jamais d'une route IP : si la destination n'est pas dans le sous-réseau du Pod, celui-ci passe par sa route par défaut, l'IP du bridge, et le noyau hôte effectue la recherche dans sa table. D'où la nécessité d'une IP de passerelle côté hôte et de <code>net.ipv4.ip_forward=1</code>. Chaque Pod a sa propre table de routage, son cache ARP et son suivi conntrack ; deux Pods du même nœud ne partagent ni routes ni compteurs.</p>
-<h3 id="routage">Routage</h3>
+<h4 id="module-01--detail--routage">Routage</h4>
 <pre><code class="language-bash">ip route show table main
 ip route get 10.244.2.7
 ip -4 route show default
@@ -396,7 +524,7 @@ sysctl net.ipv4.ip_forward
 </code></pre>
 <p><code>net.ipv4.ip_forward=1</code> est nécessaire sur le nœud pour router entre interfaces. Le paquet d'un Pod vers un autre nœud suit : route du Pod → passerelle (IP du bridge ou adresse de lien) → table du nœud → route du bloc Pod distant → interface physique ou tunnel.</p>
 <p><code>ip route get 10.244.2.7</code> indique le chemin que le noyau choisirait, depuis quelle source et sur quelle interface ; un <code>via</code> inattendu doit faire examiner <code>ip rule show</code> et les tables secondaires. Vérifiez aussi <code>rp_filter</code> : en mode strict, un paquet dont la source n'est pas cohérente avec l'interface d'arrivée peut être jeté silencieusement, d'où des pannes asymétriques. Enfin, la route de retour doit exister : installer un préfixe de Pods sans retour vers le nœud source ne produit aucun trafic.</p>
-<h3 id="iptables-nftables-et-conntrack">iptables, nftables et conntrack</h3>
+<h4 id="module-01--detail--iptables-nftables-et-conntrack">iptables, nftables et conntrack</h4>
 <p>Selon la version de kube-proxy et la distribution, les règles peuvent être en <strong>iptables legacy</strong>, <strong>iptables-nft</strong>, <strong>nftables</strong> natif, en <strong>IPVS</strong>, ou remplacées par un datapath <strong>eBPF</strong>. Ne supposez jamais le mode : observez.</p>
 <pre><code class="language-bash"># Mode de kube-proxy
 kubectl -n kube-system get configmap kube-proxy -o yaml | grep 'mode:'
@@ -410,7 +538,7 @@ sudo conntrack -S
 </code></pre>
 <p>Le conntrack est le point de corrélation entre NAT de Service, politiques de trafic et retours asymétriques. Une entrée <code>ESTABLISHED</code> vers une IP de Pod inexistante est un symptôme classique d'EndpointSlice obsolète ou de Service sans endpoint.</p>
 <p>Le noyau crée une entrée conntrack à partir du quintuplet (source, destination, protocole, ports) et y attache la traduction NAT. Quand un DNAT transforme <code>ClusterIP:80</code> en <code>PodIP:8080</code>, conntrack mémorise la correspondance ; le retour du Pod est reconverti vers <code>ClusterIP</code> sans règle inverse explicite. C'est aussi pourquoi supprimer une règle iptables ne coupe pas toujours une connexion établie : le flux reste dans conntrack jusqu'à expiration. <code>conntrack -L</code> affiche les tuples et compteurs, <code>conntrack -S</code> les échecs d'insertion ; vider conntrack (<code>-F</code>) coupe tous les flux du nœud.</p>
-<h3 id="mtu">MTU</h3>
+<h4 id="module-01--detail--mtu">MTU</h4>
 <p>Chaque encapsulation (VXLAN = +50 octets, IPIP = +20, WireGuard = +60 à 80, Geneve = +50) réduit la MTU utile. Une MTU mal réglée bloque les gros paquets et les handshakes TLS : <code>curl</code> échoue sur les réponses volumineuses, DNS (souvent UDP 512/1232 octets) passe, <code>ping -M do</code> révèle la limite.</p>
 <pre><code class="language-bash">ip link show eth0 | grep mtu
 ip link show cni0 | grep mtu
@@ -422,10 +550,10 @@ ping -M do -s 1432 10.244.2.7    # 1460 = 1500 - 40 VXLAN/IPv4
 <p><strong>Piège</strong>
 <code>ip route get</code> affiche le chemin, pas nécessairement que le paquet l'emprunte : règles <code>ip rule</code>, VRF, table personnalisée ou route dans un autre namespace peuvent modifier le résultat. Vérifiez les tables si le résultat vous surprend.</p>
 </blockquote>
-<h2 id="13-la-specification-cni">1.3 La spécification CNI</h2>
+<h3 id="module-01--detail--13-la-spécification-cni">1.3 La spécification CNI</h3>
 <p>CNI (Container Network Interface) est une <strong>spécification d'exécutable</strong> : le kubelet (ou le CRI) appelle un binaire avec des variables d'environnement et un document JSON d'entrée, et lit un document JSON de sortie. Un plugin n'est pas un composant Kubernetes persistant qui « possède » le réseau ; c'est un appel de commande idempotent sur un nœud.</p>
-<h3 id="commandes">Commandes</h3>
-<div class="table-wrap"><table>
+<h4 id="module-01--detail--commandes">Commandes</h4>
+<table>
 <thead>
 <tr>
 <th>Commande</th>
@@ -450,9 +578,9 @@ ping -M do -s 1432 10.244.2.7    # 1460 = 1500 - 40 VXLAN/IPv4
 <td>Renvoyer la version de la spec supportée</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le kubelet passe notamment <code>CNI_COMMAND</code>, <code>CNI_CONTAINERID</code>, <code>CNI_NETNS</code>, <code>CNI_IFNAME</code> (souvent <code>eth0</code>), <code>CNI_PATH</code> (répertoire des binaires) et <code>CNI_ARGS</code> (<code>K8S_POD_NAMESPACE</code>, <code>K8S_POD_NAME</code>, <code>K8S_POD_INFRA_CONTAINER_ID</code>).</p>
-<h3 id="configuration">Configuration</h3>
+<h4 id="module-01--detail--configuration">Configuration</h4>
 <p>Le CNI par défaut se trouve dans <code>/etc/cni/net.d/</code> ; les binaires dans <code>/opt/cni/bin/</code>. Un fichier <code>10-xxx.conflist</code> décrit une <strong>chaîne</strong> de plugins.</p>
 <pre><code class="language-json">{
   &quot;cniVersion&quot;: &quot;1.0.0&quot;,
@@ -506,8 +634,8 @@ rm -f /tmp/bridge-only.conflist
 </code></pre>
 <p><strong>Lecture pas à pas de ce test manuel</strong> : <code>ip netns add demo</code> crée un namespace vide ; <code>CNI_NETNS=/var/run/netns/demo</code> est le chemin que le plugin ouvrira pour y placer <code>eth0</code> ; <code>CNI_COMMAND=ADD</code> est le contrat (pas une option) ; le JSON arrive sur stdin. La sortie JSON du plugin contient <code>ips[0].address</code> et <code>interfaces</code>. <strong>Erreur fréquente</strong> : passer tout le <code>conflist</code> à <code>bridge</code> seul échoue si le fichier contient <code>portmap</code> en second, car le binaire <code>bridge</code> ne chaîne pas les plugins ; l'exemple extrait donc <code>.plugins[0]</code> avec <code>jq</code> en réinjectant <code>cniVersion</code> et <code>name</code>. Pour tester la chaîne complète, il faut un vrai runtime CNI. <strong>Comment vérifier</strong> : <code>sudo ip netns exec demo ip -br addr</code> puis <code>ip netns delete demo</code> ; un échec doit être lu avec le code retour du binaire et les logs du runtime.</p>
 <p>L'écriture d'un <code>conflist</code> manuel est un excellent TP, mais en production on installe le manifeste du CNI (DaemonSet + CRD + ConfigMap) ou un chart Helm, puis on vérifie les pods du namespace <code>kube-system</code> et les fichiers réellement déposés.</p>
-<h3 id="ou-trouver-les-journaux-cni">Où trouver les journaux CNI</h3>
-<div class="table-wrap"><table>
+<h4 id="module-01--detail--où-trouver-les-journaux-cni">Où trouver les journaux CNI</h4>
+<table>
 <thead>
 <tr>
 <th>Emplacement</th>
@@ -536,9 +664,9 @@ rm -f /tmp/bridge-only.conflist
 <td><code>FailedCreatePodSandBox</code>, <code>failed to setup network</code>, IP pool exhausted</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</h2>
-<div class="table-wrap"><table>
+</table>
+<h3 id="module-01--detail--14-les-plugins-cni--choisir-et-vérifier">1.4 Les plugins CNI : choisir et vérifier</h3>
+<table>
 <thead>
 <tr>
 <th>Plugin</th>
@@ -579,10 +707,10 @@ rm -f /tmp/bridge-only.conflist
 <td>OVS, certificats, CRD</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Tous doivent respecter le modèle réseau Kubernetes. La certification ne vous demande pas de réécrire un CNI, mais de <strong>vérifier qu'il fonctionne</strong>, de lire sa configuration, de comprendre son mode d'IPAM et de diagnostiquer un Pod.</p>
 <p>Le choix entre overlay et routage natif est un compromis de conception, pas une préférence. Un overlay (VXLAN, Geneve, IPIP) fonctionne sur n'importe quel réseau L2/L3 sans que l'infrastructure connaisse les préfixes de Pods ; en contrepartie, il ajoute un en-tête, réduit la MTU, masque les adresses internes à la capture et consomme un peu de CPU pour l'encapsulation. Le routage natif (BGP ou routes statiques) expose les préfixes de Pods au réseau : pas d'en-tête ni de perte de MTU, trafic observé directement, ECMP possible, mais l'infrastructure doit accepter ces routes et le retour doit être cohérent. Un datapath eBPF (Cilium) supprime une partie des règles iptables et permet des services/load-balancing plus directs, au prix d'une dépendance forte au noyau et d'outils de diagnostic différents (<code>cilium</code>, maps BPF) ; il ne faut pas le traiter comme un kube-proxy invisible. Enfin, un CNI qui ne supporte pas les NetworkPolicies ou les applique seulement en mode eBPF change complètement le modèle de sécurité : vérifiez la documentation et le mode réellement activé avant de conclure qu'une politique est appliquée.</p>
-<h3 id="verifications-de-base">Vérifications de base</h3>
+<h4 id="module-01--detail--vérifications-de-base">Vérifications de base</h4>
 <pre><code class="language-bash"># Pods système du CNI
 kubectl -n kube-system get pods -o wide | grep -Ei 'calico|cilium|flannel|antrea'
 # DaemonSet disponible et prêt sur chaque nœud
@@ -610,14 +738,14 @@ kubectl -n kube-system exec ds/cilium -- cilium bpf tunnel list
 <p><strong>À l'examen</strong>
 Sachez lire <code>cilium status</code> et les événements d'un pod CNI sans dépendre d'Internet. Les commandes <code>cilium</code> sont disponibles dans le conteneur agent ; pour Calico, <code>calicoctl</code> n'est pas toujours installé, mais les CRD et les logs le sont.</p>
 </blockquote>
-<h2 id="15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</h2>
+<h3 id="module-01--detail--15-ipam-et-découpage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</h3>
 <p>L'IPAM (IP Address Management) attribue, réserve et libère les adresses des Pods. Trois familles :</p>
 <ol>
 <li><strong>IPAM local au nœud</strong> (<code>host-local</code>) : chaque nœud possède un bloc fixe, alloué par le contrôleur. Simple, mais un nœud peut être plein alors que d'autres ont de la place.</li>
 <li><strong>IPAM distribué avec blocs</strong> (Calico IPPools/Ipamblocks, Cilium cluster-pool) : les blocs sont pris dans un pool et attribués dynamiquement aux nœuds ; meilleure utilisation.</li>
 <li><strong>IPAM cloud/NIC</strong> (Cilium ENI/Azure IPAM, Calico AWS) : les IP sont des adresses d'interfaces cloud attachées aux nœuds ; la plage et le nombre d'IP sont limités par le cloud.</li>
 </ol>
-<h3 id="dimensionner-un-pod-cidr">Dimensionner un Pod CIDR</h3>
+<h4 id="module-01--detail--dimensionner-un-pod-cidr">Dimensionner un Pod CIDR</h4>
 <p>Pour un CIDR <code>10.244.0.0/16</code> :</p>
 <ul>
 <li>65 536 adresses, dont 2 réservées par sous-réseau (adresse réseau et broadcast pour IPv4).</li>
@@ -625,7 +753,7 @@ Sachez lire <code>cilium status</code> et les événements d'un pod CNI sans dé
 <li>Avec des blocs <code>/26</code> : <strong>1 024 nœuds</strong>, 62 Pods utilisables par nœud.</li>
 <li>Attention aux adresses réservées par le CNI (passerelle, premier IP, IP de service) et à la réutilisation.</li>
 </ul>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Besoin</th>
@@ -660,7 +788,7 @@ Sachez lire <code>cilium status</code> et les événements d'un pod CNI sans dé
 <td>1 022</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le nombre de Pods par nœud est aussi limité par <code>--max-pods</code> de kubelet, la mémoire et les CIDR. Calico accepte un <code>blockSize</code> par IPPool (par défaut /26 dans les installations récentes) ; un pool <code>/16</code> avec blockSize 26 donne 1 024 blocs. Cilium <code>cluster-pool</code> a <code>cluster-pool-ipv4-cidr</code> et <code>cluster-pool-ipv4-mask-size</code> (par défaut /24 par nœud).</p>
 <p>Le mécanisme d'allocation par blocs explique les pannes d'IPAM qui ne ressemblent pas à une panne réseau. Avec <code>host-local</code>, le contrôleur découpe le Pod CIDR en blocs et en attribue un à chaque nœud ; ce nœud ne peut pas emprunter le bloc d'un autre, même si celui-ci est presque vide. Un nœud qui héberge beaucoup de Pods s'épuise donc alors que la capacité cluster reste disponible. Avec un IPAM distribué (Calico, Cilium), un nœud prend dynamiquement des blocs dans un pool commun ; il faut toutefois surveiller les blocs libérés, car une adresse peut rester « utilisée » si un Pod ou une allocation orpheline n'a pas été nettoyé par <code>DEL</code>. Le symptôme côté utilisateur est un Pod bloqué en <code>ContainerCreating</code> avec un message d'épuisement, pas une erreur de routage : lisez <code>kubectl describe pod</code> et les événements avant de chercher une route. Vérifiez aussi que la taille des blocs est compatible avec le nombre de Pods par nœud (<code>--max-pods</code>) et que le pool ne chevauche ni les Services ni le réseau de destination.</p>
 <pre><code class="language-bash"># Voir la consommation IPAM réelle
@@ -670,7 +798,7 @@ kubectl get ipamblocks.crd.projectcalico.org -o custom-columns=BLOCK:.cidr,STATE
 kubectl -n kube-system exec ds/cilium -- cilium ipam status 2&gt;/dev/null
 kubectl -n kube-system exec ds/cilium -- cilium status | grep -i ipam
 </code></pre>
-<h3 id="ipv6-et-dual-stack">IPv6 et dual-stack</h3>
+<h4 id="module-01--detail--ipv6-et-dual-stack">IPv6 et dual-stack</h4>
 <p>Le dual-stack attribue une IPv4 et une IPv6 au Pod. Points vérifiés :</p>
 <ul>
 <li>kube-apiserver : <code>--service-cluster-ip-range=10.96.0.0/12,fd00:10:96::/112</code> (selon le plan).</li>
@@ -688,10 +816,10 @@ kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{&quot; &quot;}{
 <p><strong>Piège</strong>
 Agrandir un Pod CIDR n'est pas une opération anodine : on ne peut pas ajouter un bloc à un pool existant si le bloc chevauche déjà des allocations, et changer le Service CIDR impose de reconfigurer l'apiserver et les composants. En examen, vérifiez les plages existantes avant de créer un IPPool ou un PodCIDR.</p>
 </blockquote>
-<h2 id="16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</h2>
+<h3 id="module-01--detail--16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</h3>
 <p>Un Pod normal a une seule interface <code>eth0</code>, attribuée par le CNI par défaut. Certaines charges ont besoin de plusieurs réseaux : un plan de gestion et un plan de données, un réseau de stockage, un réseau SR-IOV/DPDK pour les fonctions réseau, une interface dédiée à un partenaire.</p>
 <p><strong>Multus</strong> est un méta-plugin CNI : il lit des CRD <code>NetworkAttachmentDefinition</code> (NAD) et appelle un ou plusieurs plugins pour créer des interfaces supplémentaires. L'interface <code>eth0</code> reste le réseau par défaut ; les interfaces ajoutées sont nommées <code>net1</code>, <code>net2</code>, etc., ou selon <code>interface</code> dans l'annotation.</p>
-<h3 id="installation">Installation</h3>
+<h4 id="module-01--detail--installation">Installation</h4>
 <pre><code class="language-bash"># Exemple avec le manifeste officiel (vérifier la version avant utilisation)
 kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/master/deployments/multus-daemonset.yml
 kubectl -n kube-system get pods -l app=multus
@@ -699,7 +827,7 @@ kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
 </code></pre>
 <p>Le DaemonSet installe le binaire Multus et configure <code>/etc/cni/net.d/00-multus.conf</code> pour que le kubelet appelle Multus comme CNI principal. Vérifiez que le fichier est bien le premier dans l'ordre lexicographique ; sinon le CNI par défaut sera utilisé et les annotations ignorées.</p>
 <p>Quand Multus est CNI principal, il reçoit l'appel <code>ADD</code> du kubelet, lit la configuration du CNI par défaut qui y est référencée, puis crée <code>eth0</code> avec ce plugin. Il examine ensuite l'annotation <code>k8s.v1.cni.cncf.io/networks</code> du Pod : pour chaque entrée, il résout le <code>NetworkAttachmentDefinition</code> dans le namespace indiqué ou, par défaut, dans celui du Pod, et appelle le plugin décrit dans son champ <code>config</code> avec un nom d'interface distinct (<code>net1</code>, <code>net2</code>…). Un Pod sans annotation ne reçoit que l'interface par défaut ; un Pod avec une NAD absente ou invalide reste en échec. Comme la résolution est locale au nœud (Multus lit l'objet via l'API et le cache), vérifiez que la NAD existe au moment de la création et que le namespace est correct : une NAD dans <code>prod</code> n'est pas visible implicitement depuis <code>dev</code>. L'ordre d'application compte aussi : installer Multus modifie le CNI principal de tous les Pods suivants, et le fichier <code>00-multus.conf</code> doit être relu par kubelet (redémarrage du service) après installation.</p>
-<h3 id="declarer-un-reseau">Déclarer un réseau</h3>
+<h4 id="module-01--detail--déclarer-un-réseau">Déclarer un réseau</h4>
 <pre><code class="language-yaml">apiVersion: k8s.cni.cncf.io/v1
 kind: NetworkAttachmentDefinition
 metadata:
@@ -720,7 +848,7 @@ spec:
     }
 </code></pre>
 <p><code>whereabouts</code> est un plugin IPAM distribué qui évite les doublons d'IP entre nœuds pour un même range. Sans lui, <code>host-local</code> convient à un réseau limité à un nœud. <code>ipvlan</code> est préférable à <code>macvlan</code> quand la carte parente ou le switch n'acceptent pas les MAC multiples (macvlan exige parfois le mode promiscuous et limite la communication hôte↔Pod). <code>sriov</code> nécessite des VF SR-IOV, un device plugin et une configuration spécifique.</p>
-<h3 id="attacher-au-pod">Attacher au Pod</h3>
+<h4 id="module-01--detail--attacher-au-pod">Attacher au Pod</h4>
 <pre><code class="language-yaml">apiVersion: v1
 kind: Pod
 metadata:
@@ -759,7 +887,7 @@ kubectl exec multi -- ip route
 <p><strong>À l'examen</strong>
 Un Pod avec une NAD inexistante reste en <code>ContainerCreating</code> avec un événement <code>failed to find network attachment definition</code>. Un plugin <code>macvlan</code> sans <code>master</code> ou avec une interface absente échoue au moment de l'ADD. Lisez les événements et les logs Multus avant de modifier le YAML.</p>
 </blockquote>
-<h2 id="17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</h2>
+<h3 id="module-01--detail--17-méthode-de-diagnostic--paquet-par-paquet-">1.7 Méthode de diagnostic « paquet par paquet »</h3>
 <p>Face à un Pod injoignable, procédez dans cet ordre : état de l'objet, réseau du Pod, nommage/DNS, adressage/route, datapath local, datapath inter-nœuds, politique, Service.</p>
 <pre><code class="language-bash">kubectl get pod -o wide -n demo
 kubectl describe pod -n demo
@@ -773,7 +901,7 @@ kubectl exec -n demo deploy/client -- curl -sS -m2 http://server.demo.svc.cluste
 </code></pre>
 <p>Si le nom DNS échoue mais l'IP fonctionne, le problème est DNS (module 2). Si ni l'un ni l'autre ne fonctionne, comparez avec un Pod du même nœud et un Pod d'un autre nœud. Cette comparaison localise immédiatement le plan fautif.</p>
 <p>L'ordre de cette séquence n'est pas arbitraire : il va du moins coûteux et du plus fiable (état de l'objet, événements) au plus intrusif (capture). <code>kubectl get pod -o wide</code> donne immédiatement IP et nœud ; <code>describe</code> et <code>events</code> révèlent les échecs de sandbox, de CNI ou de montage ; <code>ip -br addr</code> et <code>ip route</code> dans le Pod montrent ce que la charge croit réellement, indépendamment de ce que le YAML promet. Un test <code>ping</code> distingue une panne L3 d'une panne applicative, et un <code>getent hosts</code> sépare le DNS du reste. Comparer un Pod du même nœud et un Pod d'un autre nœud est souvent décisif : si le même nœud fonctionne et l'autre non, le suspect est le tunnel, la route inter-nœuds ou la MTU ; si aucun ne fonctionne, le suspect est le Pod, sa politique ou le CNI local. Ne modifiez rien avant d'avoir cette photo : un <code>kubectl apply</code> réussi masque l'état initial et rend la comparaison impossible.</p>
-<h3 id="capture-ciblee">Capture ciblée</h3>
+<h4 id="module-01--detail--capture-ciblée">Capture ciblée</h4>
 <pre><code class="language-bash"># Sur le nœud du Pod client
 sudo tcpdump -ni any -c 20 'host 10.244.2.7 and icmp'
 # Sur l'interface veth du Pod (côté hôte)
@@ -783,8 +911,8 @@ sudo nsenter -t &lt;pid&gt; -n tcpdump -ni eth0 -c 20 icmp
 </code></pre>
 <p>Un paquet visible sur <code>cali*</code> côté hôte mais absent dans le namespace Pod indique un problème d'interface, de bridge ou de filtrage local. Visible sur le client mais pas sur le serveur : encapsulation, route, MTU, règle intermédiaire ou politique sur le nœud destination.</p>
 <p>Lire une sortie <code>tcpdump</code> demande de repérer les trois choses utiles : la direction (<code>10.244.1.5 &gt; 10.244.2.7</code> pour la requête, l'inverse pour la réponse), l'interface et les drapeaux TCP. Un <code>ICMP echo request</code> qui part sans <code>reply</code> signifie que le retour manque ou que la destination ne reçoit pas ; un <code>ARP</code> qui répète « who has » sans réponse indique un problème L2 local, souvent un mauvais bridge ou une interface down. Sur un tunnel, une capture sur <code>any</code> peut montrer le paquet encapsulé et le paquet interne, ce qui prête à confusion : précisez l'interface (<code>-i vxlan.calico</code>, <code>-i cilium_vxlan</code>, <code>-i eth0</code>). En cas de perte de gros paquets, pensez à <code>tcpdump -s 0 -v</code> pour voir la taille et à <code>ping -M do</code> pour confirmer ; un <code>SYN</code> qui part mais dont le <code>SYN-ACK</code> n'arrive jamais peut être un filtrage, une route de retour absente ou une MTU qui laisse passer les petits paquets ICMP mais pas la négociation TLS. Enfin, une capture sur un seul nœud ne prouve pas l'absence de trafic : vérifiez le chemin de retour et les interfaces d'encapsulation.</p>
-<h3 id="points-de-controle-typiques">Points de contrôle typiques</h3>
-<div class="table-wrap"><table>
+<h4 id="module-01--detail--points-de-contrôle-typiques">Points de contrôle typiques</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -834,8 +962,8 @@ sudo nsenter -t &lt;pid&gt; -n tcpdump -ni eth0 -c 20 icmp
 <td>retour par autre chemin, nat, routage multi-chemins</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="verifier-un-cni-au-dela-de-linstinct">Vérifier un CNI au-delà de l'instinct</h3>
+</table>
+<h4 id="module-01--detail--vérifier-un-cni-au-delà-de-linstinct">Vérifier un CNI au-delà de l'instinct</h4>
 <ul>
 <li><strong>Contrôleur CNI</strong> : pods en <code>Running</code> et <code>Ready</code> sur chaque nœud, pas seulement le leader.</li>
 <li><strong>Certificats</strong> : les composants CNI ont des secrets TLS ; un certificat expiré coupe la communication agent/contrôleur.</li>
@@ -847,10 +975,10 @@ sudo nsenter -t &lt;pid&gt; -n tcpdump -ni eth0 -c 20 icmp
 <p><strong>Méthode d'examen</strong>
 Avant de modifier, <strong>constatez</strong> ; après avoir modifié, <strong>vérifiez avec une commande</strong>. Un <code>kubectl apply</code> qui réussit ne prouve pas que le trafic passe. Préparez une commande de test reproductible (ping, curl, <code>tcpdump -c</code>) et notez l'état initial pour pouvoir revenir.</p>
 </blockquote>
-<h2 id="18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 : Rayons X d'un Pod, CNI, Multus et capture</h2>
+<h3 id="module-01--detail--18-tp-1--rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 : Rayons X d'un Pod, CNI, Multus et capture</h3>
 <p><strong>Objectif</strong> : observer de bout en bout le réseau d'un Pod et créer un Pod à deux interfaces.
 <strong>Durée</strong> : 50 à 70 minutes. <strong>Cluster</strong> : kind ou k3s à 2 nœuds avec Calico ou Cilium (adaptez les noms d'interface). Ne réalisez la partie Multus que sur un cluster de lab.</p>
-<h3 id="partie-a-observer">Partie A : Observer</h3>
+<h4 id="module-01--detail--partie-a--observer">Partie A : Observer</h4>
 <ol>
 <li>Déployez deux Pods et notez leurs nœuds :</li>
 </ol>
@@ -889,7 +1017,7 @@ wait
 <ol start="5">
 <li>Provoquez une panne contrôlée : supprimez le Pod <code>server</code>, observez le temps de disparition de l'EndpointSlice et testez le Service si vous en créez un.</li>
 </ol>
-<h3 id="partie-b-multus">Partie B : Multus</h3>
+<h4 id="module-01--detail--partie-b--multus">Partie B : Multus</h4>
 <ol start="6">
 <li>Installez Multus sur un cluster de lab, puis créez une NAD <code>macvlan</code> sur un réseau de lab (vérifiez d'abord l'interface et le range disponibles ; ne réutilisez pas un réseau de production).</li>
 </ol>
@@ -915,7 +1043,7 @@ EOF
 </li>
 </ol>
 <p><strong>Ce que le TP démontre, et comment l'utiliser en audit ou incident</strong> :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Étape</th>
@@ -950,12 +1078,12 @@ EOF
 <td>Vérifier la séparation plan de données / plan de gestion ; tracer quel flux sort par quelle interface</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong>
 En entretien DevSecOps, la question est souvent : « comment prouvez-vous qu'un trafic traverse bien le chemin attendu et qu'il est cloisonné ? » La réponse ne se limite pas à <code>kubectl get pod</code>. Elle déroule : objet → namespace réseau → routes → captures côte à côte → flow logs / politiques → preuve horodatée conservée.</p>
 </blockquote>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-01--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] Vous avez identifié le CNI et son mode de datapath sans supposer.</li>
 <li>[ ] Vous avez montré IP, route, DNS et MTU du Pod.</li>
@@ -963,7 +1091,7 @@ En entretien DevSecOps, la question est souvent : « comment prouvez-vous qu'un 
 <li>[ ] Vous avez créé un Pod multi-interface et vérifié ses deux adresses.</li>
 <li>[ ] Vous avez expliqué le chemin d'un paquet entre deux nœuds.</li>
 </ul>
-<h2 id="19-quiz">1.9 Quiz</h2>
+<h3 id="module-01--detail--19-quiz">1.9 Quiz</h3>
 <ol>
 <li>Pourquoi une plage de Service CIDR ne doit-elle pas chevaucher le Pod CIDR ou le réseau de destination ?</li>
 <li>Que se passe-t-il si <code>net.ipv4.ip_forward=0</code> sur un nœud ?</li>
@@ -973,18 +1101,18 @@ En entretien DevSecOps, la question est souvent : « comment prouvez-vous qu'un 
 <li>Un Pod joint le Service mais le serveur ne répond pas ; quelles vérifications faites-vous dans l'ordre ?</li>
 <li>Vous devez accueillir 400 nœuds avec 40 Pods chacun ; quel découpage du Pod CIDR proposez-vous ? Justifiez.</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Le routage deviendrait ambigu : le nœud enverrait vers le Service des paquets destinés à une IP réelle (ou l'inverse), et les politiques NAT/sans NAT pourraient boucler.
-2. Les paquets entre deux interfaces du nœud ne sont pas routés : Pods sur des bridges ou nœuds différents ne communiquent pas, sauf si le trafic passe entièrement par un datapath qui n'utilise pas la pile de routage (eBPF native routing selon les cas) ou par encapsulation gérée au-delà.
-3. `ADD`, `DEL`, `CHECK`, `VERSION`. `DEL` doit être idempotente : supprimer un Pod déjà supprimé, une interface absente ou une IP déjà libérée ne doit pas échouer, et doit libérer l'IPAM.
-4. Non, sauf si la NAD est marquée comme réseau global ou si une NAD est créée/référencée dans le namespace du Pod ; Multus résout la référence par nom et namespace. En pratique, créez la NAD dans le même namespace ou utilisez un nom qualifié autorisé par la configuration Multus.
-5. macvlan crée des interfaces avec des MAC enfants sur la même carte parente ; l'hôte et le parent ne voient pas toujours les échanges internes. `ipvlan` (mode L3/L2) ou un bridge Linux avec veth évite cette limitation ; vérifiez toutefois le support du switch.
-6. EndpointSlice du Service et ports, règles kube-proxy/conntrack, écoute du serveur (`ss -lntp`), politique réseau, tables de routage et `tcpdump` des deux côtés.
-7. 400 nœuds × 40 Pods = 16 000 Pods : un /18 ne suffit pas dès qu'on aligne les blocs par nœud. Avec un /24 par nœud (256 adresses), il faut 400 blocs /24 : un /16 n'en contient que 256, donc prévoir au moins un /15 (512 blocs /24) ou, avec marge, un /14 (1 024 blocs /24). Avec un /26 par nœud (64 adresses, suffisant pour 40 Pods), il faut 400 blocs /26 : un /17 en contient 512, alors qu'un /18 n'en contient que 256. Choisir un Pod CIDR plus grand que /18 (par exemple /14 en /24 par nœud, ou /17 en /26 par nœud), vérifier le chevauchement et la compatibilité CNI.
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Service Networking, DNS et Gateway API →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le routage deviendrait ambigu : le nœud enverrait vers le Service des paquets destinés à une IP réelle (ou l'inverse), et les politiques NAT/sans NAT pourraient boucler.</li>
+<li>Les paquets entre deux interfaces du nœud ne sont pas routés : Pods sur des bridges ou nœuds différents ne communiquent pas, sauf si le trafic passe entièrement par un datapath qui n'utilise pas la pile de routage (eBPF native routing selon les cas) ou par encapsulation gérée au-delà.</li>
+<li><code>ADD</code>, <code>DEL</code>, <code>CHECK</code>, <code>VERSION</code>. <code>DEL</code> doit être idempotente : supprimer un Pod déjà supprimé, une interface absente ou une IP déjà libérée ne doit pas échouer, et doit libérer l'IPAM.</li>
+<li>Non, sauf si la NAD est marquée comme réseau global ou si une NAD est créée/référencée dans le namespace du Pod ; Multus résout la référence par nom et namespace. En pratique, créez la NAD dans le même namespace ou utilisez un nom qualifié autorisé par la configuration Multus.</li>
+<li>macvlan crée des interfaces avec des MAC enfants sur la même carte parente ; l'hôte et le parent ne voient pas toujours les échanges internes. <code>ipvlan</code> (mode L3/L2) ou un bridge Linux avec veth évite cette limitation ; vérifiez toutefois le support du switch.</li>
+<li>EndpointSlice du Service et ports, règles kube-proxy/conntrack, écoute du serveur (<code>ss -lntp</code>), politique réseau, tables de routage et <code>tcpdump</code> des deux côtés.</li>
+<li>400 nœuds × 40 Pods = 16 000 Pods : un /18 ne suffit pas dès qu'on aligne les blocs par nœud. Avec un /24 par nœud (256 adresses), il faut 400 blocs /24 : un /16 n'en contient que 256, donc prévoir au moins un /15 (512 blocs /24) ou, avec marge, un /14 (1 024 blocs /24). Avec un /26 par nœud (64 adresses, suffisant pour 40 Pods), il faut 400 blocs /26 : un /17 en contient 512, alors qu'un /18 n'en contient que 256. Choisir un Pod CIDR plus grand que /18 (par exemple /14 en /24 par nœud, ou /17 en /26 par nœud), vérifier le chevauchement et la compatibilité CNI.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Service Networking, DNS et Gateway API →</a></nav>
   </main>
   <p class="print-hint"><strong>Kubernetes Networking : préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -1,5 +1,27 @@
 # Examen final : Simulation CKS
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+1. Pourquoi `hostNetwork: true` doit-il être justifié dans un namespace `restricted` et quelles sont les conséquences réseau ?
+2. Quelle différence entre `ClusterRole` et `Role`, et pourquoi un `RoleBinding` peut-il quand même accorder un accès cluster-scoped ?
+3. Pourquoi `automountServiceAccountToken: false` est-il recommandé pour un Pod qui n'appelle pas l'API ?
+4. Que protège `EncryptionConfiguration` et que ne protège-t-il pas ?
+5. Pourquoi un Secret `immutable: true` peut-il être un contrôle de sécurité et une contrainte opérationnelle ?
+6. Pourquoi une NetworkPolicy `default-deny` casse-t-elle le DNS et comment le corriger ?
+7. Pourquoi `seccompProfile: RuntimeDefault` est-il préférable à `Unconfined` ?
+8. Quelles vérifications faites-vous avant de faire confiance à une image de registre public ?
+9. Pourquoi le journal d'audit ne remplace-t-il pas Falco ?
+10. Pourquoi faut-il vérifier les objets créés récemment (webhooks, rôles, DaemonSets) après une compromission ? Dans un cluster kubeadm ou kind :
+
+## Parcours du chapitre
+
+- Partie 1 : Questions courtes (20 points, 2 points chacune)
+- Partie 2 : Exercices pratiques (60 points)
+- Partie 3 : Cas d'incident (20 points, 10 points chacun)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 2 h · **Barème** : 100 points · **Seuil de réussite** : 67/100 · **Type** : pratique sur cluster.
 **Consignes** : travaillez dans un cluster de lab jetable. Pour chaque tâche, indiquez les commandes exécutées, les preuves (sorties) et les risques. Sauvegardez les manifestes avant de modifier un composant du plan de contrôle. Ne désactivez pas `kube-system` sans nécessité.
 
@@ -65,3 +87,4 @@ Contexte : vous avez ajouté les flags et volumes d'audit au manifeste statique 
 
 Le corrigé détaillé se trouve en **annexe E**, section « Examen blanc ».
 </details>
+<!-- DETAIL:FIN -->

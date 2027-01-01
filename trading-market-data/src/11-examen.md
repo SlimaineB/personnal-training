@@ -1,5 +1,23 @@
 # Examen final : Trading & Market Data Infrastructure
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Durée conseillée** : 2 h · **Sans documents** pour la partie 1, **avec documents et calculatrice** pour les parties 2 et 3. Les corrigés détaillés sont en **annexe E**. **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.
+
+## Parcours du chapitre
+
+- Partie 1 : Questions de compréhension (30 points)
+- Partie 2 : Analyse et calcul (30 points)
+- Partie 3 : Études de cas (40 points)
+- Grille d'évaluation
+- Barème détaillé : Partie 1 (30 points)
+- Barème détaillé : Partie 2 (30 points)
+- Barème détaillé : Partie 3 (40 points)
+- Indications de correction et gestion du temps
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée conseillée** : 2 h · **Sans documents** pour la partie 1, **avec documents et calculatrice** pour les parties 2 et 3. Les corrigés détaillés sont en **annexe E**.
 
 **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.
@@ -142,3 +160,4 @@ Chaque question vaut 3 points. La correction attend un mécanisme, une conséque
 ## Indications de correction et gestion du temps
 
 La note finale est sur 100 points, seuil suggéré 70/100. La durée conseillée reste de 2 h, sans changement de format. Répartition indicative : 25 minutes pour la partie 1, 35 minutes pour la partie 2, 50 minutes pour la partie 3, 10 minutes pour la relecture. En partie 1, une réponse de 3 à 6 lignes suffit : pénaliser la paraphrase sans mécanisme, pas la concision. En partie 2, exiger les unités et accepter les erreurs d'arrondi mineures si la méthode est correcte ; une erreur reportée dans un calcul ultérieur ne doit pas être pénalisée deux fois si la formule reste juste. En partie 3, valoriser les réponses qui hiérarchisent les actions, distinguent mitigation et cause racine, préservent les preuves et proposent une prévention testable. Retirer des points sur le critère sécurité si la réponse désactive le risk, le kill switch ou la réconciliation sans analyse de risque. Ne pas exiger un contenu hors programme ; en revanche, une réponse qui invente une mesure non reproductible ou un chiffre sans hypothèse ne peut pas obtenir la note maximale sur le critère mesure.
+<!-- DETAIL:FIN -->

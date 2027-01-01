@@ -1,5 +1,19 @@
 # Examen final : Mémoire Linux & cgroups
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Durée conseillée** : 1 h 30 · Parties 1 sans documents, parties 2 et 3 avec documents et accès à une machine de test si possible. Corrigés en **annexe E**. **Barème indicatif** : partie 1 : 30 pts ; partie 2 : 30 pts ; partie 3 : 40 pts. Seuil suggéré : 70/100. Répondez en 3 à 6 lignes, en justifiant.
+
+## Parcours du chapitre
+
+- Partie 1 : Questions de compréhension (30 points)
+- Partie 2 : Analyse et calcul (30 points)
+- Partie 3 : Études de cas (40 points)
+- Grille d'évaluation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée conseillée** : 1 h 30 · Parties 1 sans documents, parties 2 et 3 avec documents et accès à une machine de test si possible. Corrigés en **annexe E**. **Barème indicatif** : partie 1 : 30 pts ; partie 2 : 30 pts ; partie 3 : 40 pts. Seuil suggéré : 70/100.
 
 ## Partie 1 : Questions de compréhension (30 points)
@@ -77,3 +91,4 @@ Un service Python en conteneur a une limite de 1 Go et un working set RSS de 700
 | Communication | Confus | Structuré | Priorisé, actionnable, reproductible |
 
 > **Consigne** : toute réponse qui propose de supprimer le swap ou les limites sans mesure, ou qui considère que « supprimer le cache » règle la pression, ne peut pas obtenir la note maximale.
+<!-- DETAIL:FIN -->

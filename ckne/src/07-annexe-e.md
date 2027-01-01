@@ -1,5 +1,23 @@
 # Annexe E : Corrigés des TP et de l'examen blanc
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les corrigés donnent une démarche et des commandes représentatives. Les noms d'interfaces, de contrôleurs, de CRD et les sorties exactes varient selon votre cluster : l'important est la méthode, la preuve et la vérification. 1. Les Pods sont dans `tp1` :
+    - `kubectl get pods -o wide` donne l'IP et le nœud.
+    - Le CNI est identifié par les DaemonSets de `kube-system` (Calico, Cilium, Flannel, etc.) et par `/etc/cni/net.d/` sur le nœud.
+
+## Parcours du chapitre
+
+- E.1 Corrigé du TP 1 : Rayons X d'un Pod, CNI, Multus et capture
+- E.2 Corrigé du TP 2 : Publier une application, DNS et Gateway API
+- E.3 Corrigé du TP 3 : Egress, BGP et multi-cluster
+- E.4 Corrigé du TP 4 : Zéro confiance, TLS et identité
+- E.5 Corrigé du TP 5 : Incidents et postmortem
+- E.6 Corrigé de l'examen blanc
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les corrigés donnent une démarche et des commandes représentatives. Les noms d'interfaces, de contrôleurs, de CRD et les sorties exactes varient selon votre cluster : l'important est la méthode, la preuve et la vérification.
 
 ## E.1 Corrigé du TP 1 : Rayons X d'un Pod, CNI, Multus et capture
@@ -404,3 +422,4 @@ Changements : désactiver le buffering et augmenter les timeouts de lecture/écr
 - Adopter un équilibrage sensible à la charge/least-request et une affinité ou un routage conscient du cache
 - Augmenter les réplicas/limites selon le goulot.
 - Test A/B : même prompt, même backend, 20 à 50 requêtes, mesurer TTFB p50/p95 et débit de tokens avant/après, en contrôlant la charge.
+<!-- DETAIL:FIN -->

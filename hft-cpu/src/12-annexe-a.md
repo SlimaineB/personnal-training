@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition opérationnelle |
 |---|---|
 | **Acquire / Release** | Ordres mémoire C++ : `release` publie les écritures précédentes, `acquire` garantit que les écritures publiées sont visibles avant les accès suivants. |
@@ -65,3 +76,4 @@
 | **Uncore** | Partie du CPU hors cœurs (LLC, contrôleurs mémoire, interconnexions) ; sa fréquence influe aussi sur la latence. |
 | **Volatile** | Qualificatif C/C++ empêchant certaines optimisations d'accès, mais sans garantie d'atomicité ni de synchronisation inter-threads. |
 | **Warm-up** | Phase d'échauffement des caches, du TLB, du code et des files avant de mesurer ou de trader. |
+<!-- DETAIL:FIN -->

@@ -1,5 +1,27 @@
 # Annexe D : Aide-mémoire des commandes
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cet aide-mémoire regroupe les commandes employées dans les modules et les TP, avec les options utiles au diagnostic. Les sorties, les noms de champs et les options varient selon les versions : vérifiez le contexte, la version du noyau et les versions des outils avant de conclure. Sauf mention contraire, les commandes eBPF supposent `root` ou `sudo` dans un laboratoire dédié. **Lecture rapide** : `/sys/kernel/btf/vmlinux` absent bloque CO-RE, `fentry`/`fexit` et la sonde `modern_ebpf` ; `unprivileged_bpf_disabled=2` est le réglage durci attendu ; `lsm` doit contenir `bpf` pour BPF LSM ; `cgroup2fs` confirme cgroup v2.
+
+## Parcours du chapitre
+
+- D.1 Diagnostic du noyau, BTF et des capacités
+- D.2 `bpftool`
+- D.3 `bpftrace`
+- D.4 `kubectl`
+- D.5 Résolution PID / cgroup / conteneur / pod
+- D.6 Cilium et Hubble
+- D.7 Falco
+- D.8 Tetragon
+- D.9 Collecte de preuves
+- D.10 Vérification des événements
+- D.11 Dépannage eBPF, BTF et agents
+- D.12 Nettoyage et vérification de sortie
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cet aide-mémoire regroupe les commandes employées dans les modules et les TP, avec les options utiles au diagnostic. Les sorties, les noms de champs et les options varient selon les versions : vérifiez le contexte, la version du noyau et les versions des outils avant de conclure. Sauf mention contraire, les commandes eBPF supposent `root` ou `sudo` dans un laboratoire dédié.
 
 > **Règles de prudence**
@@ -467,3 +489,4 @@ kubectl get cnp -A 2>/dev/null || true
 ```
 
 **Pièges** : ne supprimez jamais un programme eBPF inconnu pour « nettoyer » ; vérifiez que les DaemonSets d'agents ne sont pas partagés avec un autre TP ; supprimez les politiques cluster-scoped avant de supprimer un cluster partagé ; conservez les preuves d'incident selon la rétention avant de supprimer le namespace ou le cluster ; vérifiez qu'aucun port-forward ni `hubble observe --follow` ne reste actif.
+<!-- DETAIL:FIN -->

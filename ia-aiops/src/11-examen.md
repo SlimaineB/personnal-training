@@ -1,5 +1,19 @@
 # Examen final : IA & AIOps
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Durée conseillée** : 2 h · Partie 1 sans documents ; parties 2 et 3 avec accès à une machine de test et à la documentation si possible. **Corrigés détaillés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du raisonnement, les preuves, les garde-fous et la capacité à préserver l'existant, pas la mémorisation de noms de modèles ou de prix. Répondez en 3 à 6 lignes par question, avec un mécanisme ou un exemple à l'appui.
+
+## Parcours du chapitre
+
+- Partie 1 : Questions de compréhension (30 points)
+- Partie 2 : Analyse et exercices pratiques (30 points)
+- Partie 3 : Études de cas (40 points)
+- Grille d'évaluation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée conseillée** : 2 h · Partie 1 sans documents ; parties 2 et 3 avec accès à une machine de test et à la documentation si possible. **Corrigés détaillés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du raisonnement, les preuves, les garde-fous et la capacité à préserver l'existant, pas la mémorisation de noms de modèles ou de prix.
 
 ## Partie 1 : Questions de compréhension (30 points)
@@ -108,3 +122,4 @@ Une banque veut déployer un assistant pour les équipes d'exploitation : il ré
 | Gouvernance | Dossier absent ou non daté | Registre des risques, propriétaires | Preuves auditables, décisions tracées, revue et retrait |
 
 > **Consigne** : toute réponse qui recommande de mettre des secrets dans le prompt, de désactiver les contrôles d'accès pour « tester », de laisser un agent redémarrer la production sans approbation, d'évaluer sur le jeu ayant servi au réglage ou de supprimer les journaux pour réduire les coûts ne peut pas obtenir la note maximale.
+<!-- DETAIL:FIN -->

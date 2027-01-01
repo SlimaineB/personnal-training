@@ -1,5 +1,47 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- [ ] Python cible et version minimale définis dans `pyproject.toml` (`requires-python`) et `.python-version`.
+- [ ] Projet initialisé avec `uv init --app` (application non empaquetée) ou `uv init --package`/`--lib` (paquet avec layout `src/`, `[build-system]` et `[project.scripts]` pour une CLI publiable).
+- [ ] `.gitignore` exclut `.venv/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `dist/`, `.env`.
+- [ ] `uv.lock` versionné ; les dépendances sont ajoutées avec `uv add` et `uv add --dev`, pas à la main.
+- [ ] `pyproject.toml` configure ruff, mypy/pyright, pytest et la couverture.
+- [ ] Entry point déclaré dans `[project.scripts]` et testé via `uv run <commande>`.
+- [ ] README avec installation, commandes, configuration, format d'entrée/sortie et procédure de rollback.
+- [ ] Tests minimaux et CI qui exécute `uv sync --locked`, lint, typage et tests.
+- [ ] Aucun secret, token ou fichier `.env` réel dans le dépôt.
+- [ ] `uv build` produit une wheel testée dans un environnement neuf. [project.scripts]
+orders = "orders.cli:main"
+
+## Parcours du chapitre
+
+- B.1 Nouveau projet Python
+- B.2 Modèle `pyproject.toml`
+- B.3 Modèle de README de projet
+- Rôle
+- Installation
+- Utilisation
+- Configuration
+- Format d'entrée
+- Sortie et codes de sortie
+- Exploitation
+- Développement
+- B.4 Revue de code
+- B.5 Sécurité et supply chain
+- B.6 Pipeline de données
+- B.7 Modèle de contrat de données
+- B.8 Modèle d'ADR
+- Contexte
+- Décision
+- Alternatives envisagées
+- Conséquences
+- B.9 Mise en production et rollback
+- B.10 Checklist CI
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Nouveau projet Python
 
 - [ ] Python cible et version minimale définis dans `pyproject.toml` (`requires-python`) et `.python-version`.
@@ -208,3 +250,4 @@ Négatives : conversion explicite entre les deux couches ; former les développe
 - [ ] Tests d'intégration séparés ou marqués, avec services éphémères si nécessaire.
 - [ ] Build (`uv build`) et installation de la wheel dans un environnement neuf.
 - [ ] Publication uniquement sur tag protégé ou environnement approuvé ; SBOM et artefacts conservés.
+<!-- DETAIL:FIN -->

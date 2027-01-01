@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : Service Networking, DNS et Gateway API | Kubernetes Networking : préparation CKNE</title>
-<meta name="description" content="Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Durée : 7 h · Objectif : maîtriser la publication…">
+<meta name="description" content="Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Le deuxième module répond à une question quotidienne …">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/ckne/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : Service Networking, DNS et Gateway API | Kubernetes Networking : préparation CKNE">
-<meta property="og:description" content="Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Durée : 7 h · Objectif : maîtriser la publication…">
+<meta property="og:description" content="Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Le deuxième module répond à une question quotidienne …">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/ckne/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : Service Networking, DNS et Gateway API | Kubernetes Networking : préparation CKNE">
-<meta name="twitter:description" content="Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Durée : 7 h · Objectif : maîtriser la publication…">
+<meta name="twitter:description" content="Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Le deuxième module répond à une question quotidienne …">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Service Networking, DNS et Gateway API", "description": "Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Durée : 7 h · Objectif : maîtriser la publication…", "url": "https://slimaineb.github.io/personnal-training/ckne/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ckne/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Kubernetes Networking : préparation CKNE", "url": "https://slimaineb.github.io/personnal-training/ckne/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : Service Networking, DNS et Gateway API", "description": "Module 2 : Service Networking, DNS et Gateway API (Kubernetes Networking : préparation CKNE) : Le deuxième module répond à une question quotidienne …", "url": "https://slimaineb.github.io/personnal-training/ckne/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ckne/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Kubernetes Networking : préparation CKNE", "url": "https://slimaineb.github.io/personnal-training/ckne/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Kubernetes Networking : préparation CKNE", "item": "https://slimaineb.github.io/personnal-training/ckne/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : Service Networking, DNS et Gateway API", "item": "https://slimaineb.github.io/personnal-training/ckne/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Kubernetes Networking &amp; CKNE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,151 +46,280 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#ce-que-dit-le-blueprint-officiel">Ce que dit le blueprint officiel</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Cœur réseau, CNI et IPAM</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
-<li><a href="module-01.html#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
-<li><a href="module-01.html#13-la-specification-cni">1.3 La spécification CNI</a></li>
-<li><a href="module-01.html#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
-<li><a href="module-01.html#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
-<li><a href="module-01.html#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
-<li><a href="module-01.html#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
-<li><a href="module-01.html#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 : Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
-<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : Service Networking, DNS et Gateway API</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
-<li><a href="#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
-<li><a href="#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
-<li><a href="#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
-<li><a href="#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
-<li><a href="#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 : Publier une application, DNS et Gateway API</a></li>
-<li><a href="#27-quiz">2.7 Quiz</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Gestion avancée du trafic</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
-<li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
-<li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
-<li><a href="module-03.html#34-multi-cluster-decouverte-et-equilibrage">3.4 Multi-cluster : découverte et équilibrage</a></li>
-<li><a href="module-03.html#35-tp-3-egress-controle-bgp-et-multi-cluster">3.5 TP 3 : Egress contrôlé, BGP et multi-cluster</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécurité réseau et politiques</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
-<li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
-<li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
-<li><a href="module-04.html#44-tls-pour-gateway-api">4.4 TLS pour Gateway API</a></li>
-<li><a href="module-04.html#45-identite-des-charges-spiffespire-et-mtls">4.5 Identité des charges : SPIFFE/SPIRE et mTLS</a></li>
-<li><a href="module-04.html#46-authentification-et-autorisation-au-niveau-pod">4.6 Authentification et autorisation au niveau Pod</a></li>
-<li><a href="module-04.html#47-tp-4-zero-confiance-tls-et-identite-de-charge">4.7 TP 4 : Zéro confiance, TLS et identité de charge</a></li>
-<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Observabilité réseau</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
-<li><a href="module-05.html#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
-<li><a href="module-05.html#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
-<li><a href="module-05.html#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
-<li><a href="module-05.html#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
-<li><a href="module-05.html#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 : Incidents réseau et postmortem</a></li>
-<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKNE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-30-points-3-points-chacune">Partie 1 : Questions courtes (30 points, 3 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-40-points">Partie 2 : Exercices pratiques (40 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-30-points-15-points-chacun">Partie 3 : Cas d&#x27;incident (30 points, 15 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-diagnostic-reseau">B.2 Checklist de diagnostic réseau</a></li>
-<li><a href="annexe-b.html#b3-modele-service-deployment-et-networkpolicy">B.3 Modèle : Service, Deployment et NetworkPolicy</a></li>
-<li><a href="annexe-b.html#b4-modele-gateway-api-avec-tls-et-redirection">B.4 Modèle : Gateway API avec TLS et redirection</a></li>
-<li><a href="annexe-b.html#b5-modele-pod-multi-interface">B.5 Modèle : Pod multi-interface</a></li>
-<li><a href="annexe-b.html#b6-modele-egress-gateway-cilium">B.6 Modèle : Egress gateway Cilium</a></li>
-<li><a href="annexe-b.html#b7-modele-promql-dalerte">B.7 Modèle : PromQL d&#x27;alerte</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-reseau">Kubernetes réseau</a></li>
-<li><a href="annexe-c.html#cni-et-projets">CNI et projets</a></li>
-<li><a href="annexe-c.html#gateway-api-et-exposition">Gateway API et exposition</a></li>
-<li><a href="annexe-c.html#multi-cluster">Multi-cluster</a></li>
-<li><a href="annexe-c.html#securite-et-identite">Sécurité et identité</a></li>
-<li><a href="annexe-c.html#observabilite">Observabilité</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-inspection">Contexte et inspection</a></li>
-<li><a href="annexe-d.html#namespace-reseau-et-nud">Namespace réseau et nœud</a></li>
-<li><a href="annexe-d.html#cni-ipam-et-bgp">CNI, IPAM et BGP</a></li>
-<li><a href="annexe-d.html#services-dns-et-regles">Services, DNS et règles</a></li>
-<li><a href="annexe-d.html#multus">Multus</a></li>
-<li><a href="annexe-d.html#gateway-api-et-tls">Gateway API et TLS</a></li>
-<li><a href="annexe-d.html#politiques">Politiques</a></li>
-<li><a href="annexe-d.html#capture-et-reseau">Capture et réseau</a></li>
-<li><a href="annexe-d.html#observabilite">Observabilité</a></li>
-<li><a href="annexe-d.html#promql-a-adapter">PromQL à adapter</a></li>
-<li><a href="annexe-d.html#securite-et-contexte-dexamen">Sécurité et contexte d&#x27;examen</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-corrige-du-tp-1-rayons-x-dun-pod-cni-multus-et-capture">E.1 Corrigé du TP 1 : Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-2-publier-une-application-dns-et-gateway-api">E.2 Corrigé du TP 2 : Publier une application, DNS et Gateway API</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-3-egress-bgp-et-multi-cluster">E.3 Corrigé du TP 3 : Egress, BGP et multi-cluster</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-4-zero-confiance-tls-et-identite">E.4 Corrigé du TP 4 : Zéro confiance, TLS et identité</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-5-incidents-et-postmortem">E.5 Corrigé du TP 5 : Incidents et postmortem</a></li>
-<li><a href="annexe-e.html#e6-corrige-de-lexamen-blanc">E.6 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : ckne</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Service Networking, DNS et Gateway API</span></p>
-<h1 id="module-2-service-networking-dns-et-gateway-api">Module 2 : Service Networking, DNS et Gateway API</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
-<li><a href="#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
-<li><a href="#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
-<li><a href="#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
-<li><a href="#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
-<li><a href="#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 : Publier une application, DNS et Gateway API</a></li>
-<li><a href="#27-quiz">2.7 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 7 h · <strong>Objectif</strong> : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : Service Networking, DNS et Gateway API</span></p>
+    <h1>Module 2 : Service Networking, DNS et Gateway API</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Le deuxième module répond à une question quotidienne : comment une application en joint une autre sans connaître l'adresse de ses Pods, et comment l'exposer à l'extérieur sans exposer chaque instance ? Trois briques se répondent : le Service pour l'adressage virtuel interne, CoreDNS pour la résolution des noms, et Gateway API pour l'exposition L4/L7.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un Service est une adresse virtuelle et un ensemble de règles, jamais un processus. Les EndpointSlices, avec leurs états <code>ready</code> et <code>serving</code>, sont la source de vérité des backends. Un <code>ping</code> sur une ClusterIP ne prouve rien : testez en TCP, par nom puis par IP de Pod. Le DNS souffre souvent de <code>ndots:5</code>, d'un <code>forward</code> cassé ou d'un Egress qui oublie UDP et TCP 53. Enfin, une Gateway ou une route peut être <code>Accepted</code> sans que le trafic passe : lisez <code>Programmed</code>, <code>ResolvedRefs</code>, les certificats, les SAN et testez avec le bon <code>Host</code> et le bon SNI.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-services-dns.svg" alt="Carte du chapitre : Module 2 : Service Networking, DNS et Gateway API" loading="lazy"><figcaption>Carte du chapitre : Module 2 : Service Networking, DNS et Gateway API</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Un Service est une adresse virtuelle, pas un serveur</strong></li>
+<li><strong>kube-proxy et les datapaths alternatifs</strong></li>
+<li><strong>DNS et CoreDNS</strong></li>
+<li><strong>Gateway API : exposer du L4 et du L7</strong></li>
+<li><strong>Diagnostic Service et DNS</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--un-service-est-une-adresse-virtuelle-pas-un-serveur">Un Service est une adresse virtuelle, pas un serveur</h3>
+<p>Un <strong>Service</strong> Kubernetes fournit une adresse IP stable, appelée <strong>ClusterIP</strong>, un nom DNS et un ensemble de règles qui traduisent cette adresse vers des backends prêts. Aucun processus n'écoute sur la ClusterIP : le datapath du nœud intercepte le paquet avant la décision de routage, choisit un backend et effectue un <strong>DNAT</strong> (réécriture de l'adresse et du port de destination). Le retour est réécrit grâce à conntrack. Le client ne voit donc jamais les IPs des Pods, mais il dépend entièrement du datapath de son nœud.</p>
+<p>Le tableau des types de Service structure la révision.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Portée</th>
+<th>Mécanisme</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ClusterIP</strong></td>
+<td>Interne au cluster</td>
+<td>Règles kube-proxy ou eBPF</td>
+<td>Communication entre applications</td>
+</tr>
+<tr>
+<td><strong>NodePort</strong></td>
+<td>Chaque nœud, port 30000-32767 par défaut</td>
+<td>Règles vers les backends</td>
+<td>Accès externe simple, laboratoire</td>
+</tr>
+<tr>
+<td><strong>LoadBalancer</strong></td>
+<td>Externe</td>
+<td>NodePort plus IP fournie par un contrôleur cloud ou MetalLB</td>
+<td>Production</td>
+</tr>
+<tr>
+<td><strong>ExternalName</strong></td>
+<td>Interne</td>
+<td>CNAME DNS, aucun routage</td>
+<td>Alias vers un FQDN externe</td>
+</tr>
+<tr>
+<td><strong>Headless</strong> (<code>clusterIP: None</code>)</td>
+<td>Interne</td>
+<td>DNS renvoie les IP des Pods</td>
+<td>StatefulSets, découverte d'instances</td>
+</tr>
+</tbody>
+</table>
+<p>Un Service <strong>sans selector</strong> ne possède pas d'EndpointSlice géré : on crée Manuellement des EndpointSlices pour joindre une base externe ou un service hors cluster. Un Service <strong>headless</strong> ne fait pas de DNAT : le client reçoit plusieurs IPs et choisit lui-même son backend. C'est la force des StatefulSets, qui ont besoin de noms stables comme <code>pod-0.web.demo.svc.cluster.local</code>, mais c'est aussi une limite : pas de retrait automatique côté datapath, et le cache DNS peut conserver quelques secondes une IP disparue après un scale-down.</p>
+<p>Le cœur du diagnostic se joue dans les <strong>EndpointSlices</strong>, listes de backends avec IP, port, zone, nœud et états <code>ready</code>, <code>serving</code>, <code>terminating</code>. Le controller observe les Pods sélectionnés par labels et écrit des tranches d'environ 100 endpoints. Un Pod dont la readiness probe échoue reste listé mais avec <code>ready: false</code>, et le datapath ne doit pas lui envoyer de nouveau trafic. Pendant une suppression, un Pod peut passer par <code>terminating: true</code> et <code>serving: true</code> puis <code>serving: false</code>, ce qui permet de drainer progressivement les connexions. Le champ <code>port</code> est le port appelé par le client ; <code>targetPort</code> est le port du conteneur, éventuellement nommé. Un <code>targetPort</code> erroné produit un Service parfaitement valide en apparence mais dont les connexions échouent au niveau TCP.</p>
+<p>Prenons un exemple chiffré : un Service <code>web</code> expose le port <code>80</code> mais <code>targetPort: 8080</code>. Le client appelle <code>web:80</code>, l'EndpointSlice contient pourtant <code>8080</code>. Si le conteneur écoute sur <code>80</code>, la connexion est refusée même si les Pods sont <code>Ready</code>. Inversement, un selector qui ne matche aucun Pod donne zéro endpoint, et le client reçoit souvent un refus ou un timeout sans message Kubernetes explicite. Vérifiez donc systématiquement <code>get svc</code>, <code>get endpointslices -l kubernetes.io/service-name=web</code> et un test <code>curl</code> direct vers un Pod.</p>
+<p>Deux champs méritent une attention particulière. <code>externalTrafficPolicy: Cluster</code> autorise un nœud d'entrée à router vers un Pod d'un autre nœud, avec un double saut et souvent un SNAT qui masque l'IP source du client. <code>externalTrafficPolicy: Local</code> n'envoie le trafic qu'aux Pods du nœud d'entrée : l'IP source est préservée, ce qui est précieux pour les logs et le filtrage, mais si aucun Pod local n'est prêt, le paquet est abandonné. De même, <code>sessionAffinity: ClientIP</code> colle les sessions à une IP, mais derrière un proxy tous les clients partagent la même IP et se retrouvent collés au même backend. <code>internalTrafficPolicy: Local</code> évite un saut inter-nœuds pour le trafic interne, au risque de déséquilibrer la charge.</p>
+<h3 id="module-02--kube-proxy-et-les-datapaths-alternatifs">kube-proxy et les datapaths alternatifs</h3>
+<p><strong>kube-proxy</strong> est l'agent historique qui programme les règles de load-balancing des Services sur chaque nœud. Cinq modes ou architectures se rencontrent : iptables, nftables, IPVS, eBPF intégré à un CNI comme Cilium, ou absence de kube-proxy au profit du CNI. Le mode se lit dans la ConfigMap <code>kube-proxy</code>, les arguments du DaemonSet ou la configuration du CNI. Ne supposez jamais que les chaînes <code>KUBE-SVC</code> existent : en eBPF, elles peuvent être absentes ou vides, et les outils de diagnostic sont ceux du CNI.</p>
+<p>En mode iptables, le parcours est une cascade de probabilités. Pour N backends, la première règle saute vers le premier <code>KUBE-SEP</code> avec une probabilité de <code>1/N</code>, la deuxième vers le suivant avec <code>1/(N-1)</code>, et la dernière est inconditionnelle. Ce tirage en cascade donne une répartition uniforme sans table de hachage, mais explique pourquoi l'ordre des endpoints change à chaque resynchronisation. La commande <code>iptables -t nat -L KUBE-SVC-xxxx -n -v</code> affiche les compteurs de paquets par branche. Si un compteur reste à zéro alors que le Service reçoit du trafic, soit le client n'atteint pas ce nœud, soit le datapath est ailleurs, soit la règle vient d'être recréée et les compteurs ont été remis à zéro.</p>
+<p>En mode <strong>IPVS</strong> (IP Virtual Server), une table de virtual servers vit dans le noyau et propose des algorithmes comme round-robin, least-connection ou source-hash. <code>ipvsadm -Ln</code> montre les services virtuels et leurs destinations, mais conntrack reste nécessaire pour suivre les flux. En mode <strong>eBPF</strong>, le load-balancing est programmé dans des maps du noyau, ce qui apporte des performances et de l'observabilité, mais impose de changer d'outils : <code>cilium service list</code> remplace souvent la lecture des chaînes iptables. Avec certains modes comme <strong>DSR</strong> (Direct Server Return), la réponse repart directement du backend sans repasser par le nœud d'entrée. Une capture naïve sur le nœud d'entrée semble alors asymétrique : vérifiez le mode avant de conclure à une panne.</p>
+<p>Le point commun de tous les modes est que les règles sont <strong>par nœud</strong>. Un Service n'est donc pas un point de passage unique, ce qui évite le point de singulier de défaillance mais rend le diagnostic local et dépendant du datapath. Deux nœuds peuvent diverger temporairement pendant une mise à jour d'EndpointSlice. Enfin, n'oubliez pas que kube-proxy recalcule ses règles à chaque changement : sur un cluster à milliers de Services, ce recalcul coûte du CPU et crée une fenêtre où les règles ne sont pas encore à jour.</p>
+<h3 id="module-02--dns-et-coredns">DNS et CoreDNS</h3>
+<p><strong>CoreDNS</strong> est le serveur DNS du cluster. Il tourne comme Deployment dans <code>kube-system</code> et est exposé par le Service <code>kube-dns</code>, dont la ClusterIP est souvent <code>10.96.0.10</code>. Le kubelet injecte dans chaque Pod un fichier <code>/etc/resolv.conf</code> du type suivant : <code>nameserver 10.96.0.10</code>, des suffixes <code>search demo.svc.cluster.local svc.cluster.local cluster.local</code>, et l'option <code>ndots:5</code>.</p>
+<p><code>ndots</code> est le nombre de points à partir duquel un nom est considéré comme absolu. Avec <code>ndots:5</code>, un nom court comme <code>web</code> est essayé successivement avec chaque suffixe de recherche avant d'être tenté en absolu. Un nom externe comme <code>api.exemple.com</code>, qui contient trois points, est lui aussi préfixé par tous les suffixes du cluster avant d'être envoyé à l'amont. Résultat : des <code>NXDOMAIN</code> normaux, des requêtes multipliées et une latence accrue à cache froid. Les parades sont de terminer un FQDN par un point, de réduire <code>ndots</code> via <code>dnsConfig</code> pour les Pods concernés, ou d'utiliser <code>stubDomains</code> et un <code>forward</code> ciblé. Attention : baisser <code>ndots</code> globalement change aussi la résolution des noms internes courts, qui peuvent alors partir en absolu trop tôt.</p>
+<p>Un exemple aide à voir le mécanisme. Un Pod du namespace <code>demo</code> exécute <code>curl http://web:8080</code>. Le résolveur compte zéro point et interroge successivement <code>web.demo.svc.cluster.local</code>, <code>web.svc.cluster.local</code>, <code>web.cluster.local</code>, puis <code>web.</code>. Chaque essai est une requête distincte, souvent en UDP. <code>dig web</code> montre les interrogations successives, <code>dig +short web</code> seulement le résultat. Pour un nom externe, CoreDNS transmet via son plugin <code>forward</code> aux résolveurs du nœud : si ceux-ci sont injoignables, le DNS interne fonctionne mais tous les noms externes échouent.</p>
+<p>Le <strong>Corefile</strong> décrit le comportement de CoreDNS par une chaîne de plugins. <code>kubernetes</code> répond pour les zones du cluster et peut exposer les IP de Pods. <code>forward</code> transmet le reste à l'amont. <code>cache 30</code> conserve les réponses trente secondes, ce qui réduit la charge mais peut masquer un changement pendant ce délai. <code>loop</code> détecte les boucles, <code>loadbalance</code> répartit les réponses, et <code>reload</code> recharge la configuration sans redémarrer. Un plugin inconnu ou une syntaxe invalide laisse CoreDNS en <code>CrashLoopBackOff</code>. Enfin, le Service <code>kube-dns</code> doit avoir des EndpointSlices prêts : un Service DNS sans endpoints produit des timeouts, pas des <code>NXDOMAIN</code>.</p>
+<p>Les enregistrements utiles sont variés : une ClusterIP pour un Service normal, plusieurs adresses pour un Service headless, un nom par Pod pour un StatefulSet, des enregistrements <code>SRV</code> pour un port nommé, et éventuellement des <code>PTR</code> pour la résolution inverse. Le diagnostic DNS se résume en quatre questions : le Pod a-t-il un <code>dnsPolicy</code> et un <code>resolv.conf</code> cohérents ? Le Service <code>kube-dns</code> a-t-il des endpoints prêts ? CoreDNS répond-il sur son ClusterIP depuis le Pod ? La requête sort-elle bien en UDP ou TCP 53 et la réponse revient-elle ? Une politique Egress qui oublie le port 53, surtout en UDP et TCP, est un classique après un <code>default-deny</code>. <code>dig +time=2 +tries=1</code> distingue une erreur DNS d'un timeout, et <code>dig +tcp</code> discrimine un blocage UDP d'une réponse tronquée.</p>
+<p><strong>NodeLocal DNSCache</strong> déploie un agent DNS par nœud, souvent sur <code>169.254.20.10</code>, et configure le kubelet pour que les Pods le joignent. Il réduit les connexions vers CoreDNS et stabilise la latence, mais devient un composant critique : si l'agent tombe et que <code>clusterDNS</code> pointe vers lui, les Pods du nœud perdent le DNS. Vérifiez aussi le <code>dnsPolicy</code> : <code>ClusterFirst</code> est le défaut, <code>Default</code> utilise le DNS du nœud, <code>ClusterFirstWithHostNet</code> est requis pour les Pods en <code>hostNetwork</code>, et <code>None</code> impose un <code>dnsConfig</code> explicite.</p>
+<h3 id="module-02--gateway-api--exposer-du-l4-et-du-l7">Gateway API : exposer du L4 et du L7</h3>
+<p>La <strong>Gateway API</strong> remplace progressivement Ingress en séparant les responsabilités. Le fournisseur d'infrastructure définit une <strong>GatewayClass</strong> qui désigne le contrôleur (Envoy Gateway, Cilium, NGINX, Traefik, etc.). L'opérateur de cluster crée une <strong>Gateway</strong> qui décrit les listeners, les ports, les protocoles, les certificats TLS et les namespaces autorisés. Le développeur applicatif crée des routes comme <strong>HTTPRoute</strong>, <strong>GRPCRoute</strong>, <strong>TCPRoute</strong>, <strong>UDPRoute</strong> ou <strong>TLSRoute</strong>, qui s'attachent au Gateway et décrivent le routage.</p>
+<p>Cette séparation est aussi un contrôle de sécurité : l'infrastructure possède le listener et les certificats, l'application ne possède que sa route. Les objets décrivent une intention ; les conditions de statut disent si le contrôleur les a acceptées et si le datapath est prêt. Pour un Gateway, lisez les listeners, l'adresse puis <code>Programmed</code>. Pour une HTTPRoute, vérifiez <code>Accepted</code>, <code>ResolvedRefs</code> et le parent. Un Gateway peut exister sans adresse ; une route peut être <code>Accepted</code> mais avoir <code>ResolvedRefs: False</code> si le Service backend est introuvable.</p>
+<p>Le couple Gateway/HTTPRoute se lit comme un contrat en plusieurs points. Le <code>gatewayClassName</code> doit désigner une GatewayClass existante et acceptée. Les listeners déclarent protocole et port, et <code>allowedRoutes</code> restreint les namespaces autorisés à y attacher des routes : sans cette restriction, un autre namespace pourrait détourner le listener. La route utilise <code>parentRefs</code> pour désigner son Gateway, éventuellement avec <code>sectionName</code> pour cibler un listener précis. <code>hostnames</code> filtre sur l'en-tête <code>Host</code> ou le SNI : un hôte mal orthographié donne généralement un <code>404</code>, pas une erreur d'attachement. <code>matches</code> décrit le chemin, les en-têtes ou la méthode, et <code>backendRefs</code> désigne le Service cible avec son port.</p>
+<p>Un <strong>ReferenceGrant</strong> est nécessaire quand une route d'un namespace veut viser un Service d'un autre namespace. Il se crée dans le namespace cible, celui du Service, et autorise explicitement un <code>from</code> précis : groupe, kind et namespace de la route. Un Grant qui autorise <code>HTTPRoute</code> depuis <code>app</code> ne couvre ni <code>GRPCRoute</code>, ni un autre namespace. En cas de refus, <code>describe httproute</code> indique souvent <code>RefNotPermitted</code> ou <code>NotAllowedByListeners</code>, ce qui distingue un problème de Grant d'un problème de listener.</p>
+<p>Les filtres permettent la redirection HTTP vers HTTPS, la réécriture d'URL, l'ajout ou la suppression d'en-têtes, et la répartition pondérée entre plusieurs backends pour un canary. Pour gRPC, <code>GRPCRoute</code> évite les astuces de chemin. Attention aux redirections : une route HTTP qui redirige tout vers HTTPS alors que le listener HTTPS n'a pas de route correspondante crée une boucle ou une erreur permanente. Le canary par poids ne garantit pas non plus la cohérence de session : un client qui change de backend entre deux requêtes peut voir des caches diverger.</p>
+<p>Enfin, distinguez trois familles d'erreurs : un <code>404</code> indique généralement qu'aucune route ne correspond à l'hôte ou au chemin ; un <code>503</code> indique souvent un listener correct mais aucun backend sain disponible ; une erreur TLS survient avant le routage HTTP, au niveau de la poignée de main. Le TLS du listener et le TLS vers le backend sont deux choses distinctes : terminer TLS au Gateway protège client vers Gateway, mais la connexion Gateway vers Pod peut rester en clair. Pour vérifier le certificat backend, il faut une <code>BackendTLSPolicy</code>, détaillée au module 4.</p>
+<h3 id="module-02--diagnostic-service-et-dns">Diagnostic Service et DNS</h3>
+<p>La méthode Service suit un ordre simple et évite les conclusions hâtives. D'abord la sélection : les labels des Pods correspondent-ils au selector, et les EndpointSlices contiennent-elles des backends prêts ? Ensuite les ports : <code>port</code>, <code>targetPort</code>, nom de port et socket réellement en écoute dans le Pod. Puis le datapath : kube-proxy présent, mode, règle pour la ClusterIP, compteurs. Vient la politique réseau : le flux client vers backend est-il autorisé dans les deux directions ? Enfin le DNS : si le nom échoue mais que l'IP du Service fonctionne, tout ce qui précède est probablement sain.</p>
+<p>Le test de référence suit la chaîne nom vers ClusterIP vers Pod. Si le Pod backend répond directement mais que la ClusterIP échoue, suspectez EndpointSlice, port ou datapath. Si la ClusterIP répond mais que le FQDN échoue, suspectez DNS, cache ou <code>resolv.conf</code>. Si le nom échoue et que l'IP du Pod échoue aussi, remontez au CNI, à la route ou à la politique. Exécutez toujours le test depuis un Pod représentatif du client, pas depuis votre poste : l'IP source, le DNS et les politiques ne sont pas les mêmes.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+<th>Interprétation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getent hosts web.demo.svc.cluster.local</code></td>
+<td>Échec</td>
+<td>DNS, <code>resolv.conf</code>, CoreDNS ou politique 53</td>
+</tr>
+<tr>
+<td><code>curl http://&lt;ClusterIP&gt;:80</code></td>
+<td>Échec, Pod OK</td>
+<td>EndpointSlice, port, kube-proxy/eBPF, politique</td>
+</tr>
+<tr>
+<td><code>curl http://&lt;PodIP&gt;:8080</code></td>
+<td>Échec</td>
+<td>Application, port d'écoute, CNI, route, politique</td>
+</tr>
+<tr>
+<td><code>dig @10.96.0.10 web...</code></td>
+<td>OK, nom FQDN KO</td>
+<td><code>resolv.conf</code>, <code>search</code>, <code>ndots</code>, cache</td>
+</tr>
+<tr>
+<td><code>dig +tcp</code> OK, UDP KO</td>
+<td>Échec</td>
+<td>Blocage UDP 53, réponse tronquée</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>déployer une application, diagnostiquer un Service, corriger le DNS et exposer via Gateway API.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.6 TP 2 : Publier une application, DNS et Gateway API</strong> — déployer une application, diagnostiquer un Service, corriger le DNS et exposer via Gateway API.</li>
+<li>Étapes : Partie A : Services et DNS · Partie B : Gateway API · Critères de réussite</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un Service clusterIP est-il considéré comme virtuel ? Que se passe-t-il si kube-proxy ne tourne pas et que le CNI ne fait pas d'eBPF ?</li>
+<li>Qu'est-ce qu'un EndpointSlice et quels champs indiquent qu'un backend est utilisable ?</li>
+<li>Expliquez l'effet de <code>ndots:5</code> sur une requête vers <code>api.exemple.com</code> et comment l'atténuer.</li>
+<li>Quelle différence entre <code>internalTrafficPolicy: Local</code> et <code>externalTrafficPolicy: Local</code> ?</li>
+<li>Pourquoi un Service headless est-il nécessaire pour un StatefulSet ?</li>
+<li>Un <code>HTTPRoute</code> est <code>Accepted: True</code> mais le trafic renvoie une 503. Que vérifiez-vous ?</li>
+<li>Quel est le rôle d'un <code>ReferenceGrant</code> et dans quel namespace est-il créé ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Aucune interface ne porte le ClusterIP ; les paquets sont interceptés et DNATés par les règles d'un nœud (kube-proxy ou CNI). Sans règles ni eBPF, le nœud ne sait pas router le ClusterIP et les connexions échouent (souvent timeout ou ICMP unreachable).</li>
+<li>Un objet discovery.k8s.io/v1 qui regroupe des endpoints (IP, port, node, zone) pour un Service. Un backend sain est <code>ready: true</code> ; <code>serving</code>/<code>terminating</code> précisent l'état pendant l'arrêt.</li>
+<li>Le résolveur essaie d'abord chaque suffixe de recherche pour un nom qui contient moins de cinq points, générant des requêtes inutiles avant le nom absolu. Atténuation : utiliser un FQDN avec point final, configurer <code>ndots:2</code>, ou un stub domain/forward ciblé.</li>
+<li><code>internalTrafficPolicy</code> s'applique au trafic Pod→Service et privilégie les Pods du nœud du client ; <code>externalTrafficPolicy</code> s'applique au trafic externe entrant sur un nœud NodePort/LoadBalancer et décide s'il peut être envoyé à un Pod d'un autre nœud.</li>
+<li>Le Service headless ne fournit pas d'IP virtuelle et publie les A/AAAA des Pods, permettant des noms stables et la découverte individuelle des instances.</li>
+<li><code>ResolvedRefs</code>, existence du Service et de ses endpoints, bons ports, politique réseau, TLS/backend protocol, et statut du contrôleur Gateway.</li>
+<li>Il autorise une ressource (par exemple un HTTPRoute d'un namespace) à référencer une ressource (Service) d'un autre namespace. Il est créé dans le namespace de la ressource cible.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 7 h · <strong>Objectif</strong> : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
 <strong>Prérequis</strong> : module 1, notions de TCP/UDP, TLS, HTTP.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut déjà maîtriser</strong> : TCP et UDP (handshake, ports, retransmissions), DNS (requête/réponse, TTL, types A/AAAA/SRV/CNAME, résolveur et suffixes de recherche), HTTP (méthode, hôte, chemin, en-tête <code>Host</code>), TLS (SNI, certificat, SAN) et le modèle Pod/Service de base de Kubernetes.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -289,16 +419,16 @@
 <td>En passthrough, pas de routage par chemin ni de filtre HTTP</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : le Service est un standard téléphonique : le client compose un numéro stable (<code>10.96.0.10</code>), l'annuaire (<code>EndpointSlice</code>) liste les postes disponibles, et le standard (<code>kube-proxy</code>/CNI) transfère l'appel à un poste prêt. Le DNS est l'annuaire qui donne le numéro du standard ; la Gateway API est la réception qui lit le nom du destinataire et la demande (chemin, en-tête) avant d'orienter.</p>
 <p><strong>Lien avec le diagnostic</strong> : testez toujours dans l'ordre nom → ClusterIP → Pod backend. Un échec au nom seul pointe DNS/cache ; un échec à la ClusterIP alors que le Pod répond pointe EndpointSlice/port/datapath ; un échec au Pod seul pointe CNI/route/politique. Les sections suivantes donnent les commandes de chaque étape.</p>
 </blockquote>
 <p>Un <strong>Service</strong> Kubernetes n'est pas un serveur : c'est une adresse IP virtuelle stable et un ensemble de règles qui traduisent cette adresse vers des backends (Pods). Aucun processus n'écoute sur la ClusterIP ; le datapath du nœud (iptables, nftables, IPVS ou eBPF selon kube-proxy/CNI) intercepte le paquet, choisit un endpoint prêt et effectue un DNAT, tandis que <strong>conntrack</strong> mémorise la traduction pour réécrire la réponse. Le client ne connaît donc jamais les IPs des Pods, mais il dépend du datapath de son nœud : des règles désynchronisées peuvent produire des comportements différents pour le même Service.</p>
 <p>Les <strong>EndpointSlices</strong> sont la source de vérité des backends : elles portent les IPs, ports, zones et états (<code>ready</code>, <code>serving</code>, <code>terminating</code>). Un Service sélectionne des Pods par labels ; un <code>targetPort</code> erroné ou une readiness qui échoue retire le backend du trafic, même si le Service existe. Un Service <strong>headless</strong> (<code>clusterIP: None</code>) ne fait pas de DNAT : le DNS renvoie directement les IPs des Pods, ce qui convient aux StatefulSets et aux clients qui veulent choisir leurs instances, mais reporte la logique de retrait et de cache DNS côté client.</p>
 <p>Le <strong>DNS</strong> est le point d'entrée habituel : CoreDNS résout les noms de Services et de Pods, avec des règles de <code>ndots</code>, de recherche et de cache qui expliquent beaucoup de lenteurs ou d'échecs. Au-dessus, la <strong>Gateway API</strong> (Gateway, HTTPRoute, etc.) gère l'exposition L4/L7, le TLS, le routage par en-tête ou chemin et les timeouts. Il faut distinguer le plan de contrôle (objets et contrôleurs) du plan de données (règles réellement installées) : un objet <code>Accepted</code> ne garantit pas que le trafic passe. Le module fournit une méthode de diagnostic du nom jusqu'au paquet.</p>
-<h2 id="21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</h2>
+<h3 id="module-02--detail--21-service--une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</h3>
 <p>Un Service Kubernetes ne crée pas de processus : il fournit une <strong>adresse IP virtuelle stable</strong> (ClusterIP), un nom DNS et un ensemble de règles de traduction/équilibrage vers des backends (Pods). Quatre types :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Type</th>
@@ -333,9 +463,9 @@
 <td>Alias vers FQDN externe</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Un Service <strong>sans selector</strong> n'a pas d'EndpointSlice géré : on crée manuellement des EndpointSlices (ou endpoints via CRD) pour joindre des services externes, des bases de données ou des backends hors cluster.</p>
-<h3 id="flux-dun-paquet-vers-un-service">Flux d'un paquet vers un Service</h3>
+<h4 id="module-02--detail--flux-dun-paquet-vers-un-service">Flux d'un paquet vers un Service</h4>
 <pre><code class="language-text">Pod client → DNS (CoreDNS) → ClusterIP 10.96.0.10
    → iptables/nftables/eBPF (kube-proxy ou CNI)
    → sélection aléatoire / hash d'un backend prêt
@@ -345,7 +475,7 @@
 </code></pre>
 <p>Les règles sont <strong>par nœud</strong>. Un Service n'est donc pas un point de passage unique, ce qui évite le SPOF mais rend le diagnostic local au nœud et dépendant du datapath.</p>
 <p>Le mot « virtuel » signifie qu'aucune interface, aucun processus et aucun serveur n'écoute sur l'adresse ClusterIP. Quand un Pod client envoie un paquet à <code>10.96.0.10:80</code>, le noyau du nœud ne trouve aucune route locale vers cette adresse : avant toute décision de routage, le point d'accrochage du datapath (chaîne <code>PREROUTING</code> en iptables/nftables, ou programme eBPF) reconnaît l'adresse et exécute un DNAT vers l'IP et le port d'un Pod backend sain. La table de routage route alors le paquet vers ce Pod, localement ou via le CNI, et conntrack conserve la traduction pour réécrire la réponse dans l'autre sens. C'est pour cela qu'un <code>ping</code> vers une ClusterIP ne donne rien d'utile : le Service n'est pas une machine, et ICMP n'est pas traduit comme TCP/UDP. C'est aussi pour cela qu'un pod qui appelle sa propre IP de Service peut nécessiter <code>hairpinMode</code> ou un traitement spécifique selon le CNI : le paquet sort, est DNATé vers un backend, parfois le Pod lui-même, et le retour doit être cohérent. Le client n'a donc jamais besoin de connaître les IPs des Pods, mais il dépend entièrement du datapath du nœud où il s'exécute : deux nœuds avec des règles désynchronisées peuvent produire un comportement différent pour le même Service.</p>
-<h3 id="selector-ports-et-endpointslices">Selector, ports et EndpointSlices</h3>
+<h4 id="module-02--detail--selector-ports-et-endpointslices">Selector, ports et EndpointSlices</h4>
 <pre><code class="language-yaml">apiVersion: v1
 kind: Service
 metadata:
@@ -388,11 +518,11 @@ kubectl -n demo get pod -l app=web --show-labels
 <p><strong>Piège</strong>
 Des EndpointSlices existantes ne garantissent pas que le Service fonctionne : elles peuvent être <code>not ready</code>, pointer sur un mauvais port, ou être bloquées par une NetworkPolicy. Vérifiez les deux extrémités avec <code>curl</code> depuis un Pod et <code>kubectl exec</code> vers le Pod backend.</p>
 </blockquote>
-<h3 id="service-headless-et-statefulset">Service headless et StatefulSet</h3>
+<h4 id="module-02--detail--service-headless-et-statefulset">Service headless et StatefulSet</h4>
 <p><code>clusterIP: None</code> crée un Service <strong>headless</strong> : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (<code>web-0.web.demo.svc.cluster.local</code> pour le Pod 0 du StatefulSet <code>web</code> dans le namespace <code>demo</code>). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez <code>publishNotReadyAddresses</code> si vous voulez joindre les Pods non prêts.</p>
 <p>Un client qui résout un Service headless reçoit plusieurs adresses et choisit lui-même un backend, souvent en essayant la première puis en basculant ; il n'y a pas de DNAT ni de répartition par kube-proxy. C'est à la fois la force (le client voit les instances, peut cibler une réplique précise ou implémenter sa propre logique) et la limite (pas de retrait automatique côté datapath, comportement dépendant du client et du cache DNS). Pour un StatefulSet, le Service headless donne un nom par Pod (<code>pod-0</code>, <code>pod-1</code>), ce qui permet aux membres d'un cluster applicatif de se découvrir individuellement ; le Service headless global permet, lui, d'obtenir la liste des réplicas. Le TTL DNS et la mise en cache comptent : après un scale-down, un client peut encore résoudre une IP disparue pendant quelques secondes.</p>
-<h3 id="externaltrafficpolicy-sessionaffinity-topology"><code>externalTrafficPolicy</code>, <code>sessionAffinity</code>, <code>topology</code></h3>
-<div class="table-wrap"><table>
+<h4 id="module-02--detail--externaltrafficpolicy-sessionaffinity-topology"><code>externalTrafficPolicy</code>, <code>sessionAffinity</code>, <code>topology</code></h4>
+<table>
 <thead>
 <tr>
 <th>Champ</th>
@@ -422,11 +552,11 @@ Des EndpointSlices existantes ne garantissent pas que le Service fonctionne : el
 <td>Déséquilibre possible si les Pods sont inégalement répartis</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><code>externalTrafficPolicy: Local</code> mérite un schéma mental précis : un paquet arrive sur le nœud par NodePort ou par l'IP LoadBalancer, est DNATé vers un backend. En mode <code>Cluster</code>, si le backend choisi est sur un autre nœud, le paquet est encapsulé ou routé, et le nœud d'entrée doit souvent SNATer pour que le retour revienne par lui ; le serveur voit alors l'IP du nœud, pas celle du client. En mode <code>Local</code>, seuls les Pods du nœud d'entrée sont candidats ; si aucun n'est prêt, le paquet est abandonné, mais l'IP source du client est préservée, ce qui est indispensable pour les logs, le rate-limiting ou certaines applications. Le compromis est donc entre disponibilité (répartir sur tous les nœuds) et fidélité de l'IP source. De la même manière, <code>internalTrafficPolicy: Local</code> évite un saut inter-nœuds pour le trafic interne mais peut diriger tout le trafic d'un nœud vers un seul Pod local, d'où un déséquilibre si les réplicas ne sont pas répartis. Ces champs se combinent avec la topologie des nœuds : vérifiez toujours où sont réellement les Pods avant de les activer.</p>
-<h2 id="22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</h2>
-<h3 id="modes-de-kube-proxy">Modes de kube-proxy</h3>
-<div class="table-wrap"><table>
+<h3 id="module-02--detail--22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</h3>
+<h4 id="module-02--detail--modes-de-kube-proxy">Modes de kube-proxy</h4>
+<table>
 <thead>
 <tr>
 <th>Mode</th>
@@ -467,7 +597,7 @@ Des EndpointSlices existantes ne garantissent pas que le Service fonctionne : el
 <td>Diagnostic différent, vérifier la compatibilité</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le choix se voit dans la ConfigMap <code>kube-proxy</code>, les arguments du DaemonSet, ou l'absence de kube-proxy avec <code>cilium-config: kube-proxy-replacement: true</code> (selon version).</p>
 <pre><code class="language-bash">kubectl -n kube-system get cm kube-proxy -o yaml | grep -E 'mode:|scheduler:|strictARP'
 kubectl -n kube-system get ds kube-proxy -o yaml | grep -A3 -- '--proxy-mode'
@@ -476,7 +606,7 @@ sudo ipvsadm -Ln 2&gt;/dev/null | head -30
 sudo nft list chain ip nat KUBE-SERVICES 2&gt;/dev/null | head -30
 kubectl -n kube-system exec ds/cilium -- cilium service list 2&gt;/dev/null | head
 </code></pre>
-<h3 id="lire-les-regles-iptables-sans-se-noyer">Lire les règles iptables sans se noyer</h3>
+<h4 id="module-02--detail--lire-les-règles-iptables-sans-se-noyer">Lire les règles iptables sans se noyer</h4>
 <pre><code class="language-bash">SVC_IP=$(kubectl -n demo get svc web -o jsonpath='{.spec.clusterIP}')
 sudo iptables-save -t nat | grep -n &quot;$SVC_IP&quot;
 # Exemple de chaîne KUBE-SVC-xxxx : elle renvoie vers des KUBE-SEP-xxxx
@@ -493,9 +623,9 @@ sudo iptables -t nat -L KUBE-SVC-xxxx -n -v
 Tester un Service avec <code>ping &lt;ClusterIP&gt;</code> ne prouve rien : ICMP n'est pas DNATé comme TCP/UDP, et la ClusterIP n'est pas une interface. Utilisez <code>curl</code>/<code>nc</code> sur le bon port, et comparez avec l'IP d'un Pod backend pour savoir si le problème est le Service ou le backend.</p>
 </blockquote>
 <p>La lecture d'une chaîne <code>KUBE-SVC-xxxx</code> suit toujours le même motif : pour N backends, la première règle saute vers le premier <code>KUBE-SEP</code> avec une probabilité de <code>1/N</code>, la deuxième vers le suivant avec <code>1/(N-1)</code>, et la dernière est un saut inconditionnel. Ce tirage en cascade donne une répartition uniforme sans table de hachage ; il explique pourquoi l'ordre des endpoints change à chaque resynchronisation et pourquoi une capture peut montrer des flux répartis différemment après un redémarrage de kube-proxy. En mode iptables, kube-proxy recalcule l'ensemble des chaînes à chaque changement de Service ou d'EndpointSlice : sur un cluster avec des milliers de Services, ce recalcul coûte du CPU et crée une fenêtre où les règles ne sont pas encore à jour. La commande <code>iptables -t nat -L KUBE-SVC-xxxx -n -v</code> affiche les compteurs <code>pkts</code>/<code>bytes</code> par branche : si une branche reste à zéro alors que le Service reçoit du trafic, la règle n'est jamais atteinte ou le backend n'est pas sélectionné. Attention au sens : les compteurs sont remis à zéro au redémarrage ou à la réécriture des chaînes, donc ne concluez pas d'un compteur nul ancien sans vérifier l'activité récente. En mode IPVS, <code>ipvsadm -Ln</code> montre les virtual servers et leurs destinations avec les poids et l'algorithme ; la logique est dans le noyau, mais conntrack reste nécessaire pour les flux. En mode eBPF, ces chaînes peuvent être absentes ou vides : ne cherchez pas <code>KUBE-SVC</code> et utilisez les commandes du CNI (<code>cilium service list</code>, cartes BPF) à la place.</p>
-<h3 id="kube-proxy-sans-regles-et-dsr">kube-proxy « sans règles » et DSR</h3>
+<h4 id="module-02--detail--kube-proxy--sans-règles--et-dsr">kube-proxy « sans règles » et DSR</h4>
 <p>Avec eBPF et certains modes (DSR, Maglev), le retour peut ne pas passer par le nœud d'entrée et l'IP source peut être conservée. Les captures naïves sur le nœud d'entrée peuvent donc montrer un trafic asymétrique. En examen, vérifiez le mode du CNI et ne concluez pas à une panne à partir d'une seule capture.</p>
-<h2 id="23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</h2>
+<h3 id="module-02--detail--23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</h3>
 <p>CoreDNS tourne comme Deployment dans <code>kube-system</code>, exposé par un Service <code>kube-dns</code> (ClusterIP, souvent <code>10.96.0.10</code>). Le <code>kubelet</code> injecte dans chaque Pod <code>/etc/resolv.conf</code> :</p>
 <pre><code class="language-text">nameserver 10.96.0.10
 search demo.svc.cluster.local svc.cluster.local cluster.local
@@ -503,8 +633,8 @@ options ndots:5
 </code></pre>
 <p>Ainsi <code>web</code> devient <code>web.demo.svc.cluster.local</code>, <code>web.demo</code> est essayé, etc. <code>ndots:5</code> signifie que tout nom avec moins de cinq points est d'abord essayé avec chaque suffixe de recherche, puis en absolu : un FQDN externe comme <code>api.exemple.com</code> (3 points) génère des requêtes <code>api.exemple.com.demo.svc.cluster.local</code>, etc., avant la requête correcte. C'est une source fréquente de latence et de charge.</p>
 <p>Déroulons une requête <code>curl http://web:8080</code> depuis un Pod du namespace <code>demo</code>. Le résolveur lit <code>/etc/resolv.conf</code>, compte les points du nom <code>web</code> (zéro, donc moins de cinq) et interroge successivement <code>web.demo.svc.cluster.local</code>, <code>web.svc.cluster.local</code>, <code>web.cluster.local</code>, puis <code>web.</code> si aucun résultat n'est trouvé. Chaque essai est une requête DNS distincte, souvent en UDP ; les premiers peuvent retourner <code>NXDOMAIN</code> et le dernier aboutir, ou le client peut s'arrêter dès qu'une réponse positive arrive. Avec <code>dig web</code>, la trace montre les interrogations successives ; avec <code>getent hosts web</code>, on voit seulement le résultat final. Pour un nom externe comme <code>api.exemple.com</code>, le résolveur fait la même chose avec les suffixes du cluster avant d'envoyer le nom absolu vers le <code>forward</code> de CoreDNS : d'où des <code>NXDOMAIN</code> normaux dans les métriques et une latence accrue si le cache est froid. Les parades sont connues : utiliser un point final (<code>api.exemple.com.</code>), réduire <code>ndots</code> via <code>dnsConfig</code> pour les Pods concernés, ou configurer un <code>stubDomains</code>/<code>forward</code> ciblé. Attention toutefois : baisser <code>ndots</code> globalement change la résolution des noms courts internes, qui peuvent alors partir en absolu avant d'essayer les suffixes du cluster. Mesurez avec <code>dig</code> et les logs CoreDNS plutôt que de modifier <code>ndots</code> à l'aveugle.</p>
-<h3 id="types-denregistrements">Types d'enregistrements</h3>
-<div class="table-wrap"><table>
+<h4 id="module-02--detail--types-denregistrements">Types d'enregistrements</h4>
+<table>
 <thead>
 <tr>
 <th>Nom</th>
@@ -544,8 +674,8 @@ options ndots:5
 <td>Résolution inverse (si activée)</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="coredns-configuration-et-plugins">CoreDNS : configuration et plugins</h3>
+</table>
+<h4 id="module-02--detail--coredns--configuration-et-plugins">CoreDNS : configuration et plugins</h4>
 <pre><code class="language-bash">kubectl -n kube-system get cm coredns -o yaml
 kubectl -n kube-system get pods -l k8s-app=kube-dns -o wide
 kubectl -n kube-system logs deploy/coredns --tail=100
@@ -581,7 +711,7 @@ kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -
 kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
   nslookup kubernetes.default.svc.cluster.local
 </code></pre>
-<h3 id="nodelocal-dnscache-et-resolution-des-nuds">NodeLocal DNSCache et résolution des nœuds</h3>
+<h4 id="module-02--detail--nodelocal-dnscache-et-résolution-des-nœuds">NodeLocal DNSCache et résolution des nœuds</h4>
 <p>NodeLocal DNSCache déploie un agent DNS par nœud (DaemonSet, IP link-local <code>169.254.20.10</code> ou une IP dédiée) et configure le kubelet pour que les Pods l'utilisent. Avantages : moins de connexions UDP vers CoreDNS, cache local, latence réduite, résilience. Vérifiez <code>clusterDNS</code> du kubelet et la présence éventuelle d'un <code>dnsConfig</code>/<code>dnsPolicy</code> au niveau du Pod.</p>
 <pre><code class="language-bash">kubectl -n kube-system get ds node-local-dns
 kubectl -n kube-system get cm node-local-dns -o yaml | head -40
@@ -589,7 +719,7 @@ kubectl get pod web -o jsonpath='{.spec.dnsPolicy} {.spec.dnsConfig}{&quot;\n&qu
 </code></pre>
 <p><code>dnsPolicy: ClusterFirst</code> (défaut) utilise le DNS cluster avec les search paths ; <code>Default</code> utilise le DNS du nœud ; <code>ClusterFirstWithHostNet</code> est requis pour les Pods <code>hostNetwork</code> ; <code>None</code> exige <code>dnsConfig</code> explicite.</p>
 <p>NodeLocal DNSCache résout plusieurs problèmes à la fois : il déplace le cache et la première requête sur le nœud, réduit le nombre de connexions UDP vers les Pods CoreDNS et stabilise la latence. Le DaemonSet écoute sur une IP locale du nœud (<code>169.254.20.10</code>), et kubelet configure <code>clusterDNS</code> pour que les Pods l'utilisent ; l'agent transmet les requêtes internes au DNS du cluster et les requêtes externes à l'amont. Vérifiez que l'agent est prêt sur chaque nœud et que <code>/etc/resolv.conf</code> du Pod pointe bien vers cette IP ; si <code>clusterDNS</code> n'a pas été modifié, les Pods continuent d'aller directement à CoreDNS et le cache n'est jamais utilisé. En cas de panne de l'agent, les Pods du nœud peuvent perdre tout le DNS : surveillez ses redémarrages comme un composant critique, pas comme un simple cache.</p>
-<h3 id="diagnostic-dns-en-quatre-questions">Diagnostic DNS en quatre questions</h3>
+<h4 id="module-02--detail--diagnostic-dns-en-quatre-questions">Diagnostic DNS en quatre questions</h4>
 <ol>
 <li>Le Pod a-t-il un <code>dnsPolicy</code>/<code>dnsConfig</code> correct et <code>/etc/resolv.conf</code> cohérent ?</li>
 <li>Le Service <code>kube-dns</code> a-t-il des EndpointSlices prêts ?</li>
@@ -611,7 +741,7 @@ sudo tcpdump -ni any 'udp port 53 or tcp port 53' -c 20
 <p><strong>En production / hedge fund</strong>
 Une panne DNS peut ressembler à une panne réseau ou applicative et toucher simultanément tous les services (résolution des contreparties, des API de marché, des dépôts d'artefacts). Documentez un runbook DNS distinct (résoudre par IP, vérifier CoreDNS et NodeLocal, basculer <code>ndots</code>), surveillez la latence p99 DNS et les <code>SERVFAIL</code>/<code>NXDOMAIN</code> anormaux, et séparez les résolveurs internes et externes pour que la compromission d'un domaine externe ne pollue pas les noms internes (<code>ndots</code> et <code>search</code> sont aussi une surface de sécurité : un nom court peut être résolu par un domaine externe si la recherche échoue).</p>
 </blockquote>
-<h2 id="24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</h2>
+<h3 id="module-02--detail--24-gateway-api--exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</h3>
 <p>Gateway API remplace progressivement Ingress avec des rôles séparés et des ressources extensibles. Trois acteurs :</p>
 <ul>
 <li><strong>Auteur d'infrastructure</strong> : <code>GatewayClass</code> (qui contrôle : Envoy Gateway, Cilium, NGINX, Traefik, etc.).</li>
@@ -619,14 +749,14 @@ Une panne DNS peut ressembler à une panne réseau ou applicative et toucher sim
 <li><strong>Développeur d'application</strong> : <code>HTTPRoute</code>, <code>GRPCRoute</code>, <code>TCPRoute</code>, <code>UDPRoute</code>, <code>TLSRoute</code> (règles de routage et filtres).</li>
 </ul>
 <p>Cette séparation est la vraie différence avec Ingress : le Gateway est un objet partagé qui appartient à l'infrastructure, et les routes sont des objets applicatifs qui s'y attachent. Le contrôleur de Gateway (Envoy Gateway, Cilium, NGINX, Traefik…) surveille ces objets et programme son dataplane. Concrètement, il choisit un pod/Service pour le Gateway, écrit les listeners dans sa configuration, puis pour chaque HTTPRoute valide il ajoute les règles de routage. Les objets Kubernetes ne font pas le trafic : ce sont les <code>status</code> et les conditions qui disent si le contrôleur a accepté la ressource et si le datapath est prêt. Un <code>Gateway</code> peut exister sans adresse si le service d'infrastructure n'a pas encore été créé, et une <code>HTTPRoute</code> peut être <code>Accepted</code> par un listener tout en ayant <code>ResolvedRefs: False</code> à cause d'un backend introuvable. Lisez toujours les conditions dans l'ordre : le Gateway d'abord (listener accepté, adresse), puis la route (attachée au bon parent, références résolues), puis le backend (Service, endpoints, port).</p>
-<h3 id="verifier-le-controleur-et-les-crd">Vérifier le contrôleur et les CRD</h3>
+<h4 id="module-02--detail--vérifier-le-contrôleur-et-les-crd">Vérifier le contrôleur et les CRD</h4>
 <pre><code class="language-bash">kubectl get gatewayclasses
 kubectl get crd | grep -E 'gateway.networking.k8s.io'
 kubectl get pods -A | grep -Ei 'envoy|gateway|nginx|traefik|cilium'
 kubectl explain gateway.spec --recursive | head -80
 </code></pre>
 <p>Les versions des CRD et des champs varient (v1, v1beta1, v1alpha2 selon les ressources et les versions). En examen, lisez les <code>apiVersion</code> installées dans le cluster ; ne recopiez pas un exemple trouvé en ligne sans l'adapter.</p>
-<h3 id="gateway-et-httproute">Gateway et HTTPRoute</h3>
+<h4 id="module-02--detail--gateway-et-httproute">Gateway et HTTPRoute</h4>
 <pre><code class="language-yaml">apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -680,7 +810,7 @@ kubectl get svc -n demo | grep -i web-gw
 « Un objet Gateway <code>Accepted</code> ne garantit pas que le trafic passe : il faut vérifier <code>Programmed</code> côté contrôleur, <code>Accepted</code>/<code>ResolvedRefs</code> côté route, puis un test HTTP réel avec le bon en-tête <code>Host</code> et le bon SNI. La Gateway API sépare l'infrastructure (Gateway) des routes applicatives (HTTPRoute) pour appliquer le moindre privilège : l'équipe infra possède le listener et le certificat, l'équipe applicative ne possède que sa route. »</p>
 </blockquote>
 <p>Le parcours d'une requête HTTP montre l'ordre des vérifications. Le client se connecte à l'adresse du Gateway (un Service de type LoadBalancer ou NodePort), le proxy écoute sur le port du listener, choisit un listener en fonction du port et du SNI ou de l'en-tête <code>Host</code>, puis cherche une HTTPRoute attachée à ce parent dont l'hôte et le chemin correspondent. Si plusieurs routes correspondent, la plus spécifique l'emporte ; si aucune ne correspond, le proxy renvoie généralement 404. Ensuite il applique les filtres (redirection, réécriture, en-têtes), sélectionne un backendRef et répartit selon <code>weight</code>, puis ouvre une connexion vers l'IP du Pod backend via le Service (donc via le DNS/ClusterIP ou une résolution directe selon le contrôleur). Un 503 signifie souvent que le listener a accepté la route mais qu'aucun backend sain n'est disponible, ou que le Service n'a pas d'endpoint ; un 404 indique plutôt qu'aucune route ne correspond à l'hôte ou au chemin ; une erreur TLS se situe avant le routage HTTP. Distinguer ces trois familles d'erreurs évite de modifier la mauvaise ressource.</p>
-<h3 id="namespaces-et-referencegrant">Namespaces et ReferenceGrant</h3>
+<h4 id="module-02--detail--namespaces-et-referencegrant">Namespaces et ReferenceGrant</h4>
 <p>Par défaut, une route ne peut référencer que des backends de son namespace. Pour qu'une route du namespace <code>app</code> pointe vers un Service du namespace <code>backend</code>, créez un <code>ReferenceGrant</code> dans le <strong>namespace cible</strong> (celui du Service) :</p>
 <pre><code class="language-yaml">apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant
@@ -698,7 +828,7 @@ spec:
 </code></pre>
 <p>Le <code>Gateway</code> peut aussi autoriser les routes d'autres namespaces via <code>listeners[].allowedRoutes.namespaces.from: All</code> ou <code>Selector</code>. Sans autorisation, la route reste <code>Accepted: False</code> avec une raison <code>NotAllowedByListeners</code> ou <code>RefNotPermitted</code>.</p>
 <p>Cette règle répond à un besoin de sécurité concret : sans elle, un namespace applicatif pourrait créer une route qui capture le trafic d'un autre namespace ou qui pointe vers un Service auquel il n'a pas accès, simplement en le référençant. Le <code>ReferenceGrant</code> est donc asymétrique : il est créé dans le namespace qui expose la ressource cible (le propriétaire du Service décide), et il autorise un <code>from</code> précis (le groupe, le kind et le namespace de la route). Un <code>ReferenceGrant</code> qui autorise <code>HTTPRoute</code> depuis <code>app</code> ne couvre ni <code>GRPCRoute</code>, ni un autre namespace ; il faut l'écrire explicitement. Vérifiez aussi que le Gateway autorise les routes de ce namespace via <code>allowedRoutes</code> : les deux contrôles sont indépendants et doivent être satisfaits. En cas de refus, <code>describe httproute</code> affiche la raison exacte (<code>RefNotPermitted</code>, <code>NotAllowedByListeners</code>, <code>InvalidBackendRef</code>), ce qui indique s'il faut corriger le Grant ou le listener.</p>
-<h3 id="tls-redirection-et-filtres">TLS, redirection et filtres</h3>
+<h4 id="module-02--detail--tls-redirection-et-filtres">TLS, redirection et filtres</h4>
 <p>Pour HTTPS, le contrôleur a besoin d'un certificat, typiquement un Secret TLS dans le namespace du Gateway (ou un mécanisme de certificat automatique comme cert-manager). Un Gateway peut terminer TLS puis rediriger HTTP vers HTTPS via un second listener et un filtre <code>RequestRedirect</code> sur une route HTTP.</p>
 <pre><code class="language-yaml"># Extrait HTTPRoute : redirection globale
 rules:
@@ -710,7 +840,7 @@ rules:
 </code></pre>
 <p>Les filtres <code>RequestHeaderModifier</code>, <code>ResponseHeaderModifier</code>, <code>URLRewrite</code>, <code>RequestMirror</code> (selon version) modifient le trafic ; les matches peuvent porter sur path, headers, query params, méthode. Les poids <code>weight</code> dans <code>backendRefs</code> répartissent un pourcentage vers plusieurs Services (utile pour un canary). Pour gRPC, <code>GRPCRoute</code> remplace les astuces de path. Pour les protocoles non HTTP, <code>TCPRoute</code>/<code>UDPRoute</code>/<code>TLSRoute</code> existent selon les CRD et le support du contrôleur ; ils ne sont pas portables partout.</p>
 <p>Deux points pratiques reviennent à l'examen. D'abord, le TLS du listener et le TLS vers le backend sont deux choses distinctes : terminer TLS au Gateway protège client→Gateway, mais la connexion Gateway→Pod peut être en clair ; pour la chiffrer et vérifier l'identité du backend, il faut <code>BackendTLSPolicy</code> et un certificat valide côté Pod (module 4). Ensuite, le canary par <code>weight</code> ne garantit pas la cohérence de session : si un même client change de backend entre deux requêtes, les caches et les états applicatifs peuvent diverger ; pour un flux à état, combinez poids et affinité ou envoyez un en-tête de routage. Les filtres de redirection doivent être testés sur les deux listeners : un HTTPRoute qui redirige tout vers HTTPS alors que le listener HTTPS n'a pas de route correspondante crée une boucle ou une 404 permanente. Enfin, les <code>parentRefs</code> peuvent inclure un <code>sectionName</code> pour n'attacher la route qu'à un listener précis ; sans cela, une route peut s'attacher à tous les listeners du Gateway dont l'hôte correspond, ce qui surprend quand un Gateway sert plusieurs sites.</p>
-<h3 id="bonnes-pratiques-gateway-api">Bonnes pratiques Gateway API</h3>
+<h4 id="module-02--detail--bonnes-pratiques-gateway-api">Bonnes pratiques Gateway API</h4>
 <ul>
 <li>Un <code>Gateway</code> par périmètre de sécurité (interne/externe, TLS distinct), pas un Gateway géant fourre-tout.</li>
 <li>Certificats dans le namespace du Gateway ; les routes n'ont pas à manipuler les clés.</li>
@@ -719,8 +849,8 @@ rules:
 <li>Attention aux redirections infinies : un HTTPRoute qui redirige <code>/</code> vers HTTPS et un listener HTTPS qui n'a pas de route valide donne une boucle ou une page d'erreur.</li>
 <li>L'IP externe du Gateway peut être dans le <code>status.addresses</code> ou nécessiter un LoadBalancer/MetalLB/NodePort selon l'environnement.</li>
 </ul>
-<h2 id="25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</h2>
-<h3 id="service">Service</h3>
+<h3 id="module-02--detail--25-méthode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</h3>
+<h4 id="module-02--detail--service">Service</h4>
 <ol>
 <li><strong>Sélection</strong> : <code>kubectl get pod -l &lt;selector&gt; --show-labels</code> et EndpointSlices. Zéro endpoint = mauvais selector/labels ou Pods non prêts.</li>
 <li><strong>Ports</strong> : <code>port</code>/<code>targetPort</code>, nom de port, container qui écoute réellement (<code>ss -lntp</code> dans le Pod).</li>
@@ -735,7 +865,7 @@ kubectl -n demo get pod -l app=web -o custom-columns=NAME:.metadata.name,IP:.sta
 kubectl -n demo exec client -- getent hosts web.demo.svc.cluster.local
 kubectl -n demo exec client -- curl -v --max-time 3 http://web.demo.svc.cluster.local
 </code></pre>
-<h3 id="dns">DNS</h3>
+<h4 id="module-02--detail--dns">DNS</h4>
 <ol>
 <li><code>/etc/resolv.conf</code> du Pod : nameserver, search, options, <code>ndots</code>.</li>
 <li><code>kube-dns</code> a des endpoints et CoreDNS est prêt.</li>
@@ -748,10 +878,10 @@ kubectl -n demo exec client -- curl -v --max-time 3 http://web.demo.svc.cluster.
 <p><strong>À l'examen</strong>
 Si un Service ne répond pas, testez l'IP du Pod backend avant le Service. Cela sépare en un test la couche Pod/CNI/politique de la couche Service/DNS. Si le Pod répond et le Service non : EndpointSlice, port, règles, politique. Si le nom échoue et l'IP fonctionne : DNS.</p>
 </blockquote>
-<h2 id="26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 : Publier une application, DNS et Gateway API</h2>
+<h3 id="module-02--detail--26-tp-2--publier-une-application-dns-et-gateway-api">2.6 TP 2 : Publier une application, DNS et Gateway API</h3>
 <p><strong>Objectif</strong> : déployer une application, diagnostiquer un Service, corriger le DNS et exposer via Gateway API.
 <strong>Durée</strong> : 1 h 30. <strong>Cluster</strong> : lab 2 nœuds avec un contrôleur Gateway API disponible (sinon installez-en un dans le lab ou limitez-vous à la partie A).</p>
-<h3 id="partie-a-services-et-dns">Partie A : Services et DNS</h3>
+<h4 id="module-02--detail--partie-a--services-et-dns">Partie A : Services et DNS</h4>
 <ol>
 <li>Déployez :</li>
 </ol>
@@ -791,7 +921,7 @@ kubectl -n tp2 get ingress
 <pre><code class="language-bash">kubectl -n kube-system get cm coredns -o yaml | grep -A20 Corefile
 kubectl -n kube-system logs deploy/coredns --tail=30
 </code></pre>
-<h3 id="partie-b-gateway-api">Partie B : Gateway API</h3>
+<h4 id="module-02--detail--partie-b--gateway-api">Partie B : Gateway API</h4>
 <ol start="8">
 <li>
 <p>Créez un Gateway et une HTTPRoute vers le Service <code>web</code> comme dans la partie théorique. Utilisez la <code>gatewayClassName</code> réellement installée.</p>
@@ -814,7 +944,7 @@ curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
 <p>Supprimez le namespace du TP et vérifiez que rien d'essentiel n'a été laissé dans <code>kube-system</code>.</p>
 </li>
 </ol>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-02--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] Vous savez expliquer le chemin DNS → ClusterIP → EndpointSlice → Pod.</li>
 <li>[ ] Vous avez reproduit et corrigé un Service sans endpoints et un mauvais <code>targetPort</code>.</li>
@@ -822,7 +952,7 @@ curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
 <li>[ ] Vous avez créé un Gateway et une HTTPRoute, lu leurs conditions et corrigé une référence invalide.</li>
 <li>[ ] Vous avez compris l'effet d'une NetworkPolicy sur la chaîne DNS et Service.</li>
 </ul>
-<h2 id="27-quiz">2.7 Quiz</h2>
+<h3 id="module-02--detail--27-quiz">2.7 Quiz</h3>
 <ol>
 <li>Pourquoi un Service clusterIP est-il considéré comme virtuel ? Que se passe-t-il si kube-proxy ne tourne pas et que le CNI ne fait pas d'eBPF ?</li>
 <li>Qu'est-ce qu'un EndpointSlice et quels champs indiquent qu'un backend est utilisable ?</li>
@@ -832,18 +962,18 @@ curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
 <li>Un <code>HTTPRoute</code> est <code>Accepted: True</code> mais le trafic renvoie une 503. Que vérifiez-vous ?</li>
 <li>Quel est le rôle d'un <code>ReferenceGrant</code> et dans quel namespace est-il créé ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Aucune interface ne porte le ClusterIP ; les paquets sont interceptés et DNATés par les règles d'un nœud (kube-proxy ou CNI). Sans règles ni eBPF, le nœud ne sait pas router le ClusterIP et les connexions échouent (souvent timeout ou ICMP unreachable).
-2. Un objet discovery.k8s.io/v1 qui regroupe des endpoints (IP, port, node, zone) pour un Service. Un backend sain est `ready: true` ; `serving`/`terminating` précisent l'état pendant l'arrêt.
-3. Le résolveur essaie d'abord chaque suffixe de recherche pour un nom qui contient moins de cinq points, générant des requêtes inutiles avant le nom absolu. Atténuation : utiliser un FQDN avec point final, configurer `ndots:2`, ou un stub domain/forward ciblé.
-4. `internalTrafficPolicy` s'applique au trafic Pod→Service et privilégie les Pods du nœud du client ; `externalTrafficPolicy` s'applique au trafic externe entrant sur un nœud NodePort/LoadBalancer et décide s'il peut être envoyé à un Pod d'un autre nœud.
-5. Le Service headless ne fournit pas d'IP virtuelle et publie les A/AAAA des Pods, permettant des noms stables et la découverte individuelle des instances.
-6. `ResolvedRefs`, existence du Service et de ses endpoints, bons ports, politique réseau, TLS/backend protocol, et statut du contrôleur Gateway.
-7. Il autorise une ressource (par exemple un HTTPRoute d'un namespace) à référencer une ressource (Service) d'un autre namespace. Il est créé dans le namespace de la ressource cible.
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Cœur réseau, CNI et IPAM</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Gestion avancée du trafic →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Aucune interface ne porte le ClusterIP ; les paquets sont interceptés et DNATés par les règles d'un nœud (kube-proxy ou CNI). Sans règles ni eBPF, le nœud ne sait pas router le ClusterIP et les connexions échouent (souvent timeout ou ICMP unreachable).</li>
+<li>Un objet discovery.k8s.io/v1 qui regroupe des endpoints (IP, port, node, zone) pour un Service. Un backend sain est <code>ready: true</code> ; <code>serving</code>/<code>terminating</code> précisent l'état pendant l'arrêt.</li>
+<li>Le résolveur essaie d'abord chaque suffixe de recherche pour un nom qui contient moins de cinq points, générant des requêtes inutiles avant le nom absolu. Atténuation : utiliser un FQDN avec point final, configurer <code>ndots:2</code>, ou un stub domain/forward ciblé.</li>
+<li><code>internalTrafficPolicy</code> s'applique au trafic Pod→Service et privilégie les Pods du nœud du client ; <code>externalTrafficPolicy</code> s'applique au trafic externe entrant sur un nœud NodePort/LoadBalancer et décide s'il peut être envoyé à un Pod d'un autre nœud.</li>
+<li>Le Service headless ne fournit pas d'IP virtuelle et publie les A/AAAA des Pods, permettant des noms stables et la découverte individuelle des instances.</li>
+<li><code>ResolvedRefs</code>, existence du Service et de ses endpoints, bons ports, politique réseau, TLS/backend protocol, et statut du contrôleur Gateway.</li>
+<li>Il autorise une ressource (par exemple un HTTPRoute d'un namespace) à référencer une ressource (Service) d'un autre namespace. Il est créé dans le namespace de la ressource cible.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Cœur réseau, CNI et IPAM</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Gestion avancée du trafic →</a></nav>
   </main>
   <p class="print-hint"><strong>Kubernetes Networking : préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

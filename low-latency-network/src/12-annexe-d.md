@@ -1,5 +1,29 @@
 # Annexe D : Aide-mémoire commandes et code
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+import math def percentile(values: list[float], q: float) -> float:
+    ordered = sorted(values)
+    index = math.ceil(q / 100 * len(ordered)) - 1
+    return ordered[max(0, index)]
+
+## Parcours du chapitre
+
+- D.1 Inventaire réseau
+- D.2 Diagnostic et performance
+- D.3 Horloge et PTP
+- D.4 Calculs utiles en Python
+- D.5 Réglages à vérifier avant de changer
+- D.6 Squelette d'un audit reproductible
+- D.7 Cœurs, IRQ, NUMA et ordonnancement
+- D.8 Capture bornée et diagnostic approfondi
+- D.9 Vérifier le durcissement et l'isolation
+- D.10 Calculs complémentaires
+- D.11 Tuning Linux réseau : lire, régler, vérifier
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Inventaire réseau
 
 ```bash
@@ -333,3 +357,4 @@ Ce tableau est un **spectre**, pas un classement : plus on descend, plus on gagn
 - **Ignorer NUMA et SMT** : une IRQ ou un buffer sur le mauvais nœud, ou un thread sur le sibling SMT d'un cœur chargé, annule le gain d'un réglage.
 - **Modifier `default_qdisc` sans vérifier le qdisc actif** : la valeur ne s'applique qu'aux nouveaux devices ; contrôlez avec `tc qdisc show` et remplacez à chaud si nécessaire.
 - **Croire qu'un bypass résout tout** : il déplace le coût vers l'application, l'isolation, l'observabilité et le cycle de vie des pilotes. Il se justifie par un budget chiffré, pas par un benchmark isolé.
+<!-- DETAIL:FIN -->

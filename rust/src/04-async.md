@@ -1,5 +1,142 @@
 # Module 4 : Async, runtimes et I/O
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+L'asynchrone permet de faire attendre des milliers de tâches sans consacrer un thread à chacune. En Rust, cela repose sur une séparation nette : le langage fournit les `Future` et `async`/`.await`, mais un **runtime** (Tokio, async-std, smol) fournit l'exécuteur, le réacteur d'I/O et les timers. Comprendre cette frontière évite les blocages d'exécuteur et les serveurs qui s'effondrent sous la charge.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Un `Future` est une machine à états paresseuse : sans runtime et sans `poll`, rien ne se passe.
+> - Ne bloquez jamais un worker async : `spawn_blocking`, timers et opérations non bloquantes.
+> - Annulation = `drop` coopératif : rendez les effets de bord idempotents et testez les timeouts.
+> - Bornez tout : messages, files, connexions, concurrence et échéances.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Async, runtimes et I/O](assets/parcours/04-async.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Future, poll et waker**
+- **Tokio : utilisation**
+- **Annulation, timeouts et budgets**
+- **Backpressure, limites et serveur robuste**
+- **Pièges transversaux et TP**
+
+## 4. Le mécanisme réel
+
+### Future, poll et waker
+
+**Définitions.** Un `Future` est une valeur **paresseuse** qui représente un calcul non terminé ; elle n'avance que lorsqu'on appelle `poll`. `poll` retourne `Poll::Ready(valeur)` quand c'est fini, ou `Poll::Pending` quand il faut attendre. Un **waker** est le mécanisme par lequel une ressource (socket, timer, canal) prévient le runtime qu'un futur en attente peut être repollé. Un **runtime** est l'exécuteur qui poll les tâches prêtes, fournit le réacteur d'I/O, les timers et un pool de threads bloquants. `async fn` est compilé en **machine à états** ; chaque `.await` est un point de suspension où la tâche rend la main. `Pin` garantit qu'un futur auto-référent ne bouge plus en mémoire ; `Unpin` indique qu'un type peut être déplacé sans casser ses références internes, ce qui est le cas de la plupart des types ordinaires.
+
+**Analogie.** Un `Future` est une **recette en plusieurs étapes** posée sur un comptoir. Le runtime est le cuisinier qui lit une étape (`poll`) ; si un ingrédient manque (`Pending`), il pose un minuteur (le waker) et passe à une autre recette au lieu de rester planté devant le four. Un serveur qui appelle une fonction bloquante dans une tâche async est un cuisinier qui s'endort devant le four : tout le comptoir attend.
+
+**Pourquoi `Pin`.** Un `async fn` peut contenir des références vers ses propres variables locales ; la machine à états est donc **auto-référente**. Si on la déplaçait après avoir pris ces références, celles-ci deviendraient invalides. `Pin<&mut T>` promet que la valeur ne bougera plus jusqu'à sa destruction. En pratique, on manipule rarement `Pin` directement : les macros `async` et les runtimes s'en chargent, sauf dans les cas avancés (futurs manuels, FFI).
+
+**Taille et récursion.** La taille d'un futur est la somme de ses états et des valeurs vivantes à travers les `.await`. Une fonction `async` récursive doit passer par `Box::pin` pour donner une taille connue, sinon le compilateur signale un futur de taille infinie. Un futur énorme dans une boucle ou un `Vec` peut aussi coûter cher : découpez les grosses fonctions async en sous-fonctions.
+
+**Pièges.** Créer un futur sans jamais `.await` ni le passer à `spawn` ne fait rien : c'est la paresse. Un `async fn` n'est pas un thread ; il ne consomme du temps CPU que lorsqu'il est pollé. Enfin, un futur ne doit pas être pollé après avoir renvoyé `Ready` (contrat de l'API), ce que les runtimes respectent.
+
+### Tokio : utilisation
+
+`#[tokio::main]` transforme une fonction `main` async en construction de runtime et exécution de la tâche principale. Les runtimes offrent plusieurs saveurs : mono-thread (`current_thread`) pour les tests ou les charges simples, multi-thread pour le parallélisme. Une **tâche** (`tokio::spawn`) est une unité indépendante confiée au runtime ; elle exige `Send + 'static` et retourne un `JoinHandle`, qu'il faut awaited (ou surveillé) pour récupérer le résultat et les paniques.
+
+**Définitions.** `join!` attend plusieurs futurs sur la même tâche et renvoie tous leurs résultats ; `try_join!` s'arrête à la première erreur. `JoinSet` supervise un ensemble borné de tâches et récupère leurs résultats ou paniques au fur et à mesure ; c'est le bon outil quand le nombre de tâches grandit dynamiquement. `spawn_blocking` déporte une opération bloquante vers un pool de threads dédié. Les timers (`tokio::time::sleep`, `timeout`) sont des futurs et ne bloquent pas le worker.
+
+**Analogie.** Le runtime est un **standard téléphonique** : les appels prêts sont traités par un opérateur ; un appel en attente est mis en attente avec un rappel (waker). `spawn_blocking` envoie les appels qui nécessitent un déplacement physique à une équipe dédiée, pour que les opérateurs du standard ne quittent pas leur poste.
+
+**Règles d'or.** Ne bloquez jamais un worker async : pas de `std::fs` lourd, pas de `.wait()`, pas de boucle CPU de plusieurs centaines de millisecondes, pas de mutex `std` tenu à travers un `.await`. Utilisez les équivalents Tokio (`tokio::fs`, `tokio::net`), `spawn_blocking` pour le CPU ou les bibliothèques bloquantes, et un `tokio::sync::Mutex` si un verrou doit réellement être tenu pendant une suspension (garder un `std::sync::Mutex` à travers un `.await` est refusé par le compilateur car le garde n'est pas `Send`). Les limites de concurrence s'obtiennent avec un `Semaphore`.
+
+**Exemple chiffré.** Un serveur à 1 000 requêtes/s où chaque requête fait un `sleep` de 50 ms ne nécessite qu'environ 50 requêtes simultanées en vol (`L = λ × W` = 1 000 × 0,05). Un seul worker peut suffire si le travail est surtout de l'attente ; en revanche, 50 ms de calcul CPU par requête imposeraient 50 cœurs ou une réduction du débit. Le dimensionnement se fait avec Little, pas au hasard.
+
+**Pièges.** `tokio::spawn` sur une tâche qui panique ne fait pas tomber le runtime, mais l'erreur n'apparaît que si le `JoinHandle` est inspecté ; les tâches détachées peuvent donc échouer en silence. `select!` sans `biased` choisit de façon aléatoire parmi les branches prêtes, ce qui est souvent souhaitable pour l'équité, mais pas pour la reproductibilité. Évitez d'abriter un `RefCell` ou un `Rc` dans une tâche multidimensionnelle : préférez `Arc` et les types `Send`.
+
+### Annulation, timeouts et budgets
+
+En Rust, annuler un futur revient à le **drop** : `tokio::time::timeout`, `select!` ou l'abandon d'un `JoinHandle` détruisent le futur et libèrent ses ressources par `Drop`. C'est une **annulation coopérative** : le code n'est pas interrompu à n'importe quelle instruction, il est simplement abandonné à un point de suspension, ce qui laisse les opérations partielles possibles. Toute action non atomique (écriture réseau, commit, incrément) doit donc être **idempotente** ou nettoyée.
+
+**Analogie.** Annuler, c'est retirer une commande du comptoir : si le cuisinier a déjà commencé à couper les légumes, il faut soit jeter proprement, soit pouvoir reprendre la recette. Un timeout n'est pas une garantie que l'opération distante s'est arrêtée ; le serveur d'en face peut avoir traité la requête. Les API de paiement le savent bien : une requête annulée côté client peut avoir réussi côté serveur, d'où les clés d'idempotence.
+
+**Budgets.** Un **budget de temps** est une échéance globale propagée à travers les appels : au lieu d'un timeout de 30 s par étape (qui laisse 3 minutes à une requête), on fixe une échéance de bout en bout (par exemple 1 s) et chaque étape reçoit le temps restant. Tokio fournit `timeout`, `timeout_at` ; on peut aussi calculer `Instant::now() + Duration`. Un budget court protège les ressources et la latence, mais un budget trop court transforme des charges normales en erreurs : mesurez la distribution des latences (p50, p95, p99), pas seulement la moyenne.
+
+**Timeout et `select!`.** `select!` attend le premier des futurs ; pensez à l'équité et à l'annulation : les branches non retenues sont droppées. Si une branche a des effets de bord, assurez-vous qu'ils sont sans conséquence. Un `JoinHandle` abandonné continue de tourner (la tâche n'est pas annulée par le drop du handle, sauf si `abort()` est appelé) ; c'est une source classique de travail « fantôme ».
+
+**Pièges.** Ne mettez pas un timeout uniquement côté client en espérant limiter le serveur : le serveur doit aussi borner ses traitements. Ne confondez pas annulation et rollback ; si une transaction doit être annulée, gérez-le explicitement (garde scopée, compensation, journal). Testez les chemins d'annulation : un test qui ne vérifie que le succès ne verra jamais les états partiels.
+
+### Backpressure, limites et serveur robuste
+
+Un serveur robuste se fixe des bornes à chaque étage : taille de message, nombre de connexions, requêtes en vol, taille de file, durée de traitement. Ces limites transforment une surcharge incontrôlée en refus explicite ou en ralentissement, ce qui est préférable à un épuisement mémoire. Les canaux bornés appliquent la backpressure en amont ; un `Semaphore` limite la concurrence des opérations coûteuses ; un `timeout` borne l'attente ; le **load shedding** rejette tôt quand le système est saturé (par exemple HTTP 503 avec `Retry-After`).
+
+**Analogie.** La salle d'embarquement d'un aéroport a un nombre de places limité : au-delà, on fait attendre en amont ou on refuse, plutôt que d'empiler les passagers sur la piste. Un serveur qui accepte tout sans limite est un aéroport qui laisse entrer tout le monde jusqu'à l'effondrement des portiques.
+
+**Framing TCP.** TCP est un **flux d'octets**, pas une suite de messages : une lecture peut renvoyer un morceau de ligne, deux lignes ou un octet. Le **framing** définit la frontière (délimiteur `\n`, préfixe de longueur, en-tête fixe) et impose un tampon borné. Un serveur **line-based** lit dans un buffer de taille maximale (par exemple 64 Kio), cherche le délimiteur, refuse une ligne trop longue et traite chaque ligne complète. Les lectures partielles (`partial reads`) sont la norme, pas l'exception ; un `read` renvoyant 0 signifie la fin de flux.
+
+**Checklist de robustesse.** Borner la taille des messages et des files ; borner le nombre de connexions et de tâches ; appliquer des timeouts d'inactivité et d'échéance globale ; gérer proprement la fermeture (fin de flux, `shutdown`, libération des tâches) ; journaliser sans secrets ; exposer des métriques peu cardinales (nombre de connexions, latence, files, erreurs par catégorie) ; prévoir un signal d'arrêt (SIGTERM) qui cesse d'accepter, draine les requêtes en cours avec un délai maximal, puis sort.
+
+**Pièges.** Une `String` grandissant sans limite à chaque lecture est une bombe à retardement : une seule connexion peut consommer toute la mémoire. Un `Mutex` partagé entre toutes les connexions crée un point de sérialisation. Un `spawn` par connexion sans sémaphore explose sous une attaque de connexions. Enfin, un serveur qui tolère les erreurs de parsing mais ne journalise pas leur catégorie prive l'exploitation du signal nécessaire.
+
+### Pièges transversaux et TP
+
+Le TP type est un serveur TCP **line-based** avec limites : accepter une connexion, lire des lignes bornées, traiter (écho, calcul ou routage), écrire une réponse, gérer les erreurs et l'arrêt. Il combine le framing, les tokens, l'`async`, les canaux et les limites. Mesurez le nombre de requêtes en vol, la taille maximale d'un message et le comportement quand un client est lent (slowloris) ; un client qui n'envoie jamais la fin de ligne doit être coupé par un timeout.
+
+**Définitions.** Le **slowloris** est une attaque qui ouvre des connexions et envoie très lentement pour épuiser les connexions ou la mémoire. Un **drain** est la phase d'arrêt pendant laquelle on refuse les nouvelles requêtes et on laisse finir les requêtes en cours dans un délai borné. Une **métrique** est une mesure agrégée dans le temps (compteur, jauge, histogramme) ; une **trace** suit une requête précise à travers les couches.
+
+**Test.** Écrivez des tests d'intégration qui lancent le serveur sur un port éphémère, envoient une ligne géante, une ligne valide, un flux coupé en deux, une connexion oisive ; vérifiez les réponses et l'absence de panique. Utilisez un timeout dans les tests pour éviter qu'un test bloqué ne gèle la CI. Vérifiez que le serveur s'arrête proprement et libère le port.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre `Future`, le polling, les wakers, `async`/`await` et le rôle d'un runtime.
+- Utiliser Tokio avec discernement : tâches, `spawn`, `select!`, timers, timeouts, annulation, `spawn_blocking`.
+- Concevoir des serveurs réseau avec limites, backpressure, gestion de la concurrence et arrêt propre.
+- Éviter les pièges : blocage du runtime, futures non pollés, cancellation non sûre, files non bornées, panics.
+- Réaliser le TP 4 : un serveur TCP line-based avec limites, timeouts et instrumentation.
+
+**Mise en pratique guidée**
+
+- **4.4 TP 4 : Serveur TCP line-based avec limites** — implémenter un serveur TCP qui lit des lignes, répond, et reste robuste face aux clients lents, aux lignes trop longues et aux arrêts.
+
+## 6. La vérification
+
+1. Pourquoi un `async fn` sans `.await` ne s'exécute-t-il pas ?
+2. Pourquoi une opération bloquante dans une tâche Tokio peut-elle bloquer tout le runtime ?
+3. Comment fonctionne l'annulation d'un futur en Rust, et quels pièges cela crée-t-il ?
+4. Pourquoi préférer un canal borné pour un serveur ?
+5. Quand utiliser `tokio::sync::Mutex` plutôt que `std::sync::Mutex` ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'un `async fn` retourne un `Future` paresseux : il ne fait rien tant qu'un runtime ne le poll pas :
+    - Sans `.await` ou `spawn`, le futur est simplement droppé sans exécution.
+
+2. Parce que le runtime exécute de nombreuses tâches sur un pool limité de threads :
+    - Une opération bloquante (sleep, I/O bloquante, calcul long) occupe un thread worker et empêche les autres tâches de progresser.
+    - Il faut `spawn_blocking` ou un pool dédié.
+
+3. L'annulation est le drop du futur : le runtime cesse de le poller et Drop libère les ressources :
+    - Pièges : opérations partielles (écritures, transactions) laissées dans un état intermédiaire, ressources non libérées si mal gérées, futurs non annulables ou partagés, `select!` qui annule des branches déjà avancées.
+
+4. Parce qu'il applique la backpressure : le producteur attend quand la file est pleine, ce qui borne la mémoire et régule le débit :
+    - Un canal non borné peut accumuler indéfiniment si le consommateur est plus lent.
+
+5. Quand le verrou doit être tenu à travers un `.await` (par exemple pour protéger un état utilisé pendant une I/O asynchrone) :
+    - Sinon `std::sync::Mutex` est plus rapide et suffit, à condition de ne pas le tenir à travers un point d'attente async.
+
+
+> **À retenir**
+> - **Future = machine à états paresseuse ; le runtime poll et réveille via wakers.**
+> - **Ne bloquez jamais le runtime** : `spawn_blocking`, timers Tokio, découpage CPU.
+> - **Annulation = drop coopératif** : concevez des opérations annulables et testez les timeouts/`select!`.
+> - **Backpressure et limites** (Semaphore, canaux bornés, taille de message, timeouts) sont obligatoires pour un serveur robuste.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre `Future`, le polling, les wakers, `async`/`await` et le rôle d'un runtime.
@@ -216,3 +353,4 @@ Pour des tests déterministes, `tokio::test` avec `start_paused = true` et `toki
 > - **Ne bloquez jamais le runtime** : `spawn_blocking`, timers Tokio, découpage CPU.
 > - **Annulation = drop coopératif** : concevez des opérations annulables et testez les timeouts/`select!`.
 > - **Backpressure et limites** (Semaphore, canaux bornés, taille de message, timeouts) sont obligatoires pour un serveur robuste.
+<!-- DETAIL:FIN -->

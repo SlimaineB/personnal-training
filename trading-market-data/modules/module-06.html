@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 6 : Temps et latence de bout en bout | Trading &amp; Market Data Infrastructure</title>
-<meta name="description" content="Module 6 : Temps et latence de bout en bout (Trading &amp; Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 5 · TP associé : TP 6.">
+<meta name="description" content="Module 6 : Temps et latence de bout en bout (Trading &amp; Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-06.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 6 : Temps et latence de bout en bout | Trading &amp; Market Data Infrastructure">
-<meta property="og:description" content="Module 6 : Temps et latence de bout en bout (Trading &amp; Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 5 · TP associé : TP 6.">
+<meta property="og:description" content="Module 6 : Temps et latence de bout en bout (Trading &amp; Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-06.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 6 : Temps et latence de bout en bout | Trading &amp; Market Data Infrastructure">
-<meta name="twitter:description" content="Module 6 : Temps et latence de bout en bout (Trading &amp; Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 5 · TP associé : TP 6.">
+<meta name="twitter:description" content="Module 6 : Temps et latence de bout en bout (Trading &amp; Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Temps et latence de bout en bout", "description": "Module 6 : Temps et latence de bout en bout (Trading & Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 5 · TP associé : TP 6.", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Temps et latence de bout en bout", "description": "Module 6 : Temps et latence de bout en bout (Trading & Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "Module 6 : Temps et latence de bout en bout", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-06.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Trading &amp; Market Data Infrastructure <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,169 +46,370 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Panorama du trading et de l&#x27;infrastructure</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-modele-de-capacite">1.1 Modèle de capacité</a></li>
-<li><a href="module-01.html#12-tp-1-modele-de-flux-et-budget">1.2 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="module-01.html#13-quiz">1.3 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : FIX, FIXT, SBE, ITCH et OUCH</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-securite-et-controle-des-messages">2.1 Sécurité et contrôle des messages</a></li>
-<li><a href="module-02.html#22-tp-2-construire-et-parser-un-message-fix">2.2 TP 2 : Construire et parser un message FIX</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Market data, multicast et carnets d&#x27;ordres</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-sequences-gaps-et-recuperation">3.1 Séquences, gaps et récupération</a></li>
-<li><a href="module-03.html#32-tp-3-reconstruire-un-carnet">3.2 TP 3 : Reconstruire un carnet</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Order entry, gateways et contrôles de risque</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-cycle-de-vie-idempotence-et-reconciliation">4.1 Cycle de vie, idempotence et réconciliation</a></li>
-<li><a href="module-04.html#42-tp-4-chaine-de-controles-pre-trade">4.2 TP 4 : Chaîne de contrôles pré-trade</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Stockage et traitement des ticks</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-schema-qualite-et-rejeu">5.1 Schéma, qualité et rejeu</a></li>
-<li><a href="module-05.html#52-tp-5-ecrire-relire-et-agreger-des-ticks">5.2 TP 5 : Écrire, relire et agréger des ticks</a></li>
-<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 6 : Temps et latence de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-definir-les-metriques-et-les-slo">6.1 Définir les métriques et les SLO</a></li>
-<li><a href="#62-tp-6-latence-tick-to-trade">6.2 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="#63-quiz">6.3 Quiz</a></li>
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Déploiement et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-changement-verifications-et-rollback">7.1 Changement, vérifications et rollback</a></li>
-<li><a href="module-07.html#72-atelier-valider-un-plan-de-deploiement">7.2 Atelier : Valider un plan de déploiement</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Résilience, incident et conformité</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-reconciliation-preuves-et-incident">8.1 Réconciliation, preuves et incident</a></li>
-<li><a href="module-08.html#82-atelier-qualifier-un-incident">8.2 Atelier : Qualifier un incident</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité des systèmes de trading</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-detection-reponse-et-preuves">9.1 Détection, réponse et preuves</a></li>
-<li><a href="module-09.html#92-atelier-auditer-une-configuration">9.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-rejeu-preuves-et-runbook">10.1 Rejeu, preuves et runbook</a></li>
-<li><a href="module-10.html#102-atelier-valider-les-preuves-finales">10.2 Atelier : Valider les preuves finales</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Trading &amp; Market Data Infrastructure</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
-<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé : Partie 1 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé : Partie 2 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé : Partie 3 (40 points)</a></li>
-<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
-<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-conception-dune-plateforme">B.1 Checklist de conception d&#x27;une plateforme</a></li>
-<li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
-<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
-<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
-<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#standards-et-documentation">Standards et documentation</a></li>
-<li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
-<li><a href="annexe-c.html#outils">Outils</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire messages et commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-champs-fix-frequents">D.1 Champs FIX fréquents</a></li>
-<li><a href="annexe-d.html#d2-squelette-de-message-fix">D.2 Squelette de message FIX</a></li>
-<li><a href="annexe-d.html#d3-commandes-dexploitation">D.3 Commandes d&#x27;exploitation</a></li>
-<li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
-<li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
-<li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
-<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
-<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
-<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
-<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
-<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-modele-de-flux-et-budget">E.1 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="annexe-e.html#e2-tp-2-message-fix">E.2 TP 2 : Message FIX</a></li>
-<li><a href="annexe-e.html#e3-tp-3-carnet">E.3 TP 3 : Carnet</a></li>
-<li><a href="annexe-e.html#e4-tp-4-controles-pre-trade">E.4 TP 4 : Contrôles pré-trade</a></li>
-<li><a href="annexe-e.html#e5-tp-5-ticks-parquet">E.5 TP 5 : Ticks Parquet</a></li>
-<li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires : corrigés détaillés</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : trading-market-data</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Temps et latence de bout en bout</span></p>
-<h1 id="module-6-temps-et-latence-de-bout-en-bout">Module 6 : Temps et latence de bout en bout</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-definir-les-metriques-et-les-slo">6.1 Définir les métriques et les SLO</a></li>
-<li><a href="#62-tp-6-latence-tick-to-trade">6.2 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="#63-quiz">6.3 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Temps et latence de bout en bout</span></p>
+    <h1>Module 6 : Temps et latence de bout en bout</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Tick-to-trade, tick-to-ack, round-trip et ingestion mesurent des choses différentes : nommez les points de capture et ne mélangez jamais deux domaines d'horloge sans borne d'offset. Mesurez en charge ouverte, corrigez le coordinated omission, conservez les queues par histogrammes et publiez toujours <code>n</code>, la charge et le protocole. Un SLO se rattache à une décision métier via son budget d'erreur ; la loi de Little et les tests par paliers dimensionnent files et marge. Une latence faible sur des données fausses n'a aucune valeur.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/latence-horloges.svg" alt="Latence de bout en bout et horloges" loading="lazy"><figcaption>Latence de bout en bout et horloges</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>6.1 Quatre métriques qu'on ne confond pas</strong></li>
+<li><strong>6.2 Horloges, domaines et incertitude</strong></li>
+<li><strong>6.3 Charge ouverte, coordinated omission et histogrammes</strong></li>
+<li><strong>6.4 Définir SLI, SLO, budget d'erreur et capacité</strong></li>
+<li><strong>6.5 Protocole de test et pièges de benchmark</strong></li>
+<li><strong>Pièges fréquents de la mesure de latence</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-06--concept-latence-percentiles">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>Latence, débit et percentiles</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/latence-percentiles.svg" alt="Schéma du concept : Latence, débit et percentiles" loading="lazy"><figcaption>Schéma du concept : Latence, débit et percentiles</figcaption></figure>
+<p>La <strong>latence</strong> est le temps que met un événement à traverser un système ; le <strong>débit</strong> est le nombre d'événements traités par seconde. Un péage peut faire passer beaucoup de voitures par minute tout en bloquant une voiture une minute : le débit est bon, la queue de latence est mauvaise.</p>
+<p>En exploitation, la moyenne cache les incidents. On regarde donc la <strong>distribution</strong> : p50 décrit le cas courant, p99 et p99.9 décrivent les cas qui font mal. Pour estimer un p99.9 de façon crédible, il faut au moins quelques centaines d'événements au-delà du seuil, donc un grand nombre de mesures et la charge réelle.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Convertir les cycles en temps avec la fréquence réelle : <code>T = cycles / fréquence</code>. À 3 GHz, 1 000 cycles valent environ 333 ns.</li>
+<li>Publier <code>N</code>, la fenêtre, la charge, la règle de troncature et plusieurs percentiles (p50, p99, p99.9, max).</li>
+<li>Mesurer en <strong>boucle ouverte</strong> avec des échéances planifiées pour éviter l'<strong>omission coordonnée</strong> : si le générateur attend une réponse avant d'envoyer l'échéance suivante, il efface les événements qui auraient dû arriver pendant une pause.</li>
+<li>Séparer latence de service et temps d'attente ; appliquer la loi de Little (<code>L = λ × W</code>) pour relier débit, nombre d'éléments en vol et latence.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Une pause de 10 ms sur un flux planifié toutes les 100 µs omet environ 100 échéances. Un générateur naïf produit un seul échantillon à 10 ms et sous-estime massivement le p99.9 ; un générateur en boucle ouverte enregistre les 100 échéances en retard. Les comparaisons A/B doivent alterner les runs (A/B/B/A), chauffer caches et fréquences, et documenter BIOS, microcode, noyau et governor.</p></details>
+</aside>
+<h3 id="module-06--61-quatre-métriques-quon-ne-confond-pas">6.1 Quatre métriques qu'on ne confond pas</h3>
+<p>La <strong>latence</strong> est une durée entre deux instants nommés. En trading, le vocabulaire courant mélange quatre mesures qui n'ont ni la même définition ni la même utilité. Le <strong>tick-to-trade</strong> est le temps entre la réception d'un tick de marché et l'envoi de l'ordre : il mesure le chemin de décision complet (réception, décodage, mise à jour du carnet, stratégie, contrôles pré-trade, sérialisation, écriture socket). Le <strong>tick-to-ack</strong> court jusqu'à l'accusé de la venue : il ajoute le transport aller-retour, la file d'entrée et le temps de traitement de la plateforme. Le <strong>round-trip</strong> part de l'envoi de l'ordre et s'arrête à l'accusé ou à l'exécution : il caractérise la session d'ordres, pas la décision. Enfin l'<strong>ingestion</strong> mesure le temps entre l'arrivée réseau et la disponibilité de l'événement dans le système, là où se logent le noyau, la copie mémoire, le réveil applicatif et le décodage.</p>
+<p>Confondre ces métriques conduit à des promesses fausses. Un tick-to-trade de 50 µs avec un round-trip de 2 ms ne veut pas dire qu'un ordre est exécuté en 50 µs : l'ordre part vite, mais la venue répond dans un autre ordre de grandeur. De même, comparer le tick-to-trade d'une machine au tick-to-ack d'une autre revient à comparer deux grandeurs sans rapport. Fixez donc une convention de mesure écrite : où commence chaque chronomètre, où il s'arrête, quel composant l'émet et dans quel domaine d'horloge vivent les timestamps. Ajoutez des métriques sœurs souvent plus critiques que l'envoi : <code>cancel-to-ack</code> et <code>replace-to-ack</code>, car une annulation qui traîne expose une position que l'on croyait fermée.</p>
+<p>Décomposez la chaîne en points de capture nommés : <code>t_venue</code> (horodatage de la venue), <code>t_nic</code> (horodatage matériel à la réception, si la carte le permet), <code>t_rx</code> (réception applicative), <code>t_decoded</code> (message validé et décodé), <code>t_book</code> (carnet mis à jour), <code>t_decision</code> (signal prêt), <code>t_risk</code> (contrôles terminés), <code>t_sent</code> (écriture socket) et <code>t_ack</code> (accusé). La latence de chaque étage est la différence entre points adjacents ; la latence de bout en bout est la différence entre un point de départ et un point d'arrivée choisis explicitement.</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Formule</th>
+<th>Contenu</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingestion</td>
+<td><code>t_rx - t_nic</code></td>
+<td>démultiplication, copie, réveil</td>
+<td>horodatage noyau désactivé</td>
+</tr>
+<tr>
+<td>Décodage</td>
+<td><code>t_decoded - t_rx</code></td>
+<td>parsing, validation, allocation</td>
+<td>allocations et GC dans le chemin chaud</td>
+</tr>
+<tr>
+<td>Carnet</td>
+<td><code>t_book - t_decoded</code></td>
+<td>recherche, application, tri</td>
+<td>copie complète du carnet ou verrou global</td>
+</tr>
+<tr>
+<td>Décision</td>
+<td><code>t_decision - t_book</code></td>
+<td>calcul du signal, référentiels</td>
+<td>rechargement de configuration à chaud</td>
+</tr>
+<tr>
+<td>Pré-trade</td>
+<td><code>t_risk - t_decision</code></td>
+<td>limites, position projetée, débit</td>
+<td>appel réseau synchrone, cache froid</td>
+</tr>
+<tr>
+<td>Sortie</td>
+<td><code>t_sent - t_risk</code></td>
+<td>sérialisation, file, socket</td>
+<td>batching, Nagle, contrôle de congestion</td>
+</tr>
+<tr>
+<td>Aller venue</td>
+<td><code>t_ack - t_sent</code></td>
+<td>propagation, moteur, file venue</td>
+<td>comparer un ack FIX et un ack multicast</td>
+</tr>
+<tr>
+<td>Exécution</td>
+<td><code>t_fill - t_ack</code></td>
+<td>appariement, publication</td>
+<td>confondre accusé et exécution</td>
+</tr>
+</tbody>
+</table>
+<p>Un piège mathématique mérite d'être répété : <strong>on ne somme jamais des percentiles</strong>. <code>p99(A+B)</code> n'est pas <code>p99(A) + p99(B)</code>. Les queues peuvent être corrélées (un pic de charge ralentit plusieurs étages en même temps) ou décorrélées (un tampon en aval absorbe la queue d'un étage). Pour annoncer une latence de bout en bout, mesurez la distribution complète sur le même échantillon, ou conservez des histogrammes par étage et recomposez la distribution à partir d'événements corrélés par identifiant. Présentez toujours <code>(médiane, p99)</code> au minimum, avec le nombre d'événements et le régime de charge : une moyenne de 60 µs avec un p99.9 de 3 ms n'a pas la même valeur qu'une moyenne de 90 µs avec un p99.9 de 150 µs.</p>
+<h3 id="module-06--62-horloges-domaines-et-incertitude">6.2 Horloges, domaines et incertitude</h3>
+<p>Trois horloges coexistent sur une machine. L'horloge <strong>murale</strong> (<code>CLOCK_REALTIME</code>, UTC) sert à dater les événements visibles de l'extérieur, mais elle peut sauter lors d'une synchronisation NTP ou d'une seconde intercalaire. L'horloge <strong>monotone</strong> (<code>CLOCK_MONOTONIC</code>) ne recule jamais et convient parfaitement aux durées mesurées sur une même machine. L'horloge <strong>matérielle</strong> de la carte réseau (PHC, souvent pilotée par PTP) horodate les paquets à l'arrivée et au départ, avant les files du système d'exploitation.</p>
+<p>Un timestamp de venue et un timestamp local appartiennent à deux <strong>domaines d'horloge</strong> distincts. La différence <code>t_local - t_venue</code> vaut <code>latence_vraie + (C_local - C_venue)</code> : sans borne sur l'offset <code>C_local - C_venue</code>, elle n'est pas interprétable. <strong>NTP</strong> (Network Time Protocol) donne typiquement une précision de l'ordre de la milliseconde à quelques dizaines de millisecondes sur un réseau général. <strong>PTP</strong> (Precision Time Protocol, IEEE 1588) atteint la submicroseconde sur un réseau local dédié, avec un <strong>grandmaster</strong>, des messages <code>Sync</code>/<code>Follow_Up</code> et <code>Delay_Req</code>/<code>Delay_Resp</code>, et des commutateurs compatibles (transparent ou boundary clock) qui compensent le temps de traversée. Avec PTP, l'offset résiduel typique se situe entre quelques centaines de nanosecondes et quelques microsecondes selon le réseau, les commutateurs et la charge. Si votre SLO est de 100 µs, un offset non borné de 2 ms rend la mesure inutile.</p>
+<p>L'incertitude doit être écrite, pas espérée. Si <code>|offset| &lt;= e</code> et <code>|skew| &lt;= s</code>, la latence vraie appartient à <code>[mesure - e - s, mesure + e + s]</code>. La dérive compte : 10 ppm (parties par million) donnent 36 ms par heure ; 100 ppb (parties par milliard) donnent 0,36 ms par heure. En cas de perte du grandmaster, une horloge entre en <strong>holdover</strong> et dérive selon son oscillateur : surveillez offset et fréquence et alertez avant que l'incertitude ne dépasse le budget. Stockez avec chaque timestamp son domaine, sa source et l'offset mesuré, et marquez invalides les échantillons hors seuil plutôt que de les moyenner.</p>
+<p>Autrement dit, pour mesurer l'ingestion sans mélanger les domaines, calculez <code>t_rx - t_nic</code> localement (même domaine), puis traitez la relation <code>t_venue -&gt; t_nic</code> comme un segment séparé tant que vous n'avez pas une borne d'offset. Un timestamp sans domaine est une dette de mesure, comme un prix sans devise.</p>
+<h3 id="module-06--63-charge-ouverte-coordinated-omission-et-histogrammes">6.3 Charge ouverte, coordinated omission et histogrammes</h3>
+<p>La façon de générer la charge change la mesure. Un générateur en <strong>charge fermée</strong> attend la fin d'une requête avant d'envoyer la suivante ; si le système ralentit, le générateur ralentit aussi et le nombre d'événements en attente diminue. La latence mesurée exclut alors l'effet d'accumulation et sous-estime la dégradation réelle. Un générateur en <strong>charge ouverte</strong> émet selon un calendrier indépendant des réponses, comme le marché réel qui ne ralentit pas parce que votre application rame. Pour un événement, la latence correcte est <code>t_completion - t_scheduled</code>, et non <code>t_completion - t_actual_start</code>.</p>
+<p>Le <strong>coordinated omission</strong> (omission coordonnée) désigne précisément l'oubli des événements qui auraient dû être émis pendant une pause. Exemple chiffré : un flux planifié toutes les 1 ms subit une pause de 100 ms. Pendant cette pause, 100 événements étaient dus. Un générateur naïf qui mesure seulement ses envois effectifs n'en enregistre qu'un ou aucun, et son p99 reste minuscule alors que le marché a attendu 100 ms. Les remèdes sont mécaniques : horloge de planification, file d'événements dus triés par timestamp, correction explicite par <code>t_scheduled</code>, charge ouverte contrôlée et histogrammes qui conservent la queue. Pour un générateur fermé, on peut appliquer une correction théorique : remplacer la latence observée par la latence étendue <code>latence + (t_start - t_scheduled)</code>, mais mieux vaut concevoir le générateur en charge ouverte dès le départ.</p>
+<p>Les <strong>histogrammes</strong> évitent de résumer une distribution par une moyenne. Utilisez des buckets fixes ou logarithmiques (HdrHistogram, t-digest) qui permettent de fusionner des fenêtres et des hôtes sans moyenner des percentiles, avec un maximum enregistré et un compteur de dépassements. Choisissez la finesse selon le SLO : des buckets de 1 µs sous 1 ms, puis logarithmiques au-delà. Ne tronquez pas la queue par un échantillonnage aléatoire : un réservoir de 1 000 événements perd précisément les rares pauses de 200 ms qui intéressent le trading. Pour de petits volumes, triez exactement ; pour de gros volumes, exportez des histogrammes versionnés et fusionnez-les. Indiquez toujours <code>n</code> : un p99 sur 200 événements n'a pas la précision d'un p99 sur 2 millions.</p>
+<h3 id="module-06--64-définir-sli-slo-budget-derreur-et-capacité">6.4 Définir SLI, SLO, budget d'erreur et capacité</h3>
+<p>Un <strong>SLI</strong> (indicator de niveau de service) est une mesure quantitative définie sur des événements valides : proportion de ticks traités sous <code>T</code> à la charge <code>L</code>, proportion d'accusés reçus sous <code>T</code>, fraîcheur maximale du carnet, taux de gaps non récupérés, taux de rejets techniques. Un <strong>SLO</strong> (objectif de niveau de service) fixe une cible et une fenêtre sur ce SLI. Le <strong>budget d'erreur</strong> est son complément : un SLO de 99 % sur 30 jours autorise environ 7 h 12 min de non-conformité cumulée ; un SLO de 99,9 % autorise environ 43 min. Ce budget transforme la latence en décision d'exploitation : quand il est consommé, on gèle les déploiements à risque, on renforce la capacité ou on réduit le périmètre tradé.</p>
+<table>
+<thead>
+<tr>
+<th>SLI</th>
+<th>Définition</th>
+<th>Cible exemple</th>
+<th>Fenêtre</th>
+<th>Signal d'alerte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick-to-trade</td>
+<td>% de ticks décidés et envoyés &lt; 100 µs</td>
+<td>99 %</td>
+<td>30 j</td>
+<td>p99 glissant + profondeur de file</td>
+</tr>
+<tr>
+<td>Tick-to-ack</td>
+<td>% d'accusés reçus &lt; 5 ms</td>
+<td>99 %</td>
+<td>30 j</td>
+<td>timeouts, RTT venue</td>
+</tr>
+<tr>
+<td>Fraîcheur</td>
+<td>âge du dernier tick &lt; 250 ms en séance</td>
+<td>99,9 %</td>
+<td>1 j</td>
+<td>staleness, horloge</td>
+</tr>
+<tr>
+<td>Intégrité carnet</td>
+<td>% de séquences sans gap non résolu</td>
+<td>100 %</td>
+<td>session</td>
+<td>gap détecté, resync</td>
+</tr>
+<tr>
+<td>Rejets techniques</td>
+<td>% d'ordres rejetés pour raison technique</td>
+<td>&lt; 0,01 %</td>
+<td>1 j</td>
+<td>pic par code de rejet</td>
+</tr>
+<tr>
+<td>Incertitude horloge</td>
+<td>offset PTP absolu &lt; 1 µs</td>
+<td>99,9 %</td>
+<td>1 j</td>
+<td>offset, dérive, holdover</td>
+</tr>
+</tbody>
+</table>
+<p>Préférez des alertes à <strong>burn rate</strong> (vitesse de consommation du budget) multi-fenêtres plutôt qu'un seuil unique sur le p99 : une fenêtre courte qui signale une consommation 14 fois plus rapide que prévu réveille l'astreinte, une fenêtre longue à 2 fois la normale ouvre un ticket. Complétez avec des indicateurs avancés : profondeur de file en événements et en microsecondes, temps d'attente avant décodage, drops NIC, utilisation CPU par cœur, pauses de GC, offset PTP, débit comparé au nominal, nombre de symboles actifs. Un p99 stable avec une file qui croît monotone annonce une dégradation imminente. Liez aussi le SLO de latence à un SLO de <strong>correction</strong> : une latence faible sur un carnet faux n'a aucune valeur. Un carnet incomplet ne doit pas produire de décision, même si le processus est techniquement vivant.</p>
+<p>La <strong>loi de Little</strong> relie le nombre moyen d'éléments dans le système <code>L</code>, le débit <code>λ</code> et le temps de séjour moyen <code>W</code> : <code>L = λ × W</code>. Si une passerelle traite 20 000 messages/s avec une latence moyenne tolérée de 200 µs, il y a <code>20 000 × 0,0002 = 4</code> messages en vol ; une file de 10 000 messages implique 500 ms d'attente, incompatible avec un SLO de 100 µs. Dimensionnez les files par la latence maximale acceptable, pas par la mémoire. Testez la capacité par paliers (25 % à 150 % de la cible) pour trouver le <strong>genou</strong> où la latence décolle, puis choisissez explicitement la politique : backpressure, drop marqué, conflation ou réduction du périmètre. Visez 30 à 50 % de marge au-dessus du pic prévu, rafales, redémarrages et perte d'un nœud compris.</p>
+<h3 id="module-06--65-protocole-de-test-et-pièges-de-benchmark">6.5 Protocole de test et pièges de benchmark</h3>
+<p>Un résultat de latence n'a de sens qu'accompagné de son protocole. Séparez le <strong>warm-up</strong> en trois fenêtres : démarrage (ouverture des connexions, chargement des bibliothèques, fautes de page, compilation JIT éventuelle), montée en charge, puis régime stable. Publiez les métriques de démarrage et de montée en charge pour détecter les régressions, mais excluez-les du SLO de régime stable avec une justification écrite. Un système qui met 40 secondes à rattraper un carnet après redémarrage n'est pas prêt à trader à la première milliseconde. Documentez aussi le matériel et le système : version du noyau, gouvernance CPU (frequency scaling, C-states, turbo), affinité IRQ, isolation NUMA, huge pages, présence d'un noyau temps réel ou d'un bypass réseau, et coût de l'outil de mesure lui-même. Une instrumentation qui ajoute 20 µs de journalisation ne mesure pas le système non instrumenté.</p>
+<p>Répétez chaque essai au moins cinq fois et donnez la variabilité (étendue ou intervalle de confiance des p99). Comparez les versions à matériel, charge et graine égaux : un gain de 5 µs sur un bruit de ±15 µs n'est pas démontré. Stratifiez par régime, car un p99 mélangeant ouvertures, clôtures et pics ne représente rien. Une file non bornée lors d'un pic de volatilité peut faire passer le p99 de 120 µs à 4 ms et envoyer des ordres sur des prix périmés : la mesure relie une distribution à une perte réelle.</p>
+<h3 id="module-06--pièges-fréquents-de-la-mesure-de-latence">Pièges fréquents de la mesure de latence</h3>
+<ul>
+<li><strong>Soustraire un timestamp de venue d'un timestamp local</strong> sans borne d'offset : on mesure l'écart d'horloge.</li>
+<li><strong>Ne regarder que la moyenne</strong> : la queue p99 et p99.9 est ce qui coûte de l'argent en trading.</li>
+<li><strong>Mesurer en charge fermée</strong> ou avec un générateur qui ignore les événements dus : coordinated omission.</li>
+<li><strong>Sommer des percentiles</strong> par étage pour fabriquer un chiffre de bout en bout.</li>
+<li><strong>Inclure le démarrage dans le SLO</strong> ou, à l'inverse, le masquer sans le mesurer séparément.</li>
+<li><strong>Oublier le coût de l'instrumentation</strong> et comparer des essais avec des outils différents.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Décomposer une latence tick-to-trade et round-trip avec des timestamps cohérents.</li>
+<li>Éviter les pièges de mesure : horloges différentes, coordinated omission, warm-up, queue.</li>
+<li>Définir des SLI/SLO de latence et des alertes utiles pour le trading.</li>
+<li>Réaliser le TP 6 : calculer les latences par étage et les percentiles.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>6.2 TP 6 : Latence tick-to-trade</strong> — calculer les latences par étage et les percentiles à partir d'événements synthétiques.</li>
+<li>Étapes : Extension du TP : horodatage matériel et correction de queue · Pièges de benchmark · Incident type : dégradation de latence en pic de volatilité</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle différence entre tick-to-trade, tick-to-ack et round-trip ?</li>
+<li>Pourquoi les horloges doivent-elles être synchronisées ?</li>
+<li>Qu'est-ce que le coordinated omission ?</li>
+<li>Pourquoi le warm-up doit-il être mesuré séparément ?</li>
+<li>Quels SLI accompagner votre SLO de latence ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+La latence est une <strong>distribution par étage</strong> mesurée avec des horloges cohérentes. Séparez tick-to-trade, tick-to-ack et round-trip, incluez les files, évitez le biais de charge fermée et liez les SLO à la charge et à la fraîcheur.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Décomposer une latence tick-to-trade et round-trip avec des timestamps cohérents.</li>
@@ -217,10 +419,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 5 · <strong>TP associé</strong> : TP 6.</p>
-<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-06--detail--60-comprendre-les-concepts">6.0 Comprendre les concepts</h3>
+<h4 id="module-06--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 5, savoir calculer une moyenne et un percentile, lire un timestamp et convertir µs/ms. Les notions de charge ouverte et de coordinated omission sont définies ici.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -295,8 +497,8 @@
 <td>Vérifie la cohérence entre débit, concurrence et latence mesurée</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-decomposer-sans-melanger-les-horloges">Schéma : décomposer sans mélanger les horloges</h3>
+</table>
+<h4 id="module-06--detail--schéma--décomposer-sans-mélanger-les-horloges">Schéma : décomposer sans mélanger les horloges</h4>
 <pre><code class="language-text">venue t_v --(propagation)--&gt; NIC t_rx -&gt; kernel -&gt; app t_start
                                                    |
                                             décision + carnet + risk
@@ -318,9 +520,9 @@ chaque flèche peut contenir une file ; mesurez le p99 par étage, pas seulement
 <p>Les <strong>horloges</strong> doivent être cohérentes. Utilisez PTP/NTP, un timestamp matériel à la réception et un timestamp applicatif au moment de la décision. Si les timestamps viennent de machines différentes, convertissez-les ou mesurez des segments séparés. Un timestamp de venue et un timestamp local ne sont pas dans le même domaine ; leur différence inclut l'offset d'horloge, pas seulement la latence.</p>
 <p>La <strong>mesure</strong> doit inclure les files et les attentes. Un générateur qui attend la réponse avant d'envoyer la suivante sous-estime la latence (charge fermée). Le <strong>coordinated omission</strong> se produit quand les événements qui auraient dû être émis pendant une pause ne sont pas comptés. Utilisez des timestamps d'émission planifiés, une charge ouverte et des histogrammes.</p>
 <p>Le <strong>warm-up</strong> (caches, JIT, connexions, carnets) doit être séparé de la mesure. Les premiers messages sont souvent plus lents ; les inclure dans le p99 peut être trompeur, mais les ignorer peut masquer un problème de démarrage. Mesurez les deux : démarrage et régime stable. Définissez la fenêtre, le percentile, la charge et la topologie.</p>
-<h3 id="decomposition-fine-et-conventions-de-mesure">Décomposition fine et conventions de mesure</h3>
+<h4 id="module-06--detail--décomposition-fine-et-conventions-de-mesure">Décomposition fine et conventions de mesure</h4>
 <p>Pour éviter les comparaisons invalides, fixez une convention de mesure et nommez chaque point de capture. Une décomposition exploitable utilise au minimum : <code>t_venue</code> (horodatage de la venue ou du flux), <code>t_nic</code> (horodatage matériel à la réception, si disponible), <code>t_rx</code> (réception applicative), <code>t_decoded</code> (message décodé et validé), <code>t_book</code> (carnet mis à jour), <code>t_decision</code> (stratégie satisfaite), <code>t_risk</code> (contrôles pré-trade terminés), <code>t_sent</code> (écriture socket réussie), <code>t_ack</code> (accusé de la venue) et <code>t_fill</code> (exécution). Les latences par étage sont les différences entre points adjacents ; la latence de bout en bout est la différence entre le point de départ et le point final choisis.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Segment</th>
@@ -379,15 +581,15 @@ chaque flèche peut contenir une file ; mesurez le p99 par étage, pas seulement
 <td>confondre accusé et exécution</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Un <code>tick-to-trade</code> s'arrête à l'écriture socket ou à la sortie du processus selon la convention ; documentez laquelle. Un <code>tick-to-ack</code> inclut l'aller-retour réseau, la file d'entrée de la venue et le temps de traitement de la venue. Un <code>round-trip</code> se mesure idéalement avec une sonde de latence vers la venue ou un timestamp matériel de boucle ; il ne se déduit pas d'un <code>tick-to-trade</code>. Un <code>cancel-to-ack</code> et un <code>replace-to-ack</code> sont des SLI distincts : l'annulation est souvent plus critique que l'envoi, car elle limite l'exposition.</p>
 <p>Ne sommez jamais des percentiles : <code>p99(A+B) != p99(A) + p99(B)</code>. Les queues peuvent être corrélées (un pic de charge ralentit plusieurs étages simultanément) ou décorrélées (la queue d'un étage est absorbée par un tampon en aval). Pour présenter une latence de bout en bout, mesurez directement la distribution complète sur le même échantillon, ou conservez les histogrammes par étage et recomposez la distribution si vous stockez les événements corrélés par identifiant. Présentez toujours le couple <code>(médiane, p99)</code> voire <code>(p50, p99, p99.9, max)</code> avec le nombre d'événements et la charge. Une moyenne de 60 µs avec un p99.9 de 3 ms peut être inacceptable pour une stratégie sensible à la queue, alors qu'une moyenne de 90 µs avec un p99.9 de 150 µs peut être acceptable.</p>
-<h3 id="domaines-dhorloge-ptp-et-incertitude">Domaines d'horloge, PTP et incertitude</h3>
+<h4 id="module-06--detail--domaines-dhorloge-ptp-et-incertitude">Domaines d'horloge, PTP et incertitude</h4>
 <p>Trois horloges coexistent : l'horloge murale (<code>CLOCK_REALTIME</code>, UTC, sujette aux sauts NTP et aux secondes intercalaires), l'horloge monotone (<code>CLOCK_MONOTONIC</code>, parfaite pour mesurer des durées sur une même machine) et l'horloge matérielle du NIC (PHC, souvent PTP). Sur une même machine, mesurez les durées avec l'horloge monotone pour éviter les sauts ; pour corréler avec des événements externes, utilisez un timestamp matériel et une source PTP.</p>
 <p>Un timestamp de venue et un timestamp local appartiennent à deux domaines. La différence <code>t_local - t_venue</code> vaut <code>latence_vraie + (C_local - C_venue)</code> ; sans borne sur l'offset, elle n'est pas interprétable. Avec PTP, l'offset résiduel typique est de l'ordre de quelques centaines de nanosecondes à quelques microsecondes selon le réseau, les commutateurs et la charge. Si votre SLO est de 100 µs, un offset non borné de 2 ms rend la mesure inutile. Bornes l'incertitude : si <code>|offset| &lt;= e</code> et <code>|skew| &lt;= s</code>, la latence vraie appartient à <code>[mesure - e - s, mesure + e + s]</code>. Documentez <code>e</code>, la qualité de synchronisation et la date de dernière synchronisation.</p>
 <p>PTP (IEEE 1588) utilise un grandmaster, des messages <code>Sync</code>/<code>Follow_Up</code>, <code>Delay_Req</code>/<code>Delay_Resp</code> et, en mode transparent ou boundary clock, des commutateurs qui compensent le temps de traversée. Les points à contrôler : profil PTP, domaine, priorité du grandmaster, redondance des sources, holdover en cas de perte de grandmaster, dérive de l'oscillateur en ppm, et horodatage matériel à la réception (les piles logicielles ajoutent de la gigue et de la latence de file). Une dérive de 10 ppm produit 36 ms par heure ; une dérive de 100 ppb produit 0,36 ms par heure. Activez la surveillance de l'offset et de la fréquence, et alertez avant que l'incertitude ne dépasse le budget de mesure.</p>
 <p>Pour mesurer l'ingestion sans mélanger les domaines, stockez <code>t_nic</code> (matériel), <code>t_rx</code> (applicatif) et <code>t_venue</code> avec leur domaine d'horloge et l'offset mesuré au moment de l'événement. Calculez <code>t_rx - t_nic</code> localement (même domaine), puis <code>t_venue -&gt; t_nic</code> uniquement si vous avez une borne d'offset ; sinon présentez la latence d'ingestion locale et la latence réseau comme deux segments distincts avec leur incertitude. Marquez les échantillons dont l'offset dépasse le seuil comme invalides plutôt que de les moyenner. En stockage analytique (Parquet, entrepôt), conservez le domaine, la source et la qualité de l'horodatage ; un timestamp sans domaine est une dette de mesure.</p>
-<h3 id="charge-ouverte-coordinated-omission-et-histogrammes">Charge ouverte, coordinated omission et histogrammes</h3>
+<h4 id="module-06--detail--charge-ouverte-coordinated-omission-et-histogrammes">Charge ouverte, coordinated omission et histogrammes</h4>
 <p>Un générateur en <strong>charge fermée</strong> attend la fin d'une requête avant d'émettre la suivante. Si le système ralentit, le générateur ralentit aussi : le nombre d'événements en attente diminue, et la latence mesurée exclut l'effet d'accumulation. Un générateur en <strong>charge ouverte</strong> émet selon un calendrier indépendant de la réponse, comme le marché réel. La latence correcte d'un événement est <code>t_completion - t_scheduled</code>, pas <code>t_completion - t_actual_start</code>. Le <strong>coordinated omission</strong> apparaît quand les événements planifiés pendant une pause ne sont jamais comptés ou sont comptés avec un départ décalé. Exemple : un flux planifié toutes les 1 ms subit une pause de 100 ms ; 100 événements sont dus pendant la pause. Un générateur naïf n'en enregistre qu'un ou aucun, et sous-estime massivement le p99.</p>
 <p>Les remèdes sont mécaniques : horloge de planification, file d'événements due par timestamp, correction explicite par <code>t_scheduled</code>, charge ouverte contrôlée, et histogrammes qui conservent la queue. Un histogramme à buckets fixes ou logarithmiques (HdrHistogram, t-digest) permet de fusionner des fenêtres et des hôtes sans moyenne de percentiles. Choisissez la précision en fonction du SLO : des buckets de 1 µs sous 1 ms, puis logarithmiques au-delà, avec un maximum enregistré et un compteur de dépassements. Ne tronquez pas les queues avec un <code>reservoir sampling</code> : un échantillon aléatoire de 1 000 événements perd les rares pauses de 200 ms qui intéressent justement le trading. Pour les mesures exactes sur de petits volumes, triez ; pour les volumes élevés, exportez des histogrammes versionnés et mergez-les.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -418,15 +620,15 @@ print(f&quot;n={len(naive)} p50_naif={percentile(naive, 50)} p99_naif={percentil
 print(f&quot;evenements_omettables={sum(1 for v in corrected if v &gt; 10_000)}&quot;)
 </code></pre>
 <p>Ce bloc montre l'écart entre une mesure corrigée par le temps planifié et une mesure naïve qui ne voit la pause qu'à travers l'espacement des réponses. En production, exportez à la fois le nombre d'événements planifiés, le nombre complétés, le nombre en retard et le maximum de latence : un déficit entre planifiés et complétés est un signal de saturation ou de perte.</p>
-<h3 id="warm-up-reproductibilite-et-protocole-de-test">Warm-up, reproductibilité et protocole de test</h3>
+<h4 id="module-06--detail--warm-up-reproductibilité-et-protocole-de-test">Warm-up, reproductibilité et protocole de test</h4>
 <p>Le <strong>warm-up</strong> couvre le démarrage du processus, le chargement des bibliothèques, la compilation JIT éventuelle, les fautes de page, l'ouverture des connexions, la réception du snapshot et la reconstruction du carnet. Séparez trois fenêtres : démarrage (les N premiers événements), montée en charge (ramp) et régime stable. Publiez les métriques des deux premières pour détecter les régressions de démarrage, et excluez-les explicitement du SLO de régime stable avec une justification écrite. Un système qui met 40 s à rattraper un carnet après redémarrage n'est pas prêt à trader à la première milliseconde.</p>
 <p>Le protocole de test doit spécifier : version du code et de la configuration, taille et distribution des messages, taux et rafales, nombre de connexions, température du système, gouvernance CPU (frequency scaling, C-states, turbo), affinité IRQ et CPU, huge pages, isolation NUMA, présence d'un noyau temps réel ou d'un bypass, et coût de l'outil de mesure. Une mesure qui ajoute 20 µs de log ou de copie n'est pas une mesure du système non instrumenté. Testez avec un générateur sur une machine distincte ou des cœurs isolés, et vérifiez l'impact de la capture (tcpdump, miroir de port) sur la latence.</p>
 <p>Répétez les essais pour estimer la variabilité : au moins cinq runs, avec intervalles de confiance ou simple étendue min/max des p99. Un p99 issu de 200 événements n'a pas la même précision qu'un p99 issu de 2 millions ; indiquez toujours <code>n</code>. Comparez les versions avec le même matériel, la même charge et la même graine de génération. Un gain de 5 µs sur un bruit de ±15 µs n'est pas démontré.</p>
-<h2 id="61-definir-les-metriques-et-les-slo">6.1 Définir les métriques et les SLO</h2>
+<h3 id="module-06--detail--61-définir-les-métriques-et-les-slo">6.1 Définir les métriques et les SLO</h3>
 <p>Les <strong>SLO</strong> de latence doivent être liés à une décision métier : par exemple, 99 % des ticks traités en moins de 100 µs à la charge de référence, avec un taux d'erreur et une fraîcheur maximale. Une alerte sur le p99 sans contexte de charge produit du bruit. Ajoutez la profondeur de file, les drops, l'offset d'horloge et le taux de messages.</p>
-<h3 id="decliner-les-sli-les-slo-et-le-budget-derreur">Décliner les SLI, les SLO et le budget d'erreur</h3>
+<h4 id="module-06--detail--décliner-les-sli-les-slo-et-le-budget-derreur">Décliner les SLI, les SLO et le budget d'erreur</h4>
 <p>Un <strong>SLI</strong> est une mesure quantitative définie sur des événements valides : proportion de ticks traités sous <code>T</code> à la charge <code>L</code>, proportion d'accusés reçus sous <code>T</code>, fraîcheur maximale du carnet, taux de gaps non récupérés, taux de rejets techniques. Un <strong>SLO</strong> fixe une cible et une fenêtre sur ce SLI. Un <strong>budget d'erreur</strong> est le complément : un SLO de 99 % sur 30 jours autorise environ 7 h 12 min de non-conformité cumulée ; un SLO de 99,9 % autorise environ 43 min. Le budget transforme la latence en décision d'exploitation : quand il est consommé, on gèle les déploiements à risque, on renforce la capacité ou on réduit le périmètre.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>SLI</th>
@@ -480,10 +682,10 @@ print(f&quot;evenements_omettables={sum(1 for v in corrected if v &gt; 10_000)}&
 <td>offset, dérive, holdover</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Utilisez des alertes à <strong>burn rate</strong> multi-fenêtre plutôt qu'un seuil unique sur le p99 : une alerte rapide (fenêtre courte, budget consommé 14 fois plus vite que prévu) réveille l'astreinte, une alerte lente (fenêtre longue, consommation 2 fois plus vite) ouvre un ticket. Complétez par des indicateurs avancés : profondeur de file en événements et en microsecondes, temps d'attente avant décodage, taux de drops NIC, utilisation CPU par cœur, stall de GC ou d'allocation, offset PTP, débit de messages comparé au débit nominal, et nombre de symboles actifs. Un p99 stable mais une file qui croît monotone annonce une dégradation imminente.</p>
 <p>Définissez aussi la <strong>politique de disponibilité des données</strong> : un carnet incomplet ne doit pas produire de décision, même si le processus est techniquement vivant. Un SLI de « ticks traités » sans contrôle de fraîcheur et d'intégrité peut rester vert alors que les stratégies tradent sur un carnet faux. Liez le SLO de latence à un SLO de correction : une latence faible sur des données erronées n'a aucune valeur.</p>
-<h3 id="capacite-saturation-et-loi-de-little">Capacité, saturation et loi de Little</h3>
+<h4 id="module-06--detail--capacité-saturation-et-loi-de-little">Capacité, saturation et loi de Little</h4>
 <p>La latence d'un système en file d'attente se dégrade non linéairement à mesure que l'utilisation approche 1. La <strong>loi de Little</strong> <code>L = λ × W</code> relie le nombre moyen d'éléments dans le système <code>L</code>, le débit <code>λ</code> et le temps de séjour moyen <code>W</code>. Si une passerelle traite 20 000 messages/s et que la latence moyenne tolérée est 200 µs, le nombre moyen de messages en vol est <code>20 000 × 0,0002 = 4</code>. Une file de 10 000 messages avec un débit de 20 000/s implique 500 ms d'attente, incompatible avec un SLO de 100 µs. Dimensionnez les files en fonction de la latence maximale acceptable, pas seulement de la mémoire disponible.</p>
 <p>Un test de capacité par paliers (par exemple 25 %, 50 %, 75 %, 100 %, 125 %, 150 % de la charge cible) révèle le <strong>genou</strong> où la latence décolle. Au-delà, choisissez explicitement la politique : backpressure (ralentir la source), drop (jeter les mises à jour et marquer le carnet incomplet), conflation (agréger), ou dégradation du périmètre (moins de symboles). Une file non bornée transforme une surcharge en latence inacceptable et en risque de mémoire ; une file trop courte transforme la surcharge en pertes, ce qui peut être préférable si le carnet est marqué invalide. Documentez le seuil de déclenchement et le mécanisme de retour à la normale.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -505,7 +707,7 @@ print(f&quot;headroom={headroom(rate, capacity):.1%}&quot;)
 print(f&quot;max_backlog_events={rate * 0.0001:.1f} pour 100us&quot;)
 </code></pre>
 <p>La marge (« headroom ») cible usuellement au moins 30 à 50 % au-dessus du pic prévu, en tenant compte des rafales, des redémarrages et de la perte d'un nœud. La capacité doit être mesurée avec la même topologie, les mêmes règles de risque et la même distribution de messages que la production ; un débit synthétique de messages identiques surestime souvent la capacité réelle.</p>
-<h2 id="62-tp-6-latence-tick-to-trade">6.2 TP 6 : Latence tick-to-trade</h2>
+<h3 id="module-06--detail--62-tp-6--latence-tick-to-trade">6.2 TP 6 : Latence tick-to-trade</h3>
 <p><strong>Objectif</strong> : calculer les latences par étage et les percentiles à partir d'événements synthétiques.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -554,7 +756,7 @@ print(
 <li>Proposez un SLO de latence et deux alertes qui détectent une dégradation avant le dépassement.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>E1</code> tick-to-trade 58 µs, <code>E2</code> 65 µs, <code>E3</code> 62 µs, <code>E4</code> 120 µs, <code>E5</code> 70 µs ; <code>ingestion_p50=15</code>, <code>tick_to_trade_p50=65</code>, <code>tick_to_trade_p99=120</code>, <code>tick_to_ack_p99=500</code>. Le p99 du tick-to-ack inclut l'attente de l'accusé et ne doit pas être comparé directement au tick-to-trade.</p>
-<h3 id="extension-du-tp-horodatage-materiel-et-correction-de-queue">Extension du TP : horodatage matériel et correction de queue</h3>
+<h4 id="module-06--detail--extension-du-tp--horodatage-matériel-et-correction-de-queue">Extension du TP : horodatage matériel et correction de queue</h4>
 <p>Pour relier les événements du TP à une mesure réaliste, ajoutez un timestamp matériel <code>hw</code> (même domaine que <code>arrival</code>) et un timestamp de venue <code>venue_ts</code> dans un domaine distinct avec un offset connu. Calculez <code>rx_to_hw = arrival - hw</code> comme latence locale d'ingestion (du timestamp matériel à la réception logicielle), et <code>venue_to_hw = hw - venue_ts - offset</code> uniquement si l'offset est borné. Ajoutez ensuite des événements planifiés <code>scheduled</code> pour corriger le coordinated omission : la latence corrigée est <code>sent - scheduled</code>, pas <code>sent - arrival</code> quand <code>arrival</code> a été retardé par la file.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -587,8 +789,8 @@ print(
 )
 </code></pre>
 <p>Le point important n'est pas la valeur exacte de ce jeu synthétique, mais la séparation des domaines : <code>venue_to_hw</code> n'est valide que si <code>offset</code> est lui-même borné et mesuré. Si l'offset est inconnu, ne l'affichez pas comme une latence ; affichez <code>local_ingest</code> et le RTT mesuré par sonde. Pour un TP plus complet, ajoutez un champ <code>offset_uncertainty_us</code> et rejetez les échantillons dont l'incertitude dépasse 20 % du SLO.</p>
-<h3 id="pieges-de-benchmark">Pièges de benchmark</h3>
-<div class="table-wrap"><table>
+<h4 id="module-06--detail--pièges-de-benchmark">Pièges de benchmark</h4>
+<table>
 <thead>
 <tr>
 <th>Piège</th>
@@ -658,12 +860,12 @@ print(
 <td>file d'entrée, temps d'attente, drops</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Un benchmark doit aussi mesurer le <strong>coût de l'outil</strong> : exécutez une campagne avec instrumentation complète et une campagne avec échantillonnage réduit ; l'écart indique la perturbation. Pour les tests réseau, méfiez-vous des offloads, de la segmentation, de la coalescence d'interruptions et de la virtualisation : le timestamp applicatif peut précéder ou suivre la réception réelle selon la pile. Le timestamp matériel du NIC ou d'une sonde externe est la référence pour les segments réseau.</p>
-<h3 id="incident-type-degradation-de-latence-en-pic-de-volatilite">Incident type : dégradation de latence en pic de volatilité</h3>
+<h4 id="module-06--detail--incident-type--dégradation-de-latence-en-pic-de-volatilité">Incident type : dégradation de latence en pic de volatilité</h4>
 <p>À 09:31:12, le p99 passe de 80 µs à 1,2 ms : débit ×2,5, file de 5 à 4 000 événements, un cœur à 99 %, drops NIC et offset PTP à 4 µs. Les ordres restent valides mais arrivent après le mouvement. Réponse : constat burn-rate, contrôle horloge/fraîcheur, identification du cœur saturé (décodage et allocations), mode dégradé borné (conflation ou réduction du périmètre), vérification du carnet et des gaps, alerte risk, puis collecte des histogrammes et post-mortem. Causes probables : rafale CPU, allocations, file non bornée, batching aval, perte multicast. Mitigation réversible et corrections structurelles : budget CPU par étage, structures sans allocation, files bornées avec politique de drop, alertes sur file et débit, tests de rafales et replay au runbook.</p>
-<h3 id="lecture-pas-a-pas-du-tp-6-et-des-percentiles">Lecture pas à pas du TP 6 et des percentiles</h3>
-<div class="table-wrap"><table>
+<h4 id="module-06--detail--lecture-pas-à-pas-du-tp-6-et-des-percentiles">Lecture pas à pas du TP 6 et des percentiles</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / calcul</th>
@@ -722,15 +924,15 @@ print(
 <td>Conclure à un problème réseau sans vérifier la queue applicative</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Dans le TP 6, présentez toujours les latences sous forme de distribution par flux et par régime de marché. Un <code>tick_to_ack_p99</code> de 500 µs n'est pas une anomalie du tick-to-trade : il mesure une autre grandeur. Si une latence devient négative, cherchez d'abord l'offset d'horloge, puis l'ordre des timestamps.</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-06--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong>Latences négatives</strong> : timestamps de domaines différents ou événements enregistrés dans le désordre.</li>
 <li><strong>p99 instable</strong> : échantillon trop petit, fenêtre trop courte, charge non contrôlée ou coordinated omission.</li>
 <li><strong>Mesure qui perturbe</strong> : logs synchrones, captures complètes, instrumentation lourde sur le chemin critique.</li>
 </ul>
-<h2 id="63-quiz">6.3 Quiz</h2>
+<h3 id="module-06--detail--63-quiz">6.3 Quiz</h3>
 <ol>
 <li>Quelle différence entre tick-to-trade, tick-to-ack et round-trip ?</li>
 <li>Pourquoi les horloges doivent-elles être synchronisées ?</li>
@@ -741,8 +943,8 @@ print(
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 La latence est une <strong>distribution par étage</strong> mesurée avec des horloges cohérentes. Séparez tick-to-trade, tick-to-ack et round-trip, incluez les files, évitez le biais de charge fermée et liez les SLO à la charge et à la fraîcheur.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Stockage et traitement des ticks</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Déploiement et exploitation →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Stockage et traitement des ticks</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Déploiement et exploitation →</a></nav>
   </main>
   <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

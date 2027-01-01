@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 3 : Optimisation, compilateur et microarchitecture | C/C++ pour le HFT</title>
-<meta name="description" content="Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 et 2 · TP associé : TP 3.">
+<meta name="description" content="Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Optimiser en C/C++ ne consiste presque jamais à remplacer i++ par ++i. Les…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-03.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 3 : Optimisation, compilateur et microarchitecture | C/C++ pour le HFT">
-<meta property="og:description" content="Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 et 2 · TP associé : TP 3.">
+<meta property="og:description" content="Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Optimiser en C/C++ ne consiste presque jamais à remplacer i++ par ++i. Les…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-03.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 3 : Optimisation, compilateur et microarchitecture | C/C++ pour le HFT">
-<meta name="twitter:description" content="Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 et 2 · TP associé : TP 3.">
+<meta name="twitter:description" content="Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Optimiser en C/C++ ne consiste presque jamais à remplacer i++ par ++i. Les…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Optimisation, compilateur et microarchitecture", "description": "Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 et 2 · TP associé : TP 3.", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Optimisation, compilateur et microarchitecture", "description": "Module 3 : Optimisation, compilateur et microarchitecture (C/C++ pour le HFT) : Optimiser en C/C++ ne consiste presque jamais à remplacer i++ par ++i. Les…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Module 3 : Optimisation, compilateur et microarchitecture", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-03.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,256 +46,340 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-c-premiers-pas.html">Les bases de C : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
 <ul class="toc-sub">
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&gt;, ::, &amp;, *, [], casts, auto, namespaces</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
-<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
-<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
-<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
-<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
-<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
-<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
-<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
-<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
-<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
-<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 : Structures compactes et arène d&#x27;ordres</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 3 : Optimisation, compilateur et microarchitecture</a>
 <ul class="toc-sub">
-<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Mémoire, caches, TLB et NUMA</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
-<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
-<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
-<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
-<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 : File SPSC sans verrou et test de stress</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Réseau, sockets et I/O faible latence</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Décodage binaire, carnet et risque</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Mesure, benchmark et performance en CI</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
-<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
-<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
-<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
-<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
-<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
-<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
-<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
-<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
-<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
-<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 : Questions courtes (5 questions, 4 points chacune)</a></li>
-<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 : Décodage et validation (20 points)</a></li>
-<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 : Risque et concurrence (20 points)</a></li>
-<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 : DevOps, build et diagnostic (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
-<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
-<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
-<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
-<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
-<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
-<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
-<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
-<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
-<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
-<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
-<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
-<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
-<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
-<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
-<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
-<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
-<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
-<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 : Décodage et validation</a></li>
-<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 : Risque et concurrence</a></li>
-<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 : DevOps, build et diagnostic</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Optimisation, compilateur et microarchitecture</span></p>
-<h1 id="module-3-optimisation-compilateur-et-microarchitecture">Module 3 : Optimisation, compilateur et microarchitecture</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Optimisation, compilateur et microarchitecture</span></p>
+    <h1>Module 3 : Optimisation, compilateur et microarchitecture</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--1-le-problème">1. Le problème</h2>
+<p>Optimiser en C/C++ ne consiste presque jamais à remplacer <code>i++</code> par <code>++i</code>. Les gains significatifs viennent de la réduction du travail, de la suppression des allocations et des copies, de la localité, de la prédictibilité des branches et de l'exploitation du parallélisme matériel. Le compilateur fait une grande partie du travail, mais seulement quand il peut prouver que la transformation est légale : comportement indéfini, aliasing, exceptions et appels externes limitent son champ d'action.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : le compilateur optimise ce qu'il peut prouver ; l'UB et l'aliasing limitent son travail. Mesurez d'abord, supprimez branches imprévisibles, indirections et copies, puis envisagez SIMD ou PGO avec un désassemblage et des compteurs matériels à l'appui. Un gain non mesuré et non vérifié n'existe pas.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/03-optimisation-microarchitecture.svg" alt="Carte du chapitre : Module 3 : Optimisation, compilateur et microarchitecture" loading="lazy"><figcaption>Carte du chapitre : Module 3 : Optimisation, compilateur et microarchitecture</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Ce que fait le compilateur</strong></li>
+<li><strong>Branches, prédiction et code sans branche</strong></li>
+<li><strong>Indirections, virtual et dispatch statique</strong></li>
+<li><strong>SIMD, boucles et désassemblage</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-03--ce-que-fait-le-compilateur">Ce que fait le compilateur</h3>
+<p>À <code>-O2</code>, GCC et Clang suppriment le code mort, propagent les constantes, placent les variables en registres, déroulent certaines boucles et éliminent les allocations inutiles. <code>-O3</code> ajoute de l'inlining et de la vectorisation. <code>-flto</code> (<em>Link-Time Optimization</em>) optimise entre unités de compilation ; <code>-fprofile-generate</code> puis <code>-fprofile-use</code> (<strong>PGO</strong>, <em>Profile-Guided Optimization</em>) guident l'inlining et le layout à partir d'un profil d'exécution réel. Une fonction marquée <code>[[likely]]</code>/<code>[[unlikely]]</code> ou via <code>__builtin_expect</code> documente une probabilité, mais ne remplace pas un profil. <code>__attribute__((noinline))</code> interdit l'inlining, utile pour retrouver une fonction dans le désassemblage ou mesurer un appel réel.</p>
+<p>Un exemple simple le montre : une boucle qui somme <code>data[i] * 3</code> sur 1 024 entiers vaut <code>3 × (1023 × 1024 / 2) = 1 571 328</code>. Avec <code>-O3</code>, le compilateur peut remplacer la multiplication par des additions et décalages, ou vectoriser ; avec <code>-O3 -march=native</code>, il peut produire des instructions AVX2 ou AVX-512. La même source donne donc des binaires différents. Le piège majeur du microbenchmark naît ici : si le résultat n'est pas utilisé, une écriture dans une variable locale non lue ou une boucle sans effet observable peut être supprimée purement et simplement. Le temps mesuré devient alors celui du vide. Pour éviter cela, accumulez un résultat, imprimez-le ou rendez-le dépendant d'une entrée, et vérifiez le désassemblage.</p>
+<p>Autre limite du compilateur : l'<strong>aliasing</strong>. Si deux pointeurs peuvent désigner la même zone, il ne peut pas réordonner les écritures ni vectoriser certaines boucles. Les qualificateurs <code>restrict</code> en C ou <code>__restrict</code> en C++ promettent que les zones ne se recouvrent pas ; cette promesse est un contrat que vous devez respecter sous peine de résultat faux. Enfin, le comportement indéfini est un permis d'optimiser : un débordement signé ou un accès hors bornes autorise le compilateur à supposer qu'il ne se produit jamais. Corrigez d'abord l'UB, mesurez ensuite.</p>
+<p>Le flux <strong>PGO</strong> mérite d'être connu dans l'ordre : compiler avec <code>-fprofile-generate</code>, exécuter une charge représentative (pas un test unitaire), reconstruire avec <code>-fprofile-use</code> et le fichier de profil produit. Le compilateur utilise alors les compteurs de branches réels pour choisir les chemins chauds, l'inlining et le layout du code. Un profil non représentatif peut dégrader le binaire sur un autre motif de trafic : documez la charge de référence et conservez-la avec le profil. <strong>LTO</strong> pose un problème similaire de périmètre : il optimise entre unités compilées ensemble, ce qui suppose que la bibliothèque globale est visible à la liaison ; il augmente aussi le temps de build et peut révéler des violations ODR (<em>One Definition Rule</em>, deux définitions différentes du même symbole dans des unités distinctes). Activez-le avec mesure et vérifiez que les symboles exportés restent stables si le binaire est lié dynamiquement.</p>
+<h3 id="module-03--branches-prédiction-et-code-sans-branche">Branches, prédiction et code sans branche</h3>
+<p>Une <strong>branche</strong> est un saut conditionnel (<code>if</code>, boucle, <code>switch</code>). Le processeur prédit son résultat ; une prédiction correcte est quasi gratuite, une <strong>mauvaise prédiction</strong> coûte typiquement 15 à 30 cycles, car le pipeline doit être vidé et rechargé. Les motifs réguliers (une condition presque toujours vraie, des messages majoritairement du même type) sont bien prédits ; les décisions aléatoires (risque, filtrage sur des valeurs uniformes) sont mal prédites. La parade locale consiste à supprimer la branche par du <strong>code sans branche</strong> (<em>branchless</em>) : calculer un masque entier et l'appliquer.</p>
+<p>Le motif classique : pour additionner <code>v</code> si <code>v &gt; 100</code>, la version branchée utilise <code>if (v &gt; 100) total += v;</code>. La version sans branche calcule <code>masque = -(v &gt; 100)</code> (0 ou <code>0xFFFFFFFF</code> en 32 bits non signés), puis <code>total += v &amp; masque;</code>. Le résultat est identique, sur <code>{50, 150, 20, 300, 80}</code>, les deux donnent <code>450</code>, mais la seconde exécute toujours le masquage sans saut. Elle n'est pas toujours plus rapide : elle calcule les deux côtés, consomme des instructions et peut être moins lisible. Mesurez sur une distribution représentative avant de l'adopter.</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Quand l'utiliser</th>
+<th>Risque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[[likely]]</code> / <code>__builtin_expect</code></td>
+<td>après profil, motif stable</td>
+<td>n'améliore guère un prédicteur déjà bon</td>
+</tr>
+<tr>
+<td>code sans branche (masque)</td>
+<td>condition imprévisible, calcul simple</td>
+<td>travail inutile si le cas est rare</td>
+</tr>
+<tr>
+<td>trier ou regrouper les messages</td>
+<td>par type ou instrument</td>
+<td>coût du tri, latence supplémentaire</td>
+</tr>
+<tr>
+<td>table de correspondance</td>
+<td>petit ensemble, index borné</td>
+<td>accès mémoire, cache froid</td>
+</tr>
+<tr>
+<td><code>switch</code> dense</td>
+<td>enum fermée, compilateur -&gt; saut</td>
+<td>mauvaise prédiction si aléatoire</td>
+</tr>
+</tbody>
+</table>
+<p>Un piège : transformer une branche en table de dispatch peut remplacer un saut mal prédit par un accès mémoire et une indirection. Le gain n'est pas garanti. Autre piège : le code sans branche avec <code>-(v &gt; 100)</code> repose sur la conversion du booléen en entier puis sur l'arithmétique non signée modulo <code>2^32</code> ; c'est défini pour un type non signé, mais peu lisible. Isolez ces motifs dans une fonction nommée et documentez l'invariant. Enfin, le prédicteur matériel apprend les motifs locaux : un <code>if</code> qui semble aléatoire peut devenir prévisible si les données arrivent groupées. La mesure sur le flux réel reste le seul juge.</p>
+<h3 id="module-03--indirections-virtual-et-dispatch-statique">Indirections, virtual et dispatch statique</h3>
+<p>Un appel virtuel coûte un chargement de pointeur de vtable, une branche indirecte et empêche souvent l'inlining : le compilateur ne connaît pas la cible à la compilation. Sur un chemin critique, on remplace le polymorphisme d'exécution par du <strong>dispatch statique</strong> quand le type est connu à la compilation : templates et politiques. Un exemple : deux politiques sans héritage <code>PolitiqueA</code> (<code>x * 2</code>) et <code>PolitiqueB</code> (<code>x * 3 + 1</code>) exposant la même méthode <code>calcul</code>. Un template <code>appliquer&lt;Politique&gt;(p, x)</code> génère deux fonctions distinctes où l'appel est direct et inline ; <code>appliquer(a, 10)</code> rend <code>20</code> et <code>appliquer(b, 10)</code> rend <code>31</code>.</p>
+<p>Le coût du dispatch statique est la taille du binaire et le temps de compilation : chaque type instancié duplique le code. Si le choix n'est connu qu'à l'exécution, plusieurs options se classent par coût croissant : une <strong>variante fermée</strong> (<code>std::variant</code> ou <code>enum</code> + <code>switch</code>) quand l'ensemble des types est petit ; une <strong>table de fonctions</strong> dimensionnée au petit ensemble ; un <code>virtual</code> hors de la boucle chaude ; un <code>std::function</code> (qui peut allouer et ajoute une indirection) uniquement quand la flexibilité est indispensable. Dans un moteur HFT, les stratégies, codecs et allocateurs sont souvent choisis au démarrage ou à la compilation, ce qui rend le template pertinent ; à l'inverse, un composant configurable dynamiquement gagne à payer une seule indirection au démarrage plutôt qu'une par message.</p>
+<table>
+<thead>
+<tr>
+<th>Mécanisme</th>
+<th>Indirection</th>
+<th>Inlining</th>
+<th>Taille / flexibilité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>template / politique</td>
+<td>aucune</td>
+<td>oui</td>
+<td>code dupliqué par type</td>
+</tr>
+<tr>
+<td><code>std::variant</code> + <code>std::visit</code></td>
+<td>saut fermé</td>
+<td>parfois</td>
+<td>ensemble de types fixé</td>
+</tr>
+<tr>
+<td>table de fonctions</td>
+<td>pointeur</td>
+<td>rarement</td>
+<td>petit ensemble borné</td>
+</tr>
+<tr>
+<td><code>virtual</code></td>
+<td>vtable</td>
+<td>non</td>
+<td>extensible, coût par appel</td>
+</tr>
+<tr>
+<td><code>std::function</code></td>
+<td>effacement de type</td>
+<td>non</td>
+<td>peut allouer, coûteux</td>
+</tr>
+</tbody>
+</table>
+<p>Le piège : ajouter des templates partout pour « aller plus vite » sans mesurer. Un excès d'instanciations gonfle le binaire, dégrade l'I-cache et ralentit les builds ; un <code>virtual</code> caché dans un getter appelé par message peut, lui, coûter plus cher qu'une indirection hors boucle. Choisissez selon la fréquence d'appel, la stabilité des types et la taille mesurée avec <code>size</code> ou <code>bloaty</code>.</p>
+<h3 id="module-03--simd-boucles-et-désassemblage">SIMD, boucles et désassemblage</h3>
+<p>Le <strong>SIMD</strong> (<em>Single Instruction Multiple Data</em>) traite plusieurs valeurs en une instruction : SSE, AVX2 (8 entiers 32 bits ou 4 entiers 64 bits par registre), AVX-512, NEON sur ARM. Le compilateur auto-vectorise les boucles simples quand il peut prouver l'absence de dépendances entre itérations et d'aliasing. Des bornes connues, des données contiguës et des pointeurs <code>__restrict</code> facilitent cette preuve. Exemple : une boucle <code>out[i] = in[i] * facteur</code> sur 1 024 entiers avec <code>-O3 -march=x86-64-v3</code> peut devenir une série d'instructions AVX2 ; le résultat reste <code>21</code> pour <code>in</code> rempli de 7 et un facteur 3.</p>
+<p>Pour écrire des intrinsics explicites (<code>_mm256_loadu_si256</code>, <code>_mm256_add_epi32</code>, <code>_mm256_store_si256</code>), isolez-les dans une fonction dédiée et prévoyez un repli scalaire. Une fonction <code>target("avx2")</code> ne doit être appelée qu'après vérification <code>__builtin_cpu_supports("avx2")</code>, sinon <code>SIGILL</code> sur un CPU plus ancien. Attention à l'alignement : <code>loadu</code> accepte des adresses non alignées, les variantes alignées exigent 32 octets ; un <code>store</code> aligné sur un tampon non aligné est un comportement indéfini. Préférez <code>alignas(32)</code> local ou des charges non alignées. N'utilisez AVX-512 que si la fréquence, le downclocking et le parc matériel sont vérifiés.</p>
+<p>Avant de vectoriser, réduisez les accès mémoire : parcours séquentiel, <strong>tuilage</strong> (<em>blocking</em>) pour rester dans le cache, suppression des dépendances de données, évitement des écritures dans des tableaux lointains. Le <strong>préchargement</strong> logiciel (<code>__builtin_prefetch</code>) peut masquer une latence quand l'adresse future est connue d'avance, mais peut aussi polluer le cache ou coûter des instructions inutiles ; mesurez. Le désassemblage (<code>objdump -d -M intel</code>, <code>perf annotate</code>) et <code>perf stat</code> avec <code>cycles</code>, <code>instructions</code>, <code>branches</code>, <code>branch-misses</code>, <code>cache-misses</code> montrent ce qui a réellement été généré. Un microbenchmark doit fixer le CPU (<code>taskset -c</code>), chauffer les caches, répéter et empêcher l'élimination du travail ; un <code>perf stat</code> sur 1 ms mesure surtout le démarrage.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Comprendre ce que fait réellement le compilateur avec <code>-O2</code>, <code>-O3</code>, LTO, PGO et l'inlining.</li>
+<li>Identifier les coûts de branchement, d'indirection, de virtual dispatch et d'aliasing.</li>
+<li>Concevoir des structures et boucles vectorisables, et utiliser SIMD avec discernement.</li>
+<li>Lire un désassemblage et relier les optimisations aux compteurs matériels.</li>
+<li>Mesurer un gain sans tomber dans les pièges du microbenchmark.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>3.6 TP 3 : Microbenchmark d'un parseur et d'un matching</strong> — comparer plusieurs implémentations d'une opération simple sur des messages d'ordres et expliquer les écarts avec le désassemblage et <code>perf</code>.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>-O3</code> peut-il révéler un bug qui ne se manifestait pas avec <code>-O0</code> ?</li>
+<li>Quel est l'effet d'un appel virtuel dans une boucle chaude sur l'inlining et la prédiction ?</li>
+<li>Pourquoi <code>restrict</code>/<code>__restrict</code> peut-il aider le compilateur, et quel contrat impose-t-il ?</li>
+<li>Pourquoi une fonction intrinsics AVX2 doit-elle être testée sur le CPU cible et avec un fallback ?</li>
+<li>Comment vérifier qu'une optimisation n'a pas simplement fait disparaître le travail mesuré ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le compilateur exploite le comportement indéfini pour optimiser : un débordement signé, un accès hors borne ou un aliasing interdit peut produire un code différent. <code>-O0</code> masque parfois le bug.</li>
+<li>Il empêche l'inlining, introduit une branche indirecte et charge la vtable ; la prédiction peut échouer si plusieurs types alternent. Le coût dépend du nombre de cibles et du contexte.</li>
+<li>Il promet que deux pointeurs ne désignent pas la même zone mémoire ; si la promesse est violée, le code a un comportement indéfini. Il aide la vectorisation et la réorganisation des accès.</li>
+<li>Certains CPU n'ont pas AVX2/AVX-512 ; exécuter l'instruction provoque <code>SIGILL</code>. Utilisez une détection de fonctionnalité et une implémentation de repli.</li>
+<li>Stockez et imprimez une somme de contrôle, comparez avec une version non optimisée, désassemblez et vérifiez que la boucle est présente ; utilisez <code>volatile</code> ou des barrières uniquement dans le banc.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Comprendre ce que fait réellement le compilateur avec <code>-O2</code>, <code>-O3</code>, LTO, PGO et l'inlining.</li>
@@ -305,11 +390,11 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2 · <strong>TP associé</strong> : TP 3.</p>
-<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="module-03--detail--30-comprendre-les-concepts">3.0 Comprendre les concepts</h3>
 <p><strong>Prérequis et vocabulaire.</strong> Ce module suppose que vous savez lire du C++ moderne (<code>const</code>, références, templates simples) et que vous avez déjà compilé avec <code>-O2</code>/<code>-O3</code>. Vocabulaire : <em>optimisation</em> (transformation sémantiquement équivalente qui réduit cycles, taille ou bande passante), <em>inlining</em> (remplacement d'un appel par le corps de la fonction), <em>LTO</em> (<em>Link-Time Optimization</em>, optimisation entre unités de compilation), <em>PGO</em> (<em>Profile-Guided Optimization</em>, optimisation guidée par un profil d'exécution), <em>aliasing</em> (deux pointeurs qui désignent la même zone), <em>vectorisation</em> (traitement de plusieurs valeurs en une instruction SIMD), <em>SIMD</em> (<em>Single Instruction Multiple Data</em>), <em>désassemblage</em> (code assembleur lisible par l'humain), <em>UB</em> (comportement indéfini), <em>branche</em> (<code>if</code>, saut conditionnel) et <em>prédiction de branche</em> (mécanisme matériel qui devine le chemin). Le chapitre <strong>Lire du code C/C++</strong> fournit la lecture des types et opérateurs ; ici on apprend à lire le <strong>code machine</strong> et les décisions du compilateur.</p>
 <p>Optimiser en C/C++ consiste rarement à « remplacer <code>i++</code> par <code>++i</code> ». Les gains significatifs viennent de la réduction du travail, de la suppression des allocations et des copies, de l'amélioration de la localité, de la prédictibilité des branches et de l'exploitation du parallélisme matériel (ILP, SIMD). Le compilateur fait une grande partie du travail, mais seulement s'il peut prouver que les transformations sont légales : comportement indéfini, aliasing, exceptions, appels externes et effets de bord limitent son champ d'action.</p>
 <p>La <strong>loi d'Amdahl</strong> et le <strong>goulot d'étranglement</strong> rappellent qu'optimiser une fonction qui représente 2 % du temps ne change presque rien. On mesure d'abord le profil d'exécution et la latence de bout en bout, puis on optimise le chemin critique. En HFT, on privilégie aussi la <strong>latence de queue</strong> : une optimisation qui réduit la médiane mais augmente les défauts de page ou les contentions de verrou peut dégrader la queue.</p>
-<h2 id="31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</h2>
+<h3 id="module-03--detail--31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</h3>
 <p>À <code>-O2</code>, GCC et Clang suppriment le code mort, propagent les constantes, enregistrent les variables, déroulent certaines boucles et suppriment les allocations inutiles. <code>-O3</code> ajoute davantage de vectorisation et d'inlining. <code>-flto</code> permet l'optimisation entre unités de compilation ; <code>-fprofile-generate</code>/<code>-fprofile-use</code> (PGO) utilise des profils d'exécution pour guider les décisions d'inlining et de layout.</p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
 #include &lt;iostream&gt;
@@ -335,7 +420,7 @@ int main() {
 </code></pre>
 <p>Avec <code>-O3 -march=native</code>, la boucle peut être vectorisée en AVX2/AVX-512. Vérifiez avec <code>objdump -d -M intel build/app | grep -A20 '&lt;.*traiter'</code> ou sur Compiler Explorer. Pour un profil réaliste, compilez une version avec <code>-fprofile-generate</code>, exécutez une charge représentative, puis reconstruisez avec <code>-fprofile-use</code>.</p>
 <p><strong>Piège</strong> : ne mesurez jamais une optimisation sans vérifier que le compilateur n'a pas supprimé le travail. Un résultat non utilisé, une écriture dans une variable locale non lue, ou une boucle sans effet observable peut être éliminée. Utilisez <code>volatile</code> uniquement pour empêcher la disparition dans un benchmark, ou mieux, imprimez/accumulez un résultat et comparez-le.</p>
-<h2 id="32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</h2>
+<h3 id="module-03--detail--32-branches-prédiction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</h3>
 <p>Le prédicteur de branche est efficace pour les motifs réguliers et coûteux quand le résultat est aléatoire (un saut mal prédit peut coûter 15 à 30 cycles). En HFT, les messages de marché ont souvent des motifs très prévisibles (beaucoup de mises à jour de prix), mais les conditions de risque ou de filtrage peuvent être imprévisibles.</p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
 #include &lt;iostream&gt;
@@ -369,7 +454,7 @@ int main() {
 </code></pre>
 <p>La conversion <code>static_cast&lt;std::uint32_t&gt;(-(v &gt; 100))</code> repose sur la conversion d'un <code>bool</code> en entier puis sur l'arithmétique non signée modulo <code>2^32</code> : c'est défini pour <code>uint32_t</code>, mais reste subtil à lire. Écrivez une petite fonction nommée (<code>masque_si_vrai</code>) ou commentez l'invariant si ce motif apparaît dans du code de production.</p>
 <p>Le code sans branche n'est pas toujours plus rapide : il calcule toujours les deux côtés et peut être moins lisible. Mesurez sur des distributions représentatives. Utilisez <code>__builtin_expect</code> uniquement après avoir observé un profil, et vérifiez que le prédicteur matériel ne fait pas déjà mieux. Pour les hot paths, <code>[[likely]]</code>/<code>[[unlikely]]</code> (C++20) documente l'intention mais reste un indice.</p>
-<h2 id="33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</h2>
+<h3 id="module-03--detail--33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</h3>
 <p>Un appel virtuel ajoute un chargement de vtable, une branche indirecte et empêche souvent l'inlining. Sur un chemin critique, préférez :</p>
 <ul>
 <li>des <strong>templates</strong> et politiques de compilation pour les composants connus à la compilation ;</li>
@@ -404,7 +489,7 @@ int main() {
 </code></pre>
 <p>Si vous ajoutiez une troisième politique utilisée dans un même binaire, vous auriez trois copies du code de <code>appliquer</code> ; si les types ne sont connus qu'à l'exécution, un <code>std::variant&lt;PolitiqueA, PolitiqueB&gt;</code> avec <code>std::visit</code> ou une vtable reste nécessaire. Le dispatch statique est donc un choix de conception : il échange de la flexibilité à l'exécution contre du code généré et un choix fait à la compilation. En HFT, les politiques (codec, stratégie, allocateur) sont souvent choisies au démarrage ou à la compilation, ce qui rend le template pertinent ; mesurez la taille du binaire (<code>size build/app</code>) avant de généraliser.</p>
 <p>Le dispatch statique supprime l'indirection mais augmente le nombre d'instanciations. Vérifiez la taille du binaire et le temps de compilation ; pour un composant configurable au démarrage (stratégie, codec), une seule indirection hors boucle ou un <code>switch</code> par message peut suffire.</p>
-<h2 id="34-simd-et-vectorisation">3.4 SIMD et vectorisation</h2>
+<h3 id="module-03--detail--34-simd-et-vectorisation">3.4 SIMD et vectorisation</h3>
 <p>Le SIMD traite plusieurs données en une instruction (SSE, AVX2, AVX-512, NEON). Le compilateur auto-vectorise les boucles simples quand il peut prouver l'absence d'aliasing et de dépendances. Vous pouvez aider avec <code>std::assume_aligned</code>, <code>restrict</code> (C) / <code>__restrict</code> (extension), des boucles à bornes connues et des types contigus.</p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
 #include &lt;iostream&gt;
@@ -474,10 +559,10 @@ int main() {
 <pre><code class="language-text">120
 </code></pre>
 <p>La fonction utilise <code>target("avx2")</code> et un dispatch runtime <code>__builtin_cpu_supports</code> avec fallback scalaire ; vous pouvez aussi compiler une unité dédiée avec <code>-mavx2</code> si vous acceptez un binaire réservé aux CPU AVX2. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (<code>loadu</code> accepte les accès non alignés, <code>load_si256</code> exige 32 octets).</p>
-<h2 id="35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</h2>
+<h3 id="module-03--detail--35-boucles-cache-et-désassemblage">3.5 Boucles, cache et désassemblage</h3>
 <p>Avant de vectoriser, réduisez les accès mémoire : parcourez les données séquentiellement, bloquez les boucles (tiling) pour rester dans le cache, évitez les dépendances de données et les écritures dans des tableaux lointains. Le <strong>prefetch</strong> logiciel (<code>__builtin_prefetch</code>) peut masquer une latence quand l'adresse future est connue d'avance, mais il peut aussi polluer le cache ou coûter des instructions inutiles. Mesurez.</p>
 <p><code>perf stat -e cycles,instructions,branches,branch-misses,cache-references,cache-misses</code> et <code>perf record -g</code> donnent une vue matérielle. Pour un microbenchmark, fixez le CPU (<code>taskset -c</code>), chauffez le cache et répétez. Un <code>perf stat</code> sur un programme de 1 ms est dominé par le démarrage ; mesurez une boucle de plusieurs centaines de milliers d'itérations et vérifiez la fréquence réelle.</p>
-<h2 id="36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d'un parseur et d'un matching</h2>
+<h3 id="module-03--detail--36-tp-3--microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d'un parseur et d'un matching</h3>
 <p><strong>Objectif</strong> : comparer plusieurs implémentations d'une opération simple sur des messages d'ordres et expliquer les écarts avec le désassemblage et <code>perf</code>.</p>
 <p><strong>Étapes</strong> :</p>
 <ol>
@@ -489,7 +574,7 @@ int main() {
 <li>Rédigez une conclusion : gain par variante, conditions de validité, risque de comportement indéfini et ce que vous refuseriez de mettre en production sans test.</li>
 </ol>
 <p><strong>Critères de réussite</strong> : mesure reproductible sur au moins trois runs, absence de travail éliminé, analyse honnête des limites du banc (fréquence, cache chaud, bruit), aucun UB détecté par ASan/UBSan.</p>
-<h2 id="37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</h2>
+<h3 id="module-03--detail--37-vérifiez-votre-compréhension">3.7 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi <code>-O3</code> peut-il révéler un bug qui ne se manifestait pas avec <code>-O0</code> ?</li>
 <li>Quel est l'effet d'un appel virtuel dans une boucle chaude sur l'inlining et la prédiction ?</li>
@@ -504,8 +589,8 @@ int main() {
 <li>Il promet que deux pointeurs ne désignent pas la même zone mémoire ; si la promesse est violée, le code a un comportement indéfini. Il aide la vectorisation et la réorganisation des accès.</li>
 <li>Certains CPU n'ont pas AVX2/AVX-512 ; exécuter l'instruction provoque <code>SIGILL</code>. Utilisez une détection de fonctionnalité et une implémentation de repli.</li>
 <li>Stockez et imprimez une somme de contrôle, comparez avec une version non optimisée, désassemblez et vérifiez que la boucle est présente ; utilisez <code>volatile</code> ou des barrières uniquement dans le banc.</li>
-</ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Types, layout et zéro allocation</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Mémoire, caches, TLB et NUMA →</a></nav>
+</ol></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Types, layout et zéro allocation</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : Mémoire, caches, TLB et NUMA →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

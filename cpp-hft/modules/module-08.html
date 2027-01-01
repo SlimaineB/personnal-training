@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 8 : Mesure, benchmark et performance en CI | C/C++ pour le HFT</title>
-<meta name="description" content="Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 · Lié aux TP 1, 3 et 5.">
+<meta name="description" content="Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Mesurer est une discipline à part entière : un benchmark mal conçu mesure le…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-08.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 8 : Mesure, benchmark et performance en CI | C/C++ pour le HFT">
-<meta property="og:description" content="Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 · Lié aux TP 1, 3 et 5.">
+<meta property="og:description" content="Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Mesurer est une discipline à part entière : un benchmark mal conçu mesure le…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-08.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 8 : Mesure, benchmark et performance en CI | C/C++ pour le HFT">
-<meta name="twitter:description" content="Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 · Lié aux TP 1, 3 et 5.">
+<meta name="twitter:description" content="Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Mesurer est une discipline à part entière : un benchmark mal conçu mesure le…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Mesure, benchmark et performance en CI", "description": "Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Durée : 3 h · Prérequis : modules 1 à 5 · Lié aux TP 1, 3 et 5.", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Mesure, benchmark et performance en CI", "description": "Module 8 : Mesure, benchmark et performance en CI (C/C++ pour le HFT) : Mesurer est une discipline à part entière : un benchmark mal conçu mesure le…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Module 8 : Mesure, benchmark et performance en CI", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-08.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,255 +46,305 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-c-premiers-pas.html">Les bases de C : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
 <ul class="toc-sub">
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&gt;, ::, &amp;, *, [], casts, auto, namespaces</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
-<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
-<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
-<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
-<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
-<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
-<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
-<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
-<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
-<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
-<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 : Structures compactes et arène d&#x27;ordres</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Optimisation, compilateur et microarchitecture</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Mémoire, caches, TLB et NUMA</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
-<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
-<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
-<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
-<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 : File SPSC sans verrou et test de stress</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Réseau, sockets et I/O faible latence</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Décodage binaire, carnet et risque</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 8 : Mesure, benchmark et performance en CI</a>
 <ul class="toc-sub">
-<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
-<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
-<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
-<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
-<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
-<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
-<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
-<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
-<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
-<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
-<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 : Questions courtes (5 questions, 4 points chacune)</a></li>
-<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 : Décodage et validation (20 points)</a></li>
-<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 : Risque et concurrence (20 points)</a></li>
-<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 : DevOps, build et diagnostic (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
-<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
-<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
-<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
-<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
-<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
-<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
-<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
-<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
-<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
-<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
-<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
-<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
-<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
-<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
-<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
-<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
-<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
-<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 : Décodage et validation</a></li>
-<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 : Risque et concurrence</a></li>
-<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 : DevOps, build et diagnostic</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Mesure, benchmark et performance en CI</span></p>
-<h1 id="module-8-mesure-benchmark-et-performance-en-ci">Module 8 : Mesure, benchmark et performance en CI</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Mesure, benchmark et performance en CI</span></p>
+    <h1>Module 8 : Mesure, benchmark et performance en CI</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--1-le-problème">1. Le problème</h2>
+<p>Mesurer est une discipline à part entière : un benchmark mal conçu mesure le démarrage, le cache chaud, le coût de l'horloge ou un travail supprimé par le compilateur. En HFT, la distribution compte plus que la moyenne : un système qui traite 99 % des messages en 2 µs mais dont le p99.9 atteint 2 ms n'est pas « presque bon », car les queues correspondent souvent aux moments où le marché bouge. Ce chapitre explique comment produire des chiffres honnêtes, reproductibles et utiles en CI.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : une latence se juge sur une distribution (p50, p99, p99.9, max) après warm-up, avec le bon nombre d'échantillons et sans coordinated omission. <code>perf</code> et les PMU expliquent un écart, un microbenchmark reproductible le prouve, et une baseline en CI le protège. Publiez toujours les conditions de mesure : sans elles, le chiffre est du bruit.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/08-mesure-benchmark-ci.svg" alt="Carte du chapitre : Module 8 : Mesure, benchmark et performance en CI" loading="lazy"><figcaption>Carte du chapitre : Module 8 : Mesure, benchmark et performance en CI</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Horloges, coût de l'instrumentation et warm-up</strong></li>
+<li><strong>Histogrammes, percentiles et coordinated omission</strong></li>
+<li><strong>Profilage avec perf et les PMU</strong></li>
+<li><strong>Microbenchmark reproductible et performance en CI</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-08--horloges-coût-de-linstrumentation-et-warm-up">Horloges, coût de l'instrumentation et warm-up</h3>
+<p>Pour mesurer une durée, utilisez une <strong>horloge monotone</strong> : <code>std::chrono::steady_clock</code> en C++ portable, <code>clock_gettime(CLOCK_MONOTONIC_RAW)</code> en POSIX. Une horloge monotone ne recule pas lors d'un ajustement de l'heure système ; <code>gettimeofday</code> ou <code>CLOCK_REALTIME</code> peuvent sauter en arrière et ne conviennent pas aux durées. Sur x86, <code>rdtsc</code>/<code>rdtscp</code> donnent des cycles, à condition de connaître la fréquence du <strong>TSC</strong> (<em>Time Stamp Counter</em>) et de gérer le réordonnancement des instructions ; le TSC peut varier avec la fréquence turbo et entre cœurs, ce qui en fait un outil délicat pour des durées absolues. La valeur d'un appel <code>clock_gettime</code> via le <strong>vDSO</strong> (zone de code noyau mappée en espace utilisateur) est de quelques dizaines de nanosecondes. Si la fonction mesurée dure elle-même quelques centaines de nanosecondes, l'horloge et la boucle de mesure peuvent dominer le résultat.</p>
+<p>Le premier piège est donc de mesurer le mauvais objet. Un petit programme qui prend <code>now()</code> avant et après une addition et enregistre la différence mesure surtout le coût de <code>now()</code> plus celui de l'enregistrement. Pour mesurer une fonction réelle, deux approches : soit enregistrer chaque latence individuelle quand la précision le permet, soit chronométrer un lot de K appels et diviser, en vérifiant que le travail n'a pas été supprimé. Le <strong>warm-up</strong> (échauffement) écarte les premières itérations : les caches, le TLB, le prédicteur de branche et la fréquence turbo se stabilisent après quelques milliers d'appels. Dans un exemple avec 1 000 000 d'itérations, ignorer les 10 000 premières est un choix courant ; publiez toujours combien d'itérations sont écartées et pourquoi.</p>
+<p>Le deuxième piège est l'élimination du travail. Le compilateur supprime une opération dont le résultat n'est jamais utilisé, ou une boucle sans effet observable. Utilisez un résultat dépendant d'une entrée, accumulez-le dans une variable <code>volatile</code> (uniquement dans le harnais de mesure, jamais dans le code de production) ou passez par <code>benchmark::DoNotOptimize</code> et <code>ClobberMemory</code> si vous utilisez Google Benchmark. Le troisième piège est le bruit : fréquence variable, voisin sur la machine, migrations de thread, interruptions. Épinglez le thread (<code>taskset -c</code>), fixez ou mesurez la fréquence, répétez plusieurs runs et publiez la variabilité, pas seulement la médiane d'un run.</p>
+<pre><code class="language-text">mesure honnête = fonction isolée + résultat consommé + warm-up
+               + thread épinglé + runs répétés + conditions documentées
+</code></pre>
+<p>N'oubliez pas que l'instrumentation modifie le système observé. Un compteur global incrémenté à chaque message, un histogramme non borné ou un log synchrone peuvent ajouter plus de latence que l'optimisation recherchée. En production, on utilise des compteurs par cœur et des histogrammes en mémoire, agrégés hors hot path par un thread de télémétrie.</p>
+<h3 id="module-08--histogrammes-percentiles-et-coordinated-omission">Histogrammes, percentiles et coordinated omission</h3>
+<p>Un <strong>percentile</strong> p (p50, p99, p99.9) est la valeur en dessous de laquelle se trouve p % des observations. Définissez précisément la convention : « plus petite valeur telle que p % des observations soient inférieures ou égales », ou interpolation entre deux rangs voisins. Un tri de 10 millions de valeurs coûte cher et consomme 80 Mo ; un <strong>histogramme</strong> (logarithmique ou à classes fixes) stocke la distribution en quelques centaines de cases avec une précision relative bornée, et se fusionne facilement entre threads. Pour des percentiles exacts sur un échantillon, triez ou utilisez un algorithme de sélection ; pour un service en production, l'histogramme par thread agrégé hors hot path est le bon compromis.</p>
+<p>La stabilité statistique dépend du nombre d'échantillons. Un p99.9 calculé sur 1 000 mesures est en pratique le maximum ou presque : il n'est pas reproductible. Pour un p99.9 raisonnable, visez plusieurs dizaines de milliers d'observations ; pour un p99.99, des centaines de milliers. Publiez toujours le nombre d'échantillons, la période, la charge et les seuils. Un percentile sans débit ni durée ne veut rien dire : traitez 20 000 messages en 10 ms ou en 10 s donne le même p99 en microsecondes mais pas le même système.</p>
+<p>Le <strong>coordinated omission</strong> est le biais le plus important des benchmarks de latence. Il survient quand le générateur en boucle fermée attend la réponse avant d'envoyer l'événement suivant : si le système marque une pause de 10 ms, les événements qui auraient dû arriver pendant cette pause ne sont jamais émis et la latence observée reste petite. Le benchmark « omet » les événements qu'il aurait dû coordonner. Pour le détecter, comparez une <strong>boucle ouverte</strong> (les échéances sont planifiées à l'avance et l'écart entre heure prévue et heure réelle est enregistré) à une boucle fermée. Un exemple : un générateur doit envoyer un message toutes les 100 µs ; s'il attend la réponse et que celle-ci prend 5 ms, il envoie 50 fois moins de messages et ne voit qu'une latence de 5 ms, alors que la vraie file d'attente aurait été de plusieurs dizaines de millisecondes.</p>
+<table>
+<thead>
+<tr>
+<th>Grandeur</th>
+<th>Ce qu'elle mesure</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>moyenne</td>
+<td>tendance centrale</td>
+<td>masque les pauses et les queues</td>
+</tr>
+<tr>
+<td>p50 (médiane)</td>
+<td>cas typique</td>
+<td>rassurant mais insuffisant en HFT</td>
+</tr>
+<tr>
+<td>p99 / p99.9</td>
+<td>queue de distribution</td>
+<td>instable si peu d'échantillons</td>
+</tr>
+<tr>
+<td>max</td>
+<td>pire cas observé</td>
+<td>dépend fortement de la durée du test</td>
+</tr>
+<tr>
+<td>débit</td>
+<td>événements par seconde</td>
+<td>un débit élevé peut cacher une queue longue</td>
+</tr>
+</tbody>
+</table>
+<p>Distinguez aussi <strong>latence de service</strong> (temps de traitement d'un message), <strong>latence d'attente</strong> (temps passé en file) et <strong>latence de bout en bout</strong> (de l'arrivée réseau à l'ordre émis). Un composant peut être rapide seul et lent dans le système à cause de l'attente ou de la contention. Enfin, méfiez-vous des benchmarks de débit seul : une boucle interne qui enchaîne les appels masque la queue. Complétez toujours par un harnais qui enregistre chaque latence ou alimente un histogramme.</p>
+<h3 id="module-08--profilage-avec-perf-et-les-pmu">Profilage avec perf et les PMU</h3>
+<p>Les <strong>PMU</strong> (<em>Performance Monitoring Unit</em>) sont des compteurs matériels du CPU : cycles, instructions, branches, défauts de cache, défauts de TLB, défauts de page, changements de contexte, migrations. <code>perf stat</code> agrège ces compteurs sur l'exécution d'un programme ; <code>perf record -F 999 -g</code> échantillonne les piles d'appels à environ 999 Hz ; <code>perf report --stdio</code> agrège par fonction ; les <strong>flamegraphs</strong> visualisent les piles sous forme de barres empilées.</p>
+<pre><code class="language-bash">perf stat -e cycles,instructions,branches,branch-misses,cache-misses,page-faults ./build/hft_demo
+perf record -F 999 -g -- ./build/hft_demo
+perf report --stdio
+perf c2c record -- ./build/hft_demo
+perf c2c report --stdio
+</code></pre>
+<p>Lecture des compteurs : <code>cycles</code> et <code>instructions</code> donnent l'<strong>IPC</strong> (<em>instructions per cycle</em>, <code>instructions / cycles</code>) ; un IPC très bas avec beaucoup de <code>cache-misses</code> signale une attente mémoire, un IPC bas avec <code>branch-misses</code> sur des branches imprévisibles signale des mauvaises prédictions. <code>dTLB-load-misses</code> oriente vers les pages géantes ou la localité ; <code>page-faults</code> vers un défaut de pré-touch ou d'allocation ; <code>context-switches</code> et <code>cpu-migrations</code> vers un problème d'épinglage ou de charge. <code>perf c2c</code> cible les accès cache-to-cache (<code>HITM</code>) typiques du false sharing. Un compteur non supporté apparaît <code>&lt;not supported&gt;</code> ou <code>&lt;not counted&gt;</code> : ne l'interprétez pas comme zéro. Sur une machine virtualisée ou sans permissions (<code>perf_event_paranoid</code>), certains compteurs sont masqués ; documentez-le dans le rapport.</p>
+<p>Un profil sur un programme trop court mesure surtout le démarrage : lancez une charge représentative de plusieurs secondes ou une boucle suffisamment longue. Attention au <strong>skid</strong> (décalage entre l'échantillon et l'instruction fautive) et à l'effet de l'échantillonnage lui-même : un prélèvement trop agressif modifie le comportement. En production, préférez des compteurs agrégés et un échantillonnage limité. Enfin, reliez toujours un compteur à une hypothèse : « les branch-misses ont doublé après le changement de distribution » ou « les LLC-load-misses expliquent l'écart entre les deux tailles de données ». Un compteur sans question est une curiosité, pas un diagnostic.</p>
+<h3 id="module-08--microbenchmark-reproductible-et-performance-en-ci">Microbenchmark reproductible et performance en CI</h3>
+<p>Un bon microbenchmark suit six règles : isoler la fonction mesurée et empêcher l'élimination du travail ; chauffer code, données et TLB ; épingler le thread et fixer ou mesurer la fréquence ; répéter plusieurs runs et publier la variabilité ; comparer A/B en alternance dans le même processus pour annuler la dérive thermique ; documenter CPU, compilateur, flags, charge et versions. Google Benchmark fournit <code>DoNotOptimize</code>, <code>ClobberMemory</code>, les répétitions et les statistiques ; un harnais autonome peut suffire pour un besoin simple. Un exemple de harnais compare <code>somme</code> sur 1 024 et 65 536 éléments : 1 024 tient dans les caches, 65 536 (512 Ko) commence à dépasser L1/L2. La boucle d'échauffement remplit les caches, puis 10 000 répétitions donnent une durée moyenne par appel ; pour une latence de queue, il faut enregistrer chaque durée, pas seulement la moyenne.</p>
+<p>Les <strong>tests de performance en CI</strong> ne sont utiles que si l'environnement est contrôlé ; sinon ils produisent des échecs aléatoires et finissent désactivés. Recommandations : exécuter les benchmarks sur un <strong>runner dédié</strong> (même CPU, même image, même governor si possible) ; comparer à une <strong>baseline</strong> versionnée ; mesurer la variabilité et fixer des seuils tolérants (par exemple régression de plus de 10 % sur le p50 avec un test statistique) plutôt qu'un écart absolu ; séparer les tests fonctionnels bloquants des tests de performance ; conserver résultats, environnement et hash du binaire ; ne jamais comparer un build Debug ou ASan à un build Release. Un job type construit en Release, exécute le benchmark en JSON, puis un script compare au fichier de baseline avec <code>--max-regression 0.10</code>. Le seuil doit être justifié par la variabilité observée, et une régression volontaire (nouvel algorithme, fonctionnalité) doit pouvoir être acceptée par une mise à jour explicite de la baseline en revue.</p>
+<p>Les benchmarks ne tournent pas dans le même job que les sanitizers, qui faussent les temps, ni sur le runner mutualisé qui compile les tests. Un rapport de benchmark minimum contient : CPU, nombre de cœurs et topologie, compilateur et flags, version du système, charge, nombre d'échantillons, durée, p50/p99/p99.9/max, débit et limites connues. Sans ces éléments, un chiffre n'est pas reproductible et ne doit pas servir à décider d'une optimisation.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Mesurer des durées en nanosecondes avec la bonne horloge et le bon coût d'instrumentation.</li>
+<li>Construire des histogrammes exploitables (p50, p99, p99.9, max) et éviter le coordinated omission.</li>
+<li>Utiliser <code>perf</code>, les PMU, les flamegraphs et les compteurs matériels pour expliquer un résultat.</li>
+<li>Écrire des microbenchmarks reproductibles avec Google Benchmark ou un harnais maison.</li>
+<li>Intégrer des tests de performance en CI sans créer de faux positifs ni de dette de build.</li>
+</ul>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi un p99.9 calculé sur 500 événements est-il peu fiable ?</li>
+<li>Qu'est-ce que le coordinated omission et comment le corriger ?</li>
+<li>Pourquoi mesurer une fonction avec <code>steady_clock</code> autour de chaque itération peut-il fausser le résultat ?</li>
+<li>Pourquoi un benchmark ASan ne doit-il jamais servir à comparer des performances ?</li>
+<li>Quels éléments rendent un test de performance CI exploitable plutôt que source de bruit ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le p99.9 correspond alors au maximum ou à l'avant-dernier maximum ; un seul événement déplace arbitrairement la valeur. Il faut nettement plus d'échantillons.</li>
+<li>Un générateur en boucle fermée n'émet pas les événements pendant une pause et sous-estime la queue. Corrigez en mesurant l'écart entre échéance planifiée et traitement réel, ou en utilisant une boucle ouverte.</li>
+<li>L'horloge elle-même coûte des dizaines de ns et peut dominer une opération courte ; l'appel crée une dépendance et empêche certaines optimisations. Mesurez un lot ou utilisez une instrumentation adaptée.</li>
+<li>ASan/UBSan/TSan ajoutent des contrôles, de la mémoire et des instrumentations qui changent radicalement le temps et le comportement du cache.</li>
+<li>Un runner dédié et stable, une baseline versionnée, la variabilité mesurée, des seuils tolérants, des jobs séparés et la conservation des résultats et de l'environnement.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Mesurer des durées en nanosecondes avec la bonne horloge et le bon coût d'instrumentation.</li>
@@ -304,12 +355,12 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : modules 1 à 5 · <strong>Lié aux TP 1, 3 et 5.</strong></p>
-<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<h3 id="module-08--detail--80-comprendre-les-concepts">8.0 Comprendre les concepts</h3>
 <p><strong>Prérequis et vocabulaire.</strong> Il faut savoir lire un programme C++ avec <code>std::chrono</code>, un vecteur et une boucle (chapitres de bases et module 3), et comprendre ce qu'est un cache chaud/froid (module 4). Vocabulaire : <em>latence</em> (temps d'un événement à sa réponse), <em>débit</em> (<em>throughput</em>, événements par seconde), <em>percentile</em> (<code>p50</code> médiane, <code>p99</code>, <code>p99.9</code>, <code>max</code>), <em>histogramme</em> (comptage par classes de valeurs), <em>horloge monotone</em> (<code>steady_clock</code>/<code>CLOCK_MONOTONIC</code>, ne recule pas), <em>TSC</em> (<em>Time Stamp Counter</em>, compteur de cycles x86), <em>warm-up</em> (échauffement des caches, TLB et prédicteurs), <em>coordinated omission</em> (biais d'une boucle fermée qui n'émet pas d'événements pendant une pause), <em>PMU</em> (<em>Performance Monitoring Unit</em>, compteurs matériels du CPU), <em>échantillonnage</em> (<code>perf record</code>), <em>flamegraph</em> (visualisation des piles d'appels), <em>baseline</em> (référence versionnée) et <em>gate de régression</em> (seuil de performance bloquant en CI). Le module 3 a expliqué l'optimisation ; ce module explique comment <strong>prouver</strong> qu'elle marche, sans se mentir.</p>
 <p>Un benchmark C/C++ mesure souvent le mauvais objet : le temps de démarrage, le coût de l'horloge, l'effet du cache chaud, la fréquence turbo, le bruit du voisin, ou un travail supprimé par le compilateur. Un résultat n'est utile que si l'on sait <strong>ce qui est mesuré</strong>, <strong>dans quelles conditions</strong>, <strong>avec quel coût d'instrumentation</strong> et <strong>avec quel biais</strong>.</p>
 <p>En HFT, la distribution compte plus que la moyenne. Un système qui traite 99 % des messages en 2 µs mais dont le p99.9 est à 2 ms n'est pas « presque bon » : les queues correspondent souvent aux moments où le marché bouge. Le benchmark doit donc produire une distribution, documenter le nombre d'échantillons et la durée, et distinguer latence de service, latence d'attente et latence de bout en bout.</p>
 <p>Le <strong>coordinated omission</strong> survient quand un générateur en boucle fermée attend la réponse avant d'envoyer l'événement suivant : une pause de 10 ms fait « disparaître » les événements qui auraient dû arriver pendant la pause. Pour le détecter, comparez une boucle ouverte (échéances planifiées) et une boucle fermée, et enregistrez l'heure prévue et l'heure réelle.</p>
-<h2 id="81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l'instrumentation</h2>
+<h3 id="module-08--detail--81-horloges-et-coût-de-linstrumentation">8.1 Horloges et coût de l'instrumentation</h3>
 <p>Utilisez <code>std::chrono::steady_clock</code> ou <code>clock_gettime(CLOCK_MONOTONIC_RAW)</code> pour des durées portables ; sur x86, <code>rdtsc</code>/<code>rdtscp</code> donnent des cycles, à condition de connaître la fréquence TSC et de gérer le réordonnancement. Évitez <code>gettimeofday</code> pour des durées (il peut reculer). Le coût d'un appel <code>clock_gettime</code> via vDSO est de quelques dizaines de nanosecondes ; pour des fonctions de quelques centaines de nanosecondes, l'instrumentation peut dominer.</p>
 <pre><code class="language-cpp">#include &lt;chrono&gt;
 #include &lt;cstdint&gt;
@@ -347,10 +398,10 @@ int main() {
 </code></pre>
 <p><strong>Lecture guidée.</strong> <code>using Clock = std::chrono::steady_clock;</code> crée un alias pour l'horloge monotone : elle ne recule pas si l'heure système est ajustée, ce qui est indispensable pour mesurer une durée. <code>maintenant_ns()</code> appelle <code>Clock::now()</code>, soustrait l'epoch (<code>time_since_epoch()</code>), convertit en <code>std::chrono::nanoseconds</code> avec <code>duration_cast</code> et extrait le nombre entier avec <code>.count()</code>. Dans <code>main</code>, <code>std::vector&lt;std::uint64_t&gt; latences; latences.reserve(n);</code> réserve la place pour <code>n</code> mesures (un million d'échantillons = 8 Mo) ; <code>volatile std::uint64_t somme = 0;</code> empêche le compilateur de supprimer l'addition mesurée. La boucle enregistre <code>debut = maintenant_ns()</code>, effectue <code>somme += i</code>, puis <code>fin = maintenant_ns()</code> ; <code>fin - debut</code> est la durée de cette itération. <code>if (i &gt;= 10000) latences.push_back(...)</code> écarte les 10 000 premières itérations comme <strong>warm-up</strong> (le coût de l'horloge, du cache et du prédicteur se stabilise). <code>std::sort</code> trie les latences ; la lambda <code>p(q)</code> prend l'élément d'indice <code>q * (size - 1)</code> (définition simple du percentile par rang, sans interpolation). L'affichage donne <code>n=990000</code> et des valeurs en nanosecondes qui varient selon le CPU : ce ne sont pas des nombres universels, et une grande partie de ce qui est mesuré est le coût de <code>clock_gettime</code> + la boucle + le <code>push_back</code>, pas une fonction métier.</p>
 <p>Ce code mesure surtout le coût de l'horloge et de la boucle ; c'est volontaire pour illustrer le piège. Pour mesurer une fonction réelle, sortez l'horloge de la boucle si possible, mesurez un lot de K itérations et divisez, ou utilisez un compteur matériel. Vérifiez toujours que le compilateur n'a pas supprimé l'opération mesurée.</p>
-<h2 id="82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</h2>
+<h3 id="module-08--detail--82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</h3>
 <p>Pour 10 millions de mesures, un <code>std::vector&lt;uint64_t&gt;</code> prend 80 Mo et un tri coûte cher. Un <strong>histogramme logarithmique</strong> (ou à buckets fixes) permet de stocker la distribution en quelques centaines de cases, avec une précision relative bornée. Pour des percentiles exacts, triez un échantillon ou utilisez un algorithme de sélection ; pour un service en production, un histogramme par thread agrégé hors hot path est souvent le bon compromis.</p>
 <p>Définissez précisément le percentile : « plus petite valeur telle que p % des observations soient ≤ » ou interpolation. Publiez le nombre d'échantillons, la période, la charge et les seuils. Un p99.9 sur 1 000 mesures est le maximum ou presque : il n'est pas stable. Pour un p99.9 raisonnable, visez au moins plusieurs dizaines de milliers d'observations ; pour p99.99, des centaines de milliers.</p>
-<h2 id="83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec <code>perf</code> et les PMU</h2>
+<h3 id="module-08--detail--83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec <code>perf</code> et les PMU</h3>
 <p><code>perf stat</code> agrège des compteurs matériels ; <code>perf record -g</code> échantillonne les piles d'appels ; <code>perf report</code> et les flamegraphs montrent où le temps est passé. Les compteurs utiles :</p>
 <ul>
 <li><code>cycles</code>, <code>instructions</code>, <code>branches</code>, <code>branch-misses</code> ;</li>
@@ -366,7 +417,7 @@ perf c2c report --stdio
 </code></pre>
 <p><strong>Lecture des commandes <code>perf</code>.</strong> <code>perf stat -e ... ./programme</code> exécute le programme et affiche les compteurs demandés : <code>cycles</code> et <code>instructions</code> donnent l'IPC (<code>instructions / cycles</code>), <code>branches</code> et <code>branch-misses</code> le taux de mauvaise prédiction, <code>cache-misses</code> et <code>LLC-load-misses</code> la pression mémoire, <code>page-faults</code> les défauts de page et <code>context-switches</code> les changements de thread. Un compteur qui n'est pas supporté par le CPU apparaît <code>&lt;not supported&gt;</code> ou <code>&lt;not counted&gt;</code> : ne l'interprétez pas comme zéro. <code>perf record -F 999 -g -- ./programme</code> échantillonne à environ 999 Hz avec les piles d'appels (<code>-g</code>) ; <code>perf report --stdio</code> agrège les échantillons par fonction. <code>perf c2c</code> sert à détecter les accès cache-to-cache (<code>HITM</code>) liés à la fausse répartition. Sur une machine virtualisée ou sans permissions (<code>perf_event_paranoid</code>), certains compteurs sont masqués : documentez-le dans le rapport.</p>
 <p>Un profil <code>perf</code> sur un programme trop court mesure le démarrage ; lancez une charge représentative ou une boucle de plusieurs secondes. Attention au <strong>skid</strong> et aux interruptions : un échantillonnage trop agressif modifie le comportement. En production, préférez les compteurs agrégés et un échantillonnage limité.</p>
-<h2 id="84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</h2>
+<h3 id="module-08--detail--84-écrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</h3>
 <p>Un bon microbenchmark :</p>
 <ol>
 <li>isole la fonction mesurée et empêche l'élimination du travail ;</li>
@@ -415,7 +466,7 @@ n=65536 ns/appel=...
 </code></pre>
 <p>Ce harnais ne mesure qu'une moyenne : une latence de queue (p99) nécessiterait d'enregistrer chaque durée. Il ne compare pas deux variantes dans le même processus ni n'alterne A/B ; pour cela, mesurez les deux dans le même run et faites plusieurs répétitions.</p>
 <p>Ne comparez pas deux variantes dans deux processus différents si vous pouvez les mesurer dans le même run ; les fréquences, l'état du cache et le bruit système changent. Pour les mesures de latence, méfiez-vous d'un benchmark de débit seul : il mesure du débit agrégé avec une boucle interne qui peut masquer la queue ; complétez par un harnais qui enregistre chaque latence.</p>
-<h2 id="85-tests-de-performance-en-ci">8.5 Tests de performance en CI</h2>
+<h3 id="module-08--detail--85-tests-de-performance-en-ci">8.5 Tests de performance en CI</h3>
 <p>Un test de performance en CI est utile si l'environnement est contrôlé. Sinon, il produit des échecs aléatoires et finit désactivé. Recommandations :</p>
 <ul>
 <li>exécuter les benchmarks sur un <strong>runner dédié</strong>, avec le même CPU, la même image et le même governor si possible ;</li>
@@ -435,7 +486,7 @@ n=65536 ns/appel=...
 </code></pre>
 <p><strong>Lecture du job CI.</strong> <code>runs-on: [self-hosted, perf]</code> cible un runner dédié étiqueté <code>perf</code> (CPU et charge contrôlés), pas un runner mutualisé. Les étapes rejouent le build <code>Release</code>, lancent le binaire de benchmark en sortie JSON et le comparent à <code>baseline/bench.json</code> via un script qui applique <code>--max-regression 0.10</code> (10 %). Le seuil doit être justifié par la variabilité observée, pas choisi arbitrairement ; le JSON doit contenir le CPU, le nombre d'itérations et les percentiles. Un job de benchmark échoue s'il dépasse le seuil, mais une mise à jour explicite de la baseline dans la revue permet d'accepter un changement volontaire. Les benchmarks ne doivent pas tourner dans le même job que les tests ASan/UBSan/TSan, qui faussent les temps.</p>
 <p>Les gates doivent être révisables : une régression volontaire (changement d'algorithme, nouvelle fonctionnalité) doit pouvoir être acceptée par une mise à jour explicite de la baseline, avec justification dans la revue.</p>
-<h2 id="86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</h2>
+<h3 id="module-08--detail--86-vérifiez-votre-compréhension">8.6 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi un p99.9 calculé sur 500 événements est-il peu fiable ?</li>
 <li>Qu'est-ce que le coordinated omission et comment le corriger ?</li>
@@ -450,8 +501,8 @@ n=65536 ns/appel=...
 <li>L'horloge elle-même coûte des dizaines de ns et peut dominer une opération courte ; l'appel crée une dépendance et empêche certaines optimisations. Mesurez un lot ou utilisez une instrumentation adaptée.</li>
 <li>ASan/UBSan/TSan ajoutent des contrôles, de la mémoire et des instrumentations qui changent radicalement le temps et le comportement du cache.</li>
 <li>Un runner dédié et stable, une baseline versionnée, la variabilité mesurée, des seuils tolérants, des jobs séparés et la conservation des résultats et de l'environnement.</li>
-</ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Décodage binaire, carnet et risque</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Architecture HFT et exploitation DevOps →</a></nav>
+</ol></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Décodage binaire, carnet et risque</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Architecture HFT et exploitation DevOps →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

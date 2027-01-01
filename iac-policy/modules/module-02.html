@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie | IaC &amp; Policy as Code</title>
-<meta name="description" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC &amp; Policy as Code) : Durée : 5 h · Prérequis : module 1, Git, ligne de commande · TP associé …">
+<meta name="description" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC &amp; Policy as Code) : Le deuxième module descend dans le moteur : le langage HCL, les…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/iac-policy/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie | IaC &amp; Policy as Code">
-<meta property="og:description" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC &amp; Policy as Code) : Durée : 5 h · Prérequis : module 1, Git, ligne de commande · TP associé …">
+<meta property="og:description" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC &amp; Policy as Code) : Le deuxième module descend dans le moteur : le langage HCL, les…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/iac-policy/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie | IaC &amp; Policy as Code">
-<meta name="twitter:description" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC &amp; Policy as Code) : Durée : 5 h · Prérequis : module 1, Git, ligne de commande · TP associé …">
+<meta name="twitter:description" content="Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC &amp; Policy as Code) : Le deuxième module descend dans le moteur : le langage HCL, les…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie", "description": "Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC & Policy as Code) : Durée : 5 h · Prérequis : module 1, Git, ligne de commande · TP associé …", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie", "description": "Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie (IaC & Policy as Code) : Le deuxième module descend dans le moteur : le langage HCL, les…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IaC &amp; Policy as Code <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,163 +46,222 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#avertissement-lab-cloud-etat-et-couts">Avertissement lab : cloud, état et coûts</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
-<li><a href="avant-propos.html#sources-primaires-et-bibliographie">Sources primaires et bibliographie</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-du-script-a-la-plateforme-declarative">1.1 Du script à la plateforme déclarative</a></li>
-<li><a href="module-01.html#12-etat-plan-et-drift-la-source-de-verite-nest-pas-le-code-seul">1.2 État, plan et drift : la source de vérité n&#x27;est pas le code seul</a></li>
-<li><a href="module-01.html#13-environnements-git-et-promotion">1.3 Environnements, Git et promotion</a></li>
-<li><a href="module-01.html#14-policy-as-code-du-reglement-au-controle-executable">1.4 Policy as Code : du règlement au contrôle exécutable</a></li>
-<li><a href="module-01.html#15-modele-de-menace-de-la-chaine-iac">1.5 Modèle de menace de la chaîne IaC</a></li>
-<li><a href="module-01.html#16-anti-patterns-et-echelle-de-maturite">1.6 Anti-patterns et échelle de maturité</a></li>
-<li><a href="module-01.html#17-quiz">1.7 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
-<li><a href="#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
-<li><a href="#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
-<li><a href="#25-quiz">2.5 Quiz</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-concevoir-des-modules-reutilisables">3.1 Concevoir des modules réutilisables</a></li>
-<li><a href="module-03.html#32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</a></li>
-<li><a href="module-03.html#33-etat-avance-backend-distant-verrouillage-et-chiffrement">3.3 État avancé : backend distant, verrouillage et chiffrement</a></li>
-<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécuriser la chaîne IaC</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
-<li><a href="module-04.html#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
-<li><a href="module-04.html#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
-<li><a href="module-04.html#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
-<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-opa-et-rego-mecanismes-et-style">5.1 OPA et Rego : mécanismes et style</a></li>
-<li><a href="module-05.html#52-politiques-pour-iac-ce-quon-verifie-et-a-quel-etage">5.2 Politiques pour IaC : ce qu&#x27;on vérifie et à quel étage</a></li>
-<li><a href="module-05.html#53-opa-cli-conftest-et-integration-ci">5.3 OPA CLI, Conftest et intégration CI</a></li>
-<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-architecture-et-cycle-de-vie-dune-politique">6.1 Architecture et cycle de vie d&#x27;une politique</a></li>
-<li><a href="module-06.html#62-audit-enforcement-et-exploitation">6.2 Audit, enforcement et exploitation</a></li>
-<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 : Gatekeeper : labels, images, audit et exemption</a></li>
-<li><a href="module-06.html#64-quiz">6.4 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Kyverno : politiques Kubernetes natives</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
-<li><a href="module-07.html#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
-<li><a href="module-07.html#74-quiz">7.4 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-cible">8.1 Architecture cible</a></li>
-<li><a href="module-08.html#82-cycle-de-vie-des-politiques-et-des-exceptions">8.2 Cycle de vie des politiques et des exceptions</a></li>
-<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds</a></li>
-<li><a href="module-08.html#84-operations-derive-incidents-et-amelioration-continue">8.4 Opérations : dérive, incidents et amélioration continue</a></li>
-<li><a href="module-08.html#85-maturite-et-feuille-de-route">8.5 Maturité et feuille de route</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</a></li>
-<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</a></li>
-<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C : Politique Rego et tests (20 points)</a></li>
-<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</a></li>
-<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E : Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
-<li><a href="annexe-b.html#b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d&#x27;une politique</a></li>
-<li><a href="annexe-b.html#b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d&#x27;exception</a></li>
-<li><a href="annexe-b.html#b5-modele-dadr-architecture-decision-record">B.5 Modèle d&#x27;ADR (Architecture Decision Record)</a></li>
-<li><a href="annexe-b.html#b6-modele-de-menace-simplifie">B.6 Modèle de menace simplifié</a></li>
-<li><a href="annexe-b.html#b7-modele-de-runbook">B.7 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-de-post-mortem-sans-blame">B.8 Modèle de post-mortem sans blâme</a></li>
-<li><a href="annexe-b.html#b9-matrice-raci-type">B.9 Matrice RACI type</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-iac-opentofu-et-terraform">C.1 IaC : OpenTofu et Terraform</a></li>
-<li><a href="annexe-c.html#c2-politiques-opa-rego-et-conftest">C.2 Politiques : OPA, Rego et Conftest</a></li>
-<li><a href="annexe-c.html#c3-admission-kubernetes-gatekeeper-et-kyverno">C.3 Admission Kubernetes : Gatekeeper et Kyverno</a></li>
-<li><a href="annexe-c.html#c4-chaine-dapprovisionnement-identites-et-secrets">C.4 Chaîne d&#x27;approvisionnement, identités et secrets</a></li>
-<li><a href="annexe-c.html#c5-referentiels-et-reglementations">C.5 Référentiels et réglementations</a></li>
-<li><a href="annexe-c.html#c6-lecture-recommandee">C.6 Lecture recommandée</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-opentofu-terraform">D.1 OpenTofu / Terraform</a></li>
-<li><a href="annexe-d.html#d2-opa-rego-et-conftest">D.2 OPA, Rego et Conftest</a></li>
-<li><a href="annexe-d.html#d3-gatekeeper">D.3 Gatekeeper</a></li>
-<li><a href="annexe-d.html#d4-kyverno-120">D.4 Kyverno 1.20+</a></li>
-<li><a href="annexe-d.html#d5-kubernetes-git-et-audit">D.5 Kubernetes, Git et audit</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
-<li><a href="annexe-e.html#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
-<li><a href="annexe-e.html#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
-<li><a href="annexe-e.html#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
-<li><a href="annexe-e.html#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
-<li><a href="annexe-e.html#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : iac-policy</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</span></p>
-<h1 id="module-2-opentofuterraform-hcl-etat-et-cycle-de-vie">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
-<li><a href="#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
-<li><a href="#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
-<li><a href="#25-quiz">2.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</span></p>
+    <h1>Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Le deuxième module descend dans le moteur : le langage HCL, les fournisseurs, le cycle de commandes et la lecture précise du plan. OpenTofu et Terraform partagent une syntaxe et une philosophie, mais leurs licences, leur gouvernance et certaines fonctionnalités diffèrent. Savoir lire un plan et comprendre l'état évite la majorité des accidents coûteux.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : OpenTofu et Terraform partagent HCL et une grande partie du comportement, mais diffèrent par la licence, la gouvernance et le chiffrement natif. Le lock file se versionne, l'état et le plan se protègent. <code>for_each</code> stabilise les adresses, <code>moved</code> évite les recréations, <code>prevent_destroy</code> protège l'essentiel. Toujours lire un plan avant de l'appliquer et traiter le verrouillage d'état comme un contrôle de concurrence.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-opentofu-terraform.svg" alt="Carte du chapitre : Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie" loading="lazy"><figcaption>Carte du chapitre : Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 OpenTofu et Terraform : deux moteurs, un langage</strong></li>
+<li><strong>2.2 HCL : entrées, calculs, sorties et lecture</strong></li>
+<li><strong>2.3 Le cycle init, validate, plan, apply, destroy</strong></li>
+<li><strong>2.4 État, verrouillage, lock file et lecture de plan</strong></li>
+<li><strong>2.5 Pièges du quotidien et gestes du TP 1</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-02--21-opentofu-et-terraform--deux-moteurs-un-langage">2.1 OpenTofu et Terraform : deux moteurs, un langage</h3>
+<p>Terraform, créé par HashiCorp, a changé de licence à partir de la version 1.6 : le code est distribué sous Business Source License (BUSL) 1.1, tandis que les versions antérieures restent sous licence MPL 2.0. OpenTofu est un fork communautaire de Terraform 1.5.x, sous MPL 2.0, hébergé par la Linux Foundation. Les deux outils lisent HCL, utilisent le protocole de fournisseurs et conservent une compatibilité large des états et des modules, mais ce ne sont pas des binaires interchangeables.</p>
+<p>Les différences pratiques méritent d'être connues avant de choisir. OpenTofu propose un chiffrement natif de l'état et du plan côté client (AES-GCM avec fournisseur de clé PBKDF2, KMS ou coffre), apparu dans la version 1.7. Terraform open source s'appuie sur le chiffrement du backend et sur les offres HCP Terraform ou Enterprise pour le chiffrement client. Les deux proposent des tests déclaratifs (<code>tofu test</code> et <code>terraform test</code>), les blocs <code>moved</code> et <code>import</code>, mais les extensions évoluent séparément. Une migration ne se improvise pas : sauvegardez l'état, testez le plan avec le nouveau binaire dans un environnement isolé, vérifiez les versions de fournisseurs et ne pointez jamais les deux outils sur le même état en même temps sans procédure de retour.</p>
+<p>Un analogisme ferroviaire : deux compagnies exploitent le même gabarit de rails et le même code de signalisation, mais avec des règlements internes et des tableaux de service différents. Un train peut circuler sur l'infrastructure commune, à condition de vérifier les équipements embarqués, les horaires et les procédures de secours. Choisir OpenTofu ou Terraform est donc une décision d'architecture à documenter : licence, gouvernance, chiffrement natif, écosystème de fournisseurs, support et compétences internes. Le pire choix est de laisser chaque équipe utiliser un binaire différent sur le même état sans règle commune.</p>
+<h3 id="module-02--22-hcl--entrées-calculs-sorties-et-lecture">2.2 HCL : entrées, calculs, sorties et lecture</h3>
+<p>HCL (HashiCorp Configuration Language) est un langage déclaratif en blocs et expressions. Un module de racine se lit facilement s'il est organisé en fichiers : <code>versions.tf</code> pour les versions requises, <code>variables.tf</code> pour les entrées, <code>main.tf</code> pour les ressources, <code>outputs.tf</code> pour les sorties. Cette séparation n'est pas imposée par le langage, mais elle facilite la revue et les tests.</p>
+<p>Les <strong>variables</strong> sont des entrées typées, avec valeur par défaut facultative, validation et marquage de sensibilité. Une validation s'exécute pendant le plan et arrête avant tout appel au fournisseur. Par exemple, une variable <code>env</code> peut n'accepter que <code>dev</code>, <code>staging</code> ou <code>prod</code>, et une variable <code>replicas</code> être bornée entre 1 et 10. Le message d'erreur doit dire quoi corriger, pas seulement « invalide ». Un secret ne doit jamais vivre dans une valeur par défaut ou dans un fichier <code>.tfvars</code> commité : préférez une variable d'environnement, un coffre ou une identité fédérée, et marquez la variable <code>sensitive = true</code> pour réduire l'affichage.</p>
+<p>Les <strong>locals</strong> sont des valeurs calculées internes au module, utiles pour éviter la répétition : préfixe de nom, dictionnaire de tags communs, concaténation de chaînes. Ils ne sont pas surchargeables de l'extérieur. Attention aux dépendances implicites : une expression qui référence une ressource crée une arête dans le graphe d'exécution, et un local qui référence une ressource en crée aussi une. Les <strong>data sources</strong> lisent un objet existant ou calculé sans le créer : par exemple, lire un fichier existant et calculer son empreinte. Elles ne créent rien, mais peuvent échouer si l'objet attendu n'existe pas encore. Les <strong>ressources</strong> créent et gèrent des objets réels ; leur adresse (<code>type.nom</code>) est leur identité logique dans l'état.</p>
+<p>Les <strong>outputs</strong> exposent des valeurs à l'appelant ou au pipeline. Ils servent aussi à la composition entre modules. Encore une fois, <code>sensitive = true</code> masque l'affichage mais ne chiffre pas la valeur stockée. Deux méta-arguments sont particulièrement importants : <code>count</code> crée N instances indexées par un nombre, ce qui décale les adresses quand la liste change ; <code>for_each</code> crée des instances indexées par une clé stable, préférable dès que les ressources ont un nom ou une clé métier. <code>depends_on</code> force une dépendance explicite quand le graphe ne peut pas la déduire, à utiliser avec parcimonie pour ne pas rendre le graphe illisible.</p>
+<p>Un exemple chiffré : un module réseau déclare trois sous-réseaux avec <code>for_each</code> sur une map <code>{a = "10.0.1.0/24", b = "10.0.2.0/24", c = "10.0.3.0/24"}</code>. Ajouter <code>d</code> crée un seul sous-réseau supplémentaire. Avec <code>count = 3</code>, puis <code>count = 4</code>, l'ordre reste stable ici, mais supprimer <code>b</code> décale les indices : le sous-réseau anciennement <code>c</code> devient l'index 1 et peut être remplacé ou recréé. Pour des adresses réseau, cette erreur est coûteuse. C'est un cas où la clé métier de <code>for_each</code> protège mieux que l'index.</p>
+<h3 id="module-02--23-le-cycle-init-validate-plan-apply-destroy">2.3 Le cycle init, validate, plan, apply, destroy</h3>
+<p>Le cycle de vie de base tient en quelques commandes : <code>init</code>, <code>fmt</code>, <code>validate</code>, <code>plan</code>, <code>apply</code>, <code>destroy</code>. Chacune a un rôle précis et un ordre logique. <code>init</code> initialise le répertoire de travail, télécharge les fournisseurs selon le fichier de verrouillage et configure le backend. <code>fmt</code> normalise le style ; en intégration continue, <code>fmt -check</code> échoue si un fichier n'est pas formaté. <code>validate</code> vérifie la syntaxe et la cohérence du schéma sans appeler l'API cloud : il ne détecte ni les erreurs d'autorisation ni les violations de politique.</p>
+<p><code>plan</code> calcule les changements, rafraîchit éventuellement les données réelles et peut sauvegarder le résultat dans un fichier binaire. L'option <code>-detailed-exitcode</code> renvoie <code>0</code> s'il n'y a aucun changement, <code>2</code> si des changements sont proposés et <code>1</code> en cas d'erreur ; c'est le socle d'un job de détection de dérive. <code>apply</code> applique les changements. Appliquer un fichier de plan sauvegardé (<code>apply tfplan</code>) garantit que l'on applique exactement ce qui a été calculé et revu ; si l'état a changé entre-temps, l'outil peut refuser ou échouer, ce qui est une protection et non un bug. <code>apply</code> sans fichier recalcule un plan et demande confirmation ; l'option <code>-auto-approve</code> doit être réservée à des cas maîtrisés. <code>destroy</code> détruit toutes les ressources de l'état ; l'option <code>-target</code> existe mais peut laisser des orphelins et masquer des dépendances, elle est réservée au dépannage encadré.</p>
+<p>Les méta-arguments de cycle de vie complètent le contrôle. <code>create_before_destroy</code> crée la nouvelle ressource avant de supprimer l'ancienne, utile pour une continuité de service quand le remplacement est inévitable. <code>prevent_destroy</code> protège une base ou un coffre d'une destruction accidentelle. <code>ignore_changes</code> doit être justifié, par exemple pour un champ géré par un autoscaler ; utilisé pour masquer un écart, il cache une dérive. <code>replace_triggered_by</code> déclenche le remplacement d'une ressource quand une autre change. Les alias de fournisseurs permettent plusieurs régions ou comptes ; dans un module enfant, on déclare les fournisseurs requis mais on ne les configure pas, car le module de racine choisit la région, le compte ou l'alias.</p>
+<p>Un exemple de lecture de plan : <code>~ resource "local_file" "manifest"</code> avec un diff montrant <code>- environment=dev</code> et <code>+ environment=prod</code> indique une modification en place, sans recréation. En revanche, un changement de <code>filename</code> peut produire <code>forces replacement</code> et un remplacement <code>-/+</code>, avec destruction puis création. L'ordre importe : si l'ancien fichier est supprimé avant que le nouveau soit écrit, une application qui le lit peut échouer. <code>create_before_destroy</code> inverse l'ordre, mais il faut vérifier que les noms et identifiants le permettent.</p>
+<h3 id="module-02--24-état-verrouillage-lock-file-et-lecture-de-plan">2.4 État, verrouillage, lock file et lecture de plan</h3>
+<p>Trois fichiers sont souvent confondus. Le fichier <code>.terraform.lock.hcl</code> mémorise les versions et les empreintes des fournisseurs ; il ne contient pas de secrets et doit être versionné pour reproduire les mêmes binaires. Le fichier <code>terraform.tfstate</code> associe les adresses logiques aux identifiants réels et aux attributs ; il contient souvent des secrets et ne doit jamais être versionné. Le fichier de plan binaire <code>tfplan</code> peut aussi contenir des valeurs sensibles et doit être stocké de façon protégée, pour une durée courte.</p>
+<p>Le <strong>verrouillage d'état</strong> empêche deux opérations concurrentes d'écrire l'état en même temps. Avec un backend local, la coordination en équipe est faible : deux ingénieurs sur le même répertoire peuvent se marcher dessus. Un backend distant comme S3 avec table de verrouillage, GCS ou Azure Blob gère un verrou consultable. La commande <code>force-unlock</code> ne s'utilise qu'après avoir vérifié qu'aucun apply n'est en cours, avec l'identifiant du verrou affiché par l'erreur. Supprimer un fichier de verrou à la main pour « débloquer » un pipeline est une mauvaise pratique : on risque deux écritures concurrentes et un état corrompu.</p>
+<p>Lire un plan demande de la méthode. On repère d'abord les symboles (<code>+</code>, <code>~</code>, <code>-</code>, <code>-/+</code>, <code>+/-</code>), puis on cherche les attributs <code>forces replacement</code>, les valeurs <code>(known after apply)</code> et les <code>(sensitive value)</code>. On vérifie ensuite les dépendances : une ressource recréée peut entraîner le remplacement d'une autre, ou une interruption de service. Un plan qui affiche <code>0 to add, 0 to change, 0 to destroy</code> n'est pas forcément un no-op si des data sources ou des outputs changent. Enfin, on compare le plan au ticket ou à l'intention : un changement inattendu dans un plan est un signal d'alerte.</p>
+<p>Un exemple chiffré de verrouillage : deux pipelines lancent un plan à 09 h 00 sur le même état de production. Le second reçoit un message indiquant que l'état est verrouillé par le premier. S'il force le déverrouillage et applique, les deux plans peuvent créer des ressources en double ou écraser des identifiants. En pratique, on prévoit une file d'attente par environnement, des fenêtres de changement et une alerte sur les verrous anciens. Le verrouillage n'est pas qu'une commodité technique : c'est un contrôle de concurrence qui protège l'intégrité de la mémoire de l'infrastructure.</p>
+<h3 id="module-02--25-pièges-du-quotidien-et-gestes-du-tp-1">2.5 Pièges du quotidien et gestes du TP 1</h3>
+<p>Le TP 1 propose de créer un projet local avec les fournisseurs <code>local</code> et <code>random</code>, d'exécuter le cycle complet, de provoquer une dérive simple et de lire l'état. C'est l'occasion d'ancrer les réflexes : initialiser proprement, formater, valider, planifier dans un fichier, relire le plan, appliquer, puis vérifier l'état et provoquer un écart contrôlé. Un fichier généré, modifié à la main, puis détecté par un nouveau plan illustre concrètement ce qu'est la dérive.</p>
+<p>Les pièges fréquents sont souvent simples. Confondre <code>local</code> (une valeur) et <code>locals</code> (le bloc qui les déclare). Croire qu'une data source crée une ressource. Renommer une ressource ou un module sans bloc <code>moved</code> et provoquer destruction puis recréation. Mettre un secret dans un fichier <code>.tfvars</code> ou dans une sortie non sensible. Utiliser <code>-target</code> comme outil quotidien et laisser des ressources orphelines. Lancer <code>init -upgrade</code> pendant un incident pour « voir si ça marche », au risque de changer les fournisseurs. Appliquer un plan sans l'avoir relu parce que le résumé affiche peu de lignes. Oublier que <code>validate</code> ne teste ni les droits cloud ni les politiques.</p>
+<p>Un autre piège concerne les dépendances. HCL construit un graphe à partir des références : si une ressource lit l'identifiant d'une autre, l'ordre est déduit. Parfois, une dépendance existe à travers une API ou une valeur non référencée, et l'on ajoute <code>depends_on</code>. Mal employé, <code>depends_on</code> crée des dépendances en cascade difficiles à lire et ralentit les plans. De même, <code>count</code> sur une liste instable provoque des décalages d'adresses ; <code>for_each</code> sur une map stable est presque toujours préférable pour des ressources nommées.</p>
+<p>Enfin, la lecture de l'état lui-même doit être maîtrisée. <code>show</code>, <code>state list</code> et <code>state show</code> servent à inspecter sans modifier. Toute commande <code>state mv</code>, <code>state rm</code> ou <code>import</code> doit être précédée d'une sauvegarde et suivie d'un plan de vérification. Un état n'est pas une sauvegarde complète de l'infrastructure : il ne contient que ce que l'outil gère et peut être incomplet ou désynchronisé. La sauvegarde et la restauration doivent être testées, car un état perdu ou corrompu peut bloquer toutes les opérations futures.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Distinguer OpenTofu et Terraform : licence, gouvernance, compatibilité, fonctionnalités et précautions de migration.</li>
+<li>Maîtriser HCL : variables, validation, locals, outputs, data sources, ressources, dépendances et méta-arguments.</li>
+<li>Lire un plan sans se tromper : symboles, remplacement, valeurs connues après apply, effets de bord.</li>
+<li>Comprendre l'état, le fichier de verrouillage des providers et le verrouillage d'état.</li>
+<li>Réaliser le TP 1 : projet local avec providers <code>local</code> et <code>random</code>, cycle complet, drift simple, lecture d'état.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.4 TP 1 : Projet local : cycle complet, drift et état</strong> — créer un projet OpenTofu/Terraform sans cloud payant avec les providers <code>local</code> et <code>random</code>, manipuler variables, locals, outputs et data source, lire un plan, provoquer un drift simple, puis inspecter l'état et le lock file.</li>
+<li>Étapes : Étape 1 : Créer les fichiers · Étape 2 : Initialiser, valider et planifier · Étape 3 : Appliquer et inspecter · Étape 4 : Modifier, valider et provoquer un drift</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelles différences majeures distinguez-vous entre OpenTofu et Terraform, et pourquoi ne faut-il pas mélanger les deux binaires sur un pipeline de production ?</li>
+<li>À quoi servent respectivement <code>.terraform.lock.hcl</code> et <code>terraform.tfstate</code> ? Lesquels versionnez-vous dans Git ?</li>
+<li>Un plan affiche <code>-/+</code> sur une base de données. Que devez-vous vérifier avant d'appliquer ?</li>
+<li>Quelle est la différence entre <code>sensitive = true</code> et le chiffrement de l'état ? Où la valeur reste-t-elle en clair ?</li>
+<li>Pourquoi <code>tofu plan -detailed-exitcode</code> est-il utile pour la détection de drift, et que signifient les codes 0, 1 et 2 ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Terraform est sous BUSL 1.1 depuis la version 1.6, OpenTofu est un fork MPL 2.0 gouverné par la Linux Foundation ; OpenTofu ajoute notamment le chiffrement natif d'état et de plan et suit sa propre feuille de route. Les providers et le HCL restent largement compatibles, mais les checksums, le format chiffré et certaines options diffèrent. Mélanger les binaires sur le même état ou le même pipeline expose à des états illisibles, des hashes incohérents et des comportements de verrouillage divergents.</li>
+<li><code>.terraform.lock.hcl</code> verrouille les versions et checksums des providers ; il ne contient pas de secrets et doit être versionné. <code>terraform.tfstate</code> mémorise les identifiants réels, attributs et dépendances ; il peut contenir des secrets et ne doit jamais être versionné. Il vit dans un backend chiffré, accès restreint et sauvegardé.</li>
+<li><code>-/+</code> signifie destruction puis recréation, souvent parce qu'un attribut est immuable ou que l'adresse change. Il faut vérifier l'attribut qui force le remplacement, l'ordre des opérations, l'existence de sauvegardes, l'impact sur les données et les dépendances, et si <code>create_before_destroy</code> est pertinent. Pour une base, il faut en général planifier une migration ou un basculement, pas un apply direct.</li>
+<li><code>sensitive = true</code> masque l'affichage dans le plan et les sorties, mais la valeur reste en clair dans l'état et généralement dans le fichier de plan sur disque. Le chiffrement d'état OpenTofu chiffre le fichier au repos ; il ne protège pas la valeur contre la personne qui exécute la commande avec la clé. En Terraform open source, le chiffrement repose sur le backend et l'accès au stockage.</li>
+<li>Le code de sortie permet à un job de distinguer « aucun changement » (0), « erreur » (1) et « changements en attente » (2) sans analyser le texte. Un job planifié en lecture seule peut ainsi alerter sur un drift (code 2) ou échouer sur une erreur de configuration (code 1). Attention : un code 2 peut aussi venir d'un changement légitime non encore appliqué ; l'alerte doit être triée avec le contexte.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Distinguer OpenTofu et Terraform : licence, gouvernance, compatibilité, fonctionnalités et précautions de migration.</li>
@@ -212,12 +272,12 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : module 1, Git, ligne de commande · <strong>TP associé</strong> : TP 1.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p>Vous devez savoir ce qu'est un répertoire de travail, une variable d'environnement, un fichier texte versionné et un JSON. Les notions de provider et d'état sont rappelées ci-dessous. Vérifiez la présence des binaires avec <code>tofu version</code> ou <code>terraform version</code> avant de commencer.</p>
 </blockquote>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -302,12 +362,12 @@
 <td>Utiliser <code>ignore_changes</code> pour masquer un drift au lieu de le comprendre</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie</strong> : HCL est la partition, le provider est l'orchestre qui sait jouer chaque instrument, l'état est le carnet de répétition qui note qui joue quoi, et le plan est la répétition générale avant le concert. Modifier la partition sans mettre à jour le carnet peut faire jouer deux fois le même instrument ou en supprimer un. Le chef d'orchestre ne découvre pas la partition pendant le concert : il l'a relue, et le plan est la dernière répétition.</p>
 <p><strong>Enjeu hedge fund</strong> : le cycle de vie IaC est le moment où une intention devient un changement réel sur un réseau, une base ou une identité. Un plan relu attrape une ouverture de port ou une suppression de disque avant l'incident ; un état protégé évite qu'un attaquant récupère des secrets ; un verrouillage d'état empêche deux pipelines de se marcher dessus pendant une fenêtre de marché. La reproductibilité des versions de providers est aussi une exigence de stabilité : une mise à jour non contrôlée peut changer un comportement au moment où on redéploie.</p>
-<h2 id="21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</h2>
+<h3 id="module-02--detail--21-opentofu-et-terraform--deux-implémentations-un-héritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</h3>
 <p>Terraform, créé par HashiCorp, a changé de licence en août 2023 : les versions à partir de 1.6 sont distribuées sous <strong>Business Source License (BUSL) 1.1</strong>, tandis que les versions antérieures restent sous MPL 2.0. OpenTofu est un fork communautaire de Terraform 1.5.x, sous <strong>MPL 2.0</strong>, hébergé par la Linux Foundation. Les deux outils partagent la syntaxe HCL, le protocole de providers et une grande partie du comportement, mais ce ne sont pas des binaires interchangeables.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Aspect</th>
@@ -352,7 +412,7 @@
 <td>Même précaution ; compatibilité d'état généralement assurée, mais vérifier les providers et fonctionnalités</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Ce que « compatible » veut dire</strong> : HCL, états et plans sont conçus pour rester largement lisibles entre les deux, et de nombreux modules fonctionnent sans changement. En pratique, vérifiez toujours :</p>
 <pre><code class="language-bash"># Identifier l'outil et sa version
 tofu version
@@ -373,9 +433,9 @@ terraform providers
 <p><strong>Erreur de débutant</strong>
 Copier un tutoriel Terraform dans un dépôt OpenTofu sans vérifier les flags, ou l'inverse. Par exemple, <code>terraform plan -out=tfplan</code> et <code>tofu plan -out=tfplan</code> se ressemblent, mais les options de chiffrement, de test ou de lock peuvent différer. En cas de doute : <code>--help</code>, documentation de la version, test dans un répertoire jetable.</p>
 </blockquote>
-<h2 id="22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</h2>
+<h3 id="module-02--detail--22-hcl--variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</h3>
 <p>Un module racine minimal se répartit en fichiers lisibles : <code>versions.tf</code>, <code>variables.tf</code>, <code>main.tf</code>, <code>outputs.tf</code>. HCL n'impose pas cette séparation, mais elle facilite la revue, les tests et les responsabilités.</p>
-<h3 id="221-variables-typees-et-validees">2.2.1 Variables typées et validées</h3>
+<h4 id="module-02--detail--221-variables-typées-et-validées">2.2.1 Variables typées et validées</h4>
 <pre><code class="language-hcl">variable &quot;env&quot; {
   description = &quot;Environnement cible&quot;
   type        = string
@@ -406,7 +466,7 @@ variable &quot;token_length&quot; {
 }
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>type = string</code> force la conversion et rejette les types incompatibles ; <code>validation</code> s'exécute pendant le plan et bloque avant tout appel API ; <code>condition</code> doit renvoyer un booléen, sinon l'échec est silencieux ou peu explicite ; <code>error_message</code> doit dire quoi corriger (<code>env doit valoir dev, staging ou prod</code>), pas seulement « invalide ». Évitez les <code>default</code> qui contiennent des secrets ou des valeurs de production. Pour un secret, préférez une source externe (variable d'environnement, coffre, OIDC) et marquez la variable <code>sensitive = true</code> pour l'affichage.</p>
-<h3 id="222-locals-expressions-et-dependances">2.2.2 Locals, expressions et dépendances</h3>
+<h4 id="module-02--detail--222-locals-expressions-et-dépendances">2.2.2 Locals, expressions et dépendances</h4>
 <pre><code class="language-hcl">locals {
   name_prefix = &quot;${var.env}-${var.service}&quot;
   common_tags = {
@@ -417,7 +477,7 @@ variable &quot;token_length&quot; {
 }
 </code></pre>
 <p>Les <code>locals</code> évitent la répétition et donnent un point unique de vérité pour un calcul. Attention aux dépendances implicites : une expression qui référence <code>random_pet.suffix.id</code> crée une arête dans le graphe ; un <code>local</code> qui référence une ressource crée aussi une dépendance. HCL n'a pas de variables mutables : une valeur est calculée à partir de ses entrées. <code>count</code> et <code>for_each</code> créent plusieurs instances ; <code>for_each</code> sur une map ou un set est préférable quand les instances ont une identité stable, car <code>count</code> décale les adresses quand la liste change.</p>
-<h3 id="223-data-sources-et-ressources">2.2.3 Data sources et ressources</h3>
+<h4 id="module-02--detail--223-data-sources-et-ressources">2.2.3 Data sources et ressources</h4>
 <pre><code class="language-hcl">data &quot;local_file&quot; &quot;seed&quot; {
   filename = &quot;${path.module}/seed.txt&quot;
 }
@@ -431,7 +491,7 @@ resource &quot;local_file&quot; &quot;manifest&quot; {
 }
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>data "local_file" "seed"</code> lit un fichier existant ; si <code>seed.txt</code> manque, le plan échoue avec une erreur de lecture, ce qui est préférable à une valeur vide silencieuse. <code>resource "local_file" "manifest"</code> crée réellement un fichier ; <code>filename</code> contient <code>path.module</code>, le répertoire du module courant, pas le répertoire d'exécution courant. Le <code>&lt;&lt;-EOT</code> est une chaîne heredoc indentée : les espaces communs d'indentation sont retirés, ce qui rend le contenu lisible. Si vous modifiez <code>seed.txt</code>, le hash change et le plan propose une mise à jour du contenu.</p>
-<h3 id="224-outputs-et-sensibilite">2.2.4 Outputs et sensibilité</h3>
+<h4 id="module-02--detail--224-outputs-et-sensibilité">2.2.4 Outputs et sensibilité</h4>
 <pre><code class="language-hcl">output &quot;manifest_path&quot; {
   value = local_file.manifest.filename
 }
@@ -442,7 +502,7 @@ output &quot;token&quot; {
 }
 </code></pre>
 <p><code>output</code> sert à deux choses : exposer une information à un appelant de module, ou rendre disponible une valeur pour un pipeline. <code>sensitive = true</code> masque l'affichage dans le plan et la sortie, mais la valeur reste présente dans l'état et dans le fichier de plan. C'est une propriété d'affichage, pas de chiffrement. Sur OpenTofu, le chiffrement de l'état et du plan (module 3) complète cette protection.</p>
-<h2 id="23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</h2>
+<h3 id="module-02--detail--23-cycle-de-vie--init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</h3>
 <p>Le cycle de base tient en six commandes. Ne les exécutez jamais dans le désordre sans comprendre l'état :</p>
 <pre><code class="language-bash">tofu init
 tofu fmt -recursive
@@ -475,16 +535,16 @@ tofu destroy
 Plan: 0 to add, 1 to change, 0 to destroy.
 </code></pre>
 <p><strong>Lecture de l'exemple</strong> : <code>~</code> indique une modification en place ; le diff de <code>content</code> montre précisément la ligne modifiée ; l'identifiant reste le même ; aucune ressource n'est détruite. Si le <code>filename</code> change, le provider peut proposer un remplacement (<code>-/+</code>) selon que l'attribut est immuable : lisez toujours la raison (<code>forces replacement</code>) avant d'appliquer.</p>
-<h3 id="231-meta-arguments-et-cycle-de-vie">2.3.1 Méta-arguments et cycle de vie</h3>
+<h4 id="module-02--detail--231-méta-arguments-et-cycle-de-vie">2.3.1 Méta-arguments et cycle de vie</h4>
 <ul>
 <li><code>depends_on</code> force une dépendance explicite quand HCL ne peut pas la déduire. À utiliser avec parcimonie : il rend le graphe moins lisible.</li>
 <li><code>count</code> crée N instances adressées par index ; <code>for_each</code> crée des instances adressées par clé stable. <code>for_each</code> est recommandé pour les ressources nommées (sous-réseaux, rôles, buckets).</li>
 <li><code>lifecycle</code> contrôle <code>create_before_destroy</code>, <code>prevent_destroy</code>, <code>ignore_changes</code> et <code>replace_triggered_by</code>. <code>prevent_destroy</code> protège une base ou un coffre de destruction accidentelle ; <code>ignore_changes</code> doit être justifié (par exemple un champ géré par un autoscaler), sinon il cache un drift.</li>
 <li><code>provider</code> et <code>alias</code> permettent plusieurs régions ou comptes. Dans un module enfant, ne déclarez pas la configuration du provider : le root module la passe. Un module réutilisable reste ainsi testable et composable.</li>
 </ul>
-<h3 id="232-etat-lock-file-et-verrouillage">2.3.2 État, lock file et verrouillage</h3>
+<h4 id="module-02--detail--232-état-lock-file-et-verrouillage">2.3.2 État, lock file et verrouillage</h4>
 <p>Deux fichiers différents sont souvent confondus :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Fichier</th>
@@ -519,16 +579,16 @@ Plan: 0 to add, 1 to change, 0 to destroy.
 <td>Non, stockage court et protégé</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le <strong>verrouillage d'état</strong> empêche deux opérations concurrentes d'écrire l'état. Le backend local n'offre pas la coordination distribuée attendue en équipe : deux ingénieurs sur le même répertoire peuvent se marcher dessus. Un backend distant (S3 + verrou, GCS, Azure Blob, Terraform Cloud, etc.) gère un verrou consultable ; <code>tofu force-unlock &lt;LOCK_ID&gt;</code> ne s'utilise qu'après avoir vérifié qu'aucun apply n'est en cours, avec l'identifiant affiché par l'erreur. Ne supprimez jamais un fichier de lock à la main pour « débloquer » un pipeline.</p>
 <blockquote class="pro">
 <p><strong>En production / hedge fund</strong>
 Un état local sur un poste de travail est un point de défaillance et une fuite potentielle. En production, l'état vit dans un backend chiffré, versionné, à accès restreint, avec journalisation des lectures. Les apply passent par une identité dédiée et un pipeline ; aucun ingénieur ne télécharge l'état de production sur son laptop. Le module 4 détaille la chaîne de preuve.</p>
 </blockquote>
-<h2 id="24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</h2>
+<h3 id="module-02--detail--24-tp-1--projet-local--cycle-complet-drift-et-état">2.4 TP 1 : Projet local : cycle complet, drift et état</h3>
 <p><strong>Objectif</strong> : créer un projet OpenTofu/Terraform sans cloud payant avec les providers <code>local</code> et <code>random</code>, manipuler variables, locals, outputs et data source, lire un plan, provoquer un drift simple, puis inspecter l'état et le lock file.</p>
 <p><strong>Prérequis</strong> : <code>tofu</code> ou <code>terraform</code>, <code>jq</code>, un répertoire de travail vide. Durée : 45 à 60 minutes.</p>
-<h3 id="etape-1-creer-les-fichiers">Étape 1 : Créer les fichiers</h3>
+<h4 id="module-02--detail--étape-1--créer-les-fichiers">Étape 1 : Créer les fichiers</h4>
 <pre><code class="language-bash">mkdir -p tp1-cycle &amp;&amp; cd tp1-cycle
 printf 'seed-v1\n' &gt; seed.txt
 </code></pre>
@@ -641,7 +701,7 @@ output &quot;token&quot; {
   sensitive = true
 }
 </code></pre>
-<h3 id="etape-2-initialiser-valider-et-planifier">Étape 2 : Initialiser, valider et planifier</h3>
+<h4 id="module-02--detail--étape-2--initialiser-valider-et-planifier">Étape 2 : Initialiser, valider et planifier</h4>
 <pre><code class="language-bash">tofu init
 tofu fmt -check -recursive || tofu fmt -recursive
 tofu validate
@@ -653,7 +713,7 @@ tofu plan -var=&quot;env=dev&quot; -var=&quot;service=risk-api&quot; -var=&quot;
 tofu show -json tfplan | jq '{version: .format_version, changes: [.resource_changes[] | {address, actions: .change.actions}]}'
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>tofu show tfplan</code> rend le plan lisible sans le recalculer ; <code>tofu show -json</code> produit un JSON exploitable par OPA/Conftest ou <code>jq</code>. La requête <code>jq</code> extrait pour chaque ressource son adresse et ses actions (<code>["create"]</code> pour une création). Si <code>resource_changes</code> est vide, vérifiez que le fichier <code>tfplan</code> correspond bien au dernier plan et qu'il n'est pas corrompu.</p>
-<h3 id="etape-3-appliquer-et-inspecter">Étape 3 : Appliquer et inspecter</h3>
+<h4 id="module-02--detail--étape-3--appliquer-et-inspecter">Étape 3 : Appliquer et inspecter</h4>
 <pre><code class="language-bash">tofu apply tfplan
 ls -la generated-*
 cat generated-*.manifest
@@ -667,7 +727,7 @@ jq 'keys' terraform.tfstate
 ls -la .terraform.lock.hcl terraform.tfstate
 </code></pre>
 <p><strong>Lecture pas à pas</strong> : <code>state list</code> montre les adresses gérées ; <code>state show</code> affiche attributs et identifiant d'une ressource (attention aux valeurs sensibles) ; <code>jq 'keys'</code> montre la structure du JSON d'état sans révéler les valeurs. Le fichier d'état contient le mot de passe généré même s'il est marqué sensible : c'est normal et c'est précisément pourquoi il ne doit jamais être commité. Le <code>.terraform.lock.hcl</code> ne contient que versions et hashes : ouvrez-le et vérifiez la présence des providers avec leurs checksums.</p>
-<h3 id="etape-4-modifier-valider-et-provoquer-un-drift">Étape 4 : Modifier, valider et provoquer un drift</h3>
+<h4 id="module-02--detail--étape-4--modifier-valider-et-provoquer-un-drift">Étape 4 : Modifier, valider et provoquer un drift</h4>
 <p>Testez d'abord une validation négative :</p>
 <pre><code class="language-bash">tofu plan -var=&quot;env=qa&quot; -var=&quot;service=risk-api&quot;
 </code></pre>
@@ -687,7 +747,7 @@ tofu plan -var=&quot;env=dev&quot; -var=&quot;service=risk-api&quot; -var=&quot;
 tofu plan -var=&quot;env=dev&quot; -var=&quot;service=risk-api&quot; -var=&quot;replicas=3&quot; -detailed-exitcode; echo &quot;exit=$?&quot;
 </code></pre>
 <p><strong>Résultat attendu</strong> : le fichier ne contient plus <code>manual_drift</code> ; le dernier <code>echo $?</code> vaut <code>0</code> (aucun changement). Vous pouvez aussi supprimer le fichier généré : le plan proposera une création (<code>+</code>).</p>
-<h3 id="etape-5-etat-verrouillage-et-preuve">Étape 5 : État, verrouillage et preuve</h3>
+<h4 id="module-02--detail--étape-5--état-verrouillage-et-preuve">Étape 5 : État, verrouillage et preuve</h4>
 <pre><code class="language-bash">tofu state pull | jq 'keys'
 tofu providers
 tofu plan -lock-timeout=5s -var=&quot;env=dev&quot; -var=&quot;service=risk-api&quot; -var=&quot;replicas=3&quot;
@@ -698,7 +758,7 @@ tofu plan -lock-timeout=5s -var=&quot;env=dev&quot; -var=&quot;service=risk-api&
 tofu plan -var=&quot;env=dev&quot; -var=&quot;service=risk-api&quot; -var=&quot;replicas=3&quot; | tail -20
 </code></pre>
 <p><strong>Résultat attendu</strong> : le plan propose de recréer <code>local_sensitive_file.token</code> (<code>+</code>), car l'état ne le connaît plus, alors que le fichier existe encore. Ne lancez pas l'apply : vous laisseriez un fichier orphelin et un nouvel état. Pour corriger proprement, restaurez l'état depuis la sauvegarde <code>terraform.tfstate.backup</code> ou utilisez <code>tofu import</code> si la ressource est réimportable.</p>
-<h3 id="checklist-de-reussite">Checklist de réussite</h3>
+<h4 id="module-02--detail--checklist-de-réussite">Checklist de réussite</h4>
 <ul>
 <li>[ ] <code>tofu init</code> a créé <code>.terraform.lock.hcl</code> et je sais expliquer son rôle.</li>
 <li>[ ] <code>tofu validate</code> passe ; une valeur d'environnement invalide est rejetée avec un message clair.</li>
@@ -709,7 +769,7 @@ tofu plan -var=&quot;env=dev&quot; -var=&quot;service=risk-api&quot; -var=&quot;
 <li>[ ] Je distingue l'état, le plan, le lock file des providers et le verrouillage d'état.</li>
 <li>[ ] Je n'ai affiché ni commité le contenu du jeton ou de l'état complet.</li>
 </ul>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-02--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash">tofu destroy -var=&quot;env=dev&quot; -var=&quot;service=risk-api&quot; -var=&quot;replicas=3&quot; -auto-approve
 rm -f tfplan tfplan2 terraform.tfstate terraform.tfstate.backup
 rm -rf .terraform generated-* .terraform.lock.hcl
@@ -720,7 +780,7 @@ cd .. &amp;&amp; rmdir tp1-cycle 2&gt;/dev/null || true
 <p><strong>En production / hedge fund</strong>
 En TP, supprimer l'état local est sans conséquence. En production, un état supprimé sans sauvegarde signifie que les ressources existent encore mais ne sont plus gérées : la prochaine création peut échouer ou dupliquer. Sauvegardez, versionnez et testez la restauration de l'état avant d'en avoir besoin.</p>
 </blockquote>
-<h2 id="25-quiz">2.5 Quiz</h2>
+<h3 id="module-02--detail--25-quiz">2.5 Quiz</h3>
 <ol>
 <li>Quelles différences majeures distinguez-vous entre OpenTofu et Terraform, et pourquoi ne faut-il pas mélanger les deux binaires sur un pipeline de production ?</li>
 <li>À quoi servent respectivement <code>.terraform.lock.hcl</code> et <code>terraform.tfstate</code> ? Lesquels versionnez-vous dans Git ?</li>
@@ -728,16 +788,16 @@ En TP, supprimer l'état local est sans conséquence. En production, un état su
 <li>Quelle est la différence entre <code>sensitive = true</code> et le chiffrement de l'état ? Où la valeur reste-t-elle en clair ?</li>
 <li>Pourquoi <code>tofu plan -detailed-exitcode</code> est-il utile pour la détection de drift, et que signifient les codes 0, 1 et 2 ?</li>
 </ol>
-<details><summary>Réponses</summary>
-
-1. Terraform est sous BUSL 1.1 depuis la version 1.6, OpenTofu est un fork MPL 2.0 gouverné par la Linux Foundation ; OpenTofu ajoute notamment le chiffrement natif d'état et de plan et suit sa propre feuille de route. Les providers et le HCL restent largement compatibles, mais les checksums, le format chiffré et certaines options diffèrent. Mélanger les binaires sur le même état ou le même pipeline expose à des états illisibles, des hashes incohérents et des comportements de verrouillage divergents.
-2. `.terraform.lock.hcl` verrouille les versions et checksums des providers ; il ne contient pas de secrets et doit être versionné. `terraform.tfstate` mémorise les identifiants réels, attributs et dépendances ; il peut contenir des secrets et ne doit jamais être versionné. Il vit dans un backend chiffré, accès restreint et sauvegardé.
-3. `-/+` signifie destruction puis recréation, souvent parce qu'un attribut est immuable ou que l'adresse change. Il faut vérifier l'attribut qui force le remplacement, l'ordre des opérations, l'existence de sauvegardes, l'impact sur les données et les dépendances, et si `create_before_destroy` est pertinent. Pour une base, il faut en général planifier une migration ou un basculement, pas un apply direct.
-4. `sensitive = true` masque l'affichage dans le plan et les sorties, mais la valeur reste en clair dans l'état et généralement dans le fichier de plan sur disque. Le chiffrement d'état OpenTofu chiffre le fichier au repos ; il ne protège pas la valeur contre la personne qui exécute la commande avec la clé. En Terraform open source, le chiffrement repose sur le backend et l'accès au stockage.
-5. Le code de sortie permet à un job de distinguer « aucun changement » (0), « erreur » (1) et « changements en attente » (2) sans analyser le texte. Un job planifié en lecture seule peut ainsi alerter sur un drift (code 2) ou échouer sur une erreur de configuration (code 1). Attention : un code 2 peut aussi venir d'un changement légitime non encore appliqué ; l'alerte doit être triée avec le contexte.
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations de l&#x27;Infrastructure as Code</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Modules, environnements et state avancé →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Terraform est sous BUSL 1.1 depuis la version 1.6, OpenTofu est un fork MPL 2.0 gouverné par la Linux Foundation ; OpenTofu ajoute notamment le chiffrement natif d'état et de plan et suit sa propre feuille de route. Les providers et le HCL restent largement compatibles, mais les checksums, le format chiffré et certaines options diffèrent. Mélanger les binaires sur le même état ou le même pipeline expose à des états illisibles, des hashes incohérents et des comportements de verrouillage divergents.</li>
+<li><code>.terraform.lock.hcl</code> verrouille les versions et checksums des providers ; il ne contient pas de secrets et doit être versionné. <code>terraform.tfstate</code> mémorise les identifiants réels, attributs et dépendances ; il peut contenir des secrets et ne doit jamais être versionné. Il vit dans un backend chiffré, accès restreint et sauvegardé.</li>
+<li><code>-/+</code> signifie destruction puis recréation, souvent parce qu'un attribut est immuable ou que l'adresse change. Il faut vérifier l'attribut qui force le remplacement, l'ordre des opérations, l'existence de sauvegardes, l'impact sur les données et les dépendances, et si <code>create_before_destroy</code> est pertinent. Pour une base, il faut en général planifier une migration ou un basculement, pas un apply direct.</li>
+<li><code>sensitive = true</code> masque l'affichage dans le plan et les sorties, mais la valeur reste en clair dans l'état et généralement dans le fichier de plan sur disque. Le chiffrement d'état OpenTofu chiffre le fichier au repos ; il ne protège pas la valeur contre la personne qui exécute la commande avec la clé. En Terraform open source, le chiffrement repose sur le backend et l'accès au stockage.</li>
+<li>Le code de sortie permet à un job de distinguer « aucun changement » (0), « erreur » (1) et « changements en attente » (2) sans analyser le texte. Un job planifié en lecture seule peut ainsi alerter sur un drift (code 2) ou échouer sur une erreur de configuration (code 1). Attention : un code 2 peut aussi venir d'un changement légitime non encore appliqué ; l'alerte doit être triée avec le contexte.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations de l&#x27;Infrastructure as Code</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Modules, environnements et state avancé →</a></nav>
   </main>
   <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

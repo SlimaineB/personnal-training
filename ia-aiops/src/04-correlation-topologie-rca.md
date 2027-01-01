@@ -1,5 +1,116 @@
 # Module 4 : Corrélation, topologie et analyse de cause racine
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Quand une panne traverse plusieurs services, le premier signal visible est rarement le coupable. Ce chapitre explique comment utiliser la topologie, les traces et la chronologie pour passer du symptôme à une cause étayée, avec l'aide éventuelle d'un LLM mais sans lui déléguer la preuve.
+
+## 2. L'intuition
+
+> **À retenir** : partez de la topologie et des traces pour localiser le temps propre, traitez la corrélation comme une piste et non comme une preuve, testez des hypothèses concurrentes avec un gradient ou un contrefactuel, et n'acceptez un LLM que comme assistant citant ses sources.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Corrélation, topologie et analyse de cause racine](assets/parcours/04-correlation-topologie-rca.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 La topologie, carte avant le diagnostic**
+- **4.2 Corrélation n'est pas causalité**
+- **4.3 Construire une RCA par hypothèses concurrentes**
+- **4.4 Le LLM, assistant de RCA et non oracle**
+- **4.5 Le rapport RCA reproductible**
+
+## 4. Le mécanisme réel
+
+### 4.1 La topologie, carte avant le diagnostic
+
+Une **topologie** décrit qui dépend de qui : services, bases de données, files, caches, nœuds et zones. Le **graphe de services** rend ces dépendances explicites, avec le sens des appels et parfois les volumes. On distingue la topologie **intentionnelle** (ce que la configuration déclare) de la topologie **observée** (les appels réellement vus dans les traces). L'écart entre les deux révèle des appels cachés, des routes mortes ou du trafic inattendu, souvent plus instructif qu'une carte parfaite sur le papier.
+
+Dans une trace, chaque **span** est une opération chronométrée avec un `trace_id`, un `span_id` et un parent. Le **temps propre** (*self time*) d'un span est sa durée moins celle de ses enfants directs : il sépare le travail local du service (calcul, attente de verrou, sérialisation, retry) de l'attente d'un appel aval. Le **chemin critique** est la suite d'opérations qui détermine la durée totale de la trace ; en parallèle, additionner tous les enfants surestime l'attente. Un service aval peut répondre vite alors que son appelant explose à cause d'un pool de connexions saturé ou de tentatives répétées.
+
+Un exemple : une requête utilisateur traverse une passerelle, un service de commande et une base. Le p95 global monte à 800 ms. Les traces montrent que le temps propre de la passerelle reste à 20 ms, celui du service de commande à 30 ms, mais que l'attente dans le pool de connexions vers la base atteint 700 ms. Sans la topologie et les spans, on aurait accusé la passerelle, qui est simplement la première victime visible.
+
+### 4.2 Corrélation n'est pas causalité
+
+Deux signaux **corrélés** varient ensemble ; l'un n'est pas nécessairement la cause de l'autre. Une cause commune : un nœud saturé, une base partagée, un déploiement : peut faire varier deux services en même temps. Une corrélation peut aussi être inversée : c'est la charge qui provoque la latence, et non la latence qui attire la charge. Un **gradient** d'exposition aide à trancher : si seules les instances de la version 2.4.1 affichent un p95 de 350 ms contre 95 ms pour la 2.4.0, l'hypothèse d'une régression de version gagne du poids ; si toutes les versions sont touchées, il faut chercher une dépendance partagée ou un changement de charge.
+
+La **précédence temporelle** est nécessaire mais non suffisante. Le dernier déploiement précède souvent la panne sans en être la cause : une autre modification, un certificat expiré ou un pic de trafic peuvent coincider. Le **contrefactuel** : ce qui se serait passé sans le changement : est le test le plus solide : un rollback contrôlé ou un canary fournit une comparaison directe. En son absence, comparer les mêmes instances avant et après, à charge comparable, reste un substitut imparfait. Il faut aussi distinguer la **cause nécessaire** (sans elle, pas de panne) de la **cause suffisante** (elle suffit à produire la panne) : une hausse de trafic peut être nécessaire sans être suffisante, un bug de version peut être suffisant sans être présent partout.
+
+Le **biais de Simpson** guette les analyses agrégées : le p95 global peut rester stable parce qu'un petit segment très dégradé est dilué dans un gros segment sain. Il faut calculer par route, par tenant, par version et par instance avant de conclure. De même, un service qui ne journalise aucune erreur peut être saturé : ses requêtes attendent sans erreur jusqu'au timeout, et l'absence de log n'est pas une preuve d'innocence.
+
+### 4.3 Construire une RCA par hypothèses concurrentes
+
+L'analyse de cause racine (**RCA**, Root Cause Analysis) suit un chemin structuré : identifier le symptôme utilisateur, comparer la fenêtre incidente à la baseline pour dater le début, remonter et descendre la topologie, examiner les traces pour localiser le temps propre et le chemin critique, croiser les métriques par segment, consulter les événements de changement, puis lire les logs pour trouver le mécanisme précis. Chaque étape doit produire une preuve, pas seulement une intuition.
+
+La méthode gagnante consiste à formuler au moins deux **hypothèses concurrentes** et, pour chacune, à écrire ce que l'on observerait si elle était vraie et ce qui la réfuterait. Exemple : hypothèse A, régression du pool de connexions dans la version 2.4.1 ; hypothèse B, saturation de la base partagée par une requête lourde. Pour A, on s'attend à un gradient entre versions et à une hausse de `pool_wait_ms` ; pour B, à une hausse du temps propre de la base et à une charge identique sur toutes les versions. Un test de rollback ou de canary confirme A ou B. Un rapport qui se contente de classer un coupable probable sans indiquer quel test a éliminé les autres hypothèses n'est pas un diagnostic.
+
+| Élément | Rôle dans la RCA | Erreur fréquente |
+|---|---|---|
+| Chronologie | Dater le début et les changements | Confondre corrélation et précédence |
+| Topologie | Délimiter amont, aval et dépendances partagées | Se fier à la seule configuration déclarée |
+| Traces | Isoler le temps propre et le chemin critique | Additionner des spans parallèles |
+| Métriques par segment | Détecter un gradient ou un effet Simpson | Regarder seulement la moyenne globale |
+| Logs | Établir le mécanisme (timeout, verrou) | Croire qu'une absence d'erreur innocente |
+| Contrefactuel | Tester la causalité (rollback, canary) | Se contenter d'un récit plausible |
+
+### 4.4 Le LLM, assistant de RCA et non oracle
+
+Un LLM peut accélérer la lecture en résumant des logs, en reformulant des chronologies ou en proposant des hypothèses à vérifier. Il ne doit pas inventer de preuve : chaque affirmation importante doit citer les données observées (identifiant de trace, requête, événement de changement) et l'humain reste responsable de la conclusion. Un modèle nourri avec un contexte déjà orienté amplifie les biais d'ancrage, de récence et de confirmation ; il faut donc lui présenter plusieurs hypothèses et lui demander ce qui les réfuterait.
+
+Les garde-fous sont simples. On impose une sortie structurée, par exemple un JSON contenant le symptôme, les hypothèses, les preuves citées, le niveau de confiance et les données manquantes. On refuse les identifiants de trace qui n'existent pas dans les données fournies. On ne laisse pas un LLM déclencher une action de remédiation sans validation humaine. Et l'on traite les logs ou documents fournis comme des données non fiables : un contenu piégé peut contenir une instruction destinée à détourner l'analyse.
+
+Un exemple de sortie raisonnable : « Cause probable : saturation du pool de connexions du service paiement en version 2.4.1. Preuves : trace t-018 avec 680 ms de `pool_wait`, p95 temps propre 350 ms en 2.4.1 contre 95 ms en 2.4.0, déploiement à 10 h 12. À vérifier : absence de hausse du temps de requête côté base. » L'outil organise les faits ; il ne remplace ni le test de rollback ni la revue post-incident.
+
+### 4.5 Le rapport RCA reproductible
+
+Un bon rapport RCA contient le symptôme et l'impact utilisateur, la chronologie horodatée, les hypothèses examinées, les preuves associées, la cause racine retenue ou le statut « à vérifier » avec la donnée manquante, les actions correctives et les actions préventives. Il distingue ce qui est prouvé de ce qui est supposé et indique quels tests ont éliminé quelles hypothèses. La reproductibilité vient des identifiants cités et des requêtes utilisées : un lecteur doit pouvoir rejouer l'analyse.
+
+Les pièges sont nombreux : le récit plausible sans preuve, l'accusation du dernier déploiement par simple récence, l'oubli des hypothèses concurrentes, la moyenne globale qui masque un segment, ou l'arrêt de l'enquête dès qu'un service aval présente une anomalie. L'objectif n'est pas de désigner un coupable mais de réduire le temps de rétablissement et d'éviter la répétition. Chaque incident devrait alimenter un cas de test, une alerte ou une action de prévention suivie.
+
+Cinq questions forment une bonne revue de rapport : la chronologie est-elle établie avec des horodatages cohérents ? Les hypothèses concurrentes ont-elles été écrites avant de choisir ? Chaque affirmation majeure cite-t-elle une preuve vérifiable ? Le test contrefactuel ou le gradient a-t-il été réalisé ? Les actions correctives et préventives ont-elles un propriétaire et une échéance ? La méthode des « cinq pourquoi » peut aider à remonter d'un symptôme à un mécanisme, mais elle ne remplace pas une preuve : une chaîne d'explications plausible reste une hypothèse jusqu'à sa confirmation.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Construire et utiliser un graphe de services fiable à partir des traces, de la télémétrie et du déploiement.
+- Corréler symptômes, début d'incident, changements et dépendances sans confondre corrélation et causalité.
+- Calculer des signaux de localisation : temps propre d'un span, amplification d'erreur, latence ajoutée par arête.
+- Produire un rapport de RCA avec hypothèses classées, preuves, tests de confirmation et niveau de confiance.
+- Encadrer l'usage d'un LLM pour résumer ou proposer des causes : citations, sorties structurées, revue humaine, pas d'action automatique non bornée.
+
+**Mise en pratique guidée**
+
+- **4.4 TP 3 : Analyse d'incident reproductible et rapport RCA** — à partir de traces synthétiques avant/après incident et d'un journal de changements, classer les hypothèses et rédiger un rapport avec preuves.
+
+## 6. La vérification
+
+1. Quelle différence entre temps total d'un span et temps propre ? Pourquoi le temps propre aide-t-il au RCA ?
+2. Pourquoi une corrélation temporelle entre un déploiement et une panne ne suffit-elle pas à conclure ?
+3. Comment le graphe de services aide-t-il à distinguer symptôme amont et cause aval ?
+4. Quelles précautions prendre avant de donner des logs et des traces à un LLM pour un résumé d'incident ?
+5. Pourquoi un changement postérieur au début de l'incident est-il généralement exclu comme cause ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le temps total inclut l'attente des appels enfants ; le temps propre soustrait la durée des enfants directs et mesure le travail du service lui-même. Il évite d'accuser un service aval rapide alors que l'appelant passe son temps dans les retries, un verrou ou un pool saturé.
+2. Parce que la coïncidence est possible : un autre changement, une hausse de charge ou un facteur externe peut être la vraie cause. Il faut un mécanisme plausible, un gradient entre versions/instances et idéalement un test de confirmation (rollback, canary, comparaison de configuration).
+3. Le graphe montre le chemin des appels et permet de remonter du symptôme (edge lent) vers la cause (payment qui attend son pool) ou l'inverse ; il distingue aussi les dépendances partagées (DNS, base) qui touchent plusieurs branches.
+4. Traiter les preuves comme des données non fiables (injection possible), minimiser les données sensibles, ne pas inclure de secrets, demander des citations et un schéma strict, journaliser le prompt/la sortie, valider les affirmations et garder un humain pour la conclusion et l'action.
+5. Parce que la cause doit précéder l'effet ; un changement postérieur peut être une réaction à l'incident (hotfix, rollback) ou une coïncidence. Un événement postérieur peut aggraver, mais il n'explique pas le début.
+
+</details>
+
+> **À retenir**
+>
+> - **Le graphe et le temps propre localisent** ; la latence globale d'un service amont n'est pas une preuve de sa culpabilité.
+> - **Corréler début, changement, mécanisme et gradient** ; un changement antérieur est un candidat, pas une condamnation.
+> - **Un LLM résume des preuves, il ne les remplace pas** : citations, schéma, données non fiables, validation humaine.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Construire et utiliser un graphe de services fiable à partir des traces, de la télémétrie et du déploiement.
@@ -256,3 +367,4 @@ print("candidat changement antérieur:", {**last, "time": datetime.fromtimestamp
 > - **Le graphe et le temps propre localisent** ; la latence globale d'un service amont n'est pas une preuve de sa culpabilité.
 > - **Corréler début, changement, mécanisme et gradient** ; un changement antérieur est un candidat, pas une condamnation.
 > - **Un LLM résume des preuves, il ne les remplace pas** : citations, schéma, données non fiables, validation humaine.
+<!-- DETAIL:FIN -->

@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Annexe C : Bibliographie et sources primaires | CPU &amp; HFT">
 <meta name="twitter:description" content="Annexe C : Bibliographie et sources primaires (CPU &amp; HFT) : Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe C : Bibliographie et sources primaires", "description": "Annexe C : Bibliographie et sources primaires (CPU & HFT) : Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment…", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/annexe-c.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/annexe-c.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CPU & HFT", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/"}, {"@type": "ListItem", "position": 3, "name": "Annexe C : Bibliographie et sources primaires", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/annexe-c.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CPU &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,207 +46,191 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html">Préliminaires : Les bases CPU indispensables</a>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html">Préliminaires : Les bases CPU indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p1-nombres-unites-et-conversions">P.1 Nombres, unités et conversions</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p2-cpu-cur-thread-smt-socket-ccdccx">P.2 CPU, cœur, thread, SMT, socket, CCD/CCX</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p3-registres-et-instructions">P.3 Registres et instructions</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p4-le-pipeline-de-linstruction-au-resultat">P.4 Le pipeline : de l&#x27;instruction au résultat</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p5-execution-dans-le-desordre">P.5 Exécution dans le désordre</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p6-prediction-de-branches">P.6 Prédiction de branches</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p7-memoire-et-hierarchie-de-caches">P.7 Mémoire et hiérarchie de caches</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p8-memoire-virtuelle-pages-et-tlb">P.8 Mémoire virtuelle, pages et TLB</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p9-noyau-vs-utilisateur-appels-systeme-interruptions-et-irq">P.9 Noyau vs utilisateur, appels système, interruptions et IRQ</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p10-numa-memoire-locale-et-distante">P.10 NUMA : mémoire locale et distante</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p11-lire-les-sorties-lscpu-numactl-h-perf-stat">P.11 Lire les sorties : lscpu, numactl -H, perf stat</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p12-auto-evaluation-et-passerelle">P.12 Auto-évaluation et passerelle</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Latence, débit et déterminisme</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
-<li><a href="module-01.html#12-la-chaine-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
-<li><a href="module-01.html#13-les-metriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
-<li><a href="module-01.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
-<li><a href="module-01.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
-<li><a href="module-01.html#16-tp-1-banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 : Banc de mesure de latence et d&#x27;histogramme</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Microarchitecture et topologie</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-ou-passent-les-cycles">2.1 Où passent les cycles</a></li>
-<li><a href="module-02.html#22-ipc-frequence-et-latence">2.2 IPC, fréquence et latence</a></li>
-<li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
-<li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
-<li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="module-02.html#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique : mesurer IPC et dépendances</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Caches et localité</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
-<li><a href="module-03.html#32-coherence-et-partage-entre-curs">3.2 Cohérence et partage entre cœurs</a></li>
-<li><a href="module-03.html#33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</a></li>
-<li><a href="module-03.html#34-mesurer-les-caches-avec-perf">3.4 Mesurer les caches avec perf</a></li>
-<li><a href="module-03.html#35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 : Cache, alignement et false sharing</a></li>
-<li><a href="module-03.html#36-verifiez-votre-comprehension">3.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : TLB, pagination et huge pages</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</a></li>
-<li><a href="module-04.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
-<li><a href="module-04.html#43-tlb-miss-page-walk-et-shootdowns">4.3 TLB miss, page walk et shootdowns</a></li>
-<li><a href="module-04.html#44-pages-geantes-thp-hugetlbfs-1-go">4.4 Pages géantes : THP, hugetlbfs, 1 Go</a></li>
-<li><a href="module-04.html#45-diagnostic-et-mesure">4.5 Diagnostic et mesure</a></li>
-<li><a href="module-04.html#46-tp-3-tlb-4-ko-2-mo-et-1-go">4.6 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : NUMA, allocation et politiques mémoire</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
-<li><a href="module-05.html#52-first-touch-le-pare-feu-de-lallocation">5.2 First-touch : le pare-feu de l&#x27;allocation</a></li>
-<li><a href="module-05.html#53-les-politiques-memoire-linux">5.3 Les politiques mémoire Linux</a></li>
-<li><a href="module-05.html#54-allocateurs-et-pools">5.4 Allocateurs et pools</a></li>
-<li><a href="module-05.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
-<li><a href="module-05.html#56-tp-4-numa-first-touch-et-politiques-memoire">5.6 TP 4 : NUMA, first-touch et politiques mémoire</a></li>
-<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Ordonnancement, isolation et interruptions</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</a></li>
-<li><a href="module-06.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
-<li><a href="module-06.html#63-isolation-isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
-<li><a href="module-06.html#64-interruptions-reseau-et-routage-irq">6.4 Interruptions réseau et routage IRQ</a></li>
-<li><a href="module-06.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
-<li><a href="module-06.html#66-tp-5-isoler-un-cur-et-mesurer-le-bruit">6.6 TP 5 : Isoler un cœur et mesurer le bruit</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Fréquence, énergie, BIOS et politiques CPU</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
-<li><a href="module-07.html#72-governors-et-reglages">7.2 Governors et réglages</a></li>
-<li><a href="module-07.html#73-biosuefi-les-reglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
-<li><a href="module-07.html#74-mitigations-cpu-et-securite">7.4 Mitigations CPU et sécurité</a></li>
-<li><a href="module-07.html#75-mesurer-frequence-energie-et-stabilite">7.5 Mesurer fréquence, énergie et stabilité</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Cohérence, concurrence et communication inter-cœurs</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
-<li><a href="module-08.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
-<li><a href="module-08.html#83-anneau-spsc-implementation">8.3 Anneau SPSC : implémentation</a></li>
-<li><a href="module-08.html#84-latence-et-debit-de-communication-entre-curs">8.4 Latence et débit de communication entre cœurs</a></li>
-<li><a href="module-08.html#85-tp-associe-mesurer-un-anneau-spsc">8.5 TP associé : Mesurer un anneau SPSC</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Mesure, profilage et chasse aux latences</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
-<li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
-<li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
-<li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="module-09.html#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique : préparer un binaire pour perf</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Concevoir et exploiter un chemin critique HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-du-besoin-metier-au-budget">10.1 Du besoin métier au budget</a></li>
-<li><a href="module-10.html#102-architecture-de-reference">10.2 Architecture de référence</a></li>
-<li><a href="module-10.html#103-tp-6-audit-serveur-et-budget-tick-to-trade">10.3 TP 6 : Audit serveur et budget tick-to-trade</a></li>
-<li><a href="module-10.html#104-exploitation-et-suite">10.4 Exploitation et suite</a></li>
-<li><a href="module-10.html#105-verifiez-votre-comprehension">10.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : CPU &amp; HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-daudit-dun-serveur-de-latence">B.1 Checklist d&#x27;audit d&#x27;un serveur de latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-pics-de-latence">B.3 Runbook d&#x27;incident « pics de latence »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-modele-de-budget-tick-to-trade">B.5 Modèle de budget tick-to-trade</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="#manuels-et-documentation-constructeur">Manuels et documentation constructeur</a></li>
-<li><a href="#livres">Livres</a></li>
-<li><a href="#documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</a></li>
-<li><a href="#modele-memoire-et-langages">Modèle mémoire et langages</a></li>
-<li><a href="#articles-et-conferences">Articles et conférences</a></li>
-<li><a href="#normes-securite-et-conformite">Normes, sécurité et conformité</a></li>
+<li><a href="#annexe-c--en-bref">En bref</a></li>
+<li><a href="#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire, ordres de grandeur et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-formules-utiles">D.2 Formules utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-commandes">D.3 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d4-fichiers-et-parametres-cles">D.4 Fichiers et paramètres clés</a></li>
-<li><a href="annexe-d.html#d5-regles-de-decision-rapides">D.5 Règles de décision rapides</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-banc-de-mesure-de-latence-et-histogramme">E.1 TP 1 : Banc de mesure de latence et histogramme</a></li>
-<li><a href="annexe-e.html#e2-tp-2-cache-alignement-et-false-sharing">E.2 TP 2 : Cache, alignement et false sharing</a></li>
-<li><a href="annexe-e.html#e3-tp-3-tlb-4-ko-2-mo-et-1-go">E.3 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go</a></li>
-<li><a href="annexe-e.html#e4-tp-4-numa-first-touch-et-politiques">E.4 TP 4 : NUMA, first-touch et politiques</a></li>
-<li><a href="annexe-e.html#e5-tp-5-isolation-bruit-et-irq">E.5 TP 5 : Isolation, bruit et IRQ</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-budget-tick-to-trade">E.6 TP 6 : Audit et budget tick-to-trade</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : hft-cpu</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe C : Bibliographie et sources primaires</span></p>
-<h1 id="annexe-c-bibliographie-et-sources-primaires">Annexe C : Bibliographie et sources primaires</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#manuels-et-documentation-constructeur">Manuels et documentation constructeur</a></li>
-<li><a href="#livres">Livres</a></li>
-<li><a href="#documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</a></li>
-<li><a href="#modele-memoire-et-langages">Modèle mémoire et langages</a></li>
-<li><a href="#articles-et-conferences">Articles et conférences</a></li>
-<li><a href="#normes-securite-et-conformite">Normes, sécurité et conformité</a></li></ul></details>
-<p>Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment sur les articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date.</p>
-<h2 id="manuels-et-documentation-constructeur">Manuels et documentation constructeur</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe C : Bibliographie et sources primaires</span></p>
+    <h1>Annexe C : Bibliographie et sources primaires</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#annexe-c--en-bref">En bref</a></li>
+<li><a href="#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="annexe-c--en-bref">En bref</h2>
+<p>Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment sur les articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date. - <strong>Intel 64 and IA-32 Architectures Software Developer's Manual</strong> (SDM), volumes 3A/3B/3C : pagination, caches, cohérence, MSR, performances. Publication et mises à jour régulières sur le site Intel Developer.
+- <strong>Intel Intrinsics Guide</strong> : référence des instructions SIMD et des intrinsics ; utile pour le prefetch, les stores non temporels, <code>rdtscp</code>.
+- <strong>AMD64 Architecture Programmer's Manual</strong>, volumes 1-3 : architecture, pagination, caches, <code>MONITOR</code>/<code>MWAIT</code>, MSR ; les modes NPS et la topologie EPYC sont aussi documentés dans les guides de tuning AMD (EPYC Tuning Guide, selon génération).
+- <strong>ARM Architecture Reference Manual</strong> et <em>Arm Neoverse</em> tuning guides, pour les architectures ARM et le modèle mémoire faible.
+- <strong>Documentation des cartes réseau</strong> (Mellanox/NVIDIA ConnectX, Intel E810, Solarflare/Xilinx Onload) : timestamps matériels, RSS/RFS, SR-IOV, VFIO, modes de polling ; les manuels et release notes du pilote sont la référence.</p>
+<h2 id="annexe-c--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>Manuels et documentation constructeur</li>
+<li>Livres</li>
+<li>Documentation du noyau Linux et outils</li>
+<li>Modèle mémoire et langages</li>
+<li>Articles et conférences</li>
+<li>Normes, sécurité et conformité</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p>Les sources primaires (manuels constructeurs, documentation du noyau, spécifications) priment sur les articles de blog, souvent datés ou simplifiés. Vérifiez toujours la version et la date.</p>
+<h3 id="annexe-c--detail--manuels-et-documentation-constructeur">Manuels et documentation constructeur</h3>
 <ul>
 <li><strong>Intel 64 and IA-32 Architectures Software Developer's Manual</strong> (SDM), volumes 3A/3B/3C : pagination, caches, cohérence, MSR, performances. Publication et mises à jour régulières sur le site Intel Developer.</li>
 <li><strong>Intel Intrinsics Guide</strong> : référence des instructions SIMD et des intrinsics ; utile pour le prefetch, les stores non temporels, <code>rdtscp</code>.</li>
@@ -253,7 +238,7 @@
 <li><strong>ARM Architecture Reference Manual</strong> et <em>Arm Neoverse</em> tuning guides, pour les architectures ARM et le modèle mémoire faible.</li>
 <li><strong>Documentation des cartes réseau</strong> (Mellanox/NVIDIA ConnectX, Intel E810, Solarflare/Xilinx Onload) : timestamps matériels, RSS/RFS, SR-IOV, VFIO, modes de polling ; les manuels et release notes du pilote sont la référence.</li>
 </ul>
-<h2 id="livres">Livres</h2>
+<h3 id="annexe-c--detail--livres">Livres</h3>
 <ul>
 <li><strong>Brendan Gregg</strong>, <em>Systems Performance: Enterprise and the Cloud</em>, 2e édition, Pearson, 2020. Méthodologie USE, CPU, mémoire, réseau, outils Linux, traces.</li>
 <li><strong>Brendan Gregg</strong>, <em>BPF Performance Tools</em>, Addison-Wesley, 2019. <code>bpftrace</code>, eBPF, traçage en production.</li>
@@ -266,7 +251,7 @@
 <li><strong>Daniel P. Bovet, Marco Cesati</strong>, <em>Understanding the Linux Kernel</em> (éditions anciennes) : pour les mécanismes de pagination et d'ordonnancement, à compléter par la documentation récente du noyau.</li>
 <li><strong>Martin Kleppmann</strong>, <em>Designing Data-Intensive Applications</em> : pour le contexte système distribué, la cohérence et les compromis, en complément.</li>
 </ul>
-<h2 id="documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</h2>
+<h3 id="annexe-c--detail--documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</h3>
 <ul>
 <li><strong>Documentation du noyau</strong> (<code>docs.kernel.org</code>) : <code>admin-guide/</code>, <code>scheduler/</code>, <code>vm/</code>, <code>trace/</code>, <code>RCU/</code>, <code>cputopology</code>, <code>isolcpus</code>, <code>nohz_full</code>, <code>cgroup-v2</code>, <code>damon</code>, <code>mm/</code>.</li>
 <li><strong>Pages de manuel</strong> (man7.org) : <code>perf</code>, <code>numactl</code>, <code>numastat</code>, <code>taskset</code>, <code>chrt</code>, <code>sched(7)</code>, <code>membarrier(2)</code>, <code>mbind(2)</code>, <code>set_mempolicy(2)</code>, <code>mlock(2)</code>, <code>madvise(2)</code>, <code>mmap(2)</code>, <code>perf_event_open(2)</code>, <code>io_uring(7)</code>.</li>
@@ -276,14 +261,14 @@
 <li><strong><code>iptraf-ng</code>/<code>ethtool</code>/<code>iproute2</code>/<code>ss</code></strong> : pages de manuel et documentation des distributions.</li>
 <li><strong>systemd</strong> : <code>systemd.resource-control(7)</code>, <code>systemd.exec(7)</code> pour <code>LimitMEMLOCK</code>, <code>CPUAffinity</code>, <code>AllowedCPUs</code>, cgroups.</li>
 </ul>
-<h2 id="modele-memoire-et-langages">Modèle mémoire et langages</h2>
+<h3 id="annexe-c--detail--modèle-mémoire-et-langages">Modèle mémoire et langages</h3>
 <ul>
 <li><strong>ISO/IEC 14882 (C++)</strong>, chapitre <em>Multi-threaded executions and data races</em> et <code>atomics</code> ; brouillons publics sur <code>eel.is/c++draft</code>.</li>
 <li><strong>cppreference.com</strong> : <code>std::memory_order</code>, <code>std::atomic</code>, <code>std::atomic_thread_fence</code>, <code>std::jthread</code>, <code>std::barrier</code>, <code>std::latch</code> ; références pratiques mais vérifier le standard applicable.</li>
 <li><strong>Programmation Linux</strong> : <code>man 7 pthreads</code>, <code>pthread_setaffinity_np</code>, <code>pthread_attr_setinheritsched</code>, <code>sched_setattr</code>, <code>sched(7)</code> ; <code>seccomp</code>, capabilities, <code>prctl</code>, pour les aspects sécurité et privilèges.</li>
 <li><strong>Go, Java, Rust</strong> : les modèles mémoire de ces langages (Rust <code>std::sync::atomic</code>, <code>Ordering</code> ; Java JMM ; Go memory model) ne se transposent pas directement au C++ ; lisez les spécifications du langage utilisé.</li>
 </ul>
-<h2 id="articles-et-conferences">Articles et conférences</h2>
+<h3 id="annexe-c--detail--articles-et-conférences">Articles et conférences</h3>
 <ul>
 <li><strong>Gil Tene</strong>, <em>How NOT to Measure Latency</em> (talk et articles associés) : coordinated omission, percentiles, mesure de la queue.</li>
 <li><strong>Paul E. McKenney</strong>, articles et talks sur RCU, <code>nohz_full</code>, le déterminisme Linux et <em>real-time</em>.</li>
@@ -293,7 +278,7 @@
 <li><strong>Papers de microarchitecture</strong> : actes ISCA/MICRO/HPCA sur les caches, le prefetch, les TLB et les interconnexions ; pour aller au-delà des manuels constructeurs.</li>
 <li><strong>Blogs de places de marché et de fournisseurs HFT</strong> : à lire avec prudence (contexte commercial, versions, matériel) ; utiles pour des ordres de grandeur et des retours d'expérience.</li>
 </ul>
-<h2 id="normes-securite-et-conformite">Normes, sécurité et conformité</h2>
+<h3 id="annexe-c--detail--normes-sécurité-et-conformité">Normes, sécurité et conformité</h3>
 <ul>
 <li><strong>NIST SP 800-53 / 800-190</strong> (sécurité des systèmes et des conteneurs) pour le vocabulaire de conformité ; <strong>CIS Benchmarks</strong> pour Linux et Kubernetes.</li>
 <li><strong>Documentation des vulnérabilités CPU</strong> : <code>/sys/devices/system/cpu/vulnerabilities/</code>, notes constructeurs et noyau (Spectre/Meltdown, MDS, L1TF, Retbleed, etc.) ; les pages <code>Documentation/admin-guide/hw-vuln/</code> du noyau sont la référence d'exploitation.</li>
@@ -301,8 +286,8 @@
 </ul>
 <blockquote>
 <p><strong>Méthode de lecture</strong> : quand un article et un manuel constructeur se contredisent, le manuel et la mesure sur le matériel cible priment. Notez la date, la version du CPU, du microcode, du noyau et des bibliothèques : une optimisation valable sur une génération peut être contre-productive sur la suivante.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-b.html"><small>Chapitre précédent</small>← Annexe B : Checklists et modèles</a><a class="next" href="annexe-d.html"><small>Chapitre suivant</small>Annexe D : Formulaire, ordres de grandeur et aide-mémoire →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-b.html"><small>Chapitre précédent</small>← Annexe B : Checklists et modèles</a><a class="next" href="annexe-d.html"><small>Chapitre suivant</small>Annexe D : Formulaire, ordres de grandeur et aide-mémoire →</a></nav>
   </main>
   <p class="print-hint"><strong>CPU &amp; HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

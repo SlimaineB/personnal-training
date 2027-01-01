@@ -1,5 +1,140 @@
 # Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un système d'IA en production est un assemblage de code, de données, de modèles, de prompts, d'index et de politiques. Ce chapitre montre comment versionner cet ensemble, choisir une stratégie de déploiement progressive, dimensionner le serving, et garantir un rollback complet face à la dérive.
+
+## 2. L'intuition
+
+> **À retenir** : versionnez le système entier dans un manifeste, déployez progressivement avec des critères de succès écrits, mesurez TTFT et TPOT sans oublier la qualité, et garantissez un rollback atomique testé face à la dérive.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : MLOps et LLMOps : livrer, déployer, revenir en arrière](assets/parcours/06-mlops-llmops-production.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **6.1 Versionner le système, pas seulement le poids**
+- **6.2 Déployer avec des portes : shadow, canary, blue/green et A/B**
+- **6.3 Servir le modèle : GPU, TTFT, batching et quantification**
+- **6.4 Rollback atomique et dérive**
+- **6.5 Observabilité et pièges de production**
+
+## 4. Le mécanisme réel
+
+### 6.1 Versionner le système, pas seulement le poids
+
+**MLOps** et **LLMOps** appliquent les principes du génie logiciel au cycle de vie des systèmes d'IA : versionner, tester, déployer, observer et revenir en arrière. Reproductibilité signifie pouvoir recréer une prédiction ou une réponse à partir d'une version identifiée de chaque composant : code, données d'entraînement ou de référence, poids du modèle, prompt système, index de recherche, configuration de serving et politiques de sécurité. Modifier uniquement le prompt peut changer les réponses autant qu'un nouveau modèle.
+
+Le **manifeste de release** épingle ces versions dans un fichier lisible. Un exemple minimal contient l'identifiant de release, la version du modèle, l'empreinte du prompt, la version de l'index, le schéma de sortie, la politique de sécurité et le résultat de l'évaluation. Le **registre de modèles** catalogue les artefacts avec leurs métadonnées et leur provenance, ce qui évite les fichiers perdus sur un poste et relie une version à ses scores. Sans manifeste, un incident devient impossible à reproduire et un rollback incomplet : on revient au modèle précédent tout en laissant le nouveau prompt ou le nouvel index en place.
+
+```text
+release: rag-assistant-2026-11-03
+model: provider/model-v3   prompt: prompts/rag-v7.txt
+index: kb-2026-10-30       schema: answer-v2.json
+policy: acl-tenant-v4      evaluation: rag-golden-v9 (score 0.91)
+```
+
+| Composant | Pourquoi le versionner | Symptôme si oublié |
+|---|---|---|
+| Code | Comportement applicatif | Correctif impossible à rejouer |
+| Données / golden set | Comparabilité des scores | Évaluations non comparables |
+| Modèle | Poids et tokenizer | Réponses différentes sans trace |
+| Prompt | Instructions et format | Régression silencieuse |
+| Index RAG | Contenu et droits | Citations obsolètes ou fuite |
+| Politique | ACL, DLP, garde-fous | Contrôle contourné après rollback |
+
+La règle pratique est simple : tout ce qui peut modifier une réponse doit apparaître dans le manifeste et être testé ensemble. Un changement de prompt, d'index ou de modèle suit la même porte de qualité qu'un changement de code.
+
+### 6.2 Déployer avec des portes : shadow, canary, blue/green et A/B
+
+Quatre stratégies structurent la mise en production. En **shadow** (ombre), le nouveau système reçoit une copie du trafic sans que ses réponses soient visibles : on compare sur données réelles, mais on consomme du calcul et l'on peut manipuler des données sensibles. En **canary**, une petite part du trafic réel (1 %, puis 5 %, 20 %, 50 %) utilise la nouvelle version pendant que des garde-fous surveillent erreurs, latence, coût et qualité. En **blue/green**, deux environnements complets coexistent, la bascule est simple et le retour arrière immédiat, au prix d'une infrastructure doublée. En **A/B test**, deux variantes sont comparées sur des populations aléatoires avec une métrique métier, ce qui exige une durée et une taille d'échantillon décidées à l'avance.
+
+Un canary sur un modèle ne se juge pas seulement au taux d'erreur HTTP : il faut comparer qualité, latence, coût par requête, taux de refus, erreurs de validation et plaintes. Un canary de 30 requêtes ne permet pas de conclure sur un taux d'erreur de 1 % : le volume minimal et la puissance statistique doivent être calculés avant de démarrer. Les **feature flags** permettent d'activer un prompt ou un outil sans redéployer, mais ils doivent être audités, limités dans le temps et nettoyés.
+
+| Stratégie | Exposition | Avantage | Coût / limite |
+|---|---|---|---|
+| Shadow | Copie sans réponse visible | Comparaison réelle sans risque utilisateur | Coût doublé, données sensibles |
+| Canary | Petite fraction croissante | Détection progressive avec garde-fous | Volume minimal, durée |
+| Blue/green | Bascule complète | Rollback immédiat | Infrastructure doublée |
+| A/B | Populations aléatoires | Mesure d'impact métier | Nécessite rigueur statistique |
+| Feature flag | Parcours ciblé | Activation fine | Dette de configuration |
+
+Chaque stratégie doit définir à l'avance les critères de succès, les seuils d'arrêt et le propriétaire de la décision. Un déploiement sans critère de rollback n'est pas un canary, c'est un pari.
+
+### 6.3 Servir le modèle : GPU, TTFT, batching et quantification
+
+Le serving d'un LLM a ses contraintes propres. L'inférence se décompose en **prefill** (traitement parallèle du prompt) et **decode** (génération token par token). Le prefill est limité par le calcul, le decode par la bande passante mémoire. On mesure le **TTFT** (Time To First Token, temps jusqu'au premier token) et le **TPOT** (Time Per Output Token, temps par token de sortie) : un p95 de bout en bout correct peut cacher un TTFT ou un TPOT mauvais, et un service rapide à démarrer mais lent à finir paraît vert à tort.
+
+Le **cache KV** mémorise les clés et valeurs d'attention pour éviter de recalculer le contexte ; il consomme de la mémoire GPU et dépend de la longueur de contexte et de la concurrence. Le **batching continu** ajoute et retire des requêtes à chaque pas de génération pour améliorer le débit et l'utilisation GPU, mais un lot trop agressif dégrade le TPOT des requêtes interactives. La **quantification** représente poids et parfois cache en FP8, INT8 ou INT4 : elle réduit la mémoire et accélère souvent, mais peut dégrader la qualité et dépend du support matériel. Il faut toujours réévaluer la qualité après quantification.
+
+Le **démarrage à froid** (téléchargement du modèle, compilation des noyaux, chargement mémoire) peut coûter minutes de latence : un scale-to-zero sur GPU provoque des timeouts. **KServe** orchestre l'exposition, le canary et l'autoscaling autour d'un moteur comme vLLM ou SGLang ; il n'accélère pas les tokens. Le dimensionnement doit prévoir une marge (**headroom**) entre la charge normale et la saturation, ainsi que des files bornées et des timeouts explicites.
+
+### 6.4 Rollback atomique et dérive
+
+Le **rollback** doit être rapide et atomique. On revient à un manifeste connu : version du modèle, prompt, index, configuration et politiques basculent ensemble. Un retour arrière partiel peut être pire que l'état dégradé, par exemple un ancien modèle avec un nouvel index dont les citations ne correspondent plus. Les procédures de rollback se testent en préproduction avec le même index et les mêmes données, et l'on vérifie que le trafic bascule bien vers la version stable.
+
+La **dérive** désigne l'écart entre la distribution ou la relation apprise et la réalité actuelle. On distingue la dérive des données d'entrée (nouveau fournisseur, nouvelle saison, changement de comportement utilisateur), la dérive des prédictions (distribution des scores ou des réponses) et la dégradation de qualité (le service reste disponible mais devient faux). Une dérive de données peut précéder une baisse de qualité ; surveiller les deux donne une alerte précoce. Il faut suivre les distributions par segment, comparer à une fenêtre de référence et relier chaque alerte à une version de manifeste.
+
+Les signaux utiles sont le taux de sorties invalides, les refus, les citations manquantes, la latence, le coût, les corrections humaines et les réclamations. Une revue périodique compare les métriques en ligne au jeu d'évaluation hors ligne. Quand une dérive est confirmée, on peut ajuster les seuils, réentraîner, changer de prompt, enrichir l'index ou revenir en arrière. La décision doit être documentée avec la version et la preuve.
+
+### 6.5 Observabilité et pièges de production
+
+L'observabilité d'un système d'IA relie une décision métier à une version précise. On trace par requête le modèle, le prompt, l'index, la latence, les tokens, le coût, le résultat de validation et les actions éventuelles. On agrège ces informations dans des tableaux de bord par tenant et par version, sans exposer de données sensibles. Une alerte doit être liée à une conséquence utilisateur ou à un risque de sécurité, pas seulement à une métrique interne.
+
+Les pièges fréquents sont : croire qu'un canary sans erreur HTTP est sain alors que la qualité a chuté ; déployer un nouveau prompt sans version ni test ; laisser un feature flag actif pendant des mois ; oublier que le shadow consomme et reçoit des données sensibles ; optimiser le débit au détriment du TPOT ; ou rollbacker le modèle sans l'index. Un autre piège consiste à mesurer la latence moyenne alors que la queue p95/p99 détermine l'expérience des utilisateurs lents.
+
+Enfin, la capacité doit être testée en charge réaliste, avec des requêtes longues et des pics, et les modes dégradés doivent être exercés. Un système qui n'a jamais tourné en mode repli ne sait pas s'il tient. La production se prépare par des exercices : canary interrompu, fournisseur indisponible, index corrompu, latence multipliée.
+
+Une release se prépare comme un changement à risque : manifeste relu, tests unitaires et suite d'évaluation passés, comparaison appariée avec la version stable, plan de canary et de rollback écrits, responsable joignable et tableau de bord prêt. Après le déploiement, une revue courte vérifie les métriques réelles, les écarts par rapport aux attentes et les incidents éventuels. Les journaux de décision (qui a approuvé quoi, sur quelle preuve, à quelle version) permettent de reconstituer un changement des semaines plus tard. Cette discipline ralentit un peu la première mise en production mais accélère les suivantes, car chaque release devient reproductible et réversible.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Versionner et tracer données, features, modèles, prompts, index et agents d'un même système.
+- Choisir une stratégie de mise en production : shadow, canary, blue/green, A/B, feature flag, et définir des critères de rollback.
+- Surveiller performance technique, qualité métier, dérive, coût et sécurité sans collecter de données sensibles.
+- Dimensionner l'inférence (GPU, batching, quantification, TTFT, cache KV) et choisir entre capacité réservée et à la demande.
+- Choisir une stack de serving pragmatique : un moteur, une plateforme K8s ou managée, des GPU et de l'observabilité, sans multiplier les outils.
+- Organiser le réentraînement, la réindexation et les tests continus avec des seuils explicites.
+- Réaliser un atelier de décision canary reproductible avec garde-fous et retour arrière.
+
+**Mise en pratique guidée**
+
+- **6.5 Atelier 6 : Décision de canary et rollback** — automatiser une décision de promotion sur des garde-fous, avec volume minimal et rollback.
+
+## 6. La vérification
+
+1. Pourquoi versionner le prompt et l'index fait-il partie du versionnement du modèle ?
+2. Quelle différence entre shadow et canary ? Quand choisir l'un plutôt que l'autre ?
+3. Pourquoi un canary avec 50 requêtes est-il dangereux pour décider sur un taux d'erreur de 1 % ?
+4. Pourquoi un réentraînement automatique peut-il aggraver un incident ou une attaque ?
+5. Pourquoi un cache sémantique doit-il être filtré par version de politique et de prompt ?
+6. Pourquoi KServe n'est-il pas un moteur d'inférence, et quel problème résout-il ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que la réponse dépend autant du prompt, des documents indexés et de la politique d'outils que des poids du modèle. Sans versionner ces éléments, on ne peut ni reproduire, ni expliquer, ni restaurer un comportement.
+2. Shadow exécute en parallèle sans impact utilisateur, utile pour comparer et tester sans risque ; canary expose une petite part du trafic réel, utile pour valider en conditions réelles avec des garde-fous et un rollback. Shadow coûte cher et peut recevoir des données sensibles ; canary expose des utilisateurs et exige des seuils fiables.
+3. Parce que l'incertitude d'un taux d'erreur sur 50 requêtes est énorme : 0 ou 1 erreur change fortement le taux observé et ne permet pas de distinguer 1 % de 2 %. Il faut un volume minimal ou une méthode séquentielle/bayésienne pour décider sans se tromper.
+4. Parce qu'il peut apprendre des données empoisonnées, des étiquettes bruitées ou un concept drift temporaire, et propager une régression sans validation humaine. Il peut aussi amplifier une attaque si l'attaquant contrôle des données d'entraînement.
+5. Parce que la même question peut avoir une réponse différente selon la version du prompt, des documents ou de la politique ; une réponse en cache produite sous une ancienne politique peut être incorrecte, non conforme ou citer des sources obsolètes.
+6. KServe orchestre le service sur Kubernetes : déploiement, exposition, autoscaling, canary et multi-modèles. Le calcul des tokens est fait par le moteur (vLLM, SGLang, TensorRT-LLM) ; KServe pilote et expose ce moteur, il ne l'accélère pas.
+
+</details>
+
+> **À retenir**
+>
+> - **Versionnez le système complet** : données, modèle, prompt, index, politique, outils et évaluations.
+> - **Déployez petit, mesurez, revenez vite** : shadow/canary avec garde-fous, volume minimal et rollback testé.
+> - **La qualité dérive même quand le service est disponible** : surveillez performance, dérive, coût et sécurité, et gardez une porte d'évaluation.
+> - **Séparez moteur, plateforme et infrastructure** : commencez par vLLM + KServe, ajoutez llm-d, Dynamo ou Ray Serve seulement sur un besoin mesuré.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Versionner et tracer données, features, modèles, prompts, index et agents d'un même système.
@@ -265,3 +400,4 @@ decide("canary-dégradé", {"requests": 2000, "errors": 62, "refusals": 135, "in
 > - **Déployez petit, mesurez, revenez vite** : shadow/canary avec garde-fous, volume minimal et rollback testé.
 > - **La qualité dérive même quand le service est disponible** : surveillez performance, dérive, coût et sécurité, et gardez une porte d'évaluation.
 > - **Séparez moteur, plateforme et infrastructure** : commencez par vLLM + KServe, ajoutez llm-d, Dynamo ou Ray Serve seulement sur un besoin mesuré.
+<!-- DETAIL:FIN -->

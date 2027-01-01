@@ -1,5 +1,31 @@
 # Annexe D : Aide-mémoire des commandes
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- `kubectl create` / `kubectl apply` : vérifiez le namespace courant (`kubectl config set-context --current --namespace=<ns>`).
+- Avant de modifier un objet : `kubectl get <res> <nom> -o yaml > /tmp/<nom>.yaml`.
+- Après modification : `kubectl diff -f <fichier>` puis `kubectl apply -f <fichier>`.
+- Ne supprimez pas les ressources système ; lisez les conditions et les événements.
+- Gérez le temps : une tâche bloquée = notez l'hypothèse, passez, revenez ensuite.
+- Vérifiez chaque tâche par une commande observable.
+
+## Parcours du chapitre
+
+- Contexte et inspection
+- Namespace réseau et nœud
+- CNI, IPAM et BGP
+- Services, DNS et règles
+- Multus
+- Gateway API et TLS
+- Politiques
+- Capture et réseau
+- Observabilité
+- PromQL à adapter
+- Sécurité et contexte d'examen
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## Contexte et inspection
 
 ```bash
@@ -155,3 +181,4 @@ sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace="kube-
 - Ne supprimez pas les ressources système ; lisez les conditions et les événements.
 - Gérez le temps : une tâche bloquée = notez l'hypothèse, passez, revenez ensuite.
 - Vérifiez chaque tâche par une commande observable.
+<!-- DETAIL:FIN -->

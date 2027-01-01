@@ -1,5 +1,143 @@
 # Module 3 : Gestion avancée du trafic
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le troisième module s'intéresse aux flux qui ne ressemblent pas à du HTTP court : inférence de modèles de langage, échanges de routes avec le réseau physique, sorties contrôlées et communication entre clusters. Le fil conducteur est le même : le trafic réel ne suit pas toujours l'intention de l'objet, et il faut vérifier la route, le retour et la source observée de l'extérieur.
+
+## 2. L'intuition
+
+> **À retenir** : Le trafic LLM est long, streamé et coûteux : le buffering, les timeouts courts et les retries automatiques sont des pannes silencieuses. Le KV cache justifie une affinité raisonnée, pas une répartition aveugle. En BGP, session, filtre, annonce et route de retour sont quatre contrôles distincts ; MetalLB L2 est simple mais centralise, BGP répartit mais dépend de la convergence. Une egress gateway fixe l'IP source et audit la sortie, à condition que le CNI applique réellement la politique et que le trafic ne puisse pas la contourner. En multi-cluster, l'API de découverte ne remplace pas le connecteur, et des CIDR qui se chevauchent ruinent tout.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Gestion avancée du trafic](assets/parcours/03-traffic-management.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Trafic LLM et charges streamées**
+- **BGP et MetalLB**
+- **Egress gateways**
+- **Multi-cluster : découverte et équilibrage**
+- **Diagnostic et pièges transverses**
+
+## 4. Le mécanisme réel
+
+### Trafic LLM et charges streamées
+
+Une requête d'inférence **LLM** (Large Language Model) dure souvent de plusieurs secondes à plusieurs minutes et sa réponse est **streamée** par SSE, HTTP/2 ou gRPC. Le serveur procède en deux phases : le **prefill** traite tout le prompt et remplit le cache d'attention, puis le **decode** génère les tokens un par un. Deux métriques structurent le diagnostic. Le **TTFT** (Time To First Token) mesure le délai jusqu'au premier token ; il dépend de la file d'attente, du prefill, du routage et du premier trajet réseau. Le **TPOT** (Time Per Output Token) ou **ITL** (Inter-Token Latency) mesure le rythme entre deux tokens ; il dépend du GPU, de la mémoire et de la bande passante.
+
+L'analogie de la cuisine aide : le prefill prépare tous les ingrédients, le decode sert les plats un à un. Un client peut donc avoir un excellent temps jusqu'au premier octet et un mauvais temps total, ou l'inverse. Le piège principal est le proxy configuré pour du HTTP court. S'il bufferise la réponse, il accumule les petits événements avant de renvoyer le corps : le statut est `200`, les logs montrent une requête réussie, mais l'utilisateur attend plusieurs secondes puis reçoit tout d'un coup. De même, un timeout de 60 secondes adapté à une page web coupe une génération de trois minutes. Il faut aligner les timeouts du client, du Gateway, du Service et du serveur sur la durée légitime la plus longue, tout en gardant un plafond.
+
+Le routage doit être conscient du **KV cache**, la mémoire des tenseurs d'attention calculés pour un préfixe. Si deux requêtes partagent une longue consigne système ou un même historique de conversation, un backend qui a déjà le préfixe en cache peut réduire fortement le prefill et donc le TTFT. Envoyer une même conversation au même backend améliore le cache hit mais concentre la charge et complique le basculement. Répartir uniformément entre backends recalcule souvent le préfixe et gaspille du GPU. Les routeurs spécialisés utilisent des signaux de cache, de file et de charge, parfois des algorithmes de puissance de deux choix. Le compromis est le même que pour l'affinité de session : il faut mesurer la réutilisation du cache, le TTFT par backend et la longueur des files.
+
+Les autres pertes de temps sont plus classiques. Les **retries** automatiques sur un modèle coûteux doublent la charge et la facture ; préférez des retries limités et un budget d'erreur. Les connexions courtes répètent TCP, TLS et HTTP/2 : activez le keepalive. Les gros prompts TLS sont sensibles à la MTU ; `ss -ti` et `nstat` révèlent retransmissions et files. Le DNS amont doit être rapide. Enfin, l'équilibrage naïf sature les backends : limites de concurrence, files bornées et réponses `429` sont des contrôles de trafic.
+
+| Métrique | Ce qu'elle mesure | Où regarder |
+|---|---|---|
+| **TTFT** | Attente du premier token | File du proxy, prefill, routage, cache, GPU |
+| **TPOT / ITL** | Temps moyen entre tokens | GPU, mémoire, réseau, charge |
+| **Tokens/s** | Débit de génération | Dimensionnement, autoscaling |
+| **Réutilisation du cache** | Part de préfixe servie depuis le cache | Choix du backend, affinité |
+| **429 / 5xx** | Saturation ou erreur | Retries, backpressure, files |
+
+Côté Gateway API, selon le contrôleur et la version des CRD, des champs de timeouts bornent la requête. `timeouts.request` borne la durée vue par le client et `backendRequest` l'attente côté backend ; si le premier est plus court que la génération, le proxy coupe le flux alors que le backend continue. Testez avec `curl -N` sur un flux réel de plusieurs dizaines de secondes : un `curl` complet peut renvoyer `200` alors que le proxy bufferise.
+
+### BGP et MetalLB
+
+**BGP** (Border Gateway Protocol) permet d'annoncer des préfixes IP au réseau sous-jacent. Dans Kubernetes, il sert à exposer des blocs de Pods, des IP de Services LoadBalancer ou des IP de Gateway sans tunnel, avec routage natif, ECMP et intégration aux routeurs d'entreprise ou cloud. Un **AS** (Autonomous System) est un domaine de routage identifié par un numéro ; une session eBGP relie deux AS différents, une session iBGP reste dans le même AS. La session s'établit sur TCP 179, échange des messages `OPEN`, `UPDATE`, `KEEPALIVE` et `NOTIFICATION`, et transporte des préfixes avec des attributs comme le next-hop, l'AS-path, les communautés, le local-pref et le MED.
+
+Établir une session ne suffit pas. Il faut que le préfixe soit annoncé, accepté par un filtre, installé dans la table du routeur, et surtout que la **route de retour** existe vers l'IP source du Pod ou du Service. Un nœud peut annoncer une IP LoadBalancer sans que le routeur sache revenir vers lui : les logs semblent bons, mais aucun paquet ne revient. En eBGP, le next-hop est généralement modifié à chaque saut ; en iBGP, il faut de la récursivité ou de l'ECMP. L'**ECMP** (Equal-Cost Multi-Path) répartit plusieurs chemins de même coût par hachage de flux, souvent sur les cinq tuples : la répartition se fait par flux, pas par paquet.
+
+**MetalLB** fournit des IP de type LoadBalancer en environnement bare metal, selon deux modes. En **L2** (ARP/NDP), un nœud leader répond aux requêtes ARP pour l'IP virtuelle et reçoit tout le trafic ; c'est simple, mais le nœud est un point de passage et le basculement dépend de l'élection et de l'expiration des entrées ARP, ce qui peut prendre quelques secondes. En **BGP**, chaque speaker annonce les IP au routeur avec lui-même comme next-hop, et le routeur répartit éventuellement par ECMP. La panne d'un nœud retire son annonce ; la convergence dépend des timers BGP et éventuellement de BFD.
+
+Prenons un exemple d'adressage : un pool `192.168.60.100-192.168.60.120`, un pair BGP local en AS 64512 et un routeur en AS 64513. Le Service LoadBalancer reçoit une IP du pool, le speaker établit la session vers le routeur, annonce le préfixe, et le routeur l'installe. Si `externalTrafficPolicy: Local` est activé et qu'aucun Pod n'est sur le nœud qui reçoit le paquet, celui-ci est abandonné. Testez toujours avec plusieurs réplicas répartis et vérifiez ce que voit le routeur, pas seulement `kubectl get svc`.
+
+Calico peut annoncer des IP de Pods via ses IPPools et des IP de Services, avec des objets `BGPPeer` et `BGPConfiguration`. Cilium dispose de son propre contrôleur BGP et de ressources dédiées selon la version. Dans les deux cas, les commandes utiles sont côté CNI : état des sessions, préfixes annoncés, next-hop, filtres. Les logs du speaker ou de l'agent sont souvent plus parlants que l'objet Kubernetes lui-même.
+
+| Vérification | Commande ou source | Ce qu'on cherche |
+|---|---|---|
+| Pool attribué | `kubectl get svc -A` | IP externe cohérente avec le pool |
+| Session BGP | Logs du speaker, `cilium bgp peers`, `calicoctl node status` | `Established`, AS, next-hop |
+| Préfixe annoncé | Outils du CNI, `show ip bgp` sur le routeur | Préfixe présent et accepté |
+| Route de retour | Table du routeur | Retour vers le nœud ou le Pod |
+| Politique de routage | Équipement réseau | Filtres, local-pref, max-prefix |
+
+Sécuriser une annonce est aussi important que la faire fonctionner : ne jamais annoncer un préfixe public par erreur, filtrer les annonces entrantes et sortantes, réserver des plages dédiées aux LoadBalancer et aux Pods, configurer un `max-prefix`, documenter les AS et les pairs, et tester depuis un client hors du cluster comme depuis l'intérieur.
+
+### Egress gateways
+
+Par défaut, le trafic sortant d'un Pod peut emprunter des chemins variés : SNAT sur le nœud local, sortie par une passerelle cloud, IP publique du nœud qui l'héberge. Un partenaire peut exiger une **IP source stable** dans son allowlist ; le Pod redémarre sur un autre nœud, l'IP publique change, et les appels sont refusés. Une **egress gateway** centralise la sortie des Pods sélectionnés sur un ou quelques nœuds dédiés, avec une IP de sortie stable, du filtrage et de l'audit. L'analogie est celle d'un bâtiment dont une seule porte de sortie est autorisée et surveillée.
+
+Les modèles diffèrent par le niveau de contrôle. Le NAT de nœud ou la passerelle cloud est simple mais partage l'IP et ne distingue pas les Pods. L'egress gateway intégrée au CNI (Cilium, Calico selon édition) sélectionne les Pods par labels ou namespace et les destinations par CIDR, puis dirige leur trafic vers un nœud egress qui applique un SNAT avec une IP stable. Une passerelle L7 (Istio Egress Gateway, Envoy) ajoute la terminaison TLS, la journalisation par requête, l'authentification et le filtrage par nom de domaine, mais elle doit être imposée par une politique réseau ou un proxy transparent, sinon les Pods peuvent sortir directement.
+
+Le datapath d'une egress gateway CNI se comprend en trois étages. Le nœud d'origine marque le paquet du Pod sélectionné et l'achemine vers le nœud egress, souvent par un tunnel, en conservant l'IP du Pod comme source à l'intérieur du transport. Sur le nœud egress, le paquet subit un SNAT vers l'IP de sortie configurée, puis part vers la destination. Le retour arrive sur le nœud egress, dont conntrack reconvertit la destination vers l'IP du Pod et renvoie le paquet vers le nœud d'origine. Cette chaîne explique les pannes : si le label du Pod ne correspond pas, le trafic sort normalement par le nœud local et la politique semble ignorée ; si le nœud egress est injoignable ou non éligible, le flux est abandonné ou emprunte un autre chemin ; si le retour manque, le handshake TCP échoue.
+
+Avec Cilium, une politique typique sélectionne les Pods par `podSelector`, les destinations par `destinationCIDRs`, et désigne un nœud egress par `nodeSelector` et parfois une interface. Le mode egress gateway doit être activé dans le CNI avant de créer la politique. Vérifiez les nœuds étiquetés, l'état de l'agent et surtout les entrées chargées dans le datapath : une politique présente dans l'API mais absente des cartes eBPF n'est pas appliquée. Pour prouver l'effet, testez depuis un Pod sélectionné et depuis un Pod non sélectionné vers un service externe qui renvoie l'IP source, puis comparez. Si les deux voient la même IP, la sélection ne correspond pas ou le trafic contourne le datapath. Si le Pod sélectionné perd toute connectivité, vérifiez le nœud egress et la route de retour avant de modifier la politique.
+
+Deux pièges reviennent souvent. D'une part, une politique qui ne cible que des `destinationCIDRs` publics n'attrape pas un nom résolu vers une IP privée, ni un redirecteur de proxy, ni toutes les adresses d'un DNS qui répond plusieurs IPs. D'autre part, une passerelle L7 n'impose rien par elle-même : sans politique réseau empêchant les Pods de sortir directement, un Pod peut contourner le proxy. Enfin, une egress gateway ajoute un saut et un point de défaillance : prévoyez la redondance et testez le basculement.
+
+### Multi-cluster : découverte et équilibrage
+
+Plusieurs clusters se justifient par la séparation des environnements, des régions, des équipes, la conformité, la résilience ou une migration. Le défi est que les Pods et Services d'un cluster ne connaissent ni les noms ni les IPs de l'autre. Quatre problèmes doivent être résolus ensemble : la **découverte** des Services, la **connectivité** entre clusters, la **confiance** (certificats, identités) et l'**équilibrage** (proximité, basculement).
+
+Prenons un appel de `front` dans le cluster A vers `web.demo` hébergé dans le cluster B. Le Pod résout `web.demo.svc.clusterset.local`. La réponse contient une adresse joignable depuis A : cela peut être une ClusterIP agrégée, une VIP de passerelle ou directement l'IP d'un Pod de B selon la solution. Le paquet traverse ensuite un tunnel ou un lien inter-clusters jusqu'au Pod de B, et la réponse revient. Chaque étape est un point de diagnostic : le nom ne résout pas, la réponse est vide, la connexion échoue, ou la session casse après avoir fonctionné.
+
+L'API **MCS** (Multicluster Services) normalise la découverte avec `ServiceExport` et `ServiceImport`. Le `ServiceExport` se crée dans le namespace du Service ; le contrôleur crée un `ServiceImport` et le nom devient visible dans le cluster set sous la forme `<service>.<namespace>.svc.clusterset.local`. Mais l'API ne fournit pas le datapath : un connecteur comme Submariner, Cilium ou un autre doit créer les endpoints distants, établir les tunnels et programmer les routes. Sans connecteur, un `ServiceExport` ne crée pas de connectivité. Vérifiez donc séparément l'export, l'import et l'agrégation des endpoints, puis le trafic réel.
+
+**Cilium Cluster Mesh** relie les clusters avec des tunnels eBPF ou du routage natif. Il exige des CIDR de Pods et de Services disjoints, une connectivité entre nœuds, des certificats et une CA cohérente, ainsi qu'un nom et un identifiant de cluster uniques. Un Service est exposé globalement par une annotation, et une option d'affinité locale privilégie les backends du cluster du client tant qu'ils sont disponibles. L'affinité réduit la latence et le trafic inter-clusters, mais peut concentrer la charge sur un cluster saturé ou envoyer tout le trafic vers un cluster qui va tomber. Sans affinité, la répartition est plus large, au prix d'appels inter-régions coûteux. Testez les deux modes avec une panne simulée et observez le cache DNS et les connexions persistantes, qui peuvent continuer à pointer vers l'ancien cluster.
+
+**Submariner** déploie des passerelles par cluster, établit des tunnels chiffrés IPsec ou WireGuard et synchronise les Services exportés et les EndpointSlices. Le composant `submariner-gateway` termine les tunnels et le routage inter-clusters, `submariner-route-agent` programme les routes sur les nœuds, et `lighthouse` publie le DNS et les endpoints. Une panne typique se lit en deux temps : un nom qui résout mais un trafic qui n'arrive pas pointe le tunnel ou la route ; un trafic qui passe mais un nom introuvable pointe le DNS ou l'export.
+
+Les défis transverses sont bien connus. Le **chevauchement de CIDR** est la première cause d'échec : deux clusters en `10.244.0.0/16` ne peuvent pas se joindre directement sans NAT, proxy ou réadressage, et un paquet peut partir vers le mauvais cluster sans erreur visible. Le DNS doit servir `clusterset.local` aux clients concernés, et les `search`/`ndots` peuvent gêner. La latence inter-régions impose des politiques de proximité. La sécurité exige le chiffrement des liens, l'authentification des clusters et des politiques réseau inter-clusters ; un Pod distant n'est pas autorisé parce qu'il est dans le mesh. Enfin, un **split-brain** où deux clusters croient l'autre disponible doit être testé avant la production.
+
+| Approche | Découverte | Connectivité | Point d'attention |
+|---|---|---|---|
+| MCS + connecteur | `ServiceExport`/`ServiceImport`, DNS clusterset | Dépend du connecteur | API commune, datapath à part |
+| Cilium Cluster Mesh | Services/Pods exposés, DNS global | Tunnels ou routage natif | CIDR disjoints, confiance, affinité |
+| Submariner | Lighthouse, `ServiceExport` | Passerelles IPsec/WireGuard | Plages disjointes, tunnels et routes |
+| Istio multi-cluster | Services Istio, DNS | Passerelles est-ouest, mTLS | Contrôle L7, complexité |
+| DNS externe / ExternalDNS | Enregistrements DNS | LB ou Gateway | Pas de découverte des endpoints |
+
+### Diagnostic et pièges transverses
+
+Trois réflexes traversent ce module. Sur une latence LLM, demandez d'abord où le temps a été passé : file d'attente, prefill, proxy, réseau, buffers ou retries. Un bon TTFB avec un mauvais total oriente vers le débit de tokens, le réseau ou les timeouts ; un mauvais TTFB oriente vers la file, le routage, le cache ou le GPU. Sur BGP, vérifiez la chaîne complète session, filtre, table locale, table du routeur, route de retour : une session établie ne garantit pas qu'un préfixe est accepté, et un préfixe accepté ne garantit pas que le retour existe. Sur l'egress et le multi-cluster, demandez toujours quelle IP source sort réellement et qui connaît la route de retour. Enfin, testez depuis le bon endroit : un Pod sélectionné, un Pod non sélectionné, un client hors cluster et un client dans le cluster.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- maîtriser les sorties, l'exposition L3 et la découverte inter-clusters.
+
+**Mise en pratique guidée**
+
+- **3.5 TP 3 : Egress contrôlé, BGP et multi-cluster** — maîtriser les sorties, l'exposition L3 et la découverte inter-clusters.
+  - Étapes : Partie A : Egress · Partie B : BGP et LoadBalancer · Partie C : Multi-cluster · Critères de réussite
+
+## 6. La vérification
+
+1. Pourquoi le buffering d'un proxy dégrade-t-il l'expérience d'un LLM streamé, et comment le vérifier ?
+2. Quels réglages de timeout faut-il revoir pour une génération qui dure plusieurs minutes ?
+3. Expliquez la différence entre MetalLB en mode L2 et en mode BGP.
+4. Qu'est-ce qu'un egress gateway et comment prouver qu'un Pod sort par l'IP attendue ?
+5. Pourquoi les CIDR de Pods et de Services doivent-ils être disjoints en multi-cluster ? Que faire s'ils se chevauchent ?
+6. À quoi sert l'affinité de cluster dans Cilium Cluster Mesh ?
+7. Quels risques de sécurité accompagne l'annonce BGP d'IP internes ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le proxy attend d'avoir assez de données (ou la fin de la réponse) avant de renvoyer, ce qui retarde le premier octet et casse l'effet de streaming. Vérifiez avec `curl -N` et `time_starttransfer`/TTFB, ou en observant les chunks arriver ; désactivez le buffering ou utilisez un mode compatible.
+2. Le read/idle timeout du proxy et du LoadBalancer, le timeout de requête/backend de la route, le keepalive des connexions, les timeouts d'écriture et de réponse ; ils doivent dépasser la durée légitime de la requête sans être infinis.
+3. En L2, un nœud répond en ARP/NDP pour l'IP et tout le trafic passe par lui. En BGP, les nœuds annoncent l'IP au réseau et les routeurs peuvent répartir par ECMP et converger en cas de panne.
+4. Un point de sortie contrôlé pour tout ou partie du trafic. On le prouve avec une politique sélective, un nœud egress identifié, et une observation de l'IP source par un service externe (ou capture), plus les compteurs/politiques du CNI.
+5. Pour éviter que deux Pods de clusters différents aient la même IP et que les routes/DNS ne sachent plus vers quel cluster envoyer. En cas de chevauchement : réadressage d'un cluster, NAT/proxy, ou architecture à passerelles applicatives ; le plus sûr est de planifier des plages disjointes.
+6. Elle privilégie les endpoints du cluster local pour un Service global et ne bascule vers l'autre cluster que si nécessaire, réduisant la latence et le trafic inter-cluster.
+7. Fuite de préfixes internes vers l'Internet ou attraction de trafic non souhaité, détournement de trafic, blocage par filtres, et exposition d'IP de Pods à des réseaux non autorisés. Filtrez les annonces, utilisez des plages dédiées, max-prefix et communautés.
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 6 h · **Objectif** : acheminer le trafic sensible à la latence et au débit (LLM/IA), exposer des réseaux avec BGP, contrôler les sorties et relier plusieurs clusters.
 **Prérequis** : modules 1 et 2, notions BGP, HTTP, TLS.
 
@@ -442,3 +580,4 @@ Le rôle des composants se lit dans le trafic : `submariner-gateway` termine les
 6. Elle privilégie les endpoints du cluster local pour un Service global et ne bascule vers l'autre cluster que si nécessaire, réduisant la latence et le trafic inter-cluster.
 7. Fuite de préfixes internes vers l'Internet ou attraction de trafic non souhaité, détournement de trafic, blocage par filtres, et exposition d'IP de Pods à des réseaux non autorisés. Filtrez les annonces, utilisez des plages dédiées, max-prefix et communautés.
 </details>
+<!-- DETAIL:FIN -->

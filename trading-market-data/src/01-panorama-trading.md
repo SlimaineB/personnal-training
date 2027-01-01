@@ -1,5 +1,131 @@
 # Module 1 : Panorama du trading et de l'infrastructure
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Un système de trading relie deux flux asymétriques : un market data diffusé et reconstructible, un order entry authentifié et non idempotent par nature. Le vocabulaire (carnet, spread, liquidité, tick, slippage, TCA) fixe les exigences techniques ; la microstructure et les types d'ordres dictent les contrôles ; la latence n'a de sens que décomposée et mesurée sur des horloges cohérentes ; et la conformité fait partie du produit, pas de l'emballage.
+
+## 3. La construction mentale
+
+![Chaîne de valeur du trading](assets/diagrams/chaine-valeur-trading.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 Le vocabulaire qui structure tout le reste**
+- **1.2 Deux chemins séparés : market data et order entry**
+- **1.3 Microstructure, types d'ordres et venues**
+- **1.4 Cycle de vie d'un ordre, latence et horloges**
+- **1.5 Capacité, conformité et coût opérationnel**
+- **Pièges fréquents du panorama**
+
+## 4. Le mécanisme réel
+
+### 1.1 Le vocabulaire qui structure tout le reste
+
+Avant de parler de serveurs, de réseaux ou de protocoles, il faut nommer les objets métier. Une **venue** est le lieu où un ordre peut s'exécuter : bourse électronique, dark pool, internalisateur, système de négociation alternatif ou même un système interne. Un **carnet d'ordres** (limit order book, LOB) est la liste des intentions d'achat et de vente, organisée par prix puis par priorité d'arrivée. Le **best bid** (meilleure offre d'achat) et le **best ask** (meilleure offre de vente) sont les deux extrêmes visibles de ce carnet ; leur différence est le **spread**, coût implicite d'une exécution immédiate. La **liquidité** mesure la capacité à exécuter une quantité sans déplacer fortement le prix, et le **slippage** est l'écart entre le prix espéré et le prix réellement obtenu. Un **tick** est un événement de marché horodaté : un trade, une modification du carnet, un changement de statut de session. Enfin, le **tick-to-trade** est le délai entre la réception d'un tick et l'envoi d'un ordre ; c'est la métrique cardinale pour juger un pipeline de décision.
+
+analogie utile : le carnet est un marché aux poissons où chaque vendeur affiche un prix et une quantité, et où les acheteurs font la queue derrière le meilleur prix. Le prix affiché n'est pas une vérité économique, seulement le point d'intersection local de l'offre et de la demande à cet instant. Dès qu'un ordre arrive, qu'une annulation tombe ou qu'une exécution survient, l'équilibre change. C'est pourquoi une plateforme ne manipule pas une « photo » abstraite du marché, mais un flux d'événements ordonnés qu'elle doit reconstruire exactement.
+
+Le vocabulaire complète ce tableau avec l'**exécution** (confirmation totale ou partielle d'un ordre), la **TCA** (Transaction Cost Analysis, analyse des coûts d'exécution), le **VWAP** (Volume Weighted Average Price, prix moyen pondéré par les volumes), la **colocation** (hébergement des serveurs au plus près des moteurs de la venue) et la **conformité** (ensemble des obligations légales et réglementaires : audit, conservation, reporting). Pour chaque terme, posez-vous la question : quelle décision technique dépend de sa précision ? Un prix stocké en flottant rend les égalités dangereuses ; une séquence absente rend le rejeu impossible ; un horodatage sans fuseau rend toute la télémétrie fausse.
+
+### 1.2 Deux chemins séparés : market data et order entry
+
+Un système de trading n'est pas un tuyau unique. Il relie deux familles de flux aux propriétés opposées. Le **market data** est le plus souvent diffusé en **multicast** (un émetteur envoie un paquet à un groupe d'abonnés) vers de nombreux consommateurs : c'est un flux descendant, tolérant à une architecture de diffusion large, mais où la perte de paquets et la récupération deviennent des problèmes applicatifs. L'**order entry** est au contraire une session point à point, authentifiée et séquencée, entre la passerelle et la venue : c'est un flux montant où chaque message a une conséquence financière. Le market data peut être perdu puis récupéré par snapshot ; un ordre ne se « rattrape » pas par un simple retry aveugle.
+
+Cette asymétrie explique les choix d'architecture. Le chemin market data privilégie la bande passante, la localité et la latence de propagation ; le chemin ordre privilégie la fiabilité, l'identification stable et la traçabilité. Une passerelle qui traite les deux avec le même modèle de session ou le même mécanisme de retry commet une erreur de conception. De même, la colocation a un sens seulement si l'ensemble de la chaîne (propagation, ingestion, décision, risque, sortie) est mesuré : un étage à 5 ms annule le bénéfice d'un maillon à 5 µs.
+
+```text
+venue --market data--> réception -> décodage -> carnet -> signal
+                                                  |
+                                            décision de trading
+                                                  v
+order entry -> contrôles pré-trade -> session venue -> ordre
+                                                  |
+         accusé <- venue <- exécutions, rejets, amendements
+                                                  v
+                    position -> réconciliation -> stockage et audit
+```
+
+Chaque flèche de ce schéma correspond à un composant qui a un état, un budget de latence et un mode de panne. Un bon réflexe consiste à dessiner ce schéma pour chaque stratégie, puis à annoter chaque flèche avec son protocole, sa séquence, son horodatage et son propriétaire. Les confusions les plus fréquentes naissent là : comparer un délai de bout en bout mesuré sur le market data à un accusé d'ordre mesuré sur une autre horloge, ou croire qu'un carnet valide il y a une seconde est encore exploitable.
+
+### 1.3 Microstructure, types d'ordres et venues
+
+La **microstructure** étudie la façon dont le mécanisme d'appariement transforme les intentions en prix et en exécutions. Deux notions comptent pour l'ingénieur : la **priorité** (prix d'abord, puis temps d'arrivée, parfois taille ou contrepartie) et la **sélection adverse** (le fournisseur de liquidité risque d'être exécuté précisément quand le prix va bouger contre lui). La **liquidité cachée** : icebergs, ordres pegged, dark pools : montre que le carnet visible n'est qu'une partie de l'offre. La **fragmentation** répartit cette liquidité entre plusieurs venues, et le **routage intelligent** (Smart Order Router, SOR) la choisit selon le prix, la taille, les frais et la latence. Un ordre routé sur plusieurs venues n'est pas atomique : un reliquat peut rester non couvert, c'est le **risque de legging**.
+
+Les types d'ordres forment un catalogue de sémantiques à connaître avant d'écrire un seul contrôle :
+
+| Type | Comportement | Piège principal |
+| --- | --- | --- |
+| Market | Exécute au mieux disponible, sans limite de prix | Balayage du carnet, slippage extrême en marché mince |
+| Limit | Prix maximal à l'achat, minimal à la vente | Rejet si le prix n'est pas un multiple du tick |
+| Stop / stop-limit | Déclenché par un prix de référence, puis market ou limit | Le déclenchement peut être sauté par un gap |
+| Iceberg / réserve | Affiche une pointe et recharge la partie cachée | La partie cachée perd souvent la priorité |
+| Pegged | Suit une référence (bid, ask, mid) avec décalage | Repricing en rafale, explosion du débit de messages |
+| Post-only | Refuse de croiser ; reste maker | Rejets en boucle si la stratégie réessaie aussitôt |
+| IOC / FOK | Exécute immédiatement le disponible / exige tout | Gestion des reliquats et des échecs partiels |
+| GTC / GTD / GTT | Durée de vie explicite | Ordre purgé par la venue, à réconcilier chaque jour |
+
+Les **venues** elles-mêmes ont des profils différents : bourses « lit » à carnet visible, dark pools à carnet caché, internalisateurs, systèmes de type ECN/ATS, plateformes de demande de cotation (RFQ), enchères périodiques. Choisir une venue n'est pas comparer un spread, mais un coût total par exécution : frais maker/taker, connectivité, données, taux de fill, profondeur, conformité et risque de contrepartie. Un ordre post-only qui devient taker, ou un ordre caché exécuté au mauvais moment, peut coûter plus cher que le spread affiché ne le laisse croire.
+
+### 1.4 Cycle de vie d'un ordre, latence et horloges
+
+Le **cycle de vie d'un ordre** est une succession d'états chacun porteur d'une preuve : intention interne, contrôles pré-trade, envoi, attente d'accusé, accepté, partiellement exécuté, exécuté totalement, annulation demandée ou confirmée, remplacé, rejeté, expiré. Deux pièges reviennent sans cesse. D'abord la **course condition** : un ordre d'annulation peut arriver après une exécution partielle ou totale ; la réalité de la venue (le fill) primer sur l'optimisme local (l'annulation). Ensuite la persistance des identifiants : la correspondance entre l'identifiant client (`ClOrdID`) et l'identifiant attribué par la venue (`OrderID`) doit être écrite avant l'envoi, jamais après, sinon un crash rend l'ordre impossible à retrouver.
+
+La **latence** se décompose en étages : propagation réseau, pile noyau et ingestion, décodage, mise à jour du carnet, décision, contrôle de risque, sérialisation, envoi, appariement chez la venue, retour de l'exécution. Chaque étage a une médiane et une **queue** (p99, p99.9) très différentes : un budget qui ne regarde que la moyenne masque les incidents qui coûtent de l'argent. Les **horloges** sont l'autre source d'erreur majeure. NTP (Network Time Protocol) donne une précision de l'ordre de la milliseconde à la dizaine de millisecondes ; PTP (Precision Time Protocol, IEEE 1588) atteint la submicroseconde en colocation avec un grandmaster dédié et des commutateurs compatibles. Soustraire un horodatage de venue d'un horodatage local sans bornage de l'offset mesure surtout l'écart d'horloge. Enfin, l'**âge** d'une donnée compte autant que son exactitude : un prix juste mais vieux de 500 ms peut être plus dangereux qu'une absence de prix.
+
+### 1.5 Capacité, conformité et coût opérationnel
+
+Le **modèle de capacité** répond à une question simple : combien de messages par seconde, combien de symboles, combien de gigaoctets par jour, avec quelle marge pour les rafales ? On le construit en partant du nombre de symboles suivis, du taux de messages par symbole en régime nominal et en pic (ouverture, clôture, annonce macroéconomique), du taux de rafale, puis en dimensionnant chaque étage : réception réseau, décodage, carnet, stockage, réplication, requêtes analytiques. Le **budget de latence** se fait dans l'autre sens : on fixe le p99 cible de bout en bout, puis on le répartit entre étages et on vérifie chaque étage par la mesure. Un budget sans mesure n'est qu'un vœu.
+
+La **conformité** n'est pas un module ajouté à la fin : c'est un produit du système. Les régimes varient selon la juridiction, en Europe, MiFID II / MiFIR encadrent la meilleure exécution, la transparence, la déclaration des transactions, la conservation et la synchronisation des horloges, avec des précisions opérationnelles dans les normes techniques RTS (Regulatory Technical Standards) ; aux États-Unis, la Reg NMS structure la fragmentation et la Rule 15c3-5 impose des contrôles pré-trade pour l'accès direct au marché. Le socle commun est toujours le même : chaque ordre, amendement, annulation, rejet et changement de configuration doit être horodaté, attribuable et conservé dans un journal protégé contre l'altération. Un système rapide mais non auditable est inutilisable en production.
+
+Enfin, le **coût total de possession** (TCO, Total Cost of Ownership) dépasse la facture des serveurs : colocation, fibres, alimentation, refroidissement, licences de données, stockage des ticks, observabilité, environnements de recette, astreinte et audits. La question n'est jamais « quelle est la latence la plus faible ? » mais « quelle latence est nécessaire pour la valeur créée, et à quel coût durable ? ». Une architecture hybride (recherche et backtests dans le cloud, exécution et market data critique en colocation) est souvent le compromis raisonnable, à condition de documenter les domaines de défaillance et de tester la cohérence des sessions lors des bascules.
+
+```bash
+# Exemple de vérification minimale d'une synchronisation d'horloge
+chronyc tracking        # dérive et offset NTP
+timedatectl status      # état de la synchronisation système
+```
+
+### Pièges fréquents du panorama
+
+- Confondre **latence** (délai d'un événement) et **débit** (volume par seconde) : un système peut être très rapide sur chaque message et incapable d'absorber une rafale.
+- Comparer un **tick-to-trade** local avec un **round-trip** vers la venue : ce ne sont ni les mêmes points de départ, ni les mêmes horloges.
+- Utiliser un **carnet** après un gap de séquence parce que « le prix a l'air normal ». Un prix plausible peut être faux.
+- Représenter les **prix** en flottants binaires et croire que l'égalité ou la somme seront exactes.
+- Oublier qu'une **venue** peut suspendre un instrument, élargir ses bandes de prix ou purger des ordres en fin de séance : le statut de session est une donnée de trading à part entière.
+- Dessiner une architecture sans annoter les **budgets de latence**, les modes de panne et les propriétaires : le schéma devient une illustration, pas un document de conception.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Situer les acteurs, les venues et les flux d'un système de trading.
+- Décrire le cycle de vie d'un ordre et les données de marché associées.
+- Construire un modèle de capacité et un budget de latence pour une plateforme.
+- Réaliser le TP 1 : estimer débit, bande passante, stockage et marge de latence.
+
+**Mise en pratique guidée**
+
+- **1.2 TP 1 : Modèle de flux et budget** — calculer le débit, la bande passante, le stockage quotidien et vérifier un budget de latence.
+
+## 6. La vérification
+
+1. Quels acteurs et flux composent une plateforme de trading ?
+2. Quelles étapes séparent un tick d'une exécution ?
+3. Pourquoi un gap de séquence est-il un incident de données ?
+4. Quels facteurs choisir pour dimensionner le stockage ?
+5. Pourquoi le cloud n'est-il pas toujours adapté au chemin d'exécution ?
+
+> **À retenir**
+> Une plateforme de trading est un **système de flux et de contrats** : market data périssable, ordres idempotents, risk avant envoi, traces et réconciliation. Dimensionnez avec des pics, mesurez des distributions et gardez une marge.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Situer les acteurs, les venues et les flux d'un système de trading.
@@ -303,3 +429,4 @@ Dans le TP 1, faites varier le taux de mises à jour et la part des snapshots : 
 
 > **À retenir**
 > Une plateforme de trading est un **système de flux et de contrats** : market data périssable, ordres idempotents, risk avant envoi, traces et réconciliation. Dimensionnez avec des pics, mesurez des distributions et gardez une marge.
+<!-- DETAIL:FIN -->

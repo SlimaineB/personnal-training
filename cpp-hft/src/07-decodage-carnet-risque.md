@@ -1,5 +1,111 @@
 # Module 7 : Décodage binaire, carnet et risque
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le réseau fournit des octets ; ce module les transforme en **état métier** : messages validés, carnet d'ordres cohérent, décisions et contrôles de risque. Trois idées gouvernent l'ensemble : ne jamais faire confiance à l'entrée, ne rien allouer pendant le traitement d'un message, et rendre chaque décision traçable, bornée et reproductible. Les formats réels (SBE, ITCH, OUCH, FIX binaire, protocoles propriétaires) varient, mais les principes sont stables.
+
+## 2. L'intuition
+
+> **À retenir** : un parseur ne fait jamais confiance à l'entrée : taille, longueur, bornes et valeurs sont vérifiées avant toute lecture, sans allocation ni exception. Un carnet se conçoit comme une structure plate et bornée, avec un état `incomplete` explicite en cas de gap. Le risque est un portail local, idempotent et testé, dont le kill switch bloque les nouveaux ordres mais laisse passer les annulations.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Décodage binaire, carnet et risque](assets/parcours/07-decodage-carnet-risque.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Format filaire, parseur zéro-copie et validation**
+- **Séquences, gaps, doublons et états du carnet**
+- **Carnet compact et tables plates**
+- **Risque pré-trade, kill switch et réconciliation**
+
+## 4. Le mécanisme réel
+
+### Format filaire, parseur zéro-copie et validation
+
+Un message filaire est une suite d'octets décrite par un format documenté : en-tête (type, drapeaux, longueur, séquence) puis charge utile (instrument, prix, quantités, côté, horodatage). Exemple pédagogique : en-tête de 12 octets `[type:u8][flags:u8][len:u16 BE][seq:u64 BE]`, suivi d'une charge de `len` octets. Pour un message de marché de type 1, la charge fait 28 octets : `symbol:u32`, `bid:i64`, `bid_qty:u32`, `ask:i64`, `ask_qty:u32`, tous en big-endian, prix en centimes. La séquence est dans l'en-tête, à l'offset 4.
+
+Le parseur **zéro-copie** lit les champs directement dans le buffer reçu via une vue `std::span<const std::uint8_t>` et écrit le résultat dans une structure de sortie passée par référence ; il ne construit ni `std::string`, ni `std::vector`, ni objet alloué. La validation suit un ordre strict : d'abord la taille minimale de l'en-tête (12 octets), puis la longueur annoncée (`bytes.size() < 12 + len`), puis le type et la longueur attendue (`type == 1 && len == 28`), puis les valeurs métier (prix strictement positifs, `bid < ask`, quantités dans les bornes). Chaque échec rend une erreur typée, `enum class ParseError { Ok, TooShort, BadLength, UnknownType, InvalidValue }`, sans exception ni allocation.
+
+```text
+en-tête : type=1, flags=0, len=28, seq=7
+charge  : symbol=42, bid=0x2710=10000, bid_qty=100, ask=0x2711=10001, ask_qty=200
+résultat: Ok, seq=7, bid=10000, ask=10001
+```
+
+Chaque lecture big-endian se fait octet par octet avec promotion explicite en entier non signé assez large avant décalage ; un `u64` se compose par boucle `v = (v << 8) | p[i]`. On n'accède jamais à la charge avant d'avoir vérifié `12 + len <= bytes.size()`. On n'utilise pas `reinterpret_cast` d'un buffer vers une structure sans garantie d'alignement et d'aliasing ; sur un flux réseau, cette garantie n'existe pas. `span` est préféré à un couple pointeur+taille : il porte la taille avec le pointeur, se sous-découpe avec `subspan` et rend les bornes visibles. Les tests couvrent les messages tronqués à chaque offset, les longueurs incohérentes, les types inconnus, les valeurs négatives ou nulles, `bid >= ask`, les séquences invalides et les entrées aléatoires (fuzzing). ASan et UBSan doivent rester silencieux.
+
+Le piège du « ça marche pour le message nominal » est le plus courant : un exemple bien formé passe, mais un `len` de 65 535 ou un buffer de 5 octets provoque une lecture hors bornes. Le parseur doit être conçu pour l'adversaire, pas pour le flux heureux. Autre piège : les tailles en octets et les offsets se comptent en octets, pas en champs ; une erreur de 4 octets entre `bid_qty` et `ask` décale tous les prix et produit un carnet absurde sans plantage. Les `static_assert` sur les tailles et des tests de valeurs coincent ces décalages tôt.
+
+### Séquences, gaps, doublons et états du carnet
+
+Chaque flux possède un numéro de séquence attendu. Les cas à traiter sont peu nombreux mais leurs conséquences sont majeures : un **doublon** (séquence déjà traitée) doit être ignoré sans réappliquer son effet ; un **gap** (séquence reçue supérieure à l'attendue) impose une décision : mettre de côté dans un buffer borné, demander une retransmission ou un snapshot, ou marquer le carnet **incomplet** ; un message **hors ordre** (séquence inférieure mais nouvelle) est le plus souvent ignoré ou bufferisé selon le protocole ; un **saut de session** réinitialise les séquences et exige un rechargement de snapshot ; une **perte prolongée** ne doit jamais bloquer le moteur et fait passer en mode dégradé avec alerte.
+
+Le carnet expose un indicateur `complete`/`incomplete` et une raison lisible (gap non résolu, snapshot en cours, flux absent). Les décisions de stratégie et de risque consultent cet indicateur : trader sur un carnet incomplet produit des ordres faux, même si le code ne plante pas. Le buffer de réordonnancement a une capacité maximale, une politique de rejet explicite et une borne temporelle : au-delà, on resynchronise. Le nombre de gaps, de doublons et de messages invalides est compté par flux et par instrument, sans jamais allouer de log dans le hot path.
+
+Un test de rejeu déterministe est la preuve de correction : le même flux et le même snapshot doivent produire le même état final et les mêmes décisions. Un test qui échoue aléatoirement selon l'ordre d'arrivée signale une dépendance cachée à l'ordonnancement ou à une allocation. Le chapitre 13 reprend ces exigences pour le projet final.
+
+### Carnet compact et tables plates
+
+Le **carnet d'ordres** (*order book*) est l'état dérivé du flux : pour chaque instrument, les niveaux d'achat et de vente triés par prix, avec quantités agrégées. Le **top-of-book** est le meilleur bid et le meilleur ask ; un **croisement** se produit quand `bid >= ask`, ce qui est anormal sur un marché sain et doit déclencher une alerte ou un mode dégradé. Les opérations chaudes sont la mise à jour d'un niveau, l'ajout ou la suppression d'un ordre, le calcul du meilleur prix et la détection de croisement : chacune doit rester à budget constant.
+
+Une structure mal choisie, `std::map` avec une allocation par niveau, `unordered_map` avec des nœuds épars, introduit des allocations, des pointeurs et des sauts mémoire incompatibles avec le déterminisme. On préfère des **tables plates** : un tableau contigu de niveaux `{prix, quantité, nombre d'ordres}` pour les meilleurs niveaux ou un petit instrument, une table ouverte (adressage ouvert) indexée par identifiant d'ordre pour le suivi complet, et des indices ou identifiants plutôt que des pointeurs. Le carnet travaille sur des indices stables : une table qui grandit ou réordonne ne doit pas invalider les références utilisées par les autres niveaux.
+
+```text
+Level { int64_t price; uint32_t qty; } -> 16 octets (padding final de 4)
+TopBook { Level bid; Level ask; } -> 32 octets, aucune allocation
+```
+
+Un `TopBook` minimal stocke deux `Level` (32 octets) et vérifie `price > 0` à l'écriture ; il n'a ni profondeur, ni suppression, ni plusieurs instruments, mais il illustre le principe : tout tient dans l'objet, l'accès est direct, l'état est trivialement copiable pour un snapshot. Un carnet réel ajoute la profondeur (au moins 5 niveaux par instrument dans le projet), les mises à jour de quantité, les suppressions, les niveaux vides, les additions d'ordres au même prix et les snapshots. Les invariants (quantités non négatives, prix strictement positifs, cohérence du nombre d'ordres) sont vérifiés en test et, pour les moins coûteux, en debug.
+
+Le compromis à connaître : une table plate indexée par prix suppose un pas de prix borné (un tick) et un nombre de niveaux fini ; un carnet sans limite de profondeur ou avec des prix très dispersés demande une structure plus riche (piles de niveaux, arbre compact dans une arène). Dans tous les cas, la mémoire est pré-allouée par instrument et par session, et le nombre de niveaux actifs est borné. La bonne question n'est pas « quelle structure est la plus élégante » mais « combien d'allocations, de lignes de cache et de sauts mémoire par message, et quel est le pire cas ».
+
+### Risque pré-trade, kill switch et réconciliation
+
+Le **risque pré-trade** vérifie chaque ordre avant émission. La liste minimale : instrument autorisé et côté valide ; quantité strictement positive et inférieure à la limite par ordre ; prix dans une plage plausible (limite de variation) ; position courante plus ordre dans la limite ; notionnel sous le plafond ; débit d'ordres sous la limite par seconde ; **kill switch** inactif ; carnet complet et à jour (pas de gap non résolu). Chaque contrôle est local, borné et ne dépend ni d'une allocation ni d'un verrou non borné. L'ordre des contrôles va du plus simple au plus coûteux pour rejeter tôt.
+
+Un exemple chiffré : quantité 100, prix 15 025 centimes, notionnel `100 × 15 025 = 1 502 500` centimes, sous un plafond de `1 000 000 000` (10 millions d'euros en centimes) ; position résultante `100 <= 10 000` ; la décision est `Accept`. Avec une quantité nulle, `Reject`. Le calcul doit convertir la quantité en `int64_t` **avant** de multiplier : sinon le mélange non signé 32 bits et signé 64 bits peut déborder ou convertir de façon surprenante. La vérification de position traite les deux côtés et les positions négatives ; un ordre de vente qui réduit une position n'est pas contrôlé comme un achat. Un vrai portail borne aussi la somme `position + quantité` contre le débordement.
+
+Le **kill switch** n'est pas un arrêt brutal du thread : il bloque les nouveaux ordres, autorise les annulations et la réconciliation, et exige une action explicite pour reprendre. Il doit être testé en conditions réelles, y compris avec des ordres en vol. Les erreurs de risque sont journalisées de manière bornée : compteurs, échantillonnage, structuration : sans jamais écrire ni bloquer dans le hot path. La **réconciliation** compare l'état local (positions, ordres ouverts, séquences) à l'état de la bourse ou du broker ; elle est idempotente et reproductible après incident. Un snapshot et un rejeu permettent de reconstruire l'état local et de vérifier qu'il converge vers l'état de référence.
+
+Le piège de conception le plus dangereux est de traiter le risque comme une fonction purement locale alors qu'il dépend d'un état partagé (position, ordres ouverts, kill switch) : cet état doit avoir un propriétaire unique, généralement le thread d'exécution ou de risque, et recevoir des commandes par file bornée. Un second piège est d'oublier les annulations dans le kill switch ou de rendre la reprise automatique après un incident : la reprise doit être explicite, journalisée et testée. Enfin, une décision de risque doit porter un identifiant, une séquence, un horodatage et la version de configuration, sinon l'audit après incident est impossible.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décoder un flux binaire de marché sans allocation, avec vérification des bornes et de l'endianness.
+- Détecter et traiter gaps, doublons et messages hors ordre.
+- Concevoir un carnet d'ordres compact et prévisible en mémoire.
+- Implémenter un portail de risque pré-trade et un kill switch testable.
+- Garantir la réconciliation et l'idempotence des décisions.
+
+**Mise en pratique guidée**
+
+- **7.5 TP 6 : Parseur, carnet et portail de risque** — construire un pipeline complet, sans allocation pendant le traitement, qui lit un flux binaire synthétique, met à jour un carnet et vérifie les ordres.
+
+## 6. La vérification
+
+1. Pourquoi faut-il valider la longueur avant de lire un champ d'un message binaire ?
+2. Pourquoi un doublon de séquence ne doit-il pas être réappliqué au carnet ?
+3. Quelle est la différence entre un gap comblé par un buffer et un carnet déclaré incomplet ?
+4. Pourquoi une allocation dans le parseur peut-elle créer un pic de latence ?
+5. Pourquoi le kill switch doit-il autoriser les annulations et la réconciliation ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le message vient d'un flux externe potentiellement corrompu ou malveillant ; lire au-delà de la longueur déclarée provoque un accès hors borne ou un comportement indéfini.
+2. Le message a déjà modifié l'état ; le réappliquer doublerait la quantité ou corromprait les niveaux. Il faut mémoriser les séquences traitées.
+3. Un buffer de réordonnancement comble un petit écart dans l'ordre d'arrivée ; au-delà de sa capacité ou après une perte, l'état peut être incomplet et nécessite un snapshot/resynchronisation.
+4. L'allocateur peut prendre un verrou, provoquer un défaut de page ou une compaction ; son coût est variable et non borné, donc incompatible avec un budget de latence déterministe.
+5. Bloquer les annulations empêcherait de réduire le risque et laisserait des ordres ouverts ; la réconciliation est nécessaire pour connaître l'état réel après incident.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décoder un flux binaire de marché sans allocation, avec vérification des bornes et de l'endianness.
@@ -252,3 +358,4 @@ Le kill switch doit être testé périodiquement et en conditions réelles : il 
 3. Un buffer de réordonnancement comble un petit écart dans l'ordre d'arrivée ; au-delà de sa capacité ou après une perte, l'état peut être incomplet et nécessite un snapshot/resynchronisation.
 4. L'allocateur peut prendre un verrou, provoquer un défaut de page ou une compaction ; son coût est variable et non borné, donc incompatible avec un budget de latence déterministe.
 5. Bloquer les annulations empêcherait de réduire le risque et laisserait des ordres ouverts ; la réconciliation est nécessaire pour connaître l'état réel après incident.
+<!-- DETAIL:FIN -->

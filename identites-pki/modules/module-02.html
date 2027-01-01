@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 2 : PKI, X.509 et mTLS | Identités, secrets &amp; PKI</title>
-<meta name="description" content="Module 2 : PKI, X.509 et mTLS (Identités, secrets &amp; PKI) : Durée : 4 h 30 avec TP · Objectif : maîtriser la chaîne de confiance, lire et vérifier un…">
+<meta name="description" content="Module 2 : PKI, X.509 et mTLS (Identités, secrets &amp; PKI) : Une PKI (Public Key Infrastructure, infrastructure à clés publiques) n&#x27;est pas un simple script…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/identites-pki/modules/module-02.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 2 : PKI, X.509 et mTLS | Identités, secrets &amp; PKI">
-<meta property="og:description" content="Module 2 : PKI, X.509 et mTLS (Identités, secrets &amp; PKI) : Durée : 4 h 30 avec TP · Objectif : maîtriser la chaîne de confiance, lire et vérifier un…">
+<meta property="og:description" content="Module 2 : PKI, X.509 et mTLS (Identités, secrets &amp; PKI) : Une PKI (Public Key Infrastructure, infrastructure à clés publiques) n&#x27;est pas un simple script…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/identites-pki/modules/module-02.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 2 : PKI, X.509 et mTLS | Identités, secrets &amp; PKI">
-<meta name="twitter:description" content="Module 2 : PKI, X.509 et mTLS (Identités, secrets &amp; PKI) : Durée : 4 h 30 avec TP · Objectif : maîtriser la chaîne de confiance, lire et vérifier un…">
+<meta name="twitter:description" content="Module 2 : PKI, X.509 et mTLS (Identités, secrets &amp; PKI) : Une PKI (Public Key Infrastructure, infrastructure à clés publiques) n&#x27;est pas un simple script…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : PKI, X.509 et mTLS", "description": "Module 2 : PKI, X.509 et mTLS (Identités, secrets & PKI) : Durée : 4 h 30 avec TP · Objectif : maîtriser la chaîne de confiance, lire et vérifier un…", "url": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 2 : PKI, X.509 et mTLS", "description": "Module 2 : PKI, X.509 et mTLS (Identités, secrets & PKI) : Une PKI (Public Key Infrastructure, infrastructure à clés publiques) n'est pas un simple script…", "url": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-02.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-02.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Identités, secrets & PKI", "item": "https://slimaineb.github.io/personnal-training/identites-pki/"}, {"@type": "ListItem", "position": 3, "name": "Module 2 : PKI, X.509 et mTLS", "item": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-02.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,205 +46,275 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : Identités, secrets &amp; PKI</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#competences-visees">Compétences visées</a></li>
-<li><a href="avant-propos.html#comment-lire-les-encadres">Comment lire les encadrés</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations des identités et du contrôle d&#x27;accès</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-les-quatre-fonctions-de-securite-authn-authz-audit-administration">1.1 Les quatre fonctions de sécurité : AuthN, AuthZ, Audit, Administration</a></li>
-<li><a href="module-01.html#12-identites-humaines-mfa-sessions-pam-et-acces-durgence">1.2 Identités humaines : MFA, sessions, PAM et accès d&#x27;urgence</a></li>
-<li><a href="module-01.html#13-identites-non-humaines-nhi-le-vrai-centre-de-gravite">1.3 Identités non humaines (NHI) : le vrai centre de gravité</a></li>
-<li><a href="module-01.html#14-modeles-dautorisation-et-moindre-privilege">1.4 Modèles d&#x27;autorisation et moindre privilège</a></li>
-<li><a href="module-01.html#15-secrets-cles-certificats-jetons-ne-pas-melanger-les-objets">1.5 Secrets, clés, certificats, jetons : ne pas mélanger les objets</a></li>
-<li><a href="module-01.html#16-modeliser-la-menace-actifs-frontieres-chemins">1.6 Modéliser la menace : actifs, frontières, chemins</a></li>
-<li><a href="module-01.html#17-gouvernance-conformite-et-inventaire-pour-un-hedge-fund">1.7 Gouvernance, conformité et inventaire pour un hedge fund</a></li>
-<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 2 : PKI, X.509 et mTLS</a>
 <ul class="toc-sub">
-<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
-<li><a href="#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
-<li><a href="#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
-<li><a href="#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
-<li><a href="#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
-<li><a href="#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
-<li><a href="#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 : CA locale, certificats, mTLS et révocation</a></li>
-<li><a href="#28-quiz">2.8 Quiz</a></li>
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Gestion des secrets avec Vault</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
-<li><a href="module-03.html#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
-<li><a href="module-03.html#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
-<li><a href="module-03.html#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
-<li><a href="module-03.html#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
-<li><a href="module-03.html#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
-<li><a href="module-03.html#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 : Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
-<li><a href="module-03.html#38-quiz">3.8 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Identité de charge avec SPIFFE/SPIRE</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
-<li><a href="module-04.html#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
-<li><a href="module-04.html#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
-<li><a href="module-04.html#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
-<li><a href="module-04.html#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
-<li><a href="module-04.html#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
-<li><a href="module-04.html#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 : SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
-<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : KMS, HSM et chiffrement des clés</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
-<li><a href="module-05.html#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
-<li><a href="module-05.html#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
-<li><a href="module-05.html#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
-<li><a href="module-05.html#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
-<li><a href="module-05.html#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
-<li><a href="module-05.html#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
-<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : OIDC, OAuth 2.0 et validation JWT</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
-<li><a href="module-06.html#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
-<li><a href="module-06.html#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
-<li><a href="module-06.html#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
-<li><a href="module-06.html#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Exploitation, rotation, audit et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
-<li><a href="module-07.html#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
-<li><a href="module-07.html#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
-<li><a href="module-07.html#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
-<li><a href="module-07.html#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
-<li><a href="module-07.html#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
-<li><a href="module-07.html#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
-<li><a href="module-07.html#78-quiz">7.8 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Architecture de plateforme et projet final</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-principes-darchitecture">8.1 Principes d&#x27;architecture</a></li>
-<li><a href="module-08.html#82-architecture-de-reference-pour-une-plateforme-de-marche">8.2 Architecture de référence pour une plateforme de marché</a></li>
-<li><a href="module-08.html#83-frontieres-de-confiance-et-modele-de-menaces">8.3 Frontières de confiance et modèle de menaces</a></li>
-<li><a href="module-08.html#84-blueprint-kubernetes-en-production">8.4 Blueprint Kubernetes en production</a></li>
-<li><a href="module-08.html#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 : Projet final : plateforme de données de marché</a></li>
-<li><a href="module-08.html#86-revue-darchitecture-et-passage-en-production">8.6 Revue d&#x27;architecture et passage en production</a></li>
-<li><a href="module-08.html#87-quiz">8.7 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Identités, secrets &amp; PKI</a>
 <ul class="toc-sub">
-<li><a href="examen.html#consignes-et-pieges-denonce">Consignes et pièges d&#x27;énoncé</a></li>
-<li><a href="examen.html#partie-1-qcm-10-questions-2-points-20-points">Partie 1 : QCM (10 questions × 2 points = 20 points)</a></li>
-<li><a href="examen.html#partie-2-vrai-ou-faux-justifie-5-affirmations-4-points-20-points">Partie 2 : Vrai ou faux justifié (5 affirmations × 4 points = 20 points)</a></li>
-<li><a href="examen.html#partie-3-questions-courtes-5-questions-6-points-30-points">Partie 3 : Questions courtes (5 questions × 6 points = 30 points)</a></li>
-<li><a href="examen.html#partie-4-cas-pratiques-2-cas-15-points-30-points">Partie 4 : Cas pratiques (2 cas × 15 points = 30 points)</a></li>
-<li><a href="examen.html#bareme-recapitulatif">Barème récapitulatif</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-identites-acces-et-gouvernance">A.1 Identités, accès et gouvernance</a></li>
-<li><a href="annexe-a.html#a2-cryptographie-et-pki">A.2 Cryptographie et PKI</a></li>
-<li><a href="annexe-a.html#a3-gestion-des-secrets-et-chiffrement">A.3 Gestion des secrets et chiffrement</a></li>
-<li><a href="annexe-a.html#a4-identites-de-charge-et-spire">A.4 Identités de charge et SPIRE</a></li>
-<li><a href="annexe-a.html#a5-oauth-20-oidc-et-jetons">A.5 OAuth 2.0, OIDC et jetons</a></li>
-<li><a href="annexe-a.html#a6-exploitation-audit-et-incident">A.6 Exploitation, audit et incident</a></li>
-<li><a href="annexe-a.html#a7-architecture-et-exploitation-kubernetes">A.7 Architecture et exploitation Kubernetes</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-baseline-pki-et-certificats">B.1 Baseline PKI et certificats</a></li>
-<li><a href="annexe-b.html#b2-gestion-des-secrets-et-des-cles">B.2 Gestion des secrets et des clés</a></li>
-<li><a href="annexe-b.html#b3-revue-de-configuration-oidc-oauth-20">B.3 Revue de configuration OIDC / OAuth 2.0</a></li>
-<li><a href="annexe-b.html#b4-kubernetes-et-identites-de-charge">B.4 Kubernetes et identités de charge</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-rotation">B.5 Checklist de rotation</a></li>
-<li><a href="annexe-b.html#b6-modele-de-runbook-dincident-identitesecrets">B.6 Modèle de runbook d&#x27;incident identité/secrets</a></li>
-<li><a href="annexe-b.html#b7-break-glass-et-ceremonie-de-cles">B.7 Break-glass et cérémonie de clés</a></li>
-<li><a href="annexe-b.html#b8-audit-et-detection">B.8 Audit et détection</a></li>
-<li><a href="annexe-b.html#b9-modele-de-menace-simplifie">B.9 Modèle de menace simplifié</a></li>
-<li><a href="annexe-b.html#b10-revue-darchitecture-grille-de-passage">B.10 Revue d&#x27;architecture : grille de passage</a></li>
-<li><a href="annexe-b.html#b11-grille-de-debrief-de-tabletop">B.11 Grille de débrief de tabletop</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-normes-et-specifications-internet-ietf">C.1 Normes et spécifications Internet (IETF)</a></li>
-<li><a href="annexe-c.html#c2-nist-et-referentiels-cryptographiques">C.2 NIST et référentiels cryptographiques</a></li>
-<li><a href="annexe-c.html#c3-identite-de-charge-spiffe-et-spire">C.3 Identité de charge, SPIFFE et SPIRE</a></li>
-<li><a href="annexe-c.html#c4-outils-et-documentations-officielles">C.4 Outils et documentations officielles</a></li>
-<li><a href="annexe-c.html#c5-reglementation-normes-de-management-et-resilience">C.5 Réglementation, normes de management et résilience</a></li>
-<li><a href="annexe-c.html#c6-ouvrages-et-lectures-recommandees">C.6 Ouvrages et lectures recommandées</a></li>
-<li><a href="annexe-c.html#c7-comment-utiliser-ces-sources">C.7 Comment utiliser ces sources</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-openssl-certificats-tls-mtls-revocation">D.1 OpenSSL : certificats, TLS, mTLS, révocation</a></li>
-<li><a href="annexe-d.html#d2-vault-openbao-secrets-politiques-transit-pki">D.2 Vault / OpenBao : secrets, politiques, Transit, PKI</a></li>
-<li><a href="annexe-d.html#d3-spire-spiffe">D.3 SPIRE / SPIFFE</a></li>
-<li><a href="annexe-d.html#d4-keycloak-oidc-et-validation-jwt">D.4 Keycloak, OIDC et validation JWT</a></li>
-<li><a href="annexe-d.html#d5-kms-hsm-et-softhsm">D.5 KMS, HSM et SoftHSM</a></li>
-<li><a href="annexe-d.html#d6-kubernetes-cert-manager-et-verifications">D.6 Kubernetes, cert-manager et vérifications</a></li>
-<li><a href="annexe-d.html#d7-diagnostics-et-nettoyage">D.7 Diagnostics et nettoyage</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 : CA locale, certificats, mTLS et révocation</a></li>
-<li><a href="annexe-e.html#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 : Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
-<li><a href="annexe-e.html#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 : SPIRE local : entrées, SVID, refus et rotation</a></li>
-<li><a href="annexe-e.html#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 : OIDC Authorization Code + PKCE avec Keycloak</a></li>
-<li><a href="annexe-e.html#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 : Projet final : plateforme de données de marché</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : identites-pki</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : PKI, X.509 et mTLS</span></p>
-<h1 id="module-2-pki-x509-et-mtls">Module 2 : PKI, X.509 et mTLS</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
-<li><a href="#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
-<li><a href="#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
-<li><a href="#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
-<li><a href="#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
-<li><a href="#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
-<li><a href="#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 : CA locale, certificats, mTLS et révocation</a></li>
-<li><a href="#28-quiz">2.8 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 4 h 30 avec TP · <strong>Objectif</strong> : maîtriser la chaîne de confiance, lire et vérifier un certificat sans magie, exploiter TLS 1.3 et mTLS, comprendre révocation et rotation, et construire une PKI de lab reproductible.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 : PKI, X.509 et mTLS</span></p>
+    <h1>Module 2 : PKI, X.509 et mTLS</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--1-le-problème">1. Le problème</h2>
+<p>Une <strong>PKI</strong> (Public Key Infrastructure, infrastructure à clés publiques) n'est pas un simple script d'émission : c'est une chaîne de production complète avec des autorités de certification (CA), des profils de certificats, des processus d'émission, de distribution, de révocation et de rotation, ainsi que des propriétaires et des journaux. Le certificat X.509 relie une clé publique à un sujet et à des usages ; il permet de vérifier une signature ou de terminer une poignée de main TLS (Transport Layer Security, sécurité de la couche transport). Une PKI interne mal cloisonnée peut être plus dangereuse qu'un certificat public, car des dizaines de services internes l'acceptent implicitement.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : la PKI est une chaîne de processus, pas un fichier. Racine hors ligne, intermédiaires par usage, feuilles courtes avec SAN et EKU corrects, mTLS qui authentifie le client avant d'appliquer une autorisation séparée, et révocation testée : c'est cet ensemble qui protège les flux, pas le certificat isolé.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-02--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/02-pki-tls-mtls.svg" alt="Carte du chapitre : Module 2 : PKI, X.509 et mTLS" loading="lazy"><figcaption>Carte du chapitre : Module 2 : PKI, X.509 et mTLS</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 Concevoir la hiérarchie et le cycle de vie</strong></li>
+<li><strong>2.2 Anatomie et vérification d'un certificat X.509</strong></li>
+<li><strong>2.3 TLS et mTLS : ce que la poignée de main prouve</strong></li>
+<li><strong>2.4 Révocation, rotation et diagnostic</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-02--concept-pki-mtls">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>PKI, X.509 et mTLS</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/pki-mtls.svg" alt="Schéma du concept : PKI, X.509 et mTLS" loading="lazy"><figcaption>Schéma du concept : PKI, X.509 et mTLS</figcaption></figure>
+<p>Une <strong>PKI</strong> (<em>Public Key Infrastructure</em>) relie des identités à des clés publiques par des certificats signés. Le certificat X.509 dit « cette clé publique appartient à cette entité », et une chaîne de confiance remonte jusqu'à une autorité racine.</p>
+<p><strong>mTLS</strong> (<em>mutual TLS</em>) demande au client et au serveur de présenter chacun un certificat. Le serveur ne se contente plus de vérifier son propre certificat : il authentifie aussi l'appelant, ce qui déplace une partie de l'autorisation dans la couche transport.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Chaîne : racine → intermédiaire → feuille. Ne déployez jamais la clé de la racine sur les serveurs.</li>
+<li>Vérifier les usages (<code>extendedKeyUsage</code>), les noms (<code>SAN</code>), la période de validité, la révocation (CRL/OCSP) et la politique de renouvellement.</li>
+<li>Automatiser la rotation (ACME, cert-manager, Vault PKI) et surveiller l'expiration avant qu'elle ne devienne un incident.</li>
+<li>Pour mTLS, décider ce que l'identité du client autorise : le certificat prouve une identité, pas un rôle métier.</li>
+<li>Les certificats de service doivent être courts, renouvelés automatiquement et liés à la charge (SPIFFE, par exemple).</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Les environnements à grande échelle séparent l'autorité de certification de l'émission courante, gardent les clés privées dans un HSM/KMS quand le risque le justifie et publient des points de révocation joignables. Les erreurs classiques sont un SAN absent, une chaîne intermédiaire incomplète, une horloge décalée, une confiance trop large ou un renouvellement non testé. mTLS ne remplace pas l'autorisation fine ni la protection contre le vol de clé : associez identité, politique, rotation et journalisation. Vérifiez aussi le comportement en cas de révocation indisponible pour éviter de transformer une panne OCSP en panne globale.</p></details>
+</aside>
+<h3 id="module-02--21-concevoir-la-hiérarchie-et-le-cycle-de-vie">2.1 Concevoir la hiérarchie et le cycle de vie</h3>
+<p>Une conception robuste sépare les rôles. La <strong>CA racine</strong> est auto-signée et constitue l'ancre de confiance : sa clé est idéalement conservée hors ligne dans un HSM (Hardware Security Module, module matériel de sécurité) et n'est utilisée que Rarement, avec une cérémonie et une sauvegarde sous double contrôle. Les <strong>CA intermédiaires</strong> sont signées par la racine et émettent les certificats finaux ; on en crée une par domaine d'usage et par environnement (production, staging, clients, partenaires), de sorte qu'une compromission en staging ne puisse pas usurper la production. Les <strong>certificats feuilles</strong> ont une durée courte : 90 jours au maximum pour l'Internet public, souvent une heure à 24 heures pour des charges internes. Plus la durée est courte, plus la fenêtre d'exploitation d'un attaquant se réduit, mais plus l'automatisation de l'émission et du renouvellement devient critique.</p>
+<p>Deux garde-fous structurent la hiérarchie. Le champ <code>pathlen</code> limite la profondeur des sous-CA : <code>pathlen:1</code> sur la racine et <code>pathlen:0</code> sur l'intermédiaire empêchent une CA non prévue de signer d'autres CA. Les <strong>Name Constraints</strong> restreignent les noms qu'une CA peut signer, ce qui limite les dégâts si sa clé fuit. À chaque niveau, il faut documenter qui détient la clé privée, dans quel HSM ou coffre, qui peut demander un certificat, quels noms sont autorisés, quelle durée et quels usages s'appliquent, comment révoquer et comment le renouvellement est automatisé. Une PKI sans révocation testée n'est pas une PKI complète.</p>
+<p>Analogiquement, la racine est le sceau d'un État, l'intermédiaire le guichet qui délivre les passeports, le certificat le passeport lui-même, le <strong>SAN</strong> (Subject Alternative Name) la liste des pays où il est valable et l'<strong>EKU</strong> (Extended Key Usage) la mention du type de voyage. Le passeport prouve l'identité, pas le droit d'entrer dans un bâtiment précis ; l'autorisation reste une décision séparée.</p>
+<h3 id="module-02--22-anatomie-et-vérification-dun-certificat-x509">2.2 Anatomie et vérification d'un certificat X.509</h3>
+<p>Un certificat X.509 v3 contient un émetteur, un sujet, une clé publique, un numéro de série, une fenêtre de validité, des extensions et une signature. Tous les champs ne se valent pas. Le <strong>CN</strong> (Common Name, nom commun) reste utile pour l'affichage ou certains annuaires, mais les navigateurs et clients modernes vérifient l'hôte à partir du SAN ; un certificat sans SAN ou avec un CN seul sera refusé par <code>curl</code>, Go, Java ou un navigateur. Le SAN peut contenir des noms DNS, des adresses IP, des URI ou des adresses électroniques. Un certificat <code>*.lab.internal</code> couvre <code>payments.lab.internal</code> mais pas <code>a.b.lab.internal</code> ni <code>lab.internal</code> ; un SAN DNS ne couvre pas une adresse IP et inversement.</p>
+<p>L'<strong>EKU</strong> précise l'usage applicatif : <code>serverAuth</code> pour un serveur, <code>clientAuth</code> pour un client, <code>codeSigning</code> pour du code, <code>emailProtection</code> pour la messagerie. Un certificat serveur ne doit pas servir de certificat client, et un certificat sans EKU ou avec trop d'usages élargit inutilement la surface. Le <strong>Key Usage</strong> contraint les opérations cryptographiques : une feuille porte typiquement <code>digitalSignature</code>, éventuellement <code>keyEncipherment</code> pour d'anciens échanges RSA, tandis qu'une CA porte <code>keyCertSign</code> et <code>cRLSign</code>. Mettre <code>CA:TRUE</code> ou <code>keyCertSign</code> sur une feuille crée un risque d'usurpation d'autorité. <code>basicConstraints</code> doit être <code>CA:FALSE</code> sur les feuilles.</p>
+<p>Pour les tailles et algorithmes, retenez les repères 2026 : RSA 2048 bits reste accepté pour la compatibilité, RSA 3072 ou 4096 pour les racines et les signatures de longue durée ; ECDSA P-256 offre environ 128 bits de sécurité et P-384 environ 192 bits ; Ed25519 convient aux signatures modernes si la chaîne d'outils le supporte. Les orientations de migration post-quantique tendent à déprécier RSA et ECC pour les systèmes critiques à horizon 2030-2035 : l'agilité cryptographique et l'inventaire des algorithmes doivent être conçus dès maintenant.</p>
+<p>La vérification d'un certificat suit toujours le même ordre : chaîne de confiance jusqu'à la racine, période de validité, correspondance du nom (SAN), usages, révocation et correspondance de la clé privée. Une commande d'inspection utile consiste à afficher sujet, émetteur, dates, numéro de série et extensions, puis à vérifier la chaîne avec <code>openssl verify</code> en passant la racine dans <code>-CAfile</code> et l'intermédiaire dans <code>-untrusted</code>, et en testant explicitement le nom avec <code>-verify_hostname</code>. Comparer les empreintes SHA-256 de la clé publique du certificat et de la clé privée détecte immédiatement un mauvais appariement après une copie de fichiers. Le piège classique est de tester avec <code>-CAfile intermediate.crt</code> pour faire passer une chaîne cassée : dans ce cas l'intermédiaire est traité comme racine, ce qui masque le défaut au lieu de le corriger.</p>
+<h3 id="module-02--23-tls-et-mtls--ce-que-la-poignée-de-main-prouve">2.3 TLS et mTLS : ce que la poignée de main prouve</h3>
+<p>TLS apporte confidentialité, intégrité et authentification du serveur ; l'authentification du client est optionnelle et c'est précisément l'objet de <strong>mTLS</strong> (mutual TLS, TLS mutuel). En TLS 1.3, le client envoie un <code>ClientHello</code> avec les versions, les suites et une part d'échange de clés ; le serveur répond, chiffre la suite du handshake, présente son certificat et signe une preuve de possession de sa clé privée. Le client vérifie le certificat et la signature, puis les deux terminent avec <code>Finished</code>. En mTLS, le client présente aussi son certificat dans la suite chiffrée, et le serveur le vérifie avant de traiter la requête.</p>
+<p>TLS 1.3 n'utilise que des suites <strong>AEAD</strong> (Authenticated Encryption with Associated Data, chiffrement authentifié) comme <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code> ou <code>TLS_CHACHA20_POLY1305_SHA256</code> ; l'échange de clés est éphémère, ce qui assure la confidentialité persistante, et le certificat serveur n'est plus visible en clair sur le réseau. En TLS 1.2, il faut désactiver les suites faibles (RC4, 3DES, CBC non authentifié, échange RSA, SHA-1) et privilégier ECDHE avec AES-GCM ou ChaCha20-Poly1305. TLS 1.0 et 1.1 sont à proscrire. Attention : TLS 1.3 protège le canal mais n'indique pas qui est le client ; sans certificat client ou jeton, le serveur ignore l'identité de l'appelant.</p>
+<p>En mTLS, le serveur vérifie la chaîne jusqu'à une CA de confiance, la date, l'EKU <code>clientAuth</code>, le SAN et la révocation, puis mappe l'identité à une autorisation. Accepter « n'importe quel certificat signé par la CA » n'est pas une autorisation : tous les certificats émis par cette CA auraient les mêmes droits. L'identité extraite du SAN, par exemple <code>alice.payments.lab.internal</code>, sert de clé de décision applicative ; l'application décide si ce sujet peut lire <code>payments</code> ou seulement <code>reports</code>. Si un proxy termine mTLS et transmet l'identité au backend, celui-ci doit faire confiance au proxy ( réseau isolé, mTLS proxy vers backend) et supprimer tout en-tête entrant non vérifié, sinon n'importe qui peut injecter <code>X-Client-Cert</code>. Enfin, séparez les CA par usage : si la même autorité émet des certificats serveur et client, un serveur compromis peut se présenter comme client.</p>
+<h3 id="module-02--24-révocation-rotation-et-diagnostic">2.4 Révocation, rotation et diagnostic</h3>
+<p>Un certificat expiré n'est plus valide, mais un certificat volé reste valide jusqu'à son expiration si personne ne le révoque. Les mécanismes de révocation ont des compromis différents. La <strong>CRL</strong> (Certificate Revocation List) est une liste signée par la CA, vérifiable hors ligne mais qui grandit et dont la fraîcheur dépend du client. L'<strong>OCSP</strong> (Online Certificate Status Protocol) interroge la CA en temps réel : plus frais, mais sensible à la latence, à la disponibilité et à la vie privée, avec des échecs silencieux fréquents. L'<strong>OCSP stapling</strong> fait joindre une réponse signée par le serveur, ce qui évite la requête client mais impose de gérer le renouvellement du staple. Les <strong>certificats courts</strong> réduisent la fenêtre d'exploitation sans dépendre d'une vérification de révocation, à condition que l'automatisation et l'horloge soient fiables. <strong>ACME</strong> (Automatic Certificate Management Environment) automatise l'émission et le renouvellement, mais ne dispense ni de protéger la clé privée ni de surveiller les échecs.</p>
+<p>La bonne stratégie combine courte durée, rotation automatisée et révocation d'urgence testée. Avec cert-manager, un objet <code>Certificate</code> définit le Secret cible, la durée, la marge de renouvellement, l'émetteur, les usages et les noms DNS. Une marge de renouvellement d'au moins un tiers de la durée et une alerte sur l'état <code>Ready=False</code> évitent qu'un certificat de 24 heures expire pendant un week-end si le contrôleur est indisponible. Le piège est de croire qu'une rotation de la CA ou du certificat serveur suffit : les clients qui épinglent une feuille ou une empreinte de clé sans plan de rotation provoqueront une panne massive ; préférez un épinglage de CA ou de SPKI avec une période de recouvrement.</p>
+<p>Le diagnostic d'une panne PKI/TLS suit un ordre simple, du plus probable au plus profond. Vérifiez d'abord l'heure sur le client et le serveur : un décalage supérieur à la tolérance fait échouer <code>notBefore</code>, <code>notAfter</code> et les signatures de jetons. Vérifiez ensuite le nom appelé face au SAN, puis la chaîne : le serveur envoie-t-il l'intermédiaire ? Une erreur <code>unable to get local issuer certificate</code> signale souvent un intermédiaire manquant. Contrôlez les usages (EKU serveur ou client), la correspondance entre clé privée et certificat, la révocation et enfin la version et les suites négociées. Avec <code>openssl s_client</code>, l'option <code>-servername</code> envoie le SNI (Server Name Indication, nom du serveur demandé) et <code>-verify_hostname</code> impose la vérification du nom. Un <code>Verify return code: 0</code> peut apparaître alors que le serveur a refusé le client en mTLS : l'alerte arrive après, il faut lire aussi les alertes et les journaux du serveur.</p>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause fréquente</th>
+<th>Réflexe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>certificate has expired</code></td>
+<td>Horloge décalée ou renouvellement en échec</td>
+<td>Vérifier <code>date -u</code>, l'alerte et le contrôleur</td>
+</tr>
+<tr>
+<td><code>unable to get local issuer</code></td>
+<td>Intermédiaire absent de la chaîne</td>
+<td>Envoyer le certificat intermédiaire</td>
+</tr>
+<tr>
+<td><code>hostname mismatch</code></td>
+<td>Nom absent du SAN</td>
+<td>Émettre avec le bon SAN</td>
+</tr>
+<tr>
+<td>Refus mTLS côté serveur</td>
+<td>EKU <code>clientAuth</code> absent ou CA non fiable</td>
+<td>Contrôler le certificat client et la CA</td>
+</tr>
+<tr>
+<td><code>unknown CA</code></td>
+<td>Racine non distribuée ou mauvaise</td>
+<td>Vérifier le bundle de confiance</td>
+</tr>
+</tbody>
+</table>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>construire une racine et une intermédiaire, émettre un certificat serveur et un certificat client avec SAN, vérifier chaîne/date/SAN, établir une session mTLS, refuser un client sans certificat ou révoqué, puis révoquer et vérifier.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.7 TP 1 : CA locale, certificats, mTLS et révocation</strong> — construire une racine et une intermédiaire, émettre un certificat serveur et un certificat client avec SAN, vérifier chaîne/date/SAN, établir une session mTLS, refuser un client sans certificat ou révoqué, puis révoquer et vérifier.</li>
+<li>Étapes : Étape 1 : Préparer l'arborescence et la racine · Étape 2 : Créer et signer l'intermédiaire · Étape 3 : Émettre le certificat serveur avec SAN · Étape 4 : Émettre le certificat client via la base de la CA</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-02--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une racine de CA ne doit-elle jamais signer directement des certificats feuilles ?</li>
+<li>Un client reçoit <code>unable to get local issuer certificate</code>. Quelles sont les causes probables et comment diagnostiquer ?</li>
+<li>À quoi servent le SAN et l'EKU ? Donnez un exemple de certificat mal configuré pour chaque champ.</li>
+<li>En TLS 1.3, le certificat client est-il visible sur le réseau ? Pourquoi ?</li>
+<li>Pourquoi la révocation par CRL est-elle souvent insuffisante en pratique, et comment la combiner avec les certificats courts ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que la clé de la racine doit être protégée au maximum et rarement utilisée. Signer directement avec elle rend sa compromission catastrophique (toute la PKI est à refaire), empêche la rotation par environnement et mélange les usages. L'intermédiaire isole l'émission, peut être révoqué et limité par EKU/name constraints. La racine ne signe que les intermédiaires, idéalement hors ligne.</p>
+</li>
+<li>
+<p>Causes : le serveur n'envoie pas l'intermédiaire ; le client ne possède pas la racine ou possède l'ancienne ; la chaîne est dans le mauvais ordre ; le client ne fait pas confiance au magasin système ; un proxy intercepte. Diagnostic : <code>openssl s_client -showcerts</code> pour voir les certificats envoyés, <code>openssl verify -CAfile root -untrusted intermediate chain</code> hors ligne, vérification de l'émetteur du certificat avec <code>openssl x509 -noout -issuer</code>, et contrôle du truststore du client (Go, Java, curl utilisent des magasins différents).</p>
+</li>
+<li>
+<p>Le SAN liste les noms/IP couverts par le certificat ; l'EKU restreint l'usage (serveur, client, signature). Mal configuré : un certificat serveur avec seulement le CN et sans SAN est rejeté par les clients modernes ; un certificat client avec <code>serverAuth</code> uniquement ne sera pas accepté pour mTLS ; un certificat feuille avec <code>CA:TRUE</code> peut être utilisé pour signer.</p>
+</li>
+<li>
+<p>Non, en TLS 1.3 le certificat client est envoyé après le <code>ServerHello</code>, dans une partie chiffrée du handshake. Seule la demande de certificat (<code>CertificateRequest</code>) et les métadonnées de handshake non chiffrées sont visibles ; le certificat et la signature <code>CertificateVerify</code> sont protégés. En TLS 1.2, le certificat client était envoyé avant <code>ChangeCipherSpec</code> et restait souvent visible.</p>
+</li>
+<li>
+<p>La CRL peut être volumineuse, peu fraîche, non téléchargée ou ignorée par les clients ; l'OCSP ajoute latence et points de défaillance et révèle l'usage. Les certificats courts réduisent la fenêtre d'exploitation à la durée de vie sans dépendre d'un service de révocation, mais il faut une automatisation fiable et une révocation immédiate en cas de compromission (suppression de l'entrée dans Vault/SPIRE, CRL/OCSP, blocage applicatif). Combinez les deux et testez le chemin de révocation.</p>
+</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 4 h 30 avec TP · <strong>Objectif</strong> : maîtriser la chaîne de confiance, lire et vérifier un certificat sans magie, exploiter TLS 1.3 et mTLS, comprendre révocation et rotation, et construire une PKI de lab reproductible.
 <strong>Prérequis</strong> : module 1, ligne de commande Unix, notions de cryptographie asymétrique, OpenSSL 3.x installé.</p>
-<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="module-02--detail--20-comprendre-les-concepts">2.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut maîtriser avant de commencer</strong> : un certificat relie une clé publique à un sujet et est signé par une autorité ; une clé privée ne se partage pas ; TLS négocie une session chiffrée et authentifie le serveur (et optionnellement le client) ; le nom d'hôte est vérifié par le client. Sachez lire un JSON et un fichier PEM (blocs <code>BEGIN CERTIFICATE</code>).</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -328,12 +399,12 @@
 <td>Un pin sur un certificat court sans plan de rotation provoque une panne massive ; préférez un pin sur une CA ou un SPKI avec rotation</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : la CA racine est le sceau de l'État ; l'intermédiaire est le service qui délivre les passeports ; le certificat est le passeport ; le SAN est la liste des pays où il est valable ; l'EKU est la mention « voyage d'affaires » ou « résident » ; la CRL est le registre des passeports perdus, que les douaniers doivent consulter. Le passeport prouve l'identité, pas le droit d'entrer dans un bâtiment précis.</p>
 <p><strong>Pourquoi c'est critique pour un hedge fund</strong> : les flux entre moteurs d'ordres, passerelles de marché, services de risque et bases de positions sont chiffrés et authentifiés par certificats. Une CA compromise permet un homme du milieu parfait ; un certificat expiré peut bloquer l'envoi d'ordres ou l'accès aux données ; un mTLS mal configuré peut accepter n'importe quel client du cluster. DORA exige la sécurité des communications et la maîtrise des accès, avec des preuves de configuration et de revue.</p>
 </blockquote>
 <p>Une PKI n'est pas un objet unique mais une <strong>chaîne de production</strong> : racine protégée, intermédiaires segmentés, profils de certificats, processus d'émission, distribution des chaînes, révocation, rotation, journalisation. Chaque maillon a un propriétaire et une politique. Une PKI interne mal cloisonnée peut être plus dangereuse qu'un certificat public, car elle est implicitement acceptée par des dizaines de services internes.</p>
-<h2 id="21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</h2>
+<h3 id="module-02--detail--21-concevoir-une-hiérarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</h3>
 <p>Une conception robuste sépare les rôles :</p>
 <pre><code class="language-text">       [ CA racine hors ligne ]  (HSM, 10-20 ans, pathlen:1)
                  |
@@ -355,9 +426,9 @@
 <li><strong>Piège</strong> : une racine de 20 ans ne signifie pas qu'un certificat feuille peut durer 20 ans. La durée de vie doit être proportionnelle à la capacité de rotation et au risque de compromission.</li>
 </ul>
 <p>À chaque niveau, documentez : qui détient la clé privée, dans quel HSM ou coffre, qui peut demander un certificat, quels noms sont autorisés, quelle durée, quels EKU, comment révoquer, et comment le renouvellement est automatisé. Une PKI sans procédure de révocation testée n'est pas une PKI complète.</p>
-<h2 id="22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d'un certificat X.509 v3</h2>
+<h3 id="module-02--detail--22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d'un certificat X.509 v3</h3>
 <p>Un certificat X.509 v3 contient un sujet, une clé publique, un émetteur, un numéro de série, des dates, des extensions et une signature de la CA. Les champs à contrôler en priorité :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Champ / extension</th>
@@ -422,14 +493,14 @@
 <td>Recommandé pour une CA interne : limite les dégâts en cas de compromission</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Wildcards et SAN</strong> : un certificat <code>*.lab.internal</code> couvre <code>payments.lab.internal</code> mais pas <code>a.b.lab.internal</code> ni <code>lab.internal</code>. Pour des API par tenant, préférez des certificats explicites ou une émission dynamique par charge. Un SAN IP (<code>IP:127.0.0.1</code>) n'est vérifié que si le client se connecte à l'IP et vérifie cette IP ; un SAN DNS ne couvre pas une IP.</p>
 <p><strong>Taille et algorithme (repères 2026)</strong> : RSA 2048 bits reste accepté pour la compatibilité, RSA 3072/4096 pour les racines et signatures longues ; ECDSA P-256 (environ 128 bits de sécurité), P-384 (environ 192 bits) ; Ed25519 pour les signatures modernes lorsque la chaîne d'outils le supporte. NIST SP 800-57 et les orientations de migration post-quantique déprécient RSA et ECC à horizon 2030-2035 pour les systèmes critiques : concevez l'agilité (inventaire des algorithmes, capacité à changer de CA et d'algorithme) dès maintenant.</p>
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong>
 Générer un certificat avec <code>-x509</code> pour chaque service, sans CA intermédiaire, et le distribuer comme « certificat de confiance » à tous les clients. Vous créez des dizaines de racines impossibles à révoquer et à faire tourner. Un certificat auto-signé avec <code>CN=localhost</code> et sans SAN sera rejeté par <code>curl</code>, Go, Java et les navigateurs modernes.</p>
 </blockquote>
-<h2 id="23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</h2>
+<h3 id="module-02--detail--23-tls-12-et-tls-13--ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</h3>
 <p>TLS assure <strong>confidentialité</strong>, <strong>intégrité</strong> et <strong>authentification du serveur</strong> (optionnellement du client). En TLS 1.3 (RFC 8446) :</p>
 <ol>
 <li>Le client envoie <code>ClientHello</code> avec versions supportées, suites cryptographiques, SNI, key shares (X25519 ou ECDHE).</li>
@@ -455,7 +526,7 @@ Générer un certificat avec <code>-x509</code> pour chaque service, sans CA int
 <p><strong>En production / hedge fund</strong>
 Désactivez TLS 1.0/1.1 partout, exigez TLS 1.2 minimum et TLS 1.3 en priorité. Placez les terminateurs TLS dans des zones dédiées et vérifiez que le trafic vers l'intérieur reste chiffré (mTLS ou réseau segmenté). Pour les passerelles de marché et les API de courtiers, documentez la version TLS, les suites, la durée de vie des certificats et le mécanisme de rotation : c'est une question d'audit fréquente.</p>
 </blockquote>
-<h2 id="24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</h2>
+<h3 id="module-02--detail--24-mtls--authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</h3>
 <p>En mTLS, le serveur demande un certificat client pendant le handshake, vérifie la chaîne jusqu'à une CA de confiance, vérifie la date, l'EKU <code>clientAuth</code>, la révocation, puis applique une politique d'autorisation. Une configuration « accepter n'importe quel certificat signé par la CA » n'est pas une autorisation : tous les certificats de la CA ont les mêmes droits.</p>
 <pre><code class="language-text">Client (cert alice, cle privee)                Serveur (cert payments, cle privee)
    |---- ClientHello, SNI, key share -----------&gt;|
@@ -475,9 +546,9 @@ Désactivez TLS 1.0/1.1 partout, exigez TLS 1.2 minimum et TLS 1.3 en priorité.
 <li><strong>Piège</strong> : si le serveur fait confiance à une CA qui émet aussi des certificats serveur pour d'autres usages, un serveur compromis peut se présenter comme client. Séparez les CA par usage (serveurs, clients, charges) ou imposez des EKU et des sélecteurs.</li>
 </ul>
 <p><strong>Cas du proxy ou du maillage</strong> : un load balancer peut terminer mTLS et transmettre l'identité au backend, mais le backend doit faire confiance au proxy (réseau isolé, mTLS proxy→backend, en-tête nettoyé). Dans Kubernetes, SPIFFE/SPIRE et les maillages fournissent des identités de charge à la place des certificats gérés manuellement (module 4).</p>
-<h2 id="25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</h2>
+<h3 id="module-02--detail--25-révocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</h3>
 <p>Un certificat expiré n'est plus valide, mais un certificat volé reste valide jusqu'à son expiration si personne ne le révoque. Les mécanismes de révocation :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Mécanisme</th>
@@ -518,7 +589,7 @@ Désactivez TLS 1.0/1.1 partout, exigez TLS 1.2 minimum et TLS 1.3 en priorité.
 <td>Sécuriser le compte ACME et les clés ; attention aux limites de taux</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>En pratique, combinez : <strong>courte durée + rotation automatisée + révocation d'urgence testée</strong>. Pour une compromission de clé, la révocation doit être immédiate (CRL/OCSP ou suppression de l'identité dans SPIRE/Vault/PKI) et l'ancien certificat doit être refusé même s'il n'a pas expiré.</p>
 <p>Avec cert-manager (Kubernetes), un objet <code>Certificate</code> typique :</p>
 <pre><code class="language-yaml">apiVersion: cert-manager.io/v1
@@ -548,7 +619,7 @@ spec:
 <li><strong>Indicateur à surveiller</strong> : <code>cmctl status certificate payments-server -n payments</code> (ou <code>kubectl describe certificate</code>) doit montrer <code>Ready=True</code> et une date de renouvellement cohérente. Un <code>Ready=False</code> avec <code>renewal</code> en échec est une panne annoncée.</li>
 <li><strong>Piège</strong> : un <code>Certificate</code> avec <code>duration: 24h</code> sans surveillance peut expirer pendant un week-end si le contrôleur est indisponible. Testez la rotation et alertez sur <code>certificate_expiration_timestamp_seconds</code> ou l'événement <code>Renewal</code> en échec.</li>
 </ul>
-<h2 id="26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</h2>
+<h3 id="module-02--detail--26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</h3>
 <p>Ordre de diagnostic recommandé, du plus simple au plus profond :</p>
 <ol>
 <li><strong>Heure</strong> : <code>date -u</code> sur client et serveur. Un décalage de plus que la tolérance fait échouer <code>notBefore</code>/<code>notAfter</code> et les signatures de jetons.</li>
@@ -576,10 +647,10 @@ openssl pkey -in server/server.key -pubout | sha256sum
 <li>Les deux empreintes <code>sha256sum</code> doivent être identiques : une clé ne correspondant pas au certificat est une erreur fréquente après un copier-coller de fichiers.</li>
 <li><strong>Piège</strong> : ne testez pas avec <code>-CAfile intermediate.crt</code> en production pour « faire passer » une chaîne cassée. Le client doit valider jusqu'à la racine ; l'erreur de chaîne est un défaut à corriger côté serveur.</li>
 </ul>
-<h2 id="27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 : CA locale, certificats, mTLS et révocation</h2>
+<h3 id="module-02--detail--27-tp-1--ca-locale-certificats-mtls-et-révocation">2.7 TP 1 : CA locale, certificats, mTLS et révocation</h3>
 <p><strong>Objectif</strong> : construire une racine et une intermédiaire, émettre un certificat serveur et un certificat client avec SAN, vérifier chaîne/date/SAN, établir une session mTLS, refuser un client sans certificat ou révoqué, puis révoquer et vérifier.</p>
 <p><strong>Prérequis</strong> : OpenSSL 3.x (<code>openssl version</code>), Bash, répertoire de lab dédié. Durée : 45 à 60 minutes. Aucun privilège root nécessaire.</p>
-<h3 id="etape-1-preparer-larborescence-et-la-racine">Étape 1 : Préparer l'arborescence et la racine</h3>
+<h4 id="module-02--detail--étape-1--préparer-larborescence-et-la-racine">Étape 1 : Préparer l'arborescence et la racine</h4>
 <pre><code class="language-bash">mkdir -p ~/lab-identites-pki/tp1/{root,intermediate/newcerts,server,client}
 cd ~/lab-identites-pki/tp1
 openssl version
@@ -612,7 +683,7 @@ openssl x509 -in root/root.crt -noout -subject -dates -ext basicConstraints,keyU
 <li>La vérification attend <code>CA:TRUE, pathlen:1</code> et <code>Certificate Sign, CRL Sign</code>.</li>
 <li><strong>Piège</strong> : ne réutilisez jamais cette clé de lab en production ; une racine réelle doit être générée dans un HSM ou hors ligne avec cérémonie et sauvegardes chiffrées.</li>
 </ul>
-<h3 id="etape-2-creer-et-signer-lintermediaire">Étape 2 : Créer et signer l'intermédiaire</h3>
+<h4 id="module-02--detail--étape-2--créer-et-signer-lintermédiaire">Étape 2 : Créer et signer l'intermédiaire</h4>
 <p><code>intermediate/intermediate.cnf</code> :</p>
 <pre><code class="language-ini">[ req ]
 distinguished_name = dn
@@ -637,7 +708,7 @@ openssl x509 -req -in intermediate/intermediate.csr -CA root/root.crt -CAkey roo
 openssl verify -CAfile root/root.crt intermediate/intermediate.crt
 </code></pre>
 <p>Le résultat attendu est <code>intermediate/intermediate.crt: OK</code>. L'intermédiaire a <code>pathlen:0</code> : il ne peut pas créer de sous-CA.</p>
-<h3 id="etape-3-emettre-le-certificat-serveur-avec-san">Étape 3 : Émettre le certificat serveur avec SAN</h3>
+<h4 id="module-02--detail--étape-3--émettre-le-certificat-serveur-avec-san">Étape 3 : Émettre le certificat serveur avec SAN</h4>
 <p><code>server/server.ext</code> :</p>
 <pre><code class="language-ini">[ v3_server ]
 basicConstraints = critical, CA:FALSE
@@ -662,7 +733,7 @@ openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt se
 <li>La vérification attend <code>server/server.crt: OK</code> ; la chaîne est feuille → intermédiaire → racine.</li>
 <li><strong>Piège</strong> : le CN <code>payments.lab.internal</code> ne dispense pas du SAN. Sans <code>subjectAltName</code>, la vérification de nom échoue.</li>
 </ul>
-<h3 id="etape-4-emettre-le-certificat-client-via-la-base-de-la-ca">Étape 4 : Émettre le certificat client via la base de la CA</h3>
+<h4 id="module-02--detail--étape-4--émettre-le-certificat-client-via-la-base-de-la-ca">Étape 4 : Émettre le certificat client via la base de la CA</h4>
 <p>Pour pouvoir révoquer proprement, émettez le client avec <code>openssl ca</code> :</p>
 <pre><code class="language-bash">: &gt; intermediate/index.txt
 echo 1000 &gt; intermediate/serial
@@ -725,7 +796,7 @@ openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt cl
 <li><code>-notext</code> produit un fichier PEM propre, sans texte explicatif, utilisable directement.</li>
 <li><strong>Piège</strong> : la base de données et la clé de l'intermédiaire sont sensibles ; en production, elles vivent dans un HSM ou un service d'émission, pas dans le répertoire d'un développeur.</li>
 </ul>
-<h3 id="etape-5-verifier-chaine-date-nom-et-usages-cas-positifs-et-negatifs">Étape 5 : Vérifier chaîne, date, nom et usages (cas positifs et négatifs)</h3>
+<h4 id="module-02--detail--étape-5--vérifier-chaîne-date-nom-et-usages-cas-positifs-et-négatifs">Étape 5 : Vérifier chaîne, date, nom et usages (cas positifs et négatifs)</h4>
 <pre><code class="language-bash">openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt \
   -verify_hostname payments.lab.internal server/server.crt
 openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt \
@@ -737,7 +808,7 @@ openssl verify -attime $((END + 1)) -CAfile root/root.crt \
   -untrusted intermediate/intermediate.crt server/server.crt || true
 </code></pre>
 <p>Résultats attendus : <code>OK</code> pour les deux premiers, <code>Hostname mismatch</code> pour le nom erroné, <code>certificate has expired</code> pour la date simulée. <code>-attime</code> accepte un horodatage UNIX et permet de tester l'expiration sans changer l'horloge système.</p>
-<h3 id="etape-6-session-mtls-avec-s_server-et-s_client">Étape 6 : Session mTLS avec <code>s_server</code> et <code>s_client</code></h3>
+<h4 id="module-02--detail--étape-6--session-mtls-avec-s_server-et-s_client">Étape 6 : Session mTLS avec <code>s_server</code> et <code>s_client</code></h4>
 <p>Terminal A :</p>
 <pre><code class="language-bash">cd ~/lab-identites-pki/tp1
 openssl s_server -accept 8443 -cert server/server.crt -key server/server.key \
@@ -758,7 +829,7 @@ echo | openssl s_client -connect 127.0.0.1:8443 -CAfile root/root.crt \
 <li><strong>Test négatif 1</strong> : relancez <code>s_client</code> sans <code>-cert</code>/<code>-key</code>. Le handshake doit échouer côté serveur (<code>peer did not return a certificate</code> ou alerte).</li>
 <li><strong>Test négatif 2</strong> : générez un certificat client auto-signé par une autre CA (« rogue ») et présentez-le : le serveur doit refuser avec <code>certificate verify failed</code>.</li>
 </ul>
-<h3 id="etape-7-revoquer-le-client-et-prouver-le-refus">Étape 7 : Révoquer le client et prouver le refus</h3>
+<h4 id="module-02--detail--étape-7--révoquer-le-client-et-prouver-le-refus">Étape 7 : Révoquer le client et prouver le refus</h4>
 <pre><code class="language-bash">openssl ca -config intermediate/ca.cnf -revoke client/client.crt -batch
 openssl ca -config intermediate/ca.cnf -gencrl -out intermediate/intermediate.crl
 openssl crl -in intermediate/intermediate.crl -noout -text | head -20
@@ -766,7 +837,7 @@ openssl verify -crl_check -CRLfile intermediate/intermediate.crl \
   -CAfile root/root.crt -untrusted intermediate/intermediate.crt client/client.crt || true
 </code></pre>
 <p>Attendu : <code>Revoking Certificate 1000.</code>, puis <code>error 23 at 0 depth lookup: certificate revoked</code> et <code>verification failed</code>. Pour le test mTLS avec CRL, arrêtez <code>s_server</code> et relancez-le avec <code>-CRL intermediate/intermediate.crl -crl_check</code> avant de relancer <code>s_client</code> : le serveur doit journaliser <code>verify error:num=23:certificate revoked</code> et fermer la connexion. Selon votre version d'OpenSSL, l'option de <code>s_server</code>/<code>s_client</code> peut s'appeler <code>-CRL</code> ; vérifiez avec <code>openssl s_server -help | grep -i crl</code>.</p>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-02--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] La racine a <code>CA:TRUE</code>, <code>pathlen:1</code>, <code>keyCertSign</code> et <code>cRLSign</code>.</li>
 <li>[ ] L'intermédiaire a <code>pathlen:0</code> et est vérifiée par la racine.</li>
@@ -777,7 +848,7 @@ openssl verify -crl_check -CRLfile intermediate/intermediate.crl \
 <li>[ ] La révocation produit une CRL et la vérification CRL échoue pour le certificat révoqué.</li>
 <li>[ ] Les clés privées sont en <code>chmod 600</code> et aucune n'est publiée.</li>
 </ul>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-02--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash">cd ~
 rm -rf ~/lab-identites-pki/tp1
 </code></pre>
@@ -786,7 +857,7 @@ rm -rf ~/lab-identites-pki/tp1
 En production, les clés de CA (racine et intermédiaires) ne doivent jamais être présentes sur un poste développeur ni dans un dépôt Git. Utilisez un HSM ou un service d'émission, séparez les CA par environnement et par usage, automatisez le renouvellement, testez la révocation au moins une fois par an, et surveillez l'expiration avec des alertes à J-30, J-14 et J-3. Un certificat interne expiré peut arrêter une passerelle d'ordres : traitez les certificats comme des composants de production supervisés.</p>
 <p><strong>À savoir expliquer</strong> : pourquoi il faut vérifier toute la chaîne (racine, intermédiaire, feuille) et pas seulement la signature de la feuille ; pourquoi un certificat valide mais sans SAN, avec un mauvais EKU ou expiré est refusé ; pourquoi mTLS ne remplace pas une autorisation applicative ; et pourquoi une CRL n'est utile que si le client la télécharge, la vérifie et la considère fraîche. La réponse attendue relie chaque contrôle à un échec concret : chaîne incomplète, erreur de nom, usage détourné, usurpation de service, révocation ignorée.</p>
 </blockquote>
-<h2 id="28-quiz">2.8 Quiz</h2>
+<h3 id="module-02--detail--28-quiz">2.8 Quiz</h3>
 <ol>
 <li>Pourquoi une racine de CA ne doit-elle jamais signer directement des certificats feuilles ?</li>
 <li>Un client reçoit <code>unable to get local issuer certificate</code>. Quelles sont les causes probables et comment diagnostiquer ?</li>
@@ -794,21 +865,26 @@ En production, les clés de CA (racine et intermédiaires) ne doivent jamais êt
 <li>En TLS 1.3, le certificat client est-il visible sur le réseau ? Pourquoi ?</li>
 <li>Pourquoi la révocation par CRL est-elle souvent insuffisante en pratique, et comment la combiner avec les certificats courts ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce que la clé de la racine doit être protégée au maximum et rarement utilisée. Signer directement avec elle rend sa compromission catastrophique (toute la PKI est à refaire), empêche la rotation par environnement et mélange les usages. L'intermédiaire isole l'émission, peut être révoqué et limité par EKU/name constraints. La racine ne signe que les intermédiaires, idéalement hors ligne.
-
-2. Causes : le serveur n'envoie pas l'intermédiaire ; le client ne possède pas la racine ou possède l'ancienne ; la chaîne est dans le mauvais ordre ; le client ne fait pas confiance au magasin système ; un proxy intercepte. Diagnostic : `openssl s_client -showcerts` pour voir les certificats envoyés, `openssl verify -CAfile root -untrusted intermediate chain` hors ligne, vérification de l'émetteur du certificat avec `openssl x509 -noout -issuer`, et contrôle du truststore du client (Go, Java, curl utilisent des magasins différents).
-
-3. Le SAN liste les noms/IP couverts par le certificat ; l'EKU restreint l'usage (serveur, client, signature). Mal configuré : un certificat serveur avec seulement le CN et sans SAN est rejeté par les clients modernes ; un certificat client avec `serverAuth` uniquement ne sera pas accepté pour mTLS ; un certificat feuille avec `CA:TRUE` peut être utilisé pour signer.
-
-4. Non, en TLS 1.3 le certificat client est envoyé après le `ServerHello`, dans une partie chiffrée du handshake. Seule la demande de certificat (`CertificateRequest`) et les métadonnées de handshake non chiffrées sont visibles ; le certificat et la signature `CertificateVerify` sont protégés. En TLS 1.2, le certificat client était envoyé avant `ChangeCipherSpec` et restait souvent visible.
-
-5. La CRL peut être volumineuse, peu fraîche, non téléchargée ou ignorée par les clients ; l'OCSP ajoute latence et points de défaillance et révèle l'usage. Les certificats courts réduisent la fenêtre d'exploitation à la durée de vie sans dépendre d'un service de révocation, mais il faut une automatisation fiable et une révocation immédiate en cas de compromission (suppression de l'entrée dans Vault/SPIRE, CRL/OCSP, blocage applicatif). Combinez les deux et testez le chemin de révocation.
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations des identités et du contrôle d&#x27;accès</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Gestion des secrets avec Vault →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que la clé de la racine doit être protégée au maximum et rarement utilisée. Signer directement avec elle rend sa compromission catastrophique (toute la PKI est à refaire), empêche la rotation par environnement et mélange les usages. L'intermédiaire isole l'émission, peut être révoqué et limité par EKU/name constraints. La racine ne signe que les intermédiaires, idéalement hors ligne.</p>
+</li>
+<li>
+<p>Causes : le serveur n'envoie pas l'intermédiaire ; le client ne possède pas la racine ou possède l'ancienne ; la chaîne est dans le mauvais ordre ; le client ne fait pas confiance au magasin système ; un proxy intercepte. Diagnostic : <code>openssl s_client -showcerts</code> pour voir les certificats envoyés, <code>openssl verify -CAfile root -untrusted intermediate chain</code> hors ligne, vérification de l'émetteur du certificat avec <code>openssl x509 -noout -issuer</code>, et contrôle du truststore du client (Go, Java, curl utilisent des magasins différents).</p>
+</li>
+<li>
+<p>Le SAN liste les noms/IP couverts par le certificat ; l'EKU restreint l'usage (serveur, client, signature). Mal configuré : un certificat serveur avec seulement le CN et sans SAN est rejeté par les clients modernes ; un certificat client avec <code>serverAuth</code> uniquement ne sera pas accepté pour mTLS ; un certificat feuille avec <code>CA:TRUE</code> peut être utilisé pour signer.</p>
+</li>
+<li>
+<p>Non, en TLS 1.3 le certificat client est envoyé après le <code>ServerHello</code>, dans une partie chiffrée du handshake. Seule la demande de certificat (<code>CertificateRequest</code>) et les métadonnées de handshake non chiffrées sont visibles ; le certificat et la signature <code>CertificateVerify</code> sont protégés. En TLS 1.2, le certificat client était envoyé avant <code>ChangeCipherSpec</code> et restait souvent visible.</p>
+</li>
+<li>
+<p>La CRL peut être volumineuse, peu fraîche, non téléchargée ou ignorée par les clients ; l'OCSP ajoute latence et points de défaillance et révèle l'usage. Les certificats courts réduisent la fenêtre d'exploitation à la durée de vie sans dépendre d'un service de révocation, mais il faut une automatisation fiable et une révocation immédiate en cas de compromission (suppression de l'entrée dans Vault/SPIRE, CRL/OCSP, blocage applicatif). Combinez les deux et testez le chemin de révocation.</p>
+</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 : Fondations des identités et du contrôle d&#x27;accès</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 : Gestion des secrets avec Vault →</a></nav>
   </main>
   <p class="print-hint"><strong>Identités, secrets & PKI &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

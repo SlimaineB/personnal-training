@@ -1,5 +1,116 @@
 # Module 4 : Order entry, gateways et contrôles de risque
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir** : Un ordre est un contrat identifié : `ClOrdID` stable, persistance avant envoi, état local explicite, timeout égale état inconnu et non échec. Les contrôles pré-trade s'appliquent avant l'envoi, dans un ordre déterministe, sur la position projetée, et refusent en cas de doute. Le kill switch et le risque sont des actifs de sécurité indépendants du chemin de décision ; la réconciliation et les preuves sont permanentes, pas des rattrapages.
+
+## 3. La construction mentale
+
+![Order entry et contrôles de risque](assets/diagrams/order-entry-risk.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 La passerelle idempotente et le cycle de vie de l'ordre**
+- **4.2 Le catalogue des contrôles pré-trade**
+- **4.3 Throttles, fat finger et bandes de prix**
+- **4.4 Crédit, kill switch, sécurité et réconciliation**
+- **Pièges fréquents de l'order entry**
+
+## 4. Le mécanisme réel
+
+### 4.1 La passerelle idempotente et le cycle de vie de l'ordre
+
+Une **passerelle d'ordres** (order entry gateway) traduit une intention interne en message pour la venue (FIX, OUCH, API propriétaire), gère la session, les séquences, les accusés et les rejets, puis suit l'état de l'ordre. Son exigence première est l'**idempotence** : rejouer la même requête ne doit pas créer un second effet. Pour cela, chaque intention reçoit un **`ClOrdID`** (Client Order ID, identifiant client unique et stable) persisté avant l'envoi, puis corrélé à l'**`OrderID`** attribué par la venue et à l'**`ExecID`** propre à chaque exécution. Un accusé **inconnu** (timeout, coupure réseau) ne signifie pas que l'ordre a échoué : il signifie que l'état est inconnu. On interroge la venue ou on réconcilie, on ne réémet jamais avec un nouvel identifiant.
+
+La machine d'état locale doit être explicite : reçu, rejeté pré-trade, envoi en cours, envoyé, accepté, partiellement exécuté, annulation en cours, remplacement en cours, terminé, inconnu ou orphelin. Chaque transition porte une **preuve** : identifiant, horodatage, payload ou hash, compteur de séquence, motif de rejet. Deux règles d'or : le passage à « envoyé » ne se fait qu'après **persistance** de l'intention dans un journal durable (WAL, Write-Ahead Log, ou outbox), et le passage à « accepté » ne se fait que sur un accusé de la venue, jamais sur une supposition. Un crash entre l'envoi et l'écriture disque est exactement le scénario qui rend un ordre introuvable ; c'est pourquoi on écrit avant d'envoyer, pas après.
+
+```text
+intention (ClOrdID=ABC)
+  -> contrôles pré-trade (position projetée, notionnel, débit, prix, kill switch)
+  -> WAL / outbox : PENDING
+  -> envoi à la venue
+       succès  -> ACK (OrderID) -> ACCEPTED -> PARTIAL / FILLED / CANCELLED
+       timeout -> état INCONNU : ne pas réémettre, interroger, réconcilier
+       rejet   -> motif tracé, compteurs et position inchangés
+```
+
+Les **identifiants** sont la colonne vertébrale de tout cela. Le `ClOrdID` doit être unique par session ou par jour selon la règle de la venue, généré de façon résistante aux collisions après redémarrage (préfixe d'instance, partie persistée, suffixe aléatoire éventuel), jamais recyclé pour une autre intention. Les identifiants secondaires (`SecondaryClOrdID`, `ClOrdLinkID`) regroupent des ordres pour annuler un ensemble ou gérer une stratégie. Les identifiants internes (stratégie, compte, trader, algorithme, version de décision) rattachent l'ordre à une décision et à une preuve d'audit, sans y mettre de données personnelles inutiles. Les pièges d'idempotence classiques sont un cache en mémoire perdu au redémarrage, une clé fondée sur un compteur qui repart à zéro, un retry qui génère un nouveau `ClOrdID`, ou une exécution partielle rejouée qui double la quantité. L'idempotence se construit à plusieurs niveaux : clé stable, journal durable, cache persistant, déduplication à la réception (`PossDupFlag`, même `ExecID`), et mise à jour de position transactionnelle avec l'enregistrement de l'exécution.
+
+### 4.2 Le catalogue des contrôles pré-trade
+
+Les **contrôles pré-trade** sont la dernière barrière avant qu'une intention ne devienne un ordre réel. Ils doivent être **déterministes**, **ordonnés**, **journalisés**, **testés** et **fail-closed** : si la donnée nécessaire est absente, périmée ou incohérente, on rejette ou on met en attente, on n'accepte jamais par défaut. La notion centrale est la **position projetée** : position courante plus ordres ouverts plus nouvel ordre. Contrôler la seule position courante ignore les ordres en vol et laisse passer une exposition réelle. Le **notionnel** (prix multiplié par quantité, converti dans la devise de référence) et l'**exposition** nette ou brute complètent la vue portefeuille.
+
+| Contrôle | Donnée nécessaire | Défaillance typique | Preuve conservée |
+| --- | --- | --- | --- |
+| Quantité max / lot | Paramètres instrument, limites | Lot non vérifié | Valeur, seuil, décision |
+| Notionnel max | Prix, quantité, devise, taux | Devise ou unité erronée | Notionnel calculé, devise |
+| Position projetée | Position + ordres ouverts + fills | Fill non appliqué | Position avant/après, formule |
+| Exposition nette/brute | Positions, prix, corrélations | Prix périmé, produit oublié | Snapshot de risque versionné |
+| Prix aberrant | Référence bid/ask, dernier, VWAP | Référence absente ou périmée | Écart en % ou en ticks |
+| Tick / lot | Référentiel instrument | Version de référentiel périmée | Version et valeurs |
+| Débit | Compteurs par fenêtre | Horloge, rafale, retry | Compteur, limite, action |
+| Session / instrument | Calendrier, statut de session | Halt non reçu | Statut, horodatage |
+| Instrument autorisé | Liste blanche versionnée | Liste non mise à jour | Version de la liste |
+| Crédit / marge | Buying power, exposition | Valorisation retardée | Solde, exposition, règle |
+| Kill switch | État global du dispositif | État non partagé entre nœuds | État, source, horodatage |
+
+La chaîne doit avoir un **ordre documenté** : validation syntaxique, tick et lot, instrument et session, quantité, prix, notionnel, position projetée, débit, crédit, kill switch. Cet ordre influence les motifs de rejet et la charge ; il doit être testé et versionné. Les limites et seuils se déploient comme du code, avec revue, approbation et traçabilité ; toute exception est tracée et expire. Un contrôle qui échoue renvoie un motif clair et laisse l'état inchangé, jamais « on envoie pour voir ».
+
+### 4.3 Throttles, fat finger et bandes de prix
+
+Les **throttles** limitent le débit à plusieurs granularités : global, par session, par compte, par symbole, par type de message. Un **token bucket** (seau à jetons) ou une **fenêtre glissante** lisse les rafales tout en autorisant une capacité de burst. Le throttle s'applique avant l'envoi réseau, avec une file bornée et une politique explicite quand elle est pleine : rejet immédiat, attente avec timeout, ou priorisation. Attention aux interactions : un throttle par processus ne protège pas la venue si plusieurs instances partagent la même session ; un throttle trop serré empêche parfois de réduire une position risquée. Distinguez les messages **critiques** (annulation, kill switch) et **best-effort** (nouveaux ordres) : réservez une voie ou un quota aux annulations. Un throttle invisible est un risque caché ; mesurez rejets et temps d'attente.
+
+Le **fat finger** est une erreur de saisie ou de paramétrage : quantité en trop, prix décalé d'une décimale, mauvaise devise, mauvais instrument, mauvais côté. Les contrôles efficaces se cumulent : écart au **prix de référence** (best bid/ask, dernier trade, VWAP, moyenne), au-delà d'un seuil en ticks ou en pourcentage ; **notionnel** et taille relative à la liquidité ou au volume de la journée ; **cohérence côté-prix** (un achat très au-dessus du marché, une vente très en dessous) ; **double validation** (four-eyes) au-delà d'un seuil ; **kill switch automatique** si le taux de rejets, la volatilité ou les pertes dépassent un seuil. Un contrôle trop laxiste laisse passer une perte massive ; trop strict, il rejette des ordres légitimes. Calibrez par instrument et par régime de marché, testez sur des scénarios historiques et tracez toute dérogation. Les règles de la venue : tick size (pas de cotation), lot size (quantité minimale), **bandes de prix** dynamiques, **post-only** qui rejette s'il croise, IOC/FOK, stop, doivent être vérifiées avant l'envoi : une mauvaise gestion des arrondis ou d'un rejet post-only en boucle transforme une stratégie en générateur de messages.
+
+### 4.4 Crédit, kill switch, sécurité et réconciliation
+
+Le **contrôle de crédit** pré-trade vérifie que l'ordre peut être exécuté sans dépasser les limites du compte : pouvoir d'achat, marge intraday, exposition nette et brute, concentration, limites de perte. Il utilise la position projetée et, pour les dérivés, le notionnel, la marge requise, les sensibilités (delta, gamma, vega) et des scénarios de stress. Les pièges sont la valorisation retardée (un prix périmé sous-estime le risque), les positions non rapprochées, les devises multiples et les limites partagées entre stratégies. Le calcul doit rester cohérent avec le moteur de risque officiel ; conservez un snapshot des entrées (prix, position, limites) pour chaque décision.
+
+Le **kill switch** est un arrêt d'urgence des nouveaux ordres. Il doit être **indépendant** du composant de trading : chemin, processus, autorisation et stockage distincts, testé régulièrement, avec un état visible et partagé entre nœuds. Il laisse passer les annulations, les interrogations de statut et la réconciliation. Un kill switch qui vit dans le même processus que la stratégie peut être désactivé par la même panne ou la même compromission. La **sécurité de la passerelle** suit la même logique : moindre privilège (une stratégie n'envoie que sur ses instruments et comptes), authentification forte des opérateurs, séparation des rôles, revue à quatre yeux pour les limites sensibles, secrets dans un coffre et jamais dans le code ou les logs, messages protégés en intégrité et confidentialité, mode dégradé sûr si le risque devient indisponible (refuser les nouveaux ordres plutôt que continuer sans contrôle).
+
+La **réconciliation** compare en permanence les journaux locaux, les accusés et exécutions de la venue, les positions et soldes, et les enregistrements de compensation. Elle tourne au démarrage, après chaque reconnexion et à cadence régulière. Les écarts sont classés et traités : quantité, prix, statut, frais, horodatage, identifiant ; chacun a un statut (ouvert, expliqué, corrigé, accepté avec justification), un propriétaire, une échéance et une preuve. Une correction de position financière est validée par un humain autorisé et tracée. La **conformité** impose de conserver ordres, amendements, annulations, rejets, contrôles et changements de configuration dans des journaux horodatés, attribuables et protégés contre l'altération.
+
+### Pièges fréquents de l'order entry
+
+- **Réémettre un ordre en timeout avec un nouveau `ClOrdID`** : doublon et position fantôme garantis.
+- **Mettre à jour la position avant l'accusé** ou traiter un accusé local comme une acceptation de la venue.
+- **Vérifier le risque sur la position courante** en oubliant les ordres ouverts et les fills non rapprochés.
+- **Laisser un contrôle passer quand sa donnée est absente** : c'est une faille, pas une optimisation.
+- **Placer le kill switch dans le processus fautif** ou derrière une seule identité compromise.
+- **Corriger un écart de position sans trace** ou effacer les journaux pour « repartir propre ».
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décrire le cycle d'un ordre et les messages d'envoi, d'amendement et d'annulation.
+- Concevoir une passerelle idempotente, avec des identifiants stables et une réconciliation.
+- Implémenter des contrôles pré-trade : quantité, notionnel, position, débit, prix et kill switch.
+- Réaliser le TP 4 : appliquer une chaîne de contrôles et expliquer chaque rejet.
+
+**Mise en pratique guidée**
+
+- **4.2 TP 4 : Chaîne de contrôles pré-trade** — appliquer des limites de quantité, notionnel, position et débit, puis mettre à jour la position des ordres acceptés.
+  - Étapes : Complément : idempotence de bout en bout et reprise après accusé perdu
+
+## 6. La vérification
+
+1. Pourquoi une passerelle doit-elle être idempotente ?
+2. Quels contrôles pré-trade sont indispensables avant un envoi ?
+3. Comment un kill switch doit-il être testé ?
+4. Que compare une réconciliation ?
+5. Pourquoi un ordre marché sans protection est-il dangereux ?
+
+> **À retenir**
+> Une passerelle d'ordres est un **système de contrôle et de trace**, pas un simple traducteur de messages. Idempotence, contrôles pré-trade, kill switch testé et réconciliation sont des exigences de sécurité et de conformité.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décrire le cycle d'un ordre et les messages d'envoi, d'amendement et d'annulation.
@@ -312,3 +423,4 @@ Le TP 4 doit être déterministe : pour un même état initial et les mêmes ord
 
 > **À retenir**
 > Une passerelle d'ordres est un **système de contrôle et de trace**, pas un simple traducteur de messages. Idempotence, contrôles pré-trade, kill switch testé et réconciliation sont des exigences de sécurité et de conformité.
+<!-- DETAIL:FIN -->

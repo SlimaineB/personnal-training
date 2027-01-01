@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : Stockage et traitement des ticks | Trading &amp; Market Data Infrastructure</title>
-<meta name="description" content="Module 5 : Stockage et traitement des ticks (Trading &amp; Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 4, pandas/Parquet · TP associé…">
+<meta name="description" content="Module 5 : Stockage et traitement des ticks (Trading &amp; Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : Stockage et traitement des ticks | Trading &amp; Market Data Infrastructure">
-<meta property="og:description" content="Module 5 : Stockage et traitement des ticks (Trading &amp; Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 4, pandas/Parquet · TP associé…">
+<meta property="og:description" content="Module 5 : Stockage et traitement des ticks (Trading &amp; Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : Stockage et traitement des ticks | Trading &amp; Market Data Infrastructure">
-<meta name="twitter:description" content="Module 5 : Stockage et traitement des ticks (Trading &amp; Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 4, pandas/Parquet · TP associé…">
+<meta name="twitter:description" content="Module 5 : Stockage et traitement des ticks (Trading &amp; Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Stockage et traitement des ticks", "description": "Module 5 : Stockage et traitement des ticks (Trading & Market Data Infrastructure) : Durée : 4 h 30 · Prérequis : modules 1 à 4, pandas/Parquet · TP associé…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Stockage et traitement des ticks", "description": "Module 5 : Stockage et traitement des ticks (Trading & Market Data Infrastructure) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Trading & Market Data Infrastructure", "url": "https://slimaineb.github.io/personnal-training/trading-market-data/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Trading & Market Data Infrastructure", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : Stockage et traitement des ticks", "item": "https://slimaineb.github.io/personnal-training/trading-market-data/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Trading &amp; Market Data Infrastructure <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,169 +46,279 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Panorama du trading et de l&#x27;infrastructure</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-modele-de-capacite">1.1 Modèle de capacité</a></li>
-<li><a href="module-01.html#12-tp-1-modele-de-flux-et-budget">1.2 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="module-01.html#13-quiz">1.3 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : FIX, FIXT, SBE, ITCH et OUCH</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-securite-et-controle-des-messages">2.1 Sécurité et contrôle des messages</a></li>
-<li><a href="module-02.html#22-tp-2-construire-et-parser-un-message-fix">2.2 TP 2 : Construire et parser un message FIX</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Market data, multicast et carnets d&#x27;ordres</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-sequences-gaps-et-recuperation">3.1 Séquences, gaps et récupération</a></li>
-<li><a href="module-03.html#32-tp-3-reconstruire-un-carnet">3.2 TP 3 : Reconstruire un carnet</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Order entry, gateways et contrôles de risque</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-cycle-de-vie-idempotence-et-reconciliation">4.1 Cycle de vie, idempotence et réconciliation</a></li>
-<li><a href="module-04.html#42-tp-4-chaine-de-controles-pre-trade">4.2 TP 4 : Chaîne de contrôles pré-trade</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : Stockage et traitement des ticks</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-schema-qualite-et-rejeu">5.1 Schéma, qualité et rejeu</a></li>
-<li><a href="#52-tp-5-ecrire-relire-et-agreger-des-ticks">5.2 TP 5 : Écrire, relire et agréger des ticks</a></li>
-<li><a href="#53-quiz">5.3 Quiz</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Temps et latence de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-definir-les-metriques-et-les-slo">6.1 Définir les métriques et les SLO</a></li>
-<li><a href="module-06.html#62-tp-6-latence-tick-to-trade">6.2 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Déploiement et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-changement-verifications-et-rollback">7.1 Changement, vérifications et rollback</a></li>
-<li><a href="module-07.html#72-atelier-valider-un-plan-de-deploiement">7.2 Atelier : Valider un plan de déploiement</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Résilience, incident et conformité</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-reconciliation-preuves-et-incident">8.1 Réconciliation, preuves et incident</a></li>
-<li><a href="module-08.html#82-atelier-qualifier-un-incident">8.2 Atelier : Qualifier un incident</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité des systèmes de trading</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-detection-reponse-et-preuves">9.1 Détection, réponse et preuves</a></li>
-<li><a href="module-09.html#92-atelier-auditer-une-configuration">9.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-rejeu-preuves-et-runbook">10.1 Rejeu, preuves et runbook</a></li>
-<li><a href="module-10.html#102-atelier-valider-les-preuves-finales">10.2 Atelier : Valider les preuves finales</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Trading &amp; Market Data Infrastructure</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
-<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé : Partie 1 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé : Partie 2 (30 points)</a></li>
-<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé : Partie 3 (40 points)</a></li>
-<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
-<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-de-conception-dune-plateforme">B.1 Checklist de conception d&#x27;une plateforme</a></li>
-<li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
-<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
-<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
-<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#standards-et-documentation">Standards et documentation</a></li>
-<li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
-<li><a href="annexe-c.html#outils">Outils</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire messages et commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-champs-fix-frequents">D.1 Champs FIX fréquents</a></li>
-<li><a href="annexe-d.html#d2-squelette-de-message-fix">D.2 Squelette de message FIX</a></li>
-<li><a href="annexe-d.html#d3-commandes-dexploitation">D.3 Commandes d&#x27;exploitation</a></li>
-<li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
-<li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
-<li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
-<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
-<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
-<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
-<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
-<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-modele-de-flux-et-budget">E.1 TP 1 : Modèle de flux et budget</a></li>
-<li><a href="annexe-e.html#e2-tp-2-message-fix">E.2 TP 2 : Message FIX</a></li>
-<li><a href="annexe-e.html#e3-tp-3-carnet">E.3 TP 3 : Carnet</a></li>
-<li><a href="annexe-e.html#e4-tp-4-controles-pre-trade">E.4 TP 4 : Contrôles pré-trade</a></li>
-<li><a href="annexe-e.html#e5-tp-5-ticks-parquet">E.5 TP 5 : Ticks Parquet</a></li>
-<li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 : Latence tick-to-trade</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires : corrigés détaillés</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : trading-market-data</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Stockage et traitement des ticks</span></p>
-<h1 id="module-5-stockage-et-traitement-des-ticks">Module 5 : Stockage et traitement des ticks</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-schema-qualite-et-rejeu">5.1 Schéma, qualité et rejeu</a></li>
-<li><a href="#52-tp-5-ecrire-relire-et-agreger-des-ticks">5.2 TP 5 : Écrire, relire et agréger des ticks</a></li>
-<li><a href="#53-quiz">5.3 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Stockage et traitement des ticks</span></p>
+    <h1>Module 5 : Stockage et traitement des ticks</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Un tick est un contrat versionné : identifiant d'événement, unités entières, horodatages explicités et séquence. Parquet est colonnaire et immutable ; le partitionnement accélère mais fragmente, donc compactez et dimensionnez la rétention. Kafka garantit ce que sa configuration et le sink permettent : raisonnez de bout en bout et dédupliquez par identifiant stable. Un VWAP reproductible exige une définition écrite (événements, fenêtre, timestamp, corrections), et un rejeu n'est déterministe que si toutes les entrées et versions sont figées et isolées.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/ticks-parquet-kafka.svg" alt="Ticks, Parquet et Kafka" loading="lazy"><figcaption>Ticks, Parquet et Kafka</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Le tick comme contrat de données</strong></li>
+<li><strong>5.2 Parquet, partitionnement et coût de stockage</strong></li>
+<li><strong>5.3 Kafka, garanties de livraison et déduplication</strong></li>
+<li><strong>5.4 Qualité, quarantaine et VWAP reproductible</strong></li>
+<li><strong>5.5 Rejeu déterministe, lineage et gouvernance</strong></li>
+<li><strong>Pièges fréquents du stockage de ticks</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-05--51-le-tick-comme-contrat-de-données">5.1 Le tick comme contrat de données</h3>
+<p>Un <strong>tick</strong> n'est pas une ligne de fichier, c'est un événement de marché daté et attribué. Sa définition minimale comporte la venue, l'instrument, le type d'événement, l'horodatage de la venue, l'horodatage de réception, la séquence, le prix, la quantité, le côté, un identifiant d'événement et la version du schéma. Tant qu'un de ces champs manque, on ne peut ni dédupliquer, ni ordonner, ni rejouer proprement. Le <strong>schéma versionné</strong> est le contrat qui rend ces champs explicites : il fixe les types, les unités, les champs obligatoires et la sémantique de chaque colonne. Un changement de schéma non documenté casse le rejeu des mois plus tard, quand le producteur a évolué et que plus personne ne se souvient de l'unité d'un prix.</p>
+<p>Trois colonnes concentrent la plupart des erreurs de conception. D'abord les <strong>horodatages</strong> : il faut distinguer <code>exchange_ts</code> (temps événementiel décidé par la venue), <code>receive_ts</code> (temps d'arrivée dans notre collecteur) et <code>process_ts</code> (temps de traitement applicatif). Mélanger ces temps dans un même agrégat produit des chiffres qui ne décrivent ni le marché ni le système. Ensuite les <strong>prix</strong> : stockez-les en entier dans l'unité minimale (ticks ou centimes) avec le <code>tick_size</code> de référence, ou en décimal sérialisé. Un flottant binaire rend les égalités et les sommes inexactes, ce qui est inacceptable pour un moteur de prix ou une réconciliation. Enfin les <strong>quantités</strong> : précisez l'unité (actions, lots, contrats, notionnel) et refusez les valeurs nulles ou négatives selon le type d'événement.</p>
+<p>Un schéma réel ajoute des champs de service : <code>event_id</code> stable pour la déduplication, <code>source</code> pour arbitrer plusieurs alimentations, <code>instrument_id</code> indépendant du ticker, <code>order_id</code> pour les événements MBO, <code>trade_id</code> pour les exécutions, <code>currency</code> pour le multi-devises et éventuellement un <code>payload_hash</code> pour prouver l'intégrité du message brut. Chaque champ a un propriétaire et une règle de compatibilité. Une évolution additive (nouveau champ optionnel avec valeur par défaut) reste lisible ; un changement de sémantique (par exemple passer du centime au tick) exige une nouvelle version majeure et une migration explicite. Un tick sans <code>schema_version</code> est une dette de reproductibilité : on ne saura pas dire avec quelle grammaire il a été écrit.</p>
+<h3 id="module-05--52-parquet-partitionnement-et-coût-de-stockage">5.2 Parquet, partitionnement et coût de stockage</h3>
+<p><strong>Parquet</strong> est un format colonnaire compressé : un fichier est découpé en <strong>row groups</strong> (blocs de lignes), puis en <strong>column chunks</strong> (données d'une colonne dans un row group), eux-mêmes organisés en <strong>pages</strong> encodées et compressées. Un <strong>footer</strong> en fin de fichier porte le schéma et les métadonnées (min/max, nombre de valeurs, encodages). Cette structure explique trois propriétés utiles en trading : la <strong>projection de colonnes</strong> (ne lire que le prix et la quantité évite de décoder le reste), le <strong>predicate pushdown</strong> (les min/max par row group permettent d'ignorer des blocs entiers sur un filtre de date ou d'instrument) et une bonne compression sur des colonnes à faible cardinalité comme le symbole, la venue ou le type d'événement.</p>
+<p>Parquet a aussi des limites qui surprennent. Un fichier est <strong>immutable</strong> : on ne le met pas à jour en place. Corriger un tick impose d'écrire un nouveau fichier ou de passer par une table transactionnelle (Delta, Iceberg, Hudi) qui gère snapshots, mises à jour et évolution de schéma, au prix de la compaction. Parquet ne garantit pas l'ordre de lecture : si l'ordre temporel est critique, triez explicitement à l'écriture ou lors de la lecture. Les statistiques min/max servent peu sur des chaînes à forte cardinalité comme les identifiants ; un tri ou un partitionnement adapté est souvent plus efficace qu'un index secondaire.</p>
+<p>Le <strong>partitionnement</strong> découpe les données en répertoires, typiquement <code>date=AAAA-MM-JJ/venue=.../</code>. Il accélère les requêtes par élagage de partitions et simplifie la rétention (supprimer une journée revient à supprimer un répertoire). Mais chaque combinaison crée des fichiers : un partitionnement par symbole sur des milliers d'instruments produit des milliers de petits fichiers, ralentit les lectures globales et coûte cher en métadonnées. Les schémas courants sont par date (simple, adapté à la rétention), par date et venue (comparaison et isolement d'incident), par date et symbole (instruments très liquides uniquement) ou par hash (parallélisme, au prix de la localité par instrument). La règle pratique est de viser des fichiers de taille significative (souvent quelques centaines de mégaoctets) et de planifier une <strong>compaction</strong> régulière.</p>
+<p>Le coût total mêle volume brut, compression, réplication, index, snapshots et lectures. On le réduit par <code>zstd</code>, le partitionnement, la déduplication, la compaction et le <strong>tiering</strong> (données chaudes sur stockage rapide, archives froides pour la conformité). Chaque niveau a un coût de restauration et une latence de lecture. La <strong>rétention</strong> se définit par type de donnée et par obligation légale, et sa suppression doit être prouvable ; ne supprimez une partition que si les agrégats dérivés et les preuves d'audit restent reconstructibles.</p>
+<h3 id="module-05--53-kafka-garanties-de-livraison-et-déduplication">5.3 Kafka, garanties de livraison et déduplication</h3>
+<p><strong>Kafka</strong> est un journal distribué partitionné et répliqué. Un <strong>topic</strong> est découpé en <strong>partitions</strong> ; chaque partition est un journal ordonné et immuable identifié par un <strong>offset</strong> croissant. Les producteurs écrivent à la fin, les consommateurs lisent à leur rythme et committent leur position. La <strong>clé de message</strong> choisit la partition : utiliser <code>instrument_id</code> garantit l'ordre par instrument mais peut créer des partitions chaudes ; utiliser <code>event_id</code> répartit la charge mais détruit l'ordre par instrument, qu'il faut alors reconstruire côté consommateur.</p>
+<p>Les garanties dépendent entièrement de la configuration. Côté durabilité, <code>replication.factor &gt;= 3</code>, <code>min.insync.replicas &gt;= 2</code> et <code>acks=all</code> évitent de perdre un message pourtant acquitté, ce que <code>acks=1</code> ne garantit pas. <code>enable.idempotence=true</code> supprime les doublons liés aux retries du producteur, mais ne rend pas un sink externe exactly-once. Côté consommation, committer l'offset <strong>avant</strong> de traiter peut perdre des messages en cas de crash ; committer <strong>après</strong> peut en dupliquer. Il faut donc choisir explicitement sa sémantique et rendre le traitement idempotent. Les <strong>transactions</strong> Kafka avec <code>isolation.level=read_committed</code> donnent un exactly-once à l'intérieur de Kafka, à condition que les offsets soient commités dans la transaction et que le sink soit transactionnel ou idempotent.</p>
+<table>
+<thead>
+<tr>
+<th>Garantie</th>
+<th>Comportement en cas de panne</th>
+<th>Risque</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At-most-once</td>
+<td>Commit avant traitement</td>
+<td>Perte silencieuse</td>
+<td>Métriques, données tolérantes</td>
+</tr>
+<tr>
+<td>At-least-once</td>
+<td>Traitement puis commit</td>
+<td>Doublons</td>
+<td>Ticks et exécutions avec déduplication</td>
+</tr>
+<tr>
+<td>Exactly-once Kafka</td>
+<td>Transactions + offsets</td>
+<td>Complexité, limites de sink</td>
+<td>Pipeline Kafka vers Kafka</td>
+</tr>
+<tr>
+<td>Exactly-once effectif</td>
+<td>Déduplication par clé stable</td>
+<td>Stockage d'état et identifiant unique</td>
+<td>Positions, soldes, ticks critiques</td>
+</tr>
+</tbody>
+</table>
+<p>Pour les ticks, l'approche pragmatique consiste à combiner producteur idempotent, consommation at-least-once et <strong>déduplication</strong> par <code>event_id</code> à l'écriture (clé primaire ou upsert), puis à contrôler les compteurs (messages lus, acceptés, rejetés, doublons). Un consommateur qui traite avant de committer mais écrit dans un stockage non idempotent crée des doublons à chaque redémarrage. Pour les ordres et les positions, l'idempotence doit être forte et persistante : un fill dupliqué fausse la position et le PnL. Les topics de type <strong>compacté</strong> (<code>cleanup.policy=compact</code>) conservent la dernière valeur par clé et conviennent aux états, pas aux flux d'événements complets.</p>
+<h3 id="module-05--54-qualité-quarantaine-et-vwap-reproductible">5.4 Qualité, quarantaine et VWAP reproductible</h3>
+<p>La <strong>qualité des données</strong> se contrôle sur six dimensions : <strong>complétude</strong> (champs obligatoires présents, journées sans trou), <strong>validité</strong> (types, plages, énumérations), <strong>unicité</strong> (pas deux fois le même <code>event_id</code>), <strong>fraîcheur</strong> (âge du dernier événement), <strong>cohérence</strong> (spread non croisé, séquence continue, quantité compatible avec le type) et <strong>exactitude</strong> (concordance avec une source de référence ou un échantillon). Chaque règle reçoit un identifiant, une expression exécutable, une sévérité (<code>warn</code>, <code>reject</code>, <code>quarantine</code>) et une action documentée. Les violations ne sont jamais supprimées en silence : elles partent en <strong>quarantaine</strong> avec le message brut, la règle déclenchée et le contexte (topic, partition, offset, horodatage). Un volume de quarantaine qui dérive est un signal d'incident, pas un détail.</p>
+<p>L'<strong>agrégat</strong> le plus courant est le <strong>VWAP</strong> (Volume-Weighted Average Price, prix moyen pondéré par les volumes), défini par <code>Σ(prix × quantité) / Σ(quantité)</code>. Sa formule est simple, mais sa définition ne l'est pas : inclut-on les trades exécutés seulement ou aussi les quotes ? Quelle fenêtre (session, horaire, glissante) ? Comment traiter les enchères, les blocs, les corrections et les trades tardifs ? Un VWAP calculé sur des quotes mesure un prix affiché, pas un prix exécutable, et ne doit pas être comparé à un VWAP de trades. Le <strong>TWAP</strong> (Time-Weighted Average Price) moyenne le prix dans le temps et ignore les volumes : il est utile pour un ordre réparti régulièrement, mais biaisé en marché directionnel.</p>
+<p>Prenons un exemple chiffré. Trois trades : 100 actions à 100,10 €, 50 actions à 100,20 € et 200 actions à 100,15 €. La somme des quantités vaut 350 et la somme des montants <code>100×100,10 + 50×100,20 + 200×100,15 = 10010 + 5010 + 20030 = 35050</code> ; le VWAP vaut <code>35050 / 350 = 100,142857…</code>, arrondi à 100,14 € au centime. Un calcul naïf sur les prix seuls donnerait <code>100,15 €</code> (moyenne arithmétique), soit un écart de 0,007 € par action qui, sur un million d'actions, représente 7 000 €. D'où la nécessité de documenter la fenêtre, l'unité, l'arrondi (interne en décimal, arrondi seulement à l'affichage) et le traitement des doublons.</p>
+<p>Le choix du timestamp de rattachement change aussi le résultat. Un agrégat sur <code>exchange_ts</code> reflète le marché mais dépend des événements tardifs ; un agrégat sur <code>receive_ts</code> reflète ce que le système a vu et inclut la latence. Utilisez des <strong>watermarks</strong> ou une tolérance pour décider qu'une fenêtre est complète, et autorisez son recalcul si un événement tardif arrive. Pour les jointures entre flux, une jointure <strong>as-of</strong> sur le temps événementiel avec une tolérance explicite évite d'associer un prix à la mauvaise seconde. Stockez en UTC, convertissez à l'affichage et utilisez un calendrier de marché explicite (sessions, demi-journées, fériés, changements d'heure). Une seule unité de durée par colonne, jamais un mélange de millisecondes et de nanosecondes.</p>
+<h3 id="module-05--55-rejeu-déterministe-lineage-et-gouvernance">5.5 Rejeu déterministe, lineage et gouvernance</h3>
+<p>Le <strong>replay</strong> consiste à relire un journal d'événements pour reconstruire un état, tester une stratégie ou corriger un pipeline. Il exige cinq conditions. D'abord un <strong>journal brut conservé</strong> avec schéma, source, séquence et horodatages : un journal qui ne garde que des agrégats ne permet pas de rejouer les décisions. Ensuite des <strong>transformations déterministes</strong> : mêmes entrées, même code, même référentiel donnent la même sortie ; bannissez l'heure courante, l'aléatoire non seedé, les ensembles non ordonnés et les appels réseau non enregistrés. Puis des <strong>versions figées</strong> (schéma, code, référentiel, paramètres), retrouvables par date grâce au lineage. Ensuite l'<strong>isolation</strong> : le rejeu écrit dans un topic, une table ou un répertoire séparés pour ne pas polluer la production. Enfin des <strong>contrôles de cohérence</strong> : comparer nombre d'événements, checksums, agrégats et positions rejoués aux sorties historiques, et expliquer chaque écart.</p>
+<p>Le <strong>registre de schémas</strong> (Avro, Protobuf, JSON Schema) impose des règles de compatibilité : <em>backward</em> (un nouveau lecteur lit les anciens messages), <em>forward</em> (un ancien lecteur lit les nouveaux), <em>full</em> (les deux). En pratique : ajouter des champs optionnels, ne pas supprimer un champ sans période de dépréciation, ne pas changer le type d'un champ existant, versionner les énumérations de façon additive. Le <strong>lineage</strong> relie chaque table à ses sources, transformations et versions de code, ce qui répond à « d'où vient ce chiffre et que faut-il rejouer après correction ? ». Le <strong>catalogue</strong> documente propriétaire, schéma, sensibilité, fréquence, SLO et contacts.</p>
+<p>Un ordre de grandeur : 1 million de ticks par jour à 64 octets utiles fait environ 64 Mo bruts, souvent 8 à 15 Mo compressés, mais un flux consolidé multi-venues multiplie facilement par dix. Mesurez le ratio réel de compression et n'oubliez pas que la réplication triple le coût physique. Enfin, un carnet ou un historique d'ordres peut révéler positions et stratégies : il mérite le même contrôle d'accès que les données de trading.</p>
+<h3 id="module-05--pièges-fréquents-du-stockage-de-ticks">Pièges fréquents du stockage de ticks</h3>
+<ul>
+<li><strong>Prix stockés en flottant</strong> ou unités mélangées : un VWAP et une réconciliation ne tombent jamais juste.</li>
+<li><strong>Horodatage sans fuseau ni domaine</strong> ou champs <code>exchange_ts</code> et <code>receive_ts</code> confondus : agrégats et latences faux.</li>
+<li><strong>Partitionnement par symbole</strong> sur tout l'univers : des milliers de petits fichiers et des lectures lentes.</li>
+<li><strong>Kafka en at-least-once sans déduplication</strong> : doublons comptés dans les volumes et le PnL.</li>
+<li><strong>Rejouer un fichier modifié sur place</strong> ou sans version de code : le rejeu n'est plus une preuve.</li>
+<li><strong>Supprimer les violations en silence</strong> : volumes et VWAP faussés sans explication.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir un schéma de tick data stable, versionné et rejouable.</li>
+<li>Choisir un format et un partitionnement adaptés au volume, à la latence et aux requêtes.</li>
+<li>Comprendre les garanties de Kafka, du batch et du streaming, et les pièges de la réconciliation.</li>
+<li>Réaliser le TP 5 : écrire des ticks en Parquet, les relire et calculer un VWAP.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.2 TP 5 : Écrire, relire et agréger des ticks</strong> — créer un DataFrame de ticks, l'écrire en Parquet partitionné, le relire et calculer un VWAP par symbole.</li>
+<li>Étapes : Complément : déduplication, quarantaine et VWAP reproductible</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quels champs minimaux composer un tick ?</li>
+<li>Pourquoi Parquet est-il adapté au rejeu ?</li>
+<li>Quelles garanties Kafka choisir pour un flux d'ordres ?</li>
+<li>Pourquoi les petits fichiers sont-ils un problème ?</li>
+<li>Comment documenter un VWAP pour qu'il soit reproductible ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Un tick est un <strong>événement versionné et horodaté</strong>. Le stockage doit préserver le schéma, la séquence et la source ; le streaming doit choisir explicitement ses garanties. Un agrégat n'est reproductible que si sa définition et ses filtres le sont.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir un schéma de tick data stable, versionné et rejouable.</li>
@@ -217,10 +328,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 4, pandas/Parquet · <strong>TP associé</strong> : TP 5.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
+<h4 id="module-05--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 4, savoir lire un tableau de données (lignes/colonnes) et utiliser Python/pandas de base ; les formats colonnaires et Kafka sont expliqués ici.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -300,8 +411,8 @@
 <td>Permet de comprendre et corriger un chiffre contesté</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-ingestion-stockage-et-rejeu">Schéma : ingestion, stockage et rejeu</h3>
+</table>
+<h4 id="module-05--detail--schéma--ingestion-stockage-et-rejeu">Schéma : ingestion, stockage et rejeu</h4>
 <pre><code class="language-text">venues -&gt; collecteur -&gt; normalisation (schéma, UTC, prix en ticks)
                              |
                              +-&gt; Kafka (clé=venue+symbole+seq, acks, réplication)
@@ -321,9 +432,9 @@
 <p>Un <strong>tick</strong> est un événement de marché horodaté : trade, mise à jour de carnet, statut, référence. Un schéma minimal contient : venue, symbole, type d'événement, timestamp de venue, timestamp de réception, séquence, prix, quantité, side, identifiant d'événement et version de schéma. Les timestamps doivent avoir une timezone explicite (UTC) et une unité documentée (nanosecondes, microsecondes ou millisecondes). Un tick sans séquence ni source est difficile à dédupliquer et à rejouer.</p>
 <p><strong>Parquet</strong> est un format colonnaire compressé, adapté au stockage analytique et au rejeu. Il préserve un schéma, supporte les types nullable et se partitionne par date, venue ou symbole. Le partitionnement améliore les requêtes mais multiplie les petits fichiers ; évitez les partitions trop fines. La compression (zstd, snappy) réduit le coût de stockage mais ajoute du CPU au moment de l'écriture/lecture. Un fichier Parquet doit être <strong>immutable</strong> et versionné ; les mises à jour se font par nouveaux fichiers ou tables transactionnelles.</p>
 <p><strong>Kafka</strong> est un journal distribué adapté au streaming et au replay. Les garanties dépendent de la configuration : <code>acks</code>, réplication, idempotence du producteur, transactions, et sémantique de consommation. « Exactly-once » n'est pas magique : il faut un identifiant d'événement, une déduplication et une gestion des offsets. Un consommateur qui commit avant de traiter peut perdre des données ; un consommateur qui traite avant de commit peut dupliquer. Choisissez explicitement at-least-once ou exactly-once et testez les pannes.</p>
-<h3 id="schema-de-tick-specification-unites-et-versionnement">Schéma de tick : spécification, unités et versionnement</h3>
+<h4 id="module-05--detail--schéma-de-tick--spécification-unités-et-versionnement">Schéma de tick : spécification, unités et versionnement</h4>
 <p>Un schéma de tick exploitable en production doit être <strong>explicite</strong>, <strong>typé</strong>, <strong>versionné</strong> et <strong>documenté champ par champ</strong>. Un schéma minimal réel contient au moins :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Champ</th>
@@ -461,10 +572,10 @@
 <td>Intégrité et audit</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Les <strong>unités</strong> doivent être uniques et documentées : prix en ticks entiers avec un <code>tick_size</code> de référence, quantité en unités de l'instrument, timestamps en nanosecondes UTC depuis l'epoch. Ne mélangez jamais millisecondes et nanosecondes dans la même colonne ; ne stockez pas un prix en flottant binaire (<code>float64</code>) si vous avez besoin d'égalité ou de sommation exacte : utilisez un entier en ticks ou un <code>Decimal</code> sérialisé en chaîne/entier. Pour les volumes agrégés, précisez si la quantité est en actions, en lots ou en notionnel.</p>
 <p>Le <strong>versionnement</strong> doit être sémantique : <code>schema_version</code> est écrit dans chaque fichier et chaque message. Une évolution de schéma ajoute des champs optionnels avec une valeur par défaut ou nulle, sans changer la signification d'un champ existant ; un changement de sémantique (par exemple passer d'un prix en centimes à des ticks) exige une nouvelle version majeure et une migration explicite. Conservez la spécification dans un registre de schémas, avec un propriétaire et des tests de compatibilité. Un tick sans version est difficile à relire des mois plus tard lorsque le producteur a changé.</p>
-<h3 id="parquet-structure-interne-encodage-et-pieges">Parquet : structure interne, encodage et pièges</h3>
+<h4 id="module-05--detail--parquet--structure-interne-encodage-et-pièges">Parquet : structure interne, encodage et pièges</h4>
 <p>Parquet est un format <strong>colonnaire</strong> organisé en fichiers, eux-mêmes découpés en <strong>row groups</strong> (ensembles de lignes) et <strong>column chunks</strong> (données d'une colonne dans un row group). Chaque column chunk contient des <strong>pages</strong> encodées et compressées, avec des métadonnées (min/max, nombre de valeurs, encodages, tailles). Le fichier se termine par un <strong>footer</strong> contenant le schéma et les métadonnées des row groups. Cette structure explique plusieurs comportements :</p>
 <ul>
 <li><strong>Projection de colonnes</strong> : ne lire que quelques colonnes réduit fortement l'I/O, car les colonnes non lues ne sont pas décodées.</li>
@@ -473,7 +584,7 @@
 <li><strong>Immutabilité et évolution</strong> : un Parquet ne se met pas à jour en place ; une correction crée un nouveau fichier ou une nouvelle version de table. Ajouter une colonne nullable reste lisible, changer un type ou renommer casse les lecteurs.</li>
 </ul>
 <p>Les statistiques min/max peuvent être peu utiles sur les chaînes à forte cardinalité ; pour les requêtes par instrument, un tri ou un partitionnement est souvent plus efficace qu'un index secondaire. Parquet ne garantit pas l'ordre de lecture : triez explicitement si l'ordre temporel est critique.</p>
-<h3 id="partitionnement-layout-et-formats-de-table">Partitionnement, layout et formats de table</h3>
+<h4 id="module-05--detail--partitionnement-layout-et-formats-de-table">Partitionnement, layout et formats de table</h4>
 <p>Le <strong>partitionnement</strong> découpe les données sur disque selon des valeurs (date, venue, heure, symbole). Il accélère les requêtes en limitant les fichiers lus (partition pruning) et facilite la rétention (suppression d'une partition). Mais il a un coût : chaque combinaison de valeurs crée un répertoire et des fichiers ; un partitionnement par symbole sur des milliers d'instruments produit des milliers de petits fichiers et ralentit les lectures analytiques globales. Les schémas courants sont :</p>
 <ul>
 <li><strong>Par date</strong> : simple, adapté à la rétention et aux requêtes par journée. Pour un volume élevé, ajouter éventuellement l'heure ou un hash de partition.</li>
@@ -483,7 +594,7 @@
 </ul>
 <p>Un <strong>format de table</strong> (Delta, Iceberg, Hudi) ajoute métadonnées transactionnelles, snapshots, évolution de schéma et time travel, mais impose aussi compaction et gestion des snapshots. Pour un stockage analytique simple, un layout Hive <code>date=YYYY-MM-DD/venue=.../*.parquet</code> avec compaction planifiée suffit ; pour des mises à jour, suppressions réglementaires ou lectures concurrentes, un format de table est préférable.</p>
 <p>Définissez la <strong>rétention</strong> par type de donnée et par obligation légale. Le stockage froid réduit le coût mais augmente la restauration : testez le RTO/RPO. Ne supprimez une partition que si les agrégats dérivés et preuves d'audit sont conservés ou reconstructibles.</p>
-<h3 id="kafka-topics-cles-offsets-et-garanties">Kafka : topics, clés, offsets et garanties</h3>
+<h4 id="module-05--detail--kafka--topics-clés-offsets-et-garanties">Kafka : topics, clés, offsets et garanties</h4>
 <p>Kafka est un <strong>journal distribué</strong> partitionné et répliqué. Un topic est découpé en <strong>partitions</strong> ; chaque partition est un log ordonné et immuable, identifié par un <strong>offset</strong> croissant. Les producteurs écrivent à la fin, les consommateurs lisent à leur rythme et committent leur offset. Les choix de conception structurants sont :</p>
 <ul>
 <li><strong>Clé de message</strong> : détermine la partition. <code>instrument_id</code> garantit l'ordre par instrument mais peut créer des partitions chaudes ; <code>event_id</code> répartit la charge mais impose un réordonnancement côté consommateur.</li>
@@ -494,9 +605,9 @@
 <li><strong>Lag et backpressure</strong> : surveillez le lag par partition, les erreurs de désérialisation et les rebalances ; un lag croissant est un incident.</li>
 </ul>
 <p>Le <strong>gabarit de topic</strong> documente nom, clé, schéma, partitions, réplication, rétention, compaction, propriétaire et SLO de fraîcheur.</p>
-<h3 id="exactly-once-at-least-once-et-deduplication">Exactly-once, at-least-once et déduplication</h3>
+<h4 id="module-05--detail--exactly-once-at-least-once-et-déduplication">Exactly-once, at-least-once et déduplication</h4>
 <p>Les garanties de livraison se raisonnent <strong>de bout en bout</strong>, pas composant par composant. Un producteur Kafka idempotent + des transactions Kafka + un consommateur qui écrit dans Kafka avec <code>read_committed</code> peuvent donner un exactly-once <strong>à l'intérieur de Kafka</strong>. Mais dès que vous écrivez dans un système externe (base, Parquet, API), vous devez rendre cette écriture idempotente ou transactionnelle avec l'offset.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Garantie</th>
@@ -531,10 +642,10 @@
 <td>Ticks, exécutions, états de compte</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Pour les ticks, l'approche pragmatique est : producteur idempotent, consommation at-least-once, déduplication par <code>event_id</code> à l'écriture (clé primaire ou upsert), puis contrôle des compteurs. Pour les ordres et positions, l'idempotence doit être <strong>forte et persistante</strong> : un fill dupliqué fausse position et PnL.</p>
 <p>Les <strong>transactions</strong> Kafka exigent <code>isolation.level=read_committed</code>, des offsets commités dans la transaction et un sink idempotent ou transactionnel. Testez le crash entre production, commit et écriture sink : un exactly-once non testé est souvent un at-least-once déguisé.</p>
-<h3 id="replay-et-reproductibilite">Replay et reproductibilité</h3>
+<h4 id="module-05--detail--replay-et-reproductibilité">Replay et reproductibilité</h4>
 <p>Le <strong>replay</strong> consiste à rejouer un journal d'événements pour reconstruire un état, tester une stratégie ou corriger un pipeline. Il exige :</p>
 <ol>
 <li><strong>Journal brut conservé</strong> : messages originaux avec leur schéma, leur source, leur séquence et leurs timestamps. Un journal qui ne conserve que des agrégats ne permet pas de rejouer les décisions.</li>
@@ -544,15 +655,15 @@
 <li><strong>Contrôles de cohérence</strong> : comparer les sorties rejouées aux sorties historiques (checksums, nombre d'événements, agrégats, positions) et expliquer les écarts.</li>
 </ol>
 <p>Un <strong>event sourcing</strong> bien mis en œuvre stocke les événements comme source de vérité et reconstruit les vues par projection. C'est puissant pour l'audit et le replay, mais coûteux en stockage et en discipline de schéma. Pour les ticks de marché, le journal brut + des tables dérivées versionnées offre souvent un bon compromis : le brut garantit la reproductibilité, les dérivés accélèrent les requêtes.</p>
-<h2 id="51-schema-qualite-et-rejeu">5.1 Schéma, qualité et rejeu</h2>
+<h3 id="module-05--detail--51-schéma-qualité-et-rejeu">5.1 Schéma, qualité et rejeu</h3>
 <p>La <strong>qualité</strong> des données est un contrôle de premier ordre : séquences, doublons, prix nuls, quantités négatives, timestamps dans le futur, gaps, incohérences de symbole. Un pipeline qui stocke tout sans validation stocke aussi les erreurs. Ajoutez des métriques de qualité et un quarantine pour les événements rejetés.</p>
 <p>Le <strong>VWAP</strong> (<em>Volume-Weighted Average Price</em>) est la moyenne des prix pondérée par les quantités : <code>Σ(prix × quantité) / Σ(quantité)</code>. Il sert de référence d'exécution, mais il dépend de la fenêtre, de la source et du type d'événement. Documentez la définition et les filtres.</p>
-<h3 id="qualite-des-donnees-dimensions-regles-et-quarantaine">Qualité des données : dimensions, règles et quarantaine</h3>
+<h4 id="module-05--detail--qualité-des-données--dimensions-règles-et-quarantaine">Qualité des données : dimensions, règles et quarantaine</h4>
 <p>La qualité se contrôle sur six dimensions : <strong>complétude</strong> (champs obligatoires présents, aucune journée manquante), <strong>validité</strong> (types, plages, enums), <strong>unicité</strong> (pas de doublon d'<code>event_id</code>), <strong>fraîcheur</strong> (âge par rapport à l'événement), <strong>cohérence</strong> (spread non croisé, séquence continue, quantité cohérente) et <strong>exactitude</strong> (correspondance avec une source de référence ou un échantillon). Chaque règle doit avoir un identifiant, une expression exécutable, une sévérité (<code>warn</code>, <code>reject</code>, <code>quarantine</code>) et une action documentée.</p>
 <p>Les violations ne sont jamais supprimées silencieusement : routez-les vers une <strong>quarantaine</strong> avec message brut, règle et contexte (topic, partition, offset, timestamp). Surveillez son volume et traitez les causes racines. Pour une anomalie non bloquante, flaguez l'événement plutôt que de l'écarter, afin de ne pas fausser volumes et VWAP sans le documenter.</p>
-<h3 id="vwap-et-agregats-definitions-fenetres-et-pieges">VWAP et agrégats : définitions, fenêtres et pièges</h3>
+<h4 id="module-05--detail--vwap-et-agrégats--définitions-fenêtres-et-pièges">VWAP et agrégats : définitions, fenêtres et pièges</h4>
 <p>Le <strong>VWAP</strong> est <code>Σ(prix × quantité) / Σ(quantité)</code> sur un ensemble d'événements et une fenêtre donnés. Il faut préciser : le type d'événements inclus (trades exécutés uniquement, quotes, trades hors carnet, enchères), la fenêtre (session, horaire, rolling, par instrument), les filtres (devise, venue, blocs, corrections), la source et l'unité de prix. Un VWAP calculé sur des <strong>quotes</strong> mesure un prix moyen affiché, pas un prix exécutable ; il ne doit pas être comparé directement à un VWAP de trades.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Variante</th>
@@ -599,18 +710,18 @@
 <td>Ignore le volume, biais en marché directionnel</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Choisissez le <strong>timestamp</strong> de rattachement : événementiel (<code>exchange_ts</code>) pour refléter le marché, ou réception (<code>receive_ts</code>) pour mesurer ce que votre système a vu. Les deux donnent des VWAP différents en cas de latence ou de retard. Documentez le traitement des <strong>trades tardifs</strong> (late reports), des <strong>corrections</strong> et des <strong>annulations</strong> : un trade corrigé après coup doit-il être réintégré, remplacer l'ancien, ou être exclu ? Sans politique explicite, deux calculs du même VWAP divergent.</p>
-<h3 id="series-temporelles-temps-evenementiel-et-agregats">Séries temporelles, temps événementiel et agrégats</h3>
+<h4 id="module-05--detail--séries-temporelles-temps-événementiel-et-agrégats">Séries temporelles, temps événementiel et agrégats</h4>
 <p>Les données de marché sont des <strong>séries temporelles irrégulières</strong> : les événements arrivent à des instants arbitraires, parfois en rafale, parfois hors ordre. Les agrégats (barres OHLCV, VWAP par minute, compteurs) doivent distinguer le <strong>temps événementiel</strong> (timestamp de la venue) du <strong>temps de traitement</strong> (timestamp d'ingestion). Un agrégat calculé sur le temps de traitement est reproductible côté système mais pas côté marché ; un agrégat événementiel est plus fidèle mais sensible aux événements tardifs.</p>
 <p>Utilisez des <strong>watermarks</strong> ou une tolérance pour décider qu'une fenêtre est complète, et permettez son recalcul si un événement tardif arrive. Pour les jointures entre flux, utilisez une jointure <strong>as-of</strong> sur le timestamp événementiel avec tolérance documentée. Stockez en UTC, convertissez à l'affichage et utilisez un calendrier de marché explicite (sessions, demi-journées, fériés, changements d'heure). Une seule unité de durée (nanosecondes) par colonne.</p>
-<h3 id="retention-couts-et-tiering">Rétention, coûts et tiering</h3>
+<h4 id="module-05--detail--rétention-coûts-et-tiering">Rétention, coûts et tiering</h4>
 <p>Le coût du stockage dépend du volume brut, de la compression, de la réplication, des index, des snapshots et des lectures. Réduisez-le par la <strong>compression</strong> (zstd), le <strong>partitionnement</strong> (pruning), la <strong>déduplication</strong>, la <strong>compaction</strong> des petits fichiers et le <strong>tiering</strong> : données chaudes sur stockage rapide, données tièdes sur stockage objet, archives froides pour la conformité. Chaque niveau a un coût de restauration et une latence de lecture ; un archive mal indexé peut coûter plus cher en temps d'exploitation qu'en stockage.</p>
 <p>Définissez la rétention par type de donnée et par obligation. La suppression doit être <strong>prouvable</strong> (politique, journal, vérification). Évitez la duplication d'un même tick dans plusieurs couches ; le lineage et un catalogue indiquent quoi supprimer sans casser les dépendances.</p>
-<h3 id="evolution-de-schema-lineage-et-gouvernance">Évolution de schéma, lineage et gouvernance</h3>
+<h4 id="module-05--detail--évolution-de-schéma-lineage-et-gouvernance">Évolution de schéma, lineage et gouvernance</h4>
 <p>Un <strong>registre de schémas</strong> (par exemple compatible Avro/Protobuf/JSON Schema) impose des règles de compatibilité : <strong>backward</strong> (un nouveau lecteur lit les anciens messages), <strong>forward</strong> (un ancien lecteur lit les nouveaux messages), <strong>full</strong> (les deux). En pratique, ajoutez des champs optionnels avec valeur par défaut, ne supprimez pas un champ sans période de dépréciation, ne changez pas le type d'un champ existant, et versionnez les énumérations de manière additive. Pour Parquet, le schéma est porté par le fichier ; un catalogue de tables et une politique de migration guident les lecteurs.</p>
 <p>Le <strong>lineage</strong> relie chaque table à ses sources, transformations et versions de code : d'où vient ce chiffre, quel changement l'a affecté, que rejouer après correction ? Le <strong>catalogue</strong> documente propriétaire, schéma, sensibilité, fréquence, SLO et contacts. Classez, minimisez et tracez l'accès aux données personnelles ; une donnée de marché peut aussi révéler positions ou stratégies et mérite le même contrôle d'accès.</p>
-<h2 id="52-tp-5-ecrire-relire-et-agreger-des-ticks">5.2 TP 5 : Écrire, relire et agréger des ticks</h2>
+<h3 id="module-05--detail--52-tp-5--écrire-relire-et-agréger-des-ticks">5.2 TP 5 : Écrire, relire et agréger des ticks</h3>
 <p><strong>Objectif</strong> : créer un DataFrame de ticks, l'écrire en Parquet partitionné, le relire et calculer un VWAP par symbole.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -658,7 +769,7 @@ with tempfile.TemporaryDirectory() as tmp:
 <li>Pourquoi le VWAP calculé sur des ticks de trade diffère-t-il d'un VWAP calculé sur des quotes ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>lignes=5 partitions=['date=2026-12-24']</code>, les colonnes incluent <code>notional_cents</code>, puis <code>AAPL: ticks=3 qty=350 vwap=100.1429</code> et <code>MSFT: ticks=2 qty=30 vwap=200.0667</code>. Les valeurs exactes dépendent de la définition du VWAP et de la fenêtre.</p>
-<h3 id="complement-deduplication-quarantaine-et-vwap-reproductible">Complément : déduplication, quarantaine et VWAP reproductible</h3>
+<h4 id="module-05--detail--complément--déduplication-quarantaine-et-vwap-reproductible">Complément : déduplication, quarantaine et VWAP reproductible</h4>
 <pre><code class="language-python">from __future__ import annotations
 
 import pandas as pd
@@ -698,8 +809,8 @@ for symbol, row in vwap.iterrows():
     print(f&quot;{symbol}: ticks={int(row['ticks'])} qty={int(row['qty'])} vwap={row['vwap']:.4f}&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : <code>E1</code> est dédoublonné sur <code>event_id</code>, <code>E3</code> et <code>E4</code> sont rejetés pour prix et quantité invalides, <code>E5</code> pour timestamp futur. Le calcul sur les seuls événements valides donne un VWAP reproductible ; en production, la quarantaine doit être persistée avec le motif et le message brut, et la règle de timestamp futur doit utiliser une tolérance d'horloge explicite plutôt qu'une égalité stricte.</p>
-<h3 id="lecture-pas-a-pas-du-tp-5-du-rejeu-et-du-vwap">Lecture pas à pas du TP 5, du rejeu et du VWAP</h3>
-<div class="table-wrap"><table>
+<h4 id="module-05--detail--lecture-pas-à-pas-du-tp-5-du-rejeu-et-du-vwap">Lecture pas à pas du TP 5, du rejeu et du VWAP</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / calcul</th>
@@ -752,15 +863,15 @@ for symbol, row in vwap.iterrows():
 <td>Dépendre de l'ordre d'arrivée ou d'une horloge locale</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Dans le complément, testez la déduplication avec un identifiant stable <code>(venue, symbole, séquence, type)</code> et vérifiez que le VWAP reste identique après réingestion du même lot. Un agrégat financier doit toujours indiquer sa définition, sa fenêtre, son unité et la version des données utilisées.</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-05--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong>Parquet illisible</strong> : version de schéma, type incompatible, fichier corrompu ou partition sans fichier.</li>
 <li><strong>Doublons</strong> : absence d'identifiant, retry producteur ou consommateur qui ne déduplique pas.</li>
 <li><strong>VWAP faux</strong> : filtre d'événements incorrect, quantité nulle, prix en unités différentes ou fenêtre mal définie.</li>
 </ul>
-<h2 id="53-quiz">5.3 Quiz</h2>
+<h3 id="module-05--detail--53-quiz">5.3 Quiz</h3>
 <ol>
 <li>Quels champs minimaux composer un tick ?</li>
 <li>Pourquoi Parquet est-il adapté au rejeu ?</li>
@@ -771,8 +882,8 @@ for symbol, row in vwap.iterrows():
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Un tick est un <strong>événement versionné et horodaté</strong>. Le stockage doit préserver le schéma, la séquence et la source ; le streaming doit choisir explicitement ses garanties. Un agrégat n'est reproductible que si sa définition et ses filtres le sont.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Order entry, gateways et contrôles de risque</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Temps et latence de bout en bout →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Order entry, gateways et contrôles de risque</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Temps et latence de bout en bout →</a></nav>
   </main>
   <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

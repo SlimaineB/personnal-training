@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 6 : OIDC, OAuth 2.0 et validation JWT | Identités, secrets &amp; PKI</title>
-<meta name="description" content="Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets &amp; PKI) : Analogie. OAuth 2.0 est le vestiaire d&#x27;un aéroport : vous (resource owner) montrez…">
+<meta name="description" content="Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets &amp; PKI) : OAuth 2.0 est un cadre d&#x27;autorisation déléguée : un client obtient un jeton…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/identites-pki/modules/module-06.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 6 : OIDC, OAuth 2.0 et validation JWT | Identités, secrets &amp; PKI">
-<meta property="og:description" content="Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets &amp; PKI) : Analogie. OAuth 2.0 est le vestiaire d&#x27;un aéroport : vous (resource owner) montrez…">
+<meta property="og:description" content="Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets &amp; PKI) : OAuth 2.0 est un cadre d&#x27;autorisation déléguée : un client obtient un jeton…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/identites-pki/modules/module-06.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 6 : OIDC, OAuth 2.0 et validation JWT | Identités, secrets &amp; PKI">
-<meta name="twitter:description" content="Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets &amp; PKI) : Analogie. OAuth 2.0 est le vestiaire d&#x27;un aéroport : vous (resource owner) montrez…">
+<meta name="twitter:description" content="Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets &amp; PKI) : OAuth 2.0 est un cadre d&#x27;autorisation déléguée : un client obtient un jeton…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : OIDC, OAuth 2.0 et validation JWT", "description": "Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets & PKI) : Analogie. OAuth 2.0 est le vestiaire d'un aéroport : vous (resource owner) montrez…", "url": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : OIDC, OAuth 2.0 et validation JWT", "description": "Module 6 : OIDC, OAuth 2.0 et validation JWT (Identités, secrets & PKI) : OAuth 2.0 est un cadre d'autorisation déléguée : un client obtient un jeton…", "url": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "Identités, secrets & PKI", "url": "https://slimaineb.github.io/personnal-training/identites-pki/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Identités, secrets & PKI", "item": "https://slimaineb.github.io/personnal-training/identites-pki/"}, {"@type": "ListItem", "position": 3, "name": "Module 6 : OIDC, OAuth 2.0 et validation JWT", "item": "https://slimaineb.github.io/personnal-training/identites-pki/modules/module-06.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,203 +46,346 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : Identités, secrets &amp; PKI</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#competences-visees">Compétences visées</a></li>
-<li><a href="avant-propos.html#comment-lire-les-encadres">Comment lire les encadrés</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations des identités et du contrôle d&#x27;accès</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-les-quatre-fonctions-de-securite-authn-authz-audit-administration">1.1 Les quatre fonctions de sécurité : AuthN, AuthZ, Audit, Administration</a></li>
-<li><a href="module-01.html#12-identites-humaines-mfa-sessions-pam-et-acces-durgence">1.2 Identités humaines : MFA, sessions, PAM et accès d&#x27;urgence</a></li>
-<li><a href="module-01.html#13-identites-non-humaines-nhi-le-vrai-centre-de-gravite">1.3 Identités non humaines (NHI) : le vrai centre de gravité</a></li>
-<li><a href="module-01.html#14-modeles-dautorisation-et-moindre-privilege">1.4 Modèles d&#x27;autorisation et moindre privilège</a></li>
-<li><a href="module-01.html#15-secrets-cles-certificats-jetons-ne-pas-melanger-les-objets">1.5 Secrets, clés, certificats, jetons : ne pas mélanger les objets</a></li>
-<li><a href="module-01.html#16-modeliser-la-menace-actifs-frontieres-chemins">1.6 Modéliser la menace : actifs, frontières, chemins</a></li>
-<li><a href="module-01.html#17-gouvernance-conformite-et-inventaire-pour-un-hedge-fund">1.7 Gouvernance, conformité et inventaire pour un hedge fund</a></li>
-<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : PKI, X.509 et mTLS</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
-<li><a href="module-02.html#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
-<li><a href="module-02.html#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
-<li><a href="module-02.html#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
-<li><a href="module-02.html#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
-<li><a href="module-02.html#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
-<li><a href="module-02.html#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 : CA locale, certificats, mTLS et révocation</a></li>
-<li><a href="module-02.html#28-quiz">2.8 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Gestion des secrets avec Vault</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
-<li><a href="module-03.html#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
-<li><a href="module-03.html#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
-<li><a href="module-03.html#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
-<li><a href="module-03.html#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
-<li><a href="module-03.html#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
-<li><a href="module-03.html#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 : Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
-<li><a href="module-03.html#38-quiz">3.8 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Identité de charge avec SPIFFE/SPIRE</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
-<li><a href="module-04.html#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
-<li><a href="module-04.html#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
-<li><a href="module-04.html#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
-<li><a href="module-04.html#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
-<li><a href="module-04.html#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
-<li><a href="module-04.html#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 : SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
-<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : KMS, HSM et chiffrement des clés</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
-<li><a href="module-05.html#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
-<li><a href="module-05.html#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
-<li><a href="module-05.html#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
-<li><a href="module-05.html#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
-<li><a href="module-05.html#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
-<li><a href="module-05.html#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
-<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 6 : OIDC, OAuth 2.0 et validation JWT</a>
 <ul class="toc-sub">
-<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
-<li><a href="#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
-<li><a href="#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
-<li><a href="#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
-<li><a href="#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
-<li><a href="#66-quiz">6.6 Quiz</a></li>
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Exploitation, rotation, audit et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
-<li><a href="module-07.html#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
-<li><a href="module-07.html#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
-<li><a href="module-07.html#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
-<li><a href="module-07.html#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
-<li><a href="module-07.html#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
-<li><a href="module-07.html#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
-<li><a href="module-07.html#78-quiz">7.8 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Architecture de plateforme et projet final</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-principes-darchitecture">8.1 Principes d&#x27;architecture</a></li>
-<li><a href="module-08.html#82-architecture-de-reference-pour-une-plateforme-de-marche">8.2 Architecture de référence pour une plateforme de marché</a></li>
-<li><a href="module-08.html#83-frontieres-de-confiance-et-modele-de-menaces">8.3 Frontières de confiance et modèle de menaces</a></li>
-<li><a href="module-08.html#84-blueprint-kubernetes-en-production">8.4 Blueprint Kubernetes en production</a></li>
-<li><a href="module-08.html#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 : Projet final : plateforme de données de marché</a></li>
-<li><a href="module-08.html#86-revue-darchitecture-et-passage-en-production">8.6 Revue d&#x27;architecture et passage en production</a></li>
-<li><a href="module-08.html#87-quiz">8.7 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Identités, secrets &amp; PKI</a>
 <ul class="toc-sub">
-<li><a href="examen.html#consignes-et-pieges-denonce">Consignes et pièges d&#x27;énoncé</a></li>
-<li><a href="examen.html#partie-1-qcm-10-questions-2-points-20-points">Partie 1 : QCM (10 questions × 2 points = 20 points)</a></li>
-<li><a href="examen.html#partie-2-vrai-ou-faux-justifie-5-affirmations-4-points-20-points">Partie 2 : Vrai ou faux justifié (5 affirmations × 4 points = 20 points)</a></li>
-<li><a href="examen.html#partie-3-questions-courtes-5-questions-6-points-30-points">Partie 3 : Questions courtes (5 questions × 6 points = 30 points)</a></li>
-<li><a href="examen.html#partie-4-cas-pratiques-2-cas-15-points-30-points">Partie 4 : Cas pratiques (2 cas × 15 points = 30 points)</a></li>
-<li><a href="examen.html#bareme-recapitulatif">Barème récapitulatif</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-identites-acces-et-gouvernance">A.1 Identités, accès et gouvernance</a></li>
-<li><a href="annexe-a.html#a2-cryptographie-et-pki">A.2 Cryptographie et PKI</a></li>
-<li><a href="annexe-a.html#a3-gestion-des-secrets-et-chiffrement">A.3 Gestion des secrets et chiffrement</a></li>
-<li><a href="annexe-a.html#a4-identites-de-charge-et-spire">A.4 Identités de charge et SPIRE</a></li>
-<li><a href="annexe-a.html#a5-oauth-20-oidc-et-jetons">A.5 OAuth 2.0, OIDC et jetons</a></li>
-<li><a href="annexe-a.html#a6-exploitation-audit-et-incident">A.6 Exploitation, audit et incident</a></li>
-<li><a href="annexe-a.html#a7-architecture-et-exploitation-kubernetes">A.7 Architecture et exploitation Kubernetes</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-baseline-pki-et-certificats">B.1 Baseline PKI et certificats</a></li>
-<li><a href="annexe-b.html#b2-gestion-des-secrets-et-des-cles">B.2 Gestion des secrets et des clés</a></li>
-<li><a href="annexe-b.html#b3-revue-de-configuration-oidc-oauth-20">B.3 Revue de configuration OIDC / OAuth 2.0</a></li>
-<li><a href="annexe-b.html#b4-kubernetes-et-identites-de-charge">B.4 Kubernetes et identités de charge</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-rotation">B.5 Checklist de rotation</a></li>
-<li><a href="annexe-b.html#b6-modele-de-runbook-dincident-identitesecrets">B.6 Modèle de runbook d&#x27;incident identité/secrets</a></li>
-<li><a href="annexe-b.html#b7-break-glass-et-ceremonie-de-cles">B.7 Break-glass et cérémonie de clés</a></li>
-<li><a href="annexe-b.html#b8-audit-et-detection">B.8 Audit et détection</a></li>
-<li><a href="annexe-b.html#b9-modele-de-menace-simplifie">B.9 Modèle de menace simplifié</a></li>
-<li><a href="annexe-b.html#b10-revue-darchitecture-grille-de-passage">B.10 Revue d&#x27;architecture : grille de passage</a></li>
-<li><a href="annexe-b.html#b11-grille-de-debrief-de-tabletop">B.11 Grille de débrief de tabletop</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-normes-et-specifications-internet-ietf">C.1 Normes et spécifications Internet (IETF)</a></li>
-<li><a href="annexe-c.html#c2-nist-et-referentiels-cryptographiques">C.2 NIST et référentiels cryptographiques</a></li>
-<li><a href="annexe-c.html#c3-identite-de-charge-spiffe-et-spire">C.3 Identité de charge, SPIFFE et SPIRE</a></li>
-<li><a href="annexe-c.html#c4-outils-et-documentations-officielles">C.4 Outils et documentations officielles</a></li>
-<li><a href="annexe-c.html#c5-reglementation-normes-de-management-et-resilience">C.5 Réglementation, normes de management et résilience</a></li>
-<li><a href="annexe-c.html#c6-ouvrages-et-lectures-recommandees">C.6 Ouvrages et lectures recommandées</a></li>
-<li><a href="annexe-c.html#c7-comment-utiliser-ces-sources">C.7 Comment utiliser ces sources</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-openssl-certificats-tls-mtls-revocation">D.1 OpenSSL : certificats, TLS, mTLS, révocation</a></li>
-<li><a href="annexe-d.html#d2-vault-openbao-secrets-politiques-transit-pki">D.2 Vault / OpenBao : secrets, politiques, Transit, PKI</a></li>
-<li><a href="annexe-d.html#d3-spire-spiffe">D.3 SPIRE / SPIFFE</a></li>
-<li><a href="annexe-d.html#d4-keycloak-oidc-et-validation-jwt">D.4 Keycloak, OIDC et validation JWT</a></li>
-<li><a href="annexe-d.html#d5-kms-hsm-et-softhsm">D.5 KMS, HSM et SoftHSM</a></li>
-<li><a href="annexe-d.html#d6-kubernetes-cert-manager-et-verifications">D.6 Kubernetes, cert-manager et vérifications</a></li>
-<li><a href="annexe-d.html#d7-diagnostics-et-nettoyage">D.7 Diagnostics et nettoyage</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 : CA locale, certificats, mTLS et révocation</a></li>
-<li><a href="annexe-e.html#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 : Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
-<li><a href="annexe-e.html#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 : SPIRE local : entrées, SVID, refus et rotation</a></li>
-<li><a href="annexe-e.html#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
-<li><a href="annexe-e.html#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 : OIDC Authorization Code + PKCE avec Keycloak</a></li>
-<li><a href="annexe-e.html#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 : Projet final : plateforme de données de marché</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : identites-pki</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : OIDC, OAuth 2.0 et validation JWT</span></p>
-<h1 id="module-6-oidc-oauth-20-et-validation-jwt">Module 6 : OIDC, OAuth 2.0 et validation JWT</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
-<li><a href="#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
-<li><a href="#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
-<li><a href="#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
-<li><a href="#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
-<li><a href="#66-quiz">6.6 Quiz</a></li></ul></details>
-<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : OIDC, OAuth 2.0 et validation JWT</span></p>
+    <h1>Module 6 : OIDC, OAuth 2.0 et validation JWT</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--1-le-problème">1. Le problème</h2>
+<p><strong>OAuth 2.0</strong> est un cadre d'autorisation déléguée : un client obtient un jeton d'accès limité pour agir sur une ressource au nom d'un utilisateur ou en son propre nom. <strong>OpenID Connect</strong> (OIDC) ajoute une couche d'authentification au-dessus d'OAuth 2.0, avec une découverte de configuration, un <code>id_token</code> signé, un endpoint <code>userinfo</code> et une notion de session. <strong>PKCE</strong> (Proof Key for Code Exchange) protège l'échange du code d'autorisation, et <strong>JWT</strong> (JSON Web Token) est le format de jeton signé le plus courant. La confusion la plus coûteuse consiste à traiter OAuth 2.0 comme un protocole d'authentification : un jeton d'accès ne prouve pas l'identité de l'utilisateur, et un ID token ne doit jamais être présenté à une API comme jeton d'accès.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : OAuth autorise, OIDC authentifie, PKCE protège l'échange du code. Un ID token est destiné au client, un access token à l'API. Validez toujours signature, algorithme, JWKS, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nonce</code> et contexte avant d'appliquer l'autorisation métier ; un JWT volé reste valable jusqu'à expiration, donc réduisez les durées et liez les jetons au client.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/06-oidc-jwt.svg" alt="Carte du chapitre : Module 6 : OIDC, OAuth 2.0 et validation JWT" loading="lazy"><figcaption>Carte du chapitre : Module 6 : OIDC, OAuth 2.0 et validation JWT</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>6.1 Rôles, flux et choix</strong></li>
+<li><strong>6.2 Authorization Code + PKCE pas à pas</strong></li>
+<li><strong>6.3 Valider un JWT et un ID token correctement</strong></li>
+<li><strong>6.4 Journalisation, erreurs, exploitation et Kubernetes</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-06--concept-oidc-jwt">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>OIDC, OAuth 2.0 et validation JWT</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/oidc-jwt.svg" alt="Schéma du concept : OIDC, OAuth 2.0 et validation JWT" loading="lazy"><figcaption>Schéma du concept : OIDC, OAuth 2.0 et validation JWT</figcaption></figure>
+<p><strong>OAuth 2.0</strong> est un cadre d'autorisation : une application obtient un jeton d'accès limité pour agir sur une ressource, sans connaître le mot de passe de l'utilisateur. <strong>OIDC</strong> (<em>OpenID Connect</em>) ajoute une couche d'identité au-dessus d'OAuth 2.0 : elle délivre un <strong>ID token</strong> signé qui dit qui est l'utilisateur.</p>
+<p>Un <strong>JWT</strong> (<em>JSON Web Token</em>) est un format de jeton signé, pas un protocole de sécurité à lui seul. Un JWT valide n'est pas forcément un JWT acceptable : il faut vérifier sa signature, son émetteur, son audience, sa date d'expiration et ses usages.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Pour un ID token : vérifier la signature avec les clés JWKS de l'émetteur, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code>, <code>iat</code> et le nonce si utilisé.</li>
+<li>Pour un jeton d'accès opaque ou JWT : ne pas confondre authentification de l'utilisateur et autorisation de l'appel ; vérifier les scopes et l'audience côté ressource.</li>
+<li>Ne jamais accepter <code>alg: none</code> ni faire confiance à l'algorithme annoncé dans l'en-tête sans liste blanche.</li>
+<li>Stocker les jetons avec précaution : cookies <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> ou mémoire contrôlée selon le client ; éviter <code>localStorage</code> pour les sessions sensibles.</li>
+<li>Préférer le flux <strong>authorization code + PKCE</strong> pour les applications publiques ; réserver client credentials aux charges de service.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Les erreurs fréquentes sont la validation incomplète (signature oui, audience non), la mauvaise clé (confusion entre émetteurs), la non-vérification de <code>exp</code>, l'acceptation de jetons d'un autre public ou le stockage dans un endroit lisible par XSS. Les jetons doivent être courts, révocables par conception ou par identité de session, et les clés de signature renouvelées. Les bibliothèques bien maintenues valident la chaîne de confiance ; ne réécrivez pas la vérification à la main. Enfin, distinguez la fédération d'identité (qui est l'utilisateur) de la délégation de droits (ce que l'application peut faire) : les deux ne se testent pas avec les mêmes menaces.</p></details>
+</aside>
+<h3 id="module-06--61-rôles-flux-et-choix">6.1 Rôles, flux et choix</h3>
+<p>Les rôles sont précis. Le <strong>resource owner</strong> possède la ressource protégée, souvent l'utilisateur, parfois le service lui-même. Le <strong>client</strong> est l'application qui demande un jeton : application web, mobile, SPA (Single-Page Application), CLI, backend ou worker. L'<strong>authorization server</strong> ou IdP (Identity Provider) authentifie et émet les jetons. Le <strong>resource server</strong> ou API reçoit le jeton et vérifie signature, émetteur, audience et droits. Le <strong>scope</strong> décrit la délégation demandée, par exemple <code>openid profile email payments:read</code>, mais l'API doit réellement l'appliquer : un scope déclaré n'est pas une permission magique. Le <strong>claim</strong> est une paire clé/valeur dans le jeton : <code>iss</code> (émetteur), <code>sub</code> (sujet), <code>aud</code> (audience), <code>exp</code> (expiration), <code>iat</code> (émission), <code>nonce</code>, <code>azp</code> (party autorisée), rôles éventuels. Un JWT est lisible par base64url, donc jamais confidentiel : n'y mettez ni secret ni donnée personnelle sensible.</p>
+<table>
+<thead>
+<tr>
+<th>Flux</th>
+<th>Cas d'usage</th>
+<th>Utilisateur</th>
+<th>Secret client</th>
+<th>Recommandation 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authorization Code + PKCE</td>
+<td>Web, mobile, SPA, CLI avec navigateur</td>
+<td>Oui</td>
+<td>Optionnel, PKCE obligatoire</td>
+<td>Flux par défaut pour les utilisateurs</td>
+</tr>
+<tr>
+<td>Client Credentials</td>
+<td>Service à service, jobs, agents</td>
+<td>Non</td>
+<td>Oui, ou assertion <code>private_key_jwt</code> / mTLS</td>
+<td>Standard pour les charges ; préférer une identité de charge si disponible</td>
+</tr>
+<tr>
+<td>Device Authorization Grant</td>
+<td>TV, CLI sans navigateur, IoT</td>
+<td>Oui</td>
+<td>Selon le client</td>
+<td>Utile, avec validation utilisateur et suivi anti-phishing</td>
+</tr>
+<tr>
+<td>Refresh Token</td>
+<td>Renouveler un jeton d'accès</td>
+<td>Déjà authentifié</td>
+<td>Selon le client</td>
+<td>Rotation obligatoire pour les clients publics, durée absolue, révocation</td>
+</tr>
+<tr>
+<td>Resource Owner Password Credentials</td>
+<td>Anciens scripts, tests</td>
+<td>Oui</td>
+<td>Non</td>
+<td>À éviter : le client voit le mot de passe et MFA est impossible</td>
+</tr>
+<tr>
+<td>Implicit</td>
+<td>Anciennes SPA</td>
+<td>Oui</td>
+<td>Non</td>
+<td>Obsolète et interdit : jetons exposés dans l'URL et l'historique</td>
+</tr>
+</tbody>
+</table>
+<p>OAuth 2.1, dans ses versions de travail consolidées, rend PKCE obligatoire pour Authorization Code, retire implicit et ROPC, et recommande fortement les jetons liés au client (DPoP ou mTLS). Même si votre IdP accepte encore un flux hérité, le choix par défaut en 2026 est Authorization Code + PKCE pour les utilisateurs et Client Credentials avec assertion de clé privée ou identité de charge pour les services.</p>
+<p>Trois questions guident le choix. Y a-t-il un utilisateur ? Si non, utilisez Client Credentials ou une identité de charge de travail ; si oui, Authorization Code + PKCE. Le client peut-il garder un secret ? Un backend oui ; une SPA, un mobile ou une CLI installée sur un poste non. PKCE protège le code d'autorisation, pas un secret embarqué dans une application publique. Qui vérifie quoi ? L'IdP authentifie et émet, l'API vérifie le jeton et applique ses autorisations métier, le client valide l'ID token et gère sa session. Un client confidentiel n'est pas dispensé de PKCE : la protection contre l'interception du code et les attaques de mélange de flux coûte presque rien.</p>
+<h3 id="module-06--62-authorization-code--pkce-pas-à-pas">6.2 Authorization Code + PKCE pas à pas</h3>
+<p>Le client génère d'abord un <code>code_verifier</code> de 43 à 128 caractères aléatoires, calcule <code>code_challenge = BASE64URL(SHA256(code_verifier))</code>, et choisit un <code>state</code> et un <code>nonce</code> aléatoires. Il redirige ensuite le navigateur vers l'endpoint d'autorisation avec <code>client_id</code>, <code>response_type=code</code>, <code>redirect_uri</code>, les scopes dont <code>openid</code>, <code>state</code>, <code>nonce</code>, <code>code_challenge</code> et <code>code_challenge_method=S256</code>. L'IdP authentifie l'utilisateur (mot de passe, MFA, SSO), applique ses politiques, puis redirige vers l'URI de retour avec un <code>code</code> et le <code>state</code>. Le client compare le <code>state</code> à la valeur stockée, puis échange le code au token endpoint en présentant le <code>code_verifier</code> ; s'il est confidentiel, il s'authentifie aussi. Il reçoit un <code>access_token</code>, un <code>id_token</code> et éventuellement un <code>refresh_token</code>. Il valide l'ID token (signature, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nonce</code>, <code>azp</code>), crée sa session, puis appelle l'API avec le jeton d'accès, que l'API valide à chaque requête.</p>
+<p>Les durées recommandées structurent la sécurité. Un code d'autorisation vit 30 à 60 secondes et ne s'utilise qu'une fois : un code rejoué doit échouer. Un jeton d'accès vit 5 à 15 minutes pour les API sensibles, 30 à 60 minutes au maximum en pratique. Un ID token est aligné sur la session ou le jeton d'accès, typiquement 5 à 15 minutes ; sa validation initiale crée la session, mais les claims peuvent vieillir. Un refresh token est rotatif à chaque usage, avec détection de réutilisation, durée absolue (par exemple 8 à 12 heures), révocation à la déconnexion et au départ d'un collaborateur. Pour PKCE, n'acceptez que <code>S256</code> : <code>plain</code> doit rester une exception documentée pour un système hérité.</p>
+<p>Les erreurs et abus classiques méritent d'être reconnus. Un <code>redirect_uri</code> trop permissif, avec wildcard ou comparaison par préfixe, permet de détourner le code vers une URL ouverte ; l'IdP doit comparer l'URL exactement. L'absence de <code>state</code> ouvre la porte à une attaque CSRF sur le callback, où un tiers force la connexion de l'utilisateur sur un compte choisi. L'absence de <code>nonce</code> permet de rejouer un ID token dans une session existante. L'injection de jeton ou le mélange d'IdP (mix-up) consiste à envoyer un code destiné à un autre fournisseur : vérifiez <code>iss</code> et n'acceptez pas un émetteur découvert dynamiquement sans liste blanche. Une fuite par l'en-tête <code>Referer</code> peut exposer un jeton ou un code : ne mettez jamais de jeton dans l'URL d'une page applicative, imposez HTTPS, une <code>Referrer-Policy</code> restrictive et aucune ressource tierce sur la page de callback. Enfin, côté stockage navigateur, préférez un cookie <code>HttpOnly</code>, <code>Secure</code> et <code>SameSite=Lax</code> ou <code>Strict</code> pour la session ; évitez <code>localStorage</code> pour les refresh tokens. Pour une SPA, le modèle le plus robuste est le <strong>BFF</strong> (Backend For Frontend), qui garde les jetons côté serveur et n'expose au navigateur qu'un cookie de session.</p>
+<h3 id="module-06--63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</h3>
+<p>Un JWT n'est pas une chaîne magique : c'est trois segments base64url, et la signature couvre l'en-tête et le payload tandis que le payload reste lisible par tous. La validation côté API suit un ordre strict. Récupérez d'abord les métadonnées de l'émetteur (<code>issuer</code>, <code>jwks_uri</code>, endpoints) via HTTPS, avec liste blanche d'émetteurs et mise en cache. Lisez ensuite l'en-tête sans faire confiance au payload : vérifiez <code>alg</code> dans une liste blanche (<code>RS256</code>, <code>ES256</code>, <code>EdDSA</code> selon votre politique), refusez <code>none</code>, l'usage de <code>HS256</code> avec une clé publique RSA (confusion d'algorithme) et les algorithmes faibles ; ne déduisez jamais l'algorithme attendu du seul jeton. Sélectionnez la clé par <code>kid</code> dans le JWKS de l'émetteur vérifié ; si le <code>kid</code> est inconnu, rafraîchissez le JWKS au plus une fois avec limitation de débit, puis rejetez s'il reste inconnu. Vérifiez la signature avec la clé publique.</p>
+<p>Contrôlez ensuite les claims. <code>iss</code> doit correspondre exactement à l'émetteur configuré, sans correspondance de préfixe. <code>aud</code> doit contenir le <code>client_id</code> pour un ID token et l'identifiant de l'API cible pour un jeton d'accès ; si <code>aud</code> est un tableau, l'audience attendue doit y figurer. Vérifiez les temps : <code>exp</code> dans le futur, <code>nbf</code> dans le passé, <code>iat</code> cohérent, avec une tolérance d'horloge de 30 à 60 secondes au maximum ; une tolérance de 5 minutes masque des problèmes de synchronisation et prolonge le rejeu. Vérifiez les claims de contexte : <code>nonce</code> pour l'ID token, <code>azp</code> s'il est présent, <code>sub</code> non vide, rôles et scopes attendus. N'utilisez pas l'email comme clé d'autorisation s'il peut changer : préférez un <code>sub</code> stable mappé vers l'identité interne. Enfin, appliquez l'autorisation métier : un jeton valide ne signifie pas que l'utilisateur peut lire toutes les positions ; l'API combine <code>sub</code>, rôles, scopes, locataire et règles métier.</p>
+<table>
+<thead>
+<tr>
+<th>Propriété</th>
+<th>ID token</th>
+<th>Access token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Destinataire</td>
+<td>Client OIDC (<code>aud</code> = <code>client_id</code>)</td>
+<td>API (<code>aud</code> = identifiant de l'API)</td>
+</tr>
+<tr>
+<td>But</td>
+<td>Prouver l'authentification de l'utilisateur au client</td>
+<td>Autoriser des appels sur une API</td>
+</tr>
+<tr>
+<td>Contenu typique</td>
+<td><code>iss</code>, <code>sub</code>, <code>aud</code>, <code>exp</code>, <code>iat</code>, <code>nonce</code>, <code>preferred_username</code></td>
+<td><code>iss</code>, <code>sub</code>, <code>aud</code>, <code>exp</code>, scopes, rôles, <code>azp</code></td>
+</tr>
+<tr>
+<td>Utilisation</td>
+<td>Créer la session côté client</td>
+<td>En-tête <code>Authorization: Bearer ...</code> vers l'API</td>
+</tr>
+<tr>
+<td>Piège</td>
+<td>L'envoyer à l'API</td>
+<td>L'accepter comme preuve d'identité utilisateur dans le client</td>
+</tr>
+</tbody>
+</table>
+<p>Avec Keycloak, les URL OIDC d'un realm <code>lab</code> suivent <code>/.well-known/openid-configuration</code>, <code>/protocol/openid-connect/auth</code>, <code>/token</code> et <code>/certs</code>. Le realm signe par défaut en RS256, et le <code>kid</code> de l'en-tête correspond à une entrée du JWKS. L'access token contient souvent <code>aud: "account"</code> par défaut : il faut ajouter un mapper d'audience pour y inclure l'API cible, par exemple <code>payments-api</code>, faute de quoi une API correctement configurée rejettera le jeton. Les rôles apparaissent dans <code>realm_access.roles</code> et <code>resource_access.&lt;client&gt;.roles</code>, les groupes dans <code>groups</code> si un mapper est configuré. Un client public reçoit un ID token avec <code>aud</code> et <code>azp</code> égaux à son <code>client_id</code> ; l'access token contient les rôles et, avec le mapper, l'audience de l'API. Les durées par défaut sont souvent de 5 minutes pour l'access token et 30 minutes de session inactive ; raccourcissez l'access token en production.</p>
+<p>Un JWT volé reste utilisable jusqu'à expiration si l'API le vérifie hors ligne. Révoquer un refresh token ou déconnecter l'utilisateur côté IdP n'invalide pas instantanément les access tokens JWT déjà émis. On réduit la fenêtre par des durées courtes, la rotation des refresh tokens, la liaison au client (DPoP ou mTLS), une liste de révocation par <code>jti</code> ou une introspection pour les actions les plus sensibles, et la révocation des sessions IdP lors des départs. PKCE ne remplace pas la protection du stockage des jetons : il protège l'échange du code, pas le porteur du jeton.</p>
+<h3 id="module-06--64-journalisation-erreurs-exploitation-et-kubernetes">6.4 Journalisation, erreurs, exploitation et Kubernetes</h3>
+<p>La journalisation doit inclure l'identifiant de requête, le <code>sub</code> ou l'identifiant interne, le <code>client_id</code>, le résultat de validation, le <code>kid</code> utilisé, le motif de rejet, l'endpoint et la latence. Ne journalisez jamais le jeton complet, un refresh token ni un code d'autorisation. Les alertes utiles portent sur le taux d'échecs de validation par API (signature, audience, expiration), les pics de <code>invalid_grant</code>, la réutilisation d'un refresh token, les échecs d'authentification administrateur, les rotations de clés inattendues et la désactivation de MFA. Pour diagnostiquer, un jeton refusé pour <code>aud</code> est souvent un problème de mapper ou de client ; un refus de signature vient souvent d'une rotation de clé non rafraîchie ou d'un mauvais realm ; une boucle de redirection révèle un <code>redirect_uri</code> ou un cookie <code>Secure</code> sur HTTP.</p>
+<p>La rotation des clés de signature doit être coordonnée. L'IdP publie plusieurs clés pendant la transition ; les API doivent accepter les anciennes clés tant que des jetons signés avec elles ne sont pas expirés, puis les retirer. Supprimer une clé de signature avant l'expiration du dernier jeton qu'elle a signé provoque des coupures. Côté Kubernetes, OIDC sert à authentifier les humains de <code>kubectl</code>, pas les Pods : les charges utilisent des jetons de ServiceAccount projetés, éventuellement fédérés vers un cloud ou SPIFFE. Ne mélangez pas les deux plans. Avec la configuration structurée <code>AuthenticationConfiguration</code> (Kubernetes 1.30 et suivants, à vérifier selon la version), l'API server déclare l'émetteur, l'audience attendue, l'autorité de certification et le mapping des claims <code>username</code> et <code>groups</code> vers le RBAC. Un groupe OIDC n'a de pouvoir que si un <code>RoleBinding</code> ou <code>ClusterRoleBinding</code> le référence, et les jetons OIDC humains ne doivent pas être montés dans les Pods.</p>
+<p>En environnement de hedge fund, séparez les realms ou les clients par niveau de risque (trading, reporting, back-office, administration infrastructure). Activez MFA pour les rôles privilégiés, limitez les sessions, journalisez les événements d'authentification et d'administration, et testez la révocation d'un compte désactivé dans l'IdP jusqu'à l'API. Un jeton valide signé par l'IdP n'est pas une autorisation métier : la couche API reste responsable de ses décisions et doit les journaliser.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--5-lapplication">5. L'application</h2>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</strong></li>
+<li>Étapes : Objectif et prérequis · Étape 1 : Démarrer Keycloak · Étape 2 : Créer le realm, les clients, l'utilisateur et le mapper d'audience · Étape 3 : Préparer PKCE, le serveur de callback et le navigateur</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>
+<p><strong>Un access token JWT signé avec <code>aud: "account"</code> arrive sur l'API <code>payments-api</code>. Que doit faire l'API ?</strong>
+   - A. Accepter : la signature est valide.
+   - B. Refuser : l'audience attendue n'est pas présente.
+   - C. Accepter si <code>scope</code> contient <code>payments:read</code>.
+   - D. Re-signer le jeton avec la bonne audience.</p>
+</li>
+<li>
+<p><strong>Quel est le rôle principal de PKCE ?</strong>
+   - A. Chiffrer l'access token.
+   - B. Remplacer TLS.
+   - C. Prouver au token endpoint que le client qui échange le code est celui qui a initié le flux, sans secret partagé.
+   - D. Vérifier l'audience du JWT.</p>
+</li>
+<li>
+<p><strong>Pourquoi ne faut-il pas accepter <code>alg: "none"</code> ou <code>HS256</code> avec une clé publique RSA ?</strong>
+   - A. Parce que ces algorithmes sont plus lents.
+   - B. Parce que base64url n'est pas standard.
+   - C. Parce que Keycloak ne les produit jamais.
+   - D. Parce que l'attaquant peut forger un jeton non signé ou utiliser la clé publique comme secret HMAC.</p>
+</li>
+<li>
+<p><strong>Quel est le bon couple de validations ?</strong>
+   - A. ID token : <code>aud</code> = client OIDC et <code>nonce</code> ; access token : <code>aud</code> = API cible.
+   - B. ID token : <code>aud</code> = API cible ; access token : <code>nonce</code>.
+   - C. ID token et access token : uniquement la signature.
+   - D. Access token : <code>aud</code> = client OIDC ; ID token : rôles métier.</p>
+</li>
+<li>
+<p><strong>Après rotation de la clé de signature Keycloak, une API refuse les nouveaux jetons (<code>kid</code> inconnu). Quelle est la réaction correcte ?</strong>
+   - A. Désactiver la vérification de signature.
+   - B. Utiliser la première clé du JWKS par défaut.
+   - C. Rafraîchir le JWKS avec une limitation de débit, puis rejeter si <code>kid</code> reste inconnu.
+   - D. Redémarrer Keycloak.</p>
+</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><strong>B.</strong> L'API doit vérifier que son audience est présente dans <code>aud</code>. Un jeton valide mais destiné à un autre service ne doit pas être accepté, même avec un scope tentant. La signature ne prouve pas le destinataire.</li>
+<li><strong>C.</strong> PKCE lie le code d'autorisation au client qui l'a initié via le hash du <code>code_verifier</code>. Il ne chiffre rien et ne remplace ni TLS ni la validation des jetons.</li>
+<li><strong>D.</strong> <code>none</code> supprime la signature ; avec <code>HS256</code>, un attaquant peut prendre la clé publique RSA exposée dans le JWKS comme secret HMAC et forger un jeton. La liste blanche d'algorithmes et la sélection de clé par <code>kid</code> sont indispensables.</li>
+<li><strong>A.</strong> L'ID token est destiné au client (<code>aud</code> = <code>client_id</code>, <code>nonce</code> vérifié) ; l'access token est destiné à l'API (<code>aud</code> = API cible). Les rôles/scopes restent une couche d'autorisation distincte.</li>
+<li><strong>C.</strong> Un <code>kid</code> inconnu peut signaler une rotation légitime : il faut rafraîchir le JWKS, mais de façon bornée pour éviter un déni de service. Si la clé reste absente, le jeton doit être rejeté ; jamais de contournement de signature.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><h3 id="module-06--detail--60-comprendre-les-concepts">6.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong>
 - <strong>Sujets à maîtriser</strong> : cryptographie asymétrique (module 1), TLS et PKI (module 2), notions de secret et de politique (module 3), identité de charge de travail et audience (module 4).
 - <strong>Objectif</strong> : distinguer authentification et autorisation déléguée, choisir le bon flux OAuth 2.0, configurer PKCE, valider un jeton JWT sans se contenter de « lire son payload », et repérer les pièges d'intégration Kubernetes et hedge fund.</p>
 </blockquote>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -356,12 +500,12 @@
 <td>Sans cela, le porteur reste vulnérable au vol ; DPoP exige un support client, IdP et API.</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie.</strong> OAuth 2.0 est le vestiaire d'un aéroport : vous (resource owner) montrez votre passeport à l'agent (IdP), qui vous remet un badge visiteur (access token) limité à certaines zones (scopes) et à une durée (expiration). OIDC est la carte d'embarquement signée qui dit qui vous êtes au client ; elle ne permet pas d'entrer dans la zone technique. PKCE est le guichet qui vérifie que la personne qui récupère le bagage est bien celle qui a déposé le ticket. Le resource server est le portique qui scanne le badge et vérifie la zone, pas seulement la photo.</p>
 <p><strong>Criticité hedge fund.</strong> Dans une société de gestion, l'IdP est une porte d'entrée vers les données de positions, les ordres, les référentiels clients et les environnements cloud. Une validation JWT incomplète (audience non vérifiée, algorithme accepté trop large, <code>redirect_uri</code> permissif, jeton stocké dans un navigateur partagé) peut transformer une simple application de reporting en accès latéral vers des API de trading. Les régulateurs et la DORA attendent une gestion des accès privilégiés, une journalisation exploitable et une révocation rapide : l'OIDC doit être configuré comme un contrôle de sécurité, pas comme une commodité d'authentification.</p>
-<h2 id="61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</h2>
+<h3 id="module-06--detail--61-oauth-20--rôles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</h3>
 <p>OAuth 2.0 définit des flux (<code>grant_type</code>) selon la nature du client et la présence d'un utilisateur :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Flux</th>
@@ -415,7 +559,7 @@
 <td>Interdit / obsolète ; les jetons fuient par l'URL et l'historique.</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>OAuth 2.1 (draft consolidé) rend PKCE obligatoire pour Authorization Code, retire implicit et ROPC, et recommande fortement les jetons liés au client (DPoP ou mTLS). Même si votre IdP accepte encore un flux legacy, le choix par défaut en 2026 est Authorization Code + PKCE, ou client credentials avec assertion de clé privée pour les services.</p>
 <p>Trois questions à poser avant de choisir :</p>
 <ol>
@@ -426,8 +570,8 @@
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : croire que « le client est confidentiel donc PKCE est inutile ». PKCE protège contre l'interception du code d'autorisation et les attaques par mélange de flux ; il ne coûte presque rien et doit être activé partout où Authorization Code est utilisé.</p>
 </blockquote>
-<h2 id="62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</h2>
-<h3 id="sequence-nominale">Séquence nominale</h3>
+<h3 id="module-06--detail--62-authorization-code--pkce-pas-à-pas">6.2 Authorization Code + PKCE pas à pas</h3>
+<h4 id="module-06--detail--séquence-nominale">Séquence nominale</h4>
 <ol>
 <li>Le client génère <code>code_verifier</code> (43 à 128 caractères aléatoires de l'alphabet non réservé), calcule <code>code_challenge = BASE64URL(SHA256(code_verifier))</code> et choisit <code>state</code> et <code>nonce</code> aléatoires.</li>
 <li>Il redirige le navigateur vers l'endpoint d'autorisation avec <code>client_id</code>, <code>response_type=code</code>, <code>redirect_uri</code>, <code>scope=openid ...</code>, <code>state</code>, <code>nonce</code>, <code>code_challenge</code>, <code>code_challenge_method=S256</code>.</li>
@@ -436,7 +580,7 @@
 <li>Le client valide l'ID token (signature, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nonce</code>, <code>azp</code>), crée sa session, puis appelle l'API avec l'access token.</li>
 <li>L'API valide l'access token (signature, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code>, rôles/scopes) avant chaque opération.</li>
 </ol>
-<h3 id="durees-et-proprietes-de-securite">Durées et propriétés de sécurité</h3>
+<h4 id="module-06--detail--durées-et-propriétés-de-sécurité">Durées et propriétés de sécurité</h4>
 <ul>
 <li>Code d'autorisation : 30 à 60 secondes, usage unique. Un code rejoué doit échouer.</li>
 <li>Access token : 5 à 15 minutes pour les API sensibles ; 30 à 60 minutes maximum en pratique.</li>
@@ -444,7 +588,7 @@
 <li>Refresh token : rotation à chaque usage, détection de réutilisation, durée absolue (par exemple 8 heures ou 12 heures), révocation à la déconnexion et au départ d'un collaborateur.</li>
 <li><code>code_challenge_method=S256</code> uniquement ; refuser <code>plain</code> sauf contrainte legacy documentée.</li>
 </ul>
-<h3 id="erreurs-et-abus-a-connaitre">Erreurs et abus à connaître</h3>
+<h4 id="module-06--detail--erreurs-et-abus-à-connaître">Erreurs et abus à connaître</h4>
 <ul>
 <li><strong><code>redirect_uri</code> trop permissive</strong> : un attaquant enregistre une URL ouverte et détourne le code. L'IdP doit comparer exactement l'URL déclarée, sans wildcard ni préfixe.</li>
 <li><strong>Absence de <code>state</code></strong> : un tiers peut provoquer une connexion de l'utilisateur sur un compte choisi par l'attaquant (login CSRF).</li>
@@ -453,7 +597,7 @@
 <li><strong>Fuite par le Referer</strong> : ne jamais mettre de jeton dans une URL de page applicative ; le code d'autorisation reste dans l'URL de callback, ce qui impose HTTPS, <code>Referrer-Policy</code> restrictive et pas de ressource tierce sur la page de callback.</li>
 <li><strong>Stockage navigateur</strong> : privilégier un cookie <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code> ou <code>Strict</code> pour la session ; éviter <code>localStorage</code> pour les refresh tokens. Pour les SPA, un BFF (backend for frontend) qui garde les jetons côté serveur est le modèle le plus robuste.</li>
 </ul>
-<h2 id="63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</h2>
+<h3 id="module-06--detail--63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</h3>
 <p>Un JWT n'est pas une chaîne magique : c'est trois segments base64url. La signature couvre <code>header.payload</code> ; le payload est lisible par tous. La validation côté API suit un ordre strict :</p>
 <ol>
 <li><strong>Récupérer les métadonnées</strong> de l'émetteur : <code>issuer</code>, <code>jwks_uri</code>, endpoints. En production, les mettre en cache et les découvrir via HTTPS avec épinglage ou liste blanche d'émetteurs.</li>
@@ -466,8 +610,8 @@
 <li><strong>Vérifier les claims de contexte</strong> : <code>nonce</code> pour l'ID token, <code>azp</code> si présent, <code>sub</code> non vide, rôles/scopes attendus. Ne pas utiliser <code>email</code> comme clé d'autorisation si l'email peut être modifié ; préférer <code>sub</code> stable et mapper vers l'identité interne.</li>
 <li><strong>Appliquer l'autorisation métier</strong> : le fait que le jeton soit valide ne signifie pas que l'utilisateur peut lire toutes les positions. L'API combine <code>sub</code>, rôles, scopes, tenant et règles métier.</li>
 </ol>
-<h3 id="id-token-ou-access-token">ID token ou access token ?</h3>
-<div class="table-wrap"><table>
+<h4 id="module-06--detail--id-token-ou-access-token-">ID token ou access token ?</h4>
+<table>
 <thead>
 <tr>
 <th>Propriété</th>
@@ -502,8 +646,8 @@
 <td>L'accepter comme preuve d'identité utilisateur dans le client</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="specificites-keycloak-utiles">Spécificités Keycloak utiles</h3>
+</table>
+<h4 id="module-06--detail--spécificités-keycloak-utiles">Spécificités Keycloak utiles</h4>
 <ul>
 <li>Les URL OIDC d'un realm <code>lab</code> sont <code>http://localhost:8080/realms/lab/.well-known/openid-configuration</code>, <code>.../protocol/openid-connect/auth</code>, <code>.../token</code>, <code>.../certs</code>.</li>
 <li>Keycloak signe par défaut avec une clé RSA du realm (<code>RS256</code>). Le <code>kid</code> de l'en-tête correspond à une entrée du JWKS.</li>
@@ -512,7 +656,7 @@
 <li>Un client public <code>payments-cli</code> reçoit un ID token avec <code>aud</code> = <code>payments-cli</code> et <code>azp</code> = <code>payments-cli</code>. L'access token contient les rôles et, avec le mapper, <code>payments-api</code> dans <code>aud</code>.</li>
 <li>Les durées par défaut sont souvent 5 minutes pour l'access token et 30 minutes de session inactive ; en production, raccourcissez l'access token et ajustez la session selon le risk appetite.</li>
 </ul>
-<h3 id="kubernetes-api-server-et-oidc-humain">Kubernetes, API server et OIDC humain</h3>
+<h4 id="module-06--detail--kubernetes-api-server-et-oidc-humain">Kubernetes, API server et OIDC humain</h4>
 <p>Kubernetes peut utiliser OIDC pour authentifier les utilisateurs de <code>kubectl</code>. Ce n'est pas le mécanisme d'identité des pods : les charges de travail utilisent des ServiceAccount tokens projetés, éventuellement fédérés vers un cloud ou une solution SPIFFE. Ne mélangez pas les deux plans.</p>
 <p>Sur Kubernetes 1.30+, la configuration structurée <code>AuthenticationConfiguration</code> remplace progressivement les flags <code>--oidc-*</code> (vérifiez la stabilité dans votre version) :</p>
 <pre><code class="language-yaml">apiVersion: apiserver.config.k8s.io/v1
@@ -544,7 +688,7 @@ jwt:
 <blockquote class="pro">
 <p><strong>En production / hedge fund</strong> : séparez les realm ou les clients par niveau de risque (trading, reporting, back-office, admin infra). Activez MFA pour les rôles privilégiés, limitez les sessions, journalisez les événements d'authentification et d'administration, et testez la révocation d'un compte désactivé dans l'IdP jusqu'à l'API. Un jeton valide signé par l'IdP n'est pas une autorisation métier : la couche API reste responsable.</p>
 </blockquote>
-<h2 id="64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</h2>
+<h3 id="module-06--detail--64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</h3>
 <ul>
 <li><strong>Journaliser</strong> : identifiant de requête, <code>sub</code> (ou identifiant interne), <code>client_id</code>, résultat de validation, <code>kid</code> utilisé, motif de rejet, endpoint et latence. Ne journalisez jamais le jeton complet, un refresh token ou un code d'autorisation.</li>
 <li><strong>Alertes</strong> : taux d'échecs de validation par API (signature, audience, expiration), pics de <code>invalid_grant</code>, réutilisation de refresh token, échecs d'authentification admin, rotation de clés inattendue, désactivation de MFA.</li>
@@ -555,14 +699,14 @@ jwt:
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi un access token JWT volé reste utilisable jusqu'à son expiration, et pourquoi PKCE ne remplace pas la protection du stockage des jetons. La réponse attendue : le JWT est autoporteur et vérifié hors ligne par l'API ; PKCE protège l'échange du code, pas le porteur du jeton. On réduit la fenêtre avec des durées courtes, la rotation des refresh tokens, la liaison au client (DPoP/mTLS) et une révocation adaptée.</p>
 </blockquote>
-<h2 id="65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</h2>
-<h3 id="objectif-et-prerequis">Objectif et prérequis</h3>
+<h3 id="module-06--detail--65-tp-5--flux-oidc-authorization-code--pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 : Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</h3>
+<h4 id="module-06--detail--objectif-et-prérequis">Objectif et prérequis</h4>
 <ul>
 <li><strong>Objectif</strong> : déployer un realm Keycloak local, créer un client public avec PKCE et un mapper d'audience, obtenir des jetons par Authorization Code + PKCE, valider signature/<code>iss</code>/<code>aud</code>/<code>exp</code>/<code>nonce</code>, puis démontrer des rejets (audience incorrecte, signature altérée, PKCE invalide, algorithme <code>none</code>).</li>
 <li><strong>Prérequis</strong> : Docker ou Podman, <code>curl</code>, <code>jq</code>, <code>openssl</code>, Python 3 avec <code>venv</code>. Répertoire de travail dédié : <code>mkdir -p ~/tp5-oidc &amp;&amp; cd ~/tp5-oidc</code>.</li>
 <li><strong>Durée indicative</strong> : 45 à 60 minutes. Aucune connexion à un IdP réel n'est nécessaire ; tout est local.</li>
 </ul>
-<h3 id="etape-1-demarrer-keycloak">Étape 1 : Démarrer Keycloak</h3>
+<h4 id="module-06--detail--étape-1--démarrer-keycloak">Étape 1 : Démarrer Keycloak</h4>
 <pre><code class="language-bash">docker run --name keycloak-tp5 -d \
   -p 8080:8080 \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
@@ -577,7 +721,7 @@ for i in $(seq 1 90); do
 done
 </code></pre>
 <p>Lecture pas à pas : <code>start-dev</code> lance un serveur HTTP de développement sur le port 8080 ; il ne faut pas l'utiliser en production. Les variables <code>KC_BOOTSTRAP_ADMIN_*</code> créent l'administrateur initial au premier démarrage. La boucle attend que l'endpoint de découverte du realm <code>master</code> réponde 200. Si le conteneur s'arrête, inspectez <code>docker logs keycloak-tp5</code>.</p>
-<h3 id="etape-2-creer-le-realm-les-clients-lutilisateur-et-le-mapper-daudience">Étape 2 : Créer le realm, les clients, l'utilisateur et le mapper d'audience</h3>
+<h4 id="module-06--detail--étape-2--créer-le-realm-les-clients-lutilisateur-et-le-mapper-daudience">Étape 2 : Créer le realm, les clients, l'utilisateur et le mapper d'audience</h4>
 <pre><code class="language-bash">kc() {
   docker exec keycloak-tp5 /opt/keycloak/bin/kcadm.sh &quot;$@&quot;
 }
@@ -614,7 +758,7 @@ kc create &quot;clients/$CLIENT_UUID/protocol-mappers/models&quot; -r lab \
   -s 'config={&quot;included.client.audience&quot;:&quot;payments-api&quot;,&quot;access.token.claim&quot;:&quot;true&quot;,&quot;id.token.claim&quot;:&quot;false&quot;}'
 </code></pre>
 <p>Lecture pas à pas : <code>payments-cli</code> est public, sans secret, avec PKCE <code>S256</code> obligatoire et une seule URL de redirection exacte. <code>payments-api</code> représente l'API cible ; il est créé pour que le mapper d'audience puisse référencer son <code>clientId</code> et pour d'éventuels appels service à service. <code>alice</code> est l'utilisateur de test. Le mapper ajoute <code>payments-api</code> dans <code>aud</code> de l'access token uniquement ; l'ID token garde <code>aud</code> = <code>payments-cli</code>. Vérifiez que <code>CLIENT_UUID</code> n'est pas vide ; sinon, inspectez la sortie de <code>kc get clients ...</code>.</p>
-<h3 id="etape-3-preparer-pkce-le-serveur-de-callback-et-le-navigateur">Étape 3 : Préparer PKCE, le serveur de callback et le navigateur</h3>
+<h4 id="module-06--detail--étape-3--préparer-pkce-le-serveur-de-callback-et-le-navigateur">Étape 3 : Préparer PKCE, le serveur de callback et le navigateur</h4>
 <pre><code class="language-bash">VERIFIER=$(openssl rand 64 | base64 -w0 | tr '+/' '-_' | tr -d '=')
 CHALLENGE=$(printf '%s' &quot;$VERIFIER&quot; \
   | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
@@ -631,7 +775,7 @@ python3 -m http.server 8081 --bind 127.0.0.1
 echo &quot;$AUTH_URL&quot;
 </code></pre>
 <p>Ouvrez cette URL dans un navigateur, connectez-vous avec <code>alice</code> / <code>Alice-Lab-Password-1</code>. Après redirection, copiez le paramètre <code>code</code> de l'URL dans le terminal (ou du journal du serveur Python) et vérifiez que <code>state</code> correspond à <code>$STATE</code>. Le code est à usage unique et expire rapidement : enchaînez immédiatement l'étape suivante. Si vous voyez une page Keycloak d'erreur « Invalid parameter: redirect_uri », l'URI enregistrée et l'URI demandée diffèrent (schéma, port, <code>localhost</code> vs <code>127.0.0.1</code>).</p>
-<h3 id="etape-4-echanger-le-code-avec-le-verificateur-pkce">Étape 4 : Échanger le code avec le vérificateur PKCE</h3>
+<h4 id="module-06--detail--étape-4--échanger-le-code-avec-le-vérificateur-pkce">Étape 4 : Échanger le code avec le vérificateur PKCE</h4>
 <pre><code class="language-bash">CODE='&lt;coller_le_code&gt;'
 
 curl -sS -X POST \
@@ -652,7 +796,7 @@ jq -r .access_token tokens.json &gt; access.jwt
 jq -r .id_token tokens.json &gt; id.jwt
 </code></pre>
 <p>Attendu : <code>token_type: "Bearer"</code>, <code>expires_in</code> autour de 300 secondes, <code>has_access</code>, <code>has_id</code>, <code>has_refresh</code> à <code>true</code>, pas de champ <code>error</code>. Le token endpoint vérifie que <code>SHA256(code_verifier)</code> correspond au <code>code_challenge</code> présenté à l'étape d'autorisation. Sans <code>code_verifier</code> correct, il répond <code>400 invalid_grant</code>.</p>
-<h3 id="etape-5-valider-les-jetons-en-python">Étape 5 : Valider les jetons en Python</h3>
+<h4 id="module-06--detail--étape-5--valider-les-jetons-en-python">Étape 5 : Valider les jetons en Python</h4>
 <pre><code class="language-bash">python3 -m venv .venv-tp5
 . .venv-tp5/bin/activate
 pip install --quiet 'PyJWT[crypto]&gt;=2.10,&lt;3'
@@ -703,7 +847,7 @@ python3 verify_oidc.py id.jwt payments-cli &quot;$NONCE&quot;
 <p>Lecture pas à pas : <code>PyJWKClient</code> télécharge le JWKS et choisit la clé dont le <code>kid</code> correspond à l'en-tête. <code>jwt.decode</code> impose <code>RS256</code> (liste blanche), vérifie la signature, <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code> et <code>iat</code>, avec 30 secondes de tolérance. L'access token est validé pour l'audience <code>payments-api</code> ; l'ID token pour <code>payments-cli</code>, avec le <code>nonce</code> initial. Affichez l'en-tête pour voir <code>alg</code> et <code>kid</code> :</p>
 <pre><code class="language-bash">python3 -c 'import base64,json,sys; t=open(sys.argv[1]).read().strip().split(&quot;.&quot;)[0]; print(json.dumps(json.loads(base64.urlsafe_b64decode(t + &quot;=&quot; * (-len(t) % 4))), indent=2))' access.jwt
 </code></pre>
-<h3 id="etape-6-tests-negatifs">Étape 6 : Tests négatifs</h3>
+<h4 id="module-06--detail--étape-6--tests-négatifs">Étape 6 : Tests négatifs</h4>
 <p><strong>6a. Audience incorrecte.</strong></p>
 <pre><code class="language-bash">python3 verify_oidc.py access.jwt wrong-api || true
 </code></pre>
@@ -758,7 +902,7 @@ jq '{error, error_description}' pkce_fail.json
 <pre><code class="language-bash">python3 verify_oidc.py id.jwt payments-cli '0000' || true
 </code></pre>
 <p>Attendu : <code>INVALID: InvalidTokenError: nonce mismatch</code>.</p>
-<h3 id="etape-7-cle-de-signature-rotation-et-configuration-kubernetesoidc">Étape 7 : Clé de signature, rotation et configuration Kubernetes/OIDC</h3>
+<h4 id="module-06--detail--étape-7--clé-de-signature-rotation-et-configuration-kubernetesoidc">Étape 7 : Clé de signature, rotation et configuration Kubernetes/OIDC</h4>
 <p>Inspectez le JWKS :</p>
 <pre><code class="language-bash">curl -sS http://localhost:8080/realms/lab/protocol/openid-connect/certs \
   | jq -r '.keys[] | [.kid, .alg, .use, .kty] | @tsv'
@@ -789,7 +933,7 @@ YAML
 python3 -c 'import yaml; d=yaml.safe_load(open(&quot;k8s-oidc.yaml&quot;)); assert d[&quot;kind&quot;]==&quot;AuthenticationConfiguration&quot;; print(&quot;YAML lisible:&quot;, d[&quot;kind&quot;])'
 </code></pre>
 <p>Si PyYAML n'est pas installé, <code>pip install pyyaml</code> dans le venv ou vérifiez le fichier visuellement ; l'essentiel est de ne pas appliquer une configuration non testée à un cluster de production. Le client <code>kubernetes</code> doit exister dans Keycloak avec un mapper d'audience <code>kubernetes</code>, et l'API server doit faire confiance au certificat TLS de Keycloak. Testez ensuite avec un <code>kubeconfig</code> utilisant un jeton OIDC et <code>kubectl auth whoami</code> / <code>kubectl auth can-i</code> sur un cluster de laboratoire.</p>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-06--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] Keycloak démarre et l'endpoint de découverte du realm <code>lab</code> répond 200.</li>
 <li>[ ] Le client public <code>payments-cli</code> impose PKCE <code>S256</code> et une URL de redirection exacte.</li>
@@ -800,7 +944,7 @@ python3 -c 'import yaml; d=yaml.safe_load(open(&quot;k8s-oidc.yaml&quot;)); asse
 <li>[ ] Le JWKS affiche <code>kid</code>, <code>alg</code> et <code>use</code>, et vous savez expliquer le comportement lors d'une rotation de clé.</li>
 <li>[ ] Le fichier <code>k8s-oidc.yaml</code> est créé et cohérent avec la documentation de votre version de Kubernetes.</li>
 </ul>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-06--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash">deactivate || true
 rm -rf .venv-tp5 tokens.json access.jwt id.jwt access.tampered.jwt none.jwt pkce_fail.json verify_oidc.py k8s-oidc.yaml
 docker rm -f keycloak-tp5
@@ -808,7 +952,7 @@ docker rm -f keycloak-tp5
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi un ID token ne doit pas être accepté par une API, pourquoi <code>aud</code> et <code>nonce</code> sont des contrôles distincts, et pourquoi la rotation de clé impose de conserver temporairement les anciennes clés publiques. Un ID token prouve l'utilisateur au client ; une API attend un access token destiné à elle-même. <code>aud</code> empêche la confusion de destinataire ; <code>nonce</code> lie l'ID token à la requête d'authentification du client. Les anciens jetons restent valides jusqu'à leur <code>exp</code>, donc retirer trop tôt une clé casse les sessions en cours.</p>
 </blockquote>
-<h2 id="66-quiz">6.6 Quiz</h2>
+<h3 id="module-06--detail--66-quiz">6.6 Quiz</h3>
 <ol>
 <li>
 <p><strong>Un access token JWT signé avec <code>aud: "account"</code> arrive sur l'API <code>payments-api</code>. Que doit faire l'API ?</strong>
@@ -846,16 +990,16 @@ docker rm -f keycloak-tp5
    - D. Redémarrer Keycloak.</p>
 </li>
 </ol>
-<details><summary>Réponses</summary>
-
-1. **B.** L'API doit vérifier que son audience est présente dans `aud`. Un jeton valide mais destiné à un autre service ne doit pas être accepté, même avec un scope tentant. La signature ne prouve pas le destinataire.
-2. **C.** PKCE lie le code d'autorisation au client qui l'a initié via le hash du `code_verifier`. Il ne chiffre rien et ne remplace ni TLS ni la validation des jetons.
-3. **D.** `none` supprime la signature ; avec `HS256`, un attaquant peut prendre la clé publique RSA exposée dans le JWKS comme secret HMAC et forger un jeton. La liste blanche d'algorithmes et la sélection de clé par `kid` sont indispensables.
-4. **A.** L'ID token est destiné au client (`aud` = `client_id`, `nonce` vérifié) ; l'access token est destiné à l'API (`aud` = API cible). Les rôles/scopes restent une couche d'autorisation distincte.
-5. **C.** Un `kid` inconnu peut signaler une rotation légitime : il faut rafraîchir le JWKS, mais de façon bornée pour éviter un déni de service. Si la clé reste absente, le jeton doit être rejeté ; jamais de contournement de signature.
-
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : KMS, HSM et chiffrement des clés</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Exploitation, rotation, audit et réponse à incident →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><strong>B.</strong> L'API doit vérifier que son audience est présente dans <code>aud</code>. Un jeton valide mais destiné à un autre service ne doit pas être accepté, même avec un scope tentant. La signature ne prouve pas le destinataire.</li>
+<li><strong>C.</strong> PKCE lie le code d'autorisation au client qui l'a initié via le hash du <code>code_verifier</code>. Il ne chiffre rien et ne remplace ni TLS ni la validation des jetons.</li>
+<li><strong>D.</strong> <code>none</code> supprime la signature ; avec <code>HS256</code>, un attaquant peut prendre la clé publique RSA exposée dans le JWKS comme secret HMAC et forger un jeton. La liste blanche d'algorithmes et la sélection de clé par <code>kid</code> sont indispensables.</li>
+<li><strong>A.</strong> L'ID token est destiné au client (<code>aud</code> = <code>client_id</code>, <code>nonce</code> vérifié) ; l'access token est destiné à l'API (<code>aud</code> = API cible). Les rôles/scopes restent une couche d'autorisation distincte.</li>
+<li><strong>C.</strong> Un <code>kid</code> inconnu peut signaler une rotation légitime : il faut rafraîchir le JWKS, mais de façon bornée pour éviter un déni de service. Si la clé reste absente, le jeton doit être rejeté ; jamais de contournement de signature.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : KMS, HSM et chiffrement des clés</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 : Exploitation, rotation, audit et réponse à incident →</a></nav>
   </main>
   <p class="print-hint"><strong>Identités, secrets & PKI &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

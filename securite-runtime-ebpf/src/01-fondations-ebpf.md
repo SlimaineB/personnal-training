@@ -1,5 +1,103 @@
 # Module 1 : Fondations eBPF pour la sécurité et l'observabilité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> eBPF installe des capteurs vérifiés dans le noyau, mais le coût dépend du hook, de la fréquence et du volume transporté. Choisissez le hook le plus stable qui répond à la question, filtrez et agrégez au plus près de l'événement, testez le chargement sur le noyau cible, surveillez les pertes et ne touchez jamais aux programmes que vous n'avez pas chargés.
+
+## 3. La construction mentale
+
+![Anatomie d'un programme eBPF et de ses maps](assets/diagrams/anatomie-ebpf.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 Ce que eBPF apporte, et ce qu'il ne promet pas**
+- **1.2 Anatomie d'une instrumentation : agent, maps et cycle de vie**
+- **1.3 BTF, CO-RE et le verifier : porter sans casser**
+- **1.4 Premiers réflexes, mesure et pièges de laboratoire**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:ebpf -->
+
+### 1.1 Ce que eBPF apporte, et ce qu'il ne promet pas
+
+eBPF, pour *extended Berkeley Packet Filter*, désigne un modèle d'exécution du noyau Linux : de petits programmes 64 bits, écrits dans un sous-ensemble de C ou dans un langage de plus haut niveau, sont chargés à chaud, contrôlés par un analyseur statique appelé **verifier**, puis exécutés à des points d'ancrage précis. Le noyau peut aussi les traduire en code machine grâce au **JIT** (*Just-In-Time*) pour réduire le coût d'exécution. Un programme eBPF n'est ni un langage, ni un module noyau classique : c'est du code contraint, sans accès arbitraire à la mémoire, avec une pile limitée et un ensemble de fonctions autorisées appelées **helpers**.
+
+Le point d'ancrage s'appelle un **hook**. Selon le hook, le programme voit un appel système, une fonction du noyau, une fonction d'un binaire utilisateur, une décision de sécurité, un paquet réseau ou l'activité d'un cgroup. Cette position est la vraie force du modèle : le traitement se fait au moment et à l'endroit où l'événement se produit, souvent avant que l'information ne traverse toute la pile logicielle. Un programme peut compter, filtrer, agréger, décider ou remonter seulement ce qui compte, au lieu de copier tous les appels système vers l'espace utilisateur.
+
+L'analogie utile est celle d'une usine dont le noyau serait le bâtiment central. Les outils qui arrêtent chaque ouvrier à la porte pour l'interroger, comme `strace` ou `ptrace`, sont précis mais coûteux : chaque arrêt interrompt le flux. eBPF installe plutôt des capteurs et des automates dans les murs, près des portes, des badges et des téléphones. L'automate applique une règle localement, incrémente un compteur ou déclenche une alarme, sans suspendre la chaîne de production. Le verifier joue le rôle du contrôle qualité qui refuse l'automate dangereux avant son installation ; les maps sont les panneaux d'affichage partagés entre l'atelier et la salle de contrôle ; BTF et CO-RE sont le plan normalisé qui permet d'installer le même capteur sur des bâtiments de générations différentes.
+
+Prenons un exemple chiffré. Une sonde sur `openat` dans un service qui réalise 50 000 ouvertures par seconde s'exécute 50 000 fois par seconde. Si le programme et son hook coûtent 1 microseconde par occurrence, cela représente 50 millisecondes de CPU par seconde, soit 5 % d'un cœur, avant même tout transport d'événement. Le même programme sur `execve`, déclenché quelques fois par minute, coûte presque rien. Le mécanisme est identique, pourtant l'impact opérationnel n'a rien de comparable : la fréquence transforme un coût unitaire faible en charge mesurable. C'est pourquoi le choix du hook et le filtrage au plus près de l'événement précèdent toute considération de langage ou de bibliothèque.
+
+### 1.2 Anatomie d'une instrumentation : agent, maps et cycle de vie
+
+Un programme eBPF n'est pas lancé par le shell comme un binaire ordinaire. Un **agent en espace utilisateur**, `bpftool`, `bpftrace`, BCC, une bibliothèque libbpf, Falco ou Tetragon, prépare le programme, crée les structures partagées, demande au noyau de le charger, récupère un descripteur ou un lien, l'attache au hook choisi, puis consomme les résultats. Le noyau vérifie le programme avant de l'exécuter et peut le compiler à la volée. Quand l'agent s'arrête, ses descripteurs sont fermés et les sondes sont généralement détachées ; si un programme a été épinglé dans `bpffs` ou référencé par un autre composant, il peut survivre plus longtemps, d'où l'importance de savoir ce que l'on a chargé et de nettoyer uniquement ses propres outils.
+
+Les **maps** sont la mémoire partagée entre le noyau et l'espace utilisateur, et entre programmes eBPF. Leur type détermine le coût et le comportement. Un tableau (`ARRAY`) offre un accès direct à index fixe, pratique pour des compteurs simples, mais une entrée partagée peut devenir un point de contention sur un chemin chaud. Une table de hachage (`HASH`) accepte des clés dynamiques, avec un coût de calcul et un dimensionnement à prévoir. Les variantes **per-CPU** donnent une copie par cœur : l'écriture ne se dispute plus entre processeurs, mais l'agent doit agréger les valeurs à la lecture. Une table **LRU** évince les entrées les moins récemment utilisées, utile pour suivre des flux ou des sockets, au prix de la perte silencieuse d'anciennes entrées. Un tableau associatif de programmes (`PROG_ARRAY`) permet des tail calls pour chaîner des traitements, avec une profondeur limitée.
+
+Le **ring buffer** (`BPF_MAP_TYPE_RINGBUF`, noyau 5.8 ou plus) est la file circulaire partagée qui transporte des événements du noyau vers l'agent. Contrairement aux anciens buffers perf par cœur, il évite une copie par processeur et ordonne la consommation, mais il reste fini. Si le producteur écrit plus vite que l'agent ne lit, les événements en trop sont abandonnés. Ce point revient dans tous les modules : une alerte absente peut signifier « rien ne s'est passé » ou « le buffer était plein ». Sans compteur de pertes et sans surveillance de la santé de l'agent, l'absence de preuve n'est pas une preuve d'absence.
+
+Les **tracepoints** sont des points de trace déclarés par le noyau, avec un format exposé dans tracefs : ils sont stables et peu coûteux, mais ne montrent que les champs prévus par leur interface. Un **kprobe** s'attache dynamiquement à l'entrée d'une fonction noyau, un **kretprobe** à son retour : plus flexible, il dépend d'un nom de symbole et d'une signature qui peuvent changer entre versions ou architectures, et son coût est généralement supérieur. Un **uprobe** vise une fonction d'espace utilisateur dans un binaire ou une bibliothèque ; il faut le bon binaire, le bon symbole ou offset, et les runtimes à compilation juste-à-temps compliquent l'exercice. Un **LSM** (*Linux Security Module*) s'attache aux hooks de contrôle d'accès du noyau et permet de refuser une opération, à condition que le noyau et la configuration l'autorisent. **XDP** et **tc** traitent les paquets très tôt dans le datapath ; **cgroup** attache des programmes à un groupe de processus, ce qui donne une portée naturelle par conteneur ou service pour certains hooks.
+
+Le choix du hook suit une règle simple : commencer par le point le plus déclaratif et stable qui répond à la question. Pour l'exécution d'un processus, un tracepoint de type `sched_process_exec` est souvent suffisant ; pour une ouverture de fichier sensible, un tracepoint `openat` filtré par chemin ou un hook LSM est préférable à une sonde universelle sur la lecture ; pour une connexion sortante, un tracepoint ou kprobe ciblé sur la connexion TCP, ou le datapath de Cilium, donne le contexte ; pour un refus, il faut un hook capable d'appliquer une décision, comme LSM, XDP/tc ou une action de type override. Un mauvais choix ne se voit pas toujours au chargement : il se manifeste par du bruit, des événements manquants ou une latence qui dérive.
+
+### 1.3 BTF, CO-RE et le verifier : porter sans casser
+
+Lire un champ dans une structure du noyau, par exemple l'identité d'une tâche ou l'adresse d'une socket, suppose de connaître l'offset de ce champ sur la machine cible. Sans mécanisme de portabilité, il faudrait compiler le programme contre les en-têtes exacts du noyau de chaque serveur, ce qui casse dès qu'une distribution, une version ou une option de compilation change. Le **BTF** (*BPF Type Format*) est une description compacte des types du noyau, exposée sous `/sys/kernel/btf/vmlinux` quand le noyau est compilé avec `CONFIG_DEBUG_INFO_BTF`. Il ne contient pas tout le débogage DWARF et ne remplace pas les symboles utilisateur, mais il fournit au chargeur la carte des types nécessaire.
+
+**CO-RE**, pour *Compile Once, Run Everywhere*, s'appuie sur ce BTF. Le programme est compilé avec des relocations d'accès aux champs ; au chargement sur la machine cible, libbpf lit le BTF local, résout les offsets réels et adapte le programme. Un même binaire peut ainsi fonctionner sur plusieurs noyaux sans être recompilé. L'analogie est celle d'un plan de bâtiment standardisé : au lieu de livrer une cloison aux dimensions figées, on livre un plan qui indique « le mur porteur », et l'installateur local traduit cette indication en coordonnées réelles.
+
+La portabilité a néanmoins des limites précises. CO-RE adapte les offsets de types présents dans le BTF ; il ne rend pas stable une fonction noyau privée, ne garantit pas qu'un champ existe encore, ne compense pas la disparition d'un hook et ne change pas les helpers autorisés pour un type de programme. Un programme qui se charge sur un noyau 6.1 peut échouer sur un 5.15 si un champ ou un symbole manque. Le message d'erreur est souvent explicite, par exemple un échec de relocation CO-RE, mais il arrive au chargement, pas à la compilation. D'où la règle : tester le chargement sur le noyau réel de chaque flotte ou dans une CI qui couvre les versions cibles, et préférer les tracepoints, les hooks fentry/fexit et les hooks LSM aux kprobes de fonctions internes quand la stabilité compte.
+
+Le **verifier** est l'analyseur statique qui s'exécute au chargement. Il explore tous les chemins possibles du programme et vérifie les bornes mémoire, la provenance des pointeurs, la taille de la pile, les boucles, les appels autorisés et la complexité globale. La pile est limitée à 512 octets par programme, ce qui oblige à placer les grosses structures dans des maps ou à lire les champs un par un. Les boucles sont acceptées depuis le noyau 5.3 si le verifier peut en prouver la borne. Les flottants ne font pas partie du modèle classique, et la plupart des types de programmes ne peuvent ni dormir ni attendre de manière bloquante. Un programme trop ramifié ou trop volumineux est rejeté avec un journal détaillé qu'il faut savoir lire.
+
+Les privilèges se répartissent aujourd'hui pour partie : `CAP_BPF` autorise le chargement et la création de maps sur les noyaux récents, `CAP_PERFMON` couvre les événements de performance et certaines sondes, `CAP_NET_ADMIN` reste nécessaire pour les hooks réseau, et `CAP_SYS_ADMIN` demeure le régime historique sur les vieux noyaux. Le réglage `/proc/sys/kernel/unprivileged_bpf_disabled` contrôle l'accès non privilégié ; une valeur `2` interdit définitivement eBPF aux utilisateurs non privilégiés jusqu'au redémarrage, ce que la plupart des distributions récentes appliquent. Les jetons BPF apparus récemment permettent une délégation contrôlée, mais ne dispensent pas d'une politique de privilèges explicite.
+
+### 1.4 Premiers réflexes, mesure et pièges de laboratoire
+
+Le premier réflexe d'un ingénieur qui découvre eBPF est souvent de brancher une sonde sur l'appel système le plus général possible « pour tout voir ». C'est le meilleur moyen d'obtenir un terminal saturé, un CPU qui grimpe et une conclusion erronée selon laquelle eBPF serait intrinsèquement lourd. Le coût dominant est presque toujours le volume d'événements et leur mise en forme, pas le programme noyau lui-même. Une sonde qui produit 20 000 événements par seconde vers un agent qui sérialise du JSON et écrit sur disque coûte bien plus cher dans l'espace utilisateur que dans le noyau. Le remède est méthodique : commencer par un compteur ou un histogramme, filtrer par processus ou par cgroup dans le programme, vérifier la sortie attendue, puis élargir progressivement.
+
+Le deuxième réflexe consiste à vouloir tout mesurer en une fois. Une démarche saine sépare le coût du hook, celui du programme, celui du transport et celui de l'agent. Pour mesurer l'impact d'une sonde, on exécute une charge de référence reproductible (par exemple 200 000 ouvertures de fichier ou une boucle de requêtes locales) plusieurs fois sans instrumentation, puis avec instrumentation, en comparant la médiane et le p99, pas seulement la moyenne. On vérifie aussi le nombre d'événements produits et les compteurs de pertes. Une variation de moyenne imperceptible peut cacher une dégradation marquée de la queue de latence, et sur un moteur de trading c'est la queue qui coûte en slippage.
+
+Le troisième réflexe concerne le nettoyage. Un laboratoire doit rester propre : on arrête ses propres outils, on supprime ses propres politiques et on vérifie que ses sondes ont disparu. Supprimer un programme inconnu vu dans `bpftool prog list` est dangereux : il peut porter une politique réseau, le load-balancer de services ou un capteur de sécurité partagé. La bonne pratique est de nommer clairement ses objets, de documenter la commande qui les crée et celle qui les retire, et de vérifier l'état après le retrait. En production, ce réflexe devient une exigence de changement : une politique ou une sonde oubliée est une dette de sécurité et une source de coût invisible.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- vérifier que le noyau expose BTF, inventorier les programmes et maps, tracer `execve` et `openat` avec `bpftrace`, mesurer le coût d'une sonde sur un appel système fréquent, prouver un cas négatif et nettoyer.
+
+**Mise en pratique guidée**
+
+- **1.7 TP 1 : BTF, bpftool, bpftrace, mesure de coût et nettoyage** — vérifier que le noyau expose BTF, inventorier les programmes et maps, tracer `execve` et `openat` avec `bpftrace`, mesurer le coût d'une sonde sur un appel système fréquent, prouver un cas négatif et nettoyer.
+  - Étapes : Étape 1 : Vérifier BTF et les outils · Étape 2 : Lire le BTF et inventorier · Étape 3 : Tracer `execve` avec `bpftrace` · Étape 4 : Tracer `openat` et filtrer côté noyau
+
+## 6. La vérification
+
+1. Pourquoi le verifier rejette-t-il une boucle non bornée, et depuis quelle version du noyau les boucles bornées sont-elles autorisées ?
+2. Quelles différences de stabilité et de coût existe-t-il entre un tracepoint, un kprobe et un hook LSM ?
+3. Expliquez BTF et CO-RE, et pourquoi CO-RE ne garantit pas qu'un kprobe fonctionne sur tous les noyaux.
+4. Pourquoi préférer une map per-CPU ou un compteur agrégé à un événement par appel système pour un chemin chaud ?
+5. Que se passe-t-il si un conteneur non privilégié tente de charger un programme eBPF sur un noyau avec `unprivileged_bpf_disabled=2` ?
+
+<details><summary>Réponses</summary>
+
+1. Parce qu'un programme noyau doit garantir sa terminaison et des bornes mémoire avant d'être exécuté ; sans borne, le verifier ne peut pas prouver que le chemin se termine. Les boucles bornées sont autorisées depuis Linux 5.3 (avant, il fallait les dérouler à la compilation).
+2. Le tracepoint est un point d'API stable déclaré par le noyau, généralement peu coûteux ; le kprobe s'attache à un symbole arbitraire, peut casser entre versions et coûte davantage ; le hook LSM est un point de décision de sécurité, stable sur une configuration donnée, mais nécessite `CONFIG_BPF_LSM`, `lsm=bpf` et un noyau adapté.
+3. BTF décrit les types du noyau cible ; CO-RE compile le programme avec des relocations d'accès aux champs que libbpf résout au chargement grâce au BTF. CO-RE adapte les offsets, pas l'existence du hook, sa signature, les helpers disponibles ou la sémantique de la fonction ; un kprobe sur une fonction supprimée ou inlinée échouera.
+4. Parce que le coût d'un événement par occurrence inclut copie vers le ring buffer, réveil et traitement en espace utilisateur, et peut saturer le CPU ou perdre des événements. Une map per-CPU ou un compteur agrégé supprime la contention et ne remonte qu'un résumé, réduit le volume et la variance ; la contrepartie est une résolution plus grossière (pas d'événement individuel).
+5. Le chargement échoue avec `EPERM` (ou une erreur de permission selon le chemin) : le programme ne s'attache pas. `2` signifie que le réglage est verrouillé pour la durée de vie du noyau ; seul un processus disposant des capacités requises (`CAP_BPF`, etc.) peut charger. C'est le comportement attendu d'un hôte durci.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 1.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -369,3 +467,4 @@ Ne supprimez aucun autre programme eBPF. Critères de réussite : BTF vérifié,
 5. Le chargement échoue avec `EPERM` (ou une erreur de permission selon le chemin) : le programme ne s'attache pas. `2` signifie que le réglage est verrouillé pour la durée de vie du noyau ; seul un processus disposant des capacités requises (`CAP_BPF`, etc.) peut charger. C'est le comportement attendu d'un hôte durci.
 
 </details>
+<!-- DETAIL:FIN -->

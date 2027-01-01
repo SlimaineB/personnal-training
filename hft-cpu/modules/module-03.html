@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 3 : Caches et localité | CPU &amp; HFT</title>
-<meta name="description" content="Module 3 : Caches et localité (CPU &amp; HFT) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 2.">
+<meta name="description" content="Module 3 : Caches et localité (CPU &amp; HFT) : La mémoire est le goulot dominant de la plupart des chemins critiques HFT : un accès L1 coûte quelques cycles…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-03.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 3 : Caches et localité | CPU &amp; HFT">
-<meta property="og:description" content="Module 3 : Caches et localité (CPU &amp; HFT) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 2.">
+<meta property="og:description" content="Module 3 : Caches et localité (CPU &amp; HFT) : La mémoire est le goulot dominant de la plupart des chemins critiques HFT : un accès L1 coûte quelques cycles…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-03.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 3 : Caches et localité | CPU &amp; HFT">
-<meta name="twitter:description" content="Module 3 : Caches et localité (CPU &amp; HFT) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 2.">
+<meta name="twitter:description" content="Module 3 : Caches et localité (CPU &amp; HFT) : La mémoire est le goulot dominant de la plupart des chemins critiques HFT : un accès L1 coûte quelques cycles…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Caches et localité", "description": "Module 3 : Caches et localité (CPU & HFT) : Durée : 4 h · Prérequis : Modules 1-2 · TP associé : TP 2.", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 3 : Caches et localité", "description": "Module 3 : Caches et localité (CPU & HFT) : La mémoire est le goulot dominant de la plupart des chemins critiques HFT : un accès L1 coûte quelques cycles…", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-03.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-03.html", "isPartOf": {"@type": "Course", "name": "CPU & HFT", "url": "https://slimaineb.github.io/personnal-training/hft-cpu/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CPU & HFT", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/"}, {"@type": "ListItem", "position": 3, "name": "Module 3 : Caches et localité", "item": "https://slimaineb.github.io/personnal-training/hft-cpu/modules/module-03.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CPU &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,207 +46,306 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html">Préliminaires : Les bases CPU indispensables</a>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html">Préliminaires : Les bases CPU indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p1-nombres-unites-et-conversions">P.1 Nombres, unités et conversions</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p2-cpu-cur-thread-smt-socket-ccdccx">P.2 CPU, cœur, thread, SMT, socket, CCD/CCX</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p3-registres-et-instructions">P.3 Registres et instructions</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p4-le-pipeline-de-linstruction-au-resultat">P.4 Le pipeline : de l&#x27;instruction au résultat</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p5-execution-dans-le-desordre">P.5 Exécution dans le désordre</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p6-prediction-de-branches">P.6 Prédiction de branches</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p7-memoire-et-hierarchie-de-caches">P.7 Mémoire et hiérarchie de caches</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p8-memoire-virtuelle-pages-et-tlb">P.8 Mémoire virtuelle, pages et TLB</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p9-noyau-vs-utilisateur-appels-systeme-interruptions-et-irq">P.9 Noyau vs utilisateur, appels système, interruptions et IRQ</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p10-numa-memoire-locale-et-distante">P.10 NUMA : mémoire locale et distante</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p11-lire-les-sorties-lscpu-numactl-h-perf-stat">P.11 Lire les sorties : lscpu, numactl -H, perf stat</a></li>
-<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p12-auto-evaluation-et-passerelle">P.12 Auto-évaluation et passerelle</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-cpu-indispensables.html#preliminaires-les-bases-cpu-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Latence, débit et déterminisme</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
-<li><a href="module-01.html#12-la-chaine-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
-<li><a href="module-01.html#13-les-metriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
-<li><a href="module-01.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
-<li><a href="module-01.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
-<li><a href="module-01.html#16-tp-1-banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 : Banc de mesure de latence et d&#x27;histogramme</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Microarchitecture et topologie</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-ou-passent-les-cycles">2.1 Où passent les cycles</a></li>
-<li><a href="module-02.html#22-ipc-frequence-et-latence">2.2 IPC, fréquence et latence</a></li>
-<li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
-<li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
-<li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="module-02.html#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique : mesurer IPC et dépendances</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 3 : Caches et localité</a>
 <ul class="toc-sub">
-<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
-<li><a href="#32-coherence-et-partage-entre-curs">3.2 Cohérence et partage entre cœurs</a></li>
-<li><a href="#33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</a></li>
-<li><a href="#34-mesurer-les-caches-avec-perf">3.4 Mesurer les caches avec perf</a></li>
-<li><a href="#35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 : Cache, alignement et false sharing</a></li>
-<li><a href="#36-verifiez-votre-comprehension">3.6 Vérifiez votre compréhension</a></li>
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : TLB, pagination et huge pages</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</a></li>
-<li><a href="module-04.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
-<li><a href="module-04.html#43-tlb-miss-page-walk-et-shootdowns">4.3 TLB miss, page walk et shootdowns</a></li>
-<li><a href="module-04.html#44-pages-geantes-thp-hugetlbfs-1-go">4.4 Pages géantes : THP, hugetlbfs, 1 Go</a></li>
-<li><a href="module-04.html#45-diagnostic-et-mesure">4.5 Diagnostic et mesure</a></li>
-<li><a href="module-04.html#46-tp-3-tlb-4-ko-2-mo-et-1-go">4.6 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : NUMA, allocation et politiques mémoire</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
-<li><a href="module-05.html#52-first-touch-le-pare-feu-de-lallocation">5.2 First-touch : le pare-feu de l&#x27;allocation</a></li>
-<li><a href="module-05.html#53-les-politiques-memoire-linux">5.3 Les politiques mémoire Linux</a></li>
-<li><a href="module-05.html#54-allocateurs-et-pools">5.4 Allocateurs et pools</a></li>
-<li><a href="module-05.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
-<li><a href="module-05.html#56-tp-4-numa-first-touch-et-politiques-memoire">5.6 TP 4 : NUMA, first-touch et politiques mémoire</a></li>
-<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Ordonnancement, isolation et interruptions</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</a></li>
-<li><a href="module-06.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
-<li><a href="module-06.html#63-isolation-isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
-<li><a href="module-06.html#64-interruptions-reseau-et-routage-irq">6.4 Interruptions réseau et routage IRQ</a></li>
-<li><a href="module-06.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
-<li><a href="module-06.html#66-tp-5-isoler-un-cur-et-mesurer-le-bruit">6.6 TP 5 : Isoler un cœur et mesurer le bruit</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Fréquence, énergie, BIOS et politiques CPU</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
-<li><a href="module-07.html#72-governors-et-reglages">7.2 Governors et réglages</a></li>
-<li><a href="module-07.html#73-biosuefi-les-reglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
-<li><a href="module-07.html#74-mitigations-cpu-et-securite">7.4 Mitigations CPU et sécurité</a></li>
-<li><a href="module-07.html#75-mesurer-frequence-energie-et-stabilite">7.5 Mesurer fréquence, énergie et stabilité</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Cohérence, concurrence et communication inter-cœurs</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
-<li><a href="module-08.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
-<li><a href="module-08.html#83-anneau-spsc-implementation">8.3 Anneau SPSC : implémentation</a></li>
-<li><a href="module-08.html#84-latence-et-debit-de-communication-entre-curs">8.4 Latence et débit de communication entre cœurs</a></li>
-<li><a href="module-08.html#85-tp-associe-mesurer-un-anneau-spsc">8.5 TP associé : Mesurer un anneau SPSC</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Mesure, profilage et chasse aux latences</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
-<li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
-<li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
-<li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="module-09.html#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique : préparer un binaire pour perf</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Concevoir et exploiter un chemin critique HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-du-besoin-metier-au-budget">10.1 Du besoin métier au budget</a></li>
-<li><a href="module-10.html#102-architecture-de-reference">10.2 Architecture de référence</a></li>
-<li><a href="module-10.html#103-tp-6-audit-serveur-et-budget-tick-to-trade">10.3 TP 6 : Audit serveur et budget tick-to-trade</a></li>
-<li><a href="module-10.html#104-exploitation-et-suite">10.4 Exploitation et suite</a></li>
-<li><a href="module-10.html#105-verifiez-votre-comprehension">10.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : CPU &amp; HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-daudit-dun-serveur-de-latence">B.1 Checklist d&#x27;audit d&#x27;un serveur de latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-pics-de-latence">B.3 Runbook d&#x27;incident « pics de latence »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-modele-de-budget-tick-to-trade">B.5 Modèle de budget tick-to-trade</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#manuels-et-documentation-constructeur">Manuels et documentation constructeur</a></li>
-<li><a href="annexe-c.html#livres">Livres</a></li>
-<li><a href="annexe-c.html#documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</a></li>
-<li><a href="annexe-c.html#modele-memoire-et-langages">Modèle mémoire et langages</a></li>
-<li><a href="annexe-c.html#articles-et-conferences">Articles et conférences</a></li>
-<li><a href="annexe-c.html#normes-securite-et-conformite">Normes, sécurité et conformité</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire, ordres de grandeur et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-formules-utiles">D.2 Formules utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-commandes">D.3 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d4-fichiers-et-parametres-cles">D.4 Fichiers et paramètres clés</a></li>
-<li><a href="annexe-d.html#d5-regles-de-decision-rapides">D.5 Règles de décision rapides</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-banc-de-mesure-de-latence-et-histogramme">E.1 TP 1 : Banc de mesure de latence et histogramme</a></li>
-<li><a href="annexe-e.html#e2-tp-2-cache-alignement-et-false-sharing">E.2 TP 2 : Cache, alignement et false sharing</a></li>
-<li><a href="annexe-e.html#e3-tp-3-tlb-4-ko-2-mo-et-1-go">E.3 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go</a></li>
-<li><a href="annexe-e.html#e4-tp-4-numa-first-touch-et-politiques">E.4 TP 4 : NUMA, first-touch et politiques</a></li>
-<li><a href="annexe-e.html#e5-tp-5-isolation-bruit-et-irq">E.5 TP 5 : Isolation, bruit et IRQ</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-budget-tick-to-trade">E.6 TP 6 : Audit et budget tick-to-trade</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : hft-cpu</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Caches et localité</span></p>
-<h1 id="module-3-caches-et-localite">Module 3 : Caches et localité</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="#31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
-<li><a href="#32-coherence-et-partage-entre-curs">3.2 Cohérence et partage entre cœurs</a></li>
-<li><a href="#33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</a></li>
-<li><a href="#34-mesurer-les-caches-avec-perf">3.4 Mesurer les caches avec perf</a></li>
-<li><a href="#35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 : Cache, alignement et false sharing</a></li>
-<li><a href="#36-verifiez-votre-comprehension">3.6 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 : Caches et localité</span></p>
+    <h1>Module 3 : Caches et localité</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--1-le-problème">1. Le problème</h2>
+<p>La mémoire est le goulot dominant de la plupart des chemins critiques HFT : un accès L1 coûte quelques cycles, un accès DRAM locale 250 à 450 cycles à 3 GHz, et un accès distant encore plus. Les caches masquent cet écart grâce à la localité, mais leur efficacité dépend de la disposition des données, du motif d'accès et du comportement des autres cœurs. Ce chapitre explique l'organisation matérielle d'un cache, la cohérence entre cœurs, les techniques de conception et les outils de mesure. La règle directrice : <strong>un cache miss DRAM coûte environ cent fois un accès L1</strong>, donc la localité bat souvent l'optimisation algorithmique.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : une ligne de 64 octets est l'unité de coût ; la localité et le motif d'accès pèsent plus que le nombre d'instructions ; le false sharing se corrige par l'alignement et la séparation des données écrites par des cœurs différents ; le préchargement et les stores non temporels sont des outils à mesurer ; et <code>perf stat</code>, <code>perf c2c</code> et un banc contrôlé sont les juges de paix.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-03--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/hierarchie-caches.svg" alt="Hiérarchie des caches et ligne de 64 octets" loading="lazy"><figcaption>Hiérarchie des caches et ligne de 64 octets</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>4.1 Hiérarchie, ligne de 64 octets et adressage</strong></li>
+<li><strong>4.2 Cohérence, false sharing et true sharing</strong></li>
+<li><strong>4.3 Concevoir pour le cache</strong></li>
+<li><strong>4.4 Mesurer les caches avec <code>perf</code></strong></li>
+<li><strong>4.5 Pièges et méthode de travail</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-03--concept-caches-cpu">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>Cache CPU et localité mémoire</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/caches-cpu.svg" alt="Schéma du concept : Cache CPU et localité mémoire" loading="lazy"><figcaption>Schéma du concept : Cache CPU et localité mémoire</figcaption></figure>
+<p>Un cache est une petite mémoire rapide placée entre le cœur et la DRAM. Le processeur ne lit pas un octet isolé : il charge une <strong>ligne de cache</strong> de 64 octets, puis espère que les accès suivants seront proches dans le temps (<strong>localité temporelle</strong>) ou dans l'espace (<strong>localité spatiale</strong>).</p>
+<p>Deux tableaux de même taille peuvent avoir des performances très différentes : un tableau contigu est préchargé et tient en quelques lignes, une liste chaînée impose des accès dépendants imprévisibles.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Hiérarchie typique : L1 4–6 cycles, L2 12–18 cycles, LLC 40–80 cycles, DRAM locale 80–150 ns.</li>
+<li>Une ligne de 64 octets peut être partagée par deux variables : si deux cœurs les écrivent, c'est du <strong>false sharing</strong>, corrigé par alignement (<code>alignas(64)</code>) ou séparation des données chaudes.</li>
+<li>Le <strong>true sharing</strong> est un partage réel de la même donnée : le coût est intrinsèque, on le réduit par découpage ou passage de messages.</li>
+<li>Les stores non temporels contournent le cache pour de gros volumes écrits une fois ; ils exigent alignement et barrière de visibilité.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>La cohérence MESI fait passer une ligne entre Modified, Exclusive, Shared et Invalid. Une écriture sur une ligne partagée déclenche un RFO (<em>Read For Ownership</em>) et invalide les copies. Le coût se mesure avec <code>perf stat</code> et <code>perf c2c</code>, mais l'échantillonnage exige de vérifier la charge, l'affinité et le périmètre réel du chemin critique. Le préfetch matériel reconnaît des motifs réguliers ; sur une liste chaînée, il faut aplatir les structures ou précharger par lots.</p></details>
+</aside>
+<h3 id="module-03--41-hiérarchie-ligne-de-64-octets-et-adressage">4.1 Hiérarchie, ligne de 64 octets et adressage</h3>
+<p>Un cache est une mémoire SRAM rapide organisée en niveaux : <strong>L1</strong> (32 à 64 Kio par cœur, 4 à 6 cycles), <strong>L2</strong> (0,5 à 2 Mio, 12 à 18 cycles) et <strong>LLC</strong> (<em>Last Level Cache</em>, souvent L3, 16 à 128 Mio partagés, 40 à 80 cycles). La DRAM locale se situe autour de 80 à 130 ns, la DRAM distante autour de 130 à 250 ns. Les registres et les buffers de store/load sont les niveaux les plus proches (0 à 1 cycle). Ces valeurs sont des ordres de grandeur à confirmer sur votre machine, mais le rapport de cent entre L1 et DRAM est structurant.</p>
+<p>L'unité de transfert est la <strong>ligne de cache</strong> (<em>cache line</em>), de 64 octets sur x86 et la plupart des serveurs. Charger un octet charge la ligne entière : lire deux champs voisins coûte presque le même prix que lire un seul, alors que toucher deux lignes distinctes paie deux fois. Le cache est organisé en <strong>ensembles</strong> (<em>sets</em>), chacun contenant $N$ <strong>voies</strong> (<em>ways</em>) ; une adresse est décomposée en <strong>tag</strong> (bits hauts), indice d'ensemble et <strong>offset</strong> dans la ligne. Un cache de 48 Kio à 12 voies et 64 octets par ligne comporte $48\,\text{Kio}/(12 \times 64) = 64$ ensembles. Une éviction remplace une ligne de l'ensemble selon une politique de type <strong>LRU</strong> ou pseudo-LRU. Conséquence contre-intuitive : deux adresses distantes d'un multiple de la taille du cache (par exemple 48 Kio) peuvent se disputer le même ensemble et s'évincer mutuellement, même si le cache est loin d'être plein : c'est un <strong>conflit d'ensemble</strong> (<em>cache aliasing</em>). Les boucles qui parcourent de grands tableaux avec un pas de puissance de deux (64 Kio, 1 Mio) y sont sensibles ; un padding ou un ordre de parcours différent peut aider.</p>
+<p>Quand un chargement rate L1, la requête est enregistrée dans un <strong>MSHR</strong> (<em>Miss Status Holding Register</em>). D'autres chargements indépendants peuvent alors progresser ; la requête descend vers L2, puis la LLC, puis le contrôleur mémoire. Si la ligne est détenue dans un autre cache, la cohérence la transfère directement sans passer par la DRAM, avec une latence intermédiaire. À chaque niveau, la ligne installée remonte et devient accessible aux niveaux supérieurs ; une ligne sale évincée doit être écrite vers le bas (<em>write-back</em>). C'est pourquoi une chaîne de chargements dépendants est si coûteuse : chaque miss s'additionne en série, alors qu'un balayage séquentiel déclenche le <strong>préfetcheur</strong> matériel qui recouvre les latences.</p>
+<p>Exemple chiffré : un tableau de 20 <code>uint64_t</code> contigus occupe 160 octets, soit 3 lignes ; parcouru séquentiellement, il tient en L1 et le préfetcheur charge la suite à l'avance, pour quelques dizaines de cycles au total. Une liste chaînée de 20 nœuds dispersés en DRAM, chacun contenant l'adresse du suivant, impose 20 chargements dépendants ; si 15 ratent le cache à 100 ns et 5 touchent la LLC à 25 ns, le coût est d'environ $15 \times 100 + 5 \times 25 = 1\,625$ ns, soit près de 4 900 cycles à 3 GHz, pour lire la même quantité de données utiles. La différence ne vient pas de l'algorithme mais de la disposition et des dépendances.</p>
+<h3 id="module-03--42-cohérence-false-sharing-et-true-sharing">4.2 Cohérence, false sharing et true sharing</h3>
+<p>Les caches de plusieurs cœurs doivent donner l'illusion d'une mémoire unique : c'est la <strong>cohérence</strong>, assurée par un protocole de type <strong>MESI</strong> : <em>Modified</em> (modifiée dans ce cache uniquement, DRAM périmée), <em>Exclusive</em> (propre, présente uniquement ici), <em>Shared</em> (propre, copie possible ailleurs), <em>Invalid</em> (non valide). Le protocole <strong>MOESI</strong> ajoute <em>Owned</em> : une ligne modifiée mais partagée, dont le propriétaire fournit la donnée aux autres. Pour écrire dans une ligne qu'il ne détient pas seul, un cœur émet une requête <strong>RFO</strong> (<em>Read For Ownership</em>) : il obtient la ligne en exclusivité et les autres copies sont invalidées. Si la ligne était modifiée ailleurs, elle est d'abord transférée cache-à-cache.</p>
+<p>Le <strong>true sharing</strong> est un partage logique réel : plusieurs cœurs lisent ou écrivent la même variable, un compteur, une file ou un carnet. Le coût est intrinsèque, mais on peut le réduire par découpage (<em>sharding</em>), par compteurs par cœur agrégés hors chemin critique, ou par passage de messages. Le <strong>false sharing</strong> est un partage accidentel : deux threads écrivent deux variables <strong>différentes</strong> situées sur la <strong>même ligne de 64 octets</strong>. Le matériel ne distingue pas les octets : chaque écriture invalide la ligne chez l'autre, qui doit la reprendre pour écrire à son tour. Le ping-pong de lignes peut multiplier le coût par 10 ou plus et produire une latence erratique.</p>
+<p>Déroulons le coût : le cœur 0 détient la ligne en état M et incrémente son compteur en quelques cycles. Le cœur 1 veut incrémenter le sien, sur la même ligne : il envoie une RFO, attend le transfert (souvent 40 à 100 cycles intra-socket), écrit, puis le cœur 0 doit reprendre la ligne. Si un aller-retour intra-socket coûte 60 cycles et que deux cœurs alternent sur un même compteur, un million d'incréments prend au moins 60 millions de cycles, soit environ 20 ms à 3 GHz. Avec deux compteurs séparés sur des lignes distinctes, chaque incrément reste en L1 autour de 2 cycles : environ 2 millions de cycles, soit 0,67 ms, et l'agrégation se fait hors hot path. Pour des variables chaudes, on aligne et espace : <code>struct alignas(64) PaddedCounter { std::atomic&lt;uint64_t&gt; value{0}; };</code> ou <code>std::hardware_destructive_interference_size</code> lorsqu'il est défini.</p>
+<p>Attention aux nuances : les lectures concurrentes d'une ligne en état S sont gratuites tant que personne n'écrit, donc mettre du padding partout gaspille de la mémoire et dégrade la localité et le TLB. Un <code>std::atomic</code> garantit l'atomicité et l'ordonnancement, pas l'absence de partage de ligne. Vérifiez la taille de vos structures : un objet de 72 octets chevauche deux lignes, et une structure alignée suivie d'un autre champ peut recréer un partage inattendu. Enfin, le <strong>4K aliasing</strong> et les échecs de <strong>store-to-load forwarding</strong> (chargement et stockage récents dont les adresses diffèrent de 4 Kio) peuvent ajouter des ralentissements dans les boucles de copie ; les compteurs dédiés et un test contrôlé permettent de les identifier.</p>
+<h3 id="module-03--43-concevoir-pour-le-cache">4.3 Concevoir pour le cache</h3>
+<p>La conception commence par le motif d'accès réel. Un tableau contigu parcouru séquentiellement est optimal ; une table de hachage ouverte à seaux contigus peut battre un arbre de pointeurs malgré une complexité théorique moins bonne. La comparaison <strong>AoS</strong> (<em>Array of Structures</em>) et <strong>SoA</strong> (<em>Structure of Arrays</em>) se tranche par la mesure : si vous ne lisez qu'un champ sur tous les éléments (par exemple les prix pour un VWAP ou une statistique), un tableau par champ évite de charger les champs inutiles, sur 100 000 entrées de 32 octets dont 8 utiles, on lit 3,2 Mo en AoS contre 0,8 Mo en SoA. Si vous lisez toujours prix, quantité et côté ensemble pour un niveau de carnet, un AoS compact de 16 à 24 octets, sans pointeur froid ni champ d'audit, est souvent meilleur et tient dans une seule ligne.</p>
+<p>Deux principes complémentaires : <strong>séparer chaud et froid</strong> (les champs d'historique, d'identifiant client ou de journal ne doivent pas occuper la ligne du hot path) et <strong>éviter les pointeurs</strong>. Chaque pointeur ajoute un accès dépendant souvent imprévisible ; des indices compacts dans un tableau contigu ou une arène pré-allouée remplacent avantageusement listes chaînées et allocations individuelles. L'<strong>alignement</strong> sur 64 octets des buffers et des indices chauds évite qu'une ligne soit partagée ou qu'un objet traverse deux lignes ; pour les allocations dynamiques, utilisez <code>posix_memalign</code> ou <code>aligned_alloc</code>. Attention aux anneaux : capacité puissance de deux pour remplacer le modulo par un masque, indices <code>head</code> et <code>tail</code> sur des lignes séparées, copies de messages trivialement copiables (Module 8).</p>
+<p>Le <strong>préchargement</strong> (<em>prefetch</em>) existe sous deux formes. Le préfetcheur matériel reconnaît les motifs séquentiels et certains motifs réguliers ; il ne peut pas deviner un accès aléatoire. Le préchargement logiciel (<code>__builtin_prefetch(addr, rw, locality)</code>) demande une ligne à l'avance ; il aide quand la chaîne de dépendances empêche le recouvrement (par exemple parcourir un tableau d'indices pour précharger les lignes qui seront lues ensuite), mais mal placé il gaspille de la bande passante, pollue le cache et ajoute des instructions. Mesurez le nombre de lignes utiles et le gain réel plutôt que d'en saupoudrer partout. Les <strong>écritures non temporelles</strong> (<code>movntdq</code>, stores non temporaires) contournent le cache pour les grosses écritures séquentielles qui ne seront pas relues, afin de ne pas évincer les données chaudes ; elles exigent alignement et barrière, et sont dangereuses pour de petites structures réutilisées immédiatement.</p>
+<p>Autre levier : <strong>réduire la taille de travail</strong> pour qu'elle tienne dans L2 ou la LLC. Un carnet, une table de correspondance ou un historique de court terme qui tient dans 32 Mio au lieu de 200 Mio évite des millions d'accès DRAM. Pensez aussi aux <strong>set-associativity conflicts</strong> : des tableaux de taille puissance de deux accédés avec un pas régulier peuvent se concentrer sur quelques ensembles ; changer la taille, ajouter un décalage ou transformer le motif d'accès peut supprimer ces conflits sans changer l'algorithme.</p>
+<h3 id="module-03--44-mesurer-les-caches-avec-perf">4.4 Mesurer les caches avec <code>perf</code></h3>
+<p>Les compteurs génériques donnent d'abord une orientation : <code>L1-dcache-load-misses</code>, <code>LLC-loads</code>, <code>LLC-load-misses</code>, <code>cache-misses</code>, <code>dTLB-load-misses</code>. Calculez des ratios (misses par chargement, par instruction, par événement métier) plutôt que de lire des totaux isolés. Un LLC miss rate élevé sur un chemin court signale des données trop grosses ou trop dispersées ; un taux L1 élevé avec peu de LLC misses peut venir d'un conflit d'ensemble ou d'un motif irrégulier ; des chargements dépendants se voient au fait que le temps croît linéairement avec la profondeur de chaîne alors que le nombre d'instructions reste stable.</p>
+<p><code>perf c2c</code> met en évidence le partage entre cœurs et les accès <strong>HITM</strong> (une ligne modifiée dans un autre cache au moment de l'accès), typiques du false sharing ou du true sharing intense. <code>perf mem record</code> et <code>perf mem report</code> donnent les accès mémoire par adresse et par symbole, utiles pour trouver les structures qui pèsent. Ces outils dépendent du processeur et du noyau ; en VM ou sur certains CPU, ils peuvent être indisponibles ou partiels. Complétez avec <code>perf stat</code> sur un microbenchmark qui isole le motif (accès séquentiel contre aléatoire, une variable par ligne contre variables voisines, taille de travail balayée de 1 Kio à 256 Mio) pour obtenir les courbes de latence qui correspondent à votre hiérarchie.</p>
+<pre><code class="language-bash">perf stat -e cycles,instructions,L1-dcache-loads,L1-dcache-load-misses,\
+LLC-loads,LLC-load-misses,cache-misses \
+taskset -c 4 ./bench
+perf c2c record -F 999 -- taskset -c 4,6 ./bench
+perf c2c report --stdio
+</code></pre>
+<h3 id="module-03--45-pièges-et-méthode-de-travail">4.5 Pièges et méthode de travail</h3>
+<p>Les erreurs les plus fréquentes sont de raisonner en nombre d'accès sans compter les lignes et les dépendances ; de croire qu'un <code>std::atomic</code> supprime le false sharing ; de déclarer le false sharing absent parce que les threads ne s'exécutent jamais en même temps dans le test ; de choisir SoA « par principe » alors que le motif lit tous les champs ensemble ; de mettre du padding sur des données lues seules ; de précharger sans mesurer ; ou de tester sur une taille de travail qui tient déjà en L2 et de conclure que la disposition n'a aucun effet. Vérifiez toujours la fréquence, l'affinité et le warm-up de votre banc avant de comparer.</p>
+<p>Une méthode fiable : (1) décrire le motif d'accès dominant et le budget de lignes par événement ; (2) mesurer avec <code>perf stat</code> et, si besoin, <code>perf c2c</code> ; (3) localiser les structures responsables avec <code>perf report</code>/<code>perf annotate</code> ; (4) proposer une modification unique (compacter, séparer, aligner, précharger) ; (5) comparer sur plusieurs runs en alternant A/B/B/A, avec une taille de travail réaliste et une distribution de latence complète, pas seulement une moyenne. Le TP 2 du cours formalise cette démarche sur l'alignement et le false sharing.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Expliquer la hiérarchie de caches, l'organisation par ligne de 64 octets, les correspondances et les politiques de remplacement.</li>
+<li>Comprendre la cohérence de cache (MESI/MOESI), le false sharing, le true sharing et le coût des écritures partagées.</li>
+<li>Concevoir des structures de données et des buffers adaptés au cache : tableaux contigus, séparation chaud/froid, alignement, padding, anneaux SPSC.</li>
+<li>Utiliser prefetch, préchargement logiciel et écritures non temporelles à bon escient.</li>
+<li>Mesurer les cache misses et le false sharing avec <code>perf</code> et <code>perf c2c</code>, et corriger un microbenchmark contaminé.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>3.5 TP 2 : Cache, alignement et false sharing</strong> — mesurer l'effet du false sharing et le corriger, puis nettoyer un microbenchmark contaminé par le compilateur.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-03--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi deux variables différentes peuvent-elles provoquer des invalidations de cache ? Comment le détecter et le corriger ?</li>
+<li>Qu'est-ce qu'un conflit d'ensemble et comment un pas de puissance de deux peut-il le provoquer ?</li>
+<li>Pourquoi vaut-il mieux stocker des indices compacts que des pointeurs dans une structure parcourue sur le chemin critique ?</li>
+<li>Quand un store non temporel est-il utile, et quels sont ses pièges ?</li>
+<li>Pourquoi le prefetch matériel est-il inefficace sur une liste chaînée ? Que peut-on faire ?</li>
+<li>Comment <code>perf c2c</code> met-il en évidence le false sharing, et pourquoi faut-il tout de même interpréter avec prudence ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que le cache travaille par lignes de 64 octets : deux variables sur la même ligne sont invalidées mutuellement quand deux cœurs écrivent.</p>
+<ul>
+<li>On le détecte avec <code>perf c2c</code> (HITM) ou un microbenchmark, on corrige par <code>alignas(64)</code>, le padding ou la séparation des structures par cœur.</li>
+</ul>
+</li>
+<li>
+<p>Une adresse est répartie entre ensemble, tag et offset :</p>
+<ul>
+<li>Deux adresses distantes d'un multiple de la taille du cache (ou d'un pas critiquement aligné) peuvent viser le même ensemble et s'évincer mutuellement malgré des voies libres ailleurs.</li>
+</ul>
+</li>
+<li>
+<p>Chaque pointeur ajoute un accès dépendant et souvent imprévisible :</p>
+<ul>
+<li>Un indice compact dans un tableau contigu améliore la localité, permet le préchargement et réduit les lignes nécessaires.</li>
+</ul>
+</li>
+<li>
+<p>Pour de gros volumes écrits une fois et non relus (journaux, copies), afin d'éviter de polluer les caches et les RFO :</p>
+<ul>
+<li>Pièges : alignement requis, <code>sfence</code> de visibilité, et forte dégradation si la donnée est relue rapidement.</li>
+</ul>
+</li>
+<li>
+<p>Le préfetcheur matériel détecte des motifs réguliers :</p>
+<ul>
+<li>Une liste chaînée a des adresses dépendantes imprévisibles.</li>
+<li>On peut aplatir la structure en tableau contigu, utiliser un prefetch logiciel à distance, ou précharger par lots.</li>
+</ul>
+</li>
+<li>
+<p>Il échantillonne les accès et repère les lignes modifiées partagées entre cœurs :</p>
+<ul>
+<li>Il faut vérifier que l'échantillonnage est suffisant, que les threads sont bien placés et que le coût observé est réellement dans le chemin critique.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>64 octets</strong> est l'unité de travail du cache : alignez, séparez le chaud du froid, évitez le partage d'écriture.
+- <strong>La localité et le parcours séquentiel</strong> battent souvent les structures à pointeurs et les algorithmes asymptotiquement meilleurs.
+- Le <strong>false sharing</strong> se détecte avec <code>perf c2c</code> et se corrige par le padding/alignement ou par le découpage par cœur.
+- Prefetch et stores non temporels sont des outils <strong>spécifiques</strong>, à mesurer ; ils ne remplacent pas une bonne structure de données.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Expliquer la hiérarchie de caches, l'organisation par ligne de 64 octets, les correspondances et les politiques de remplacement.</li>
@@ -256,10 +356,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 2.</p>
-<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-03--detail--30-comprendre-les-concepts">3.0 Comprendre les concepts</h3>
+<h4 id="module-03--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p>Ce module suppose que vous savez ce qu'est un cycle, une ligne de cache et un cache miss (chapitre <strong>Préliminaires</strong>, P.1, P.2 et P.7). Voici les termes précis employés ensuite.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -320,13 +420,13 @@
 <td>cache le plus bas (souvent L3), partagé selon la topologie (socket, CCD, tranches).</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Un cache est une petite mémoire rapide qui garde une copie des données récemment ou bientôt utilisées. La hiérarchie L1/L2/L3/DRAM repose sur deux propriétés : la <strong>localité temporelle</strong> (une donnée relue a des chances d'être encore là) et la <strong>localité spatiale</strong> (lire un octet fait charger toute une <strong>ligne de cache</strong>, généralement 64 octets). Un accès qui « coûte 1 ns » en L1 peut coûter plusieurs centaines de cycles s'il part en DRAM : c'est pourquoi la disposition des données et l'ordre des accès pèsent souvent plus que le nombre d'opérations.</p>
 <p>Quand plusieurs cœurs lisent et écrivent les mêmes lignes, le matériel maintient la <strong>cohérence</strong> via un protocole comme MESI : une ligne passe d'un état partagé à exclusif ou modifié, et une écriture invalide les copies des autres cœurs. Deux variables indépendantes situées sur la même ligne et modifiées par deux threads créent du <strong>false sharing</strong> : le cache « ping-pongue » la ligne sans qu'il y ait de vraie dépendance logique. À l'inverse, le <strong>true sharing</strong> est un partage réel qu'il faut réduire par un découpage ou un passage de messages.</p>
 <p>Le <strong>prefetch</strong> matériel ou logiciel anticipe les accès séquentiels et les parcours de pointeurs réguliers, mais il peut aussi gaspiller de la bande passante. Les écritures non temporelles contournent le cache pour éviter de polluer la LLC. Pour concevoir, il faut donc penser en structures compactes, en tableaux contigus, en accès séquentiels et en alignement, puis vérifier avec des compteurs de cache plutôt que supposer que le compilateur a bien fait.</p>
-<h2 id="31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</h2>
+<h3 id="module-03--detail--31-la-hiérarchie-mémoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</h3>
 <p>Les chiffres exacts varient selon le CPU, mais les ordres de grandeur sont stables et expliquent l'essentiel :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Niveau</th>
@@ -387,13 +487,13 @@
 <td>périphérique</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Ces chiffres suffisent à guider les priorités : <strong>un cache miss DRAM coûte environ 100 fois un accès L1</strong>. Un parseur qui fait 20 accès aléatoires en DRAM sur le chemin critique peut dépenser plus de 2 000 cycles (~1 µs à 2 GHz) uniquement en attente mémoire. Le travail algorithmique devient secondaire par rapport à la localité.</p>
 <p>Le chemin exact d'un cache miss explique pourquoi le coût n'est pas une simple addition. Le chargement part du cœur, consulte le L1D ; en cas d'échec, la requête est enregistrée dans un <em>Miss Status Holding Register</em> (MSHR) qui permet à d'autres accès indépendants de continuer pendant que la ligne est cherchée. Le contrôleur de cache interroge le L2, puis la LLC, puis le contrôleur mémoire ; à chaque niveau, la ligne est installée dans les niveaux traversés. Si la ligne est présente dans un autre cœur, elle est transférée par le protocole de cohérence sans passer par la DRAM, avec une latence intermédiaire (quelques dizaines à une centaine de cycles selon la distance). Un accès isolé paie toute la chaîne ; une rafale d'accès indépendants peut recouvrir une partie de la latence grâce au parallélisme mémoire, à condition que les MSHR et les files de requêtes ne soient pas saturés. C'est pourquoi un code qui fait un seul pointeur dépendant à la fois est particulièrement sensible : le pointeur suivant ne peut pas être demandé avant que le précédent ne revienne, et chaque miss s'additionne en série. Un parcours de liste chaînée de 20 éléments en DRAM prend ainsi environ 20 × 100 ns = 2 µs, alors qu'un tableau de 20 éléments préchargés peut coûter quelques cycles. Le nombre de lignes utiles par cache line (64 octets) et le nombre de lignes touchées par objet déterminent donc directement le budget.</p>
 <p><strong>Une ligne de cache</strong> mesure 64 octets sur x86 (et sur la plupart des architectures serveurs). Le CPU ne charge pas un octet isolé : il charge une ligne entière (parfois par secteurs de 32 octets) depuis le niveau inférieur. Ensuite, un accès proche (dans la même ligne) est quasi gratuit ; un accès dans une autre ligne peut coûter un accès cache complet.</p>
 <p><strong>Le cache est organisé en ensembles</strong> : une adresse mémoire est répartie entre un numéro d'ensemble (<em>set</em>), un <em>tag</em> et un offset dans la ligne. Pour un cache à $N$ voies (<em>N-way set associative</em>), chaque ensemble contient $N$ lignes ; une nouvelle ligne évince une ligne de la même voie. Un cache à 48 Ko, 12 voies, 64 octets par ligne contient 64 ensembles. Conséquence : deux adresses distantes d'un multiple de la taille du cache (par exemple 48 Ko) peuvent se disputer le même ensemble et s'évincer mutuellement, même si le cache est loin d'être plein : c'est un <strong>conflit d'ensemble</strong> (associativité). Les boucles qui parcourent des tableaux avec un pas de puissance de deux (64 Ko, 1 Mo) peuvent créer des conflits ; ajouter un padding ou changer l'ordre de parcours aide.</p>
 <p><strong>Inclusif ou non inclusif</strong> : la LLC peut être inclusive (elle contient une copie de tout ce qui est dans L1/L2), exclusive ou <em>victim cache</em> (non inclusive). Cela change le coût d'un miss et la manière dont les lignes sont évincées. Retenez surtout que la LLC est généralement <strong>partagée</strong> entre les cœurs d'un socket ou d'un CCD : un thread qui balaie de gros tableaux peut évincer les données chaudes d'un autre thread.</p>
-<h3 id="mecanisme-pas-a-pas-que-se-passe-t-il-lors-dun-chargement">Mécanisme pas à pas : que se passe-t-il lors d'un chargement ?</h3>
+<h4 id="module-03--detail--mécanisme-pas-à-pas--que-se-passe-t-il-lors-dun-chargement-">Mécanisme pas à pas : que se passe-t-il lors d'un chargement ?</h4>
 <p>Prenons une instruction <code>mov rax, [rbx]</code> où <code>rbx</code> contient une adresse virtuelle d'un élément d'un tableau. Le parcours simplifié est le suivant :</p>
 <ol>
 <li><strong>Calcul d'adresse et traduction</strong> : l'unité d'adresse calcule l'adresse effective ; le TLB cherche la traduction virtuelle → physique (Module 4). Si elle manque, un page walk s'ajoute avant même l'accès au cache.</li>
@@ -405,7 +505,7 @@
 </ol>
 <p><strong>Exemple chiffré : tableau contigu contre liste chaînée.</strong> Un tableau de 20 <code>uint64_t</code> contigus (160 octets, soit 3 lignes de 64 octets) parcouru séquentiellement tient dans trois lignes L1 après chargement : environ une dizaine de cycles par élément, et le préfetcheur charge les lignes suivantes à l'avance. Une liste chaînée de 20 nœuds dispersés en DRAM dont chaque nœud contient l'adresse du suivant impose 20 chargements dépendants : si 15 manquent le cache à 100 ns et 5 touchent la LLC à 25 ns, le temps est d'environ 15 × 100 + 5 × 25 = <strong>1 625 ns</strong>, soit environ 4 875 cycles à 3 GHz, pour lire seulement 160 octets utiles. C'est le même « travail algorithmique », mais un coût matériel très différent.</p>
 <p><strong>Erreur fréquente</strong> : raisonner en « nombre d'accès » sans regarder les lignes et les dépendances. Deux tableaux de même taille peuvent avoir des temps trois à dix fois différents selon leur disposition et le motif d'accès. <strong>Lien HFT</strong> : les carnets, tables de prix et files de messages doivent être contigus et compactés ; les pointeurs et les listes chaînées ajoutent des accès dépendants imprévisibles qui dominent la queue de latence.</p>
-<h2 id="32-coherence-et-partage-entre-curs">3.2 Cohérence et partage entre cœurs</h2>
+<h3 id="module-03--detail--32-cohérence-et-partage-entre-cœurs">3.2 Cohérence et partage entre cœurs</h3>
 <p>Si chaque cœur avait son propre cache sans coordination, deux threads écrivant la même variable verraient des valeurs différentes. Les protocoles de cohérence (MESI, MOESI, etc.) maintiennent l'illusion d'une mémoire unique :</p>
 <ul>
 <li><strong>M (Modified)</strong> : la ligne est modifiée dans ce cache uniquement ; la mémoire principale est périmée.</li>
@@ -415,14 +515,14 @@
 <li><strong>O (Owned, MOESI)</strong> : ligne modifiée mais partagée, le propriétaire fournit la donnée aux autres.</li>
 </ul>
 <p>Lorsqu'un cœur veut écrire dans une ligne qu'il ne possède pas seul, il doit obtenir la propriété exclusive : les autres caches invalident leur copie. C'est une <strong>requête de propriété</strong> (<em>RFO</em>, <em>Read For Ownership</em>) suivie d'une invalidation. Si la ligne était modifiée ailleurs, la donnée doit d'abord être transférée. Ce trafic est invisible dans le code mais bien réel dans les performances.</p>
-<h3 id="false-sharing-et-true-sharing">False sharing et true sharing</h3>
+<h4 id="module-03--detail--false-sharing-et-true-sharing">False sharing et true sharing</h4>
 <ul>
 <li><strong>True sharing</strong> : plusieurs threads accèdent réellement à la même donnée (compteur partagé, file d'ordres, carnet partagé). Le coût est intrinsèque ; il se réduit par le découpage (sharding), le passage de messages ou des structures concurrentes adaptées.</li>
 <li><strong>False sharing</strong> : deux threads écrivent dans des variables <strong>différentes</strong> mais situées sur la <strong>même ligne de cache</strong>. Le matériel ne sait pas distinguer les octets : chaque écriture invalide la ligne chez l'autre cœur, qui doit la reprendre pour écrire la sienne. Le ping-pong de lignes peut multiplier le coût par 10 ou plus, et créer une latence erratique.</li>
 </ul>
 <p>Exemple classique : deux compteurs par cœur dans un tableau <code>uint64_t counters[2]</code> : ils tiennent dans la même ligne de 64 octets si rien ne les sépare. Chaque incrémentation par deux cœurs différents provoque des invalidations mutuelles.</p>
 <p>Déroulons le scénario cycle par cycle pour comprendre l'ampleur. Le cœur 0 possède la ligne en état M et incrémente son compteur : l'opération est locale et rapide, quelques cycles. Le cœur 1 veut incrémenter son propre compteur, situé dans la même ligne. Il doit envoyer une requête RFO pour obtenir la ligne en exclusivité ; le cache du cœur 0 doit rétrograder sa copie et fournir la ligne. Le cœur 1 attend donc le temps d'un aller-retour de cohérence, typiquement 40 à 100 cycles intra-socket, puis effectue son incrément. Immédiatement après, le cœur 0 veut incrémenter à nouveau et doit reprendre la ligne : les deux cœurs passent leur temps à se voler la même ligne au lieu de travailler. Dans une boucle serrée de 10 millions d'incréments par thread, le débit peut chuter d'un facteur 5 à 20 par rapport à des compteurs séparés, et surtout la latence par opération devient erratique car elle dépend de l'ordre d'arrivée des requêtes. Le <code>lock</code> implicite de <code>fetch_add</code> aggrave le phénomène : chaque opération atomique est déjà un accès exclusif, et le partage de ligne ajoute la migration de la ligne à chaque itération. Avec deux lignes distinctes alignées sur 64 octets, chaque cœur reste propriétaire de sa ligne et l'incrément ne quitte pas son L1. Mesurez toujours l'effet sur un cas où les deux threads travaillent réellement en parallèle : si l'un finit avant que l'autre ne commence, le partage ne se manifeste pas et le benchmark ne prouve rien.</p>
-<h3 id="mecanisme-pas-a-pas-les-etats-de-coherence-et-le-cout-dune-ecriture">Mécanisme pas à pas : les états de cohérence et le coût d'une écriture</h3>
+<h4 id="module-03--detail--mécanisme-pas-à-pas--les-états-de-cohérence-et-le-coût-dune-écriture">Mécanisme pas à pas : les états de cohérence et le coût d'une écriture</h4>
 <p>Pour éviter de réciter MESI sans le relier au matériel, suivez une même ligne à travers les cœurs. Supposez une variable <code>x</code> initialement lue par le cœur A puis modifiée par A, puis lue et modifiée par le cœur B.</p>
 <ol>
 <li><strong>Lecture A</strong> : la ligne n'est pas dans A ; A émet une requête de lecture. La DRAM ou la LLC fournit la ligne, installée en état <strong>E</strong> (exclusive, propre) ou <strong>S</strong> (shared, propre) selon qu'un autre cache la détient.</li>
@@ -444,8 +544,8 @@ struct GoodCounters { PaddedCounter rx; PaddedCounter tx; };
 <p>En C++17, <code>std::hardware_destructive_interference_size</code> (si défini par l'implémentation) donne la taille de ligne recommandée ; <code>alignas(64)</code> est explicite et portable sur x86, à adapter si l'architecture diffère. Attention aux structures de taille multiple de 64 : si deux structures sont allouées contiguës, elles ne partagent pas de ligne ; si vous ajoutez un champ après, vous pouvez décaler le suivant et créer un partage inattendu. Vérifiez avec <code>static_assert(sizeof(GoodCounters) % 64 == 0)</code> ou un padding explicite.</p>
 <p><strong>Le piège du rembourrage inutile</strong> : les caches ne sont pas gratuits. Mettre 64 octets entre chaque petit objet peut faire exploser l'empreinte mémoire et dégrader la localité (plus de lignes à charger, plus de TLB). Le padding se justifie pour des variables <strong>écrites fréquemment par des cœurs différents</strong> ; pour des données lues seules, le partage n'est pas un problème (copies en S : lecture concurrente gratuite tant que personne n'écrit).</p>
 <p><strong>4K aliasing et store forwarding</strong> : sur certains CPU, un chargement peut entrer en conflit avec un stockage récent dont l'adresse diffère de 4 Ko (même index d'ensemble ou mauvaise prédiction d'alias), ce qui provoque un faux échec de <em>store-to-load forwarding</em> et ralentit le chargement. Cela apparaît dans des boucles de copie ou des structures à tailles critiques. Les compteurs <code>perf</code> spécifiques (<code>ld_blocks.no_sr</code>, <code>store_forward_blocks.*</code> selon CPU) et l'expérimentation aident à diagnostiquer.</p>
-<h2 id="33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</h2>
-<h3 id="structures-compactes-et-acces-sequentiel">Structures compactes et accès séquentiel</h3>
+<h3 id="module-03--detail--33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</h3>
+<h4 id="module-03--detail--structures-compactes-et-accès-séquentiel">Structures compactes et accès séquentiel</h4>
 <p>Le CPU et les préfetcheurs matériels adorent les accès <strong>séquentiels</strong> et <strong>contigus</strong>. Une recherche dichotomique dans un grand tableau fait des accès aléatoires (un par niveau) et rate souvent le cache ; un balayage linéaire d'un tableau compact, ou une table de hachage ouverte avec des seaux contigus, peut être plus rapide malgré une complexité algorithmique supérieure. En HFT, le carnet d'ordres et les tables de prix sont souvent des structures contiguës de petite taille, indexées par niveau ou par identifiant, plutôt que des arbres de pointeurs.</p>
 <p><strong>SoA vs AoS</strong> : si vous parcourez un champ sur tous les éléments (par exemple tous les prix), une structure de tableaux (<em>Structure of Arrays</em>) charge des lignes utiles et laisse les champs inutilisés hors du cache. Si vous accédez à tous les champs d'un même objet, un tableau de structures (<em>Array of Structures</em>) est adapté. En pratique : séparez les champs <strong>chauds</strong> (utilisés souvent) des champs <strong>froids</strong> (métadonnées, historique), et stockez les objets chauds dans un tableau compact.</p>
 <p>Chiffrons l'écart sur un cas de carnet d'ordres. Imaginez 100 000 niveaux de prix, chacun décrit par un prix <code>int64_t</code>, une quantité <code>uint32_t</code>, un nombre d'ordres <code>uint16_t</code> et un pointeur vers l'historique <code>void*</code>, soit 32 octets par entrée en AoS. Pour calculer une moyenne de prix sur tous les niveaux, un parcours AoS charge 32 octets par entrée alors que 8 octets sont utiles : quatre fois plus de lignes de cache que nécessaire, soit 3,2 Mo lus au lieu de 0,8 Mo. En SoA, un tableau de <code>int64_t</code> prix de 800 Ko tient presque entièrement dans une LLC de 32 Mo et peut être parcouru par le préfetcheur séquentiel à pleine bande passante. En revanche, si la stratégie a besoin de prix et de quantité ensemble pour chaque niveau, un AoS compact de 16 octets sans le pointeur froid peut être plus efficace qu'un accès à deux tableaux distincts, car chaque ligne chargée contient les deux champs utiles. La bonne réponse dépend du motif d'accès dominant : identifiez quels champs sont lus ensemble à chaque événement, mesurez le nombre de lignes par événement avec <code>perf</code>, et évitez les structures dont la taille dépasse 64 octets alors que seuls quelques octets sont lus à chaque fois. Le pointeur vers l'historique illustre le troisième piège : un pointeur de 8 octets occupe la ligne et pointe vers une autre ligne, souvent froide, ce qui ajoute un accès dépendant et imprévisible.</p>
@@ -462,7 +562,7 @@ struct GoodCounters { PaddedCounter rx; PaddedCounter tx; };
 <p><strong>Éviter les pointeurs</strong> : chaque pointeur est un accès supplémentaire, souvent imprévisible, avec une dépendance de données. Un tableau contigu indexé par un entier compact bat souvent une liste chaînée ou un arbre de pointeurs en latence, même si l'insertion est moins efficace. Pour les files d'ordres à forte rotation, on utilise des pools/arènes et des indices plutôt que des allocations individuelles.</p>
 <p><strong>Alignement</strong> : aligner les buffers et les structures chaudes sur 64 octets évite qu'une ligne soit partagée ou qu'un accès traverse deux lignes. <code>alignas(64)</code> sur un tampon de ring buffer et sur les têtes de file, <code>posix_memalign</code>/<code>aligned_alloc</code> pour les allocations dynamiques. Attention : sur certains modèles, les gros buffers alignés sur des tailles particulières peuvent créer des conflits d'ensemble (cache aliasing) ; les préfetcheurs matériels et les benchmarks le révèlent.</p>
 <p><strong>Ring buffers</strong> : un anneau producteur-consommateur bien conçu place les indices <code>head</code> et <code>tail</code> sur des lignes séparées, utilise des capacités puissance de deux pour remplacer le modulo par un masque, et évite les branches inutiles. On y revient au Module 8.</p>
-<h3 id="prefetch-materiel-et-logiciel">Prefetch : matériel et logiciel</h3>
+<h4 id="module-03--detail--prefetch--matériel-et-logiciel">Prefetch : matériel et logiciel</h4>
 <p>Le <strong>préfetcheur matériel</strong> détecte des motifs d'accès (séquentiel, pas constant, flux) et charge les lignes à l'avance. Il est aveugle aux accès aléatoires et aux pointeurs : une liste chaînée ne sera pas préchargée. Pour ces cas, on peut utiliser un <strong>prefetch logiciel</strong> (<code>__builtin_prefetch(ptr, rw, locality)</code> ou <code>_mm_prefetch</code>) à distance calculée, ou mieux, restructurer les données pour rendre l'accès séquentiel.</p>
 <pre><code class="language-cpp">// Exemple : traiter un lot de N entrées en préchargeant quelques itérations à l'avance
 for (size_t i = 0; i &lt; n; ++i) {
@@ -472,10 +572,10 @@ for (size_t i = 0; i &lt; n; ++i) {
 </code></pre>
 <p>Un prefetch trop tôt fait évincer la ligne avant usage ; trop tard, il ne sert à rien. La bonne distance dépend de la latence mémoire et du débit de la boucle : mesurez avec <code>perf stat -e l1d_pend_miss.*,l2_lines_in.*</code> ou des variantes selon CPU. Un prefetch sur une adresse invalide ou non mappée est généralement sûr (il est ignoré) mais peut coûter du temps ; ne le faites pas sur des pointeurs non validés dans du code sensible.</p>
 <p>La distance se calcule approximativement à partir du nombre de cycles d'attente et du coût par itération. Si un accès DRAM coûte 300 cycles et que le corps de la boucle prend 20 cycles par élément, il faut précharger environ 15 itérations à l'avance (300 / 20) pour que la ligne soit arrivée au moment où l'élément est traité. Avec 8 itérations d'avance, il resterait 140 cycles d'attente ; avec 30, la ligne pourrait être évincée avant usage si le tableau dépasse la capacité du cache ou si plusieurs prefetchs se disputent les mêmes MSHR. Cette estimation est une point de départ : le préfetcheur matériel peut déjà couvrir les accès séquentiels, et un prefetch logiciel sur un accès que le matériel gère déjà ajoute des instructions inutiles. Sur un parcours aléatoire, le prefetch ne peut être calculé que si l'indice suivant est connu à l'avance ; dans une liste chaînée, l'adresse suivante dépend du chargement courant, donc un prefetch sur <code>node-&gt;next</code> ne peut partir qu'après avoir chargé <code>node</code>, ce qui ne masque pas la latence du saut suivant. Une technique fréquente consiste à parcourir par blocs : charger les adresses de plusieurs nœuds en parallèle (déroulage logiciel), puis émettre les prefetchs pour le bloc suivant. Enfin, les stores non temporels (<code>movntdq</code>) ne passent pas par le cache et s'accumulent dans des buffers de combinaison d'écriture (<em>write-combining buffers</em>) avant d'être vidés vers la mémoire ; il faut un alignement sur la ligne et une instruction de barrière (<code>sfence</code>) pour garantir l'ordre des écritures visibles. Utilisés sur un buffer relu immédiatement, ils forcent un aller-retour mémoire et coûtent plus cher qu'un store ordinaire.</p>
-<h3 id="ecritures-non-temporelles-et-contournement-du-cache">Écritures non temporelles et contournement du cache</h3>
+<h4 id="module-03--detail--écritures-non-temporelles-et-contournement-du-cache">Écritures non temporelles et contournement du cache</h4>
 <p>Pour écrire de gros volumes qui ne seront pas relus de sitôt (journaux, buffers de log, copies de snapshots), les <strong>stores non temporels</strong> (<code>movntdq</code>, <code>_mm_stream_si128</code>, <code>_mm256_stream_si256</code>) évitent de polluer les caches et de déclencher des RFO pour chaque ligne. Attention : ils nécessitent un alignement, un acheminement mémoire approprié (<code>sfence</code> avant de rendre la donnée visible), et sont néfastes si la donnée est relue bientôt. En HFT, ils servent surtout aux journaux et aux copies hors chemin critique ; le hot path préfère garder ses données chaudes.</p>
 <p><strong>CLFLUSH/CLWB</strong> : vider explicitement une ligne peut être utile pour la persistance ou pour éviter des fuites, mais coûte cher et n'est pas un outil de performance pour le chemin critique.</p>
-<h2 id="34-mesurer-les-caches-avec-perf">3.4 Mesurer les caches avec <code>perf</code></h2>
+<h3 id="module-03--detail--34-mesurer-les-caches-avec-perf">3.4 Mesurer les caches avec <code>perf</code></h3>
 <p>Les compteurs varient selon le CPU, mais les familles utiles sont :</p>
 <pre><code class="language-bash">perf stat -e cycles,instructions,branches,branch-misses,\
 cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,\
@@ -495,7 +595,7 @@ perf c2c report --stdio
 <li>Corrélez toujours avec la latence observée : des cache misses peuvent être tolérables s'ils sont hors du chemin critique.</li>
 </ul>
 <p>Une sortie typique mérite d'être lue en ratios plutôt qu'en valeurs absolues. Si <code>perf stat</code> rapporte 4 000 000 000 d'instructions, 2 000 000 000 de cycles, 50 000 000 de <code>L1-dcache-load-misses</code> et 8 000 000 de <code>LLC-load-misses</code> pour 100 000 000 de chargements L1, alors l'IPC vaut 2, le taux de miss L1 est de 50 % et le taux de miss LLC de 16 % des misses L1. Cela indique un accès très dispersé qui dépasse la capacité du cache de dernier niveau, et non un simple problème de L1. À l'inverse, un grand nombre de <code>L1-dcache-load-misses</code> avec très peu de <code>LLC-load-misses</code> signifie que les données tiennent en LLC : le coût est d'environ 40-80 cycles par miss, pas 100 ns, et une restructuration pour améliorer la localité L2 peut suffire. Attention aux événements génériques <code>cache-references</code> et <code>cache-misses</code> : selon le CPU, ils peuvent compter la LLC ou un autre niveau, et leur définition varie. Vérifiez <code>perf list</code> et les événements natifs disponibles (<code>lscpu</code>, <code>perf list | grep -i cache</code>) avant de comparer deux machines. Vérifiez aussi le nombre de runs et la charge : un taux de miss mesuré sur un warm-up incomplet ou sur un tableau de travail trop petit ne reflète pas le comportement en production. Un code qui parcourt 4 Mo en boucle peut avoir un taux de miss LLC faible alors que le même code sur 4 Go en production en aura un très élevé ; mesurez avec la taille et le motif d'accès réels.</p>
-<h3 id="lecture-pas-a-pas-de-perf-stat-et-perf-c2c">Lecture pas à pas de <code>perf stat</code> et <code>perf c2c</code></h3>
+<h4 id="module-03--detail--lecture-pas-à-pas-de-perf-stat-et-perf-c2c">Lecture pas à pas de <code>perf stat</code> et <code>perf c2c</code></h4>
 <pre><code class="language-bash">perf stat -e cycles,instructions,branches,branch-misses,\
 cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,\
 LLC-loads,LLC-load-misses,dTLB-load-misses \
@@ -524,10 +624,10 @@ perf c2c report --stdio
 <li><strong>Répétez et alternez</strong> : comparez A/B sur la même machine, même fréquence, même taille de travail, même affinité. Un run unique avec un cache chaud différent entre A et B est une preuve fragile.</li>
 </ol>
 <p><strong>Erreur fréquente</strong> : lire <code>cache-misses: 10 %</code> et conclure « 10 % de latence en plus ». Un miss L2, L3 et DRAM n'ont pas le même coût ; un miss prédit et recouvert par du parallélisme mémoire ou par le préfetcheur coûte moins qu'un miss dépendant. <strong>Lien HFT</strong> : utilisez ces compteurs pour orienter une hypothèse (structure, taille de travail, partage, pagination), puis validez avec la distribution de latence par événement.</p>
-<h2 id="35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 : Cache, alignement et false sharing</h2>
+<h3 id="module-03--detail--35-tp-2--cache-alignement-et-false-sharing">3.5 TP 2 : Cache, alignement et false sharing</h3>
 <p><strong>Objectif</strong> : mesurer l'effet du false sharing et le corriger, puis nettoyer un microbenchmark contaminé par le compilateur.</p>
 <p><strong>But de chaque étape</strong> :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Étape</th>
@@ -562,7 +662,7 @@ perf c2c report --stdio
 <td>cycles par accès et LLC misses avec/sans prefetch logiciel</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Étape 1 : Le benchmark naïf.</strong> Deux threads incrémentent chacun un compteur situé dans la même ligne, sur deux cœurs physiques distincts (vérifiez <code>thread_siblings_list</code> ; par exemple CPU 4 et CPU 6 si 4 et 5 sont frères). Mesurez le temps total pour $10^7$ incrémentations par thread.</p>
 <pre><code class="language-cpp">#include &lt;atomic&gt;
 #include &lt;cstdint&gt;
@@ -630,7 +730,7 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 <p><strong>Étape 3 : Localité.</strong> Faites tourner le TP 1 avec un tableau de 64, 4 096, 65 536 et 4 000 000 d'éléments ; notez les latences par accès et les compteurs L1/LLC. Expliquez les paliers en fonction des tailles de L1, L2 et L3 de votre machine (<code>lscpu -C</code>).</p>
 <p><strong>Étape 4 : Accès aléatoire.</strong> Comparez un parcours séquentiel et un parcours aléatoire d'un tableau de 64 Mo (indices mélangés à l'avance). Mesurez les LLC misses et la latence par accès. Que se passe-t-il si vous ajoutez un <code>__builtin_prefetch</code> sur l'indice suivant du parcours aléatoire ? Pourquoi le prefetch matériel ne suffit-il pas ?</p>
 <p><strong>Critères de réussite</strong> : vous avez reproduit le false sharing, l'avez corrigé, constaté l'effet avec <code>perf</code>, et savez expliquer les paliers de cache et l'échec du prefetch matériel sur un parcours aléatoire.</p>
-<h3 id="lecture-pas-a-pas-des-programmes-du-tp">Lecture pas à pas des programmes du TP</h3>
+<h4 id="module-03--detail--lecture-pas-à-pas-des-programmes-du-tp">Lecture pas à pas des programmes du TP</h4>
 <p><strong>Version naïve</strong> :</p>
 <ul>
 <li><code>struct Counters { std::atomic&lt;uint64_t&gt; a{0}, b{0}; };</code> : deux <code>atomic</code> de 8 octets. Le compilateur les place typiquement côte à côte sur 16 octets, donc dans la <strong>même ligne de 64 octets</strong>. C'est la condition du false sharing.</li>
@@ -653,8 +753,8 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 <p><strong>Étape 3 (tailles)</strong> : le tableau de travail doit être touché entièrement avant mesure pour que les pages soient résidentes ; sinon les premiers accès mesurent des page faults et non la hiérarchie de cache. Pour chaque taille, calculez l'empreinte (nombre d'éléments × taille d'élément) et comparez-la aux tailles données par <code>lscpu -C</code> : 64 éléments tiennent en L1, 4 096 éléments de 8 octets = 32 Kio (limite L1), 65 536 × 8 = 512 Kio (L2), 4 000 000 × 8 = 32 Mio (L3/DRAM selon machine). Les paliers attendus séparent ces régimes, mais la machine réelle (SMT, préfetcheur, fréquence) peut les déplacer.</p>
 <p><strong>Étape 4 (aléatoire)</strong> : construisez la permutation à l'avance (hors mesure) pour que l'accès suivant soit aléatoire mais <strong>dépendant</strong> ; si vous utilisez un générateur à l'intérieur de la boucle, vous mesurez aussi le coût du générateur. Un <code>__builtin_prefetch(&amp;table[next])</code> ne peut être émis que si l'indice <code>next</code> est déjà connu, ce qui limite son efficacité sur une chaîne de pointeurs ; sur un tableau de taille 64 Mo, le prefetch matériel ne peut pas deviner les indices aléatoires et le TLB est aussi mis à contribution (Module 4).</p>
 <p><strong>Pièges</strong> : réutilisez la même ligne de commande et la même machine pour A et B ; vérifiez que <code>std::thread</code> n'a pas été placé sur le même cœur par l'ordonnanceur (<code>taskset</code> au niveau du processus ne garantit pas toujours la répartition) ; un <code>perf</code> sur un binaire trop court échantillonne peu de lignes, allongez la charge ou augmentez la fréquence d'échantillonnage avec mesure de l'overhead.</p>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-03--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -689,8 +789,8 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 <td>Vérifier <code>perf list</code>, utiliser un autre outil/compteur</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="36-verifiez-votre-comprehension">3.6 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-03--detail--36-vérifiez-votre-compréhension">3.6 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi deux variables différentes peuvent-elles provoquer des invalidations de cache ? Comment le détecter et le corriger ?</li>
 <li>Qu'est-ce qu'un conflit d'ensemble et comment un pas de puissance de deux peut-il le provoquer ?</li>
@@ -745,8 +845,8 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 - <strong>La localité et le parcours séquentiel</strong> battent souvent les structures à pointeurs et les algorithmes asymptotiquement meilleurs.
 - Le <strong>false sharing</strong> se détecte avec <code>perf c2c</code> et se corrige par le padding/alignement ou par le découpage par cœur.
 - Prefetch et stores non temporels sont des outils <strong>spécifiques</strong>, à mesurer ; ils ne remplacent pas une bonne structure de données.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Microarchitecture et topologie</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : TLB, pagination et huge pages →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 : Microarchitecture et topologie</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 : TLB, pagination et huge pages →</a></nav>
   </main>
   <p class="print-hint"><strong>CPU &amp; HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

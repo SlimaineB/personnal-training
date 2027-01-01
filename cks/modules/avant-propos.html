@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Avant-propos : CKS, mode d&#x27;emploi | CKS : Kubernetes Security Specialist">
 <meta name="twitter:description" content="Avant-propos : CKS, mode d&#x27;emploi (CKS : Kubernetes Security Specialist) : Ce cours prépare à la certification CKS : Certified Kubernetes Security…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Avant-propos : CKS, mode d'emploi", "description": "Avant-propos : CKS, mode d'emploi (CKS : Kubernetes Security Specialist) : Ce cours prépare à la certification CKS : Certified Kubernetes Security…", "url": "https://slimaineb.github.io/personnal-training/cks/modules/avant-propos.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/avant-propos.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Avant-propos : CKS, mode d'emploi", "item": "https://slimaineb.github.io/personnal-training/cks/modules/avant-propos.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,159 +46,142 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="#top">Avant-propos : CKS, mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
-<li><a href="#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
-<li><a href="#parcours-et-tp">Parcours et TP</a></li>
-<li><a href="#sources-de-reference">Sources de référence</a></li>
+<li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Cluster Setup</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
-<li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
-<li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
-<li><a href="module-01.html#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
-<li><a href="module-01.html#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
-<li><a href="module-01.html#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
-<li><a href="module-01.html#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
-<li><a href="module-01.html#18-tp-1-socle-securise">1.8 TP 1 : Socle sécurisé</a></li>
-<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Cluster Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
-<li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
-<li><a href="module-02.html#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
-<li><a href="module-02.html#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 : Durcir les identités et l&#x27;API</a></li>
-<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : System Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
-<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
-<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
-<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
-<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
-<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 : Durcir les nœuds et les Pods</a></li>
-<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
-<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
-<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
-<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
-<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
-<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 : Charges compromises et isolation</a></li>
-<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
-<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
-<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
-<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
-<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
-<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 : Chaîne logistique de bout en bout</a></li>
-<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
-<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
-<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
-<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
-<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 : Détecter et répondre</a></li>
-<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKS</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 : Questions courtes (20 points, 2 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 : Exercices pratiques (60 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 : Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
-<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle : Namespace et Pod durcis</a></li>
-<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle : RBAC minimal</a></li>
-<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle : NetworkPolicy deny par défaut et DNS</a></li>
-<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle : Politique d&#x27;audit</a></li>
-<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle : Kyverno : digest, registre, signature</a></li>
-<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle : Falco : règle personnalisée</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-securite">Kubernetes : sécurité</a></li>
-<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
-<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
-<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
-<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
-<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
-<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
-<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
-<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
-<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
-<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
-<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 : Socle sécurisé</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 : Identités et API</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</a></li>
-<li><a href="annexe-e.html#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 : Détecter et répondre</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Avant-propos : CKS, mode d&#x27;emploi</span></p>
-<h1 id="avant-propos-cks-mode-demploi">Avant-propos : CKS, mode d'emploi</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
-<li><a href="#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
-<li><a href="#parcours-et-tp">Parcours et TP</a></li>
-<li><a href="#sources-de-reference">Sources de référence</a></li></ul></details>
-<p>Ce cours prépare à la certification <strong>CKS : Certified Kubernetes Security Specialist</strong>, délivrée par la CNCF et la Linux Foundation. C'est un examen <strong>pratique de 2 heures</strong>, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter.</p>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Avant-propos : CKS, mode d&#x27;emploi</span></p>
+    <h1>Avant-propos : CKS, mode d&#x27;emploi</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="avant-propos--en-bref">En bref</h2>
+<p>Ce cours prépare à la certification <strong>CKS : Certified Kubernetes Security Specialist</strong>, délivrée par la CNCF et la Linux Foundation. C'est un examen <strong>pratique de 2 heures</strong>, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter. Le CKS s'adresse aux administrateurs Kubernetes, SRE, platform engineers et security engineers qui savent déjà exploiter un cluster. <strong>Le CKA est obligatoire</strong> : il faut avoir passé et réussi le CKA avant de tenter le CKS (le CKA n'a pas besoin d'être encore valide). Le CKS est valable <strong>2 ans</strong>, coûte <strong>445 USD</strong> avec un retake inclus, et donne accès à deux tentatives de simulateur Killer.sh de 36 heures. La certification s'appuie sur Kubernetes <strong>v1.37</strong> selon la page Linux Foundation consultée en décembre 2026 ; les mises à jour sont trimestrielles.</p>
+<h2 id="avant-propos--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>Les domaines de l'examen</li>
+<li>Ce que l'examen attend vraiment</li>
+<li>Parcours et TP</li>
+<li>Sources de référence</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p>Ce cours prépare à la certification <strong>CKS : Certified Kubernetes Security Specialist</strong>, délivrée par la CNCF et la Linux Foundation. C'est un examen <strong>pratique de 2 heures</strong>, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter.</p>
 <p>Le CKS s'adresse aux administrateurs Kubernetes, SRE, platform engineers et security engineers qui savent déjà exploiter un cluster. <strong>Le CKA est obligatoire</strong> : il faut avoir passé et réussi le CKA avant de tenter le CKS (le CKA n'a pas besoin d'être encore valide). Le CKS est valable <strong>2 ans</strong>, coûte <strong>445 USD</strong> avec un retake inclus, et donne accès à deux tentatives de simulateur Killer.sh de 36 heures. La certification s'appuie sur Kubernetes <strong>v1.37</strong> selon la page Linux Foundation consultée en décembre 2026 ; les mises à jour sont trimestrielles.</p>
 <blockquote>
 <p><strong>Avertissement</strong>
 Ce cours utilise des commandes destructives : politiques réseau, RBAC, admissions, <code>kubeadm</code>, <code>cert-manager</code>, <code>falco</code>, <code>trivy</code>, <code>cosign</code>, <code>kube-bench</code>, <code>kube-linter</code>, <code>kubesec</code>, <code>AppArmor</code>, <code>seccomp</code>, chiffrement etcd. Travaillez sur un cluster de lab jetable. Sauvegardez <code>etcd</code>, les manifestes statiques et les kubeconfigs avant toute modification du plan de contrôle. Ne testez jamais les profils de sécurité sur un cluster partagé.</p>
 </blockquote>
-<h2 id="les-domaines-de-lexamen">Les domaines de l'examen</h2>
+<h3 id="avant-propos--detail--les-domaines-de-lexamen">Les domaines de l'examen</h3>
 <p>Les poids publiés varient légèrement entre la page CNCF (10 / 15 / 15), la page Linux Foundation et le curriculum v1.37 (15 / 15 / 10 pour Cluster Setup, Cluster Hardening, System Hardening). <strong>Le curriculum officiel et la page LF indiquent 15 / 15 / 10</strong> ; vérifiez la version du curriculum au moment de l'inscription. Les quatre autres domaines sont à 20 %.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Domaine</th>
@@ -237,8 +221,8 @@ Ce cours utilise des commandes destructives : politiques réseau, RBAC, admissio
 <td>Analyse comportementale, détection de menaces, investigation, immutabilité, audit Kubernetes</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="ce-que-lexamen-attend-vraiment">Ce que l'examen attend vraiment</h2>
+</table>
+<h3 id="avant-propos--detail--ce-que-lexamen-attend-vraiment">Ce que l'examen attend vraiment</h3>
 <ol>
 <li><strong>Diagnostiquer avant de casser.</strong> Lisez l'état (<code>kubectl get</code>, <code>describe</code>, événements, journaux), sauvegardez, modifiez, vérifiez.</li>
 <li><strong>Appliquer le moindre privilège.</strong> RBAC, ServiceAccounts, Pod Security, capabilities, seccomp/AppArmor, NetworkPolicy : chaque contrôle doit être testé par une tentative autorisée et une tentative refusée.</li>
@@ -247,8 +231,8 @@ Ce cours utilise des commandes destructives : politiques réseau, RBAC, admissio
 <li><strong>Gérer le temps.</strong> 2 heures, plusieurs tâches indépendantes. Une tâche bloquée se met de côté ; les vérifications finales se font avec des commandes reproductibles.</li>
 <li><strong>Respecter les versions.</strong> Les CRD, les flags, les admission controllers et les outils évoluent ; lisez <code>kubectl explain</code>, les versions de CRD installées et la documentation du cluster plutôt que de recopier un exemple d'une autre version.</li>
 </ol>
-<h2 id="parcours-et-tp">Parcours et TP</h2>
-<div class="table-wrap"><table>
+<h3 id="avant-propos--detail--parcours-et-tp">Parcours et TP</h3>
+<table>
 <thead>
 <tr>
 <th>Module</th>
@@ -288,9 +272,9 @@ Ce cours utilise des commandes destructives : politiques réseau, RBAC, admissio
 <td>TP 6 : détecter et répondre</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Les corrigés sont en <strong>annexe E</strong>. L'examen blanc de 2 heures est en fin de parcours ; les annexes A à D fournissent glossaire, checklists, modèles YAML, sources et aide-mémoire.</p>
-<h2 id="sources-de-reference">Sources de référence</h2>
+<h3 id="avant-propos--detail--sources-de-référence">Sources de référence</h3>
 <ul>
 <li>CNCF : CKS : https://www.cncf.io/training/certification/cks/</li>
 <li>Linux Foundation : CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/</li>
@@ -310,8 +294,8 @@ Ce cours utilise des commandes destructives : politiques réseau, RBAC, admissio
 <li>seccomp : https://kubernetes.io/docs/tutorials/security/seccomp/</li>
 <li>gVisor : https://gvisor.dev/docs/</li>
 <li>Kata Containers : https://katacontainers.io/</li>
-</ul>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 : Cluster Setup →</a></nav>
+</ul></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 : Cluster Setup →</a></nav>
   </main>
   <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -1,5 +1,18 @@
 # Examen final : Sécurité runtime & observabilité eBPF
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Durée : 2 heures. Barème : 100 points. Seuil de réussite : 67/100.** Cet examen blanc couvre l'ensemble du cours : fondations eBPF et observabilité, Falco, Tetragon, Cilium/Hubble, détection et réponse à incident, ainsi que les notions d'exploitation vues dans les modules 7 et 8. Les trois parties sont obligatoires. Les questions courtes se traitent sans outil ; les exercices pratiques se réalisent sur le cluster de laboratoire fourni ; le cas d'incident se traite sur documents.
+
+## Parcours du chapitre
+
+- Partie 1 : Questions courtes (20 points)
+- Partie 2 : Exercices pratiques sur cluster/lab (60 points)
+- Partie 3 : Cas d'incident (20 points)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée : 2 heures. Barème : 100 points. Seuil de réussite : 67/100.**
 
 Cet examen blanc couvre l'ensemble du cours : fondations eBPF et observabilité, Falco, Tetragon, Cilium/Hubble, détection et réponse à incident, ainsi que les notions d'exploitation vues dans les modules 7 et 8. Les trois parties sont obligatoires. Les questions courtes se traitent sans outil ; les exercices pratiques se réalisent sur le cluster de laboratoire fourni ; le cas d'incident se traite sur documents.
@@ -167,3 +180,4 @@ Le corrigé complet se trouve en **annexe E** (hors de ce sujet). Cette grille r
 Les réponses aux exercices pratiques sont évaluées sur les preuves et les tests positifs/négatifs, pas sur la seule présence d'un outil. Toute action destructive non autorisée ou tout secret réel exposé peut être signalé et pénalisé selon les règles de l'épreuve.
 
 </details>
+<!-- DETAIL:FIN -->

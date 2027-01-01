@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 9 : Performance réseau, tuning et exploitation | Linux &amp; réseau</title>
-<meta name="description" content="Module 9 : Performance réseau, tuning et exploitation (Linux &amp; réseau) : Durée : 4 h · Prérequis : modules 5, 8 et notions de performance Linux · Atelier…">
+<meta name="description" content="Module 9 : Performance réseau, tuning et exploitation (Linux &amp; réseau) : Optimiser le réseau ne consiste pas à recopier une liste de sysctl. Le débit et la…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-09.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 9 : Performance réseau, tuning et exploitation | Linux &amp; réseau">
-<meta property="og:description" content="Module 9 : Performance réseau, tuning et exploitation (Linux &amp; réseau) : Durée : 4 h · Prérequis : modules 5, 8 et notions de performance Linux · Atelier…">
+<meta property="og:description" content="Module 9 : Performance réseau, tuning et exploitation (Linux &amp; réseau) : Optimiser le réseau ne consiste pas à recopier une liste de sysctl. Le débit et la…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-09.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 9 : Performance réseau, tuning et exploitation | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 9 : Performance réseau, tuning et exploitation (Linux &amp; réseau) : Durée : 4 h · Prérequis : modules 5, 8 et notions de performance Linux · Atelier…">
+<meta name="twitter:description" content="Module 9 : Performance réseau, tuning et exploitation (Linux &amp; réseau) : Optimiser le réseau ne consiste pas à recopier une liste de sysctl. Le débit et la…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 9 : Performance réseau, tuning et exploitation", "description": "Module 9 : Performance réseau, tuning et exploitation (Linux & réseau) : Durée : 4 h · Prérequis : modules 5, 8 et notions de performance Linux · Atelier…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-09.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-09.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 9 : Performance réseau, tuning et exploitation", "description": "Module 9 : Performance réseau, tuning et exploitation (Linux & réseau) : Optimiser le réseau ne consiste pas à recopier une liste de sysctl. Le débit et la…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-09.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-09.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 9 : Performance réseau, tuning et exploitation", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-09.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,181 +46,247 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="#96-quiz">9.6 Quiz</a></li>
+<li><a href="#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 9 : Performance réseau, tuning et exploitation</span></p>
-<h1 id="module-9-performance-reseau-tuning-et-exploitation">Module 9 : Performance réseau, tuning et exploitation</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="#96-quiz">9.6 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 9 : Performance réseau, tuning et exploitation</span></p>
+    <h1>Module 9 : Performance réseau, tuning et exploitation</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-09--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--1-le-problème">1. Le problème</h2>
+<p>Optimiser le réseau ne consiste pas à recopier une liste de <code>sysctl</code>. Le débit et la latence dépendent d'une chaîne où chaque étage a une capacité et une file : application, socket, TCP, IP, qdisc, pilote, anneau de la carte, IRQ, PCIe et réseau. Ce chapitre apprend à lire les compteurs en deltas, à comprendre le rôle des offloads et des files, à calculer un BDP ou un bufferbloat, et à mesurer proprement avant/après.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : lisez les compteurs en deltas et reliez chaque symptôme à un étage du chemin. Un buffer plus grand augmente le débit mais peut créer du bufferbloat et de la latence. Le BDP fixe la fenêtre nécessaire, les offloads et les IRQ déterminent le coût CPU, et le keep-alive TLS réduit souvent la latence plus sûrement qu'un réglage de socket. Mesurez une variable à la fois, sur une charge représentative.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-09--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/09-performance-tuning.svg" alt="Carte du chapitre : Module 9 : Performance réseau, tuning et exploitation" loading="lazy"><figcaption>Carte du chapitre : Module 9 : Performance réseau, tuning et exploitation</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>9.1 Où passe le temps d'un paquet</strong></li>
+<li><strong>9.2 Offloads, ring buffers, IRQ et multi-queue</strong></li>
+<li><strong>9.3 Files d'attente, TCP et buffers</strong></li>
+<li><strong>9.4 DNS, TLS et couche applicative</strong></li>
+<li><strong>9.5 Mesurer un profil de performance reproductible</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-09--91-où-passe-le-temps-dun-paquet">9.1 Où passe le temps d'un paquet</h3>
+<p>Le chemin entrant simplifié est : carte réseau, DMA dans le <strong>ring buffer</strong>, interruption ou polling NAPI, softirq <code>NET_RX</code>, pile IP/TCP, file de la socket, réveil de l'application. Le chemin sortant est : application, socket, TCP/IP, qdisc, pilote, carte, DMA. Chaque étape peut être le goulot : anneau trop petit qui perd des paquets, un seul cœur qui traite toutes les interruptions, qdisc qui déborde, fenêtre TCP trop petite, table conntrack pleine, application qui ne lit pas assez vite.</p>
+<p>Les compteurs se lisent en <strong>deltas</strong> sur une fenêtre, jamais en valeur absolue. <code>ethtool -S eth0</code> expose les compteurs du pilote (<code>rx_dropped</code>, <code>rx_fifo_errors</code>, <code>rx_missed_errors</code>, <code>tx_dropped</code>, noms variables selon le matériel), <code>ip -s link</code> donne la vue noyau, <code>tc -s qdisc</code> montre les paquets envoyés, perdus et le backlog, <code>/proc/interrupts</code> indique sur quel CPU arrivent les interruptions, et <code>/proc/softirqs</code> montre l'activité <code>NET_RX</code>. <code>nstat -az</code> agrège les compteurs TCP/IP et permet de repérer <code>TcpExtListenOverflows</code> ou <code>TcpRetransSegs</code>.</p>
+<p>Un calcul de débit de paquets illustre le coût CPU. Une trame Ethernet minimale de 64 octets occupe 84 octets sur le fil avec le préambule, l'entête et l'intervalle inter-trames : à 1 Gb/s, cela fait <code>1e9 / (84 × 8) ≈ 1,49</code> million de trames par seconde ; à 10 Gb/s, environ 14,9 millions. À 3 GHz, cela laisse environ 2 microsecondes de CPU par paquet à 1 Gb/s et 0,2 microseconde à 10 Gb/s. Un seul cœur ne peut donc pas traiter toute la pile complète à 10 Gb/s, d'où l'importance de RSS, des offloads, des files multiples et d'une affinité correcte.</p>
+<p>L'analogie de l'autoroute aide : le débit en octets est le nombre de voitures, mais le coût CPU dépend du nombre de véhicules, pas de leur chargement. Un flux de petites requêtes DNS ou HTTP sature beaucoup plus tôt en paquets qu'un transfert massif en gros segments. <code>iperf3</code> en gros segments peut atteindre 10 Gb/s avec peu de paquets, tandis qu'une charge de millions de petites requêtes sature les softirqs et les files bien avant.</p>
+<h3 id="module-09--92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</h3>
+<p>Les <strong>offloads</strong> déléguent au matériel des opérations coûteuses : calcul de checksum (<code>rx</code>/<code>tx</code>), segmentation (<code>TSO</code>/<code>GSO</code> à l'envoi, <code>GRO</code> à la réception), agrégation (<code>LRO</code>, souvent à éviter car elle peut casser le forwarding), et répartition des flux (<code>RSS</code>). <code>ethtool -k eth0</code> montre l'état après négociation, <code>ethtool -K</code> le modifie. Désactiver un offload pour « voir les paquets » peut saturer le CPU et créer la panne que l'on cherche ; en virtualisation, certains offloads sont émulés ou limités par l'hyperviseur.</p>
+<p>Les <strong>ring buffers</strong> absorbent les rafales entre la carte et le noyau. Leur taille se règle avec <code>ethtool -g</code> et <code>ethtool -G</code>. Un calcul simple : un anneau de 256 descripteurs avec des trames de 1 500 octets représente environ 384 Ko, soit à peu près 307 microsecondes de trafic à 10 Gb/s ou 3,1 millisecondes à 1 Gb/s. Passer à 4 096 descripteurs porte le tampon à environ 6,1 Mo, soit 4,9 millisecondes à 10 Gb/s, mais chaque descripteur pointe un buffer mémoire : à 4 096 entrées, on peut approcher 8 Mio par anneau RX, à multiplier par le nombre de files. Un anneau trop petit perd en rafale ; un anneau trop grand masque un CPU lent, ajoute de la latence et retarde la détection du goulot.</p>
+<p>Les <strong>interruptions</strong> peuvent être réparties par <code>irqbalance</code> ou manuellement via <code>/proc/irq/&lt;n&gt;/smp_affinity_list</code>. Les cartes multi-queues créent plusieurs couples file/IRQ (<code>ethtool -l</code>, <code>ethtool -L combined N</code>). Sur un serveur NUMA, placez les IRQ et les files près du socket de la carte (<code>/sys/class/net/eth0/device/numa_node</code>). La <strong>coalescence</strong> (<code>ethtool -c</code>) regroupe les paquets pour réduire les interruptions au prix de la latence : un gain CPU peut coûter des dizaines de microsecondes sur le premier paquet. <code>RPS</code> (Receive Packet Steering) répartit la réception au niveau logiciel si la carte n'a qu'une file, <code>RFS</code> oriente vers le CPU de l'application qui lit la socket, et <code>XPS</code> choisit la file d'émission. Ces réglages sont puissants mais fragiles : mesurez <code>%soft</code> et <code>%irq</code> avec <code>mpstat -P ALL</code>, vérifiez <code>ethtool -S</code> et comparez débit et latence.</p>
+<p>Un piège classique est de vouloir « équilibrer » les IRQ sans mesurer : déplacer une file sur un autre cœur peut éloigner la mémoire NUMA et dégrader la latence. Un autre est de modifier le nombre de files pendant un pic de trafic. Procédez par étapes, une variable à la fois, et conservez les valeurs initiales pour revenir en arrière.</p>
+<h3 id="module-09--93-files-dattente-tcp-et-buffers">9.3 Files d'attente, TCP et buffers</h3>
+<p>Le <strong>qdisc</strong> est la file de sortie du noyau. Le défaut courant est <code>fq_codel</code>, qui combine équité et faible latence ; <code>fq</code> est souvent utilisé avec BBR ; <code>cake</code> gère bien le shaping ; <code>pfifo_fast</code> est simple mais moins protecteur. Un qdisc ne crée pas de bande passante, mais un buffer trop profond crée du <strong>bufferbloat</strong> : la latence explose sous charge. Exemple chiffré : un qdisc qui retient 1 000 paquets de 1 500 octets stocke 1,5 Mo ; sur un lien limité à 10 Mb/s (1,25 Mo/s), cela ajoute jusqu'à 1,2 seconde de latence au dernier paquet. <code>tc -s qdisc show dev eth0</code> montre les paquets envoyés, perdus, le backlog et les dépassements.</p>
+<p>Les buffers TCP sont réglés par <code>net.ipv4.tcp_rmem</code> et <code>tcp_wmem</code> (minimum, défaut, maximum) et par <code>net.core.rmem_max</code>/<code>wmem_max</code> pour les applications qui appellent <code>setsockopt()</code>. La relation <code>débit ≤ fenêtre / RTT</code> permet de calculer le besoin : à 1 Gb/s et 20 ms de RTT, le BDP est de 2,5 Mo ; à 10 Gb/s et 10 ms, 12,5 Mo ; à 10 Gb/s et 100 ms, 125 Mo. Un buffer par défaut de quelques mégaoctets plafonne donc un flux unique sur un lien à grand BDP. Attention au coût mémoire : 1 000 flux qui poussent chacun leur buffer à 6 Mo consomment 6 Go de mémoire noyau, arbitrés par <code>net.ipv4.tcp_mem</code> ; augmenter les maxima n'est pas gratuit.</p>
+<p>Le choix de l'algorithme de congestion compte : CUBIC réagit aux pertes en adaptant <code>cwnd</code> au temps écoulé, BBR estime le débit et le RTT minimal du goulot pour éviter de remplir les files. BBR peut aider sur les liens à forte perte ou grand BDP, mais il peut être plus agressif ; changez-le après mesure, avec une charge représentative. <code>sysctl net.ipv4.tcp_congestion_control</code> et <code>tcp_available_congestion_control</code> montrent l'état et les options. Côté tunnel, la MTU utile baisse : VXLAN consomme environ 50 octets, WireGuard environ 60 en IPv4 et 80 en IPv6, IPsec 50 à 73 selon le mode, ce qui amène la MTU interne vers 1450, 1420 ou 1400 et le MSS vers 1410 ou moins. Un MSS incohérent ou un ICMP <code>fragmentation needed</code> filtré produit le trou noir PMTU.</p>
+<p>conntrack et netfilter ont aussi un coût par paquet et par flux : des millions de connexions courtes peuvent saturer les softirqs ou la table conntrack. Réduire le NAT, utiliser <code>notrack</code> pour les flux sans état et dimensionner <code>nf_conntrack_max</code> font partie des optimisations possibles, mais la première question reste : le goulot est-il le CPU, la file, la fenêtre ou l'application ?</p>
+<h3 id="module-09--94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</h3>
+<p>Une grande partie de la latence perçue vient du DNS, des handshakes TLS et des connexions répétées. Chaque nouvelle connexion coûte au moins un aller-retour TCP, plus un aller-retour TLS 1.3 (deux ou plus en TLS 1.2), avant le premier octet applicatif. Avec un RTT de 20 ms, une API qui répond en 150 ms perçoit environ 190 ms si la connexion n'est pas réutilisée ; à 100 requêtes par seconde, cela impose de maintenir un pool de connexions et de limiter les handshakes. La loi de Little s'applique : <code>concurrence = débit × latence</code>.</p>
+<p>Le coût CPU des handshakes n'est pas négligeable. Une signature RSA-2048 coûte de l'ordre de la milliseconde de CPU par handshake, contre un ordre de grandeur moins pour ECDSA P-256 ; AES-GCM avec AES-NI atteint plusieurs gigaoctets par seconde par cœur, mais sans accélération matérielle on retombe à quelques centaines de mégaoctets par seconde. À 5 000 connexions par seconde, les handshakes peuvent consommer plusieurs cœurs avant même de traiter une requête. La reprise de session, les certificats ECDSA courts et un keep-alive bien réglé changent davantage le coût qu'un réglage fin de buffer TCP.</p>
+<p><code>curl -w</code> décompose les phases et <code>ss -ti</code> donne <code>rtt</code>, <code>cwnd</code>, <code>bytes_acked</code> et parfois <code>delivery_rate</code>. Un <code>time_namelookup</code> élevé oriente vers le cache DNS, <code>ndots</code>, les suffixes de recherche ou un résolveur lent ; un <code>time_appconnect</code> élevé oriente vers TLS (version, reprise, chaîne, algorithme). Si IPv6 est mal routé, Happy Eyeballs attend souvent environ 250 ms avant de basculer en IPv4 : testez <code>curl -4</code> et <code>curl -6</code> séparément. Les proxys et équilibreurs ajoutent des sauts, des timeouts et du buffering ; vérifiez que les tickets de session TLS sont partagés ou que la reprise n'est pas cassée par une rotation trop fréquente, sinon le taux de reprise tombe à zéro et la facture CPU monte.</p>
+<h3 id="module-09--95-mesurer-un-profil-de-performance-reproductible">9.5 Mesurer un profil de performance reproductible</h3>
+<p>La méthode compte plus que les réglages. Établissez une <strong>baseline</strong> documentée : version du noyau, pilote et firmware, modèle de carte, nombre de CPU, gouverneur de fréquence, affinité des IRQ, qdisc, buffers, MTU, nombre de flux et charge. Mesurez ensuite débit, latence médiane et p99, pertes, CPU (<code>%soft</code>, <code>%irq</code>, <code>%user</code>, <code>%sys</code>), retransmissions et erreurs. Changez <strong>une seule variable</strong>, mesurez le delta, puis décidez de conserver ou de revenir en arrière. Les moyennes sur un seul essai sont trompeuses : la queue de latence et la variance racontent souvent plus que la moyenne.</p>
+<p>Les tests de charge doivent être représentatifs : <code>iperf3</code> pour le débit TCP, <code>wrk</code> ou un générateur HTTP pour les requêtes, <code>fio</code> pour le stockage, <code>netem</code> pour simuler latence, gigue et perte. Attention aux limites : un test sur <code>lo</code> ou <code>veth</code> mesure la pile TCP et l'application, pas la carte, les IRQ matérielles ni le PCIe. Un test loopback peut donner 40 Gb/s sans rien dire de la performance réseau réelle. Avec <code>netem</code>, précisez le sens et la distribution : appliquer 50 ms de latence des deux côtés donne 100 ms de RTT. <code>tc qdisc replace</code> doit être testé avec un plan de retour et des compteurs avant/après.</p>
+<p>Les optimisations typiques se classent par goulot : CPU saturé sur un cœur pour les softirqs → RSS, files multiples, affinité, coalescence mesurée ; pertes dans l'anneau → ring buffer et vitesse de recouvrement ; débit plafonné sur un flux → BDP, buffers, algorithme de congestion ; latence sous charge → qdisc, bufferbloat, shaping ; handshakes coûteux → keep-alive, reprise TLS, HTTP/2 ou HTTP/3 ; table conntrack pleine → dimensionnement ou réduction du NAT. Aucune de ces actions n'est bonne dans l'absolu : chacune déplace un coût.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Cartographier le chemin de performance : NIC, IRQ, NAPI, qdisc, pile IP/TCP, socket, application.</li>
+<li>Lire les compteurs avant/après : <code>ethtool</code>, <code>ip -s link</code>, <code>/proc/interrupts</code>, <code>ss -ti</code>, <code>nstat</code>, <code>tc -s</code>.</li>
+<li>Connaître les réglages utiles (ring buffers, offloads, RPS/RFS/XPS, qdisc, buffers TCP, IRQ) et leurs risques.</li>
+<li>Mener un test de charge reproductible et distinguer bande passante, latence, pertes et CPU.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>9.5 Atelier : Profil de performance et test de charge reproductible</strong> — comparer un débit et une latence avant/après un délai réseau et un réglage, avec des preuves.</li>
+<li>Étapes : 9.5.1 Interpréter les mesures et éviter les faux positifs</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-09--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>%soft</code> élevé sur un cœur unique alors que les autres sont idle est-il suspect ?</li>
+<li>Quelle différence entre <code>RPS</code> et <code>RSS</code> ? Quand <code>XPS</code> intervient-il ?</li>
+<li>Pourquoi augmenter les ring buffers peut-il dégrader la latence ?</li>
+<li>Quelle est la relation entre fenêtre TCP, RTT et débit maximal d'un flux ?</li>
+<li>Pourquoi un test de débit sur <code>lo</code> ne représente-t-il pas le chemin d'une NIC réelle ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que la NIC ou une seule file RX envoie toutes les interruptions/softirqs à un seul CPU ; la charge réseau ne scale pas avec les cœurs et peut saturer ce CPU (<code>ksoftirqd</code>), malgré des cœurs idle.</li>
+<li><code>RSS</code> répartit les flux dans le matériel de la NIC sur plusieurs files ; <code>RPS</code> fait la répartition logicielle dans le noyau si la NIC a peu de files. <code>XPS</code> sélectionne la file TX en sortie selon le CPU émetteur.</li>
+<li>Parce que les paquets s'accumulent plus longtemps dans le ring avant d'être traités, ce qui augmente la latence et peut créer du bufferbloat ; en plus, les drops peuvent simplement se déplacer.</li>
+<li><code>débit ≤ fenêtre / RTT</code> (en octets/seconde) ; pour un débit et un RTT donnés, il faut une fenêtre en vol au moins égale à <code>débit × RTT</code>. Les pertes et le contrôle de congestion réduisent en plus le débit effectif.</li>
+<li>Parce que <code>lo</code> évite la NIC, le DMA, les IRQ, les offloads et les qdisc matériels ; il mesure surtout la pile TCP/IP et l'application, avec un RTT quasi nul et sans contention réelle.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Profilez avant de tuner</strong> : compteurs NIC, IRQ/%soft, qdisc, <code>ss -ti</code>, CPU ; un changement à la fois.</li>
+<li><strong>Le débit d'un flux dépend de la fenêtre et du RTT</strong> ; buffers et qdisc échangent souvent latence contre absorption des rafales.</li>
+<li><strong>Testez sur une topologie représentative</strong> (namespaces pour la logique, matériel réel pour les offloads/IRQ) et documentez le retour arrière.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Cartographier le chemin de performance : NIC, IRQ, NAPI, qdisc, pile IP/TCP, socket, application.</li>
@@ -229,10 +296,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 5, 8 et notions de performance Linux · <strong>Atelier inclus</strong>.</p>
-<h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-09--detail--90-comprendre-les-concepts">9.0 Comprendre les concepts</h3>
+<h4 id="module-09--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 5 et 8, notions de performance Linux (CPU, mémoire, compteurs) et de TCP ; les paramètres de performance réseau sont définis ci-dessous.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -312,8 +379,8 @@
 <td>Mesure la pile TCP et l'application, pas la NIC, les IRQ matérielles ni le PCIe</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-chemin-reseau-et-boucle-de-mesure">Schéma : chemin réseau et boucle de mesure</h3>
+</table>
+<h4 id="module-09--detail--schéma--chemin-réseau-et-boucle-de-mesure">Schéma : chemin réseau et boucle de mesure</h4>
 <pre><code class="language-text">application -&gt; socket (send/recv) -&gt; TCP (cwnd/rwnd) -&gt; IP -&gt; qdisc (file)
    -&gt; driver -&gt; ring -&gt; NIC -&gt; PCIe -&gt; switch -&gt; réseau
    ^                                      |
@@ -329,7 +396,7 @@ Mesure : baseline -&gt; changer UNE variable -&gt; delta compteurs + p50/p99 -&g
 <p>La performance réseau se raisonne comme un <strong>chemin</strong> : application, socket, pile TCP/IP, qdisc, driver, NIC, PCIe, switch et réseau. Chaque étage a une capacité, une latence et des files. Un débit faible peut venir d'un CPU saturé, d'une seule file d'interruption, d'un offload mal réglé, d'un petit buffer, d'une fenêtre TCP trop petite, d'une perte ou d'une application qui traite lentement. Augmenter un paramètre sans identifier le goulot déplace souvent le problème.</p>
 <p>Les <strong>interruptions</strong> et le <strong>polling</strong> déterminent comment les paquets rejoignent le CPU : coalescence, RSS/RPS/RFS/XPS, affinité des IRQ, <code>napi</code>, <code>busy polling</code> et <code>SO_BUSY_POLL</code> échangent du CPU contre de la latence de réveil. Les <strong>offloads</strong> (checksum, TSO/GSO, GRO) réduisent le coût CPU mais peuvent fausser une capture ou compliquer le diagnostic. Les files <code>qdisc</code> (fq, fq_codel, pfifo_fast), les buffers <code>tcp_rmem</code>/<code>tcp_wmem</code>, la taille des rings et les paramètres de congestion ont des effets différents sur le débit et sur la queue de latence.</p>
 <p>La méthode compte plus que les réglages : définir la charge, mesurer avant/après avec des outils fiables (<code>iperf3</code>, <code>wrk</code>, <code>perf</code>, <code>ss</code>, <code>nstat</code>, <code>ethtool -S</code>), changer une variable, vérifier la stabilité et documenter. Le tuning n'est pas une liste de <code>sysctl</code> à copier : c'est un arbitrage entre sécurité, stabilité, débit, latence et coût CPU. Le module montre comment construire un profil de performance reproductible et reconnaître les réglages qui aident réellement.</p>
-<h2 id="91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d'un paquet</h2>
+<h3 id="module-09--detail--91-où-passe-le-temps-dun-paquet">9.1 Où passe le temps d'un paquet</h3>
 <p>Le chemin simplifié d'un paquet entrant est : NIC → DMA dans le <strong>ring buffer</strong> → interruption (ou polling NAPI) → softirq <code>NET_RX</code> → pile IP/TCP → file de la socket → réveil de l'application. En sortie : application → socket → TCP/IP → qdisc → driver → NIC (DMA). Chaque étape peut devenir le goulot :</p>
 <ul>
 <li><strong>NIC/ring</strong> : paquets perdus (<code>rx_dropped</code>, <code>rx_missed_errors</code>), buffer trop petit ou trop grand (latence) ;</li>
@@ -347,11 +414,11 @@ grep -E 'eth0|enp|ens' /proc/interrupts
 mpstat -P ALL 1 5 2&gt;/dev/null | tail -20
 </code></pre>
 <p><code>ethtool -S</code> expose les compteurs du driver (noms variables selon le matériel) : <code>rx_dropped</code>, <code>rx_fifo_errors</code>, <code>rx_missed_errors</code>, <code>tx_dropped</code>, <code>tx_timeout</code>. <code>ip -s link</code> donne la vue noyau. <code>tc -s qdisc</code> montre les paquets envoyés, perdus et la file <code>backlog</code>. <code>/proc/interrupts</code> indique sur quel CPU arrivent les IRQ de la NIC ; un <code>%soft</code> élevé sur un cœur unique alors que les autres sont idle est un signe classique.</p>
-<h3 id="911-lire-les-compteurs-en-deltas-et-relier-le-debit-au-cout-cpu">9.1.1 Lire les compteurs en deltas et relier le débit au coût CPU</h3>
+<h4 id="module-09--detail--911-lire-les-compteurs-en-deltas-et-relier-le-débit-au-coût-cpu">9.1.1 Lire les compteurs en deltas et relier le débit au coût CPU</h4>
 <p>Un compteur absolu ne dit rien : ce qui compte est son <strong>delta par seconde</strong> sur une fenêtre et sa corrélation avec la charge. Prenez deux instantanés espacés de 10 à 60 s, ou utilisez <code>watch -d -n1</code>, et distinguez les étages. <code>rx_missed_errors</code> et <code>rx_fifo_errors</code> (noms selon le pilote) signalent que le ring n'a pas été vidé assez vite : le recouvrement arrive trop tard ou le CPU/PCIe ne suit pas. <code>rx_dropped</code> est plus ambigu : il peut venir du ring, mais aussi de la pile (filtrage, protocole inconnu, <code>netdev_max_backlog</code> dépassé) ; recoupez avec <code>nstat -az</code> (<code>IpInDiscards</code>, <code>IpOutDiscards</code>, <code>TcpExtListenOverflows</code>, <code>TcpRetransSegs</code>) et <code>/proc/softirqs</code> colonne <code>NET_RX</code>. <code>ethtool -S</code> est propre au pilote et change de noms après mise à jour : figez la version du pilote dans le rapport.</p>
 <p>Le débit de paquets, pas seulement les octets, dimensionne le CPU. Sur Ethernet, une trame minimale de 64 octets occupe 84 octets sur le fil (préambule 8 octets, trame 64, IFG 12) : à 1 Gb/s, cela fait <code>1e9 / (84*8) ≈ 1,49</code> million de trames par seconde, et à 10 Gb/s <code>≈ 14,9</code> Mpps. À 3 GHz, le budget est d'environ 2 µs par paquet à 1 Gb/s et 0,2 µs à 10 Gb/s : un seul cœur ne peut pas traiter la pile complète à 10 Gb/s, d'où l'importance de RSS, des offloads et du dimensionnement des queues. Un test <code>iperf3</code> en gros segments peut saturer 10 Gb/s avec peu de paquets ; un flux de petites requêtes DNS ou HTTP sature beaucoup plus tôt en paquets et en softirq.</p>
 <p>Pour le diagnostic, isolez deux mesures : <code>ethtool -S</code> et <code>ip -s link</code> côté NIC/ring, <code>nstat</code> et <code>/proc/softirqs</code> côté pile. Si <code>rx_missed_errors</code> monte mais que <code>NET_RX</code> est faible, cherchez la vitesse de recouvrement (IRQ, PCIe, ring) ; si <code>NET_RX</code> sature un cœur, cherchez la répartition (RSS/RPS, affinité, nombre de flux) ; si les compteurs restent propres mais que <code>ss -ti</code> montre des retransmissions, le problème est plus loin (qdisc, lien, pair).</p>
-<h2 id="92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</h2>
+<h3 id="module-09--detail--92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</h3>
 <p>Les <strong>offloads</strong> déléguent au matériel des opérations coûteuses : checksum (<code>rx</code>/<code>tx</code>), segmentation (<code>TSO</code>/<code>GSO</code> pour l'envoi, <code>GRO</code> pour la réception), <code>LRO</code> (à éviter souvent car il peut casser le forwarding), <code>RSS</code> (répartition des flux sur plusieurs files). <code>ethtool -k</code> montre l'état après négociation ; <code>ethtool -K</code> le modifie. En virtualisation, certains offloads sont émulés ou limités par l'hyperviseur ; désactiver <code>GRO</code>/<code>LRO</code> est parfois nécessaire pour un routeur ou un bridge, au prix du CPU.</p>
 <pre><code class="language-bash">ethtool -l eth0            # canaux disponibles/actifs
 ethtool -L eth0 combined 4 # si supporté
@@ -363,11 +430,11 @@ cat /sys/class/net/eth0/queues/rx-0/rps_cpus
 echo f &gt; /sys/class/net/eth0/queues/rx-0/rps_cpus   # exemple : CPU 0-3
 </code></pre>
 <p>Ces réglages sont puissants mais fragiles : mesurez <code>%soft</code>, le débit et la latence ; ne désactivez pas <code>irqbalance</code> sans plan d'affinité. Pour les charges virtuelles, vérifiez aussi <code>ethtool -k</code> sur l'interface et les limites de l'hyperviseur (virtio-net, vhost-net, SR-IOV) avant d'accuser Linux invité.</p>
-<h3 id="921-dimensionner-rings-canaux-et-affinite-irq">9.2.1 Dimensionner rings, canaux et affinité IRQ</h3>
+<h4 id="module-09--detail--921-dimensionner-rings-canaux-et-affinité-irq">9.2.1 Dimensionner rings, canaux et affinité IRQ</h4>
 <p>Un ring de <code>N</code> descripteurs absorbe une rafale de <code>N</code> trames avant de perdre : avec 256 descripteurs et des trames de 1500 octets, cela représente 384 Ko, soit environ 307 µs de trafic à 10 Gb/s ou 3,1 ms à 1 Gb/s. Passer à 4096 descripteurs porte le tampon à 6,1 Mo, soit environ 4,9 ms à 10 Gb/s ; mais chaque descripteur pointe un buffer (souvent 2 Kio à une page) et le coût mémoire est de l'ordre de 8 Mio par anneau RX à 4096 entrées, à multiplier par le nombre de queues. Un ring trop petit perd en rafale ; un ring trop grand masque un CPU lent, ajoute de la latence et retarde la détection du goulot. <code>ethtool -g</code> montre le courant et le maximum ; <code>ethtool -G</code> applique, souvent avec une brève réinitialisation de la queue.</p>
 <p>Les <strong>canaux</strong> (<code>ethtool -l</code>/<code>-L</code>, mot-clé <code>combined</code> ou <code>rx</code>/<code>tx</code> séparés) créent plusieurs couples queue/IRQ. Le nombre de files utiles est borné par le pilote, la version de virtio-net et le nombre de CPU/vecteurs exposés par l'hyperviseur : demander <code>combined 8</code> sur une VM à 4 vCPU n'apporte que contention. Pour l'affinité, <code>/proc/irq/&lt;n&gt;/smp_affinity_list</code> accepte une liste de CPU (<code>1-3</code>, plus lisible que le masque hexadécimal de <code>smp_affinity</code>) ; vérifiez la correspondance IRQ/queue dans <code>/proc/interrupts</code> et <code>ethtool -S</code> (<code>rx_queue_N_*</code>). Sur un serveur NUMA, placez une queue et les IRQ associées sur le socket de la NIC (<code>cat /sys/class/net/eth0/device/numa_node</code>) et des processeurs proches.</p>
 <p><strong>RPS/RFS/XPS</strong> complètent le matériel. Pour RPS, <code>rps_cpus</code> s'écrit en masque hexadécimal par file (<code>f</code> = CPU 0 à 3) ; RFS va plus loin en orientant les paquets vers le CPU où tourne l'application, mais exige <code>net.core.rps_sock_flow_entries</code> et un <code>rps_flow_cnt</code> non nul par file, avec une somme cohérente. XPS choisit la file TX selon le CPU émetteur (<code>xps_cpus</code>). Cas d'échec classiques : désactiver <code>irqbalance</code> sans distribuer les IRQ à la main, laisser toutes les files sur le CPU 0, ou changer le nombre de queues pendant un pic. Diagnostiquez avec <code>mpstat -P ALL 1</code> (colonnes <code>%soft</code> et <code>%irq</code>), <code>/proc/softirqs</code>, <code>perf top</code> sur <code>net_rx_action</code>/<code>napi_poll</code>, et <code>ethtool -S | grep -E 'queue|drop'</code>. Un <code>%soft</code> élevé sur un seul CPU alors que <code>NET_RX</code> y est concentré valide l'hypothèse ; avant/après, mesurez débit et latence, pas seulement l'équilibrage visuel.</p>
-<h2 id="93-files-dattente-tcp-et-buffers">9.3 Files d'attente, TCP et buffers</h2>
+<h3 id="module-09--detail--93-files-dattente-tcp-et-buffers">9.3 Files d'attente, TCP et buffers</h3>
 <p>Le <strong>qdisc</strong> est la file de sortie du noyau. Le défaut courant est <code>fq_codel</code> (équité et faible latence) ; <code>fq</code> est utilisé avec BBR, <code>cake</code> gère bien le shaping domestique, <code>pfifo_fast</code> est simple. Un qdisc sans limite de débit ne crée pas de bande passante, mais un mauvais réglage de buffer ou un shaping mal placé crée du <strong>bufferbloat</strong> : latence qui explose sous charge.</p>
 <pre><code class="language-bash">tc qdisc show dev eth0
 tc -s qdisc show dev eth0
@@ -377,7 +444,7 @@ sysctl net.ipv4.tcp_rmem net.ipv4.tcp_wmem net.core.rmem_max net.core.wmem_max
 </code></pre>
 <p>Les buffers TCP utiles sont <code>net.ipv4.tcp_rmem</code> / <code>tcp_wmem</code> (min, défaut, max) et <code>rmem_max</code>/<code>wmem_max</code> pour les applications qui appellent <code>setsockopt(SO_RCVBUF/SO_SNDBUF)</code>. La bande passante maximale par flux est limitée par <code>fenêtre × 8 / RTT</code> ; sur un lien 10 Gb/s et 10 ms de RTT, il faut environ 12,5 Mo de fenêtre en vol. <code>tcp_moderate_rcvbuf</code> et l'autoscaling aident, mais une application qui ne lit pas assez vite reste le goulot (voir <code>Recv-Q</code>). <code>tcp_congestion_control</code> (CUBIC, BBR) se change avec <code>sysctl -w</code> et s'écrit dans <code>/etc/sysctl.d/</code> pour persister ; testez sur une charge représentative, BBR n'est pas toujours meilleur pour tous les flux.</p>
 <p><strong>Conntrack</strong> et <strong>netfilter</strong> coûtent du CPU par paquet et par flux : des millions de connexions courtes peuvent saturer <code>softirq</code> ou la table conntrack. <code>nft</code> avec <code>notrack</code> et sets, ou une architecture sans NAT, réduisent ce coût. Les <strong>gros MTU</strong> (jumbo frames, 9000 octets) améliorent le débit CPU par octet mais exigent un chemin de bout en bout cohérent ; les tunnels réduisent la MTU utile (VXLAN, WireGuard, IPsec).</p>
-<h3 id="931-bdp-buffers-et-file-dattente-chiffrer-avant-de-regler">9.3.1 BDP, buffers et file d'attente : chiffrer avant de régler</h3>
+<h4 id="module-09--detail--931-bdp-buffers-et-file-dattente--chiffrer-avant-de-régler">9.3.1 BDP, buffers et file d'attente : chiffrer avant de régler</h4>
 <p>La relation <code>débit ≤ fenêtre / RTT</code> se vérifie en unités cohérentes. Voici un calcul reproductible pour comparer un lien local et un lien longue distance :</p>
 <pre><code class="language-python">def bdp(rate_gbit: float, rtt_ms: float) -&gt; float:
     &quot;&quot;&quot;Produit bande passante × délai en octets (débit en Gb/s, RTT en ms).&quot;&quot;&quot;
@@ -393,13 +460,13 @@ print(f&quot;file 1,5 Mo à 10 Mb/s -&gt; {1.5e6 / (10e6 / 8):.1f} s de latence 
 <p>Les sorties attendues sont 2,50 Mo, 12,50 Mo, 125,00 Mo et 1,2 s. Un flux sur un lien 10 Gb/s à 100 ms de RTT a besoin de 125 Mo en vol pour atteindre le débit : <code>tcp_rmem</code>/<code>tcp_wmem</code> par défaut (souvent quelques Mo au maximum) plafonnent alors un flux unique à quelques centaines de Mb/s, et <code>SO_RCVBUF</code>/<code>SO_SNDBUF</code> sont bornés par <code>rmem_max</code>/<code>wmem_max</code>. Attention au coût mémoire : 1 000 flux qui poussent chacun leur buffer à 6 Mo représentent 6 Go de mémoire noyau, arbitrés par <code>net.ipv4.tcp_mem</code> (en pages) ; augmenter les maxima globaux n'est pas gratuit et peut provoquer des pressions mémoire ou des drops.</p>
 <p>Côté file, un <strong>qdisc</strong> qui retient 1 000 paquets de 1 500 octets stocke 1,5 Mo ; sur un lien limité à 10 Mb/s (1,25 Mo/s), cela ajoute jusqu'à 1,2 s de latence au dernier paquet. C'est le <strong>bufferbloat</strong> : une file profonde (ring, qdisc, buffer de switch) transforme une rafale en délai. <code>fq_codel</code> combat cela par un quantum d'équité et un marquage/drop précoce (<code>target</code> proche de 5 ms, <code>interval</code> proche de 100 ms) ; <code>fq</code> sert souvent de pacing à BBR ; <code>tbf</code>/<code>netem rate</code> imposent un débit mais leur <code>burst</code>/<code>latency</code> doit être borné. Pour ordonner un flux sans le casser : <code>tc qdisc replace dev eth0 root tbf rate 100mbit burst 32kbit latency 400ms</code>, puis comparez <code>tc -s qdisc</code> (drops, backlog, <code>maxpacket</code>) et la latence applicative. <code>tc -s</code> montre aussi les <code>overlimits</code> : des drops dans le qdisc sont parfois voulus par un shaping, alors que des drops dans le ring (<code>ethtool -S</code>) sont un défaut d'absorption.</p>
 <p>Côté MTU, un tunnel réduit la taille utile : VXLAN consomme environ 50 octets (IP externe, UDP, VXLAN, Ethernet interne), WireGuard environ 60 octets en IPv4 et 80 en IPv6, IPsec tunnel 50 à 73 octets selon le mode d'authentification. Pour 1500 octets d'interface externe, la MTU interne tombe autour de 1450, 1420 ou 1400, et le MSS TCP suit (<code>MSS = MTU - 40</code> sans options) : 1460 en natif, 1410 en VXLAN. Un MSS incohérent ou un ICMP « Fragmentation Needed » filtré produit un trou noir PMTU : les petits paquets passent, les gros disparaissent après le handshake ; <code>ping -M do -s &lt;MTU-28&gt;</code> et <code>tcp_mtu_probing=1</code> aident à le confirmer et à le contourner.</p>
-<h2 id="94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</h2>
+<h3 id="module-09--detail--94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</h3>
 <p>Une part importante de la latence perçue vient du DNS, du TLS et des connexions répétées : cache DNS, connexions persistantes (<code>keep-alive</code>, HTTP/2), session TLS, <code>happy eyeballs</code> IPv4/IPv6, répartition géographique. Mesurez les phases avec <code>curl -w</code> (module 6) et <code>ss</code> (<code>rtt</code>), pas seulement le débit. Côté serveur, TLS ajoute du CPU (handshakes, chiffrement symétrique) ; <code>kTLS</code> ou les accélérateurs matériels peuvent aider, mais vérifiez la compatibilité. Les proxys et load balancers ajoutent des sauts, des timeouts et des files qu'il faut mesurer séparément (<code>X-Forwarded-For</code>, logs d'accès, <code>upstream_response_time</code>).</p>
-<h3 id="941-decomposer-la-latence-percue-et-le-cout-des-connexions">9.4.1 Décomposer la latence perçue et le coût des connexions</h3>
+<h4 id="module-09--detail--941-décomposer-la-latence-perçue-et-le-coût-des-connexions">9.4.1 Décomposer la latence perçue et le coût des connexions</h4>
 <p>Pour une API qui répond en 150 ms côté serveur et dont chaque requête ouvre une connexion avec 20 ms de RTT, le handshake TCP coûte 1 RTT, le handshake TLS 1.3 1 RTT, soit 40 ms de plus par requête avant le premier octet ; avec TLS 1.2 ou une chaîne de certificats lourde, le coût monte facilement à 2 RTT TLS. À 100 requêtes/s, cela impose au moins 10 à 20 connexions en cours (loi de Little : <code>concurrence = débit × latence</code>) et autant de handshakes par seconde ; avec un pool keep-alive, on supprime TCP et souvent TLS (reprise de session) et on conserve la même concurrence pour le seul temps applicatif. Attention au dimensionnement du pool : si le proxy ferme les connexions inactives au bout de 60 s (<code>keepalive_timeout</code>) alors que le client les garde plus longtemps, la réutilisation échoue en <code>RST</code> et les requêtes non idempotentes ne doivent pas être rejouées à l'aveugle.</p>
 <p>Le coût CPU du handshake est loin d'être nul : un RSA-2048 signé coûte de l'ordre de la milliseconde de CPU par handshake, un ECDSA P-256 environ un ordre de grandeur moins, et le chiffrement symétrique AES-GCM avec AES-NI atteint plusieurs Go/s par cœur (sans accélération matérielle, on retombe à quelques centaines de Mo/s). À 5 000 connexions/s, les handshakes peuvent donc consommer plusieurs cœurs avant même de traiter une requête ; la reprise de session, les certificats courts ECDSA et un keep-alive bien réglé changent davantage le coût que le réglage fin d'un buffer TCP. <code>kTLS</code> déporte le chiffrement symétrique vers la carte quand le pilote et la pile le supportent, mais le handshake reste dans le noyau ou l'application.</p>
 <p>Mesurez par phase plutôt que globalement : <code>curl -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}'</code> sépare DNS, TCP, TLS et premier octet ; <code>ss -ti</code> donne <code>rtt</code>, <code>cwnd</code>, <code>bytes_acked</code> et parfois <code>delivery_rate</code>. Un <code>time_namelookup</code> élevé avec un cache vide ou un <code>ndots</code> important se corrige côté résolution (cache, <code>resolv.conf</code>, résolveur local) ; un <code>time_appconnect</code> élevé se diagnostique avec <code>openssl s_client -msg -state</code> (version, reprise, chaîne) et non en augmentant les buffers. Si IPv6 est mal routé, Happy Eyeballs attend souvent 250 ms avant de basculer en IPv4 : testez <code>curl -6</code> et <code>curl -4</code> séparément pour voir si la latence vient de là. Enfin, sur un load balancer, vérifiez que les tickets de session TLS sont partagés ou que la reprise n'est pas cassée par une rotation trop fréquente des clés : un taux de reprise nul peut expliquer une facture CPU et une latence inattendues.</p>
-<h2 id="95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</h2>
+<h3 id="module-09--detail--95-atelier--profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</h3>
 <p><strong>Objectif</strong> : comparer un débit et une latence avant/après un délai réseau et un réglage, avec des preuves.</p>
 <ol>
 <li>Créez deux namespaces reliés par un <code>veth</code> et un serveur HTTP :</li>
@@ -455,12 +522,12 @@ sudo ip netns del perf-c || true
 sudo ip netns del perf-s || true
 rm -rf /tmp/perf-www /tmp/perf-http.log
 </code></pre>
-<h3 id="951-interpreter-les-mesures-et-eviter-les-faux-positifs">9.5.1 Interpréter les mesures et éviter les faux positifs</h3>
+<h4 id="module-09--detail--951-interpréter-les-mesures-et-éviter-les-faux-positifs">9.5.1 Interpréter les mesures et éviter les faux positifs</h4>
 <p>Un seul essai ne prouve rien : faites un échauffement, puis au moins cinq mesures et rapportez médiane, p95 et p99 plutôt qu'une moyenne. Vérifiez que la machine est stable (gouverneur CPU, processus de fond, fréquence, autres namespaces), que le serveur et le client ne partagent pas le même cœur (<code>taskset</code> peut fixer les processus pour réduire le bruit), et ne changez qu'une variable à la fois. <code>iperf3 -P 4</code> teste l'agrégat de plusieurs flux ; un flux unique (<code>-P 1</code>) teste le BDP et la fenêtre ; <code>-R</code> inverse le sens et révèle une asymétrie ou un shaping côté serveur ; <code>wrk -t4 -c100 -d30s --latency</code> teste une application HTTP avec concurrence et donne les percentiles. Un test sur <code>lo</code> ou entre deux namespaces de la même machine mesure la pile TCP/IP et l'application, pas la NIC : il n'y a ni DMA, ni IRQ, ni offloads matériels, ni contention PCIe, et la MTU de <code>lo</code> (souvent 65536) change la segmentation. Sur <code>veth</code>, les offloads sont logiciels et les compteurs <code>ethtool -S</code> n'existent pas ou sont limités : ne concluez pas sur RSS/IRQ à partir de ce montage.</p>
 <p>Avec <code>netem</code>, précisez la distribution et le sens du délai : ajouter 10 ms sur l'egress du client et 10 ms sur celui du serveur crée 20 ms de RTT, mais un seul côté ne suffit pas à simuler un aller-retour. Les pertes (<code>loss 1%</code>) sont beaucoup plus destructrices pour TCP que 1 % de latence en plus, car elles effondrent <code>cwnd</code> et déclenchent des retransmissions ; testez séparément latence, gigue (<code>delay 10ms 2ms</code>) et perte. Enfin, un fichier servi depuis le page cache ou des requêtes HTTP sur un même hôte surestiment le débit applicatif : pour isoler le réseau, préférez <code>iperf3</code> en mémoire ou un générateur qui ne disque pas ; pour tester le stockage, faites un test séparé avec <code>fio --direct=1</code>.</p>
 <p><strong>Critères de réussite</strong> : vous avez une mesure avant/après avec RTT, débit, compteurs et CPU ; vous savez expliquer pourquoi un test loopback surestime les performances et pourquoi un buffer plus grand n'améliore pas toujours la latence.</p>
-<h3 id="lecture-pas-a-pas-de-latelier-9-et-du-test-de-charge">Lecture pas à pas de l'atelier 9 et du test de charge</h3>
-<div class="table-wrap"><table>
+<h4 id="module-09--detail--lecture-pas-à-pas-de-latelier-9-et-du-test-de-charge">Lecture pas à pas de l'atelier 9 et du test de charge</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / commande</th>
@@ -531,9 +598,9 @@ rm -rf /tmp/perf-www /tmp/perf-http.log
 <td>Sur <code>veth</code>, les compteurs matériels n'existent pas ou sont limités</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Un test de performance se conclut toujours par : charge et nombre de flux, RTT mesuré, débit, p50/p95/p99, pertes/retransmissions, CPU par cœur et réglage modifié. Sur <code>lo</code> ou <code>veth</code>, concluez sur la pile TCP et l'application, pas sur la performance réseau physique.</p>
-<h2 id="96-quiz">9.6 Quiz</h2>
+<h3 id="module-09--detail--96-quiz">9.6 Quiz</h3>
 <ol>
 <li>Pourquoi <code>%soft</code> élevé sur un cœur unique alors que les autres sont idle est-il suspect ?</li>
 <li>Quelle différence entre <code>RPS</code> et <code>RSS</code> ? Quand <code>XPS</code> intervient-il ?</li>
@@ -541,17 +608,15 @@ rm -rf /tmp/perf-www /tmp/perf-http.log
 <li>Quelle est la relation entre fenêtre TCP, RTT et débit maximal d'un flux ?</li>
 <li>Pourquoi un test de débit sur <code>lo</code> ne représente-t-il pas le chemin d'une NIC réelle ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce que la NIC ou une seule file RX envoie toutes les interruptions/softirqs à un seul CPU ; la charge réseau ne scale pas avec les cœurs et peut saturer ce CPU (`ksoftirqd`), malgré des cœurs idle.
-2. `RSS` répartit les flux dans le matériel de la NIC sur plusieurs files ; `RPS` fait la répartition logicielle dans le noyau si la NIC a peu de files. `XPS` sélectionne la file TX en sortie selon le CPU émetteur.
-3. Parce que les paquets s'accumulent plus longtemps dans le ring avant d'être traités, ce qui augmente la latence et peut créer du bufferbloat ; en plus, les drops peuvent simplement se déplacer.
-4. `débit ≤ fenêtre / RTT` (en octets/seconde) ; pour un débit et un RTT donnés, il faut une fenêtre en vol au moins égale à `débit × RTT`. Les pertes et le contrôle de congestion réduisent en plus le débit effectif.
-5. Parce que `lo` évite la NIC, le DMA, les IRQ, les offloads et les qdisc matériels ; il mesure surtout la pile TCP/IP et l'application, avec un RTT quasi nul et sans contention réelle.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que la NIC ou une seule file RX envoie toutes les interruptions/softirqs à un seul CPU ; la charge réseau ne scale pas avec les cœurs et peut saturer ce CPU (<code>ksoftirqd</code>), malgré des cœurs idle.</li>
+<li><code>RSS</code> répartit les flux dans le matériel de la NIC sur plusieurs files ; <code>RPS</code> fait la répartition logicielle dans le noyau si la NIC a peu de files. <code>XPS</code> sélectionne la file TX en sortie selon le CPU émetteur.</li>
+<li>Parce que les paquets s'accumulent plus longtemps dans le ring avant d'être traités, ce qui augmente la latence et peut créer du bufferbloat ; en plus, les drops peuvent simplement se déplacer.</li>
+<li><code>débit ≤ fenêtre / RTT</code> (en octets/seconde) ; pour un débit et un RTT donnés, il faut une fenêtre en vol au moins égale à <code>débit × RTT</code>. Les pertes et le contrôle de congestion réduisent en plus le débit effectif.</li>
+<li>Parce que <code>lo</code> évite la NIC, le DMA, les IRQ, les offloads et les qdisc matériels ; il mesure surtout la pile TCP/IP et l'application, avec un RTT quasi nul et sans contention réelle.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -559,8 +624,8 @@ rm -rf /tmp/perf-www /tmp/perf-http.log
 <li><strong>Le débit d'un flux dépend de la fenêtre et du RTT</strong> ; buffers et qdisc échangent souvent latence contre absorption des rafales.</li>
 <li><strong>Testez sur une topologie représentative</strong> (namespaces pour la logique, matériel réel pour les offloads/IRQ) et documentez le retour arrière.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-08.html"><small>Chapitre précédent</small>← Module 8 : Capture, traçage et analyse réseau</a><a class="next" href="module-10.html"><small>Chapitre suivant</small>Module 10 : Audit, observabilité et réponse à incident →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-08.html"><small>Chapitre précédent</small>← Module 8 : Capture, traçage et analyse réseau</a><a class="next" href="module-10.html"><small>Chapitre suivant</small>Module 10 : Audit, observabilité et réponse à incident →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

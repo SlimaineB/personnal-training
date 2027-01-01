@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>CKS : Kubernetes Security Specialist : parcours essentiel</title>
+<meta name="description" content="Parcours essentiel de CKS : Kubernetes Security Specialist : les six temps pédagogiques de chaque chapitre, sans le détail avancé.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/cks/essentiel.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="CKS : Kubernetes Security Specialist : parcours essentiel">
+<meta property="og:description" content="Parcours essentiel de CKS : Kubernetes Security Specialist : les six temps pédagogiques de chaque chapitre, sans le détail avancé.">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/cks/essentiel.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CKS : Kubernetes Security Specialist : parcours essentiel">
+<meta name="twitter:description" content="Parcours essentiel de CKS : Kubernetes Security Specialist : les six temps pédagogiques de chaque chapitre, sans le détail avancé.">
+<link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=433ad34b6e">
+<script src="../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CKS : Kubernetes Security Specialist : parcours essentiel", "description": "Parcours essentiel de CKS : Kubernetes Security Specialist : les six temps pédagogiques de chaque chapitre, sans le détail avancé.", "url": "https://slimaineb.github.io/personnal-training/cks/essentiel.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/essentiel.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Parcours essentiel", "item": "https://slimaineb.github.io/personnal-training/cks/essentiel.html"}]}</script>
+</head>
+<body id="top" class="full" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="essentiel.html">Essentiel</a>
+    <a class="btn" href="index.html">Par chapitre</a>
+    <a class="btn" href="cours-complet.html">Cours complet</a>
+    <a class="btn" href="../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="#avant-propos">Avant-propos : CKS, mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#module-01">Module 1 : Cluster Setup</a>
+<ul class="toc-sub">
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-02">Module 2 : Cluster Hardening</a>
+<ul class="toc-sub">
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-03">Module 3 : System Hardening</a>
+<ul class="toc-sub">
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-04">Module 4 : Minimiser les vulnérabilités des microservices</a>
+<ul class="toc-sub">
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-05">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
+<ul class="toc-sub">
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-06">Module 6 : Monitoring, logging et sécurité runtime</a>
+<ul class="toc-sub">
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#examen">Examen final : Simulation CKS</a>
+<ul class="toc-sub">
+<li><a href="#examen--en-bref">En bref</a></li>
+<li><a href="#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-a">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="#annexe-a--en-bref">En bref</a></li>
+<li><a href="#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-b">Annexe B : Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="#annexe-b--en-bref">En bref</a></li>
+<li><a href="#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-c">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="#annexe-c--en-bref">En bref</a></li>
+<li><a href="#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-d">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="#annexe-d--en-bref">En bref</a></li>
+<li><a href="#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-e">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#parcours-revision">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <header class="cover">
+    <div>
+      <span class="eyebrow">Sécurité Kubernetes &middot; Niveau avancé</span>
+      <h1 class="cover-title">Kubernetes Security<br><span>préparation CKS</span></h1>
+      <p class="cover-sub">Durcissement du cluster, RBAC et identités, isolation des charges, secrets, chiffrement, sécurité de la chaîne logistique, audit et réponse à incident pour préparer l'examen CKS.</p>
+      <div class="cover-chips"><span class="chip">Avant-propos + 6 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
+    </div>
+    <div class="cover-bottom">
+      <div><strong>Public</strong>Administrateurs Kubernetes, SRE, platform, cloud et security engineers</div>
+      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 32 h + examen blanc &middot; par chapitre ou une page</div>
+      <div><strong>Prérequis</strong>CKA obligatoire pour l'examen, Linux, réseau Kubernetes, TLS/PKI, sécurité des conteneurs</div>
+    </div>
+  </header>
+
+  <section class="toc-page">
+    <div class="toc-title">Sommaire</div>
+    <p class="toc-intro">Cette page rassemble le <strong>parcours essentiel</strong> de tous les chapitres : problème, intuition, construction mentale, mécanisme réel, application et vérification. Le détail avancé reste disponible dans chaque chapitre et dans le <a href="cours-complet.html">cours complet</a>.</p>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box" open>
+      <summary>Sommaire complet</summary>
+      <ol class="toc-list">
+<li><a href="#avant-propos">Avant-propos : CKS, mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="#avant-propos--en-bref">En bref</a></li>
+<li><a href="#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#module-01">Module 1 : Cluster Setup</a>
+<ul class="toc-sub">
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-02">Module 2 : Cluster Hardening</a>
+<ul class="toc-sub">
+<li><a href="#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-03">Module 3 : System Hardening</a>
+<ul class="toc-sub">
+<li><a href="#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-04">Module 4 : Minimiser les vulnérabilités des microservices</a>
+<ul class="toc-sub">
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-05">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
+<ul class="toc-sub">
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#module-06">Module 6 : Monitoring, logging et sécurité runtime</a>
+<ul class="toc-sub">
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="#examen">Examen final : Simulation CKS</a>
+<ul class="toc-sub">
+<li><a href="#examen--en-bref">En bref</a></li>
+<li><a href="#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-a">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="#annexe-a--en-bref">En bref</a></li>
+<li><a href="#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-b">Annexe B : Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="#annexe-b--en-bref">En bref</a></li>
+<li><a href="#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-c">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="#annexe-c--en-bref">En bref</a></li>
+<li><a href="#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-d">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="#annexe-d--en-bref">En bref</a></li>
+<li><a href="#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#annexe-e">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="#annexe-e--en-bref">En bref</a></li>
+<li><a href="#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#parcours-revision">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol>
+    </details>
+  </section>
+
+  <main class="content">
+<section class="lesson-block" id="avant-propos"><h2>Avant-propos : CKS, mode d&#x27;emploi</h2><h3 id="avant-propos--en-bref">En bref</h3>
+<p>Ce cours prépare à la certification <strong>CKS : Certified Kubernetes Security Specialist</strong>, délivrée par la CNCF et la Linux Foundation. C'est un examen <strong>pratique de 2 heures</strong>, proctorisé, sur un cluster réel : il faut durcir, corriger, isoler, auditer et détecter, pas réciter. Le CKS s'adresse aux administrateurs Kubernetes, SRE, platform engineers et security engineers qui savent déjà exploiter un cluster. <strong>Le CKA est obligatoire</strong> : il faut avoir passé et réussi le CKA avant de tenter le CKS (le CKA n'a pas besoin d'être encore valide). Le CKS est valable <strong>2 ans</strong>, coûte <strong>445 USD</strong> avec un retake inclus, et donne accès à deux tentatives de simulateur Killer.sh de 36 heures. La certification s'appuie sur Kubernetes <strong>v1.37</strong> selon la page Linux Foundation consultée en décembre 2026 ; les mises à jour sont trimestrielles.</p>
+<h3 id="avant-propos--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>Les domaines de l'examen</li>
+<li>Ce que l'examen attend vraiment</li>
+<li>Parcours et TP</li>
+<li>Sources de référence</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/avant-propos.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-01"><h2>Module 1 : Cluster Setup</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-01--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-01--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le socle du module 1 tient en quatre contrôles testés : une carte des chemins et des identités, un deny réseau par défaut avec DNS et métadonnées bloquées, un kubelet et un apiserver sans porte anonyme, des Pods sous PSS <code>restricted</code> avec des Secrets chiffrés au repos. Chaque contrôle doit être prouvé par un cas autorisé et un cas refusé ; un objet créé dans l'API n'est pas un contrôle actif.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-01--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/parcours/01-cluster-setup.svg" alt="Carte du chapitre : Module 1 : Cluster Setup" loading="lazy"><figcaption>Carte du chapitre : Module 1 : Cluster Setup</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>1.1 Cartographier la surface et raisonner par zones</strong></li>
+<li><strong>1.2 NetworkPolicy : deny par défaut, sémantique et limites</strong></li>
+<li><strong>1.3 CIS Benchmark, kube-bench et exposition TLS</strong></li>
+<li><strong>1.4 PSS, secrets et chiffrement Pod-à-Pod</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-01--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-01--11-cartographier-la-surface-et-raisonner-par-zones">1.1 Cartographier la surface et raisonner par zones</h4>
+<p>Avant de toucher à un drapeau ou à un manifeste, il faut une carte. La <strong>surface d'attaque</strong> d'un cluster est l'ensemble des chemins par lesquels un acteur peut entrer, lire, modifier ou pivoter : API, kubelet, nœuds, réseau, admission, charges, registres et stockage. Un inventaire de ports n'est pas une carte ; ce qui compte est le triplet « qui peut joindre quoi, avec quelle identité, et quelles données cela expose ». Un port oublié sans identité puissante est moins grave qu'une API parfaitement chiffrée dont le jeton donne accès à tous les Secrets.</p>
+<p>Pour organiser la réflexion, découpez le cluster en quatre <strong>zones de confiance</strong> :</p>
+<ul>
+<li>le <strong>plan de contrôle</strong> (control plane) décide : kube-apiserver, etcd, scheduler, controller-manager ;</li>
+<li>les <strong>nœuds</strong> exécutent et détiennent souvent des identifiants cloud, des sockets de runtime et des clés SSH ;</li>
+<li>les <strong>charges</strong> (workloads) sont la zone la plus exposée, car elles exécutent du code applicatif ;</li>
+<li>la <strong>chaîne logistique</strong> alimente les trois autres en images, binaires et manifestes.</li>
+</ul>
+<p>Le <strong>data plane</strong> regroupe les nœuds, les Pods, le réseau CNI (Container Network Interface) et le stockage. Une compromission typique combine trois mouvements : un accès initial (image piégée, Pod exposé, clé volée), une latéralisation (réseau plat, jeton de ServiceAccount trop large) et une persistance (webhook, DaemonSet, Secret modifié). La surface utile est donc le produit de ces chemins, pas la somme des services ouverts.</p>
+<p>L'analogie du bâtiment reste efficace : le plan de contrôle est le poste de garde avec ses badges et ses caméras ; etcd est le coffre des registres ; les nœuds sont les bureaux ; le CNI est la plomberie ; l'admission est le règlement d'ameublement ; la supply chain est le contrôle des colis livrés. Un immeuble peut avoir une belle porte blindée et une fenêtre de cave ouverte : c'est exactement ce que produit un kubelet accessible sans authentification ou un Pod en <code>hostNetwork</code>.</p>
+<p>Prenons un cluster d'ordre courant : trois nœuds de contrôle, cinq nœuds de travail, cent vingt Pods répartis dans une quarantaine de namespaces. Si le kubelet du nœud 3 expose son port 10255 en lecture seule, l'attaquant qui atteint le réseau interne peut lire la liste des Pods, leurs noms et parfois leurs journaux, soit un point de départ pour viser un Pod qui détient un jeton ou un Secret. Si un seul de ces Pods peut lire les Secrets de son namespace, les identifiants de base de données deviennent accessibles sans jamais toucher à etcd.</p>
+<p>Trois commandes donnent une première photographie, sans prétendre remplacer un audit :</p>
+<pre><code class="language-bash">kubectl get nodes -o wide
+kubectl get pods,svc -A -o wide
+kubectl get clusterrolebindings,rolebindings -A
+</code></pre>
+<p>La première révèle les versions et les adresses des nœuds ; la deuxième expose les Services de type <code>NodePort</code>, <code>LoadBalancer</code>, les Pods en <code>hostNetwork</code> et les images réellement déployées ; la troisième liste les identités qui ont reçu des droits globaux. Complétez par <code>kubectl api-resources | grep -Ei 'networkpolicy|podsecurity|gateway|admission'</code> pour savoir quelles API de sécurité existent dans ce cluster. Une ressource acceptée par l'apiserver n'est pour autant pas une preuve que le contrôle agit : une NetworkPolicy stockée sans CNI compatible ne filtre aucun paquet, et une politique Kyverno sans contrôleur déployé ne s'exécute jamais.</p>
+<h4 id="module-01--12-networkpolicy--deny-par-défaut-sémantique-et-limites">1.2 NetworkPolicy : deny par défaut, sémantique et limites</h4>
+<p>Les <strong>NetworkPolicy</strong> sont des objets déclaratifs qui filtrent le trafic <strong>L3/L4</strong> entre Pods et vers l'extérieur, sur la base d'adresses IP, de ports et de sélecteurs de labels. L3/L4 signifie couche réseau et transport du modèle OSI : on décide sur l'IP et le port, pas sur le contenu HTTP ni sur l'identité applicative. Elles ne remplacent donc ni TLS, ni une authentification, ni une autorisation par service.</p>
+<p>Un point technique explique la plupart des surprises : la NetworkPolicy n'est qu'une intention stockée par l'apiserver. Ce sont le kubelet et kube-proxy qui ne la filtrent pas ; c'est le contrôleur du <strong>CNI</strong> (Calico, Cilium, Antrea, etc.) qui la traduit en règles dans le datapath du nœud, en eBPF ou en iptables/nftables. Si le CNI ignore les NetworkPolicy, <code>kubectl get networkpolicy</code> affichera des objets parfaitement valides et le trafic passera quand même. Testez toujours le comportement réel et consultez les logs du DaemonSet réseau si le résultat contredit la politique.</p>
+<p>La sémantique est <strong>additive</strong> et <strong>ferme une direction dès qu'un Pod est sélectionné dans cette direction</strong>. Une politique qui sélectionne <code>app=web</code> en <code>Ingress</code> sans règle <code>ingress</code> bloque tout trafic entrant vers ce Pod. Une seconde politique qui sélectionne aussi <code>web</code> n'annule pas la première : les autorisations s'unionnent, les sélections ferment. Pour obtenir un « deny par défaut », il faut une politique avec <code>podSelector: {}</code> et <code>policyTypes: [Ingress, Egress]</code> sans aucune règle, puis des politiques séparées qui rouvrent uniquement les flux nécessaires.</p>
+<p>La construction de référence comporte donc trois couches : un refus global, une autorisation DNS vers CoreDNS, et des autorisations applicatives ciblées. Voici la logique réduite :</p>
+<pre><code class="language-yaml">spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+</code></pre>
+<p>Puis une politique d'egress autorise le port 53 UDP/TCP vers les Pods <code>k8s-app: kube-dns</code> dans <code>kube-system</code>. Une politique d'ingress autorise le port 8080 de <code>app=web</code> uniquement depuis les Pods <code>app=client</code> du même namespace. L'ordre de création n'a aucune importance ; seule l'union des règles compte.</p>
+<p>La grammaire des sélecteurs est une source classique d'erreur. Plusieurs éléments dans une liste <code>from:</code> sont reliés par <strong>OU</strong>. En revanche, <code>namespaceSelector</code> et <code>podSelector</code> placés dans un <strong>même</strong> élément sont reliés par <strong>ET</strong>. Écrire les deux sélecteurs dans le même bloc signifie « un Pod qui est à la fois dans le namespace monitoring et étiqueté <code>app=web</code> ». Pour autoriser tout le namespace <code>monitoring</code>, mettez <code>namespaceSelector</code> seul ; pour autoriser tous les Pods du namespace de la politique, un <code>podSelector: {}</code> seul suffit. Un <code>ipBlock</code> autorise une plage CIDR, avec une liste <code>except</code> pour exclure des sous-plages.</p>
+<p>Le cas le plus important en CKS est la protection des <strong>métadonnées cloud</strong>. Par défaut, un Pod peut souvent joindre <code>169.254.169.254</code>, le service de métadonnées de l'instance, et récupérer les identifiants du nœud. Une règle d'egress avec <code>ipBlock: 0.0.0.0/0</code> et <code>except: [169.254.169.254/32]</code> ferme cette porte, mais elle doit être adaptée : bloquer tout <code>10.0.0.0/8</code> peut couper CoreDNS, l'apiserver ou les webhooks. Ajoutez aussi les plages des nœuds et des Services si elles sont nécessaires, et testez le DNS et l'appel à l'API après chaque changement.</p>
+<p>La NetworkPolicy n'est pas une barrière d'évasion. Un Pod en <code>hostNetwork: true</code> utilise directement la pile réseau de l'hôte et contourne le filtrage des Pods. Un Pod qui obtient le droit de créer d'autres Pods peut lancer un Pod en <code>hostNetwork</code> hors du périmètre couvert. Le service de métadonnées peut exiger IMDSv2, ce qui complique une SSRF simple mais n'empêche pas un Pod d'obtenir un jeton s'il atteint l'endpoint. Combinez donc la politique réseau avec l'admission sur <code>hostNetwork</code>/<code>hostPID</code>, le RBAC sur <code>create pods</code>, et si possible une identité de charge de travail (IRSA, Workload Identity) qui ne donne pas les clés du nœud.</p>
+<p>Sur un cluster de quarante namespaces et deux cents Pods, l'absence de deny par défaut donne à chaque Pod compromis un chemin direct vers tous les autres. Avec un deny par namespace et deux ou trois flux autorisés par application, le même Pod ne voit plus que ses dépendances déclarées. Le gain se mesure par un test : depuis un Pod client autorisé, la requête aboutit ; depuis un Pod d'un autre namespace, elle expire ou est refusée. Attention : un <code>kubectl exec</code> depuis votre poste ne reproduit pas l'IP source du Pod ; faites le test depuis un Pod témoin dans le namespace concerné.</p>
+<h4 id="module-01--13-cis-benchmark-kube-bench-et-exposition-tls">1.3 CIS Benchmark, kube-bench et exposition TLS</h4>
+<p>Le <strong>CIS Kubernetes Benchmark</strong> (Center for Internet Security) est un référentiel de contrôles de configuration pour l'apiserver, etcd, le scheduler, le controller-manager, le kubelet et les politiques du cluster. <strong>kube-bench</strong> compare automatiquement la configuration réelle (fichiers, drapeaux, permissions) à ce référentiel et rend un rapport <code>PASS</code>, <code>FAIL</code> ou <code>WARN</code>. C'est un excellent détecteur de dérives de configuration, pas une preuve de sécurité globale : un score élevé peut coexister avec un réseau plat, une image vulnérable ou un RBAC trop large.</p>
+<p>Les contrôles qui reviennent le plus souvent en examen concernent l'authentification anonyme, le mode d'autorisation, TLS, les admissions, etcd et le kubelet. Quelques flags et réglages typiques :</p>
+<pre><code class="language-yaml">--anonymous-auth=false
+--authorization-mode=Node,RBAC
+--tls-min-version=VersionTLS12
+--enable-admission-plugins=NodeRestriction
+</code></pre>
+<p>Côté kubelet, vérifiez <code>readOnlyPort: 0</code>, <code>authentication.anonymous.enabled: false</code>, <code>authentication.x509.clientCAFile</code> et <code>authorization.mode: Webhook</code>. Le port 10255 en HTTP read-only est un vestige qui exposait les Pods et les logs sans authentification ; s'il répond encore, un Pod qui atteint l'IP du nœud peut lire les métadonnées de ses voisins. Le port 10250 doit être filtré par pare-feu ou groupe de sécurité, car une NetworkPolicy ne s'applique pas aux ports de l'hôte.</p>
+<p>L'<strong>Ingress</strong> et la <strong>Gateway API</strong> exposent des services HTTP(S) ; le curriculum attend la maîtrise de TLS sur cette couche. Un Ingress TLS référence un Secret du même namespace contenant <code>tls.crt</code> et <code>tls.key</code>, avec un certificat valide dont le <strong>SAN</strong> (Subject Alternative Name) couvre le nom d'hôte servi. Sans bloc <code>tls</code>, le trafic client peut rester en clair ; sans redirection HTTP vers HTTPS, un utilisateur distrait envoie ses cookies et jetons en clair. Le contrôleur doit aussi présenter une version de TLS raisonnable (1.2 minimum, 1.3 si possible) et des suites modernes.</p>
+<p>Quelques vérifications utiles, à adapter au nom et au namespace :</p>
+<pre><code class="language-bash">kubectl -n app get secret app-tls -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -dates -ext subjectAltName
+curl -vk --resolve app.example.com:443:10.0.0.12 https://app.example.com/
+curl -sI --resolve app.example.com:80:10.0.0.12 http://app.example.com/ | head
+</code></pre>
+<p>La première commande vérifie les dates et le SAN du certificat, la deuxième observe la chaîne TLS et le nom présenté, la troisième vérifie la redirection. En production, ne masquez jamais une erreur de certificat avec <code>curl -k</code> : c'est le symptôme d'un problème que les utilisateurs rencontreront. Avec Gateway API, contrôlez les conditions <code>Programmed</code>, <code>Accepted</code> et <code>ResolvedRefs</code> de la <code>Gateway</code> et de la <code>HTTPRoute</code>, et vérifiez que le certificat référencé est bien résolu.</p>
+<p>Trois pièges reviennent : un certificat au bon nom mais expiré (surveillez l'expiration et renouvelez avant terme) ; un Ingress qui redirige HTTP vers HTTPS en boucle parce que la règle de redirection matche aussi le listener HTTPS ; un backend joint en HTTP en clair alors que le client est en HTTPS, ce qui laisse la dernière portion exposée. Les en-têtes HSTS, <code>X-Content-Type-Options</code> et <code>X-Frame-Options</code> complètent le tableau selon le besoin, mais ils ne remplacent ni un certificat valide ni une redirection correcte.</p>
+<h4 id="module-01--14-pss-secrets-et-chiffrement-pod-à-pod">1.4 PSS, secrets et chiffrement Pod-à-Pod</h4>
+<p>Les <strong>Pod Security Standards</strong> (PSS) décrivent trois profils : <code>privileged</code> (aucune contrainte), <code>baseline</code> (interdit les privilèges dangereux) et <code>restricted</code> (exige non-root, seccomp, capabilities minimales). Ils sont appliqués par <strong>Pod Security Admission</strong> (PSA), un contrôleur intégré activé par des labels de namespace. Chaque mode a un rôle : <code>enforce</code> refuse, <code>audit</code> journalise, <code>warn</code> renvoie un avertissement. Un namespace sans aucun label reste implicitement en <code>privileged</code> : c'est l'erreur de configuration la plus fréquente.</p>
+<p>La méthode saine consiste à étiqueter d'abord en <code>audit</code> et <code>warn</code>, à déployer les charges, à lire les événements et les messages, à corriger les <code>securityContext</code>, puis seulement à passer en <code>enforce</code>. Le message PSA indique le champ fautif et le conteneur concerné, par exemple <code>allowPrivilegeEscalation != false</code>. Corrigez le champ au niveau du Pod ou du conteneur plutôt que de dégrader tout le namespace. Si un DaemonSet système a légitimement besoin de privilèges, isolez-le dans un namespace dédié avec un profil adapté et documentez l'exception. Un label <code>enforce</code> modifié ne réécrit pas les Pods existants : il faut les recréer pour qu'ils soient réévalués. Épinglez aussi la version du profil (<code>enforce-version: v1.37</code> par exemple) plutôt que <code>latest</code>, sinon une mise à jour du cluster peut changer le comportement sans revue.</p>
+<p>Les <strong>Secrets</strong> Kubernetes sont encodés en base64, ce qui est un encodage réversible et non un chiffrement. Sans configuration dédiée, un Secret est stocké lisible dans etcd, et quiconque obtient un snapshot ou un accès <code>get secrets</code> lit la valeur. La protection se joue sur plusieurs plans : chiffrement d'etcd au repos via <code>EncryptionConfiguration</code> (AES-CBC, AES-GCM ou fournisseur <strong>KMS</strong>, Key Management Service), protection et rotation de la clé de chiffrement, RBAC restrictif, réduction du nombre de Secrets, montage en volumes plutôt qu'en variables d'environnement, et <code>immutable: true</code> quand la valeur ne doit plus changer. Un Secret monté en volume est lisible par les processus du conteneur mais n'est pas exposé dans l'environnement ; un <code>defaultMode: 0440</code> limite les permissions.</p>
+<p>Pour le <strong>chiffrement Pod-à-Pod</strong>, distinguez deux familles. Le chiffrement de nœud (Cilium WireGuard/IPsec, Calico WireGuard/IPsec, Antrea IPsec) crée un tunnel entre nœuds : il protège les paquets sur le réseau physique, mais pas le trafic entre deux Pods du même nœud, et il ne fournit aucune identité applicative. Le <strong>mTLS</strong> d'un maillage (Istio, Linkerd, Cilium) chiffre et authentifie de bout en bout entre charges, avec une identité de type SPIFFE, et permet des politiques d'autorisation L7. Le premier protège le transport, le second permet de dire « seul le service <code>front</code> peut appeler <code>api</code> en <code>GET /orders</code> ».</p>
+<p>Trois précautions de vérification. Pour Cilium, lisez l'état réel de l'agent et de <code>cilium-config</code> (<code>encrypt</code>, <code>wireguard</code>, <code>ipsec</code>) puis capturez sur l'interface physique : vous devez voir des paquets chiffrés, pas le contenu applicatif. Pour Istio, <code>PeerAuthentication</code> en mode <code>STRICT</code> impose mTLS aux récepteurs, mais casse les clients hors maillage, les sondes et certains Ingress ; passez par <code>PERMISSIVE</code> pendant la migration, documentez chaque port exclu, puis durcissez. Enfin, une signature ou un digest vérifié avant déploiement complète le socle : une image doit être identifiée par son digest <code>sha256:...</code> et provenir d'une source vérifiée, pas d'un tag mutable.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-01--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>appliquer les contrôles de base et prouver leur effet.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>1.8 TP 1 : Socle sécurisé</strong> — appliquer les contrôles de base et prouver leur effet.</li>
+<li>Étapes : Préparation du cluster · Étape 1 : Namespaces, charges et flux initiaux · Étape 2 : Default-deny, DNS et autorisation ciblée · Étape 3 : Bloquer les métadonnées cloud</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-01--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi une NetworkPolicy avec <code>policyTypes: [Ingress]</code> et sans section <code>ingress</code> bloque-t-elle tout le trafic entrant ?</li>
+<li>Que se passe-t-il si le trafic sortant d'un Pod est autorisé vers <code>10.0.0.0/8</code> mais que le DNS pointe vers <code>10.96.0.10</code> et que la politique n'autorise pas le port 53 ?</li>
+<li>Pourquoi le <code>readOnlyPort</code> du kubelet doit-il être désactivé ? Quelle commande permet de détecter qu'il est encore ouvert ?</li>
+<li>Un Secret Kubernetes est-il chiffré par défaut ? Que faut-il configurer pour qu'il le soit au repos ?</li>
+<li>Quelle différence entre <code>pod-security.kubernetes.io/enforce</code> et <code>audit</code> ?</li>
+<li>Pourquoi <code>hostNetwork: true</code> réduit-il l'efficacité des NetworkPolicy ?</li>
+<li>Comment vérifier qu'un trafic entre deux Pods est bien chiffré par WireGuard au niveau des nœuds ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>La politique sélectionne les Pods pour l'Ingress ; l'absence de règle <code>ingress</code> signifie qu'aucun pair n'est autorisé, donc tout est refusé. Les autres politiques peuvent ajouter des autorisations.</li>
+<li>Si le port 53 n'est pas autorisé, les requêtes DNS échouent : le Pod ne résout plus les noms, même si l'IP du Service est dans la plage autorisée. Le DNS utilise UDP/TCP 53 et les search paths génèrent des requêtes.</li>
+<li>Le port read-only 10255 expose des informations sur les Pods et l'état du nœud sans authentification. On le détecte avec <code>curl -k http://&lt;node&gt;:10255/pods</code> ; une réponse impose <code>readOnlyPort: 0</code> et le redémarrage de kubelet.</li>
+<li>Non : le Secret est encodé en base64 dans etcd. Il faut activer un <code>EncryptionConfiguration</code> côté apiserver, avec un provider local (<code>aescbc</code>, <code>aesgcm</code>) ou KMS.</li>
+<li><code>enforce</code> refuse la création des Pods non conformes ; <code>audit</code> les autorise mais journalise l'événement et le champ en cause. <code>warn</code> ajoute un avertissement côté client.</li>
+<li>Le Pod utilise directement la pile réseau de l'hôte et son IP est celle du nœud ; les politiques qui ciblent les Pods et les interfaces CNI ne contrôlent pas ce trafic. Il faut restreindre les ports de l'hôte et éviter <code>hostNetwork</code> sauf nécessité.</li>
+<li>Vérifier <code>wg show</code> (handshakes, pairs) et capturer sur l'interface physique : les paquets doivent être WireGuard/UDP et non applicatifs lisibles. Comparer avec une capture sans chiffrement et vérifier la MTU.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-01.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-02"><h2>Module 2 : Cluster Hardening</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-02--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-02--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le module 2 se résume en trois réflexes. Distinguez AuthN (<code>401</code>), AuthZ (<code>403</code>) et admission pour corriger au bon endroit. Traitez RBAC comme un système additif : cherchez tous les chemins, y compris <code>create pods</code>, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code>, et testez avec <code>auth can-i --as</code>. Enfin, désactivez l'automount inutile, donnez des jetons courts et dédiés, et fermez l'apiserver comme le kubelet (anonyme, <code>AlwaysAllow</code>, port 10255).</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-02--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/parcours/02-cluster-hardening.svg" alt="Carte du chapitre : Module 2 : Cluster Hardening" loading="lazy"><figcaption>Carte du chapitre : Module 2 : Cluster Hardening</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>2.1 Les trois portes d'une requête API</strong></li>
+<li><strong>2.2 RBAC : additif, portée et chemins d'escalade</strong></li>
+<li><strong>2.3 ServiceAccounts et jetons : l'identité des Pods</strong></li>
+<li><strong>2.4 Durcir l'apiserver et le kubelet</strong></li>
+<li><strong>2.5 Mises à niveau et réponse aux vulnérabilités</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-02--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-02--21-les-trois-portes-dune-requête-api">2.1 Les trois portes d'une requête API</h4>
+<p>Chaque requête adressée au kube-apiserver franchit trois contrôles successifs, et chacun échoue avec un code différent. L'<strong>authentification</strong> (AuthN) répond à « qui parle ? » : certificat client X.509, jeton de ServiceAccount, jeton <strong>OIDC</strong> (OpenID Connect), jeton statique ou webhook. Un échec renvoie <code>401 Unauthorized</code> : l'identité n'a pas été acceptée. L'<strong>autorisation</strong> (AuthZ) répond à « cette identité a-t-elle le droit de faire ce verbe sur cette ressource dans ce périmètre ? ». Un échec renvoie <code>403 Forbidden</code>, même si l'identité est valide. L'<strong>admission</strong> intervient en dernier : la requête est déjà authentifiée et autorisée, mais un contrôleur peut la rejeter parce qu'elle viole Pod Security, une politique Kyverno ou un webhook de validation.</p>
+<p>Cette séparation évite de chercher la panne au mauvais endroit. Un <code>Forbidden</code> ne se corrige pas en réémettant un certificat : il faut ajuster un binding ou le rôle. Un Pod refusé par PSA échoue avec un message de validation alors que le compte possède bien <code>create pods</code>, et modifier le Role n'y changera rien. Symétriquement, un échec d'admission ne prouve pas que l'identité est puissante ou faible : c'est une couche indépendante.</p>
+<p>Côté technique, l'apiserver construit un <code>user.Info</code> à partir de la requête : un nom, un UID, des groupes et parfois des champs <code>extra</code>. Un utilisateur humain n'est pas un objet Kubernetes ; il vit dans un certificat ou dans un fournisseur d'identité, et ses groupes viennent des claims du certificat (<code>O=...</code>) ou du jeton OIDC. Un <strong>ServiceAccount</strong> (SA), lui, est un objet namespacé ; son nom d'utilisateur est toujours <code>system:serviceaccount:&lt;namespace&gt;:&lt;nom&gt;</code>, et il appartient notamment aux groupes <code>system:serviceaccounts</code> et <code>system:serviceaccounts:&lt;namespace&gt;</code>. Relier un ClusterRole à ce dernier groupe donne donc des droits à tous les ServiceAccounts du namespace, ce qui est rarement voulu. Les groupes <code>system:authenticated</code>, <code>system:unauthenticated</code> et surtout <code>system:masters</code> sont également sensibles ; <code>system:masters</code> contourne RBAC et ne doit jamais être accordé à une application.</p>
+<p>L'autorisation combine des modules configurables par <code>--authorization-mode</code>. En pratique, <code>Node,RBAC</code> est la base : le module <code>Node</code> traite les identités de kubelet (<code>system:node:...</code>) et limite chaque kubelet à ses propres Pods, tandis que <code>RBAC</code> traite le reste. <code>AlwaysAllow</code> est inacceptable en production. L'admission s'exécute ensuite : d'abord les contrôleurs <strong>mutating</strong>, qui peuvent modifier l'objet (injecter un sidecar, appliquer des valeurs par défaut), puis les contrôleurs <strong>validating</strong>, qui acceptent ou refusent. Un webhook mutating peut donc réintroduire un champ que vous croyiez absent, par exemple un jeton monté ou un <code>securityContext</code> permissif.</p>
+<p>Une requête d'exemple aide à fixer les idées. Une application monte un fichier de configuration dans un volume partagé, un attaquant y dépose un script, puis lance <code>kubectl exec</code>. L'<code>exec</code> passe par l'API : authentification par jeton du ServiceAccount, autorisation par RBAC sur <code>pods/exec</code>, admission par le webhook éventuel. Si le Pod a <code>automountServiceAccountToken: false</code> et que le RBAC n'accorde rien, l'attaquant peut rester dans le conteneur mais ne peut pas appeler l'API avec cette identité. Si le SA dispose de <code>get secrets</code>, il peut lire les identifiants du namespace ; si le token est projeté avec une audience et une durée courtes, la fenêtre d'exploitation se réduit, sans disparaître pour autant.</p>
+<p>L'outil <code>kubectl auth can-i</code> interroge les API <code>SelfSubjectAccessReview</code> ou <code>SubjectAccessReview</code>. Il évalue donc l'autorisation RBAC, pas l'authentification réelle d'un tiers, pas l'admission, et pas ce qu'un webhook fera de la requête. Avec <code>--as=system:serviceaccount:app:app</code>, vous simulez un ServiceAccount à condition d'avoir vous-même le droit <code>impersonate</code>. <code>kubectl auth can-i --list</code> montre les règles effectives pour le contexte courant, ce qui est plus fiable que la lecture rapide de dix bindings, mais ne détecte pas les chemins indirects : créer un Pod qui monte un Secret, créer un RoleBinding vers un rôle plus puissant, ou utiliser <code>pods/exec</code> pour entrer dans un Pod qui détient un jeton.</p>
+<h4 id="module-02--22-rbac--additif-portée-et-chemins-descalade">2.2 RBAC : additif, portée et chemins d'escalade</h4>
+<p>Le <strong>RBAC</strong> (Role-Based Access Control) associe des règles (<code>apiGroups</code>, <code>resources</code>, <code>verbs</code>, éventuellement <code>resourceNames</code>) à des rôles, puis relie ces rôles à des sujets par des bindings. Un <code>Role</code> vit dans un namespace ; un <code>ClusterRole</code> est global ou sert de modèle réutilisable. Un <code>RoleBinding</code> projette les règles dans son namespace, même s'il référence un ClusterRole ; un <code>ClusterRoleBinding</code> accorde les droits dans tout le cluster, y compris sur les ressources namespacées de chaque namespace. Pour les ressources cluster-scoped (<code>nodes</code>, <code>persistentvolumes</code>, <code>customresourcedefinitions</code>, <code>storageclasses</code>), seul un ClusterRoleBinding peut accorder l'accès.</p>
+<p>RBAC est <strong>exclusivement additif</strong> : il n'existe pas de règle <code>deny</code>. Les droits sont l'union de tous les bindings applicables, et supprimer un RoleBinding ne révoque rien si un autre binding ou une agrégation continue d'accorder le même droit. Cherchez donc les droits par sujet et par ressource, puis remontez chaque binding qui y contribue. Les rôles agrégés (<code>aggregationRule</code>) combinent automatiquement les règles d'autres ClusterRoles ; ils rendent les droits effectifs difficiles à lire sans inspecter les rôles sources. Lors d'un audit, ne vous arrêtez pas au fichier que vous venez de supprimer.</p>
+<p>Les erreurs les plus fréquentes tiennent à la portée et aux verbes. <code>get secrets</code> dans un namespace permet de lire tous les Secrets de ce namespace, et <code>list secrets</code> permet d'en découvrir les noms. <code>create pods</code> n'est jamais anodin : un Pod peut monter n'importe quel Secret, utiliser un ServiceAccount plus privilégié, ou exposer un volume <code>hostPath</code> si l'admission le permet. <code>create pods/exec</code>, <code>create pods/portforward</code>, <code>create serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code> sont des chemins d'escalade indirects. <code>resourceNames</code> restreint <code>get</code>, <code>update</code>, <code>patch</code> et <code>delete</code> à des noms précis, mais ne peut pas restreindre <code>list</code>, <code>watch</code> ou <code>create</code>, car ces opérations ne portent pas sur un objet nommé existant. Une règle <code>verbs: ["get","list"]</code> avec <code>resourceNames: ["mon-secret"]</code> autorise donc <code>list</code> sur tous les Secrets.</p>
+<p>Un rôle de lecture minimal dans un namespace illustre la bonne granularité :</p>
+<pre><code class="language-yaml">rules:
+- apiGroups: [&quot;&quot;]
+  resources: [&quot;pods&quot;, &quot;pods/log&quot;]
+  verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+</code></pre>
+<p>Le sujet du binding doit être précis. Pour un ServiceAccount, indiquez toujours <code>kind: ServiceAccount</code>, le <code>name</code> et le <code>namespace</code> ; un binding qui omet le namespace vise le namespace du binding, ce qui crée parfois une identité inattendue. Les noms de ressources sont au pluriel (<code>pods</code>, <code>secrets</code>, <code>networkpolicies</code>) et les sous-ressources s'écrivent <code>pods/log</code>, <code>pods/exec</code>, <code>deployments/scale</code>. Évitez <code>*</code> dans <code>verbs</code>, <code>resources</code> ou <code>apiGroups</code>, qui élargit généralement beaucoup trop.</p>
+<p>Méthode d'audit : listez d'abord les <code>cluster-admin</code>, puis les ClusterRoleBindings qui donnent <code>*</code> ou des droits d'écriture sur <code>nodes</code>, <code>secrets</code>, <code>pods/exec</code> ou <code>serviceaccounts/token</code>. Vérifiez ensuite les bindings applicatifs namespace par namespace. Pour chaque ServiceAccount, demandez quels verbes sont réellement nécessaires à l'application : souvent <code>get</code> sur un ConfigMap nommé ou aucun droit du tout. Enfin, testez avec <code>kubectl auth can-i --as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt; &lt;verbe&gt; &lt;ressource&gt; -n &lt;ns&gt;</code> et lisez le résultat. Un audit qui se limite à grep <code>cluster-admin</code> rate les escalades indirectes et les rôles agrégés.</p>
+<p>Deux commandes utiles pour retrouver les sujets sensibles :</p>
+<pre><code class="language-bash">kubectl get clusterrolebindings -o json | jq -r '.items[] | select(.roleRef.name==&quot;cluster-admin&quot;) | .subjects[]? | [.kind,.namespace,.name] | @tsv'
+kubectl auth can-i create pods/exec -n app --as=system:serviceaccount:app:app
+</code></pre>
+<h4 id="module-02--23-serviceaccounts-et-jetons--lidentité-des-pods">2.3 ServiceAccounts et jetons : l'identité des Pods</h4>
+<p>Un <strong>ServiceAccount</strong> donne une identité aux Pods qui appellent l'API ou un service externe. Chaque namespace possède un SA <code>default</code>, et tout Pod qui ne déclare pas <code>serviceAccountName</code> l'utilise. Le jeton est un <strong>JWT</strong> (JSON Web Token) signé par l'apiserver, dont les claims portent le namespace, le nom du SA, l'audience et l'expiration. Dans les versions modernes, le kubelet projette un jeton à durée limitée via le volume <code>serviceAccountToken</code> et l'API <code>TokenRequest</code>, puis le renouvelle ; l'ancien jeton stocké dans un Secret <code>type: kubernetes.io/service-account-token</code> n'est plus monté par défaut et ne doit pas être recréé pour contourner le mécanisme.</p>
+<p>La règle de précédence de l'automount mérite d'être mémorisée : si le Pod définit explicitement <code>automountServiceAccountToken</code>, sa valeur l'emporte dans les deux sens ; sinon, la valeur du ServiceAccount s'applique ; si ni l'un ni l'autre n'est défini, le contrôleur d'admission monte le jeton. Attention aux contrôleurs : dans un Deployment, le champ doit être dans le <code>podTemplate</code>, pas seulement au niveau du Deployment, et un webhook mutating peut le réintroduire. Vérifiez toujours le Pod effectivement créé. Une application qui n'appelle pas l'API doit avoir <code>automountServiceAccountToken: false</code> ; si elle a besoin de l'API, donnez-lui un SA dédié avec un RBAC minimal et un jeton projeté à audience et durée courtes.</p>
+<p>Un jeton monté reste un <strong>bearer token</strong> : quiconque lit <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code> dans le Pod peut appeler l'API avec cette identité jusqu'à expiration. Un <code>exec</code>, une lecture de volume partagé, une application qui logue son environnement ou une page de diagnostic suffisent à le récupérer. Le jeton projeté réduit la fenêtre mais ne change pas la nature du risque. Ne partagez jamais un SA entre applications de privilèges différents : compromettre l'une donne les droits de l'autre, et faire tourner le jeton de l'une casse l'autre. Ne donnez aucun rôle au SA <code>default</code> ; si une application n'a besoin de rien, laissez-le sans droits et désactivez l'automount.</p>
+<p>Pour inspecter l'existant :</p>
+<pre><code class="language-bash">kubectl -n app get sa
+kubectl -n app get pod web -o jsonpath='{.spec.serviceAccountName} {.spec.automountServiceAccountToken}{&quot;\n&quot;}'
+kubectl -n app get rolebindings,clusterrolebindings -o json | jq -r '.items[] | select(.subjects[]? | .kind==&quot;ServiceAccount&quot;) | .metadata.name'
+</code></pre>
+<p>La deuxième commande révèle la valeur effective sur le Pod, pas sur le template ; la troisième liste les bindings qui mentionnent un ServiceAccount. Complétez par <code>kubectl auth can-i --list --as=system:serviceaccount:app:web -n app</code> pour voir les droits réels. En examen, vérifiez systématiquement que le Pod créé après correction a bien le champ attendu et que les droits ont disparu, sans casser l'accès légitime.</p>
+<h4 id="module-02--24-durcir-lapiserver-et-le-kubelet">2.4 Durcir l'apiserver et le kubelet</h4>
+<p>L'apiserver est la porte d'entrée principale du cluster ; son fichier de manifeste statique (sur kubeadm, <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code>) et ses drapeaux doivent être connus. Les réglages de base : <code>--anonymous-auth=false</code> pour ne pas créer d'identité <code>system:anonymous</code> ; <code>--authorization-mode=Node,RBAC</code> pour combiner la limitation des kubelets et RBAC ; <code>--tls-min-version=VersionTLS12</code> au minimum ; <code>--client-ca-file</code> pour valider les certificats clients ; <code>--service-account-issuer</code> et les clés associées pour les jetons de SA ; <code>--audit-policy-file</code> et <code>--audit-log-path</code> pour la traçabilité ; <code>--enable-admission-plugins=NodeRestriction</code> pour limiter ce qu'un kubelet peut modifier. Vérifiez aussi que les anciens ports non sécurisés n'écoutent plus et que l'API n'est pas exposée directement à Internet sans pare-feu ni liste d'autorisations.</p>
+<p>Chaque drapeau ferme une porte précise. <code>--anonymous-auth=false</code> empêche qu'une requête sans identifiants obtienne l'identité anonyme et, si un binding trop généreux existe, lise des informations ou déclenche une action. <code>Node</code> dans le mode d'autorisation limite chaque kubelet à ses propres Pods et aux objets nécessaires ; il ne remplace pas RBAC pour les humains et les applications. <code>--client-ca-file</code> doit contenir la CA qui a signé les certificats clients, pas une liste de certificats feuilles. Changer l'issuer des jetons de ServiceAccount casse les jetons existants et les projections OIDC : planifiez la rotation. Les flags varient selon les versions et les distributions : lisez la commande réelle et les logs du composant avant de conclure.</p>
+<p>Le kubelet possède sa propre chaîne d'authentification et d'autorisation, indépendante de celle de l'apiserver. Son serveur HTTPS sur 10250 accepte les certificats clients signés par <code>authentication.x509.clientCAFile</code>, les jetons de ServiceAccount validés par webhook, et éventuellement l'anonyme si <code>anonymous.enabled</code> est vrai. Côté autorisation, <code>authorization.mode: Webhook</code> délègue les décisions à l'apiserver ; <code>AlwaysAllow</code> ouvre l'API du nœud à toute identité authentifiée et est inacceptable. <code>readOnlyPort: 0</code> supprime le port HTTP 10255 qui exposait Pods, logs et métriques sans authentification. Comme le kubelet écoute sur l'interface du nœud, protégez 10250 par pare-feu ou groupe de sécurité : une NetworkPolicy ne filtre pas les ports de l'hôte et ne protège pas un Pod en <code>hostNetwork</code>.</p>
+<p>Les <strong>kubeconfigs</strong> sont des portes d'entrée négligées. Un <code>admin.conf</code> contient un certificat client dans le groupe <code>system:masters</code>, qui contourne RBAC ; le copier sur un poste, dans une image ou dans un dépôt revient à donner les clés du cluster. Utilisez des identités nominatives via OIDC ou des certificats par personne, des contextes séparés par cluster, et <code>--kubeconfig</code> explicite dans les scripts pour éviter de dépendre du contexte courant. Vérifiez régulièrement les permissions des fichiers sensibles (<code>/etc/kubernetes/pki</code>, kubeconfigs, configuration de chiffrement, journaux d'audit) : <code>600</code> ou <code>700</code> selon le cas, propriétaire dédié.</p>
+<p>Quelques vérifications rapides :</p>
+<pre><code class="language-bash">sudo grep -n -- '--' /etc/kubernetes/manifests/kube-apiserver.yaml | head -40
+sudo ss -lntp | grep -E '6443|8080|10250|2379|2380'
+curl -sk https://127.0.0.1:6443/api
+curl -sk https://127.0.0.1:6443/api -H &quot;Authorization: Bearer &lt;token&gt;&quot;
+</code></pre>
+<p>La première commande montre les drapeaux effectifs ; la deuxième vérifie qu'aucun port oublié n'écoute ; les deux dernières comparent un accès anonyme (qui doit échouer) et un accès authentifié. Sur un kubelet, testez <code>curl -k https://&lt;node&gt;:10250/pods</code> et l'ancien <code>http://&lt;node&gt;:10255/pods</code> : le second doit être refusé. Si vous devez modifier un manifeste statique, le kubelet redémarre le composant : faites-le de façon contrôlée et vérifiez la reprise des Pods système, des webhooks et des charges critiques.</p>
+<h4 id="module-02--25-mises-à-niveau-et-réponse-aux-vulnérabilités">2.5 Mises à niveau et réponse aux vulnérabilités</h4>
+<p>Une mise à niveau Kubernetes est une opération distribuée : l'apiserver, etcd, les contrôleurs, le scheduler, le kubelet, kube-proxy et le runtime évoluent ensemble, avec une fenêtre pendant laquelle les versions diffèrent. La règle de <strong>skew de version</strong> encadre cette fenêtre : le kubelet ne doit jamais être plus récent que l'apiserver, et l'écart maximal entre composants est documenté par version. En pratique, on monte d'abord le plan de contrôle, puis les nœuds de travail un par un, puis les composants additionnels (CNI, CoreDNS, Ingress, opérateurs) qui ont leurs propres matrices de compatibilité. Sauter un minor n'est pas supporté par kubeadm : passez de <code>1.36</code> à <code>1.37</code>, puis à <code>1.38</code>, avec une vérification à chaque étape.</p>
+<p>Avant toute montée, sauvegardez etcd avec <code>etcdctl snapshot save</code> sur un support hors du nœud, notez les versions et les drapeaux actuels, lisez les notes de version et les dépréciations (pluto, kubent, <code>kubectl api-resources</code>), et vérifiez que les manifestes statiques ne contiennent pas de flag supprimé. Le drain d'un nœud évince les Pods, sauf les DaemonSets ; assurez-vous que les charges ont une réplication suffisante ou un <code>PodDisruptionBudget</code>. <code>--delete-emptydir-data</code> supprime les données éphémères : utilisez-le en connaissance de cause. Après la montée, contrôlez <code>kubectl get nodes</code>, les Pods système, les certificats, les webhooks, le DNS et les charges critiques. Un retour arrière n'est pas une simple remise à la version précédente : etcd et les API peuvent avoir été migrés. La vraie protection reste la sauvegarde et un test en préproduction.</p>
+<p>La gestion des vulnérabilités fait partie du durcissement. Surveillez les avis Kubernetes et CNCF, les CVE des composants (CNI, Ingress, runtime, images), utilisez des versions supportées et supprimez les fonctionnalités dangereuses inutiles. Scannez les images et les configurations, priorisez les vulnérabilités exploitables et les privilèges. En cas de compromission, isolez (cordon, drain, NetworkPolicy de quarantaine), révoquez les identités (jetons, certificats, Secrets), conservez les preuves, puis remédiez et reconstruisez. Un cluster durci n'est pas seulement bien configuré le jour de l'installation : il est maintenu, observé et capable de dire qui a fait quoi.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-02--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>réduire les droits et vérifier les accès.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>2.6 TP 2 : Durcir les identités et l'API</strong> — réduire les droits et vérifier les accès.</li>
+<li>Étapes : Préparation · Étape 1 : Vérifier les droits avec <code>auth can-i</code> · Étape 2 : Prouver l'accès réel à un Secret, puis le retirer · Étape 3 : Automount des jetons et précédence</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-02--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi <code>create pods</code> est-il un droit dangereux, même sans accès aux Secrets ?</li>
+<li>Quelle différence entre <code>RoleBinding</code> vers un <code>ClusterRole</code> et <code>ClusterRoleBinding</code> ?</li>
+<li>Comment simuler les droits d'un ServiceAccount avec <code>kubectl</code> ?</li>
+<li>Pourquoi le SA <code>default</code> ne doit-il pas avoir de rôles ?</li>
+<li>Quels flags de l'apiserver empêchent l'accès anonyme et l'autorisation trop permissive ?</li>
+<li>Pourquoi le kubelet en mode <code>AlwaysAllow</code> est-il critique ?</li>
+<li>Que faut-il vérifier avant et après une montée de version Kubernetes ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Un Pod peut monter des volumes, utiliser un ServiceAccount, <code>hostPath</code>, <code>hostNetwork</code>, ou exécuter une image qui appelle l'API avec le jeton monté ; selon les admissions, cela peut mener à l'évasion ou à l'élévation de privilèges. Un droit <code>create pods</code> doit être traité comme sensible.</li>
+<li>Un <code>RoleBinding</code> vers un <code>ClusterRole</code> accorde les rules du ClusterRole <strong>dans le namespace</strong> du binding. Un <code>ClusterRoleBinding</code> accorde les règles au niveau du cluster à tous les namespaces et aux ressources cluster-scoped.</li>
+<li><code>kubectl auth can-i &lt;verbe&gt; &lt;ressource&gt; -n &lt;ns&gt; --as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt;</code> ; <code>--list</code> pour la liste.</li>
+<li>Le SA <code>default</code> est monté par défaut dans de nombreux Pods ; lui donner des droits élargit la surface à toutes les charges qui ne spécifient pas de SA. Utilisez des SA dédiés et sans droits par défaut.</li>
+<li><code>--anonymous-auth=false</code> et <code>--authorization-mode=Node,RBAC</code> (ou mieux, sans <code>AlwaysAllow</code>) ; <code>--insecure-port</code> doit être absent/désactivé.</li>
+<li>Le kubelet peut exécuter des Pods, lire des Secrets montés, exposer des logs ; <code>AlwaysAllow</code> permet à quiconque atteint le port 10250 (ou 10255) d'agir sans authentification. Utilisez <code>Webhook</code> + TLS, et <code>readOnlyPort: 0</code>.</li>
+<li>Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-02.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-03"><h2>Module 3 : System Hardening</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-03--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-03--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le module 3 durcit trois couches : l'hôte (surface minimale, accès root exceptionnel, socket runtime interdit aux Pods), le noyau (AppArmor par chemins, seccomp par syscalls, capabilities réduites à zéro puis ajoutées au strict nécessaire) et le manifeste (<code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, seccomp <code>RuntimeDefault</code>). Les scanners statiques donnent un signal rapide, mais seuls l'admission et la vérification à l'exécution imposent réellement la politique.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-03--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/parcours/03-system-hardening.svg" alt="Carte du chapitre : Module 3 : System Hardening" loading="lazy"><figcaption>Carte du chapitre : Module 3 : System Hardening</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>3.1 Réduire l'empreinte du nœud</strong></li>
+<li><strong>3.2 AppArmor : un règlement de copropriété par chemins</strong></li>
+<li><strong>3.3 seccomp : filtrer les appels système</strong></li>
+<li><strong>3.4 Capabilities et securityContext</strong></li>
+<li><strong>3.5 Analyse statique : utile mais pas suffisante</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-03--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<aside class="concept-inline" id="module-03--concept-kubernetes-pod-security">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>Sécurité des Pods Kubernetes</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="assets/concepts/kubernetes-pod-security.svg" alt="Schéma du concept : Sécurité des Pods Kubernetes" loading="lazy"><figcaption>Schéma du concept : Sécurité des Pods Kubernetes</figcaption></figure>
+<p>Un Pod Kubernetes n'est pas une machine virtuelle : c'est un groupe de processus partageant un espace de noms et des ressources, avec des frontières définies par des mécanismes Linux (namespaces, cgroups, capabilities, seccomp, LSM). La sécurité d'un cluster repose donc sur plusieurs couches : qui peut créer quoi (RBAC), ce qu'un Pod peut faire (Pod Security), ce qu'il peut voir (réseau) et ce qu'il peut consommer (ressources).</p>
+<p>Le principe directeur est le <strong>moindre privilège</strong> : un Pod devrait tourner sans root, sans capabilities inutiles, avec un système de fichiers en lecture seule, des limites de ressources et aucune montée de privilèges.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li><strong>Pod Security Standards</strong> : <code>privileged</code>, <code>baseline</code>, <code>restricted</code> ; appliquer via labels de namespace ou admission.</li>
+<li><code>securityContext</code> : <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ["ALL"]</code>, <code>readOnlyRootFilesystem</code>, <code>seccompProfile: RuntimeDefault</code>.</li>
+<li>Contrôler les volumes : éviter <code>hostPath</code>, <code>hostPID</code>, <code>hostNetwork</code>, <code>hostIPC</code> sauf justification ; restreindre les montages ServiceAccount et secrets.</li>
+<li>Limiter les ressources (<code>requests</code>/<code>limits</code>) pour éviter le bruit et l'épuisement ; attention au QoS et à l'OOM.</li>
+<li>Réseau : NetworkPolicies par défaut en refus, flux autorisés explicitement ; chiffrement et identité de charge quand nécessaire.</li>
+<li>Images : non-root, minimale, signée/vérifiée, sans secrets intégrés.</li>
+</ul></div>
+<p class="concept-more">Niveau 3 disponible dans le chapitre (Approfondir).</p>
+</aside>
+<h4 id="module-03--31-réduire-lempreinte-du-nœud">3.1 Réduire l'empreinte du nœud</h4>
+<p>Un nœud Kubernetes est une machine Linux complète : le kubelet, le runtime de conteneurs (containerd ou CRI-O), le CNI et les agents de sécurité y tournent souvent en root ou avec des capacités élevées, et parlent à l'apiserver avec des identités puissantes. Les conteneurs partagent le noyau de l'hôte : une faille kernel, un montage <code>hostPath</code>, un socket de runtime monté ou un conteneur <code>privileged</code> peut transformer une compromission applicative en compromission du nœud, puis du cluster. Réduire l'empreinte ne remplace pas l'isolation des Pods, mais elle diminue ce qu'un attaquant trouve après y être parvenu : moins de binaires à détourner, moins de services à pivoter, moins de comptes et de clés à voler.</p>
+<p>Le raisonnement par défaut est celui du <strong>moindre privilège</strong> à tous les étages. Sur l'hôte, cela signifie : une image système minimale ou immuable (Talos, Bottlerocket, Flatcar, distribution durcie) ; pas de compilateur, de shell interactif ni de gestionnaire de paquets inutiles ; les services qui ne servent pas sont désactivés ; SSH restreint aux clés nominatives, avec <code>PermitRootLogin no</code> et <code>PasswordAuthentication no</code> ; <code>sudo</code> journalisé et limité. Un nœud immuable complique aussi la vie de l'administrateur : la mise à jour passe par l'image système, le débogage par des conteneurs éphémères ou un accès hors bande. Le compromis doit être explicite, pas subi.</p>
+<p>L'inventaire doit être concret. Relevez les paquets installés et les services actifs, les comptes avec shell ou UID 0, les clés autorisées dans <code>authorized_keys</code>, les ports en écoute (<code>ss -lntup</code>), les modules noyau chargés, les binaires setuid, les permissions des fichiers sensibles. Sur un nœud de lab, une commande comme <code>ss -lntup</code> révèle vite un kubelet en 10250, un runtime sur son socket Unix, parfois un port de métriques ou un serveur de debug oublié. Les fichiers qui comptent, <code>/etc/kubernetes/pki</code>, les kubeconfigs, <code>/etc/kubernetes/encryption-config.yaml</code>, les journaux d'audit, les clés SSH, doivent être en <code>600</code> ou <code>700</code> selon le cas, avec un propriétaire dédié. Un fichier de configuration lisible par tous peut contenir une clé de chiffrement ou un jeton d'administration.</p>
+<p>Le socket du runtime est l'équivalent d'un accès root : <code>/run/containerd/containerd.sock</code> permet de créer, d'inspecter ou de supprimer des conteneurs, et donc souvent de monter le système de fichiers de l'hôte. Ne le montez jamais dans un Pod, et vérifiez qu'aucun <code>hostPath</code> ne l'expose. De la même manière, <code>hostPID</code> permet de voir et de signaler les processus de l'hôte, <code>hostNetwork</code> partage sa pile réseau et ses ports, <code>hostIPC</code> partage la mémoire inter-processus. Ces champs sont des frontières de confiance : chacun doit être justifié par un besoin précis et listé dans une exception. Un audit utile consiste à lister tous les Pods qui utilisent un <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code> ou <code>privileged</code> et à expliquer pourquoi ; dans un cluster bien tenu, cette liste est courte et connue.</p>
+<h4 id="module-03--32-apparmor--un-règlement-de-copropriété-par-chemins">3.2 AppArmor : un règlement de copropriété par chemins</h4>
+<p><strong>AppArmor</strong> est un module <strong>LSM</strong> (Linux Security Module) qui restreint les opérations d'un processus : accès aux fichiers, capabilities, réseau, montages. Contrairement à SELinux, qui raisonne par étiquettes et par types, AppArmor raisonne par <strong>chemins</strong> et par opérations : un profil autorise <code>/etc/** r</code> en lecture, <code>/tmp/** rw</code> en lecture-écriture, et refuse <code>deny /usr/bin/** x</code>. Le profil est compilé par <code>apparmor_parser</code> puis chargé dans le noyau ; le runtime de conteneurs l'attache au processus du conteneur au démarrage, et les processus enfants en héritent.</p>
+<p>Un profil peut être en mode <code>enforce</code> (les accès non autorisés sont refusés et journalisés) ou en mode <code>complain</code> (les accès sont autorisés mais journalisés). Le mode <code>complain</code> est utile pour construire et tester un profil sur un workload réel avant de le durcir, comme un mode « observation » d'un pare-feu. Dans Kubernetes, <code>securityContext.appArmorProfile</code> accepte trois types : <code>RuntimeDefault</code> (profil par défaut du runtime, qui interdit déjà certains montages et accès), <code>Localhost</code> (profil nommé que vous avez installé sur le nœud) et <code>Unconfined</code> (confinement désactivé, à éviter). Les versions anciennes utilisaient l'annotation <code>container.apparmor.security.beta.kubernetes.io/&lt;conteneur&gt;: localhost/&lt;profil&gt;</code> ; connaissez-la pour lire les manifestes existants.</p>
+<p>La difficulté principale est opérationnelle : un profil <code>Localhost</code> doit exister sur <strong>chaque nœud</strong> où un Pod peut être programmé. Sur un cluster autoscalé ou hétérogène, si le profil manque sur un nouveau nœud, le Pod échoue avec une erreur du type « profile not found » ou « apparmor denied ». Il faut donc distribuer les profils par l'image du nœud, un DaemonSet ou une configuration de machine, et prévoir leur mise à jour. Modifier un profil sur le nœud n'affecte pas forcément les conteneurs déjà démarrés : leur processus a hérité du profil au lancement, et un redémarrage du Pod est souvent nécessaire. Les refus se lisent dans <code>dmesg</code> ou <code>journalctl -k</code> (<code>apparmor="DENIED"</code>), dans les événements du Pod et parfois dans les logs du runtime.</p>
+<p>Exemple minimal de référencement :</p>
+<pre><code class="language-yaml">securityContext:
+  appArmorProfile:
+    type: Localhost
+    localhostProfile: cks-deny-write
+</code></pre>
+<p>Testez toujours avec un Pod de démonstration sur chaque type de nœud. Un profil qui refuse l'écriture dans <code>/tmp</code> doit faire échouer <code>touch /tmp/x</code>, tandis qu'un Pod sans restriction réussit. Vérifiez que l'application ne casse pas sur ses écritures légitimes (cache, sockets, fichiers temporaires) : un profil trop strict produit des erreurs peu explicites et des redémarrages en boucle. En production, commencez par <code>RuntimeDefault</code> pour toutes les charges, puis ajoutez des profils <code>Localhost</code> là où le besoin de confinement est justifié, avec un test et une revue documentés.</p>
+<h4 id="module-03--33-seccomp--filtrer-les-appels-système">3.3 seccomp : filtrer les appels système</h4>
+<p><strong>seccomp</strong> (secure computing mode) est un mécanisme du noyau qui filtre les <strong>appels système</strong> (syscalls). Un filtre BPF attaché au processus examine à chaque appel le numéro de l'appel, et éventuellement quelques arguments scalaires, puis renvoie une action : <code>ALLOW</code>, <code>ERRNO</code> (l'appel échoue avec une erreur), <code>KILL_PROCESS</code>, <code>TRAP</code> ou <code>LOG</code>. Le filtre s'applique au thread et est hérité par les threads et processus enfants. Il ne peut pas inspecter le contenu pointé par un argument (un chemin de fichier, un buffer) ce qui explique pourquoi seccomp ne remplace ni AppArmor ni les permissions Unix.</p>
+<p>Dans Kubernetes, <code>securityContext.seccompProfile</code> propose <code>RuntimeDefault</code> (profil raisonnable fourni par le runtime, recommandé et exigé par PSS <code>restricted</code>), <code>Unconfined</code> (aucun filtre, à éviter) et <code>Localhost</code> (profil JSON placé sur le nœud). Le mode <code>RuntimeDefault</code> ne demande aucun fichier et bloque déjà plusieurs appels dangereux comme <code>ptrace</code>, <code>mount</code>, <code>kexec_load</code> ou <code>bpf</code> selon les versions. Un profil <code>Localhost</code> doit être déposé dans le répertoire de seccomp du kubelet (souvent <code>/var/lib/kubelet/seccomp/</code>) sur chaque nœud et référencé par un chemin relatif à ce répertoire ; le Pod échoue au démarrage si le fichier manque ou si le JSON est invalide.</p>
+<p>Un profil personnalisé se construit à partir d'une trace réelle, pas d'une liste théorique. L'approche saine : exécuter l'application sous <code>strace</code> ou un outil équivalent, relever les appels réellement utilisés, autoriser ceux-là et renvoyer <code>ERRNO</code> pour le reste, puis élargir progressivement en écoutant les erreurs. Un profil minimal qui n'autorise que <code>read</code>, <code>write</code>, <code>exit</code>, <code>futex</code> ou <code>mmap</code> cassera vite une application qui utilise <code>epoll_wait</code>, <code>socket</code>, <code>clone</code>, <code>openat</code> ou <code>getrandom</code>. Le mode <code>SCMP_ACT_LOG</code> permet d'observer les appels qui seraient bloqués avant de passer à un refus effectif, ce qui réduit les mauvaises surprises. Testez les images qui embarquent leur propre runtime (Java, Go avec cgo, navigateurs headless) : elles peuvent appeler des syscalls bloqués et échouer avec un <code>Operation not permitted</code> peu explicite.</p>
+<p>Vérifier le profil effectif demande de regarder à la fois le manifeste et le processus :</p>
+<pre><code class="language-bash">kubectl get pod app -o jsonpath='{.spec.securityContext.seccompProfile}{&quot;\n&quot;}'
+kubectl exec app -- grep -E 'Seccomp|Cap' /proc/self/status
+</code></pre>
+<p><code>Seccomp: 2</code> indique qu'un filtre est actif ; <code>Seccomp: 0</code> indique aucun filtre. Les champs <code>CapEff</code>, <code>CapPrm</code> et <code>CapBnd</code> montrent les capabilities effectives. En cas d'échec au démarrage avec un message mentionnant seccomp, lisez <code>kubectl describe pod</code> et les événements : le profil <code>Localhost</code> est probablement absent ou invalide. La remédiation consiste soit à fournir le profil sur le nœud, soit à revenir à <code>RuntimeDefault</code> si la tâche le permet. Ne désactivez pas seccomp pour faire taire une erreur sans comprendre quel appel est bloqué : un conteneur sans filtre conserve une surface d'exploitation noyau bien plus large.</p>
+<h4 id="module-03--34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</h4>
+<p>Les <strong>capabilities</strong> Linux découpent les pouvoirs de root en privilèges nommés : <code>CAP_NET_ADMIN</code> pour administrer le réseau, <code>CAP_SYS_PTRACE</code> pour tracer des processus, <code>CAP_DAC_READ_SEARCH</code> pour contourner certaines lectures de fichiers, <code>CAP_CHOWN</code> pour changer de propriétaire, <code>CAP_NET_BIND_SERVICE</code> pour écouter sur un port inférieur à 1024. Un processus root possède typiquement un ensemble de capabilities effectives, permises et héritables ; un processus non-root peut en recevoir via un binaire setuid, un fichier marqué par <code>setcap</code> ou l'héritage. Un runtime de conteneurs accorde par défaut un ensemble limité (souvent <code>CHOWN</code>, <code>DAC_OVERRIDE</code>, <code>FOWNER</code>, <code>FSETID</code>, <code>KILL</code>, <code>SETGID</code>, <code>SETUID</code>, <code>SETFCAP</code>, <code>NET_BIND_SERVICE</code>, <code>NET_RAW</code>, <code>SYS_CHROOT</code>, <code>MKNOD</code>, <code>AUDIT_WRITE</code>). <code>capabilities.drop: ["ALL"]</code> retire tout, puis <code>add</code> réintroduit uniquement le nécessaire. L'ordre compte : ajouter <code>NET_BIND_SERVICE</code> sans supprimer <code>ALL</code> conserve aussi les capabilities par défaut.</p>
+<p>Un <code>securityContext</code> durci combine plusieurs verrous complémentaires. <code>runAsNonRoot: true</code> est vérifié par le kubelet au démarrage : si l'image a <code>USER 0</code> ou si <code>runAsUser: 0</code> est explicite, le conteneur est refusé. <code>runAsUser</code>, <code>runAsGroup</code> et <code>fsGroup</code> fixent des UID/GID non nuls et les droits des volumes. <code>allowPrivilegeEscalation: false</code> positionne <code>no_new_privs</code> : un binaire setuid ou un fichier avec capabilities ne peut plus élever ses privilèges, même si le bit setuid est présent dans l'image. <code>readOnlyRootFilesystem: true</code> monte la racine du conteneur en lecture seule : l'application doit écrire dans des volumes montés (<code>emptyDir</code>, PVC) ou des chemins déclarés ; cela bloque une partie des techniques de persistance dans <code>/tmp</code> ou <code>/usr/local/bin</code>, mais pas l'écriture dans un volume inscriptible. <code>seccompProfile</code> et <code>appArmorProfile</code> ajoutent respectivement le filtrage des syscalls et le confinement par chemins.</p>
+<p>Exemple de Pod durci, à adapter à l'application :</p>
+<pre><code class="language-yaml">securityContext:
+  runAsNonRoot: true
+  seccompProfile: {type: RuntimeDefault}
+containers:
+- name: app
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: {drop: [&quot;ALL&quot;]}
+</code></pre>
+<p><code>privileged: true</code> est un cas à part : il donne tous les devices, désactive seccomp et AppArmor et monte <code>/sys</code> et <code>/proc</code> avec des permissions larges. Il doit être interdit par défaut et audité comme une exception. <code>hostNetwork</code>, <code>hostPID</code> et <code>hostIPC</code> cassent chacun une frontière d'isolation et doivent être justifiés individuellement. <code>procMount: Unmasked</code> expose des parties de <code>/proc</code> normalement masquées ; <code>hostPath</code> en écriture peut modifier le nœud. Enfin, les volumes montés doivent rester cohérents avec <code>runAsNonRoot</code> : un volume appartenant à root et inscriptible par tous peut annuler une partie du bénéfice.</p>
+<p>L'analogie des clés spéciales aide à mémoriser : root n'est plus un trousseau universel mais une série de clés séparées, et le bon <code>securityContext</code> ne laisse sur le porte-clés que celles que l'application utilise vraiment. Une application qui écoute sur 8080 n'a pas besoin de <code>NET_BIND_SERVICE</code> ; une application qui n'écrit que dans <code>/tmp</code> n'a pas besoin d'un rootfs inscriptible ; une application qui n'appelle pas l'API n'a pas besoin de jeton de ServiceAccount. Chaque capacité retirée réduit le rayon d'action d'une compromission.</p>
+<p>Vérifiez les capabilities effectives après démarrage :</p>
+<pre><code class="language-bash">kubectl exec app -- grep Cap /proc/self/status
+kubectl exec app -- sh -c 'id; touch /tmp/x 2&gt;&amp;1 || true'
+</code></pre>
+<p>Un <code>CapEff</code> à <code>0000000000000000</code> (ou très réduit) et un <code>touch</code> refusé sur un rootfs en lecture seule confirment le durcissement. Si l'application a besoin d'écrire, montez un <code>emptyDir</code> sur le chemin concerné plutôt que de rendre toute la racine inscriptible. Si elle a besoin d'un port privilégié, préférez un port supérieur à 1024 ou ajoutez seulement <code>NET_BIND_SERVICE</code> après <code>drop: ["ALL"]</code>.</p>
+<h4 id="module-03--35-analyse-statique--utile-mais-pas-suffisante">3.5 Analyse statique : utile mais pas suffisante</h4>
+<p>Les outils d'analyse statique lisent un manifeste ou une image avant déploiement et signalent des mauvaises configurations. <strong>Kubesec</strong> attribue un score numérique à un Pod ; <strong>kube-linter</strong> et <strong>kube-score</strong> appliquent des règles de bonnes pratiques (limites, sondes, <code>securityContext</code>, tag d'image) ; <strong>Trivy</strong> analyse images, systèmes de fichiers et configurations IaC ; <strong>Checkov</strong> couvre Kubernetes et Terraform ; <strong>Conftest/OPA</strong> permet des politiques personnalisées sur du YAML. Leur intérêt est de donner un retour rapide en CI et de rendre les règles explicites. Leur limite est double : ils lisent le texte déclaré, pas le comportement réel, et ils produisent des faux positifs, notamment sur les DaemonSets système qui ont légitimement besoin de privilèges.</p>
+<p>Un score élevé n'est pas une mesure de sécurité. Kubesec peut attribuer un bon score à un Pod dont l'image contient une backdoor ou une CVE critique, ou à un manifeste qui sera muté par un webhook après le scan. Un scanner de configuration ne voit ni les valeurs injectées par Helm ou Kustomize, ni les mutations à l'admission, ni l'image réellement tirée. Un scanner d'image détecte des vulnérabilités connues dans les paquets et bibliothèques, pas un comportement malveillant ni une configuration dangereuse de l'application. Les sévérités dépendent de la base de vulnérabilités et du moment du scan : une CVE <code>CRITICAL</code> dans une bibliothèque non exposée n'a pas le même poids qu'une CVE <code>HIGH</code> dans un composant accessible depuis Internet.</p>
+<p>Exemples d'usage en CI :</p>
+<pre><code class="language-bash">kube-linter lint manifests/
+kubesec scan pod.yaml | jq '.[0].score, .[0].advice'
+trivy config --severity HIGH,CRITICAL manifests/
+</code></pre>
+<p>Définissez des seuils et des exceptions explicites : échec sur les règles critiques (privileged, <code>hostNetwork</code>, <code>runAsUser: 0</code>, absence de seccomp, Secret en clair), avertissement sur les règles de qualité (limites, sondes). Versionnez le fichier d'exceptions avec un propriétaire et une date de revue. Évitez les <code>|| true</code> dans les scripts CI, qui transforment un contrôle en simple information et masquent les régressions. Archivez les rapports avec le commit ou le digest de l'image pour pouvoir répondre à la question « cette image a-t-elle été scannée dans cet état ? ».</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-03--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>appliquer et prouver les contrôles système.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>3.6 TP 3 : Durcir les nœuds et les Pods</strong> — appliquer et prouver les contrôles système.</li>
+<li>Étapes : Préparation · Étape 1 : Inventaire de l'hôte · Étape 2 : Kubelet : port en lecture seule et accès anonyme · Étape 3 : Bloquer les métadonnées cloud depuis un Pod</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-03--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi monter <code>containerd.sock</code> ou <code>docker.sock</code> dans un Pod est-il dangereux ?</li>
+<li>Quels ports du nœud doivent être particulièrement protégés sur un cluster Kubernetes ?</li>
+<li>Quelle différence entre <code>seccompProfile: RuntimeDefault</code> et <code>Localhost</code> ?</li>
+<li>Pourquoi <code>readOnlyRootFilesystem: true</code> casse-t-il parfois une application, et comment y remédier ?</li>
+<li>Pourquoi <code>privileged: true</code> annule-t-il une grande partie du durcissement ?</li>
+<li>Comment un Pod peut-il obtenir des credentials cloud via les métadonnées, et comment l'empêcher ?</li>
+<li>Pourquoi un profil AppArmor <code>Localhost</code> peut-il échouer seulement sur certains nœuds ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Le socket du runtime permet de créer des conteneurs, monter des volumes de l'hôte, lancer des conteneurs privilégiés : c'est un accès équivalent à root sur le nœud, donc une évasion triviale.</li>
+<li>kubelet 10250 (et 10255 s'il est encore ouvert), kube-apiserver 6443, etcd 2379/2380, SSH 22, ports des composants CNI et des LoadBalancer/NodePort, ainsi que tout port <code>hostNetwork</code>.</li>
+<li><code>RuntimeDefault</code> utilise le profil par défaut fourni par le runtime (le plus portable et recommandé). <code>Localhost</code> référence un profil JSON/AppArmor chargé sur le nœud, qui doit exister sur chaque nœud susceptible d'accueillir le Pod.</li>
+<li>L'application tente d'écrire dans ses couches (fichiers temporaires, logs, cache). Il faut monter des volumes <code>emptyDir</code> inscriptibles sur les chemins nécessaires et adapter la configuration de l'application.</li>
+<li>Il désactive les capabilities, le filtrage seccomp/AppArmor et les isolations de devices ; le conteneur peut accéder aux périphériques et aux ressources de l'hôte. À interdire sauf exception documentée.</li>
+<li>En appelant <code>http://169.254.169.254</code> depuis le Pod, il obtient l'identité du nœud (si IMDSv1 ou hop limit non restreint). Contre-mesures : IMDSv2 avec hop limit 1, blocage réseau des métadonnées, NetworkPolicy, ne pas donner ce besoin aux Pods, utiliser IRSA/Workload Identity.</li>
+<li>Le profil <code>Localhost</code> doit être chargé sur le nœud où le Pod est schedulé ; s'il n'existe que sur certains nœuds, le Pod échoue ailleurs. Déployez-le sur tous les nœuds ou utilisez <code>RuntimeDefault</code>.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-03.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-04"><h2>Module 4 : Minimiser les vulnérabilités des microservices</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-04--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-04--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le module 4 borne le rayon d'impact d'un Pod compromis. PSA <code>restricted</code> fixe le plancher de sécurité du Pod ; les Secrets se protègent par chiffrement au repos, RBAC étroit, montage en volume et rotation ; l'isolation multi-tenant combine namespaces, quotas, NetworkPolicy, pools de nœuds et runtimes sandboxés ; le chiffrement Pod-à-Pod se vérifie à deux niveaux, tunnel de nœud et mTLS d'identité ; et un workload durci se reconnaît à ses champs, pas à son intention.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-04--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/parcours/04-microservice-vulnerabilities.svg" alt="Carte du chapitre : Module 4 : Minimiser les vulnérabilités des microservices" loading="lazy"><figcaption>Carte du chapitre : Module 4 : Minimiser les vulnérabilités des microservices</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>4.1 Pod Security Standards en profondeur</strong></li>
+<li><strong>4.2 Secrets : comprendre le cycle de vie complet</strong></li>
+<li><strong>4.3 Isolation des charges et runtimes sandboxés</strong></li>
+<li><strong>4.4 Chiffrement Pod-à-Pod et maillage de services</strong></li>
+<li><strong>4.5 Durcir les workloads de bout en bout</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<h4 id="module-04--41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</h4>
+<p>Les <strong>Pod Security Standards</strong> (PSS) définissent le contrat de sécurité d'un Pod ; <strong>Pod Security Admission</strong> (PSA) est le contrôleur intégré qui l'applique. PSA est un contrôleur <strong>validating</strong> : il évalue le Pod au moment de sa création ou de sa mise à jour, avant l'écriture dans etcd, et ne modifie rien. C'est une différence majeure avec un webhook mutating ou avec Kyverno : PSA ne peut pas compléter un <code>securityContext</code> manquant, il accepte ou refuse le Pod tel qu'il a été soumis. Il évalue le Pod final, après les mutations des autres contrôleurs d'admission, mais avant que le kubelet ne le voie. Un <code>Deployment</code> ou un <code>DaemonSet</code> peut donc être créé sans erreur alors que les Pods qu'il engendre sont refusés : le contrôleur réessaie en boucle et les événements du ReplicaSet ou du DaemonSet affichent les violations.</p>
+<p>Les trois profils se distinguent par leur niveau d'exigence. <code>privileged</code> n'impose rien. <code>baseline</code> interdit les réglages dangereux : <code>privileged: true</code>, <code>hostNetwork</code>, <code>hostPID</code>, <code>hostIPC</code>, <code>hostPort</code>, <code>hostPath</code> hors types autorisés, <code>procMount: Unmasked</code>, les capabilities ajoutées au-delà d'une liste blanche, les volumes de type non autorisé et un <code>seccompProfile</code> <code>Unconfined</code>. <code>restricted</code> va plus loin : <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile</code> <code>RuntimeDefault</code> ou <code>Localhost</code>, <code>runAsUser</code> non nul, volumes autorisés uniquement, interdiction de <code>hostNetwork</code>, <code>hostPID</code>, <code>hostIPC</code> et <code>hostPort</code>. Certains contrôles de <code>baseline</code> sont tolérés différemment selon les versions ; lisez le message d'erreur plutôt que de deviner.</p>
+<p>L'application se fait par labels de namespace, avec trois modes : <code>enforce</code> refuse, <code>audit</code> enregistre une violation sans bloquer, <code>warn</code> renvoie un avertissement à l'appelant. Un namespace sans label reste en <code>privileged</code> implicite : c'est le trou le plus courant. La séquence recommandée est <code>audit</code> et <code>warn</code> d'abord, pour mesurer l'impact sur les charges existantes, puis <code>enforce</code> après correction. Les messages PSA nomment le champ fautif et le conteneur, par exemple <code>allowPrivilegeEscalation != false</code>. Corrigez le <code>securityContext</code> au niveau du Pod ou du conteneur ; ne dégradez pas tout le namespace parce qu'un DaemonSet système échoue. Isolez ce composant dans un namespace dédié avec un profil adapté et une exemption documentée.</p>
+<p>Deux réglages fins méritent attention. Les labels <code>*-version: latest</code> suivent la version de l'apiserver et peuvent changer de comportement lors d'une montée : pour un cluster stable, épinglez la version du profil (<code>enforce-version: v1.37</code>) et mettez-la à jour consciemment. Les exemptions PSA se configurent dans <code>AdmissionConfiguration</code> passé à l'apiserver (<code>--admission-control-config-file</code>) et peuvent cibler des namespaces, utilisateurs ou groupes ; elles sont utiles pour les composants système mais doivent être étroites et revues. Un changement de label <code>enforce</code> ne réécrit pas les Pods existants : il faut les recréer pour qu'ils soient évalués. Enfin, PSA ne couvre ni les limites de ressources, ni les images, ni les signatures, ni le réseau, ni les Secrets : un Pod <code>restricted</code> peut parfaitement tirer une image <code>:latest</code> vulnérable ou monter un Secret trop permissif.</p>
+<p>Un exemple chiffré : dans un cluster de soixante namespaces, appliquer <code>restricted</code> en <code>enforce</code> directement sur tous les namespaces casse en général une dizaine de composants d'infrastructure et quelques applications qui écrivent dans leur rootfs ou tournent en root. La démarche en deux semaines (audit sur tous, correction des charges, isolement des composants système, puis enforce) coûte moins cher qu'un retour en arrière d'urgence. En examen, une tâche typique demande de corriger un Pod refusé par PSA : lisez le message, ajoutez les champs manquants (<code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>drop: ["ALL"]</code>, <code>seccompProfile</code>), ajoutez un volume pour les écritures légitimes, puis vérifiez avec <code>kubectl apply --dry-run=server</code> et les événements.</p>
+<h4 id="module-04--42-secrets--comprendre-le-cycle-de-vie-complet">4.2 Secrets : comprendre le cycle de vie complet</h4>
+<p>Un Secret Kubernetes est un objet encodé en <strong>base64</strong> dans son champ <code>data</code> ; le base64 est réversible et ne chiffre rien. Sans configuration, un Secret se lit en clair dans etcd et dans <code>kubectl get secret -o yaml</code>. Le risque principal n'est donc pas le transport TLS entre vous et l'apiserver, mais <strong>qui peut lire l'objet</strong> et <strong>où il est stocké</strong>. Les chemins d'exposition sont nombreux : un accès RBAC <code>get secrets</code> trop large, un snapshot etcd non chiffré, un manifeste committé dans Git, une variable d'environnement affichée par une page de diagnostic, un log de crash qui imprime la configuration, un volume partagé.</p>
+<p>La protection se pense par couches. <strong>Au repos</strong>, l'<code>EncryptionConfiguration</code> de l'apiserver déclare un fournisseur (<code>aescbc</code>, <code>aesgcm</code>, ou <strong>KMS</strong>) et une liste ordonnée de clés : la première chiffre les nouvelles écritures, les suivantes permettent de déchiffrer les anciennes. Une rotation consiste à ajouter une clé en tête, à réécrire les Secrets, puis à retirer l'ancienne après vérification. Avec KMS, l'apiserver ne détient pas la clé en clair : il l'enveloppe auprès d'un service externe, ce qui ajoute une dépendance de disponibilité au démarrage et à la rotation. Testez toujours que l'apiserver redémarre avec la configuration et que les Secrets existants restent lisibles ; une clé perdue rend les Secrets illisibles, ce qui est pire qu'une fuite. <strong>En transit</strong>, TLS vers l'apiserver et le kubelet, sans désactiver la vérification. <strong>À l'accès</strong>, un RBAC minimal, un verbe <code>get</code> sur des noms précis quand c'est possible, pas de <code>list</code> ni <code>watch</code> inutiles, et des namespaces séparés.</p>
+<p>Côté Pod, préférez un volume Secret monté en lecture seule plutôt qu'une variable d'environnement. Un fichier peut avoir un <code>defaultMode</code> restrictif (<code>0440</code>), n'apparaît pas dans l'environnement du processus et n'est pas répliqué dans un dump d'environnement ; un <code>subPath</code> fige toutefois le fichier au démarrage, et l'application doit relire le fichier pour bénéficier d'une mise à jour. Un Secret <code>immutable: true</code> ne peut plus être modifié : c'est une protection contre les altérations silencieuses, mais la rotation impose de créer un nouveau Secret et de redémarrer les Pods. Ne mettez jamais un Secret dans Git, même dans un dépôt privé ; s'il y est arrivé, considérez-le compromis et révoquez-le, car le retirer du dernier commit ne l'efface ni de l'historique, ni des clones, ni des caches.</p>
+<p>Un exemple concret : une équipe stocke une chaîne de connexion de base de données dans un ConfigMap « parce que c'est plus simple ». Le ConfigMap est lisible par tous les Pods du namespace via RBAC et par toute personne ayant <code>get configmaps</code> ; la valeur fuit dans les journaux de l'application. Un Secret correctement monté, chiffré au repos et limité par <code>resourceNames</code> réduit la surface sans supprimer le besoin de rotation. Sur une centaine de Secrets, identifiez ceux qui ne sont plus utilisés, ceux qui ne sont pas immuables, ceux dont la clé de chiffrement n'est pas KMS : chaque catégorie est un chantier priorisé.</p>
+<h4 id="module-04--43-isolation-des-charges-et-runtimes-sandboxés">4.3 Isolation des charges et runtimes sandboxés</h4>
+<p>Un <strong>namespace</strong> est une frontière logique pour les noms et pour RBAC, pas une frontière de sécurité du noyau. Deux Pods de deux locataires sur le même nœud partagent le noyau, les interfaces réseau de l'hôte, souvent le stockage local et les capabilities du runtime. Si l'un des locataires peut créer un Pod privilégié, monter un <code>hostPath</code>, utiliser le socket du runtime ou exploiter une faille kernel, il peut atteindre l'hôte et donc les Pods de l'autre. L'isolation <strong>multi-tenant</strong> combine donc plusieurs contrôles : RBAC et admission pour empêcher les objets dangereux, Pod Security pour le <code>securityContext</code>, NetworkPolicy pour le réseau, quotas pour les ressources, pools de nœuds dédiés ou runtime sandboxé pour les charges les plus exposées.</p>
+<p>Les ressources <strong>cluster-scoped</strong> échappent au namespace et méritent une vigilance particulière : <code>Node</code>, <code>StorageClass</code>, <code>PersistentVolume</code>, <code>CustomResourceDefinition</code>, <code>ClusterRole</code>, <code>ValidatingWebhookConfiguration</code>. Un locataire qui peut créer ou modifier un CRD ou un webhook peut affecter tous les autres, voire contourner les politiques d'admission. Vérifiez que les tenants ne possèdent pas ces droits et que les contrôleurs qui créent ces objets sont réservés à l'équipe plateforme. Les <code>ResourceQuota</code> limitent la consommation agrégée d'un namespace, les <code>LimitRange</code> fournissent des valeurs par défaut et des bornes par conteneur, les <code>PodDisruptionBudget</code> protègent la disponibilité lors des drains. Ce ne sont pas des contrôles de sécurité au sens strict, mais un locataire qui crée des milliers de Pods ou consomme toute la mémoire d'un nœud provoque un déni de service sur ses voisins.</p>
+<p>Pour les charges non fiables, un <strong>runtime sandboxé</strong> ajoute une frontière que le conteneur standard n'offre pas. <strong>gVisor</strong> implémente l'interface système en espace utilisateur : le processus de la charge parle à un noyau en espace utilisateur (Sentry), ce qui réduit l'exposition au noyau de l'hôte, au prix de compatibilité et de performance sur certains appels. <strong>Kata Containers</strong> place chaque Pod dans une micro-VM : l'isolation est plus forte, mais le démarrage et la consommation mémoire augmentent. On les expose par une <code>RuntimeClass</code> référencée dans le Pod (<code>runtimeClassName: gvisor</code>). Si la RuntimeClass n'existe pas ou si le handler n'est pas installé sur le nœud, le Pod reste en échec ; lisez <code>describe pod</code> et les événements. Certaines charges <code>privileged</code> ou avec des devices spéciaux ne fonctionnent pas sous gVisor, ce qui est souvent le comportement recherché.</p>
+<p>Un scénario concret : un SaaS héberge des fonctions exécutées par des clients dans un cluster partagé. Chaque tenant a son namespace, son quota et son ServiceAccount, avec NetworkPolicy deny par défaut. Les fonctions les plus exposées tournent dans un pool de nœuds dédié avec <code>runtimeClassName: gvisor</code> ; les composants plateforme restent dans un pool séparé. Le jour où un tenant découvre un exécution de code dans son Pod, il ne peut ni lire les Secrets des autres namespaces, ni joindre leurs Services, ni atteindre le socket du runtime ; le rayon d'impact reste son propre espace. C'est cet objectif de <strong>blast radius</strong> borné qu'il faut mesurer, pas une liste de fonctionnalités cochées.</p>
+<h4 id="module-04--44-chiffrement-pod-à-pod-et-maillage-de-services">4.4 Chiffrement Pod-à-Pod et maillage de services</h4>
+<p>Le chiffrement Pod-à-Pod se joue à deux niveaux, qui répondent à des menaces différentes. Le chiffrement de <strong>nœud</strong> (Cilium WireGuard ou IPsec, Calico WireGuard ou IPsec, Antrea IPsec) crée un tunnel entre les nœuds : un attaquant qui capture le trafic sur le réseau physique voit des paquets chiffrés et ne lit ni les données applicatives ni les en-têtes L4. En revanche, deux Pods du même nœud communiquent souvent par le bridge ou le datapath local sans traverser le tunnel ; un Pod compromis peut donc lire leur trafic s'il arrive à capturer des paquets, et le chiffrement de nœud n'apporte aucune identité applicative : il ne sait pas que le client est <code>front</code> et le serveur <code>api</code>.</p>
+<p>Le <strong>mTLS</strong> d'un maillage (Istio, Linkerd, Cilium avec mTLS) chiffre et authentifie chaque extrémité avec un certificat portant une identité, souvent de type <strong>SPIFFE</strong> (Secure Production Identity Framework for Everyone). Il couvre aussi le trafic intra-nœud, mais uniquement pour les charges qui participent au maillage et pour les ports et protocoles pris en charge. Un Pod hors maillage, une sonde, un accès direct à une IP de Pod ou un client qui ne présente pas de certificat peut contourner le mTLS. Le maillage permet en plus des politiques d'autorisation <strong>L7</strong> (par méthode HTTP, chemin, identité) sans lesquelles mTLS ne fait que chiffrer : chiffrer n'autorise pas, cela protège le transport.</p>
+<p>L'analogie du service de courrier est utile : le chiffrement de nœud est un fourgon blindé entre deux agences postales ; le mTLS est un pli recommandé avec l'identité de l'expéditeur et du destinataire, vérifiée à chaque étape. Sans règle d'autorisation, n'importe quel service du maillage peut envoyer un pli à n'importe quel autre ; sans mTLS, le fourgon protège le transport mais personne ne sait qui a écrit la lettre.</p>
+<p>En pratique, activez le chiffrement de nœud chez le CNI et vérifiez le mode réellement en vigueur : lisez <code>cilium-config</code> (<code>encrypt</code>, <code>wireguard</code>, <code>ipsec</code>), l'état de l'agent, <code>wg show</code> ou <code>ip xfrm state</code>, puis capturez sur l'interface physique. Une activation partielle, un nœud qui n'a pas rejoint le maillage ou un noyau sans support peuvent laisser du trafic en clair. Testez la connectivité après activation : la MTU diminue, la charge CPU change, et certaines applications sensibles à la taille des paquets peuvent régresser. Pour Istio, <code>PeerAuthentication</code> en mode <code>STRICT</code> impose mTLS aux récepteurs d'un namespace ; commencez par <code>PERMISSIVE</code> pendant la migration pour accepter à la fois le trafic clair et le trafic mTLS, ajoutez les ports exclus nécessaires pour les sondes ou les métriques, puis durcissez quand tous les clients sont dans le maillage. Chaque port exempté est une exception à documenter.</p>
+<p>Les commandes de contrôle varient selon l'installation, mais la démarche est stable :</p>
+<pre><code class="language-bash">kubectl -n kube-system get cm cilium-config -o yaml | grep -iE 'encrypt|wireguard|ipsec'
+sudo wg show
+sudo ip xfrm state | head
+kubectl get peerauthentications -A
+</code></pre>
+<h4 id="module-04--45-durcir-les-workloads-de-bout-en-bout">4.5 Durcir les workloads de bout en bout</h4>
+<p>Un workload durci n'est pas seulement un Pod avec <code>runAsNonRoot</code>. C'est un ensemble de décisions cohérentes sur l'identité, les fichiers, les ressources, le réseau et le cycle de vie. L'objectif est de borner ce qu'une application compromise peut faire et ce qu'elle peut révéler. Une application qui n'appelle pas l'API ne doit pas porter de jeton ; une application qui n'écrit que dans <code>/tmp</code> ne doit pas avoir un rootfs inscriptible ; une application qui expose un port interne ne doit pas être joignable depuis tous les namespaces ; une application qui consomme de la mémoire ne doit pas pouvoir évincer ses voisines.</p>
+<p>La liste de contrôle d'un Deployment sain comprend : un <code>securityContext</code> restrictif au niveau Pod et conteneur (<code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>readOnlyRootFilesystem</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile: RuntimeDefault</code>), des volumes explicites pour les écritures légitimes, une image épinglée par digest, un <code>serviceAccountName</code> dédié avec <code>automountServiceAccountToken: false</code>, des <code>requests</code> et <code>limits</code> réalistes, des sondes (<code>liveness</code>, <code>readiness</code>, <code>startup</code>) adaptées, un <code>PodDisruptionBudget</code>, et une NetworkPolicy qui n'ouvre que les flux nécessaires. Les sondes qui lancent <code>curl</code> ou <code>sh</code> dans un conteneur minimal ajoutent des processus et parfois des binaires : préférez une sonde applicative ou un endpoint dédié.</p>
+<p>Les limites de ressources sont aussi un contrôle de sécurité. Sans elles, un Pod peut consommer toute la mémoire ou le CPU d'un nœud, provoquer des évictions en cascade ou masquer une compromission par un déni de service. <code>LimitRange</code> fournit des valeurs par défaut aux conteneurs qui n'en déclarent pas, <code>ResourceQuota</code> borne le total d'un namespace. Les sondes permettent au kubelet de redémarrer un conteneur bloqué ou de l'écarter du Service ; un <code>terminationGracePeriodSeconds</code> trop court peut toutefois couper une application en pleine écriture. Un <code>PodDisruptionBudget</code> garantit qu'un drain ne retire pas simultanément toutes les répliques d'un service critique.</p>
+<p>Un scénario chiffré aide à mesurer l'écart. Une application compromise dans un Pod « par défaut » peut : appeler l'API avec le jeton du SA <code>default</code>, joindre tous les Services du cluster, écrire dans son rootfs pour déposer un binaire, et éventuellement contacter <code>169.254.169.254</code>. La même application dans un Pod durci : aucun jeton monté, aucun droit RBAC, NetworkPolicy limitée à sa base et à son cache, rootfs en lecture seule avec un volume <code>/tmp</code> éphémère, capabilities vides, seccomp actif. L'attaquant dispose encore de l'application et de ses secrets légitimes, mais ses mouvements latéraux et sa persistance sont fortement réduits. Aucun contrôle ne protège à lui seul : le rootfs en lecture seule complique la persistance, il n'empêche pas une évasion ; seccomp réduit les appels dangereux, il ne filtre pas les accès fichiers ; NetworkPolicy limite le réseau, il ne protège pas un Pod en <code>hostNetwork</code>.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-04--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>appliquer PSS, étanchéifier un namespace et chiffrer les échanges.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.6 TP 4 : Charges compromises et isolation</strong> — appliquer PSS, étanchéifier un namespace et chiffrer les échanges.</li>
+<li>Étapes : Préparation · Étape 1 : Prouver la communication initiale entre tenants · Étape 2 : Deny par défaut, DNS et isolation croisée · Étape 3 : Secret, RBAC minimal et immutabilité</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-04--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi <code>runAsNonRoot: true</code> ne suffit-il pas si l'image spécifie <code>USER 0</code> dans son Dockerfile ?</li>
+<li>Quels volumes sont autorisés en <code>restricted</code> ?</li>
+<li>Pourquoi un Secret <code>immutable: true</code> peut-il compliquer une rotation ?</li>
+<li>Quelle différence entre gVisor et Kata Containers, et pourquoi un Pod privilégié peut-il ne pas fonctionner ?</li>
+<li>Pourquoi <code>mTLS STRICT</code> peut-il casser des sondes ou des Jobs ?</li>
+<li>Quels contrôles empêchent un Pod d'exploiter les métadonnées cloud même si l'image le souhaite ?</li>
+<li>Pourquoi <code>get secrets</code> est-il plus dangereux que <code>get pods</code> ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Si l'image configure <code>USER 0</code>, Kubernetes peut refuser le Pod (<code>runAsNonRoot</code> échoue si l'UID de l'image est 0) ou l'application peut changer d'identité. Il faut une image non-root ou fixer <code>runAsUser</code> non nul et vérifier l'UID effectif (<code>id</code> dans le Pod).</li>
+<li>Selon le profil : <code>configMap</code>, <code>csi</code>, <code>downwardAPI</code>, <code>emptyDir</code>, <code>ephemeral</code>, <code>persistentVolumeClaim</code>, <code>projected</code>, <code>secret</code>. Les volumes <code>hostPath</code> et la plupart des volumes réseau/stockage natifs ne sont pas autorisés.</li>
+<li>Un Secret immutable ne peut pas être modifié ; il faut le supprimer/recréer ou changer de nom et faire pointer les Pods vers le nouveau, avec un redéploiement et une période de coexistence. La rotation doit être planifiée.</li>
+<li>gVisor intercepte les appels système dans une Sentry en espace utilisateur ; Kata exécute chaque Pod dans une micro-VM. Les deux réduisent la surface noyau partagée. Un Pod privilégié a besoin d'accès directs au noyau/périphériques que le sandbox bloque ou ne supporte pas.</li>
+<li>Si un client n'est pas dans le maillage ou ne présente pas de certificat valide, ou si le port est exclu, la connexion est refusée. Les sondes kubelet, Jobs, Ingress ou Services hors maillage doivent être migrés ou configurés (port d'exemption, <code>PERMISSIVE</code> temporaire).</li>
+<li>IMDSv2 avec hop limit 1 côté cloud, NetworkPolicy bloquant <code>169.254.169.254</code>, absence de <code>hostNetwork</code>, pas de credentials statiques dans l'image, usage d'identités de charge dédiées. Le contrôle doit être testé depuis un Pod.</li>
+<li>Lire un Secret donne directement un secret (mot de passe, jeton) permettant d'usurper une identité ou d'accéder à un service. Les Pods exposent moins de secrets directs, même s'ils peuvent contenir des informations sensibles.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-04.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-05"><h2>Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-05--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-05--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le module 5 transforme une chaîne de confiance aveugle en chaîne vérifiable : image minimale et non root, dépendances verrouillées, build sans secrets, image identifiée par digest, SBOM et provenance rattachées à ce digest, signature keyless vérifiée par identité et émetteur, registre à tags immuables, et admission qui refuse ce qui n'est pas prouvé. Une signature ne prouve pas l'innocuité ; elle prouve l'origine, à condition de vérifier qui a signé.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-05--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/parcours/05-supply-chain-security.svg" alt="Carte du chapitre : Module 5 : Sécurité de la chaîne d'approvisionnement" loading="lazy"><figcaption>Carte du chapitre : Module 5 : Sécurité de la chaîne d'approvisionnement</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Le modèle de menace : une confiance transitive</strong></li>
+<li><strong>5.2 Images minimales et build reproductible</strong></li>
+<li><strong>5.3 SBOM, provenance et signatures</strong></li>
+<li><strong>5.4 Admission, registre de confiance et analyse statique</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<aside class="concept-inline" id="module-05--concept-supply-chain-sbom">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>Chaîne d&#x27;approvisionnement logicielle et SBOM</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="assets/concepts/supply-chain-sbom.svg" alt="Schéma du concept : Chaîne d'approvisionnement logicielle et SBOM" loading="lazy"><figcaption>Schéma du concept : Chaîne d'approvisionnement logicielle et SBOM</figcaption></figure>
+<p>La <strong>chaîne d'approvisionnement logicielle</strong> (<em>supply chain</em>) désigne tout ce qui entre dans un artefact : code source, dépendances, compilateurs, images de base, workflows CI et dépôts. Un attaquant n'a pas besoin de compromettre votre code : une dépendance transitive, un script d'installation ou un runner CI suffit.</p>
+<p>Un <strong>SBOM</strong> (<em>Software Bill of Materials</em>) décrit les composants livrés et leurs relations. Ce n'est pas une preuve de sécurité : c'est une carte qui permet de savoir où et comment répondre quand une vulnérabilité tombe.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Verrouiller les dépendances (<code>lockfile</code>), activer les dépôts vérifiés et surveiller les scripts d'installation.</li>
+<li>Produire un SBOM au build, le signer et le rattacher à l'artefact ; conserver aussi les métadonnées de build (SLSA, provenance).</li>
+<li>Vérifier les signatures et l'origine avant déploiement (Sigstore, attestations, politiques d'admission).</li>
+<li>Gérer les vulnérabilités avec priorisation et <strong>VEX</strong> : distinguer « composant présent » et « vulnérabilité exploitable dans ce contexte ».</li>
+<li>Moindre privilège sur la CI : jetons à courte durée, environnements protégés, dépendances de workflow épinglées.</li>
+</ul></div>
+<p class="concept-more">Niveau 3 disponible dans le chapitre (Approfondir).</p>
+</aside>
+<h4 id="module-05--51-le-modèle-de-menace--une-confiance-transitive">5.1 Le modèle de menace : une confiance transitive</h4>
+<p>La <strong>chaîne logistique logicielle</strong> (supply chain) couvre tout ce qui entre dans le cluster : code source, dépendances, images de base, binaires, outils de build, registre et pipeline. Le problème central est la <strong>confiance transitive</strong> : le cluster fait confiance à l'image parce qu'elle vient du registre, le registre fait confiance au pipeline parce qu'il détient les identifiants, le pipeline fait confiance au dépôt et aux dépendances. Si un maillon est compromis, l'attaquant n'a pas besoin d'exploiter une faille dans le cluster : il fabrique un artefact qui ressemble à une mise à jour légitime et le déploiement l'accepte. Les attaques SolarWinds, xz ou les actions tierces de CI compromises ne ressemblent pas à des intrusions ; elles ressemblent à des livraisons normales.</p>
+<p>Chaque maillon a ses menaces et ses contrôles. Le tableau suivant sert de grille de lecture :</p>
+<table>
+<thead>
+<tr>
+<th>Maillon</th>
+<th>Menace typique</th>
+<th>Contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code et dépendances</td>
+<td>Dépendance malveillante, typosquatting, secret committé</td>
+<td>Revue, lockfiles, analyse SCA, signatures de paquets</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>Runner compromis, cache empoisonné, action tierce non épinglée</td>
+<td>Runner isolé et éphémère, permissions minimales, provenance</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Base vulnérable, binaire ajouté, tag mutable</td>
+<td>Image minimale, digest, scan, signature</td>
+</tr>
+<tr>
+<td>Registre</td>
+<td>Push anonyme, écrasement de tag, image remplacée</td>
+<td>Authentification, immutabilité des tags, scan, signature</td>
+</tr>
+<tr>
+<td>Déploiement</td>
+<td>Manifeste modifié, image non signée, <code>:latest</code></td>
+<td>GitOps relu, admission avec vérification, digest</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Charge compromise, latéralisation</td>
+<td>PSS, NetworkPolicy, Falco, immutabilité</td>
+</tr>
+</tbody>
+</table>
+<p>Le <strong>digest</strong> est l'identité immuable d'une image : une empreinte SHA-256 du contenu (<code>sha256:...</code>). Un tag comme <code>v1.2</code> ou <code>latest</code> est un pointeur mutable : le registre peut le faire pointer vers une autre image entre le scan et le déploiement. Un attaquant qui obtient un droit de push, ou qui compromet un miroir, réécrit le tag et livre son image sous un nom familier. Épingler par digest ne suffit pas si le registre lui-même est compromis, mais cela ferme la porte de la substitution silencieuse et rend la vérification de signature significative. La première question d'un modèle de menace est donc : qui peut écrire dans le registre, modifier le pipeline, créer un tag ou changer une politique d'admission ?</p>
+<p>Les menaces internes et les erreurs de configuration sont aussi fréquentes que les attaques externes. Un développeur qui pousse un Secret dans une branche, un pipeline qui utilise un jeton CI avec des droits <code>write-all</code>, un registre qui autorise l'écrasement des tags, un webhook d'admission qui échoue en mode ouvert, une image de base non mise à jour pendant six mois : chacun crée un chemin d'exploitation. La sécurité de la chaîne ne s'arrête pas à la frontière du cluster ; elle inclut les accès légitimes, la séparation des rôles, les environnements protégés et la revue des changements de pipeline. Une signature prouve qui a signé, pas que le build était sain : si le pipeline est compromis, l'artefact sera signé et malveillant. La défense consiste à rendre la chaîne <strong>vérifiable</strong> de bout en bout, pas à empiler des badges.</p>
+<h4 id="module-05--52-images-minimales-et-build-reproductible">5.2 Images minimales et build reproductible</h4>
+<p>Une image conteneur est une pile de couches. Une couche de base vulnérable ou un outil de build compromis contamine tout ce qui en dérive. La première défense est de <strong>réduire la surface</strong> : image finale minimale ou <strong>distroless</strong>, sans shell ni gestionnaire de paquets ni compilateur, utilisateur non root, aucun Secret dans les couches, fichiers inutiles supprimés. Une image Debian complète embarque parfois des centaines de paquets et des milliers de fichiers ; une image distroless Go peut se limiter à un binaire et aux certificats, avec un écart de taille d'un facteur dix à trente (par exemple 900 Mo contre 25 Mo). Le nombre de CVE connues suit souvent la même pente : moins de composants, moins de bibliothèques à scanner et à corriger.</p>
+<p>La réduction n'est pas une garantie d'innocuité. Une image minimale peut contenir un binaire setuid oublié, un shell conservé par erreur ou une porte dérobée ajoutée lors du build ; vérifiez le contenu réel avec <code>docker history</code>, <code>syft</code> ou <code>dive</code> plutôt que de vous fier au nom de la distribution. Un autre compromis est le débogage : sans shell, <code>kubectl exec -it pod -- sh</code> échoue. Il faut alors utiliser un conteneur éphémère (<code>kubectl debug</code>) ou une image de debug séparée qui ne doit jamais être déployée en production. Prévoyez cette procédure avant l'incident, pas pendant.</p>
+<p>Un build sain est multi-étapes : l'image de compilation contient les outils, l'image finale ne reçoit que le binaire et les fichiers d'exécution. Les dépendances sont verrouillées (<code>go.sum</code>, <code>Cargo.lock</code>, <code>package-lock.json</code> ou équivalents) et l'installation en CI utilise le mode verrouillé. Les secrets de build ne passent jamais par <code>ARG</code>, <code>ENV</code> ou <code>COPY</code> : une couche d'image conserve l'historique et peut être extraite même si un fichier est supprimé plus tard. Utilisez les secrets BuildKit ou une injection au moment de l'exécution. Pour la <strong>reproductibilité</strong>, un même commit, les mêmes dépendances verrouillées et le même builder doivent produire le même digest ; une différence devient alors un signal d'altération ou de dérive. <code>SOURCE_DATE_EPOCH</code>, un ordre de couches stable et un build sans copie de secrets y contribuent.</p>
+<p>Exemple de principe, réduit à l'essentiel :</p>
+<pre><code class="language-dockerfile">FROM golang:1.24-bookworm AS build
+RUN go mod download &amp;&amp; go mod verify
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/app /app
+USER 65532:65532
+ENTRYPOINT [&quot;/app&quot;]
+</code></pre>
+<p>L'image finale distroless n'a pas de shell, tourne en UID non nul et ne contient ni compilateur ni code source. La base elle-même doit être mise à jour régulièrement et rescannée après reconstruction : une image minimale construite il y a deux ans reste vulnérable même si elle a peu de paquets. Le pipeline doit pouvoir reconstruire et republier rapidement en cas de CVE critique dans la base ou une dépendance directe. Enfin, ne versionnez jamais de clés SSH, de kubeconfig, de fichier <code>.env</code> ou de certificats dans l'image ; un secret dans une couche est un secret exposé.</p>
+<h4 id="module-05--53-sbom-provenance-et-signatures">5.3 SBOM, provenance et signatures</h4>
+<p>Une <strong>SBOM</strong> (Software Bill of Materials) est l'inventaire des composants, versions, licences et relations d'un artefact, aux formats <strong>SPDX</strong> ou <strong>CycloneDX</strong>. Elle répond vite à la question « suis-je affecté par la CVE X ? » et permet de retrouver quelles images déployées contiennent un composant donné, dans quelle version et depuis quand. Un outil comme Syft analyse une image et produit une SBOM ; Trivy peut en générer une et scanner les vulnérabilités ; Grype consomme une SBOM pour évaluer les CVE. Deux outils peuvent produire des SBOM différentes pour la même image, car ils ne détectent pas les mêmes composants (binaires Go statiques, jars Java, wheels Python, dépendances embarquées sans métadonnées). Croisez les résultats et rattachez la SBOM au <strong>digest</strong>, pas au tag ; une SBOM sans correspondance avec l'image réellement exécutée ne sert à rien.</p>
+<p>La <strong>provenance</strong> décrit comment l'artefact a été construit : dépôt, commit, workflow, builder, paramètres. Elle se matérialise par une attestation signée, souvent au format in-toto. <strong>SLSA</strong> (Supply-chain Levels for Software Artifacts) définit des niveaux de garantie croissants sur le processus de build : provenance non vérifiée, provenance signée par le build, build hébergé avec isolation, build vérifiable avec sources et paramètres contrôlés. Une attestation SLSA produite par un builder géré indique le dépôt, le commit et le workflow ; <code>cosign verify-attestation</code> vérifie la signature et permet à l'admission de contrôler que l'image vient bien du dépôt et de la branche attendus. Une attestation est aussi forte que l'identité qui la signe : un pipeline compromis peut produire une attestation valide pour une image malveillante. Le <strong>VEX</strong> (Vulnerability Exploitability eXchange) documente en plus les vulnérabilités jugées non exploitables dans un contexte donné, avec justification.</p>
+<p>Une <strong>signature</strong> lie un artefact à une identité. L'outil de référence est <strong>cosign</strong> dans l'écosystème <strong>Sigstore</strong>, avec <strong>Fulcio</strong> (autorité de certification éphémère) et <strong>Rekor</strong> (journal de transparence). Le mode <strong>keyless</strong> utilise l'identité <strong>OIDC</strong> du runner (GitHub Actions, GitLab, Google) pour obtenir un certificat éphémère lié au workflow : aucune clé privée n'est stockée, mais le certificat porte le sujet et l'émetteur, qui doivent être vérifiés explicitement. Vérifier avec <code>--certificate-identity-regexp '.*'</code> et <code>--certificate-oidc-issuer-regexp '.*'</code> revient à accepter n'importe quelle identité signée par n'importe qui : utile pour un test, inacceptable pour une politique de production. Avec une clé, la clé privée doit vivre dans un HSM, un KMS ou un coffre, jamais dans le dépôt ou les variables CI en clair.</p>
+<p>On signe le <strong>digest</strong>, jamais le tag seul. La signature est stockée à côté de l'image dans le registre (objet OCI) et porte sur le manifeste ou le digest ; la vérification récupère la signature, valide la chaîne de confiance et compare le digest. Rekor ajoute un journal des signatures qui permet de détecter une signature émise sans autorisation et de prouver l'existence d'une signature à un instant donné ; en environnement hors ligne, on peut utiliser un Rekor interne ou désactiver l'upload, mais on perd cette détectabilité a posteriori. Exemple de vérification exigeante :</p>
+<pre><code class="language-bash">cosign verify \
+  --certificate-identity=https://github.com/org/repo/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+  registry.example/app@sha256:0123456789abcdef
+</code></pre>
+<p>La SBOM, la provenance et la signature ne bloquent rien en elles-mêmes : elles rendent l'artefact identifiable et vérifiable. Le blocage vient de l'admission et de la politique de déploiement, qui doivent refuser une image non signée, un digest inattendu ou une identité de signataire incorrecte.</p>
+<h4 id="module-05--54-admission-registre-de-confiance-et-analyse-statique">5.4 Admission, registre de confiance et analyse statique</h4>
+<p>La vérification à l'<strong>admission</strong> est le point où la chaîne devient une barrière. Une politique Kyverno <code>verifyImages</code> vérifie la signature et l'identité du signataire ; une règle de validation impose que l'image soit référencée par digest et provienne d'un registre autorisé. OPA Gatekeeper applique des contraintes Rego via <code>ConstraintTemplate</code> et <code>Constraint</code> ; les <code>ValidatingAdmissionPolicy</code> natives de Kubernetes permettent des contrôles CEL sans webhook pour les règles simples (digest, registre, labels). Avant de passer en <code>Enforce</code>, testez en <code>Audit</code> ou <code>Warn</code>, mesurez les refus et corrigez les images ou les manifestes. Excluez les namespaces système avec parcimonie et documentez chaque exclusion : une politique qui matche seulement les <code>Deployment</code> ou qui exclut trop largement laisse passer des initContainers, des sidecars injectés ou des Pods créés par un contrôleur.</p>
+<p>La politique ne protège que si elle s'applique à tous les chemins de création. Un webhook d'admission peut être contourné par un composant privilégié, par un Pod créé directement, ou par une image déjà en cache sur le nœud si le contrôle ne s'applique qu'au pull. Combinez la vérification à l'admission avec une politique de pull restreinte, un contrôle des images des contrôleurs et une surveillance runtime. Pensez aussi à la disponibilité : une politique qui exige une signature échoue si le webhook de vérification ou le registre est indisponible, selon <code>failurePolicy</code>. En production, rendez le contrôle hautement disponible, mettez les décisions en cache et prévoyez une procédure de secours plutôt que de désactiver la sécurité en cas d'incident.</p>
+<p>Le <strong>registre de confiance</strong> est le maillon logistique. Un registre interne (Harbor, Artifact Registry, ECR, ACR, GCR) doit imposer l'authentification, le contrôle d'accès en écriture, des tags immuables, une politique de rétention, un scan et la conservation des signatures. Les clusters ne devraient tirer que depuis des registres autorisés ; les <code>imagePullSecrets</code> sont dédiés par namespace ou par tenant, à durée courte et à rotation. Un miroir interne doit préserver les digests et les signatures. Un registre « interne » qui accepte les pushes anonymes ou l'écrasement des tags n'est pas plus sûr qu'un registre public.</p>
+<p>L'<strong>analyse statique</strong> complète la chaîne en amont : <code>trivy image</code> pour les vulnérabilités des images, <code>grype</code> sur SBOM, <code>kube-linter</code>, <code>kubesec</code>, <code>checkov</code> ou <code>conftest</code> pour les manifestes et l'IaC. Elle ne remplace ni une politique d'admission à l'exécution, ni une revue humaine : elle détecte des motifs connus, pas le comportement d'une application. Définissez des seuils et une procédure d'exception revue par l'équipe sécurité, archivez les rapports avec le digest, et évitez les <code>|| true</code> qui désarment les contrôles en CI. En CD, revérifiez la signature et le digest au moment du déploiement, même si l'image a déjà été scannée : entre le build et le déploiement, le registre a pu changer, le tag être déplacé ou la politique modifiée.</p>
+<p>Un scénario d'audit utile : une image est poussée avec un tag <code>v2</code>, scannée propre, puis le tag est réécrit vers une image piégée avant le déploiement. Sans digest ni signature, le cluster tire la nouvelle image sans alerte. Avec digest épinglé dans le manifeste, identité de signataire vérifiée à l'admission et registre à tags immuables, la substitution échoue à trois endroits. C'est cette redondance qui fait la robustesse de la chaîne, pas un outil unique.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-05--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>construire, scanner, signer, vérifier et bloquer.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.6 TP 5 : Chaîne logistique de bout en bout</strong> — construire, scanner, signer, vérifier et bloquer.</li>
+<li>Étapes : Préparation : cluster, registre local et Kyverno · Étape 1 : Analyser un mauvais manifeste · Étape 2 : Réécrire un manifeste durci · Étape 3 : SBOM et scan de vulnérabilités</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-05--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Pourquoi un tag <code>:latest</code> est-il dangereux dans un manifeste, et que proposez-vous à la place ?</li>
+<li>À quoi sert une SBOM et pourquoi ne bloque-t-elle pas une attaque ?</li>
+<li>Quelle différence entre signature et provenance ?</li>
+<li>Pourquoi le mode keyless de cosign repose-t-il sur OIDC et quelles vérifications faut-il faire ?</li>
+<li>Pourquoi une politique d'admission qui vérifie les signatures peut-elle bloquer le cluster en cas de panne du contrôleur ?</li>
+<li>Quels contrôles empêchent une image d'un registre public non approuvé d'être exécutée ?</li>
+<li>Pourquoi <code>kubesec</code> ou <code>kube-linter</code> ne suffisent-ils pas à sécuriser le cluster ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Un tag est mutable : le registre peut pointer vers une image différente à tout moment, sans changement de manifeste. Utilisez un digest <code>image@sha256:...</code> verrouillé, mis à jour par un pipeline contrôlé et signé.</li>
+<li>La SBOM inventorie composants et versions pour l'inventaire, la réponse à incident et le scan de vulnérabilités. Elle ne prouve pas l'absence de code malveillant ni l'intégrité de l'image ; elle doit être signée/associée au digest et complétée par la signature et les contrôles d'admission.</li>
+<li>La signature prouve que l'artefact a été signé par une identité (et que le digest n'a pas changé). La provenance décrit l'origine et le processus de build (dépôt, commit, workflow, builder) ; elle peut être signée et liée au niveau SLSA.</li>
+<li>Keyless s'appuie sur une identité OIDC obturée par Sigstore (Fulcio/Rekor) pour signer à la place d'une clé statique. À la vérification, il faut exiger l'identité (<code>--certificate-identity</code>) et l'émetteur (<code>--certificate-oidc-issuer</code>) attendus, sinon n'importe quelle identité valide pourrait signer.</li>
+<li>Si le webhook de vérification est indisponible et que <code>failurePolicy: Fail</code>, l'admission refuse les créations (souvent les Pods système aussi). Il faut HA, timeouts, mise en cache, et exemptions très contrôlées pour les composants système.</li>
+<li>Une politique d'admission qui whitelist les registres (préfixe ou domaine), exigeant un digest et/ou une signature ; un miroir interne des images approuvées ; un pare-feu sortant des nœuds limité au registre ; la revue des manifestes.</li>
+<li>Ce sont des analyses statiques de motifs : elles ne voient pas les vulnérabilités de l'image à l'exécution, les secrets dynamiques, les comportements runtime, les politiques réseau effectives, ni les erreurs d'admission. Elles doivent être combinées à l'admission, au scan d'images, à la signature, aux politiques réseau et au runtime security.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-05.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="module-06"><h2>Module 6 : Monitoring, logging et sécurité runtime</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-06--1-le-problème">1. Le problème</h3>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-06--2-lintuition">2. L'intuition</h3>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le module 6 complète la prévention par la preuve. L'audit de l'apiserver dit qui a fait quoi via l'API, avec un niveau choisi et des règles ordonnées ; Falco voit le comportement réel mais ne bloque pas par défaut ; l'investigation préserve d'abord les preuves et isole sans supprimer ; la réponse à incident révoque les identités, reconstruit depuis une source saine et corrige la cause. Un cluster sûr est un cluster qui sait aussi raconter et prouver ce qui lui est arrivé.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="module-06--3-la-construction-mentale">3. La construction mentale</h3>
+<figure class="illus"><img src="assets/parcours/06-monitoring-runtime.svg" alt="Carte du chapitre : Module 6 : Monitoring, logging et sécurité runtime" loading="lazy"><figcaption>Carte du chapitre : Module 6 : Monitoring, logging et sécurité runtime</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>6.1 Journal d'audit de l'apiserver</strong></li>
+<li><strong>6.2 Falco : détecter le comportement réel</strong></li>
+<li><strong>6.3 Enquêter sans détruire les preuves : analyse comportementale</strong></li>
+<li><strong>6.4 Réponse à incident et immuabilité</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<aside class="concept-inline" id="module-06--concept-ebpf">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>eBPF : programmes du noyau</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="assets/concepts/ebpf.svg" alt="Schéma du concept : eBPF : programmes du noyau" loading="lazy"><figcaption>Schéma du concept : eBPF : programmes du noyau</figcaption></figure>
+<p><strong>eBPF</strong> (<em>extended Berkeley Packet Filter</em>) permet d'exécuter de petits programmes vérifiés dans le noyau, déclenchés par des événements (appels système, paquets, traces, timers). On observe ou on filtre sans charger un module noyau complet, donc sans redémarrer l'hôte.</p>
+<p>Le programme est vérifié avant chargement : le vérificateur impose des bornes, interdit les accès mémoire arbitraires et limite les boucles. Le programme communique avec l'espace utilisateur par des <strong>maps</strong>.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Types de programmes : <code>kprobe</code>/<code>kretprobe</code>, <code>tracepoint</code>, <code>fentry</code>/<code>fexit</code>, XDP, TC, cgroup, socket filters.</li>
+<li>Maps : hash, array, ringbuf, perf buffer ; choisir selon le débit et la consommation.</li>
+<li>Outils : <code>bpftool</code>, <code>bpftrace</code>, BCC, libbpf, CO-RE (<code>vmlinux.h</code>, BTF) pour la portabilité entre noyaux.</li>
+<li>Coût : compiler et vérifier, taille des maps, fréquence des événements, risque de perte ; toujours tester en charge.</li>
+<li>Sécurité : un programme eBPF peut être une surface d'attaque ; restreindre le chargement, signer ou auditer, limiter les privilèges.</li>
+</ul></div>
+<p class="concept-more">Niveau 3 disponible dans le chapitre (Approfondir).</p>
+</aside>
+<h4 id="module-06--61-journal-daudit-de-lapiserver">6.1 Journal d'audit de l'apiserver</h4>
+<p>Le journal d'audit Kubernetes enregistre les requêtes adressées à l'apiserver : qui (utilisateur, groupes, ServiceAccount), quoi (verbe, ressource, namespace, nom), quand, depuis quelle adresse (<code>sourceIPs</code>) et avec quel résultat (<code>responseStatus</code>). C'est un registre des visites au guichet, pas une caméra dans les couloirs : il ne voit ni l'intérieur des conteneurs, ni les commandes exécutées directement via le runtime, ni un accès SSH au nœud, ni une lecture directe d'etcd. Pour une vue complète, corrélez-le avec les journaux applicatifs, l'audit Linux (<code>auditd</code>), les journaux du runtime et les alertes de détection.</p>
+<p>Le pipeline d'audit émet des événements à plusieurs étapes : <code>RequestReceived</code>, puis <code>ResponseStarted</code> et/ou <code>ResponseComplete</code> selon la politique. Chaque événement traverse les règles dans l'ordre ; la <strong>première règle qui correspond</strong> détermine le niveau et les champs enregistrés, puis le traitement s'arrête. L'ordre des règles est donc critique : une règle générale <code>level: Metadata</code> placée avant une règle spécifique <code>level: Request</code> pour les Secrets ou les Pods l'emportera et empêchera la règle spécifique de s'appliquer. Les niveaux se cumulent en détail : <code>None</code> ignore l'événement, <code>Metadata</code> enregistre l'identité et les métadonnées sans corps, <code>Request</code> ajoute le corps de la requête, <code>RequestResponse</code> ajoute le corps de la réponse.</p>
+<p><code>RequestResponse</code> est tentant pour l'investigation mais dangereux : sur les Secrets et les <code>serviceaccounts/token</code>, il écrirait les valeurs et les jetons en clair dans les journaux. Le journal d'audit est lui-même une source sensible à protéger : même en <code>Metadata</code>, les noms de Secrets et les identités qui les lisent y figurent. Pour <code>pods/exec</code>, le contenu de la session interactive passe par un flux SPDY ou websocket et peut ne pas être intégralement présent dans l'événement : ne comptez pas sur l'audit seul pour reconstituer une session. Configurez plutôt <code>Metadata</code> par défaut, <code>Request</code> pour les écritures sensibles hors Secrets, et jamais <code>RequestResponse</code> sur les objets porteurs de secrets.</p>
+<p>Les événements sont envoyés vers un backend fichier (<code>--audit-log-path</code>) et/ou webhook (<code>--audit-webhook-config-file</code>). Le fichier doit être protégé contre la modification, tourné (rotation) et dimensionné : <code>--audit-log-maxage</code>, <code>--audit-log-maxbackup</code>, <code>--audit-log-maxsize</code>. Un disque plein peut empêcher l'apiserver de démarrer ou de fonctionner. Le tampon d'événements a une taille limitée : si le backend est lent ou indisponible, des événements peuvent être perdus ou des requêtes retardées selon la configuration (<code>--audit-webhook-batch-max-wait</code>, mode). Surveillez les erreurs de backend, la taille des fichiers et l'espace disque. Pour un cluster exposé, exportez les journaux hors du cluster vers un stockage en écriture seule, avec une horloge fiable, sinon un attaquant qui obtient un accès au nœud peut effacer ses traces.</p>
+<p>Exemple de flags à connaître sur un manifeste statique d'apiserver :</p>
+<pre><code class="language-yaml">- --audit-policy-file=/etc/kubernetes/audit/policy.yaml
+- --audit-log-path=/var/log/kubernetes/audit.log
+- --audit-log-maxage=7
+- --audit-log-maxsize=100
+</code></pre>
+<p>Vérifiez que le volume de la politique et le répertoire des journaux sont montés dans le Pod de l'apiserver ; sinon, le composant ne démarre pas ou écrit à un endroit inattendu. Après activation, testez avec une action connue (<code>kubectl get secrets</code>, <code>kubectl exec</code>, création d'un RoleBinding) et retrouvez-la dans le journal : identité, verbe, ressource, code de réponse. Un audit activé mais muet est pire qu'une absence d'audit, car il donne une fausse assurance. Enfin, définissez qui peut lire et supprimer les journaux d'audit : ce sont des données sensibles et des preuves potentielles.</p>
+<h4 id="module-06--62-falco--détecter-le-comportement-réel">6.2 Falco : détecter le comportement réel</h4>
+<p>Les contrôles statiques réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. La <strong>sécurité runtime</strong> observe ce qui se passe réellement : processus lancés, appels système, connexions réseau, écritures de fichiers, montages, chargements de modules. <strong>Falco</strong> est l'outil de référence pour cette détection : un agent par nœud (DaemonSet) capture les événements du noyau via <strong>eBPF</strong> (programmes filtrés dans le noyau), un module noyau ou une sonde en espace utilisateur, puis un moteur de règles évalue chaque événement et émet une alerte avec ses champs (conteneur, Pod, namespace, commande, utilisateur).</p>
+<p>Le pipeline comporte deux parties : le <strong>driver</strong> et les <strong>règles</strong>. Le driver est la partie la plus sensible au déploiement : <code>ebpf</code> ou <code>modern_ebpf</code> demande un noyau récent et des permissions adaptées ; <code>kmod</code> charge un module noyau ; <code>nodriver</code> n'observe rien et ne sert qu'à tester la syntaxe des règles. Vérifiez dans les logs du DaemonSet le driver réellement chargé et les erreurs de sonde : un Falco qui démarre sans driver ne détecte aucun comportement. Les règles combinent une condition sur les champs de l'événement et une sortie formatée, avec une priorité. Exemple simplifié pour un shell lancé dans un conteneur :</p>
+<pre><code class="language-yaml">- rule: Shell dans un conteneur
+  condition: spawned_process and container and proc.name in (bash, sh, dash, zsh)
+  output: &quot;shell container=%container.name pod=%k8s.pod.name cmd=%proc.cmdline&quot;
+  priority: WARNING
+</code></pre>
+<p>Les règles par défaut couvrent de nombreux comportements suspects : shell dans un conteneur, écriture dans <code>/etc</code> ou <code>/bin</code>, connexion sortante inhabituelle, montage, élévation de privilèges, accès au socket Docker, lecture de <code>/etc/shadow</code>. Elles produisent aussi du bruit sur des workloads légitimes : un debugger, un agent de télémétrie, un conteneur qui lance un shell au démarrage, un script de sauvegarde qui écrit dans <code>/etc</code>. La méthode saine est de déployer en mode observation, mesurer le volume, créer des exceptions ciblées par namespace, image ou processus, puis élever les règles à fort signal en alertes. Une exception trop large (<code>k8s.ns.name=production</code>) annule la détection ; préférez une condition sur le binaire ou le chemin exact, avec une date de revue.</p>
+<p>Falco <strong>détecte et alerte</strong>, il ne bloque pas par défaut. Pour bloquer, il faut une réponse automatisée (webhook vers un orchestrateur, Tetragon, isolation réseau, politique d'admission) ou un runtime qui refuse l'action. Ne confondez pas détection et prévention : une alerte non traitée n'a aucun effet préventif. Les alertes doivent être routées, dédupliquées et corrélées avec l'audit Kubernetes, les journaux applicatifs et les métriques de flux ; sinon, le bruit les rend inutiles. Testez régulièrement la chaîne de bout en bout : lancer un shell ou <code>curl</code> dans un Pod de test doit produire une alerte visible dans le backend, avec le bon Pod et le bon nœud. Un test qui ne déclenche rien signale un driver, une règle ou une sortie cassés.</p>
+<p>Falco est lui-même un composant à surveiller. Vérifiez que le DaemonSet tourne sur tous les nœuds, que les règles et la configuration n'ont pas été modifiées ou désactivées, que le driver est chargé et que la sortie n'est pas saturée, tronquée ou supprimée. Un attaquant qui désactive Falco ou bouche son canal de sortie obtient le silence. Protégez la configuration par RBAC et audit, et comparez-la à une baseline connue.</p>
+<h4 id="module-06--63-enquêter-sans-détruire-les-preuves--analyse-comportementale">6.3 Enquêter sans détruire les preuves : analyse comportementale</h4>
+<p>La détection d'une anomalie n'est pas une conclusion. Un shell dans un conteneur peut être un débogage légitime ; une écriture dans <code>/tmp</code> peut venir d'une application normale. L'<strong>analyse comportementale</strong> consiste à établir une <strong>baseline</strong> par type de workload : processus attendus au démarrage, ports en écoute, chemins écrits, destinations sortantes, utilisateurs. Une déviation (shell, <code>curl</code>, écriture dans <code>/usr/bin</code>, écoute sur un port inconnu, connexion vers une IP rare) devient suspecte. Cette approche détecte des comportements inconnus sans dépendre d'une signature, mais elle a ses limites : une baseline apprise sur un environnement déjà compromis peut intégrer l'attaquant, une nouvelle version de l'application génère des faux positifs, et un attaquant patient peut imiter le comportement normal. Combinez plusieurs signaux et gardez un jugement humain.</p>
+<p>Les événements runtime sont <strong>volatils</strong> : un processus terminé, une connexion fermée ou un fichier supprimé disparaît rapidement. Collectez les alertes et les journaux en continu vers un stockage centralisé, synchronisez les horloges (NTP ou chrony) pour corréler entre nœuds et avec l'audit, et horodatez les preuves dès leur collecte. Sans horloge fiable, une chronologie d'incident est difficile à reconstituer et contestable. Les sources de signaux se complètent : audit API (actions, <code>exec</code>, création de rôles, accès aux Secrets), Falco ou Tetragon (syscalls, processus, réseau), journaux applicatifs et système, métriques et flux réseau (NetFlow, Cilium Hubble), intégrité de l'hôte (binaires, unités systemd, configuration).</p>
+<p>Le réflexe des trois premières minutes structure l'investigation : <strong>qualifier et corréler</strong> (Pod, nœud, identité, heure), <strong>préserver</strong> (journaux, audit, snapshot, événements), <strong>contenir sans détruire</strong> (isoler réseau ou service), puis seulement <strong>remédier</strong>. Un <code>kubectl exec</code> crée un processus supplémentaire dans le conteneur, peut écrire dans <code>/tmp</code> ou dans les logs, et un attaquant peut détecter la session ou effacer des fichiers. Un <code>kubectl delete pod</code> détruit l'état en mémoire et peut laisser l'attaquant persister ailleurs (DaemonSet, CronJob, webhook, ServiceAccount, image). Privilégiez les copies : <code>kubectl get pod -o yaml</code>, journaux, audit, snapshot du volume ou du conteneur, capture réseau, inspection du nœud avec <code>crictl</code>, <code>ps</code>, <code>ss</code>, <code>lsof</code>. Utilisez <code>kubectl debug</code> ou une copie de l'image plutôt que d'exécuter des binaires dans le conteneur suspect.</p>
+<p>Quelques commandes de collecte encadrent la démarche :</p>
+<pre><code class="language-bash">kubectl -n prod get pod suspect -o yaml &gt; /tmp/suspect.yaml
+kubectl -n prod get events --sort-by=.lastTimestamp | tail
+crictl ps -a
+tcpdump -ni any 'host 10.244.1.37' -w /tmp/suspect.pcap -c 200
+</code></pre>
+<p>La première fige la définition du Pod, la deuxième conserve les événements (éphémères), la troisième identifie les conteneurs et leurs identifiants côté nœud, la quatrième capture les échanges réseau. Pour la <strong>chaîne de custody</strong>, notez qui a collecté quoi, quand, depuis quel nœud, et calculez une empreinte (SHA-256) des fichiers de preuve. Une capture sans hash ni journal n'est pas une preuve fiable. Analysez ensuite hors ligne ou dans un environnement de test isolé, pas sur le cluster de production.</p>
+<p>L'isolement sans suppression est un art : appliquer une NetworkPolicy de quarantaine qui coupe tout sauf l'accès de collecte, retirer le Pod d'un Service ou de l'Ingress, cordonner le nœud pour éviter de nouveaux Pods, mais ne pas supprimer tant que les preuves ne sont pas sécurisées. Vérifiez aussi la persistance dans le cluster et hors du cluster : rôles et bindings créés récemment, webhooks ajoutés, ServiceAccounts ou Secrets modifiés, DaemonSets et CronJobs inconnus, images tirées, clés SSH ou unités systemd sur les nœuds. Un Pod compromis reconstruit sans rotation des identités ni correction de la cause sera compromis à nouveau.</p>
+<h4 id="module-06--64-réponse-à-incident-et-immuabilité">6.4 Réponse à incident et immuabilité</h4>
+<p>La réponse à incident suit un cycle que l'on peut résumer en six étapes : <strong>préparer</strong> (procédures, contacts, journaux centralisés, horloges synchronisées, sauvegardes, accès de secours) ; <strong>détecter et trier</strong> (alerte, périmètre, gravité, faux positif) ; <strong>confiner</strong> (cordonner ou drainer un nœud, appliquer une NetworkPolicy de quarantaine, révoquer les ServiceAccounts et Secrets compromis, retirer un nœud du load balancer) sans détruire les preuves ; <strong>éradiquer</strong> (reconstruire les nœuds et Pods à partir d'images saines plutôt que nettoyer, corriger la cause, faire tourner les identifiants) ; <strong>récupérer</strong> (redéployer, vérifier l'intégrité, surveiller étroitement) ; <strong>apprendre</strong> (chronologie, postmortem sans blâme, détections ajoutées, contrôles renforcés). Chaque étape laisse une trace et évite de détruire des preuves utiles à la compréhension ou à la conformité.</p>
+<p>La révocation est souvent oubliée. Si un jeton de ServiceAccount a fui, supprimer le Pod ne suffit pas : le jeton projeté reste valide jusqu'à expiration, et un jeton durable ou un Secret peut rester utilisable. Supprimez ou faites tourner le Secret, recréez le ServiceAccount ou révoquez ses droits, changez les identifiants de base de données et les clés d'API concernés, retirez les clés SSH et les certificats émis pour l'incident. Vérifiez que l'attaquant n'a pas créé de nouveau ServiceAccount, de ClusterRoleBinding ou de webhook pour se maintenir. Un incident de supply chain peut nécessiter de retirer une image de tous les clusters et de reconstruire depuis un commit sain.</p>
+<p>L'<strong>immuabilité</strong> et l'<strong>intégrité</strong> réduisent la persistance et rendent les altérations détectables. Au niveau du conteneur, <code>readOnlyRootFilesystem: true</code> empêche l'écriture dans la couche éphémère, mais laisse les volumes inscriptibles : limitez les montages et fixez des <code>defaultMode</code> restrictifs pour les Secrets et ConfigMaps. Au niveau du nœud, <code>chattr +i</code> protège un binaire critique contre la modification ou la suppression, même par root, mais un root compromis peut le retirer ; les images système immuables (ostree, Bottlerocket, Talos) rendent la modification persistante plus difficile et facilitent la reconstruction. <strong>IMA</strong> (Integrity Measurement Architecture) et dm-verity vérifient l'intégrité des fichiers au chargement, au prix de complexité et de performance. Au niveau Kubernetes, les politiques d'admission et les ValidatingAdmissionPolicies protègent certains objets ; les webhooks eux-mêmes sont sensibles, car un webhook compromis peut modifier toutes les créations ou désactiver un contrôle. Surveillez leur configuration, leurs certificats et leur <code>failurePolicy</code>.</p>
+<p>Les journaux doivent être centralisés, en écriture seule pour les composants du cluster, avec une rétention suffisante et un horodatage fiable. Vérifiez aussi les composants de surveillance eux-mêmes : un Falco désactivé, un DaemonSet de logs supprimé ou un webhook modifié peuvent aveugler la détection. Comparez périodiquement l'état observé à l'état désiré (GitOps), surveillez les ressources système créées ou modifiées (<code>kubectl get events</code>, audit, diff), et testez la restauration des sauvegardes. Une réponse à incident réussie ne se mesure pas au temps de suppression du Pod, mais à la capacité de prouver ce qui s'est passé, de couper la propagation et d'empêcher le retour.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-06--5-lapplication">5. L'application</h3>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>activer l'audit, déclencher une détection runtime et mener une enquête.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>6.5 TP 6 : Détecter et répondre</strong> — activer l'audit, déclencher une détection runtime et mener une enquête.</li>
+<li>Étapes : Préparation · Étape 1 : Activer le journal d'audit · Étape 2 : Simuler un <code>exec</code> et identifier l'identité · Étape 3 : Installer Falco et détecter un shell et une écriture dans <code>/etc</code></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="module-06--6-la-vérification">6. La vérification</h3>
+<ol>
+<li>Quels champs du journal d'audit permettent de savoir <strong>qui</strong> a fait <strong>quoi</strong> et avec quel résultat ?</li>
+<li>Pourquoi <code>RequestResponse</code> est-il déconseillé pour les Secrets ?</li>
+<li>Que se passe-t-il si la politique d'audit ou ses volumes sont mal configurés sur l'apiserver ?</li>
+<li>Pourquoi Falco ne suffit-il pas à empêcher une attaque ?</li>
+<li>Pourquoi <code>kubectl exec</code> peut-il compromettre une enquête forensique ?</li>
+<li>Citez quatre mécanismes de persistance d'un attaquant dans un cluster.</li>
+<li>Pourquoi faut-il sauvegarder l'audit, les logs et les images avant de supprimer un Pod suspect ?</li>
+<li>Pourquoi un conteneur en lecture seule n'empêche-t-il pas toutes les attaques ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><code>user.username</code> (et <code>user.groups</code>, <code>impersonatedUser</code>), <code>verb</code>, <code>objectRef.resource</code>/<code>namespace</code>/<code>name</code>, <code>requestURI</code>, <code>sourceIPs</code>, <code>stageTimestamp</code>, <code>responseStatus.code</code>. Le contenu dépend du niveau (<code>Metadata</code>, <code>Request</code>, <code>RequestResponse</code>).</li>
+<li>Il enregistre le corps de la réponse, c'est-à-dire la valeur du Secret en clair, ce qui contredit la protection du secret et peut le diffuser dans les journaux, sauvegardes et SIEM. Utilisez <code>Metadata</code> ou <code>Request</code> sans réponse.</li>
+<li>L'apiserver peut échouer à démarrer (fichier de politique introuvable/invalide, volume manquant), rendant le cluster indisponible. Sauvegardez et testez ; vérifiez les logs et l'état du Pod apiserver.</li>
+<li>Falco observe et alerte ; il ne bloque pas nécessairement l'action et ne couvre pas tout (couches absentes, règles non écrites, contournement, accès direct au nœud). Il faut des contrôles préventifs, un sandbox, des politiques et une réponse automatisée ou humaine.</li>
+<li><code>exec</code> crée des processus et fichiers, modifie l'état et peut alerter l'attaquant. Il faut privilégier des copies/snapshots, ou analyser une copie hors ligne ; l'exec reste utile pour un premier tri mais doit être documenté.</li>
+<li>DaemonSet, CronJob, webhook d'admission, ServiceAccount/RoleBinding, Secret, ConfigMap systemd sur l'hôte, image de conteneur piégée, modification de l'audit/Falco, clé SSH ajoutée. Vérifiez aussi les objets créés récemment et les CRD.</li>
+<li>Ils disparaissent avec le Pod ou le nœud (logs éphémères, état mémoire) et l'attaquant peut les effacer ; sans preuves, pas de chronologie, pas de périmètre, pas d'apprentissage. Le snapshot du disque et les journaux centralisés permettent l'analyse ultérieure.</li>
+<li>Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.</li>
+</ol>
+</details></section><p class="lesson-detail-link no-print"><a href="modules/module-06.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="examen"><h2>Examen final : Simulation CKS</h2><h3 id="examen--en-bref">En bref</h3>
+<ol>
+<li>Pourquoi <code>hostNetwork: true</code> doit-il être justifié dans un namespace <code>restricted</code> et quelles sont les conséquences réseau ?</li>
+<li>Quelle différence entre <code>ClusterRole</code> et <code>Role</code>, et pourquoi un <code>RoleBinding</code> peut-il quand même accorder un accès cluster-scoped ?</li>
+<li>Pourquoi <code>automountServiceAccountToken: false</code> est-il recommandé pour un Pod qui n'appelle pas l'API ?</li>
+<li>Que protège <code>EncryptionConfiguration</code> et que ne protège-t-il pas ?</li>
+<li>Pourquoi un Secret <code>immutable: true</code> peut-il être un contrôle de sécurité et une contrainte opérationnelle ?</li>
+<li>Pourquoi une NetworkPolicy <code>default-deny</code> casse-t-elle le DNS et comment le corriger ?</li>
+<li>Pourquoi <code>seccompProfile: RuntimeDefault</code> est-il préférable à <code>Unconfined</code> ?</li>
+<li>Quelles vérifications faites-vous avant de faire confiance à une image de registre public ?</li>
+<li>Pourquoi le journal d'audit ne remplace-t-il pas Falco ?</li>
+<li>Pourquoi faut-il vérifier les objets créés récemment (webhooks, rôles, DaemonSets) après une compromission ? Dans un cluster kubeadm ou kind :</li>
+</ol>
+<h3 id="examen--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>Partie 1 : Questions courtes (20 points, 2 points chacune)</li>
+<li>Partie 2 : Exercices pratiques (60 points)</li>
+<li>Partie 3 : Cas d'incident (20 points, 10 points chacun)</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/examen.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-a"><h2>Annexe A : Glossaire</h2><h3 id="annexe-a--en-bref">En bref</h3>
+<p>Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.</p>
+<h3 id="annexe-a--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>Lisez le détail ci-dessous pour les exemples, les tableaux et les références.</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-a.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-b"><h2>Annexe B : Checklists et modèles YAML</h2><h3 id="annexe-b--en-bref">En bref</h3>
+<ul>
+<li>[ ] Contexte kubeconfig correct (<code>kubectl config current-context</code>) et droits vérifiés.</li>
+<li>[ ] Sauvegarde des manifestes statiques (<code>/etc/kubernetes/manifests</code>), de la politique d'audit et des kubeconfigs.</li>
+<li>[ ] Snapshot etcd récent et testé (ou sauvegarde du cluster de lab).</li>
+<li>[ ] Modification testée dans un lab ou avec <code>--dry-run=server</code>.</li>
+<li>[ ] Plan de retour arrière : fichiers restaurés, Pods système surveillés.</li>
+<li>[ ] Fenêtre de maintenance et impact sur <code>kube-system</code> évalués. <strong>Cluster</strong></li>
+</ul>
+<h3 id="annexe-b--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>B.1 Checklist avant de modifier un cluster</li>
+<li>B.2 Checklist de durcissement</li>
+<li>B.3 Modèle : Namespace et Pod durcis</li>
+<li>B.4 Modèle : RBAC minimal</li>
+<li>B.5 Modèle : NetworkPolicy deny par défaut et DNS</li>
+<li>B.6 Modèle : Politique d'audit</li>
+<li>B.7 Modèle : Kyverno : digest, registre, signature</li>
+<li>B.8 Modèle : Falco : règle personnalisée</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-b.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-c"><h2>Annexe C : Bibliographie et sources primaires</h2><h3 id="annexe-c--en-bref">En bref</h3>
+<ul>
+<li>CNCF : Certified Kubernetes Security Specialist (CKS) : https://www.cncf.io/training/certification/cks/</li>
+<li>Linux Foundation : CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/</li>
+<li>Curriculum officiel CNCF : https://github.com/cncf/curriculum</li>
+<li>FAQ et règles d'examen : vérifiez la page de l'examen et votre e-mail de convocation avant le jour J. - Vue d'ensemble Sécurité : https://kubernetes.io/docs/concepts/security/</li>
+<li>Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/</li>
+<li>Pod Security Admission : https://kubernetes.io/docs/concepts/security/pod-security-admission/</li>
+<li>RBAC : https://kubernetes.io/docs/reference/access-authn-authz/rbac/</li>
+<li>ServiceAccounts et gestion des tokens : https://kubernetes.io/docs/concepts/security/service-accounts/</li>
+<li>NetworkPolicy : https://kubernetes.io/docs/concepts/services-networking/network-policies/</li>
+<li>Secrets : https://kubernetes.io/docs/concepts/configuration/secret/</li>
+<li>Chiffrement au repos : https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/</li>
+<li>Journal d'audit : https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/</li>
+<li>Admission controllers et webhooks : https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/</li>
+<li>ValidatingAdmissionPolicy : https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/</li>
+<li>kubelet : https://kubernetes.io/docs/reference/node/kubelet/</li>
+<li>Sécuriser un cluster : https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/</li>
+</ul>
+<h3 id="annexe-c--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>Certification et curriculum</li>
+<li>Kubernetes : sécurité</li>
+<li>Durcissement système</li>
+<li>Chaîne d'approvisionnement logicielle</li>
+<li>Détection et runtime</li>
+<li>Outils de lab</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-c.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-d"><h2>Annexe D : Aide-mémoire des commandes</h2><h3 id="annexe-d--en-bref">En bref</h3>
+<p>Ce chapitre (Annexe D : Aide-mémoire des commandes) complète le cours : il précise le cadre, les règles ou les ressources utiles.</p>
+<h3 id="annexe-d--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>Contexte et diagnostic</li>
+<li>RBAC et ServiceAccounts</li>
+<li>Pod Security et admission</li>
+<li>Réseau et politiques</li>
+<li>Audit de l'apiserver</li>
+<li>Chiffrement secrets et etcd</li>
+<li>Hôte, noyau, runtime</li>
+<li>Supply chain</li>
+<li>Runtime et investigation</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-d.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="annexe-e"><h2>Annexe E : Corrigés des TP et de l&#x27;examen blanc</h2><h3 id="annexe-e--en-bref">En bref</h3>
+<p>Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification. - <strong>NetworkPolicy</strong> : créer <code>default-deny</code> (Ingress + Egress), puis une politique DNS autorisant UDP/TCP 53 vers les Pods <code>kube-dns</code> de <code>kube-system</code> (avec <code>namespaceSelector</code> sur <code>kubernetes.io/metadata.name: kube-system</code> et <code>podSelector</code> <code>k8s-app: kube-dns</code>). Autoriser l'Ingress vers le service applicatif depuis les clients voulus, port du conteneur. Preuve : <code>curl</code> depuis un Pod autorisé (succès), depuis un Pod non marqué ou un autre namespace (timeout), <code>getent hosts</code> (DNS OK).
+- <strong>TLS Ingress</strong> : générer une clé et un certificat auto-signé avec SAN <code>DNS:app.example.test</code> (<code>openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=app.example.test" -addext "subjectAltName=DNS:app.example.test"</code>), créer le Secret TLS dans le namespace de l'Ingress, référencer <code>secretName</code>, tester <code>curl -k --resolve app.example.test:443:&lt;ip&gt; https://app.example.test</code> et <code>openssl s_client -connect &lt;ip&gt;:443 -servername app.example.test</code> (SAN, dates). Cause fréquente d'échec : Secret dans un autre namespace, mauvais nom, TLS non activé, contrôleur Ingress absent.
+- <strong>Métadonnées</strong> : tester <code>curl -sS --max-time 2 http://169.254.169.254/latest/meta-data/</code> depuis un Pod ; appliquer une politique egress qui refuse cette IP (autoriser le DNS par ailleurs). Vérifier que le refus est logique et que le DNS/app fonctionne. En cloud, IMDSv2 + hop limit 1 est la défense côté instance ; la NetworkPolicy est une défense en profondeur.
+- <strong>kubelet</strong> : <code>readOnlyPort: 0</code> dans la configuration kubelet, redémarrage, puis <code>curl http://&lt;node&gt;:10255/pods</code> doit échouer. Pour le port 10250, l'accès anonyme doit être désactivé (<code>authentication.anonymous.enabled: false</code>) et l'autorisation en mode <code>Webhook</code>/<code>RBAC</code> ; vérifier <code>kubectl auth can-i --as=system:anonymous get nodes</code>.
+- <strong>Pod Security</strong> : label <code>pod-security.kubernetes.io/enforce=restricted</code> sur un namespace de lab ; un Pod privilégié est refusé avec un message <code>violates PodSecurity</code>, un Pod durci (runAsNonRoot, seccomp,capabilities drop, allowPrivilegeEscalation false) passe. <code>warn</code> et <code>audit</code> permettent d'observer avant d'imposer.
+- <strong>Assets</strong> : <code>kubectl api-resources</code> et <code>kubectl explain pod.spec.securityContext</code> donnent les champs exacts selon la version ; ne pas se fier à une ancienne syntaxe d'annotation AppArmor.</p>
+<h3 id="annexe-e--parcours-du-chapitre">Parcours du chapitre</h3>
+<ul>
+<li>E.1 Corrigé du TP 1 : Socle sécurisé</li>
+<li>E.2 Corrigé du TP 2 : Identités et API</li>
+<li>E.3 Corrigé du TP 3 : Durcir nœuds et Pods</li>
+<li>E.4 Corrigé du TP 4 : Isolation des charges</li>
+<li>E.5 Corrigé du TP 5 : Chaîne logistique</li>
+<li>E.6 Corrigé du TP 6 : Détecter et répondre</li>
+<li>E.7 Corrigé de l'examen blanc</li>
+</ul><p class="lesson-detail-link no-print"><a href="modules/annexe-e.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+<section class="lesson-block" id="parcours-revision"><h2>Parcours de révision : cks</h2><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="parcours-revision--1-le-problème">1. Le problème</h3>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="parcours-revision--2-lintuition">2. L'intuition</h3>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h3 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h3>
+<ol>
+<li>Cartographiez les chemins et les identités avant de cocher des ports : la surface utile est le produit de l'accès initial, de la latéralisation et de la persistance.</li>
+<li>Une NetworkPolicy n'existe que si le CNI l'applique ; partez d'un deny <code>Ingress</code> et <code>Egress</code>, rouvrez le DNS et les flux nécessaires, et bloquez la métadonnée cloud.</li>
+<li><code>401</code> est une authentification refusée, <code>403</code> une autorisation refusée, un message de validation est une admission refusée : corrigez la bonne couche.</li>
+<li>RBAC est additif : supprimez ou ajustez tous les chemins qui accordent un droit, et méfiez-vous de <code>create pods</code>, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code>.</li>
+<li>Désactivez l'automount inutile, donnez un ServiceAccount dédié par charge et des jetons projetés courts ; ne laissez jamais <code>system:masters</code> ou <code>admin.conf</code> circuler.</li>
+<li>Un namespace sans label PSA reste en <code>privileged</code> ; appliquez <code>restricted</code> après une phase <code>audit</code> et <code>warn</code>, en corrigeant les <code>securityContext</code> plutôt que le namespace entier.</li>
+<li>Un Secret est encodé en base64, pas chiffré : chiffrez etcd avec une clé protégée, restreignez <code>get secrets</code>, montez des volumes à permissions réduites et faites tourner les valeurs.</li>
+<li>Une image minimale non root se construit en multi-étapes et s'identifie par digest ; vérifiez la signature par identité et émetteur, pas avec une expression régulière qui accepte tout le monde.</li>
+<li>L'audit API voit les actions via l'apiserver, Falco voit les comportements dans les conteneurs : corrélez les deux, synchronisez les horloges et testez vos règles.</li>
+<li>En incident, préservez d'abord les preuves, isolez sans supprimer, révoquez les identités et reconstruisez depuis une source saine ; un Pod recréé sans rotation ni correction de la cause sera compromis à nouveau.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h3>
+<p>Ce condensé se travaille en deux à quatre heures, idéalement en quatre séances courtes avec un cluster de laboratoire sous la main. Voici une progression réaliste.</p>
+<table>
+<thead>
+<tr>
+<th>Séance</th>
+<th>Durée</th>
+<th>Contenu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>45 min</td>
+<td>Chapitres 1 et 2</td>
+<td>Un namespace en deny réseau, un kubelet sans port 10255, un Role minimal testé avec <code>auth can-i</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>45 min</td>
+<td>Chapitre 3</td>
+<td>Un Pod conforme à <code>restricted</code> avec <code>CapEff</code> vide, rootfs en lecture seule et seccomp actif</td>
+</tr>
+<tr>
+<td>3</td>
+<td>45 min</td>
+<td>Chapitres 4 et 5</td>
+<td>Une politique d'admission qui refuse une image non signée, un Secret chiffré au repos</td>
+</tr>
+<tr>
+<td>4</td>
+<td>30 à 60 min</td>
+<td>Chapitre 6</td>
+<td>Une action API retrouvée dans l'audit, un shell détecté par Falco, une preuve mise en quarantaine</td>
+</tr>
+</tbody>
+</table>
+<p>Méthode de révision active : pour chaque chapitre, relisez d'abord le bloc « À retenir », puis fermez le document et expliquez à voix haute les trois idées clés et leurs pièges. Ouvrez ensuite le cours complet uniquement pour les sections dont vous avez trébuché. Pour chaque contrôle, préparez un cas autorisé et un cas refusé : c'est le format attendu à l'examen pratique, où il faut agir vite et prouver que le résultat est correct. Terminez chaque séance par une question de diagnostic : « si ce Pod est compromis, que peut-il lire, joindre et exécuter ? ». Vos réponses indiquent les contrôles à renforcer en priorité : RBAC et jetons, réseau, secrets, rootfs et noyau, chaîne logistique, détection.</p>
+<p>Le jour de l'examen, gardez une routine : lire la consigne en entier, noter le namespace et le contexte courant, vérifier <code>kubectl config current-context</code>, sauvegarder avant de modifier un manifeste statique, tester après chaque changement, et ne jamais supprimer les preuves d'un incident. Les commandes de l'annexe D du cours complet et les corrigés de l'annexe E servent de filet de sécurité ; les liens « Approfondir » de chaque chapitre mènent directement aux sections correspondantes.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="parcours-revision--5-lapplication">5. L'application</h3>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h3 id="parcours-revision--6-la-vérification">6. La vérification</h3>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Cartographiez les chemins et les identités avant de cocher des ports : la surface utile es</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une NetworkPolicy n'existe que si le CNI l'applique ; partez d'un deny <code>Ingress</code> et `Egres</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong><code>401</code> est une authentification refusée, <code>403</code> une autorisation refusée, un message de vali</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>RBAC est additif : supprimez ou ajustez tous les chemins qui accordent un droit, et méfiez</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Désactivez l'automount inutile, donnez un ServiceAccount dédié par charge et des jetons pr</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un namespace sans label PSA reste en <code>privileged</code> ; appliquez <code>restricted</code> après une phase</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un Secret est encodé en base64, pas chiffré : chiffrez etcd avec une clé protégée, restrei</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une image minimale non root se construit en multi-étapes et s'identifie par digest ; vérif</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>L'audit API voit les actions via l'apiserver, Falco voit les comportements dans les conten</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : **En incident, préservez d'abord les preuves, isolez sans supprimer, révoquez les identités **.</li>
+</ul></section><p class="lesson-detail-link no-print"><a href="modules/parcours-revision.html">Ouvrir le chapitre et son niveau Approfondir</a></p></section>
+  </main>
+
+  <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

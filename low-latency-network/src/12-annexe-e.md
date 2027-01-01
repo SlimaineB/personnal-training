@@ -1,5 +1,29 @@
 # Annexe E : Corrigés des TP, ateliers et examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Sortie attendue : Le p99 est plus utile qu'une moyenne car il décrit la queue.
+- Une moyenne de 810 µs peut cacher 1 % de messages à 1 200 µs.
+- Un p999 et un compteur de dépassements complètent l'analyse
+- Avec 12 échantillons, le p999 n'a pas de sens statistique.
+- Un budget doit être versionné et accompagné de la méthode de percentile, de la fenêtre et du point de mesure.
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Budget et percentiles
+- E.2 TP 2 : Audit RSS, IRQ
+- E.3 TP 3 : BDP et buffers
+- E.4 TP 4 : Capacité poll-mode
+- E.5 TP 5 : Offsets et dérive
+- E.6 TP 6 : Capacité et latence de queue
+- E.7 Ateliers
+- E.8 Corrigé de l'examen
+- E.9 Corrigés des questions de synthèse
+- E.10 Cas supplémentaires : éléments de corrigé
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## E.1 TP 1 : Budget et percentiles
 
 Sortie attendue :
@@ -290,3 +314,4 @@ Le verdict doit être confirmé par une revue humaine.
 **Cas C : Perte du grandmaster PTP.** L'offset reste stable puis dérive ; le grandmaster de secours n'est pas verrouillé. Éléments : détecter la perte, passer en holdover, alerter, surveiller l'offset et la dérive, vérifier le second grandmaster et la convergence, suspendre les décisions sensibles si le seuil métier est dépassé, documenter la fenêtre de données non fiables. Correction : tester la bascule de grandmaster, configurer deux sources et un holdover borné, surveiller l'état de verrouillage, former l'astreinte au comportement attendu. Ne jamais « corriger » une dérive en modifiant l'heure sans procédure.
 
 **Cas D : Micro-rafales et saturation d'un switch.** Les compteurs NIC et applicatifs sont propres mais des gaps multicast apparaissent lors des annonces. Éléments : rechercher des drops de queue sur le switch, des micro-rafales (débit moyen faible mais pics à l'échelle de la microseconde), un buffer partagé insuffisant, une priorisation absente ou du trafic non prioritaire qui consomme le buffer. Vérifier les compteurs de queues, la configuration ECN/PFC, le dimensionnement des buffers et le fanout multicast. Correction : QoS/priorisation, séparation des classes, adaptation du buffer et de la charge, surveillance des pics à granularité fine, test d'injection de rafale. Éviter de conclure « pas de drop NIC donc pas de perte » : un switch peut perdre avant l'hôte.
+<!-- DETAIL:FIN -->

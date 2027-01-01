@@ -1,5 +1,104 @@
 # Module 3 : Modules, environnements et state avancé
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Passer d'un projet unique à une plateforme demande trois choses : des modules réutilisables, des environnements réellement isolés et un état protégé. Ce module traite ces trois sujets ensemble, car ils se renforcent : un bon module réduit la duplication, une bonne séparation limite le blast radius, et un état bien protégé rend la réutilisation sûre.
+
+## 2. L'intuition
+
+> **À retenir** : Un module réutilisable a une interface étroite, ne configure pas les fournisseurs et possède des tests. Un répertoire par environnement critique, avec compte, backend, rôle et approbation distincts, vaut mieux qu'un workspace partagé. L'état doit être chiffré, versionné, verrouillé, cloisonné et accessible au moindre privilège. Les migrations passent par `moved` ou `import`, et toute version est épinglée.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Modules, environnements et state avancé](assets/parcours/03-modules-environnements.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Concevoir des modules réutilisables**
+- **3.2 Environnements : répertoires, workspaces ou stacks**
+- **3.3 État avancé : backend distant, verrouillage et chiffrement**
+- **3.4 Versions, migration d'adresses et tests de modules**
+
+## 4. Le mécanisme réel
+
+### 3.1 Concevoir des modules réutilisables
+
+Un **module** est un paquet de configuration HCL réutilisable, avec une interface : des variables d'entrée, des sorties et des versions de fournisseurs requises. Un module de racine est le répertoire depuis lequel on exécute l'outil ; un module enfant est appelé par `module "nom" { source = ... }`. L'interface doit être étroite : quelques variables nécessaires, des valeurs par défaut sûres, des validations, des sorties utiles. Exposer toutes les variables internes transforme le module en boîte à surprises et rend les évolutions impossibles sans casser les appelants.
+
+Un bon module respecte plusieurs règles de composition. Il a une responsabilité claire : réseau, identité, stockage ou application, jamais « tout-en-un ». Il déclare les fournisseurs dont il a besoin dans `required_providers` avec des contraintes de version, mais ne contient pas de bloc `provider` : c'est le module de racine qui choisit la région, le compte ou l'alias. Il ne stocke pas de secrets en clair et ne renvoie pas de mot de passe en sortie non sensible. Il documente ses variables et garantit qu'une option `create = false` ne crée réellement rien. Enfin, il est versionné par un tag ou un commit immuable, avec un changelog : ajouter une variable avec une valeur par défaut compatible est un changement mineur, renommer ou supprimer une variable est un changement majeur.
+
+L'analogie de la fonction bien typée est utile. Une fonction de bibliothèque ne devrait pas dépendre d'une variable globale cachée ni écrire dans un fichier par effet de bord imprévu. Un module doit pouvoir être appelé deux fois dans le même projet, avec deux jeux de paramètres, sans collision de noms ni conflit de fournisseur. C'est pourquoi on évite les noms codés en dur et les providers configurés à l'intérieur. Les sorties doivent exposer ce dont l'appelant a besoin, pas toute la structure interne.
+
+La testabilité fait partie de la conception. Un module sans test est un module dont la régression sera découverte en production. Les tests déclaratifs (`*.tftest.hcl` avec `tofu test` ou `terraform test`) permettent de fournir des entrées, d'exécuter un plan ou un apply et de vérifier des assertions : nom généré, nombre de ressources, contenu d'une sortie, comportement d'une validation. On couvre au moins un cas nominal et un cas d'erreur. Pour un module `release_bundle`, par exemple, on vérifie que `env = "prod"` produit le préfixe attendu, que `replicas = 11` est refusé et que `create = false` ne produit aucune ressource. Les fixtures de test ne doivent contenir aucun secret réel ; les données sont anonymisées.
+
+Les sources de modules méritent aussi une politique. Un module local n'accepte pas de numéro de version : sa version est celle du dépôt. Un module de registre accepte une contrainte comme `~> 2.3`. Un module Git doit être épinglé par un tag immuable (`?ref=v2.3.1`) ou un commit, jamais par `ref=main` en production, car le contenu peut changer sans modification chez l'appelant. Un module communautaire doit être relu puis épinglé : il peut contenir des ressources inattendues ou transmettre des données à un fournisseur. Pour un fonds, préférez des modules internes revus, avec un propriétaire identifié et une revue par les équipes sécurité pour les modules réseau, identité et stockage.
+
+### 3.2 Environnements : répertoires, workspaces ou stacks
+
+Le choix du motif d'environnement détermine l'isolation, la lisibilité et le risque d'erreur. Les **répertoires par environnement** utilisent un module de racine par dossier (`envs/dev`, `envs/prod`), chacun avec son backend et sa clé d'état, tout en partageant les modules. L'isolation de l'état est forte, le risque de cibler le mauvais environnement est faible car le chemin est visible, et la duplication reste limitée à quelques fichiers de racine. C'est le choix recommandé pour séparer développement, pré-production et production d'un fonds.
+
+Les **workspaces** sont des instances nommées d'un même module de racine, avec un état séparé mais le même code et le même backend physique. Ils sont pratiques pour des copies éphémères, des prévisualisations de branche ou des tenants identiques. Ils ne constituent pas une frontière de sécurité : tous les états vivent dans le même stockage et sont accessibles avec le même rôle si les identités ne sont pas séparées. La variable `terraform.workspace` introduit un comportement caché : le même code se comporte différemment selon le workspace courant, ce qui complique la revue et les tests. Un `workspace select` oublié peut faire planifier la production dans le mauvais contexte.
+
+Les **stacks ou dépôts séparés** offrent une isolation maximale, avec des backends, des cycles de vie et parfois des équipes distinctes. Le coût est une coordination plus lourde et une duplication de gouvernance. Ce modèle convient à de très grandes organisations ou à des domaines réglementés séparés. Quelle que soit l'option, le principe reste le même : la frontière de sécurité doit être visible dans le dépôt, le backend, les identités et le pipeline, pas seulement dans un préfixe de nom de ressource.
+
+Un tableau de décision résume les compromis : répertoires pour une isolation forte avec peu de duplication ; workspaces pour des environnements jetables sans exigence de cloisonnement ; stacks pour une autonomie à grande échelle. Pour un fonds, la production de trading doit avoir son propre compte ou projet cloud, son propre état, son propre rôle d'application et sa propre approbation. La promotion se fait par version de module et par artefact, jamais par copie manuelle de fichiers entre dossiers. Les fichiers de racine restent minces : ils déclarent les modules, les paramètres, les sorties et le backend, rien de plus.
+
+### 3.3 État avancé : backend distant, verrouillage et chiffrement
+
+L'état est un actif critique et doit satisfaire cinq propriétés. Il doit être **chiffré au repos** : chiffrement côté stockage (SSE-KMS par exemple) et, si la menace inclut la lecture du bucket ou du fichier, chiffrement côté client avec OpenTofu. Il doit être **versionné** : versionnement d'objet avec rétention ou sauvegardes régulières, et restauration testée. Il doit être **verrouillé** : un seul écrivain à la fois. Il doit être **cloisonné** : une clé d'état par environnement et par domaine de blast radius. Enfin, il doit être **accessible au moindre privilège** : lecture seule pour les jobs de plan et de dérive, écriture uniquement pour le job d'application, journalisation des accès.
+
+Un backend distant typique combine un bucket, une clé, une région, le chiffrement et un mécanisme de verrouillage. Sur S3, on utilise historiquement une table DynamoDB pour le verrou, et les versions récentes de Terraform peuvent utiliser un verrou natif basé sur un objet (`use_lockfile`). OpenTofu propose ses propres évolutions : vérifiez la version avant de supprimer un composant. Les bonnes pratiques du bucket sont classiques mais indispensables : bloquer l'accès public, activer le versionnement, journaliser les accès (journal de bucket ou événements de données), restreindre la politique aux rôles de plan et d'application, isoler la clé KMS par environnement, activer la suppression MFA si disponible et alerter sur toute lecture inhabituelle. Un job de dérive en lecture seule ne reçoit que les droits de lecture, sans écriture.
+
+Le chiffrement client d'OpenTofu ajoute une serrure sur le coffre. Le principe est de dériver une clé (par exemple avec PBKDF2 et une phrase secrète, ou via un KMS ou un coffre), de chiffrer l'état et le plan avec AES-GCM, et d'imposer le chiffrement (`enforced = true`) pour refuser d'écrire en clair si la configuration manque. La phrase ou la clé doit venir d'un coffre ou d'une variable d'environnement, jamais d'un `.tfvars` commité. Après application, on vérifie qu'une valeur connue n'apparaît plus en clair dans le fichier. Deux précautions : perdre la clé ou la phrase rend l'état irrécupérable, donc il faut documenter et tester la procédure de récupération ; et le chiffrement client ne protège pas contre une personne qui exécute l'outil avec la clé ni contre le rejeu d'un ancien état. La rotation de clé, la rétention des versions et la séparation des identités restent nécessaires.
+
+Pour migrer un état existant non chiffré vers OpenTofu, on sauvegarde d'abord l'état et on teste la restauration. On configure ensuite une méthode transitoire non chiffrée en repli (`fallback`), on applique pour réécrire l'état dans le nouveau format, puis on retire le repli et on passe en mode imposé. Un exemple chiffré : un état de 4 Mo contient 18 attributs sensibles répartis sur 40 ressources. Une lecture non autorisée du bucket exposerait ces 18 valeurs ; avec SSE-KMS et chiffrement client, un lecteur du bucket sans clé ne voit que du chiffré, et chaque lecture autorisée reste journalisée. La protection n'est complète que si les rôles, la clé et les journaux sont eux-mêmes bien configurés.
+
+### 3.4 Versions, migration d'adresses et tests de modules
+
+Épingler les versions est une mesure de reproductibilité autant qu'une mesure de sécurité. Les fournisseurs sont contraints par des plages compatibles (`~> 5.0` accepte les versions 5.x mais pas 6.0), le fichier `.terraform.lock.hcl` est commité et les empreintes des plateformes utilisées sont vérifiées. Un changement de version de fournisseur est une modification de code : il passe par une pull request dédiée, avec lecture du changelog et plan d'essai. Pour les modules, on utilise des tags immuables ou des commits. Les images et actions de CI sont épinglées par empreinte ou par SHA, pas par un tag mobile.
+
+Les migrations d'adresses sont une source classique d'accidents. Renommer un bloc ou déplacer un module change son adresse dans l'état. Pour l'éviter, on déclare la correspondance dans le même changement que le renommage, avec un bloc `moved` qui indique l'ancienne et la nouvelle adresse. Le plan doit alors montrer zéro destruction et zéro création pour cette ressource. Un `moved` mal ciblé laisse l'ancienne ressource dans l'état et crée un doublon. Pour rattacher une ressource déjà existante, on utilise un bloc `import` ou la commande `import` avec l'adresse cible et l'identifiant réel ; après import, on relit le plan, car des attributs non représentables dans le code peuvent proposer des modifications.
+
+Les tests de modules offrent un filet de sécurité avant la promotion. Un test déclaratif peut exécuter un plan avec deux jeux de variables et vérifier des sorties, ou simuler une création locale avec les fournisseurs `local` et `random`. On teste les invariants : nom préfixé par l'environnement, nombre de fichiers générés, validation qui rejette une région interdite, sortie absente quand `create = false`. On teste aussi les cas négatifs : un test qui ne vérifie que le chemin heureux ne prouve pas qu'une validation fonctionne. Les tests doivent rester rapides et sans accès réseau ni secret réel ; les tests d'intégration cloud, s'ils existent, tournent dans un compte de test dédié avec des ressources jetables.
+
+Le TP 2 rassemble ces briques : un module réutilisable, deux environnements `dev` et `prod` avec des états séparés, un état chiffré avec OpenTofu, des tests de module et une preuve de migration d'adresse. Le livrable attendu n'est pas seulement un code qui fonctionne, mais une démonstration que le plan ne détruit rien d'inattendu, que l'état ne contient plus de secret en clair et que les tests échouent quand on introduit une régression volontaire.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir des modules réutilisables, composables et testables, sans piéger les appelants.
+- Choisir entre environnements par répertoires, workspaces ou stacks, et justifier la frontière de blast radius.
+- Configurer un état distant ou local chiffré, avec versionnement, contrôle d'accès et verrouillage.
+- Épingler providers et modules, migrer des adresses avec `moved`/`import` et écrire des tests `tofu test`/`terraform test`.
+- Réaliser le TP 2 : module réutilisable, environnements dev/prod, état chiffré, tests et preuve de migration.
+
+**Mise en pratique guidée**
+
+- **3.4 TP 2 : Modules, environnements, état chiffré et tests** — construire un module `release_bundle`, deux environnements `dev` et `prod` avec états séparés, chiffrer l'état OpenTofu en local (ou configurer un backend distant verrouillé en variante), tester le module et démontrer une migration `moved`.
+  - Étapes : Étape 1 : Créer l'arborescence et le module · Étape 2 : Créer les environnements et chiffrer l'état · Étape 3 : Migration `moved` et lecture du plan · Étape 4 : Versions et preuve
+
+## 6. La vérification
+
+1. Pourquoi un module enfant ne doit-il pas contenir de bloc `provider` ? Comment gérer deux régions pour un même module ?
+2. Un collègue propose un workspace par environnement pour séparer dev et prod. Quels risques identifiez-vous et quelle alternative recommandez-vous ?
+3. Quelles sont les différences entre chiffrement du backend (SSE-KMS) et chiffrement client OpenTofu ? Que se passe-t-il si la clé est perdue ?
+4. Que fait exactement un bloc `moved` et pourquoi faut-il le conserver après le premier apply ?
+5. Pourquoi commiter `.terraform.lock.hcl` et à quoi sert `providers lock -platform=...` ?
+
+<details><summary>Réponses</summary>
+
+1. Parce que la configuration d'un provider dans un module enfant impose un choix à l'appelant, complique la composition et peut créer des conflits ou des ressources dans le mauvais compte/région. Le root module déclare les providers, y compris des alias (`provider "aws" { alias = "eu" ... }`), et les passe au module via le mécanisme de providers hérité ou des variables/alias appropriés. Le module se contente de déclarer ses `required_providers`.
+2. Les workspaces partagent le même code, le même backend physique et souvent les mêmes droits IAM ; un `workspace select` oublié peut cibler la production. Les variables `terraform.workspace` rendent le comportement dépendant d'un état caché, difficile à relire. Pour dev/prod, préférez des répertoires (ou dépôts) séparés avec backends, comptes, rôles et approbations distincts. Les workspaces restent utiles pour des copies éphémères ou des tenants identiques.
+3. SSE-KMS chiffre le fichier dans le stockage (bucket) et protège contre la fuite du support, mais un lecteur autorisé du bucket qui a aussi accès à la clé KMS peut lire l'état ; le chiffrement client OpenTofu chiffre avant écriture, donc même le stockage voit des données chiffrées et la clé est nécessaire côté client. En cas de perte de la clé/passphrase, l'état chiffré côté client est irrécupérable ; pour SSE-KMS, la perte de la clé KMS rend aussi les objets illisibles sauf sauvegarde de clé ou récupération prévue. Dans les deux cas, sauvegardez clés et états et testez la restauration.
+4. `moved` indique la correspondance entre une ancienne adresse d'état et une nouvelle adresse sans créer ni détruire de ressource. Il faut le conserver tant que tous les états concernés (environnements, workspaces, branches de travail) n'ont pas été migrés ; sinon, un état plus ancien verrait l'ancienne adresse disparaître du code et proposerait une destruction ou une recréation.
+5. Le lock file fige les versions et checksums des providers pour que le même code télécharge les mêmes binaires sur tous les postes et en CI, et détecte une substitution ou une dérive de provider. `providers lock -platform=...` ajoute les hashes pour les plateformes cibles (par exemple Linux CI et macOS des développeurs) afin que le lock soit valable sur toutes les machines sans recalculer ni télécharger des providers inattendus.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir des modules réutilisables, composables et testables, sans piéger les appelants.
@@ -558,3 +657,4 @@ rm -rf envs/dev/.terraform envs/dev/terraform.tfstate* envs/dev/tfplan \
 5. Le lock file fige les versions et checksums des providers pour que le même code télécharge les mêmes binaires sur tous les postes et en CI, et détecte une substitution ou une dérive de provider. `providers lock -platform=...` ajoute les hashes pour les plateformes cibles (par exemple Linux CI et macOS des développeurs) afin que le lock soit valable sur toutes les machines sans recalculer ni télécharger des providers inattendus.
 
 </details>
+<!-- DETAIL:FIN -->

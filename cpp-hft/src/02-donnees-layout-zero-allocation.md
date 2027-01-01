@@ -1,5 +1,115 @@
 # Module 2 : Types, layout et zéro allocation
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+En HFT, le coût d'un accès mémoire dépasse souvent celui de l'instruction elle-même : quelques cycles pour L1, des dizaines pour L2, des centaines pour la DRAM, des milliers pour un défaut de page ou un appel à l'allocateur. Le **layout** : la disposition des octets d'un objet : et la politique d'allocation décident donc directement de la latence et de son déterminisme. Le **zéro allocation** ne veut pas dire « ne jamais allouer » : il signifie qu'aucune allocation dynamique non bornée n'a lieu pendant le traitement d'un événement critique. On réserve au démarrage, puis on recycle.
+
+## 2. L'intuition
+
+> **À retenir** : le layout est une décision de performance et un contrat binaire. Types de largeur fixe, unités explicites, champs triés par alignement, `static_assert` sur taille et offsets, AoS ou SoA selon la boucle chaude, arènes pré-allouées et vues non propriétaires : tout se vérifie à la compilation et se mesure à l'exécution.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : Types, layout et zéro allocation](assets/parcours/02-donnees-layout-zero-allocation.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Types de largeur fixe, endianness et contrats binaires**
+- **Padding, alignement et ordre des champs**
+- **AoS, SoA et séparation chaud/froid**
+- **Arènes, pools, vues et objets en place**
+
+## 4. Le mécanisme réel
+
+### Types de largeur fixe, endianness et contrats binaires
+
+Pour tout ce qui touche au réseau, au stockage binaire ou aux horodatages, les types `int`, `long` et `unsigned` sont inadaptés car leur taille dépend de la plateforme. On utilise `<cstdint>` : `std::uint8_t`, `std::uint16_t`, `std::uint32_t`, `std::uint64_t`, `std::int64_t`. On nomme et documente les unités : centimes, nanosecondes, quantités entières, identifiants d'instrument. Un type `Price` qui encapsule un `int64_t` en centimes évite de mélanger un prix en euros et un prix en ticks. Un type `trivially copyable` peut être copié octet par octet et relu après `memcpy` ; `std::is_trivially_copyable_v<T>` le vérifie à la compilation.
+
+L'**endianness** est l'ordre des octets d'un entier en mémoire. Sur x86-64, les entiers sont **little-endian** (octet de poids faible en premier) ; la plupart des protocoles réseau sont **big-endian** (poids fort en premier). Un fichier ou un datagramme définit un **format filaire** (*wire format*) documenté : largeurs, offsets, ordre des octets, valeurs autorisées. On ne lit jamais un entier réseau par un cast direct du buffer vers une structure : on découpe octet par octet, on décale explicitement et on compose. Pour quatre octets `{0x00, 0x01, 0xE2, 0x40}`, la lecture big-endian donne `0x0001E240`, soit `123456`. Chaque octet est d'abord promu en `uint32_t` pour que les décalages se fassent dans la bonne largeur, puis combinés avec `|`.
+
+Le contrat binaire se fige avec `static_assert` : taille totale, offsets des champs, présence du type dans la catégorie trivially copyable. Si l'ABI ou le compilateur change, le build échoue immédiatement au lieu de corrompre silencieusement un protocole. `offsetof(Type, membre)` donne le décalage en octets ; combiné à `sizeof`, il documente le layout exact. Pour réinterpréter un motif de bits de même taille (par exemple un `uint32_t` vers un `float` IEEE-754), `std::bit_cast` (C++20) est préférable à `memcpy` ou `reinterpret_cast` : il produit une valeur, exige des types triviaux de même taille et ne crée pas de pointeur aliasant.
+
+```text
+MarketUpdate : sequence 8 o (offset 0), instrument 4 o (8), quantity 4 o (12),
+               price 8 o (16), timestamp 8 o (24) -> 32 octets, sans padding
+```
+
+Attention à l'**aliasing strict** : lire un objet par un pointeur d'un type incompatible est un comportement indéfini. Le cast d'un `char*` réseau vers une `struct` n'est sûr que si l'alignement est garanti et si le type est trivialement copiable au sens de la règle d'aliasing, dans la pratique, on passe par `memcpy` ou par une lecture champ par champ. Le module 10 applique cette discipline au parseur.
+
+### Padding, alignement et ordre des champs
+
+Chaque type a un **alignement** : l'adresse d'un objet doit être un multiple de cette valeur, généralement égale à sa taille pour les entiers (8 pour `uint64_t`, 4 pour `uint32_t`, 1 pour `uint8_t`, souvent 4 pour un `enum`). Le compilateur insère du **padding** (des octets inutilisés) entre les champs et après le dernier, pour que chaque champ et chaque élément d'un tableau de structures respectent sa contrainte. La taille totale est un multiple de l'alignement maximal de la structure.
+
+L'ordre des champs change donc la taille. Un enregistrement `{uint8_t side; uint64_t id; uint8_t venue; uint32_t qty;}` occupe 24 octets : 7 octets de padding après `side`, 3 après `venue`, puis 4 octets de queue pour atteindre un multiple de 8. Le même contenu trié du plus aligné au moins aligné `{uint64_t id; uint32_t qty; uint8_t side; uint8_t venue;}` tient en 16 octets. Sur un million d'objets, l'écart est de 8 Mo et se traduit par moins de lignes de cache traversées, moins de bande passante mémoire et des parcours plus rapides. On vérifie toujours avec `sizeof`, `offsetof` et `static_assert` plutôt qu'en comptant de tête.
+
+`alignas(64)` force l'alignement d'une structure sur une ligne de cache entière et arrondit sa taille à 64 octets. C'est utile pour un compteur par cœur ou un objet partagé entre threads (chapitre 7), mais coûteux si on l'applique à chaque élément d'un tableau chaud : un tableau de 10 000 éléments de 8 octets alignés sur 64 consomme 640 Ko au lieu de 80 Ko. L'alignement est un outil ciblé, pas un défaut global. De même, `#pragma pack` ou `__attribute__((packed))` réduisent le padding mais créent des accès non alignés, plus lents sur certaines architectures et interdits par certaines instructions SIMD ; à n'envisager que pour un format filaire documenté, pas pour des structures chaudes en mémoire.
+
+### AoS, SoA et séparation chaud/froid
+
+En **AoS** (*Array of Structures*), chaque élément contient tous ses champs côte à côte : variante naturelle quand on traite un objet complet (un message, un ordre). En **SoA** (*Structure of Arrays*), chaque champ a son propre tableau : quand une boucle ne lit qu'un sous-ensemble de champs, elle ne charge que les tableaux utiles et peut être vectorisée. Un exemple chiffré : pour quatre ticks `{ts, price, qty}`, l'AoS occupe 4 × 24 = 96 octets (chaque tick a 4 octets de padding final), tandis que la SoA occupe 4×(8+8+4) = 80 octets, et un calcul sur les seuls prix ne parcourt que 32 octets contigus au lieu de 96. En revanche, mettre à jour un tick complet en SoA touche trois flux mémoire distincts : le choix dépend du motif d'accès dominant, et se mesure.
+
+La **séparation chaud/froid** est le prolongement logique : les champs lus à chaque message (prix, quantité, côté, identifiant, séquence) restent proches et compacts ; les champs rarement utilisés (commentaire, identifiant de session, timestamp de debug, métadonnées d'audit) partent dans une structure annexe ou un tableau séparé. Un carnet de niveaux garde `{prix, quantité, nombre d'ordres}` en tableau contigu, tandis que les informations par ordre vivent dans une table à part. On évite ainsi de charger des lignes de cache inutiles et de gaspiller de la bande passante.
+
+| Critère | AoS | SoA |
+|---|---|---|
+| Traiter un objet complet | bon | nécessite plusieurs flux |
+| Lire un seul champ sur N éléments | charge des octets inutiles | bon, contigu, vectorisable |
+| Mise à jour d'un enregistrement | locale | plusieurs tableaux à écrire |
+| Taille pour petits champs | padding possible | pas de padding entre champs |
+
+Un piège fréquent est d'appliquer SoA à des structures que l'on traite toujours en entier, ou AoS à des colonnes que l'on agrège séparément. La règle : identifier la boucle la plus chaude, lister les champs qu'elle lit réellement, et disposer les données pour cette boucle. Le reste du code s'adapte.
+
+### Arènes, pools, vues et objets en place
+
+Une **arène** est un grand bloc réservé une fois ; chaque allocation incrémente un pointeur après arrondi à l'alignement requis, et la libération se fait en bloc par `reset()`. Un **pool** gère des blocs de taille fixe avec une liste libre, adapte aux objets de même taille. Le `placement new` construit un objet dans une zone déjà allouée ; le **destructeur** doit être appelé explicitement si le type n'est pas trivialement destructible. Un calcul d'alignement classique : `(position + align - 1) & ~(align - 1)` arrondit au multiple supérieur, valable parce que `align` est une puissance de deux. On vérifie `offset + sizeof(T) > capacité` avant d'écrire, et on retourne une erreur ou `nullptr` plutôt que de lancer une exception dans le hot path.
+
+```text
+Arène de 1 024 octets, 10 objets Order de 16 octets : utilisés = 160 octets
+reset() -> position = 0, réutilisation immédiate sans free()
+```
+
+Une arène réelle ajoute une capacité bornée, un alignement systématique (au moins 64 octets pour les buffers chauds), un suivi d'occupation et une alerte de seuil, et une règle claire sur les types stockés : soit triviaux, soit destruction explicite avant réutilisation. Un pool intrusif stocke la liste libre dans les blocs libres eux-mêmes, ce qui évite même l'allocation du tableau de pointeurs. Dans tous les cas, l'arène n'est pas thread-safe par défaut : chaque thread possède la sienne, ou une synchronisation explicite est ajoutée.
+
+Un **pool intrusif** illustre bien le gain : au lieu de maintenir un `std::vector<void*>` de blocs libres (qui alloue lui-même), on réutilise les premiers octets de chaque bloc libre pour stocker le pointeur suivant. La liste libre tient dans la mémoire réservée et ne coûte aucune allocation. Pour une arène, le suivi de l'occupation (`position / capacité`) et un seuil d'alerte à 80 % évitent une saturation silencieuse en pleine session ; un compteur de gaspillage (octets consommés par le padding d'alignement) aide à choisir entre arène et pool. Enfin, un `reset()` n'est valide que si tous les objets construits dans l'arène sont soit triviaux, soit détruits explicitement : mélanger les deux dans une même arène est une source classique de fuite de ressources non triviales.
+
+Pour observer sans copier, `std::array` stocke ses éléments dans l'objet (aucune allocation), `std::span` est une vue pointeur + taille sur une zone contiguë, `std::string_view` une vue sur des caractères. Ces vues ne possèdent rien et ne prolongent pas la durée de vie du buffer : une vue retournée hors de la portée de son tableau ou d'un `vector` réalloué devient pendante. `std::span` est idéal pour les API de décodage : il porte la taille avec le pointeur, se sous-découpe avec `subspan` et empêche d'oublier une borne. Enfin, l'arène ne dispense pas de pré-toucher les pages ni de surveiller les défauts de page : réserver 64 Mo ne coûte rien tant qu'on n'y écrit pas, et le premier message paiera sinon la facture.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Choisir des types de largeur fixe et un layout mémoire explicite pour les messages et structures chaudes.
+- Comprendre padding, alignement, `offsetof`, `static_assert`, endianness et représentations binaires.
+- Concevoir des structures compactes (AoS/SoA, hot/cold) qui tiennent dans les caches.
+- Remplacer les allocations dynamiques du hot path par des arènes, pools et buffers pré-alloués.
+- Maîtriser `std::array`, `std::span`, `std::bit_cast`, `placement new` et les règles de durée de vie.
+
+**Mise en pratique guidée**
+
+- **2.6 TP 2 : Structures compactes et arène d'ordres** — concevoir un modèle d'ordre compact et une arène capable de stocker un million d'ordres sans allocation pendant le traitement.
+
+## 6. La vérification
+
+1. Pourquoi `reinterpret_cast` d'un buffer réseau vers une `struct` peut-il être un comportement indéfini ?
+2. Quels sont les avantages et inconvénients d'un tableau SoA pour un carnet d'ordres ?
+3. Pourquoi une arène n'a-t-elle pas besoin de libérer chaque objet ?
+4. Quand un `std::span` devient-il dangereux ?
+5. Pourquoi `static_assert` est-il préférable à un commentaire pour un layout binaire ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Alignement insuffisant, aliasing strict, accès à des champs non initialisés ou représentation invalide (booléen, pointeur) : le comportement n'est pas garanti. Lisez avec `memcpy` ou découpez les octets.
+2. SoA améliore la localité et la vectorisation des traitements par champ, mais complique les accès par objet complet et le code générique. AoS est plus simple pour un événement traité en bloc.
+3. Les objets alloués dans l'arène ont une durée de vie liée à la phase ; on détruit ou réinitialise en bloc. C'est valable pour des types triviaux ou avec destruction explicite.
+4. Quand le buffer sous-jacent est détruit, réalloué ou réutilisé avant la fin de vie de la vue ; `span` ne possède pas la mémoire.
+5. Une assertion de compilation échoue immédiatement si le layout change, tandis qu'un commentaire peut devenir faux sans alerte.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Choisir des types de largeur fixe et un layout mémoire explicite pour les messages et structures chaudes.
@@ -327,3 +437,4 @@ int main() {
 3. Les objets alloués dans l'arène ont une durée de vie liée à la phase ; on détruit ou réinitialise en bloc. C'est valable pour des types triviaux ou avec destruction explicite.
 4. Quand le buffer sous-jacent est détruit, réalloué ou réutilisé avant la fin de vie de la vue ; `span` ne possède pas la mémoire.
 5. Une assertion de compilation échoue immédiatement si le layout change, tandis qu'un commentaire peut devenir faux sans alerte.
+<!-- DETAIL:FIN -->

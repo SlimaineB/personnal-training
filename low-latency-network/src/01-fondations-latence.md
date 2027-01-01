@@ -1,5 +1,114 @@
 # Module 1 : Fondations et budget de latence
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+Mesurer la latence, c'est mesurer **combien de temps un message met**, pas seulement **combien de temps votre code met à le traiter**. Imaginez une livraison : préparer un colis prend cinq minutes, mais si deux cents colis attendent devant l'ouvrier, le client attend des heures. En réseau, les paquets attendent dans des files : ring de la carte, pile du noyau, buffer du socket, file de votre application.
+
+- **Latence** = temps total ; **débit** = combien par seconde ; **jitter** = irrégularité.
+- **Service vs attente** : optimiser le code ne sert à rien si 2 ms sont passées dans une file.
+- **p99** : le temps en dessous duquel se situent 99 % des messages. C'est lui qui décide, pas la moyenne.
+- **Charge ouverte** : on continue à envoyer à cadence fixe même quand le système ralentit, sinon on masque les pires latences (*coordinated omission*).
+
+![Charge ouverte et charge fermée : en boucle ouverte, les envois continuent pendant un gel et la latence mesurée reste honnête](assets/07-charge-ouverte-fermee.svg)
+
+## 3. La construction mentale
+
+![Budget de latence de bout en bout](assets/diagrams/budget-latence.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 Ce que mesurent vraiment latence, débit et jitter**
+- **1.2 Décomposer le chemin et poser un budget**
+- **1.3 Files d'attente, loi de Little et intuition des percentiles**
+- **1.4 Mesurer sans se tromper : échantillon, charge ouverte et omission coordonnée**
+- **1.5 Horloges, pièges statistiques et protocole minimal**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:latence-percentiles -->
+
+### 1.1 Ce que mesurent vraiment latence, débit et jitter
+
+La **latence** est le temps écoulé entre un événement et son effet observable : un tick de marché quitte la bourse et devient une décision dans votre application, ou un ordre part de votre machine et reçoit son acquittement. Le **débit** est le nombre d'événements ou d'octets traités par seconde, exprimé en messages par seconde, en paquets par seconde (*pps*) ou en gigabits par seconde (Gbit/s). Ces deux grandeurs sont indépendantes : un système peut tenir un débit énorme tout en offrant une latence catastrophique, ou afficher une latence moyenne flatteuse tout en perdant des opportunités à cause de ses pics.
+
+Le **jitter** est la variation rapide de la latence autour de sa tendance. Un flux à 100 µs de moyenne mais qui oscille entre 80 µs et 800 µs d'un paquet à l'autre est beaucoup plus difficile à exploiter qu'un flux stable à 150 µs. La **tail latency**, ou latence de queue, désigne la latence des percentiles élevés : p99, p999, voire p9999. Un **percentile** est une valeur de seuil : le p99 est le délai en dessous duquel 99 % des observations se situent. Un système à 100 µs de moyenne et 10 ms au p99 n'est pas « un système à 100 µs » pour un trader : une fois sur cent, son ordre part avec 10 ms de retard, ce qui suffit à perdre l'opportunité ou à déclencher un comportement anormal.
+
+Il faut aussi distinguer le **temps de service**, c'est-à-dire le temps de traitement effectif d'un message, du **temps d'attente**, c'est-à-dire le temps passé dans une file avant d'être traité. La latence totale est la somme des temps de service **plus** les temps d'attente traversés à chaque étage. C'est cette somme de files qui fabrique le p99. Une application qui optimise son code de 20 µs alors qu'un message attend 2 ms dans un buffer de socket a travaillé sur le mauvais poste. Cette distinction est le fil rouge de tout le cours : avant de modifier un composant, demandez-vous s'il s'agit de service ou d'attente.
+
+Enfin, toute mesure doit être définie précisément : quel horodatage, quelle horloge, quel point de capture, quel échantillon, quelle fenêtre d'observation. Un p99 calculé sur 100 messages n'a pas la même valeur statistique qu'un p99 calculé sur 10 millions. Nous reviendrons sur ce point dans la section 1.4, car c'est la source numéro un de conclusions fausses.
+
+### 1.2 Décomposer le chemin et poser un budget
+
+Un événement de marché traverse une chaîne de domaines : le support physique et les switches, la carte réseau, le bus PCIe, le noyau ou un chemin de contournement, puis l'application (décodage, carnet d'ordres, décision, contrôle des risques, sérialisation, émission). Chaque domaine a un coût nominal et une variance. Poser un **budget de latence** consiste à attribuer à chaque étage une enveloppe chiffrée, un propriétaire, un instrument de mesure et une marge, puis à vérifier que la somme reste sous l'objectif global.
+
+Prenons un exemple chiffré pour un flux d'ordres. Supposons un budget de bout en bout de 500 µs entre la réception du tick et l'envoi de l'ordre. On peut le répartir ainsi : 60 µs de propagation et de traversée des switches, 80 µs pour la réception NIC et la traversée PCIe jusqu'à la mémoire, 90 µs pour la pile réseau et la remontée vers l'application, 200 µs pour la logique applicative et le contrôle des risques, 40 µs pour la sérialisation et l'émission vers la NIC, et 30 µs de marge pour les rafales. Cette répartition n'est pas universelle : elle se mesure sur votre plateforme et se versionne comme un contrat d'ingénierie.
+
+L'intérêt du budget est d'arbitrer et de localiser un dépassement. Si le p99 passe de 450 µs à 1,2 ms, on peut interroger chaque étage avec sa propre métrique et voir lequel a consommé la marge. Sans budget, on optimise au hasard et on déplace souvent le goulot : un réglage qui accélère la réception peut saturer l'émission et dégrader le p99 global. Une comparaison entre deux installations sans budget commun ne veut rien dire ; c'est comme comparer deux voitures sur des circuits différents.
+
+Un budget doit également être exprimé en distribution, pas seulement en moyenne. On écrit par exemple « p50 sous 150 µs, p99 sous 500 µs, p999 sous 1 ms », avec la charge, la fenêtre et la topologie associées. L'objectif est de rendre le dépassement détectable et attribuable. Le budget sert à décider où investir (un cœur isolé, une NIC plus rapide, un algorithme plus simple) et non à produire un chiffre marketing.
+
+### 1.3 Files d'attente, loi de Little et intuition des percentiles
+
+La **loi de Little** relie trois grandeurs observables : le nombre moyen d'éléments dans un système (`L`), le débit moyen (`λ`) et le temps moyen passé dans le système (`W`). Elle s'écrit `L = λ × W` et reste vraie pour tout système stable, sans hypothèse sur la forme des distributions. C'est un outil de contrôle de cohérence remarquable. Si une file de réception contient 4 Mo et que le débit est de 1,25 Go/s (10 Gbit/s), le temps moyen de vidange est de `4 Mo / 1,25 Go/s ≈ 3,2 ms`. Si l'application prétend traiter en 300 µs, il y a contradiction : soit le débit réel est plus faible, soit la file n'est pas vidée au rythme annoncé, soit la mesure ne couvre pas le même périmètre. La loi de Little ne prouve pas la cause, mais elle signale rapidement une incohérence.
+
+La **théorie des files** explique pourquoi la latence explose quand l'utilisation approche 100 %. Notons `ρ` (rho) l'utilisation moyenne d'un serveur, égale au débit divisé par la capacité de service. Dans le modèle le plus simple, M/M/1 (arrivées de Poisson, temps de service exponentiel, un seul serveur, file infinie), l'attente moyenne en file vaut `Wq = ρ / (1 − ρ) × (1/μ)`, où `1/μ` est le temps de service moyen. Avec un service de 10 µs, une utilisation de 50 % donne 10 µs d'attente, mais 90 % donne déjà 90 µs, 95 % donne 190 µs et 99 % donne 990 µs. Chaque point d'utilisation gagné au-delà de 90 % coûte beaucoup plus cher que le précédent.
+
+Le modèle M/D/1, où le temps de service est constant, divise environ l'attente par deux : 45 µs à 90 % au lieu de 90 µs. C'est une leçon d'ingénierie : réduire la **variance** du temps de service (préallocation, traitement sans allocation dynamique, lots de taille bornée) rapporte souvent plus qu'augmenter le débit nominal. Le modèle général M/G/1 montre que l'attente dépend du second moment du service : un composant à 10 µs de moyenne mais avec des pics à 100 µs coûte bien plus cher qu'un composant régulier à 12 µs.
+
+En pratique, les files sont en cascade : ring de la carte réseau, file du noyau, socket, file applicative. Le p99 final reflète le premier étage saturé. C'est pourquoi mesurer la profondeur de chaque file et son débit est souvent plus instructif qu'un profil CPU. Une file qui contient 200 messages à 50 000 messages par seconde implique 4 ms d'attente, même si le traitement ne prend que 5 µs.
+
+### 1.4 Mesurer sans se tromper : échantillon, charge ouverte et omission coordonnée
+
+La précision d'un percentile dépend du nombre d'échantillons. Avec 1 000 observations, le p99 repose sur une dizaine de points et bouge fortement d'une fenêtre à l'autre. Pour un p999, il faut viser au moins `n ≥ 1000 / (1 − q)` observations dans la queue, soit de l'ordre d'un million d'échantillons pour une garantie sérieuse ; quelques dizaines de milliers donnent déjà un ordre de grandeur. Un p99 calculé minute par minute sur 6 000 messages est bruité ; un p99 horaire lisse un incident de 30 secondes. Le bon réflexe est de conserver les deux résolutions et de toujours afficher l'effectif à côté du percentile.
+
+Le piège majeur est le **coordinated omission**, ou omission coordonnée. Un générateur en boucle **fermée** envoie une requête, attend la réponse, puis envoie la suivante. Si le système se fige pendant 100 ms, aucune requête n'est planifiée durant ce gel : les requêtes qui **auraient dû** partir ne sont jamais comptées, et la queue est sous-estimée de plusieurs ordres de grandeur. Exemple classique : une requête par milliseconde pendant une seconde, 900 réponses en 1 ms, puis un gel de 100 ms suivi de 100 requêtes en 1 ms. La mesure naïve annonce un p99 et un p999 de 1 ms. La mesure corrigée, qui part de la date d'émission prévue, montre des requêtes étagées jusqu'à environ 100 ms, avec un p99 autour de 10 ms et un p999 proche de 90 à 100 ms.
+
+Le remède est la **charge ouverte** : le générateur planifie les envois à des instants fixes, `t_i = t_0 + i / λ`, indépendamment des réponses. Si le service ralentit, les requêtes continuent d'arriver et la file grandit, ce qui révèle la vraie dégradation. Il faut aussi vérifier que le générateur tient lui-même la cadence : mesurez son CPU, sa dérive d'émission et ses propres files. Un générateur qui s'effondre produit des chiffres aussi faux qu'un générateur en boucle fermée. Documentez toujours si un percentile est corrigé ou brut, et ne comparez jamais un chiffre corrigé avec un chiffre brut.
+
+### 1.5 Horloges, pièges statistiques et protocole minimal
+
+Quatre domaines de temps cohabitent sur une machine : le **TSC** (Time Stamp Counter, compteur de cycles du processeur, dont il faut vérifier la constance et la synchronisation entre sockets), `CLOCK_MONOTONIC` (horloge monotone, adaptée aux durées locales), `CLOCK_REALTIME` (horloge murale, qui peut sauter lors d'un ajustement d'heure) et la **PHC** (PTP Hardware Clock, horloge matérielle de la carte réseau, détaillée au chapitre 5). Comparer deux temps issus de domaines différents sans conversion produit des latences négatives ou des distributions absurdes. Entre deux machines, l'erreur résiduelle de synchronisation fait partie du résultat : ±2 µs d'incertitude sur une mesure de 10 µs représente 20 % d'erreur, et sur 500 ns la mesure n'a plus de sens.
+
+Les pièges statistiques classiques sont nombreux. **Moyenner des percentiles** n'a aucun sens : le p99 moyen de dix machines n'est pas le p99 global ; seuls des histogrammes fusionnables (HDRHistogram, DDSketch, t-digest, buckets identiques) permettent de recomposer une distribution. **Comparer des fenêtres différentes** ou des charges différentes conduit à des conclusions inverses. **Oublier le warm-up** (montée en charge initiale où le JIT, les caches et les connexions se stabilisent) fausse le début de la mesure. **Confondre corrélation et causalité** sur une courbe de latence peut faire attribuer un gain à un réglage alors que la charge a simplement changé.
+
+Un protocole de mesure minimal tient en sept points : définir exactement la latence mesurée (service, ingestion, aller-retour) et ses bornes ; nommer chaque point de capture (timestamp NIC, entrée noyau, entrée et sortie applicative, réponse de la bourse) ; documenter la charge (débit, profil de rafale, tailles de messages, mélange, pertes, durée des paliers) ; documenter les horloges (source, offset, dérive, holdover) ; fixer boucle ouverte, fréquence, durée, warm-up et répétitions ; archiver versions du noyau, du pilote, du firmware, du CPU, du Turbo, de la NUMA, des IRQ, du switch et du MTU ; publier percentiles, histogramme, dépassements, distribution par cœur, par queue et par flux, et incertitude.
+
+Un même débit moyen injecté selon trois profils (régulier, poissonnien, rafales d'une milliseconde) peut révéler des p99 très différents. Caractérisez donc la charge, pas seulement sa moyenne. Enfin, gardez en tête qu'un percentile ne s'additionne pas : on additionne des temps par étage sur un même message, pas des p99 entre étages.
+
+> **À retenir** : La latence est une distribution et un budget de bout en bout. Séparez temps de service et temps d'attente, surveillez la profondeur des files, mesurez en charge ouverte avec des timestamps prévus pour corriger l'omission coordonnée, et documentez horloges, effectifs et versions avant de comparer quoi que ce soit.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décomposer la latence d'un message en étapes mesurables et distinguer latence, débit, jitter et tail latency.
+- Comprendre l'effet des files d'attente, de la charge et des chemins chauds sur le p99/p999.
+- Construire un budget de latence par composant et savoir quelle mesure instrumenter.
+- Réaliser le TP 1 : calculer des percentiles et vérifier un budget de bout en bout.
+
+**Mise en pratique guidée**
+
+- **1.3 TP 1 : Budget et percentiles** — calculer p50/p95/p99, comparer au budget et produire un verdict.
+  - Étapes : 1.3.1 Lecture critique du TP : petits échantillons et queue cachée
+
+## 6. La vérification
+
+1. Quelle différence entre latence, débit et jitter ?
+2. Pourquoi la latence augmente-t-elle fortement quand l'utilisation approche 100 % ?
+3. Que dit la loi de Little sur une file d'attente ?
+4. Pourquoi une moyenne de percentiles n'est-elle pas un percentile ?
+5. Quels éléments doivent accompagner un budget de latence pour être utile ?
+
+> **À retenir**
+> La latence est une **distribution** dominée par les files et les chemins chauds. Décomposez-la par composant, mesurez les queues et les percentiles, et utilisez un budget versionné pour arbitrer les optimisations.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décomposer la latence d'un message en étapes mesurables et distinguer latence, débit, jitter et tail latency.
@@ -304,3 +413,4 @@ En incident réel : si un trader signale « les ordres partent tard », commence
 
 > **À retenir**
 > La latence est une **distribution** dominée par les files et les chemins chauds. Décomposez-la par composant, mesurez les queues et les percentiles, et utilisez un budget versionné pour arbitrer les optimisations.
+<!-- DETAIL:FIN -->

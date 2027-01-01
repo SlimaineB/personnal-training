@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : Logs, traces et profiling | Monitoring &amp; SRE</title>
-<meta name="description" content="Module 5 : Logs, traces et profiling (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 1 à 3, HTTP, JSON · TP associé : TP 5.">
+<meta name="description" content="Module 5 : Logs, traces et profiling (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : Logs, traces et profiling | Monitoring &amp; SRE">
-<meta property="og:description" content="Module 5 : Logs, traces et profiling (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 1 à 3, HTTP, JSON · TP associé : TP 5.">
+<meta property="og:description" content="Module 5 : Logs, traces et profiling (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : Logs, traces et profiling | Monitoring &amp; SRE">
-<meta name="twitter:description" content="Module 5 : Logs, traces et profiling (Monitoring &amp; SRE) : Durée : 4 h · Prérequis : modules 1 à 3, HTTP, JSON · TP associé : TP 5.">
+<meta name="twitter:description" content="Module 5 : Logs, traces et profiling (Monitoring &amp; SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Logs, traces et profiling", "description": "Module 5 : Logs, traces et profiling (Monitoring & SRE) : Durée : 4 h · Prérequis : modules 1 à 3, HTTP, JSON · TP associé : TP 5.", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Logs, traces et profiling", "description": "Module 5 : Logs, traces et profiling (Monitoring & SRE) : Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Monitoring & SRE", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : Logs, traces et profiling", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Monitoring &amp; SRE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,189 +46,236 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations SRE et monitoring</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-la-fiabilite-se-definit-du-point-de-vue-de-lutilisateur">1.1 La fiabilité se définit du point de vue de l&#x27;utilisateur</a></li>
-<li><a href="module-01.html#12-sli-slo-sla-ecrire-des-objectifs-utiles">1.2 SLI, SLO, SLA : écrire des objectifs utiles</a></li>
-<li><a href="module-01.html#13-budget-derreur-et-politique-derreur">1.3 Budget d&#x27;erreur et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#14-choisir-les-signaux-golden-signals-use-et-red">1.4 Choisir les signaux : golden signals, USE et RED</a></li>
-<li><a href="module-01.html#15-tp-1-definir-sli-slo-et-politique-derreur">1.5 TP 1 : Définir SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Métriques et PromQL</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-de-metriques-et-bonnes-pratiques-dexposition">2.1 Types de métriques et bonnes pratiques d&#x27;exposition</a></li>
-<li><a href="module-02.html#22-promql-selectionner-agreger-correler">2.2 PromQL : sélectionner, agréger, corréler</a></li>
-<li><a href="module-02.html#23-recording-rules-alerting-rules-et-tests">2.3 Recording rules, alerting rules et tests</a></li>
-<li><a href="module-02.html#24-tp-2-requetes-promql-et-quantiles-dhistogramme">2.4 TP 2 : Requêtes PromQL et quantiles d&#x27;histogramme</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Architecture de collecte et stockage</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-collecte-pull-push-exporters-et-opentelemetry">3.1 Collecte : pull, push, exporters et OpenTelemetry</a></li>
-<li><a href="module-03.html#32-stockage-haute-disponibilite-et-longue-duree">3.2 Stockage, haute disponibilité et longue durée</a></li>
-<li><a href="module-03.html#33-tuning-capacite-et-fiabilite-du-pipeline">3.3 Tuning, capacité et fiabilité du pipeline</a></li>
-<li><a href="module-03.html#34-tp-3-dimensionner-un-pipeline-et-ecrire-un-collecteur">3.4 TP 3 : Dimensionner un pipeline et écrire un collecteur</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Panorama des outils du marché</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-les-grandes-familles-doutils">4.1 Les grandes familles d&#x27;outils</a></li>
-<li><a href="module-04.html#42-construire-une-grille-de-selection">4.2 Construire une grille de sélection</a></li>
-<li><a href="module-04.html#43-cout-licences-verrouillage-et-migration">4.3 Coût, licences, verrouillage et migration</a></li>
-<li><a href="module-04.html#44-tp-4-matrice-de-choix-et-tco">4.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : Logs, traces et profiling</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</a></li>
-<li><a href="#52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</a></li>
-<li><a href="#53-profiling-continu-et-evenements">5.3 Profiling continu et événements</a></li>
-<li><a href="#54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</a></li>
-<li><a href="#55-quiz">5.5 Quiz</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Dashboards, alerting et astreinte</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</a></li>
-<li><a href="module-06.html#62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</a></li>
-<li><a href="module-06.html#63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</a></li>
-<li><a href="module-06.html#64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 : Règles d&#x27;alerte et simulation d&#x27;astreinte</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Synthétique, RUM et SLO de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</a></li>
-<li><a href="module-07.html#72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</a></li>
-<li><a href="module-07.html#73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</a></li>
-<li><a href="module-07.html#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier : Parcours utilisateur et SLO de bout en bout</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Tuning et performance de la plateforme</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-diagnostiquer-avant-de-tuner">8.1 Diagnostiquer avant de tuner</a></li>
-<li><a href="module-08.html#82-reduire-la-cardinalite-et-le-volume">8.2 Réduire la cardinalité et le volume</a></li>
-<li><a href="module-08.html#83-tuner-prometheus-le-stockage-et-les-collecteurs">8.3 Tuner Prometheus, le stockage et les collecteurs</a></li>
-<li><a href="module-08.html#84-optimiser-les-requetes-et-les-dashboards">8.4 Optimiser les requêtes et les dashboards</a></li>
-<li><a href="module-08.html#85-atelier-auditer-la-cardinalite-et-reduire-le-cout">8.5 Atelier : Auditer la cardinalité et réduire le coût</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-securiser-le-pipeline">9.1 Sécuriser le pipeline</a></li>
-<li><a href="module-09.html#92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</a></li>
-<li><a href="module-09.html#93-finops-de-lobservabilite">9.3 FinOps de l&#x27;observabilité</a></li>
-<li><a href="module-09.html#94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier : Sécuriser un pipeline et maîtriser les coûts</a></li>
-<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Opérations SRE et maturité</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</a></li>
-<li><a href="module-10.html#102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</a></li>
-<li><a href="module-10.html#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
-<li><a href="module-10.html#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier : Retour d&#x27;incident et plan de maturité</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Monitoring &amp; SRE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-4-exercices-20-points-chacun">Partie 2 : Exercices (4 exercices, 20 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-fiabilite-et-sre">A.1 Fiabilité et SRE</a></li>
-<li><a href="annexe-a.html#a2-metriques-et-promql">A.2 Métriques et PromQL</a></li>
-<li><a href="annexe-a.html#a3-logs-traces-et-profils">A.3 Logs, traces et profils</a></li>
-<li><a href="annexe-a.html#a4-outils-exploitation-et-cout">A.4 Outils, exploitation et coût</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-fiche-de-slo">B.1 Fiche de SLO</a></li>
-<li><a href="annexe-b.html#b2-revue-dun-dashboard">B.2 Revue d&#x27;un dashboard</a></li>
-<li><a href="annexe-b.html#b3-revue-dune-alerte">B.3 Revue d&#x27;une alerte</a></li>
-<li><a href="annexe-b.html#b4-modele-de-runbook">B.4 Modèle de runbook</a></li>
-<li><a href="annexe-b.html#b5-modele-de-postmortem">B.5 Modèle de postmortem</a></li>
-<li><a href="annexe-b.html#b6-passation-dastreinte">B.6 Passation d&#x27;astreinte</a></li>
-<li><a href="annexe-b.html#b7-checklist-securite-dun-pipeline-dobservabilite">B.7 Checklist sécurité d&#x27;un pipeline d&#x27;observabilité</a></li>
-<li><a href="annexe-b.html#b8-checklist-finops-de-lobservabilite">B.8 Checklist FinOps de l&#x27;observabilité</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-sre-et-fiabilite">C.1 SRE et fiabilité</a></li>
-<li><a href="annexe-c.html#c2-metriques-prometheus-et-opentelemetry">C.2 Métriques, Prometheus et OpenTelemetry</a></li>
-<li><a href="annexe-c.html#c3-logs-traces-profils-et-visualisation">C.3 Logs, traces, profils et visualisation</a></li>
-<li><a href="annexe-c.html#c4-outils-du-marche">C.4 Outils du marché</a></li>
-<li><a href="annexe-c.html#c5-securite-conformite-et-cout">C.5 Sécurité, conformité et coût</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, PromQL et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-promql-essentiel">D.1 PromQL essentiel</a></li>
-<li><a href="annexe-d.html#d2-relabeling-et-filtrage">D.2 Relabeling et filtrage</a></li>
-<li><a href="annexe-d.html#d3-configuration-prometheus-minimale">D.3 Configuration Prometheus minimale</a></li>
-<li><a href="annexe-d.html#d4-alertmanager">D.4 Alertmanager</a></li>
-<li><a href="annexe-d.html#d5-opentelemetry-collector">D.5 OpenTelemetry Collector</a></li>
-<li><a href="annexe-d.html#d6-outils-en-ligne-de-commande">D.6 Outils en ligne de commande</a></li>
-<li><a href="annexe-d.html#d7-formules-utiles">D.7 Formules utiles</a></li>
-<li><a href="annexe-d.html#d8-sources-de-metriques-internes-a-surveiller">D.8 Sources de métriques internes à surveiller</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 : SLI, SLO et politique d&#x27;erreur</a></li>
-<li><a href="annexe-e.html#e2-tp-2-promql-et-histogramme">E.2 TP 2 : PromQL et histogramme</a></li>
-<li><a href="annexe-e.html#e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 : Dimensionnement et collecteur</a></li>
-<li><a href="annexe-e.html#e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 : Matrice de choix et TCO</a></li>
-<li><a href="annexe-e.html#e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 : Trace et corrélation de logs</a></li>
-<li><a href="annexe-e.html#e6-tp-6-alertes-et-astreinte">E.6 TP 6 : Alertes et astreinte</a></li>
-<li><a href="annexe-e.html#e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 : SLO de parcours « ajout au panier »</a></li>
-<li><a href="annexe-e.html#e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 : Audit de cardinalité</a></li>
-<li><a href="annexe-e.html#e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 : Sécurité, gouvernance et coût</a></li>
-<li><a href="annexe-e.html#e10-atelier-10-incident-et-maturite">E.10 Atelier 10 : Incident et maturité</a></li>
-<li><a href="annexe-e.html#e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l&#x27;examen : Partie 1 (QCM)</a></li>
-<li><a href="annexe-e.html#e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l&#x27;examen : Partie 2</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : monitoring-sre</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Logs, traces et profiling</span></p>
-<h1 id="module-5-logs-traces-et-profiling">Module 5 : Logs, traces et profiling</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</a></li>
-<li><a href="#52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</a></li>
-<li><a href="#53-profiling-continu-et-evenements">5.3 Profiling continu et événements</a></li>
-<li><a href="#54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</a></li>
-<li><a href="#55-quiz">5.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Logs, traces et profiling</span></p>
+    <h1>Module 5 : Logs, traces et profiling</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Les logs structurés portent le contexte, les traces relient les opérations, les profils montrent où le code consomme son temps et les événements expliquent les changements. La valeur naît de leurs liens (<code>trace_id</code>, <code>span_id</code>, exemplars) et d'une discipline de rétention : assez de détail pour diagnostiquer, pas tout conserver pour toujours.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/05-logs-traces-profiling.svg" alt="Carte du chapitre : Module 5 : Logs, traces et profiling" loading="lazy"><figcaption>Carte du chapitre : Module 5 : Logs, traces et profiling</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>5.1 Logs structurés : fidélité, coût et rétention</strong></li>
+<li><strong>5.2 Traces, spans et propagation du contexte</strong></li>
+<li><strong>5.3 Profilage continu, événements et corrélation</strong></li>
+<li><strong>5.4 Méthode d'enquête et pièges de la corrélation</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-05--51-logs-structurés--fidélité-coût-et-rétention">5.1 Logs structurés : fidélité, coût et rétention</h3>
+<p>Les métriques sont agrégées et peu coûteuses, mais elles ne disent ni pourquoi une requête est lente ni quelle instance a échoué. Les <strong>logs</strong> racontent des événements discrets avec un contexte riche ; leur volume et leur indexation coûtent cher. Un <strong>log structuré</strong> encode chaque événement en champs stables (par exemple en JSON) : horodatage UTC, niveau normalisé (<code>info</code>, <code>warn</code>, <code>error</code>), service, version, identifiant de trace, identifiant de span, message, champs métier. Cette structure permet la recherche, l'agrégation et la corrélation. Un log multi-lignes non structuré oblige à des expressions coûteuses au moment de la requête et complique l'analyse pendant un incident.</p>
+<p>Le dimensionnement se calcule à partir du débit et de la taille moyenne. Un service à 500 requêtes par seconde qui écrit une ligne de 400 octets par requête produit 200 Ko par seconde, soit environ 17,3 Go par jour avant compression. Avec un facteur de compression de 4 sur du texte structuré et redondant, cela fait environ 4,3 Go par jour, soit 60 Go sur quatorze jours. Diviser la verbosité par deux ou échantillonner les logs de debug réduit la facture proportionnellement. Attention au coût caché du parsing et de l'indexation : un champ extrait dynamiquement à chaque requête consomme du processeur à chaque recherche ; un index trop large ralentit l'ingestion et multiplie l'espace disque.</p>
+<p>Le modèle de données des systèmes de logs (Loki, Elasticsearch, etc.) influence la cardinalité. Dans Loki, un <strong>flux</strong> est un ensemble de lignes partageant les mêmes labels ; un label à forte cardinalité comme <code>trace_id</code>, <code>user_id</code> ou une URL complète crée un flux par valeur et fait exploser l'index. Les identifiants doivent vivre dans le <strong>corps</strong> du log ou dans des métadonnées structurées, pas dans les labels de flux. La <strong>rétention</strong> et le cycle de vie (ILM pour Elasticsearch) distinguent le stockage chaud, tiède et froid ; les logs opérationnels peuvent être conservés quatorze à trente jours, tandis que les logs d'audit exigent une durée conforme, une intégrité et un accès restreint. Séparez ces deux familles dès la conception : un journal d'audit noyé dans les logs applicatifs ne prouve rien.</p>
+<p>La <strong>redaction</strong> des données sensibles se fait à la source. Un filtre par expression régulière sur le message brut donne un faux sentiment de sécurité : il rate le JSON <code>"password": "..."</code>, les valeurs encodées en URL ou en base64, les en-têtes <code>Authorization</code>, les cookies, les jetons en paramètre de requête et les requêtes SQL complètes. La bonne approche est structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs autorisés, masquez ou hachez les identifiants, tronquez les chaînes longues et appliquez la redaction dans le SDK, le collecteur et le backend. Testez avec de faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les tableaux de bord.</p>
+<p>Les <strong>événements</strong> (déploiements, changements de configuration, expirations de certificat, bascules de trafic) complètent les logs. Horodatés dans le même référentiel temporel que les métriques et les traces, ils transforment une courbe en chronologie d'incident. Les logs d'audit (qui a fait quoi, quand, sur quelle ressource) servent à la sécurité et à la conformité : ils ont leur propre pipeline, leur rétention et leurs contrôles d'accès.</p>
+<h3 id="module-05--52-traces-spans-et-propagation-du-contexte">5.2 Traces, spans et propagation du contexte</h3>
+<p>Une <strong>trace</strong> est un arbre de <strong>spans</strong>. Chaque span décrit une opération : nom, service, début, durée, statut, attributs (méthode HTTP, code de statut, requête bases de données expurgée) et événements. Un span enfant représente un appel ou un traitement déclenché par le parent ; le <strong>span racine</strong> couvre la requête entière. Le <strong>contexte de trace</strong> se propage via les en-têtes W3C <code>traceparent</code> et <code>tracestate</code>, qui transportent le <code>trace_id</code>, le <code>span_id</code> et le parent. L'instrumentation automatique d'OpenTelemetry couvre de nombreux frameworks HTTP, gRPC, SQL et clients de files, mais elle doit être complétée par des attributs métier et une propagation correcte à travers les proxys, les files et les frontières asynchrones.</p>
+<p>Le <strong>chemin critique</strong> est la chaîne de spans qui détermine la durée totale. Un service peut passer 20 millisecondes dans son code et 1 800 millisecondes à attendre un appel aval : la trace le montre immédiatement. Considérez une trace <code>T-7842</code> d'une commande : le frontend dure 1 900 ms, l'authentification 120 ms, l'API commandes 1 720 ms, l'autorisation de paiement 1 600 ms avec deux tentatives de 300 ms et 900 ms, et l'insertion en base 60 ms. Le span racine peut afficher un statut OK alors qu'un enfant est en erreur : lisez toujours le statut des enfants le long du chemin critique. Repérez les appels séquentiels qui pourraient être parallélisés, les boucles N+1, les retries et les attentes de verrou. La durée propre d'un span se calcule en retranchant le temps des enfants exécutés dans sa fenêtre, sans compter deux fois des enfants qui se chevauchent.</p>
+<p>L'<strong>échantillonnage</strong> réduit le volume. L'échantillonnage en <strong>tête</strong> décide au début de la trace, par exemple 1 à 10 %, et peut rater des erreurs rares. L'échantillonnage en <strong>queue</strong> attend d'avoir vu la trace complète pour décider : il permet de conserver toutes les erreurs et toutes les requêtes lentes, au prix d'un tampon et d'une architecture qui voit tous les spans d'une même trace. La combinaison recommandée est un taux de base faible en tête, puis une politique en queue qui garde les erreurs, les durées élevées et un échantillon de requêtes normales. La décision doit être cohérente par trace, pas par span, sinon les arbres reconstitués sont incomplets. Les métriques restent la source de vérité des taux et des SLO ; les traces servent au diagnostic.</p>
+<p>Le volume se chiffre. Vingt spans de 500 octets pèsent 10 Ko par trace, soit 10 Go par jour pour un million de requêtes à 100 %, et 500 Mo à 5 %. L'échantillonnage en queue exige de conserver la trace pendant la fenêtre de décision : à 5 000 traces par seconde pendant trente secondes, cela représente environ 1,5 Go de tampon par passerelle, avant le surcoût du runtime. Prévoyez la mémoire et une architecture de routage par <code>trace_id</code> si vous répartissez la charge sur plusieurs réplicas. Synchronisez les horloges par NTP : des spans avec des horodatages incohérents produisent un chemin critique faux.</p>
+<p>L'<strong>exemplar</strong> relie un bucket d'histogramme à une trace échantillonnée : quand un p95 dépasse le seuil, on ouvre directement une trace représentative. Le <code>trace_id</code> dans les logs permet de passer d'un span à ses lignes et inversement. Ces liens doivent être testés en recette : un identifiant présent mais tronqué, reformaté ou non indexé ne permet pas la jointure. Documentez où trouver quoi et vérifiez la corrélation de bout en bout, pas seulement l'instrumentation isolée de chaque service.</p>
+<h3 id="module-05--53-profilage-continu-événements-et-corrélation">5.3 Profilage continu, événements et corrélation</h3>
+<p>Le <strong>profilage continu</strong> échantillonne périodiquement la pile d'appels d'un processus pour produire des <strong>flame graphs</strong> et des profils agrégés : temps CPU, temps réel, allocations mémoire, contention de verrous, entrées-sorties. Il répond à la question « où le code passe-t-il son temps ? » que les métriques et les traces ne résolvent pas complètement. Un profileur statistique prélève la pile à intervalle régulier, par exemple 99 Hz ; chaque échantillon attribue le temps aux fonctions présentes dans la pile, ce qui donne une estimation proportionnelle avec un surcoût typiquement de 1 à 2 % selon la fréquence et l'agent.</p>
+<p>Un flame graph se lit de bas en haut. La largeur d'une barre représente la proportion du temps ou des allocations, pas une durée absolue ; l'axe horizontal est fusionné et généralement trié par ordre alphabétique, pas chronologique. Une barre large en bas indique une fonction fréquemment exécutée ; une pile profonde indique une chaîne d'appels. Comparez les profils avant et après un déploiement : un profil différentiel met en évidence les fonctions qui gagnent ou perdent des échantillons. Sans symboles (binaire strippé, code généré à la volée, JIT), le profil reste difficile à exploiter : conservez les symboles ou l'accès aux sources. Les profils doivent aussi être corrélés aux traces et aux métriques pour relier une régression CPU à un déploiement ou à une route précise.</p>
+<p>La <strong>corrélation</strong> est le cœur de l'observabilité. Un log structuré contient un <code>trace_id</code> ; un span contient des attributs et des événements d'erreur ; une métrique d'histogramme porte un exemplar ; un profil est lié à un span par le contexte. Les <strong>événements</strong> de déploiement et de changement donnent la dimension temporelle. Sans ces liens, chaque signal reste une énigme séparée et l'enquête prend des heures. La corrélation se prépare avant l'incident : choisir les identifiants, propager le contexte dans les appels, normaliser les noms de services et les niveaux de log, documenter les sources et tester les jointures.</p>
+<p>L'enquête type part du symptôme, descend dans la trace, ouvre les logs du span en cause puis le profil si nécessaire. Par exemple, un p99 qui passe de 300 ms à 2 secondes : l'exemplar ouvre une trace où <code>payments/authorize</code> dure 1 600 ms, les logs montrent un timeout vers un service tiers, et le profil révèle la saturation d'un pool de connexions. Chaque étape réduit l'hypothèse ; l'objectif est de rendre cette chaîne possible avec un volume maîtrisé.</p>
+<blockquote class="piege">
+<p><strong>Piège : tracer tout ou échantillonner les erreurs.</strong> Tracer 100 % des requêtes coûte cher et sature le stockage ; échantillonner uniquement en tête élimine justement les traces des erreurs rares. Combinez un taux de base faible avec un échantillonnage en queue pour les erreurs et les lenteurs. Vérifiez aussi que le <code>trace_id</code> des logs retrouve bien la trace correspondante.</p>
+</blockquote>
+<h3 id="module-05--54-méthode-denquête-et-pièges-de-la-corrélation">5.4 Méthode d'enquête et pièges de la corrélation</h3>
+<p>La méthode d'enquête se résume en quatre questions. Que dit le symptôme utilisateur (latence, erreur, parcours cassé) ? Quelle trace illustre une requête représentative ? Quels logs du span en cause expliquent l'échec ? Quel profil ou quelle ressource montre la cause interne ? Les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent. Cette division du travail évite de chercher dans les logs ce que la trace montre en deux clics, ou de demander à une métrique agrégée de raconter une histoire qu'elle ne peut pas contenir.</p>
+<p>Les pièges techniques sont nombreux. Des horloges désynchronisées entre nœuds faussent les durées et l'ordre des événements : synchronisez par NTP et préférez les durées mesurées localement. Un span sans parent dans l'arbre signale une propagation manquante ou un échantillonnage partiel. Un <code>trace_id</code> présent dans les logs mais absent des traces vient souvent d'un échantillonnage en tête ou d'un réassemblage incohérent. Une trace avec des attributs manquants (ni code HTTP, ni erreur) est souvent un span non instrumenté. Enfin, une trace peut sembler lente alors que le temps est passé dans un appel tiers non instrumenté : ajoutez des spans aux frontières critiques ou instrumentez le client.</p>
+<p>Les pièges de rétention et de coût comptent autant. Conserver tous les logs de debug et toutes les traces pendant un an est rarement soutenable ; ne garder que des moyennes agrégées rend le diagnostic impossible. La bonne combinaison est une rétention courte pour le détail, longue pour les agrégats et les événements, un échantillonnage qui préserve les erreurs et les requêtes lentes, et une redaction à la source.</p>
+<p>Le TP du module illustre l'analyse d'une trace de commande. On reconstruit l'arbre à partir d'une liste plate de spans, on identifie le chemin critique, on compte les erreurs et on relie une ligne de log à un span par <code>trace_id</code> et <code>span_id</code>. L'exercice met en évidence que le span racine peut être OK alors que trois spans enfants sont en erreur, et que la latence vient de l'autorisation de paiement et de son retry. La leçon pratique : toujours vérifier la cohérence des statuts le long du chemin critique et ne pas se fier au seul résultat racine.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Concevoir des logs structurés, corrélables et économiquement maîtrisés.</li>
+<li>Comprendre le modèle de spans, le contexte distribué et les stratégies d'échantillonnage.</li>
+<li>Lire une trace, identifier le chemin critique et corréler logs, métriques et traces.</li>
+<li>Utiliser le profilage continu pour expliquer les coûts CPU, mémoire et verrous.</li>
+<li>Réaliser le TP 5 : analyser une trace distribuée et corréler des logs à un incident.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.4 TP 5 : Analyser une trace et corréler des logs</strong> — reconstruire un arbre de spans, identifier le chemin critique, localiser l'erreur et relier une ligne de log à un span.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi les <code>trace_id</code> ne doivent-ils pas être des labels Loki ?</li>
+<li>Quelle différence entre échantillonnage en tête et en queue ?</li>
+<li>Comment lit-on un flame graph, et que représente la largeur d'une barre ?</li>
+<li>Quels champs minimaux rendre obligatoires dans un log structuré ?</li>
+<li>Pourquoi les métriques restent-elles la source de vérité des SLO même avec les traces ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+Les logs, traces et profils sont complémentaires : <strong>les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent</strong>. Leur valeur vient de leurs liens (<code>trace_id</code>, <code>span_id</code>, exemplaires, événements) et de la discipline de rétention qui les rend abordables.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Concevoir des logs structurés, corrélables et économiquement maîtrisés.</li>
@@ -238,14 +286,14 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 3, HTTP, JSON · <strong>TP associé</strong> : TP 5.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
 <p>Les métriques sont agrégées et peu coûteuses, mais elles ne disent pas <strong>pourquoi</strong> une requête est lente ni <strong>quelle</strong> instance a échoué. Les logs racontent des événements discrets avec un contexte riche, mais leur volume et leur indexation coûtent cher. Les traces relient les opérations d'une même requête à travers plusieurs services et permettent de voir le chemin critique et les goulots. Les <strong>profils</strong> montrent où le temps CPU ou la mémoire est consommé à l'intérieur d'un processus. Les <strong>événements</strong> (déploiements, changements, incidents) expliquent les corrélations temporelles.</p>
 <p>La clé de l'observabilité n'est pas d'accumuler les signaux, mais de les <strong>corréler</strong>. Un identifiant de trace dans une ligne de log, un <code>trace_id</code> dans une erreur, un exemplaire de trace attaché à une métrique d'histogramme, un profil lié à un span : ces liens transforment une enquête de plusieurs heures en quelques requêtes. La corrélation se prépare <strong>avant</strong> l'incident : choisissez les identifiants, propagez-les dans les appels, normalisez les noms de service et les niveaux, et documentez où trouver quoi.</p>
 <p>Le compromis central est <strong>fidélité contre coût</strong>. Conserver tous les logs de debug et toutes les traces pendant un an est rarement soutenable ; ne conserver que des moyennes agrégées rend le diagnostic impossible. La bonne approche est de combiner : rétention courte pour les données détaillées, rétention longue pour les agrégats et les événements importants, échantillonnage intelligent pour les traces (garder toutes les erreurs et les requêtes lentes), et redaction des données sensibles à la source.</p>
 <p>La corrélation se prépare comme un schéma d'identifiants : le serveur génère ou reçoit un <code>trace_id</code> à l'entrée, le propage dans chaque appel (en-tête <code>traceparent</code>), crée un <code>span_id</code> par opération, et journalise ces deux valeurs dans les logs structurés. Les métriques d'histogramme peuvent porter un <strong>exemplaire</strong> contenant un <code>trace_id</code> et un <code>span_id</code> échantillonnés, ce qui relie un pic de latence à une trace réelle. Cette chaîne n'est fiable que si chaque étage respecte le même format et si l'horloge est synchronisée (NTP) : une trace dont les spans ont des horodatages incohérents produit un chemin critique faux, et un <code>trace_id</code> présent dans les logs mais tronqué ou reformaté ne permet plus la jointure. Testez la corrélation de bout en bout en recette, pas seulement l'instrumentation de chaque service isolément.</p>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h4 id="module-05--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 1 à 3, savoir lire du JSON et une requête HTTP, comprendre ce qu'est un service et un appel réseau. Aucun backend Loki, Tempo ou Elastic n'est nécessaire : le TP analyse une trace fournie.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -325,8 +373,8 @@
 <td>À faire dès le SDK, pas seulement dans le backend</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</h2>
+</table>
+<h3 id="module-05--detail--51-logs--structure-rétention-et-coût">5.1 Logs : structure, rétention et coût</h3>
 <p>Un log exploitable est <strong>structuré</strong> (JSON ou key=value), écrit sur stdout/stderr pour les applications conteneurisées, avec un horodatage UTC, un niveau, un service, un environnement, un identifiant de requête et, si possible, <code>trace_id</code> et <code>span_id</code>. Évitez les messages multi-lignes non structurés et les empilements d'exceptions concaténés : les parseurs et les recherches en souffrent. Utilisez des niveaux cohérents (<code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code>, <code>FATAL</code>) et ne journalisez pas de secrets, jetons, numéros de carte ou données personnelles inutiles.</p>
 <p>Pour Loki, les <strong>labels</strong> indexent les flux : ils doivent être peu cardinaux (<code>namespace</code>, <code>app</code>, <code>level</code>, <code>env</code>). Ne mettez jamais <code>trace_id</code>, <code>user_id</code>, <code>request_id</code> ou une URL complète dans les labels : cela crée un flux par identifiant et explose l'index. Ces valeurs restent dans le corps du log et se cherchent avec des filtres. Pour Elasticsearch/OpenSearch, le mapping, les index et la rétention par cycle de vie (ILM/ISM) déterminent le coût ; attention aux champs dynamiques non maîtrisés.</p>
 <pre><code class="language-json">{
@@ -349,7 +397,7 @@
 <blockquote class="pro">
 <p><strong>En production : hedge fund</strong> : séparez les logs d'audit (qui a consulté une position, modifié un ordre, exporté une donnée) des logs opérationnels. Les premiers exigent intégrité, accès restreint et rétention conforme ; les seconds peuvent être échantillonnés et purgés plus vite. Un identifiant client ou un ordre dans un label Loki coûte cher et expose une donnée sensible dans l'index.</p>
 </blockquote>
-<h2 id="52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</h2>
+<h3 id="module-05--detail--52-traces--spans-contexte-et-échantillonnage">5.2 Traces : spans, contexte et échantillonnage</h3>
 <p>Une <strong>trace</strong> est un arbre de <strong>spans</strong>. Chaque span décrit une opération : nom, service, début, durée, statut, attributs (par exemple <code>http.method</code>, <code>db.statement</code> expurgé, <code>http.status_code</code>) et événements. Un span enfant représente un appel ou un traitement déclenché par le parent ; le <strong>span racine</strong> couvre la requête entière. La propagation du contexte se fait via les en-têtes W3C Trace Context (<code>traceparent</code>, <code>tracestate</code>), et l'instrumentation automatique d'OpenTelemetry couvre de nombreux frameworks HTTP, gRPC, SQL et clients de files.</p>
 <p>Le <strong>chemin critique</strong> d'une trace est la chaîne de spans qui détermine la durée totale. Un service peut passer 20 ms dans son propre code et 1 800 ms en attente d'un appel aval : la trace le montre immédiatement. Cherchez les spans lents, les appels séquentiels qui pourraient être parallélisés, les boucles N+1, les retries et les attentes de verrou. Vérifiez le statut et les événements d'erreur, mais aussi les <strong>attributs manquants</strong> : un span sans code HTTP ni erreur est souvent un span non instrumenté.</p>
 <pre><code class="language-text">trace_id = T-7842
@@ -368,12 +416,12 @@ Chemin critique = suite d'enfants qui cumule la plus grande durée
 <p>L'<strong>échantillonnage</strong> réduit le volume. L'échantillonnage en tête décide au début de la trace (par exemple 1 à 10 %) et peut rater des erreurs rares ; l'échantillonnage en queue décide après avoir vu la trace complète et permet de conserver toutes les traces en erreur ou lentes, au prix d'un buffer. Combinez les deux : un taux de base faible en tête, puis une politique en queue pour les erreurs, les durations élevées et un échantillon de requêtes normales. Ne sacrifiez pas la représentativité des SLO : les métriques restent la source de vérité pour les taux, les traces servent au diagnostic.</p>
 <p>Chaque span porte un <code>trace_id</code> (souvent 128 bits), un <code>span_id</code> (64 bits), un <code>parent_span_id</code> et un statut ; la durée propre d'un span se calcule en retranchant les enfants exécutés dans sa fenêtre, sans compter deux fois des enfants qui se chevauchent (parallélisation). Chiffrons l'échantillonnage : 20 spans de 500 octets pèsent 10 Ko par trace, soit 10 Go par jour pour un million de requêtes à 100 % et 500 Mo à 5 %. L'échantillonnage en queue exige de garder la trace complète pendant la fenêtre de décision : à 5 000 traces par seconde pendant 30 s, cela représente 1,5 Go de tampon par passerelle. La décision doit rester cohérente par trace, pas par span, pour que l'arbre reconstitué soit lisible.</p>
 <p>L'<strong>exemplar</strong> relie un bucket d'histogramme à une trace : quand un p95 dépasse le seuil, on ouvre directement une trace représentative. OpenTelemetry et Prometheus supportent ce lien. Pour les logs, le <code>trace_id</code> permet de passer d'un span à ses lignes, et inversement. Ces liens doivent être testés en recette : un identifiant présent mais non indexé ou non propagé ne sert à rien.</p>
-<h2 id="53-profiling-continu-et-evenements">5.3 Profiling continu et événements</h2>
+<h3 id="module-05--detail--53-profiling-continu-et-événements">5.3 Profiling continu et événements</h3>
 <p>Le <strong>profilage continu</strong> échantillonne périodiquement la pile d'appels d'un processus pour produire des <strong>flame graphs</strong> et des profils agrégés : CPU, temps réel, allocations mémoire, contention de verrous, I/O. Il répond à la question « où le code passe-t-il son temps ? » que ni les métriques ni les traces ne résolvent parfaitement. Pyroscope, Parca, Polar Signals et les profilers des suites SaaS couvrent plusieurs langages ; l'overhead dépend de la fréquence d'échantillonnage et de l'agent.</p>
 <p>Un flame graph se lit de bas en haut : la largeur représente la proportion du temps ou des allocations, pas la durée absolue d'un appel. Une large barre en bas signifie une fonction consommée souvent ; une barre profonde indique une chaîne d'appels. Comparez les profils avant/après un déploiement, corrélez-les avec les traces et les métriques, et conservez-les assez longtemps pour analyser les régressions. Attention aux symboles manquants (binaires strippés, JIT) et aux coûts de stockage des profils.</p>
 <p>Un profileur statistique échantillonne la pile d'appels à intervalle régulier (par exemple 99 Hz) : chaque échantillon attribue le temps CPU aux fonctions présentes dans la pile, ce qui donne une estimation proportionnelle avec un overhead typiquement de 1 à 2 % selon la fréquence et l'agent. Sur un flame graph, l'axe horizontal est trié par ordre alphabétique et fusionné, pas chronologique : la largeur exprime une proportion du temps total, et un profil différentiel avant/après déploiement met en évidence les fonctions qui gagnent ou perdent des échantillons. Sans symboles (binaire strippé, code généré à la volée), le profil reste inexploitable au niveau des fonctions ; prévoyez la conservation des symboles ou l'accès aux sources. Pour les événements, horodatez aussi les changements de configuration et les expirations de certificats dans le même référentiel temporel que les traces et les métriques, sinon la corrélation reste manuelle.</p>
 <p>Les <strong>événements</strong> complètent le tableau : déploiements, changements de configuration, bascules de trafic, expirations de certificats, migrations. Un flux d'événements horodaté et corrélé aux traces et aux métriques transforme un tableau de bord en chronologie d'incident. Les <strong>logs d'audit</strong> (qui a fait quoi, quand, sur quelle ressource) sont un cas particulier : ils ne servent pas au débogage applicatif mais à la sécurité et à la conformité, avec une rétention et un contrôle d'accès distincts.</p>
-<h2 id="54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</h2>
+<h3 id="module-05--detail--54-tp-5--analyser-une-trace-et-corréler-des-logs">5.4 TP 5 : Analyser une trace et corréler des logs</h3>
 <p><strong>Objectif</strong> : reconstruire un arbre de spans, identifier le chemin critique, localiser l'erreur et relier une ligne de log à un span.</p>
 <p>Le script suivant analyse une trace synthétique de commande. Les durées sont en millisecondes et les relations parent/enfant sont explicites.</p>
 <pre><code class="language-python">from collections import defaultdict
@@ -436,13 +484,13 @@ print(f&quot;log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id
 <blockquote class="piege">
 <p><strong>Erreur de débutant</strong> : tracer tous les spans sans échantillonner, ou échantillonner en tête et perdre précisément les traces en erreur. Combinez un taux de base faible avec un échantillonnage en queue qui conserve les erreurs, les requêtes lentes et un échantillon normal ; testez qu'un <code>trace_id</code> de log retrouve bien une trace.</p>
 </blockquote>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-05--detail--dépannage">Dépannage</h4>
 <ul>
 <li>Si un span n'apparaît pas dans l'arbre, son <code>parent</code> est inconnu ou la trace a été échantillonnée partiellement : vérifiez la propagation du contexte et la politique d'échantillonnage.</li>
 <li>Des horloges désynchronisées entre nœuds faussent start/durée : synchronisez NTP et préférez les durées mesurées localement.</li>
 <li>Un <code>trace_id</code> dans les logs mais absent des traces signifie souvent que l'échantillonnage en tête a éliminé la trace : utilisez l'échantillonnage en queue pour les erreurs.</li>
 </ul>
-<h2 id="55-quiz">5.5 Quiz</h2>
+<h3 id="module-05--detail--55-quiz">5.5 Quiz</h3>
 <ol>
 <li>Pourquoi les <code>trace_id</code> ne doivent-ils pas être des labels Loki ?</li>
 <li>Quelle différence entre échantillonnage en tête et en queue ?</li>
@@ -453,8 +501,8 @@ print(f&quot;log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 Les logs, traces et profils sont complémentaires : <strong>les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent</strong>. Leur valeur vient de leurs liens (<code>trace_id</code>, <code>span_id</code>, exemplaires, événements) et de la discipline de rétention qui les rend abordables.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Panorama des outils du marché</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Dashboards, alerting et astreinte →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Panorama des outils du marché</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 : Dashboards, alerting et astreinte →</a></nav>
   </main>
   <p class="print-hint"><strong>Monitoring &amp; SRE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

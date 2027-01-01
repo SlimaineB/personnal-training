@@ -1,5 +1,95 @@
 # Module 8 : Projet : plateforme de détection et réponse
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Un namespace n'est pas une frontière de sécurité. La plateforme combine politiques as code, tests positif/négatif/voisin, normalisation UTC, déduplication et preuves hashées. La rétention est une décision de risque et de coût ; les SLO de perte, de latence et de couverture complètent la disponibilité. Chaque étage doit avoir une HA, un RPO/RTO et un retour arrière testés.
+
+## 3. La construction mentale
+
+![Plateforme eBPF multi-tenant](assets/diagrams/plateforme-multi-tenant.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 Architecture multi-tenant et rôle de chaque composant**
+- **8.2 Politiques as code, GitOps et tests**
+- **8.3 Pipeline de collecte, normalisation et corrélation d'alertes**
+- **8.4 Rétention, coût, SLO, HA/DR et preuves d'audit**
+
+## 4. Le mécanisme réel
+
+### 8.1 Architecture multi-tenant et rôle de chaque composant
+
+Une plateforme runtime multi-tenant partage des capteurs et des pipelines entre plusieurs équipes, entités ou stratégies, tout en isolant les identités, les réseaux, les données et les politiques. Un **namespace** Kubernetes ne suffit pas à constituer une frontière de sécurité complète : sans RBAC étroit, admission, politiques réseau, filtrage des données et séparation des accès au SIEM, un tenant peut lire les événements de l'autre ou lancer un pod privilégié qui observe l'hôte. Le **plan de contrôle sécurité** regroupe les politiques, règles, configurations et exceptions versionnées qui pilotent les capteurs. Le **GitOps** fait du dépôt Git la source de vérité et charge un contrôleur de réconcilier l'état du cluster avec les commits approuvés. Le **policy as code** exprime politiques réseau, `TracingPolicy`, règles Falco, RBAC et admission comme du code testé et revu.
+
+L'architecture combine plusieurs couches. Cilium assure la connectivité, les identités, les politiques L3/L4/L7/DNS, le chiffrement et l'isolation des tenants. Hubble fournit les verdicts, les flux, le DNS, le L7 et les preuves de refus. Tetragon apporte le traçage précis des processus, fichiers et capacités, et des actions noyau ciblées. Falco apporte des règles comportementales, des macros, des listes et des exceptions. Un collecteur OpenTelemetry reçoit, redacte, met en lots, met en file et exporte les logs et événements. Le SIEM ou le lac de données corrèle, détecte, gère les cas et conserve les preuves. Les métriques Prometheus suivent les SLO, les pertes et le coût. GitOps pilote le tout avec revue, traçabilité et retour arrière.
+
+L'analogie de l'aéroport à plusieurs terminaux est utile : chaque compagnie a ses portes, ses badges et ses bagages, mais les caméras, le contrôle d'accès et les secours sont partagés. Les politiques par code sont le règlement de l'aéroport ; le SIEM est la salle de supervision ; les preuves d'audit sont les enregistrements réglementaires. Un terminal mal isolé contamine tous les vols, et une caméra éteinte ne doit jamais être affichée comme verte. Sur un hedge fund, la plateforme doit détecter une compromission de moteur de marché ou de clé courtier en minutes, sans ajouter de jitter aux ordres, sans mélanger les données de deux fonds et en produisant un dossier opposable à la direction des risques et au régulateur.
+
+### 8.2 Politiques as code, GitOps et tests
+
+Le dépôt contient tout ce qui peut modifier la sécurité ou la visibilité : politiques Cilium, `TracingPolicy`, règles Falco, exceptions, RBAC, quotas, configuration OTel, tableaux de bord et runbooks. Les secrets n'y sont jamais en clair ; ils sont référencés par un gestionnaire de secrets et une identité de workload. Le dépôt est organisé par cluster, par tenant, par type de politique et par environnement, avec des tests et des preuves séparés. Chaque chemin a un propriétaire. Une politique d'enforcement Tetragon, une règle Falco bloquante ou une politique réseau de refus suivent un circuit d'approbation renforcé, avec mode observation préalable et test de retour arrière.
+
+Le pipeline de changement comporte plusieurs contrôles. La revue de code exige au moins deux relecteurs dont un profil sécurité, avec discussion et commit liés. La validation statique utilise le dry-run serveur, le rendu Helm, le lint YAML, les schémas et des règles de politique interdite en CI. Les tests de politiques s'exécutent sur un cluster éphémère avec un cas positif, un cas négatif et un test de non-régression. L'admission refuse les pods privilégiés, les montages `hostPath`, les capacités dangereuses et les images non approuvées. Le déploiement avance par vagues, du laboratoire au canari puis au pilote et au général, avec approbation manuelle pour l'enforcement. Enfin, la dérive est surveillée : une modification manuelle hors dépôt doit être détectée ou corrigée, et une correction silencieuse ne doit pas masquer un incident.
+
+Les tests sont le cœur de la démarche. Une règle arrive avec au moins un test positif qui vérifie qu'elle déclenche, un test négatif qui vérifie qu'un cas légitime ne déclenche pas, et un test de non-régression si elle remplace une règle existante. Une exception est un fichier versionné avec un propriétaire, une justification, une date d'expiration, un périmètre étroit et une revue périodique. Une exception sans date d'expiration est un angle mort permanent. Les tests doivent tourner sur un cluster représentatif des versions de noyau, de CNI et de runtime ; un dry-run statique ne détecte pas un sélecteur qui correspond à tout ou une politique qui ne sélectionne aucun label. Les résultats de test sont horodatés et conservés comme preuves.
+
+### 8.3 Pipeline de collecte, normalisation et corrélation d'alertes
+
+Le pipeline reçoit des événements hétérogènes : JSON Falco, JSON Tetragon, flux Hubble, audit Kubernetes, métriques. Il doit produire des alertes dédupliquées, enrichies, attribuées à un tenant et horodatées en UTC. La règle d'or est que l'événement brut est conservé dans le lac et que l'alerte est une vue dérivée et rejouable. Chaque événement normalisé porte au minimum l'heure UTC au format ISO 8601, le tenant, le cluster, le namespace, l'UID de pod, le conteneur, le nœud, le processus ou l'identifiant d'exécution, la source, la sévérité, la règle et une référence à l'événement brut. L'adresse IP et le nom de pod sont des attributs secondaires, car ils se recyclent ; les clés de jointure sont l'UID de pod, le cgroup et l'identifiant d'exécution.
+
+Le collecteur local assure la réception, la masquage, la mise en lots et une file de secours. Un limiteur de mémoire protège le nœud : un collecteur qui consomme la mémoire d'un serveur de trading provoque plus de dégâts que l'événement manqué. La suppression d'attributs sensibles doit être revue : certains arguments sont nécessaires à l'investigation, et une masquage trop large détruit la preuve. Préférez une masquage ciblée, documentée, et une file disque avec rotation et surveillance de l'espace. Le collecteur exporte vers une passerelle par zone qui authentifie, attribue le tenant, limite le débit, met en tampon et relaie vers le SIEM. Surveillez les métriques d'acceptation, d'envoi, d'échec et de taille de file : une file qui grandit avec un taux d'échec non nul annonce une perte.
+
+La corrélation combine plusieurs signaux dans une fenêtre temporelle. Un shell suspect suivi d'une sortie réseau sur deux minutes peut déclencher une alerte haute ; un vol de jeton réunissant audit Kubernetes, lecture de fichier et appel inhabituel sur cinq minutes peut déclencher une alerte critique ; un mouvement latéral sur dix minutes s'évalue par rapport à la ligne de base et à l'identité ; une exfiltration sur quinze minutes combine DNS/HTTP, volume sortant et accès aux secrets. La déduplication utilise une clé stable (règle, UID de pod, processus, fenêtre) et un score de risque qui combine confiance de la source, gravité de la règle, sensibilité de l'actif et comportement de l'identité. Une alerte non attribuée à un propriétaire n'existe pas.
+
+Le routage suit une matrice de sévérité : critique pour une page immédiate et un canal hors bande, haute pour un ticket prioritaire, moyenne pour une revue quotidienne, basse pour un agrégat. Ne confondez pas « aucune alerte » et « aucun événement » : interrogez le volume par source et le heartbeat des capteurs. Ajoutez une alerte de perte ou de « dead man's switch » sur chaque source critique, un plafond de débit par tenant et un chemin de secours local chiffré. Les événements critiques (exécution dans un pod de trading, accès aux secrets, changement de politique réseau) ne doivent jamais être échantillonnés à la baisse sans décision signée. Un pipeline qui tombe pendant une séance de marché est un incident en soi, avec un runbook et une communication dédiée.
+
+### 8.4 Rétention, coût, SLO, HA/DR et preuves d'audit
+
+La rétention se décide par classe de données, pas par commodité. Les preuves d'incident, paquets d'incident, chronologies UTC, hashes et décisions, suivent une politique légale et réglementaire souvent pluriannuelle et sont conservées dans une archive immuable avec copie hors site. Les alertes et cas SIEM se gardent un à trois ans selon les obligations, dans un SIEM chaud puis une archive. Les événements runtime critiques, exécutions suspectes, accès secrets, refus réseau et changements de politique, se gardent de quatre-vingt-dix jours à un an, avec une période chaude de quelques jours à un mois. Les événements volumineux et les métriques suivent des durées plus courtes, avec agrégats et échantillons. Les métriques et SLO se gardent au moins treize mois pour couvrir la saisonnalité.
+
+Le coût se calcule en volume brut journalier : débit d'événements par seconde multiplié par la taille moyenne et par 86 400. Cinq mille événements par seconde de 800 octets représentent environ 345 Go par jour avant indexation et réplication ; avec trois réplicas et trente jours chauds, le stockage devient vite majeur. Les leviers sont le filtrage au bon endroit, l'agrégation, la séparation des classes, l'archivage compressé et la suppression des règles sans valeur. Ajoutez le coût CPU, la bande passante, les licences SIEM et le temps d'investigation. Un événement sans propriétaire ni requête d'usage est un coût pur. À l'inverse, couper la collecte des sources critiques pour tenir un budget est un risque à documenter et à faire accepter, pas une économie silencieuse.
+
+Les SLO de sécurité mesurent ce que le métier attend : détecter, alerter et prouver. Un SLO de disponibilité de collecte vise par exemple 99,9 % par mois avec heartbeat par source critique. Un SLO de perte d'événements critiques vise moins de 0,01 % avec alerte sur toute perte. Un SLO de latence de détection vise moins de soixante secondes pour les alertes critiques et moins de cinq minutes pour les hautes. Un SLO de notification vise moins de deux minutes pour les critiques. Un SLO de fraîcheur des politiques vise moins de quinze minutes entre commit approuvé et application. Un SLO de faux positifs vise moins de 20 % d'alertes haute gravité classées faux positifs. Chaque SLO a une fenêtre, une source de mesure, un propriétaire et une action si le budget d'erreur est consommé.
+
+La haute disponibilité s'applique à chaque étage : capteurs par nœud en DaemonSet, collecteurs avec file disque locale, passerelle OTel multi-réplique, SIEM répliqué, contrôleur GitOps en HA, métriques avec stockage distant. Les scénarios de reprise après sinistre incluent la perte d'un nœud de trading, la panne d'une zone, la saturation du SIEM, la corruption d'un index, la suppression accidentelle d'un namespace, une politique Cilium bloquant le cluster, une montée de version incompatible et la perte du contrôleur GitOps. Pour chacun, on connaît la détection, la décision, le contournement, la restauration, la validation fonctionnelle et la communication. Les RPO et RTO sont définis par criticité et validés par la direction des risques. Une sauvegarde jamais restaurée n'est qu'une hypothèse ; la restauration se teste dans un environnement isolé, avec vérification des preuves, des hashes et de l'horodatage UTC.
+
+Les preuves d'audit ne répondent pas à « avez-vous un outil ? » mais à « montrez-moi que le contrôle a fonctionné pendant la période, sur les systèmes concernés, et que vous pouvez le prouver ». Le dossier comprend l'inventaire et la couverture des actifs, les politiques réseau versionnées et leurs tests, les règles de détection et leurs tests, les cas d'incident avec chronologie UTC, la maîtrise des changements, l'intégrité et la disponibilité des journaux, la gestion des accès, les preuves de formation et d'exercice. Chaque paquet porte la source, la commande ou l'export, l'heure UTC, l'opérateur, le hash SHA-256, la taille, l'emplacement d'archive, le niveau d'accès et la durée de conservation. Un manifeste de preuve lui-même conservé et signé permet de vérifier l'intégrité.
+
+Enfin, le déploiement suit des paliers réversibles. On installe d'abord les capacités de preuve et de mesure (Cilium/Hubble, collecte, métriques, sauvegardes) avant d'activer des blocages. Puis on déploie les capteurs en observation, on branche la corrélation et le SIEM, on généralise par vagues, et on n'active l'enforcement que sur un périmètre étroit revu, avec double validation. Les critères de retour arrière sont objectifs : perte d'événements critique, dépassement du budget de latence ou de CPU, flux métier coupé, erreur de chargement BPF, faux positifs incontrôlés, corruption d'événements ou SIEM indisponible. Le retour arrière se décide vite, se documente et n'efface pas les journaux déjà collectés. Un plan non chronométré n'est pas un plan : testez-le en laboratoire et mesurez le temps de reprise.
+
+## 5. L'application
+
+**Mise en pratique guidée**
+
+- **8.10 Énoncé du projet final : Plateforme de détection et réponse**
+  - Étapes : Livrables attendus · Architecture attendue · Scénarios de test obligatoires · Barème et critères d'évaluation
+
+## 6. La vérification
+
+1. Pourquoi un namespace Kubernetes ne constitue-t-il pas à lui seul une frontière de sécurité multi-tenant, et quelles couches complètent l'isolation ?
+2. Comment garantissez-vous qu'une alerte Falco et un événement Tetragon portant sur la même action ne sont pas comptés comme deux faits indépendants dans le SIEM ?
+3. Quels critères vous conduisent à conserver un événement 7 jours, 1 an ou plusieurs années, et comment justifiez-vous le coût correspondant ?
+4. Proposez trois SLO mesurables pour la plateforme et indiquez ce qui déclenche une action si leur budget d'erreur est consommé.
+5. Décrivez un plan de rollback en cas de politique Cilium coupant un flux légitime en production, en précisant les preuves à conserver et le délai cible.
+
+<details><summary>Réponses</summary>
+
+1. Un namespace isole des ressources Kubernetes, mais les nœuds, les DaemonSets, le trafic et les identités restent partagés ; un pod privilégié ou un accès au nœud voit l'hôte. L'isolation exige RBAC étroit, admission (Pod Security, politiques), politiques réseau Cilium allow-list et chiffrement, séparation des ServiceAccounts et secrets, filtrage des données par tenant dans le pipeline OTel et accès restreints au SIEM, voire des pools de nœuds dédiés pour les charges les plus sensibles.
+2. En normalisant les événements avec une clé de déduplication (règle, pod UID, processus/`exec_id`, fenêtre UTC) et en conservant la source de chaque preuve. L'alerte corrélée cite les deux événements comme deux captures du même fait, pas comme deux comportements distincts ; un événement sans source traçable est écarté ou marqué comme non attribué.
+3. La rétention dépend de la valeur de preuve et des obligations : les événements volumineux et banals restent chauds peu de temps (7 à 30 jours) car leur valeur décroît vite ; les événements critiques et alertes sont conservés 90 jours à quelques années ; les preuves d'incident et pièces comptables ou réglementaires suivent la politique légale (souvent plusieurs années) dans une archive immuable. Le coût se justifie par la classe de données, le risque de non-conservation, la fréquence d'accès et l'utilisation d'un stockage froid ou immuable pour les longues durées.
+4. Par exemple : disponibilité de collecte ≥ 99,9 % (heartbeat par source), perte d'événements critiques < 0,01 % (compteur émis/reçu), latence de détection critique p99 < 60 s. Une alerte de budget ou un dépassement du seuil déclenche une page, une revue de capacité (buffers, files, CPU, SIEM) et le gel des règles non critiques ; la cause et l'action sont consignées dans le journal UTC. Un SLO de couverture (agents prêts sur nœuds attendus) complète le dispositif.
+5. Détecter via Hubble/alertes et confirmer le flux coupé ; prévenir l'astreinte et le trading ; restaurer immédiatement la politique précédente depuis Git (revert du commit fautif ou rollback GitOps), sans supprimer les journaux. Vérifier les flux avec un test positif, contrôler les verdicts Hubble, archiver les événements et la politique ayant causé l'incident, puis documenter la décision en UTC. Délai cible : quelques minutes en heures de marché, avec critère de déclenchement objectif et sans réunion supplémentaire ; un test de rollback est rejoué en lab avant de réappliquer une politique corrigée.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 8.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -570,3 +660,4 @@ L'architecture doit montrer **où sont appliquées** les politiques, **où sont 
 5. Détecter via Hubble/alertes et confirmer le flux coupé ; prévenir l'astreinte et le trading ; restaurer immédiatement la politique précédente depuis Git (revert du commit fautif ou rollback GitOps), sans supprimer les journaux. Vérifier les flux avec un test positif, contrôler les verdicts Hubble, archiver les événements et la politique ayant causé l'incident, puis documenter la décision en UTC. Délai cible : quelques minutes en heures de marché, avec critère de déclenchement objectif et sans réunion supplémentaire ; un test de rollback est rejoué en lab avant de réappliquer une politique corrigée.
 
 </details>
+<!-- DETAIL:FIN -->

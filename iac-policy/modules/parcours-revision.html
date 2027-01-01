@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : iac-policy | IaC &amp; Policy as Code</title>
+<meta name="description" content="Parcours de révision : iac-policy (IaC &amp; Policy as Code) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/iac-policy/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : iac-policy | IaC &amp; Policy as Code">
+<meta property="og:description" content="Parcours de révision : iac-policy (IaC &amp; Policy as Code) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/iac-policy/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : iac-policy | IaC &amp; Policy as Code">
+<meta name="twitter:description" content="Parcours de révision : iac-policy (IaC &amp; Policy as Code) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : iac-policy", "description": "Parcours de révision : iac-policy (IaC & Policy as Code) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : iac-policy", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">IaC &amp; Policy as Code <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Sécuriser la chaîne IaC</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Kyverno : politiques Kubernetes natives</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : iac-policy</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : iac-policy</span></p>
+    <h1>Parcours de révision : iac-policy</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>Le code exprime l'intention, l'état garde la mémoire.</strong> Un <code>apply</code> n'est fiable que si l'état associe correctement les adresses logiques aux objets réels.</li>
+<li><strong>Le plan se lit avant d'être appliqué.</strong> Symboles, remplacements forcés, valeurs inconnues et dépendances comptent plus que le résumé « 3 to add ».</li>
+<li><strong>La dérive se détecte et se réconcilie, elle ne se cache pas.</strong> Un plan périodique en lecture seule, un ticket et un retour par le code ou par une restauration contrôlée.</li>
+<li><strong>L'état et le plan sont des secrets.</strong> Backend chiffré, verrouillé, versionné, accès minimal, sauvegarde testée ; <code>sensitive = true</code> masque l'affichage mais ne chiffre rien.</li>
+<li><strong>Les environnements se séparent par comptes, backends, rôles et approbations.</strong> Un workspace partage le backend et n'est pas une frontière de sécurité.</li>
+<li><strong>Les modules ont une interface étroite, des tests et des versions immuables.</strong> Pas de configuration de fournisseur dans l'enfant, pas de <code>ref=main</code> en production, pas de renommage sans <code>moved</code>.</li>
+<li><strong>OIDC remplace les clés longue durée.</strong> Rôles plan, apply et dérive séparés, sujets étroits, <code>id-token: write</code> limité au job concerné, aucune identité privilégiée sur une PR non fiable.</li>
+<li><strong>L'approbation porte sur un hash de plan, pas sur une branche.</strong> Le plan est analysé par les politiques avant approbation, puis appliqué exactement, sans replanification.</li>
+<li><strong>Une politique est du code testé, observable et gouverné.</strong> <code>default allow := false</code>, messages actionnables, cas positifs et négatifs, déploiement progressif <code>dryrun</code>/<code>Audit</code>/<code>Warn</code> vers <code>Deny</code>, exceptions datées et compensées.</li>
+<li><strong>Kyverno 1.20+ et Gatekeeper ne se devinent pas.</strong> Gatekeeper valide et audite avec Rego ; Kyverno valide, mute, génère et vérifie les images avec CEL. Vérifiez les types actifs, la couverture, <code>failurePolicy</code>, les rapports et les limites avant de partir en production.</li>
+</ol>
+<p>Ces dix points tiennent en une page, mais chacun se démontre par une preuve : journal de plan, hash d'approbation, rapport de politique, test de restauration, runbook répété et tableau de bord. Le reste du cours fournit les ateliers, les corrigés et les modèles pour transformer cette liste en pratique.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Pour réviser en 2 heures, relisez les huit résumés « À retenir », puis reconstruisez de mémoire la chaîne complète sur une feuille : intention dans Git, modules et environnements, plan relu et hashé, politiques OPA/Conftest, identité OIDC, application séparée, admission Gatekeeper ou Kyverno, dérive et audit. Pour chaque maillon, notez l'actif, la menace, le contrôle et la preuve attendue.</p>
+<p>Pour réviser en 4 heures, ajoutez des exercices courts. Écrivez un plan de trois ressources avec un tag manquant et une politique Rego qui le refuse, avec un test positif et un test négatif. Rédigez une politique Gatekeeper ou Kyverno qui exige un label, puis expliquez comment vous la déployez en <code>dryrun</code> avant <code>deny</code>. Dessinez un flux OIDC entre un job de CI, un fournisseur d'identité et deux rôles distincts. Rédigez enfin un runbook de dérive avec déclencheur, qualification, confinement, réconciliation et clôture. Ces exercices valent mieux qu'une relecture passive : ils révèlent les zones où les définitions restent floues.</p>
+<p>Un planning simple : 30 minutes pour les chapitres 1 et 2 (fondations, HCL, cycle de vie), 30 minutes pour les chapitres 3 et 4 (modules, environnements, état, sécurité), 30 minutes pour les chapitres 5 et 6 (OPA/Rego, Conftest, Gatekeeper), 30 minutes pour les chapitres 7 et 8 (Kyverno, projet, opérations), puis 30 à 90 minutes d'exercices et de schémas. Revenez au cours complet pour les TP 1 à 6 dès que vous devez manipuler les commandes : le présent condensé donne les concepts et les réflexes, pas la maîtrise opérationnelle.  et  restent utiles pendant les exercices.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Le code exprime l'intention, l'état garde la mémoire.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le plan se lit avant d'être appliqué.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La dérive se détecte et se réconcilie, elle ne se cache pas.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>L'état et le plan sont des secrets.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Les environnements se séparent par comptes, backends, rôles et approbations.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Les modules ont une interface étroite, des tests et des versions immuables.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>OIDC remplace les clés longue durée.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>L'approbation porte sur un hash de plan, pas sur une branche.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une politique est du code testé, observable et gouverné.</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Kyverno 1.20+ et Gatekeeper ne se devinent pas.</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP et de l&#x27;examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

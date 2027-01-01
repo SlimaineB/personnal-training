@@ -1,5 +1,134 @@
 # Module 7 : Conteneurs, Kubernetes et isolation mémoire
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - Le scheduler planifie sur les requests ; les limites deviennent `memory.max` et ne réservent rien. La QoS (Guaranteed, Burstable, BestEffort) pilote la protection et l'éviction.
+> - Le working set (`usage - inactive_file`) est la métrique de dimensionnement ; `usage` inclut le cache, `kubectl top` est échantillonné.
+> - `OOMKilled` = OOM de cgroup ou de nœud ; `Evicted` = décision du kubelet ; `Pending` = problème de planification ; tous peuvent partager le code 137 avec un `SIGKILL`.
+> - Diagnostiquer un `OOMKilled` : confirmer, identifier le niveau, lire la courbe et la composition, corréler avec la charge, corriger la cause, conserver les preuves.
+> - Nœud sous pression : vérifiez réservations, requests, somme des working sets, DaemonSets, mémoire noyau et volumes ; isolez privilèges et namespaces.
+
+## 3. La construction mentale
+
+![Mémoire des conteneurs et Kubernetes](assets/diagrams/kubernetes-memoire.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 De la requête Kubernetes au cgroup**
+- **8.2 QoS, working set et métriques**
+- **8.3 Diagnostiquer un OOMKilled**
+- **8.4 Isolation multi-tenant et nœud sous pression**
+
+## 4. Le mécanisme réel
+
+### 8.1 De la requête Kubernetes au cgroup
+
+Un **conteneur** n'est pas une petite VM : c'est un processus Linux isolé par des **namespaces** (ce qu'il voit) et limité par des **cgroups** (ce qu'il peut consommer). Tous les conteneurs d'un nœud partagent le même noyau, donc une fuite, un OOM ou une faille noyau ne restent pas forcément confinés. Un **pod** regroupe un ou plusieurs conteneurs partageant réseau, IPC et éventuellement volumes, avec un cgroup de pod agrégé et un cgroup par conteneur. Le **scheduler** place les pods selon les **requests** ; le **kubelet** et le **CRI** (containerd/CRI-O) créent les cgroups et écrivent les limites ; le **noyau** facture les pages et déclenche le reclaim ou l'OOM.
+
+**Pas à pas d'un manifeste à la mort d'un conteneur.** Pod Burstable avec `requests.memory: 512Mi` et `limits.memory: 1Gi`. (1) Admission : si seule une limite est déclarée, l'API recopie souvent la limite dans la request ; sans request ni limite, le pod est BestEffort. (2) Planification : le scheduler cherche un nœud dont l'`allocatable` restant couvre 512 Mi ; sinon `Pending` (`FailedScheduling`). Il peut placer le pod même si la somme des limites dépasse la RAM : les limites sont des plafonds, pas des réservations. (3) Création : kubelet et CRI créent les cgroups (`/kubepods.slice/...`) et écrivent `memory.max=1Gi` sur le conteneur ; selon `MemoryQoS`, le kubelet peut aussi écrire `memory.min`/`low` depuis la request et `memory.high`. (4) Exécution : les pages sont facturées au conteneur puis remontent au pod et aux ancêtres ; page cache, shmem (`/dev/shm`, `emptyDir{medium: Memory}`) et mémoire noyau attribuée comptent. (5) Dépassement : si l'anonyme non swappable dépasse 1 Gi, l'OOM tue un processus ou tout le cgroup avec `oom.group=1` ; le conteneur finit en `OOMKilled` (137) et redémarre selon `restartPolicy`. (6) Autres fins : si le nœud manque de mémoire, kubelet peut l'**évincer** (`Evicted`, `MemoryPressure`) ou le noyau déclencher un OOM global (`CONSTRAINT_NODE`) ; sonde, `kubectl delete` ou préemption donnent aussi 137.
+
+**Exemple chiffré : requests ≠ protection.** Nœud avec 2 Gi d'`allocatable` et quatre pods (request 512 Mi, limite 1 Gi). Les requests totalisent 2 Gi : le scheduler accepte les quatre. Si les quatre montent à 800 Mi, la consommation atteint 3,2 Gi > 2 Gi : le nœud entre en pression, kubelet évince ou le noyau déclenche un OOM global, alors qu'aucun conteneur n'a atteint 1 Gi. Un seul pod pourrait monter à 1 Gi sans OOM de cgroup, mais évincerait les autres.
+
+**Ce que les requests et limites deviennent.** `requests` sert au scheduler, à la QoS et, selon `MemoryQoS`, aux protections `memory.min`/`low` ; ce n'est pas un plafond. `limits` devient `memory.max` du conteneur ; il n'existe historiquement pas de limite de pod (le cgroup du pod sert au regroupement et à la comptabilité), mais les versions récentes peuvent introduire `PodLevelResources` ; vérifiez les deux niveaux. Le nœud a aussi des réservations `kube-reserved`/`system-reserved` et des seuils `evictionHard`/`evictionSoft` (par exemple `memory.available<100Mi`) : ils déterminent la capacité réellement planifiable.
+
+**Piège** : croire qu'une request garantit la mémoire ; elle réserve de la capacité de planification, pas de la RAM au moment du pic. **Piège** : déclarer une limite sans request, ou l'inverse, sans comprendre ce que l'API recopie. **Piège** : oublier que le scheduler peut refuser un pod (`Pending`) alors que le nœud a de la RAM libre, parce que les requests des autres pods réservent déjà cette RAM.
+
+### 8.2 QoS, working set et métriques
+
+La **QoS** (`qosClass`) classe les pods selon leurs requests et limites. **Guaranteed** : tous les conteneurs ont des requests égales à leurs limites pour la mémoire et le CPU ; le pod est prioritaire pour la protection (le kubelet peut écrire `memory.min` = request) et moins susceptible d'être évincé. **Burstable** : au moins une request ou limite est définie sans être Guaranteed ; l'usage est élastique jusqu'à la limite, l'éviction est possible sous pression. **BestEffort** : aucune request ni limite ; le pod peut utiliser la mémoire disponible mais est le premier évincé et le premier soumis à l'OOM du nœud. La QoS influence l'éviction et la protection, pas la limite elle-même.
+
+Le **working set** est la métrique clé : `working_set ≈ usage - inactive_file`. `memory.current` et `container_memory_usage_bytes` agrègent anonyme, page cache (dont shmem selon le noyau) et noyau attribué, hors swap. Un usage de 500 Mio pour une limite de 512 Mio peut n'être que 150 Mio de working set si 350 Mio sont du cache propre inactif ; à l'inverse, 470 Mio dont 430 Mio d'anonyme placent le working set à 92 %. `kubectl top pod` est échantillonné, arrondi et agrège les conteneurs sans montrer la limite ni la composition : utilisez-le pour une tendance. Dans Prometheus/cAdvisor, excluez le conteneur `pause` (`POD`) et ne doublez pas les postes déjà inclus dans `usage`.
+
+**Tableau des fins de vie.**
+
+| Mécanisme | Déclencheur | Trace typique | Mitigation |
+|---|---|---|---|
+| OOM de cgroup | `memory.max` conteneur, pod ou parent atteint, reclaim insuffisant | `OOMKilled`, `memory.events oom_kill`, `dmesg CONSTRAINT_MEMCG` | Limite au-dessus du pic, réduire shmem/fuite, `oom.group` |
+| Éviction kubelet | Pression du nœud (`memory.available`, `MemoryPressure`) | `status.reason: Evicted`, événements kubelet | Réservations, seuils, requests réalistes, priorité |
+| OOM global du nœud | Nœud sans mémoire récupérable | `dmesg CONSTRAINT_NODE`, `oom_score_adj` | Réservations, overcommit maîtrisé, surveiller noyau/DaemonSets |
+
+**Volumes mémoire et sidecars.** `/dev/shm` (Docker `--shm-size`, défaut 64 Mio) et `emptyDir{medium: Memory}` sont du tmpfs compté dans le pod et soumis à `memory.max` ; `sizeLimit` borne le volume mais son usage entre aussi dans la limite. Un `emptyDir` par défaut écrit sur le disque et peut déclencher une éviction `ephemeral-storage`. Les volumes `secret` sont montés en tmpfs. Chaque sidecar a son cgroup et sa limite ; un sidecar BestEffort est évincé en premier mais consomme la mémoire du nœud. Les init containers s'exécutent séquentiellement et leur pic compte dans le pod.
+
+**Piège** : confondre `container_memory_usage_bytes` (cache inclus) et `container_memory_working_set_bytes` (cache inactif retiré) ; écrivez la formule utilisée dans vos dashboards. **Piège** : croire que `Guaranteed` protège d'un OOM de nœud si la capacité totale est insuffisante ; `requests = limits` aide à l'éviction et à la planification, pas à créer de la RAM. **Piège** : oublier les sidecars, DaemonSets et volumes mémoire dans le budget du pod ou du nœud.
+
+### 8.3 Diagnostiquer un OOMKilled
+
+**Méthode en six étapes.** (1) **Confirmer l'OOM** : `kubectl describe pod` (`OOMKilled`, 137), événements, logs kubelet, `dmesg`/`journalctl -k` ; écarter un `SIGKILL` de sonde, de `delete` ou de préemption. (2) **Identifier le niveau** : conteneur, pod, nœud (éviction) ou OOM global ; `kubectl get pod -o yaml` pour requests, limites et QoS ; `kubectl describe node` pour `Allocated resources`, `Capacity`/`Allocatable` et `MemoryPressure` ; `memory.events` si accessible. (3) **Regarder la courbe** : `container_memory_working_set_bytes`, `usage_bytes`, `rss`, `cache`, `swap`, `spec_memory_limit_bytes` ; pic, durée, part cache/anon/shmem, corrélation avec charge et déploiements. (4) **Expliquer** : fuite, pic de trafic, gros fichier, `/dev/shm`, sidecar, init container, volume mémoire, limite trop basse, fragmentation/THP, nœud en pression. (5) **Corriger** : dimensionner avec marge, réduire le working set, corriger la fuite, séparer les charges, ajuster `/dev/shm`/`emptyDir`, protéger les charges critiques, configurer l'éviction et alerter sur le working set et la PSI. (6) **Conserver les preuves** avant suppression : `kubectl describe`, `logs --previous`, YAML, événements, ligne `dmesg`, courbes.
+
+**Exemple guidé.** Pod en boucle de redémarrage : `Reason: OOMKilled`, `Exit Code: 137`, limite `512Mi`. `dmesg` contient `constraint=CONSTRAINT_MEMCG`, `oom_memcg=.../pod...`, `task_memcg=.../conteneur`, `anon-rss≈488 Mio`, `file-rss≈20 Mio`, `shmem-rss≈8 Mio`, `pgtables≈4 Mio`. L'anonyme domine : working set ≈ 500 Mio sur 512 (98 %), pas du cache récupérable. Si `requests.memory=128Mi` et `limits.memory=512Mi`, le pod est Burstable. Une pente qui grimpe depuis des jours oriente vers une fuite ou un sous-dimensionnement plutôt qu'un pic ponctuel. Corrélez l'heure avec un déploiement, un batch, un sidecar ou un volume; si le pic est réel, augmentez la limite avec marge (700 Mi), la request et vérifiez le nœud ; sinon corrigez la cause.
+
+**Erreur fréquente** : passer la limite de 512 Mi à 2 Gi sans lire la courbe. **Piège** : un `kubectl logs --previous` vide ne prouve rien, `SIGKILL` ne vide pas les buffers. **Piège** : après recréation, les compteurs cgroup repartent à zéro : sans capture préalable, l'incident est impossible à reconstituer. **Piège** : `oom_memcg` (limite franchie) diffère de `task_memcg` (emplacement de la victime).
+
+### 8.4 Isolation multi-tenant et nœud sous pression
+
+Quand plusieurs pods sont tués ou évincés, commencez par le nœud. (1) `kubectl describe node` : `MemoryPressure`, `Allocated resources`, `Capacity`/`Allocatable`, `kube-reserved`/`system-reserved`, `evictionHard`/`evictionSoft`. (2) Comparez requests et limites à l'`allocatable` ; des requests à 90 % laissent peu de marge. (3) Additionnez les working sets réels, DaemonSets, sidecars et conteneurs d'infrastructure inclus. (4) Regardez la mémoire non attribuée : slab, sockets, conntrack, buffers réseau, tmpfs, processus hors Kubernetes. (5) Distinguez `Evicted` (kubelet), `OOMKilled` (memcg) et `CONSTRAINT_NODE` (OOM global), avec QoS, `priorityClassName` et ordre temporel. (6) Corrigez à la bonne échelle : requests, limites, réservations, éviction, répartition, volumes mémoire, marge N+1.
+
+**Exemple chiffré.** Nœud de 16 384 Mio avec 1 024 Mio de `system-reserved`, 1 024 Mio de `kube-reserved` et 200 Mio d'`evictionHard` : `allocatable ≈ 14 136 Mio`. Après 1 200 Mio de DaemonSets et 15 % de marge, il reste ≈ 10 996 Mio de requests applicatives. Avec des pods à 650 Mio de request et 980 Mio de limite, 16 tiennent par les requests (10 400 Mio), mais leurs limites totalisent 15 680 Mio et un pic corrélé (16 × 800 + 1 200 = 14 000 Mio) frôle l'allocatable : `MemoryPressure` et évictions, sans qu'aucun conteneur ait forcément dépassé son `memory.max`.
+
+**Pièges d'isolation.** Les pics corrélés (lot à la même heure, déploiement qui recharge les caches, DaemonSet qui grossit) sont le vrai risque. Les **sidecars** et **DaemonSets** consomment souvent hors budget ; limitez-les et comptez-les. Une partie de la **mémoire noyau** n'est pas attribuée aux pods. Les **volumes partagés** (`/dev/shm`, `hostPath`, `hostIPC`, `hostPID`) cassent l'isolation. Les **huge pages** (`hugepages-2Mi`) consomment un pool réservé du nœud. Vérifiez le driver `systemd` (`kubelet --cgroup-driver`, `stat -fc %T /sys/fs/cgroup`). Un conteneur privilégié peut modifier les cgroups de l'hôte : exigez non-root, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`, seccomp/AppArmor/SELinux et `cgroupns` privé.
+
+**Piège** : se fier à `kubectl top nodes` (échantillonné et incomplet) ou à la somme des `limits` pour conclure que le nœud est surchargé, alors que ce sont les requests, les réservations ou la mémoire noyau qui manquent. **Piège** : augmenter une limite de pod sans vérifier la capacité restante du nœud ; vous déplacez le problème vers l'éviction des voisins. **Piège** : croire que les cgroups protègent du noyau partagé ou des canaux auxiliaires (KSM, cache, THP).
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre comment Docker/containerd et Kubernetes traduisent les demandes de mémoire en cgroups, limites et protections.
+- Maîtriser requests/limits, QoS (Guaranteed/Burstable/BestEffort), working set, éviction kubelet, `OOMKilled` et redémarrages.
+- Comprendre les pièges spécifiques : page cache compté, `/dev/shm`, `emptyDir` mémoire, sidecars, pods `Guaranteed`, limites du nœud.
+- Diagnostiquer un `OOMKilled` ou une éviction et dimensionner des workloads avec méthode.
+- Réaliser un audit de dimensionnement et un exercice de saturation.
+
+**Mise en pratique guidée**
+
+- **7.4 TP associé / exercice de dimensionnement** — Comprendre comment Docker/containerd et Kubernetes traduisent les demandes de mémoire en cgroups, limites et protections.
+  - Étapes : Manifeste prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi un pod peut-il être tué par OOM alors que son conteneur n'a pas atteint sa limite ?
+2. Quelles métriques regarder pour un `OOMKilled` et pourquoi `container_memory_usage_bytes` seul peut-il tromper ?
+3. Pourquoi `/dev/shm` ou un `emptyDir` mémoire peuvent-ils provoquer un `OOMKilled` ?
+4. Pourquoi les DaemonSets et la mémoire noyau compliquent-ils le dimensionnement d'un nœud ?
+5. Pourquoi les requests ne protègent-elles pas toujours contre l'éviction ou l'OOM ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que la limite du pod (agrégée), celle du nœud, l'OOM global ou l'éviction du kubelet peuvent survenir avant la limite de son conteneur
+    - Le sidecar ou un autre conteneur du pod peut aussi consommer le budget.
+
+2. `container_memory_working_set_bytes` (working set), `container_memory_usage_bytes`, `container_memory_rss`, `container_memory_cache`, les limites (`container_spec_memory_limit_bytes`), `container_memory_swap`, et les événements/dmesg.
+    - L'usage inclut le page cache récupérable, donc un usage proche de la limite peut être sain si le working set est bas, et inversement un working set sous-estimé peut cacher la pression.
+
+3. Parce que les fichiers tmpfs/shmem sont stockés en RAM et comptés dans la mémoire du conteneur/pod :
+    - Écrire dans `/dev/shm` ou un volume `emptyDir` mémoire consomme le budget `memory.max` et peut déclencher le reclaim/l'OOM.
+
+4. Parce que les DaemonSets s'exécutent sur chaque nœud et consomment de la mémoire hors des pods applicatifs :
+    - La mémoire noyau (slab, sockets, conntrack, buffers) peut être importante et n'est pas entièrement attribuée aux pods
+    - Il faut réserver (`kube-reserved`/`system-reserved`) et surveiller.
+
+5. Parce que les requests servent à la planification et à certaines protections (`memory.min/low`) mais pas à plafonner l'usage :
+    - En cas de pression du nœud, les pods Burstable/BestEffort peuvent être évincés, et les OOM de pod/nœud ou les dépassements de limites peuvent tuer des processus.
+    - Les requests ne sont pas des garanties absolues de mémoire physique.
+
+
+> **À retenir**
+> - **Requests = planification/protection, limits = plafond dur** ; le pod et le nœud ont aussi leurs limites.
+> - **`OOMKilled` se diagnostique à trois niveaux** : conteneur, pod, nœud ; vérifiez les événements et les métriques.
+> - **`/dev/shm`, `emptyDir` Memory, sidecars et init containers comptent** dans la mémoire.
+> - **Le page cache et la mémoire noyau** ne se lisent pas dans le seul RSS ; dimensionnez avec le working set et les pics.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre comment Docker/containerd et Kubernetes traduisent les demandes de mémoire en cgroups, limites et protections.
@@ -308,3 +437,4 @@ Puis écrivez dedans avec `kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data
 > - **`OOMKilled` se diagnostique à trois niveaux** : conteneur, pod, nœud ; vérifiez les événements et les métriques.
 > - **`/dev/shm`, `emptyDir` Memory, sidecars et init containers comptent** dans la mémoire.
 > - **Le page cache et la mémoire noyau** ne se lisent pas dans le seul RSS ; dimensionnez avec le working set et les pics.
+<!-- DETAIL:FIN -->

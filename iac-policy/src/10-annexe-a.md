@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes sont signalées dans la colonne « Piège ».
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Glossaire des termes employés dans le cours. Les définitions sont orientées pratique ; les nuances importantes sont signalées dans la colonne « Piège ».
 
 | Terme | Définition | Piège |
@@ -56,3 +67,4 @@ Glossaire des termes employés dans le cours. Les définitions sont orientées p
 | **Validation** | Vérification qu'un input respecte des règles, sans le modifier | Une validation peut avoir des faux positifs ; testez les cas négatifs et l'absence de champs |
 | **Workspace (Terraform)** | Mécanisme de séparation logique d'états dans un même backend | Un workspace n'est pas une frontière de sécurité : même backend, mêmes droits souvent, risque d'erreur de sélection |
 | **Zero trust** | Modèle selon lequel aucune identité ou ressource n'est implicitement fiable | Utile pour cadrer l'authentification continue, le moindre privilège et la journalisation |
+<!-- DETAIL:FIN -->

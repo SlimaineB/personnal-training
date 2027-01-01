@@ -1,5 +1,25 @@
 # Annexe D : Aide-mémoire commandes, code et configuration
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Notes : - `-O1` est préférable pour ASan/UBSan afin de garder des diagnostics lisibles ; `-O2` reste utilisable mais complique l'interprétation.
+- TSan et ASan ne se combinent pas dans le même binaire ; utilisez des configurations séparées.
+- `-pthread` est nécessaire pour `std::thread` et certaines primitives de synchronisation.
+- Ajoutez `-march=native` uniquement si le binaire cible exactement cette machine ou si le déploiement est maîtrisé.
+
+## Parcours du chapitre
+
+- D.1 Compilation C/C++ au quotidien
+- D.2 CMake minimal et presets
+- D.3 `perf` et analyse binaire
+- D.4 File SPSC minimale
+- D.5 Configuration validée
+- D.6 Commandes Git et livraison utiles
+- D.7 Petits réflexes de diagnostic
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Compilation C/C++ au quotidien
 
 ```bash
@@ -170,3 +190,4 @@ journalctl -k --since "10 min ago"
 ```
 
 Pour un thread chaud, vérifiez les migrations (`psr` change), les IRQ sur le même cœur, la fréquence, les défauts de page et la pression mémoire. Un problème de queue de latence vient souvent d'un mécanisme asynchrone (IRQ, ordonnanceur, disque, GC/allocateur) plutôt que de la boucle principale.
+<!-- DETAIL:FIN -->

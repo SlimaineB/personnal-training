@@ -1,5 +1,81 @@
 # Les bases de C++ : passage au C++ moderne
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le C++ n'est pas « du C avec des classes ». Il ajoute des références, des constructeurs et destructeurs, la propriété exprimée par les types, des conteneurs, des templates et un modèle d'erreurs plus riche. Pour le HFT, l'objectif est double : écrire du code sûr, où les ressources se libèrent seules, et garder un contrôle fin sur ce qui est copié, alloué ou déplacé. Ce chapitre pose les fondations que les modules suivants supposent acquises.
+
+## 2. L'intuition
+
+> **À retenir** : en C++, la propriété se lit dans le type (RAII, `unique_ptr`, conteneurs), les copies se suppriment ou se déplacent explicitement, les vues ne possèdent rien et les erreurs se choisissent selon leur fréquence. Écrivez peu de destructeurs, beaucoup de types qui s'auto-libèrent, et gardez `new`/`delete` hors du code métier.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Les bases de C++ : passage au C++ moderne](assets/parcours/00-bases-cpp.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Références, const, auto et portées**
+- **Classes, RAII et propriété**
+- **Conteneurs, vues, itérateurs et move**
+- **Templates, erreurs et premiers pas concurrents**
+
+## 4. Le mécanisme réel
+
+### Références, const, auto et portées
+
+Une **référence** est un alias obligatoire vers un objet existant : elle ne peut pas être nulle et ne se réassigne pas. Le paramètre `const T&` transmet un alias en lecture seule, sans copie : passer un `std::vector` de 100 000 éléments par `const&` coûte un pointeur, le passer par valeur copie un mégaoctet. Une référence qui survit à l'objet référencé est **pendante** et tout accès est indéfini : ne retournez jamais une référence vers une variable locale, ni vers un élément d'un `std::vector` susceptible d'être réalloué.
+
+`auto` déduit le type de l'initialiseur en retirant les `const` de premier niveau et les références, comme la déduction de template. Il faut donc écrire la forme voulue : `auto x = prix;` copie, `const auto& r = prix;` observe sans copier, `auto& r = prix;` permet de modifier. Pour les types du domaine (prix, quantités, identifiants) préférez les types explicites de largeur fixe : un `auto` sur un `uint32_t` reste correct, mais cache l'unité et la largeur à la lecture. `constexpr` va plus loin que `const` : la valeur ou la fonction est calculable à la compilation, ce qui permet de l'utiliser comme taille de tableau ou dans un `static_assert`. Les quatre conversions nommées remplacent les casts C : `static_cast` pour une conversion vérifiée, `reinterpret_cast` pour réinterpréter des bits (à éviter), `const_cast` pour retirer `const` (rare et suspect), `dynamic_cast` pour le polymorphisme à l'exécution (coûteux).
+
+Les **portées** suivent les accolades. Un nom interne masque un nom externe, qui redevient visible à la sortie du bloc. Les paramètres et les variables locales sont détruits en fin de portée dans l'ordre inverse de leur construction. Comprendre cet ordre évite deux erreurs fréquentes : utiliser un objet après sa destruction et dépendre de l'ordre d'initialisation de variables globales réparties entre fichiers.
+
+### Classes, RAII et propriété
+
+Une **classe** regroupe des données et des invariants. Le **constructeur** établit ces invariants à la création : une quantité non négative, un prix strictement positif, une taille de buffer valide : et le **destructeur** libère les ressources à la destruction. C'est le **RAII** (*Resource Acquisition Is Initialization*) : la ressource est acquise dans le constructeur et rendue dans le destructeur, y compris si une exception est levée plus tard. Un fichier, une socket, un verrou ou un bloc mémoire deviennent ainsi des objets dont la durée de vie est garantie par le compilateur. Pour libérer un descripteur POSIX, on enveloppe le `int` dans un `std::unique_ptr` avec un deleter personnalisé appelant `close` ; pour un verrou, on utilise `std::lock_guard` ou `std::unique_lock`.
+
+La **règle de zéro** dit : si vos membres gèrent déjà leur propriété (`std::string`, `std::vector`, `std::unique_ptr`), n'écrivez ni destructeur, ni copie, ni affectation manuels. Si vous devez écrire un destructeur, il faut aussi traiter copie et déplacement (règle de trois ou de cinq) ou les supprimer avec `= delete`. Un constructeur à un argument qui pourrait être appelé implicitement mérite `explicit` : `Position p = 100;` doit être une erreur, pas une conversion silencieuse. Si une classe sert de base polymorphe et que des objets dérivés sont détruits via un pointeur de base, le destructeur doit être `virtual`, sinon la partie dérivée n'est pas détruite : fuite et comportement indéfini.
+
+Côté propriété, trois pointeurs intelligents suffisent au quotidien : `std::unique_ptr<T>` possède seul et se déplace, `std::shared_ptr<T>` partage la propriété par comptage de références (coûteux, atomique, à réserver aux cas où la durée de vie est réellement partagée), `std::weak_ptr<T>` observe un `shared_ptr` sans le maintenir en vie. En HFT, `unique_ptr` est le choix par défaut pour les ressources hors hot path ; `shared_ptr` est suspect dans une boucle chaude à cause de son comptage atomique et de son allocation de contrôle. `new` et `delete` nus disparaissent presque toujours au profit de ces types ou de conteneurs.
+
+### Conteneurs, vues, itérateurs et move
+
+La bibliothèque standard fournit `std::array` (taille fixe, stockage dans l'objet, aucune allocation), `std::vector` (tableau dynamique contigu), `std::string`, `std::span` (vue non propriétaire sur une zone contiguë, C++20), `std::string_view`, `std::map` (arbre ordonné, O(log n), peu local) et `std::unordered_map` (table de hachage, O(1) moyen, nœuds alloués). Le choix dépend de trois questions : la complexité attendue, la localité mémoire et le nombre d'allocations. Pour un buffer chaud, `std::array` et `std::span` sont les briques naturelles : le premier possède les octets sans tas, le second les observe sans copie. Une **vue** ne prolonge pas la durée de vie de son buffer : si le `vector` sous-jacent est détruit, réalloué ou déplacé, la vue devient pendante.
+
+Un **itérateur** désigne une position dans un conteneur ; les algorithmes standard travaillent sur une paire `[début, fin)`, où `fin` n'est jamais déréférencé. Toute modification structurelle peut invalider les itérateurs : un `push_back` qui réalloue un `vector` invalide tout, un `erase` invalide l'élément effacé et les suivants. Les **lambdas** `[captures](paramètres) { corps }` capturent par copie `[x]`, par référence `[&x]` ou par défaut `[=]`/`[&]`. Une capture par référence ne doit pas survivre à la variable capturée ; une capture par copie d'un gros conteneur coûte cher. Dans un `vector` de threads, capturez par référence les objets partagés et par copie les indices de boucle, sinon plusieurs threads lisent la même valeur finale.
+
+Le **déplacement** (*move*) transfère une ressource au lieu de la dupliquer. `std::move(x)` ne déplace rien par lui-même : il convertit `x` en référence rvalue pour sélectionner le constructeur de déplacement. Après un déplacement, l'objet reste valide mais son contenu est indéterminé : un `std::unique_ptr` devient nul, une `std::string` peut être vide, mais on ne lit plus sa valeur métier. `std::vector` déplace ses éléments lors d'une réallocation si leur constructeur de déplacement est `noexcept` ; sinon il copie pour préserver la garantie forte en cas d'exception. D'où l'importance de marquer `noexcept` un déplacement qui ne peut pas échouer. `reserve` et `emplace_back` évitent respectivement les réallocations et les temporaires inutiles. Attention au piège classique : `return std::move(local);` empêche l'élision de copie et ralentit le retour. Un autre piège est le déplacement d'un objet `const` : un constructeur de déplacement prend un `T&&`, mais un `const T` ne peut pas être lié à `T&&`, donc le compilateur retombe silencieusement sur la copie.
+
+La **sécurité exceptionnelle** guide les choix de mouvement : si une opération de `vector` qui grandit échoue en cours de route, le conteneur doit rester dans un état valide. C'est pourquoi `std::vector` préfère copier des éléments dont le déplacement n'est pas `noexcept`, et pourquoi marquer `noexcept` un déplacement qui ne peut pas échouer est une optimisation réelle et pas seulement une annotation. Le **strong guarantee** (en cas d'échec, l'état reste celui d'avant) est plus coûteux que le **basic guarantee** (l'état reste valide mais indéterminé) ; pour du code métier, choisissez explicitement le contrat de chaque fonction qui modifie un état. Enfin, `std::string` et `std::vector` peuvent allouer lors d'une copie : dans le hot path, préférez les vues et les buffers pré-alloués du chapitre 5.
+
+| Opération | Coût typique | Usage |
+|---|---|---|
+| copie d'un `vector` de N éléments | O(N), nouvelle allocation | rare, explicite |
+| déplacement d'un `vector` | O(1), transfert du pointeur | retour, insertion dans un conteneur |
+| `const T&` en paramètre | O(1), aucune copie | lecture de gros objets |
+| `std::span` / `std::string_view` | O(1), vue non propriétaire | API de lecture sans copie |
+| `push_back` sans `reserve` | réallocations amorties, copies/déplacements | croissance dynamique hors hot path |
+
+### Templates, erreurs et premiers pas concurrents
+
+Un **template** produit du code pour plusieurs types sans indirection à l'exécution : `template <typename T> T max(T a, T b)` est instancié à la compilation pour chaque type utilisé. Les **concepts** C++20 (`std::integral`, `std::copyable`, `requires`) expriment les prérequis et améliorent les messages d'erreur. Un template n'existe pas comme code compilé avant son instanciation : sa définition complète doit être visible, ce qui explique qu'ils vivent dans les en-têtes. Le coût est la taille du binaire et le temps de compilation si les instanciations se multiplient. En HFT, les templates servent surtout au dispatch statique de politiques (codec, stratégie, allocateur) pour éviter les appels virtuels dans les boucles chaudes.
+
+Pour les erreurs, trois mécanismes coexistent. L'**exception** est réservée aux cas rares ou impossibles dans le cours normal (configuration invalide au démarrage, allocation échouée, invariant cassé) ; elle a un coût nul tant qu'elle n'est pas lancée, mais son lancement déroule la pile et peut allouer. Ne la laissez jamais traverser une frontière `extern "C"`, et ne lancez jamais depuis un destructeur, implicitement `noexcept` : une exception qui en sort appelle `std::terminate`. `std::optional<T>` représente « une valeur ou rien » sans détail d'erreur, utile pour une recherche ou une lecture facultative. Le **code d'erreur typé**, une `enum class ParseError` ou un `Result`, est le choix des parseurs, des appels système et des frontières réseau : le coût est borné et l'appelant doit décider. À la frontière POSIX, la convention est un retour `-1` (ou `NULL`) avec `errno` positionné, testé immédiatement.
+
+Enfin, le premier contact avec la concurrence tient en trois objets : `std::thread` lance un thread, `std::atomic` rend une opération indivisible, `std::mutex` protège une section critique via un verrou RAII. Un thread doit toujours être relié : `join()` attend sa fin, un thread détaché qui touche des objets locaux crée une référence pendante ou une data race. `std::jthread` (C++20) se joint automatiquement et accepte un jeton d'arrêt. Un compteur atomique partagé par quatre threads incrémentant chacun 1 000 fois rend exactement `4000` ; un `int` ordinaire donnerait une data race, donc un comportement indéfini même si le résultat semble parfois correct. Le module 8 détaille les ordres mémoire et les files sans verrou.
+
+## 5. L'application
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. Reformulez le problème traité par ce chapitre en trois phrases.
+2. Donnez un exemple chiffré qui montre le mécanisme principal.
+3. Citez deux pièges ou limites et la manière de les vérifier.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce chapitre prolonge les bases de C pour amener jusqu'à un C++ moderne, sûr et lisible. C++ n'est pas « C avec des classes » : il apporte des références, des constructeurs et destructeurs, la propriété exprimée par des types, la bibliothèque standard, les templates et un modèle mémoire plus riche. Les exemples se compilent avec `g++ -std=c++20 -Wall -Wextra -Wpedantic`.
 
 **Prérequis et vocabulaire.** Il faut savoir lire un programme C simple (types, tableaux, pointeurs, `struct`, compilation séparée, pile et tas). Les termes suivants reviennent dans tout le chapitre et dans les modules : *objet* (une zone mémoire typée et sa durée de vie), *référence* (alias obligatoire d'un objet existant), *valeur* / *lvalue* (objet nommé et adressable) et *rvalue* (valeur temporaire), *constructeur* (code qui établit les invariants à la création), *destructeur* (code qui libère à la destruction), *RAII* (acquisition d'une ressource dans un constructeur, libération dans le destructeur), *propriété* (quel objet est responsable de la libération), *surcharge* (même nom, paramètres différents), *template* (code paramétré par un type ou une valeur), *lambda* (fonction anonyme avec captures), *itérateur* (objet qui désigne une position dans un conteneur), *move* (transfert de ressource au lieu d'une copie) et *exception* (propagation d'une erreur hors du flot normal). Le chapitre **Lire du code C/C++ : méthode et syntaxe** donne la grammaire de lecture et la méthode en 7 étapes : gardez-le ouvert en parallèle si une ligne `std::` ou un `template` vous arrête.
@@ -798,3 +874,4 @@ Même un compteur atomique partagé peut créer de la contention de cache. En HF
 ## CPP.14 Où continuer
 
 Vous êtes prêt pour le module 1 : outillage, build reproductible, DevOps et qualité. Les modules suivants supposent que vous savez lire du C++ moderne, comprendre la propriété et écrire un programme testable. Si un exemple vous paraît opaque, recompilez-le avec `-g`, parcourez-le au débogueur et relisez la section correspondante avant d'avancer.
+<!-- DETAIL:FIN -->

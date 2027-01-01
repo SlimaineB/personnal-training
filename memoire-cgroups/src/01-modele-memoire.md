@@ -1,5 +1,130 @@
 # Module 1 : Modèle mémoire Linux et comptabilité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> - Le virtuel décrit un droit ; le RSS décrit ce qui est en RAM ; le PSS répartit le partage ; l'USS isole le privé.
+> - `smaps_rollup` distingue `Private_*` et `Shared_*` ; `somme(PSS)` estime la mémoire physique réelle.
+> - `MemAvailable` est l'indicateur de marge ; `MemFree` bas est normal avec un cache chaud.
+> - L'overcommit déplace le risque vers la faute différée ; `CommitLimit` ne s'applique qu'en mode strict.
+> - L'OOM se diagnostique par le niveau (`MEMCG` ou `NODE`), la composition des pages, les compteurs en delta et la pression.
+
+## 3. La construction mentale
+
+![Compteurs RSS, PSS et USS](assets/diagrams/compteurs-rss-pss-uss.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Du virtuel au physique : VMA, PTE et allocation paresseuse**
+- **2.2 RSS, PSS, USS : trois chiffres, trois questions**
+- **2.3 free, MemAvailable et overcommit**
+- **2.4 OOM score et méthode de diagnostic**
+
+## 4. Le mécanisme réel
+
+### 2.1 Du virtuel au physique : VMA, PTE et allocation paresseuse
+
+Ce chapitre applique les bases à des cas mesurables. Chaque processus possède un `mm_struct`, un ensemble de VMA et des tables de pages. Le noyau décrit chaque page physique par un `struct page` (ou un folio pour un groupe de pages) : compteur de références, état, appartenance à un cgroup, éventuel mappage. Ces métadonnées ne sont pas gratuites : `struct page` pèse une soixantaine d'octets par page de 4 Kio, soit environ 1,6 % de la RAM physique, ce qui approche le gibioctet sur une machine de 64 Gio. Les tables de pages, les piles noyau, les slab caches et les sockets complètent une mémoire noyau qu'il faut savoir lire.
+
+Le trajet d'un défaut de page mérite d'être connu par étapes. Le matériel lève `#PF`, le noyau prend le verrou d'espace d'adressage (`mmap_lock`), cherche la VMA, vérifie la protection, puis appelle le gestionnaire adapté : allocation anonyme, lecture de fichier via le page cache, gestion d'écriture COW. Ensuite seulement, la PTE est installée et l'instruction relancée. Les coûts se mesurent en `minflt`/`majflt` (compteurs cumulatifs de `/proc/<pid>/stat`) ou dans `/proc/vmstat` (`pgfault`, `pgmajfault`). Un pic au démarrage est normal ; une hausse continue de défauts majeurs en régime signale un working set qui ne tient pas en RAM ou un stockage trop lent.
+
+**Exemple chiffré complet : 1 Gio d'anonyme, du `mmap` au compteur.** Un programme réserve 1 Gio avec `mmap(MAP_PRIVATE|MAP_ANONYMOUS)` : `VmSize` augmente d'un gibioctet, mais `Rss`, `PageTables` et `memory.stat: anon` ne bougent pas. Une première lecture peut mapper la page zéro partagée ; la première écriture dans chaque page alloue 4 Kio et les facture au cgroup. À la fin du parcours, si rien n'a été swappé, le RSS atteint environ 1 Gio, les tables PTE environ 2 Mio, et `anon` du cgroup grimpe d'autant. Si le processus se contente de réserver 10 Gio sans les toucher, `VmSize` est énorme mais la consommation réelle reste minuscule : chercher une fuite dans `VmSize` conduit à une fausse alerte.
+
+Les types de pages se comportent différemment sous pression. L'anonyme privé n'est récupérable que via le swap ; sans swap, il reste ou déclenche un OOM. Le fichier propre s'évince presque gratuitement ; le fichier sale attend le writeback. Le shmem est swappable mais facturé au créateur. Le noyau/slab est partiellement récupérable (`dentry`, `inode`) et partiellement non récupérable. C'est pourquoi un `memory.current` élevé peut cacher une situation saine (beaucoup de cache propre) ou critique (beaucoup d'anonyme non swappable).
+
+**Piège** : regarder `memory.current` sans lire `memory.stat`. Si `file - shmem` propre et `inactive_file` dominent, la marge est bonne ; si `anon` ou `shmem` dominent avec `swap.max=0`, la marge réelle est faible. Autre piège : croire qu'un accès en lecture à une page anonyme neuve alloue toujours une page privée. Ce n'est pas le cas tant qu'on n'écrit pas.
+
+### 2.2 RSS, PSS, USS : trois chiffres, trois questions
+
+Les trois indicateurs répondent à trois questions différentes : « qu'est-ce qui est mappé et résident chez ce processus ? » (RSS), « quelle est sa contribution proportionnelle au partage ? » (PSS), « que libérerait sa mort ? » (USS). `RssAnon`, `RssFile` et `RssShmem` ventilent le RSS ; `VmHWM` donne le pic historique de RSS, `VmSwap` la part sortie en swap, `Locked` la part verrouillée. `smaps_rollup` agrège tout cela sans parcourir le détail ligne par ligne, mais lit malgré tout les PTE et prend le `mmap_lock` : mieux vaut l'interroger à intervalle raisonnable, et réserver `smaps` complet à une enquête ponctuelle.
+
+**Formules à retenir.** Pour une page physique mappée par `n` processus, le RSS la compte une fois dans chacun des `n` processus, le PSS pour `1/n` dans chacun, et l'USS la compte en entier seulement si `n = 1`. Pour un ensemble de processus : `somme(RSS) ≥ somme(PSS) ≈ mémoire physique des pages mappées`. Le PSS dépend du nombre de mappeurs : si 90 des 100 processus qui partagent une bibliothèque meurent, le PSS des dix survivants augmente brutalement sans qu'une seule page ait été allouée. Il faut donc lire la somme des PSS, pas la variation d'un PSS isolé.
+
+**Calcul guidé.** Trois processus A, B et C partagent une bibliothèque de 60 Mio et un segment shmem de 40 Mio mappé par A et B seulement ; chacun a 10 Mio privés. Pour A : RSS = 10 + 60 + 40 = 110 Mio, PSS = 10 + 60/3 + 40/2 = 50 Mio, USS = 10 Mio. Pour C : RSS = 70 Mio, PSS = 30 Mio, USS = 10 Mio. Somme des PSS = 130 Mio, soit exactement 30 Mio privés + 60 Mio de bibliothèque + 40 Mio de shmem, chaque page physique comptée une fois. Somme des RSS = 290 Mio : le même contenu apparaît plusieurs fois. Somme des USS = 30 Mio : uniquement ce qui disparaîtrait si les trois processus mouraient ensemble.
+
+Une recette de diagnostic évite les erreurs classiques : (1) `free -h` et `/proc/meminfo` pour la marge réelle du nœud ; (2) `ps -eo pid,rss,comm --sort=-rss | head` pour repérer les gros RSS ; (3) `smaps_rollup` pour séparer privé et partagé ; (4) comparer `somme(PSS)` et `somme(RSS)` : un écart énorme signale du partage, pas une fuite ; (5) descendre au cgroup avec `memory.stat` pour voir si `file`/`shmem` ou `anon` domine ; (6) lire `memory.events` et `memory.pressure` pour savoir si le noyau a réellement souffert.
+
+**Piège** : voir le RSS monter sur un fichier mappé ou une bibliothèque et conclure à une fuite. Vérifiez `Private_*` (ce qui disparaîtrait) et `Shared_*` (ce qui survit grâce aux autres). **Piège inverse** : tuer le processus au plus gros RSS alors qu'il ne fait que mapper des pages partagées ; le cgroup ou l'USS aurait montré une tout autre réalité.
+
+### 2.3 free, MemAvailable et overcommit
+
+`free` résume `/proc/meminfo` en une ligne lisible. `total` correspond à `MemTotal`, `free` à `MemFree`, `buff/cache` mélange `Buffers`, `Cached`, `Shmem` et une partie du slab récupérable, et `available` reprend l'estimation `MemAvailable`. Cette dernière n'est pas `MemFree + Cached` : le noyau la calcule en pondérant le page cache actif et inactif, le slab récupérable et les réserves de watermarks. Sur une machine de 16 Gio, voir 1 Gio de `free` et 10 Gio d'`available` est parfaitement sain : le cache occupe ce qui serait sinon perdu.
+
+**Exemple de lecture.** Sur un hôte de 64 Gio : `MemFree` 1 Gio, `MemAvailable` 44 Gio, `Cached` 40 Gio dont `Shmem` 2 Gio, `SReclaimable` 3 Gio, `Slab` 4 Gio. Le faible `MemFree` n'est pas une alerte ; `MemAvailable` montre une réelle marge. En revanche, si `MemAvailable` tombe bas, si `Shmem` ou `SUnreclaim` grimpent, ou si `Dirty`/`Writeback` restent hauts, la contrainte est réelle. Un service à 90 % d'occupation saine (cache chaud) et un service à 70 % déjà en difficulté (anonyme non swappable + shmem + slab non récupérable) ne se diagnostiquent pas de la même façon.
+
+L'**overcommit** décrit la politique d'acceptation des réservations virtuelles au-delà de la RAM. `vm.overcommit_memory=0` (heuristique, défaut) accepte les demandes plausibles et refuse les extravagantes. À `1` (« toujours »), presque tout est accepté et l'échec survient au page fault, sous forme d'OOM ou d'`ENOMEM`. À `2` (strict), l'engagement total est plafonné par `CommitLimit` (calculé depuis la RAM, le swap et `overcommit_ratio`/`overcommit_kbytes`) : une réservation qui dépasse échoue immédiatement à l'appel, même si la RAM est libre. `Committed_AS` suit cet engagement virtuel ; le comparer à `CommitLimit` n'a de sens qu'en mode strict.
+
+**Exemple chiffré.** Machine de 8 Gio, swap 4 Gio, `CommitLimit` à 8 Gio. Un service réserve 6 Gio mais n'en touche que 1 Gio : les modes 0 et 1 acceptent, et la consommation réelle reste 1 Gio. Une seconde réservation de 4 Gio est refusée en mode 2 (`Committed_AS` atteindrait 10 Gio), alors qu'elle passerait en mode heuristique. Le risque de l'overcommit n'est donc pas le refus immédiat, mais la **faute différée** : le programme croit avoir réservé, puis meurt au moment où il touche la mémoire.
+
+**Piège** : interpréter un `ENOMEM` à l'appel comme un manque de RAM libre alors que `MemAvailable` est confortable. Vérifiez d'abord `vm.overcommit_memory`, `CommitLimit`, puis la limite du cgroup. **Piège** : alerter sur `used` ou `MemFree` sans regarder `available`, `Shmem`, `SUnreclaim` et la pression.
+
+### 2.4 OOM score et méthode de diagnostic
+
+Quand le noyau doit sacrifier un processus, il calcule un **`oom_score`** via `oom_badness()` : pages résidentes, swap, tables de pages, normalisés par la taille du domaine, puis facteur dérivé de `oom_score_adj` (de -1000 à +1000). Un ajustement de -1000 rend la tâche inéligible à l'**OOM global** ; il ne la protège ni d'un OOM de cgroup, ni d'un `cgroup.kill`, ni d'un `SIGKILL`. Un ajustement positif la rend prioritaire à l'abattage. Le noyau distingue l'OOM global (`CONSTRAINT_NODE` dans `dmesg`) de l'OOM de cgroup (`CONSTRAINT_MEMCG`) ; cette distinction est la première chose à vérifier dans un incident.
+
+L'outillage courant se résume à quelques gestes : `cat /proc/<pid>/oom_score`, `choom -p <pid> -n <adj>`, `cat /proc/vmstat | grep -E 'pgfault|pgmajfault|pgscan|pgsteal|allocstall|oom_kill'`, `cat /sys/fs/cgroup/<chemin>/memory.stat`, `memory.events` et `memory.pressure`. Tous les compteurs de `vmstat`, de `memory.events` et de `memory.stat` sont **cumulatifs** : lisez-les en delta sur une fenêtre, jamais comme une valeur instantanée.
+
+**Scénario guidé.** Un conteneur avec `memory.max=512M`, `memory.swap.max=0` a 300 Mio d'anonyme et lit un fichier de 1 Gio en boucle. `memory.current` reste collé autour de 512 Mio, mais `anon` tourne autour de 300 Mio et `file` autour de 212 Mio : le reclaim évince du cache propre en continu, `pgscan` et `pgsteal` augmentent, `memory.events max` s'incrémente parfois, mais `oom` reste à zéro. Le service survit, avec un débit éventuellement plafonné. Si l'anonyme monte à 500 Mio, il ne reste presque plus de cache à évincer : `max` s'incrémente, `pgsteal` stagne, puis `oom`/`oom_kill` apparaissent. La même limite de 512 Mio produit donc deux issues opposées selon la composition des pages, pas selon leur seul total.
+
+**Piège** : comparer `Committed_AS` à `CommitLimit` en mode heuristique, ou croire qu'un `oom_score_adj=-1000` met un service à l'abri d'un OOM de cgroup. **Piège** : regarder uniquement le processus ou le chiffre global sans lire la composition `anon`/`file`/`shmem`/`kernel` et la pression. La méthode complète consiste à relier `free`/`meminfo`, `smaps_rollup`, `memory.stat`, `memory.events` et `memory.pressure` dans cet ordre, en vérifiant toujours le périmètre.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décrire le chemin d'une adresse virtuelle vers la mémoire physique et les objets noyau associés (VMA, PTE, page, page cache, shmem).
+- Distinguer les types de pages et comprendre leur comptage : anon, file, shmem, slab, noyau, non récupérable.
+- Interpréter RSS, PSS, USS, `smaps_rollup`, `/proc/meminfo`, `/proc/vmstat` et les compteurs de mémoire d'un cgroup.
+- Comprendre overcommit, OOM score, commit limit et pourquoi `free` peut être trompeur.
+- Réaliser le TP 1 : attribuer la mémoire d'un processus et suivre ses défauts de page.
+
+**Mise en pratique guidée**
+
+- **1.4 TP 1 : Mesurer et attribuer la mémoire d'un processus** — observer l'évolution de la mémoire d'un programme, distinguer les types de pages, et comparer RSS, PSS, USS et la vue cgroup.
+  - Étapes : Programme complet prêt à copier
+
+## 6. La vérification
+
+1. Pourquoi la somme des RSS de plusieurs processus peut-elle dépasser la mémoire réellement utilisée ? Quel indicateur corrige ce biais ?
+2. Où est comptée une page tmpfs mappée par un processus qui ne l'a pas créée ?
+3. Pourquoi `free` affiche-t-il peu de mémoire libre alors que `MemAvailable` est élevé ?
+4. Que change `vm.overcommit_memory=1` et quel risque introduit-il ?
+5. Pourquoi `oom_score_adj=-1000` n'est-il pas une protection absolue ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que les pages partagées (page cache, shmem) sont comptées dans le RSS de chaque processus qui les mappe :
+    - PSS divise par le nombre de mappeurs et USS ne retient que le privé.
+
+2. Dans le cgroup qui a alloué/créé la page shmem (premier écrivain/allocateur), et elle apparaît aussi dans le RSS des processus qui la mappent
+    - Son éviction/reclaim suit les règles shmem/swap.
+
+3. Parce que `buff/cache` contient du page cache récupérable et du slab récupérable :
+    - `MemAvailable` estime ce qui peut être récupéré sans swapper.
+
+4. Il accepte presque toutes les réservations virtuelles :
+    - Les pages physiques sont allouées au fault, ce qui peut provoquer un OOM imprévu si la charge réelle dépasse la RAM (ou un échec d'allocation plus tard).
+
+5. Parce qu'il peut être tué par un OOM de cgroup, par un `SIGKILL` explicite, ou ne pas être éligible selon le contexte :
+    - Et protéger un processus trop gourmand peut faire tuer les autres.
+
+
+> **À retenir**
+> - **Type de page + propriétaire + cgroup** : trois questions avant tout diagnostic mémoire.
+> - **RSS surestime le partage, PSS et USS le corrigent ; `memory.current`/`memory.stat` sont la référence pour un cgroup.**
+> - **Le page cache est récupérable ; tmpfs/shmem et anon suivent des chemins différents.**
+> - **Overcommit et OOM score sont des politiques, pas des pouvoirs magiques.**
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décrire le chemin d'une adresse virtuelle vers la mémoire physique et les objets noyau associés (VMA, PTE, page, page cache, shmem).
@@ -430,3 +555,4 @@ Pour mesurer les défauts de page, relancez avec `perf stat -e page-faults,minor
 > - **RSS surestime le partage, PSS et USS le corrigent ; `memory.current`/`memory.stat` sont la référence pour un cgroup.**
 > - **Le page cache est récupérable ; tmpfs/shmem et anon suivent des chemins différents.**
 > - **Overcommit et OOM score sont des politiques, pas des pouvoirs magiques.**
+<!-- DETAIL:FIN -->

@@ -1,5 +1,132 @@
 # Module 1 : Latence, débit et déterminisme
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+En trading haute fréquence (**HFT**, *high-frequency trading*), la vitesse ne se résume pas à une moyenne : ce qui compte est la distribution des temps de décision, en particulier sa queue. Ce chapitre précise les métriques, décompose la chaîne **tick-to-trade** en étages budgétés, explique comment mesurer des nanosecondes sans se tromper d'horloge, puis donne le protocole d'une baseline reproductible. Il condense les notions qui gouvernent tous les arbitrages des modules suivants.
+
+## 2. L'intuition
+
+> **À retenir** : la queue de la distribution décide, pas la moyenne ; chaque étage a un budget et une file, et la loi de Little explique l'attente ; le TSC n'est pas la fréquence du cœur et se mesure avec la bonne horloge ; pas de conclusion sans baseline documentée, warm-up, alternance A/B et nombre d'échantillons suffisant.
+
+## 3. La construction mentale
+
+![Anatomie de la latence et repères chiffrés](assets/diagrams/anatomie-latence.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **2.1 Pourquoi la latence décide, et pourquoi la queue décide plus encore**
+- **2.2 Le budget tick-to-trade et la loi de Little**
+- **2.3 Mesurer des nanosecondes sans se tromper d'horloge**
+- **2.4 Construire une baseline reproductible**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:latence-percentiles -->
+
+### 2.1 Pourquoi la latence décide, et pourquoi la queue décide plus encore
+
+Sur un carnet d'ordres électronique, la priorité à un niveau de prix dépend d'abord du temps d'arrivée. Être plus lent qu'un concurrent, c'est perdre la **position dans la file** (*queue position*), subir la **sélection adverse** (vos ordres sont exécutés quand le prix tourne contre vous, car les acteurs plus rapides ont déjà annulé), et laisser fuir l'**alpha** (le gain attendu d'un signal) qui se périme en quelques dizaines de microsecondes. La compétition porte donc sur deux axes séparés : la **latence centrale** (médiane, p50), qui reflète le coût typique du chemin, et la **queue de latence** (p99, p99.9, p99.99, max) avec le **jitter** (variation d'un événement à l'autre), qui reflète interruptions, défauts de page, migrations, THP, changements de fréquence et contention.
+
+Quatre notions sont souvent confondues. Le **débit** est le nombre d'événements traités par seconde ; la **latence** est le temps mis par un événement ; la **latence de queue** est le temps des événements les plus lents ; le **déterminisme** est la régularité de ces temps. Un système peut avoir un excellent débit moyen et être inutilisable si 0,1 % des décisions arrivent trop tard. L'analogie du péage autoroutier est utile : ajouter des voies augmente le débit, mais un camion immobilisé une minute crée une latence de queue que la moyenne des passages ne montre pas.
+
+Les percentiles décrivent la distribution : p50 est le cas typique, p99 la valeur en dessous de laquelle tombent 99 % des mesures, p99.9 la valeur à 99,9 %. Leur estimation dépend du nombre d'échantillons $N$ : pour un quantile $q$, on attend $N(1-q)$ observations au-dessus du seuil. Avec 500 mesures, un p99.9 tombe sur le maximum ou l'avant-dernier maximum : vous mesurez le hasard. Avec 10 000 mesures, il reste une dizaine d'observations dans la queue ; avec 1 000 000, environ 1 000, ce qui rend l'estimation stable. Publiez toujours $N$, la durée de la fenêtre, la charge et la règle de troncature éventuelle des valeurs aberrantes.
+
+Le **coordinated omission** est un biais de mesure majeur : un générateur qui attend la réponse avant d'envoyer l'événement suivant « omet » les événements qui auraient dû arriver pendant une pause. Exemple chiffré : une requête toutes les 100 µs pendant 10 s, soit 100 000 requêtes ; une pause de 10 ms fait manquer 100 échéances. Le générateur naïf n'enregistre qu'une seule latence de 10 ms et laisse croire que le p99.9 est bas, alors qu'une mesure corrigée produit 100 échantillons élevés et place le p99.9 dans cette queue. La correction consiste à mesurer en **boucle ouverte** et à comparer l'heure réelle à l'heure planifiée pour chaque échéance.
+
+### 2.2 Le budget tick-to-trade et la loi de Little
+
+Le **tick-to-trade** est le temps entre la réception d'un message de marché et l'envoi de l'ordre correspondant. Un ticket typique traverse plusieurs étages : réception **NIC** (*Network Interface Controller*, carte réseau) et **DMA** (*Direct Memory Access*, écriture mémoire sans passer par le CPU), pile réseau ou **kernel bypass** (contournement du noyau), décodage du protocole binaire (SBE, ITCH, FIX, etc.), mise à jour du carnet, stratégie, contrôle de risque pré-trade, encodage et émission vers la NIC. Chaque étage a son temps de service et sa file d'attente : améliorer un étage déjà rapide ne sert à rien si la file se forme ailleurs.
+
+Table indicative de budget (ordres de grandeur à remplacer par vos mesures) :
+
+| Étage | Exemple de médiane | Poste dominant | Levier principal |
+|---|---|---|---|
+| NIC/PCIe/DMA | 300–800 ns | latence PCIe, coalescence |réglage NIC, polling, localité |
+| Pile réseau/bypass | 200–700 ns | IRQ, copies, syscalls | kernel bypass, polling, routage IRQ |
+| Décodage | 150–500 ns | accès mémoire, branches | parseur sans allocation, format compact |
+| Carnet | 200–800 ns | cache misses, pointeurs | structures compactes, sharding, localité |
+| Stratégie | 100–1 000 ns | calcul, branches, appels | code droit, sans lock ni allocation |
+| Risque | 50–300 ns | accès partagés, atomiques | état local, règles bornées |
+| Émission + NIC | 300–800 ns | encodage, ring, PCIe | émission directe, batching maîtrisé |
+
+Un scénario chiffré : réception 350 ns, polling/désencapsulation 250 ns, décodage 300 ns, carnet 450 ns, stratégie 200 ns, risque 100 ns, émission 350 ns. La somme des médianes vaut 2 µs, mais le p99 réel se situe souvent autour de 5 à 8 µs et le p99.9 peut dépasser 20 µs, car les queues de chaque étage se combinent et certains événements (migration de page, rafale, IRQ) en dégradent plusieurs à la fois. La somme des médianes donne une intuition, pas une garantie de service.
+
+La **loi de Little** relie le nombre moyen d'éléments en cours $L$, le débit $\lambda$ et le temps de séjour $W$ : $L = \lambda W$. À 100 000 messages par seconde et 20 µs de séjour, $L = 2$ éléments en moyenne ; si le temps de séjour double à débit constant, la file double jusqu'à saturation. Cette loi relie trois grandeurs mesurables et explique pourquoi un buffer dimensionné sans marge se remplit pendant les rafales : une fois plein, la politique de rejet ou de blocage décide de la perte. Débit et latence s'arbitrent aussi : le **batching** (traiter plusieurs messages ensemble) améliore l'efficacité mais ajoute l'attente du dernier du lot ; le **busy polling** (interroger une file en boucle sans dormir) réduit le réveil mais consomme un cœur entier.
+
+Trois mesures différentes sont souvent mélangées : la **latence de traitement** (temps CPU d'un étage, utile pour optimiser un parseur), la **latence d'attente** (temps passé dans une file avant traitement, où se voient batching, manque de cœurs, pauses de log) et la **latence de bout en bout** (de l'horodatage NIC d'entrée à l'horodatage NIC de sortie, seule mesure qui compte pour le P&L mais qui exige des horloges comparables). Ne confondez pas non plus le tick-to-trade avec l'**order-to-ack**, qui inclut l'aller-retour réseau et la file de la bourse et se compte en dizaines ou centaines de microsecondes.
+
+### 2.3 Mesurer des nanosecondes sans se tromper d'horloge
+
+Sur x86, `rdtsc` lit le **TSC**, compteur 64 bits incrémenté à fréquence constante (`constant_tsc`, `nonstop_tsc`). Il ne compte pas exactement les cycles du cœur quand celui-ci « turbote » : à 3,8 GHz avec un TSC à 2,5 GHz, un tick TSC vaut 1,52 cycle cœur. Pour convertir, mesurez la fréquence TSC au démarrage ou lisez-la dans `/proc/cpuinfo` (`TSC_MHz`) ou `dmesg`. Pour mesurer une petite fonction, encadrez-la avec une barrière de chargement et une lecture sérialisante : `_mm_lfence(); __rdtsc();` au début, `__rdtscp(nullptr)` suivi de `_mm_lfence()` à la fin. `rdtsc` peut être réordonné autour de la charge mesurée ; `lfence` ou `rdtscp` limite ce réordonnancement. Le coût de l'horodatage lui-même (quelques dizaines de cycles) doit être mesuré sur une paire vide et soustrait ou rendu négligeable. Pour une fonction de 200 cycles, une instrumentation de 20 à 60 cycles représente 10 à 30 % du temps mesuré.
+
+Le TSC n'étant pas une barrière mémoire complète, sans `lfence` le CPU peut charger des données de la fonction avant la lecture du compteur et sous-estimer précisément la latence mémoire. `perf stat` distingue `cycles` (cycles cœur) et `ref-cycles` (cycles de référence) : leur rapport indique la fréquence relative. Un code de 1 000 cycles dure 263 ns à 3,8 GHz et 455 ns à 2,2 GHz, soit 658 ou 1 138 ticks SCT à 2,5 GHz : si le governor change de fréquence pendant la mesure, deux runs ne sont plus comparables. Fixez la fréquence ou mesurez-la à chaque run (Module 8).
+
+Pour une horloge murale fine, `clock_gettime(CLOCK_MONOTONIC_RAW, ...)` passe par la **vDSO** (pas d'appel système) et coûte environ 15 à 30 ns, avec une précision dépendant de la source d'horloge. Pour corréler avec le marché, la référence est l'**horodatage matériel** : NIC capable de **PTP** (*Precision Time Protocol*), commutateurs et horloges de bourse. Il faut alors soigner `phc2sys`, vérifier l'offset et la dérive, et savoir à quel point du chemin le timestamp est pris (sortie du PHY, avant ou après désérialisation). Évitez `gettimeofday` (non monotone, peut reculer) et les appels système dans le hot path. En production, l'instrumentation par événement ajoute un accès mémoire, parfois un défaut de cache : on échantillonne, on agrège par cœur, ou on écrit dans un anneau dédié à un cœur de télémétrie.
+
+### 2.4 Construire une baseline reproductible
+
+Une mesure isolée ne prouve rien. Une **baseline** doit documenter six familles d'éléments : le matériel (CPU, microcode, BIOS, sockets, NUMA, SMT, RAM et canaux, NIC, disque), le noyau (version, `/proc/cmdline`, mitigations, modules), les politiques (governor, C-states, turbo, `isolcpus`, `nohz_full`, IRQ, THP, huge pages, `numa_balancing`), le logiciel (commit, options de compilation, versions des bibliothèques), la charge (débit, taille des messages, nombre de flux, durée, rafales, warm-up) et la méthode (boucle ouverte ou fermée, point de mesure, nombre d'échantillons, affinité, fréquence effective).
+
+Protocole minimal : isoler la machine de toute charge non nécessaire ; épingler processus de mesure et cible sur des cœurs dédiés ; fixer la fréquence ou la relever à chaque run ; faire un **warm-up** suffisant pour charger code, données, TLB et prédicteurs ; alterner les variantes en **A/B/B/A** pour annuler la dérive thermique et l'effet des caches ; répéter plusieurs runs et publier la variabilité inter-runs ; conserver les histogrammes bruts plutôt que seulement les moyennes. Le warm-up n'est pas une formalité : sur 20 000 itérations, les premières centaines peuvent être deux à dix fois plus lentes et contaminer le p99. Inversement, un warm-up trop long masque une allocation paresseuse ou un comportement de démarrage à froid : mesurez aussi ce cas séparément.
+
+Un banc qui alloue dynamiquement, écrit sur `stdout`, fait des appels système ou lit une horloge coûteuse à chaque événement mesure surtout son instrumentation. Vérifiez que la latence observée ne s'effondre pas quand vous retirez l'instrumentation, et que l'ordre de grandeur est cohérent avec le nombre d'instructions et les accès mémoire attendus. Le TP 1 du cours demande justement de construire un petit banc épinglé sur un cœur, de collecter des milliers d'échantillons et d'imprimer un histogramme logarithmique en percentiles.
+
+Pièges fréquents : valider sur la moyenne ou la médiane et découvrir un p99.9 catastrophique en séance ; changer plusieurs réglages à la fois ; comparer deux runs à des fréquences ou des tailles de travail différentes ; oublier le warm-up ou la coordinated omission ; publier qu'un gain de 5 % alors que la variabilité inter-runs est de 10 % ; ou croire qu'un maximum isolé est représentatif sans regarder le nombre d'événements et la distribution.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Décomposer la latence d'un système HFT en étapes mesurables : réception, traitement, décision, risque, émission.
+- Distinguer moyenne, médiane, percentiles, jitter, débit et latence de queue, et reconnaître les pièges du *coordinated omission*.
+- Mesurer en nanosecondes ou en cycles avec un coût d'instrumentation maîtrisé (`rdtsc`, `rdtscp`, horloge monotone, horodatage matériel).
+- Construire une baseline reproductible et un budget de latence par étage.
+- Réaliser un banc de mesure minimal qui produit un histogramme exploitable.
+
+**Mise en pratique guidée**
+
+- **1.6 TP 1 : Banc de mesure de latence et d'histogramme** — écrire un petit banc qui mesure la latence d'une fonction et produit un histogramme en percentiles, sur un cœur épinglé.
+
+## 6. La vérification
+
+1. Pourquoi la latence moyenne est-elle une métrique trompeuse pour un système HFT ?
+2. Qu'est-ce que le *coordinated omission* et comment le corriger ?
+3. Quelle est la différence entre un cycle TSC et un cycle du cœur ? Pourquoi faut-il mesurer la fréquence pour convertir des cycles en nanosecondes ?
+4. Pourquoi un p99.9 estimé sur 500 événements n'est-il pas fiable ?
+5. Que mesure la loi de Little et quel est son intérêt pour dimensionner une file ?
+6. Citez trois éléments à documenter dans une baseline de performance.
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que la queue de distribution (p99.9, pire cas) détermine les pertes lors des rafales et des pics de volatilité :
+    - Des pics rares peuvent dominer le P&L alors que la moyenne reste basse.
+
+2. Le générateur cesse d'envoyer pendant une pause et ne mesure qu'une seule latence élevée au lieu de toutes les échéances manquées :
+    - Il faut mesurer en boucle ouverte ou enregistrer l'écart entre l'échéance prévue et l'événement traité.
+
+3. Le TSC suit une fréquence de référence constante, tandis que le cœur peut changer de fréquence (turbo, P-states).
+    - Convertir des cycles en ns exige la fréquence effective, ou mesurer en cycles et documenter la fréquence.
+
+4. Parce que le p99.9 tomberait sur la 1re ou 2e valeur extrême d'une série trop courte : c'est un maximum déguisé, très instable statistiquement.
+
+5. Le nombre moyen d'éléments dans un système est le débit multiplié par le temps de séjour :
+    - À débit constant, une hausse de la latence fait croître la file, ce qui permet de dimensionner les buffers et de détecter les points de saturation.
+
+6. Matériel/BIOS/microcode, version du noyau et paramètres de boot, politiques CPU (governor, C-states, turbo), options de compilation, charge et méthode de mesure, fréquence effective, point de mesure et nombre d'échantillons.
+
+
+> **À retenir**
+> - Optimisez **la distribution**, pas la moyenne : p50, p99, p99.9, p99.99, jitter, et le contexte de mesure.
+> - **Mesurez avant de régler** et documentez la fréquence, l'isolation, la charge et le point de mesure.
+> - Le **budget tick-to-trade** se construit étage par étage ; chaque étage a un poste dominant et un levier.
+> - Le coût de l'instrumentation et le *coordinated omission* peuvent fausser complètement vos conclusions.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Décomposer la latence d'un système HFT en étapes mesurables : réception, traitement, décision, risque, émission.
@@ -290,3 +417,4 @@ taskset -c 4 ./bench
 > - **Mesurez avant de régler** et documentez la fréquence, l'isolation, la charge et le point de mesure.
 > - Le **budget tick-to-trade** se construit étage par étage ; chaque étage a un poste dominant et un levier.
 > - Le coût de l'instrumentation et le *coordinated omission* peuvent fausser complètement vos conclusions.
+<!-- DETAIL:FIN -->

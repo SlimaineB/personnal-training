@@ -1,5 +1,105 @@
 # Module 10 : Opérations SRE et maturité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> La maturité SRE se reconnaît à la capacité à détecter vite, rétablir vite, apprendre et réduire le toil. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 10 : Opérations SRE et maturité](assets/parcours/10-operations-sre-maturite.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **10.1 Boucles de décision et incentives**
+- **10.2 Incidents, astreinte et postmortem**
+- **10.3 Fiabilité proactive : game days, chaos, capacité et changements**
+- **10.4 Maturité, toil et feuille de route**
+
+## 4. Le mécanisme réel
+
+### 10.1 Boucles de décision et incentives
+
+Le SRE est une pratique d'ingénierie qui applique les principes du génie logiciel à l'exploitation : SLO explicites, budget d'erreur qui arbitre la vitesse de livraison, réduction mesurée du toil, automatisation, gestion d'incident structurée et apprentissage sans blâme. Une équipe peut installer Prometheus sans faire du SRE ; elle en fait quand elle utilise les signaux pour décider, apprendre et améliorer le système.
+
+Le fonctionnement est une **boucle** : définir un SLO, mesurer, alerter, agir, apprendre d'un incident, modifier le système, vérifier l'amélioration. Sans lien entre une alerte et une action, entre un budget et une décision de livraison, ou entre un postmortem et une correction, on reste dans le monitoring descriptif. Le budget d'erreur n'a de valeur que si la politique est appliquée par le produit et la direction ; sinon, une échéance commerciale le contourne. Écrivez-la avant d'en avoir besoin, avec les exceptions (sécurité, obligation légale, correction critique).
+
+Les **incentives** comptent autant que les outils. Si seuls les lancements sont valorisés, les équipes optimiseront les lancements. Un indicateur cible peut être détourné : viser zéro page pousse à supprimer les alertes ; viser un MTTR court conduit à requalifier les incidents ; viser un quota de postmortems produit des documents sans actions. Mesurez les résultats système (SLO, taux d'alertes actionnables, récidive, actions closes dans les délais) et non les individus. Un modèle de maturité devient du théâtre s'il classe les équipes ; il est utile quand il révèle le prochain maillon faible.
+
+La fiabilité est un **système socio-technique** : elle dépend du code, de l'infrastructure, des processus, des incentives et des rôles. Un budget ignoré par le produit, une astreinte sans relève, un postmortem sans suivi, un runbook jamais testé sont des problèmes de système, pas de personnes. La question après un incident n'est pas « qui a cliqué ? » mais « quel garde-fou manquait ? ».
+
+### 10.2 Incidents, astreinte et postmortem
+
+Un **incident** se déclare dès qu'un service ne remplit plus son SLO ou qu'un risque significatif apparaît. Définissez une échelle de gravité simple : **SEV1** pour un impact majeur sur les utilisateurs ou la sécurité, avec communication direction ; **SEV2** pour une dégradation significative d'un service critique ; **SEV3** pour un impact limité ou un contournement disponible ; **SEV4** pour un risque ou une dette sans impact utilisateur. Chaque niveau fixe un délai de prise en charge, un canal, des rôles et une obligation de communication ou de postmortem. La sévérité se déduit de l'impact et de l'urgence, pas du nombre d'alertes : un paiement indisponible pour tous les clients est SEV1 même s'il dure peu.
+
+Les rôles pendant un incident majeur évitent le tunnel et les décisions contradictoires. Le **commandant d'incident** coordonne, déclare les hypothèses, timeboxe les pistes, décide du rollback et protège l'équipe de la pression externe ; il ne débogue pas lui-même. Les **opérations** investiguent et agissent, la **communication** informe les parties prenantes, le **scribe** note chronologie, décisions et pistes écartées. Une personne peut cumuler plusieurs rôles sur un petit incident, mais la confusion ralentit sur un incident majeur. Utilisez un canal unique et des mises à jour factuelles régulières : impact, services touchés, début, mesures en cours, prochaine mise à jour.
+
+Les indicateurs de temps se séparent : `MTTR total = MTTD + MTTA + temps de rétablissement`. Chiffrons un incident : déploiement à 13 h 55, erreurs de paiement à 14 h 00, première alerte vue à 14 h 12 (MTTD de 12 minutes), canal unique ouvert à 14 h 20, rollback décidé à 14 h 25, service rétabli à 14 h 45. L'impact total est de 45 minutes. Si le SLO du parcours paiement est de 99,9 %, le budget mensuel de 43,2 minutes est consommé à `45 / 43,2 ≈ 104 %`, avec un burn de 1 000 pendant la panne. Si le SLO porte sur tout le site, l'impact est pondéré par la part des requêtes de paiement : définissez le périmètre du SLI avant de déclarer le budget épuisé.
+
+Le **postmortem sans blâme** décrit les faits, l'impact, la chronologie, les causes contributives, ce qui a bien fonctionné, ce qui a manqué et les actions. Formulez les causes au niveau système : « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte surveillait le processeur et pas le taux d'échec », « le runbook de rollback utilisait l'ancien nom du service ». Une cause « X a oublié » arrête l'analyse : demandez quel garde-fou a manqué. Chaque action a un propriétaire, une échéance et un critère de vérification ; les actions sans suivi sont la principale cause de récidive. Mesurez le délai de clôture, le taux de retard et la récidive, pas le nombre de documents. Le postmortem sans blâme n'exonère pas de la responsabilité de corriger le système.
+
+L'**astreinte** doit être soutenable : rotation, relève, escalade, accès, documentation, reconnaissance, limite du nombre de pages. Une astreinte qui épuise les équipes produit des erreurs, des départs et une culture de silence. Le droit de dire « cette alerte est mauvaise » doit être explicite, et toute alerte non actionnable corrigée lors de la revue. La passation est un artefact court et daté, pas un renvoi vers un canal de discussion.
+
+### 10.3 Fiabilité proactive : game days, chaos, capacité et changements
+
+La fiabilité ne s'améliore pas seulement en réagissant. Les **game days** font pratiquer la réponse à incident dans un cadre contrôlé : panne simulée, rôle de commandant, communication, runbooks, chronologie, debrief. Ils révèlent les runbooks obsolètes, les alertes manquantes et les dépendances cachées. Commencez petit : un scénario, un environnement de test, un objectif clair, des actions datées.
+
+Le **chaos engineering** introduit volontairement des perturbations contrôlées (latence réseau, perte de paquets, arrêt d'une instance, saturation processeur, erreur d'une dépendance). Il exige une hypothèse falsifiable (« si une zone tombe, le paiement reste au-dessus de 99,5 % avec un p99 sous deux secondes »), un périmètre, des indicateurs d'état stationnaire, une durée, des conditions d'arrêt et un retour arrière. Les garde-fous sont concrets : budget d'erreur disponible, absence de pic commercial, astreinte prévenue, bouton d'arrêt testé, limite de dégâts et surveillance du SLO. Un chaos mal borné peut provoquer une panne réelle : tuer des pods en boucle déclenche des retries en cascade, couper le DNS affecte le plan de contrôle. Le chaos vérifie les hypothèses de bascule ; il ne remplace pas la conception de la redondance.
+
+La **capacité** se planifie par goulot, pas par moyenne. À 1 000 requêtes par seconde et 200 ms de latence, 200 requêtes sont en cours ; à 3× le trafic, il en faut 600. Huit instances avec 50 connexions chacune en offrent 400 : le pool sature avant le processeur, les files s'allongent et la latence dépasse le SLO alors que les dashboards processeur restent verts. Un test de charge monte jusqu'à deux ou trois fois le pic attendu et mesure le p99, les erreurs, les files et la première ressource saturée. À 60 % d'utilisation et 10 % de croissance par mois, le seuil de 100 % arrive à `ln(100 / 60) / ln(1,10) ≈ 5,4` mois : si le provisionnement prend six semaines, il faut commencer maintenant. Une alerte de capacité donne le temps avant saturation : un disque à 80 % stable est un ticket, un disque qui se remplit en quatre heures est une page.
+
+La **gestion des changements** réduit les incidents : déploiements progressifs (canari, bleu/vert), feature flags, tests automatisés, rollback rapide, fenêtres de changement, séparation infrastructure/code et observabilité immédiate après déploiement. Intégrez les événements de déploiement aux tableaux de bord et comparez les SLO avant/après. Le changement n'est pas l'ennemi ; l'ennemi est le changement non observé et non réversible.
+
+Le canari a une taille d'échantillon. À 100 requêtes par seconde dont 5 % au canari, soit 5 requêtes par seconde pendant quinze minutes, on obtient `5 × 900 = 4 500` requêtes. Avec 0,1 % d'erreur de base, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; à 0,2 %, elle en produit 9, difficile à distinguer de la variance. Allongez la durée, augmentez la part de trafic ou testez par paliers avec des critères de burn rate. Comparez le canari à une base contemporaine et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un volume minimal protège la majorité des utilisateurs.
+
+> **Piège : lancer du chaos ou un canari sans garde-fous.** Un exercice sans hypothèse, sans périmètre, sans budget d'erreur disponible et sans bouton d'arrêt testé n'est pas une expérience, c'est un incident. Un canari trop petit ou trop court ne distingue pas une régression modérée du bruit. Définissez les seuils, la durée, la base de comparaison et le retour arrière avant de commencer.
+
+### 10.4 Maturité, toil et feuille de route
+
+Un modèle de maturité utile sert à diagnostiquer, pas à classer les équipes. Cinq niveaux suffisent : **réactif** (alertes sur les ressources, pas de SLO, astreinte non structurée, logs dispersés), **établi** (SLO de base, runbooks, astreinte formalisée, dashboards par service), **proactif** (budgets d'erreur utilisés, tests de charge, game days, automatisation), **optimisé** (fiabilité intégrée au produit, toil faible, décisions pilotées par la fiabilité) et **apprenant** (culture d'apprentissage, anticipation des risques). Le niveau n'est pas un score à maximiser ; chaque niveau indique les prochains pas utiles. Une plateforme sophistiquée peut coexister avec une astreinte chaotique, et inversement.
+
+Le **toil** se mesure avant d'automatiser. Quarante redémarrages manuels par semaine à quinze minutes valent 10 heures par semaine ; pour une équipe de six personnes à 40 heures, cela représente `10 / 240 ≈ 4,2 %` de la capacité, avant les relances, demandes d'accès, créations de dashboards et renouvellements de certificats. Un script qui élimine ces 10 heures demande par exemple 40 heures de construction : retour sur investissement en quatre semaines (`40 / 10`), sans compter la maintenance. Classez les tâches par volume, risque et vérifiabilité ; bornez les tentatives, ajoutez backoff, disjoncteur, audit, alerte de répétition et mode manuel. Gardez le jugement humain pour les actions irréversibles.
+
+Les **indicateurs** combinent fiabilité et livraison : disponibilité et budgets d'erreur, MTTD et MTTR par sévérité, pages par astreinte, part d'alertes actionnables, incidents récurrents, temps de rétablissement des déploiements, taux d'échec des changements, coût par transaction. Choisissez peu d'indicateurs, avec une définition stable et une cible reliée à une décision. Passer de 12 à 3 minutes de MTTD, de 15 à 5 pages par semaine, de 55 à 85 % d'alertes actionnables et de 30 à 80 % d'actions closes à temps constitue un programme vérifiable. Évitez les cibles par personne et les comparaisons entre équipes aux périmètres différents ; supprimer des alertes fait baisser les pages mais peut augmenter le MTTD.
+
+Une **feuille de route de six mois** se construit à partir de preuves, pas d'envies d'outils. Évaluez chaque domaine (observabilité, incident, changements, capacité, sécurité, coût, apprentissage) : les SLO existent-ils et sont-ils utilisés ? les runbooks sont-ils testés ? les actions de postmortem sont-elles suivies ? les déploiements sont-ils réversibles ? les coûts sont-ils attribués ? Choisissez trois priorités à fort impact, par exemple fiabiliser SLO et alertes actionnables, déployer canari et rollback automatique sur les parcours critiques, suivre les actions de postmortem et réduire le toil de restauration. Chaque priorité a un propriétaire, des jalons à un, trois et six mois, un indicateur et un risque.
+
+La **migration** d'un monitoring historique (Zabbix, Nagios, scripts maison) se fait par coexistence : inventaire des cas d'usage et des alertes, cartographie des propriétaires, migration des signaux critiques, comparaison des alertes, double collecte, formation, puis décommissionnement. Ne migrez pas pour la mode : identifiez les problèmes concrets (bruit, coût, couverture, MTTR) et mesurez l'amélioration. Un grand remplacement transporte souvent les mauvaises alertes dans un outil plus cher. Mesurez l'issue (bruit, couverture, MTTR, coût, charge d'astreinte) pas le pourcentage de migration.
+
+> **Erreur de débutant :** transformer le modèle de maturité en score à maximiser, ou automatiser une tâche avant de mesurer son volume et son risque. Un niveau supérieur qui supprime des alertes utiles, ignore les actions de postmortem ou augmente le toil de maintenance n'est pas une amélioration.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Organiser la réponse à incident, les rôles, la communication et les postmortems.
+- Planifier la fiabilité proactive : game days, chaos engineering, capacité, gestion des changements.
+- Réduire le toil, automatiser les runbooks et intégrer les budgets d'erreur aux décisions produit.
+- Évaluer la maturité SRE avec un modèle concret et construire une feuille de route réaliste.
+- Réaliser l'atelier : retour d'incident et plan de maturité sur six mois.
+
+**Mise en pratique guidée**
+
+- **10.4 Atelier : Retour d'incident et plan de maturité** — Organiser la réponse à incident, les rôles, la communication et les postmortems.
+
+## 6. La vérification
+
+1. Quels rôles sont utiles dans un incident majeur, et pourquoi séparer la coordination du débogage ?
+2. Qu'est-ce qu'un game day et que révèle-t-il qu'un tableau de bord ne montre pas ?
+3. Quels garde-fous avant un exercice de chaos en production ?
+4. Comment mesurez-vous le toil et quelles tâches automatiser en premier ?
+5. Pourquoi les actions de postmortem sans propriétaire ni échéance sont-elles presque toujours inutiles ?
+
+> **À retenir**
+> La maturité SRE se reconnaît à la capacité à **détecter vite, rétablir vite, apprendre et réduire le toil**. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Organiser la réponse à incident, les rôles, la communication et les postmortems.
@@ -156,3 +256,4 @@ Une feuille de route de six mois se construit à partir des preuves, pas des env
 
 > **À retenir**
 > La maturité SRE se reconnaît à la capacité à **détecter vite, rétablir vite, apprendre et réduire le toil**. Les outils comptent, mais ce sont les boucles de décision (SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif) qui transforment une plateforme de monitoring en pratique de fiabilité durable.
+<!-- DETAIL:FIN -->

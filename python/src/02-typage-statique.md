@@ -1,5 +1,98 @@
 # Module 2 : Typage statique et contrats
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le typage statique ne remplace ni les tests ni la validation à l'exécution : il décrit des contrats que mypy ou pyright vérifient avant l'exécution, pendant que Pydantic ou un parseur vérifient les valeurs réelles aux frontières. Ce chapitre montre comment écrire des annotations utiles, utiliser les types riches sans se raconter d'histoires, et faire progresser un dépôt vers plus de rigueur sans le bloquer.
+
+## 2. L'intuition
+
+> **À retenir** : les annotations décrivent des contrats statiques, pas des contrôles runtime ; `Literal`, `NewType`, `Annotated` et `TypedDict` clarifient le domaine sans valider les entrées ; `Protocol` décrit une interface structurelle ; `Any` se propage et `object` oblige à vérifier ; on progresse par paliers avec des échappatoires locales, datées et justifiées.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 2 : Typage statique et contrats](assets/parcours/02-typage-statique.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Une annotation est un contrat, pas une validation**
+- **3.2 Types riches : Literal, NewType, Annotated, TypedDict**
+- **3.3 Génériques, protocoles et surcharges**
+- **3.4 Faire progresser le typage sans le saboter**
+
+## 4. Le mécanisme réel
+
+### 3.1 Une annotation est un contrat, pas une validation
+
+Une **annotation** (`x: int`, `-> bool`) est une métadonnée attachée à une variable, un paramètre ou un retour. Python ne l'utilise pas pour refuser `"3"` à l'exécution : `def double(x: int) -> int: return x * 2` accepte `"3"` et renvoie `"33"` si on l'appelle ainsi. Le **vérificateur statique** (mypy, pyright) analyse le code sans l'exécuter et signale les incompatibilités ; l'**inférence** déduit un type à partir de la valeur (`x = 3` donne `int`) ou du flux après un test. Le vérificateur peut se tromper sur du code très dynamique, d'où des échappatoires contrôlées, mais il attrape gratuitement une grande classe d'erreurs : mauvais argument, attribut inexistant, retour `None` oublié.
+
+Un **contrat** complet couvre les types acceptés et retournés, les invariants, les erreurs possibles et les effets de bord. Les annotations n'en couvrent qu'une partie ; les tests, les validateurs et la documentation couvrent le reste. Le but n'est pas de « plaire au vérificateur » en parsemant le code de `cast`, mais de rendre explicites les hypothèses pour que l'éditeur, la CI et le relecteur puissent les contrôler. L'analogie utile est celle du colis : l'étiquette (« fragile », « liquide ») est l'annotation, le contrôleur le long du trajet est le vérificateur, et l'ouverture du colis à la réception est le test ou la validation runtime.
+
+Depuis Python 3.9 et 3.10, on écrit directement `list[int]`, `dict[str, float]`, `tuple[int, str]` et `X | None`. `from __future__ import annotations` transforme les annotations en chaînes évaluées plus tard, ce qui facilite les références circulaires et accélère l'import ; vérifiez toutefois la compatibilité avec les bibliothèques qui introspectent les annotations à l'exécution (Pydantic, FastAPI, attrs). Pour les collections en paramètre, préférez les interfaces de lecture (`Sequence`, `Iterable`, `Mapping`) quand vous ne modifiez pas la valeur : l'appelant peut passer une liste, un tuple ou une vue, et le contrat exprime mieux l'intention qu'un `list` mutable.
+
+Le **rétrécissement** (*narrowing*) intervient quand le vérificateur comprend un test : après `if value is None: return`, la suite sait que `value` n'est plus `None` ; après `isinstance(raw, str)`, `raw` est une chaîne dans la branche vraie. En revanche, `if raw:` ne change pas le type statique d'un `str`, seulement sa vérité à l'exécution, et `if cle in mapping:` ne supprime pas le risque de `KeyError` sur `mapping[cle]` : le type de valeur reste le même et la présence n'est pas prouvée au vérificateur. Le typage ne remplace donc pas la validation de présence et de valeur.
+
+### 3.2 Types riches : Literal, NewType, Annotated, TypedDict
+
+Les types riches portent une intention métier sans coût à l'exécution, mais chacun a une limite précise. **`Literal`** restreint les valeurs possibles (`Literal["pending", "paid", "cancelled"]`) ; le vérificateur refuse une autre chaîne littérale, mais une variable `raw: str` ne devient pas `Status` automatiquement : il faut la valider à l'exécution et retourner une valeur reconnue. **`NewType("OrderId", str)`** crée un type distinct pour le vérificateur sans créer de classe : à l'exécution, `OrderId(x)` renvoie `x` tel quel. Il empêche de passer un nom de client là où un identifiant est attendu, mais n'interdit ni chaîne vide ni format invalide ; mettez la validation dans une fabrique `parse_order_id(raw: str) -> OrderId`. **`Annotated[int, "montant en centimes positif"]`** attache une métadonnée que Pydantic ou un autre outil peut lire ; Python lui-même ne vérifie rien. **`TypedDict`** décrit un dictionnaire à clés fixes ; à l'exécution, c'est un `dict` ordinaire et un dictionnaire incomplet se construit sans erreur. Réservez-le aux dictionnaires internes maîtrisés, pas aux données externes. **`Final`** interdit la réassignation d'un nom, pas la mutation d'un objet contenu.
+
+| Type | Ce qu'il garantit | Ce qu'il ne garantit pas |
+|---|---|---|
+| `Literal` | Valeurs autorisées à l'écriture | Validation d'une `str` dynamique |
+| `NewType` | Distinction statique entre types | Format ou non-vacuité |
+| `Annotated` | Métadonnées pour outils | Contrôle par Python seul |
+| `TypedDict` | Forme d'un dict interne | Présence réelle des clés |
+| `Final` | Pas de réaffectation | Immutabilité de l'objet |
+
+L'erreur de débutant est de croire qu'une annotation `x: int` refuse `"3"` : elle ne le refuse pas, et un `dict[str, Any]` venant de `json.loads` contaminera tout ce qu'il touche. Le remède est toujours le même : aux frontières, annotez `object` ou un type explicite, puis validez avec Pydantic ou une fabrique avant de laisser circuler des types riches. `Any` désactive localement la vérification dans les deux sens et se propage ; `object` est sûr mais oblige à tester avant d'utiliser. Quand vous hésitez, choisissez `object`, puis rétrécissez par `isinstance` ou par un parseur.
+
+### 3.3 Génériques, protocoles et surcharges
+
+Un **générique** factorise du code sur des types en conservant la relation entre entrée et sortie : `def first(items: Sequence[T]) -> T` renvoie le type des éléments, pas `object`. Un **`TypeVar`** déclare ce type variable. Un **`Protocol`** définit un contrat **structurel** : tout objet qui expose les méthodes et attributs annoncés est compatible, sans héritage explicite. C'est le duck typing rendu vérifiable, idéal pour découpler la logique d'un dépôt, d'un client HTTP ou d'un lecteur de fichier, et pour fournir un faux en mémoire dans les tests. Un protocole ne s'instancie pas et ne doit pas contenir de logique métier ; il décrit une interface.
+
+Les protocoles ont une vérification runtime limitée. Décorer un protocole avec `@runtime_checkable` autorise `isinstance`, mais celle-ci ne contrôle que la **présence** de l'attribut, pas la signature : une méthode `close(self, force: bool)` peut satisfaire un `SupportsClose` aux yeux de `isinstance`, alors que l'appel échouera. Utilisez `runtime_checkable` pour un filtrage grossier, jamais comme validation de schéma ; préférez une validation explicite ou une classe abstraite lorsque le contrôle à l'exécution compte.
+
+La **variance** explique pourquoi `list[int]` n'est pas un `list[object]` (une liste mutable peut recevoir un objet incompatible) alors que `Sequence[int]` est compatible avec `Sequence[object]` (lecture seule). En pratique, utilisez des types immuables ou des interfaces de lecture dans les paramètres ; ne marquez `TypeVar(..., covariant=True)` que si vous maîtrisez le contrat. Un paramètre `Callable[[Animal], None]` n'accepte pas une fonction qui suppose un `Dog` précis : les vérificateurs appliquent la contravariance des paramètres pour éviter ce mélange.
+
+**`@overload`** sert quand le type de retour dépend du type d'entrée, par exemple une fonction qui renvoie `None` pour un littéral `False` et un objet pour `True`. Utilisez-le avec parcimonie : cinq surcharges signalent souvent une API à repenser. Pour les unions, préférez un **type discriminé** (un champ `kind: Literal[...]` commun) à des unions ambiguës ; c'est plus lisible pour les humains, pour Pydantic et pour `match`/`case`. **`ParamSpec`** préserve la signature complète dans un décorateur, et **`TypeGuard[T]`** annote une fonction booléenne qui rétrécit le type dans la branche vraie ; à l'exécution, `TypeGuard` disparaît, donc la fonction doit réellement effectuer le contrôle annoncé.
+
+### 3.4 Faire progresser le typage sans le saboter
+
+Configurez mypy dans `[tool.mypy]` (`python_version`, `strict`, `warn_unused_ignores`, `disallow_untyped_defs`) ou pyright dans `[tool.pyright]` / `pyrightconfig.json` (`include`, `exclude`, `pythonVersion`, `typeCheckingMode` parmi `off`, `basic`, `standard`, `strict`). Commencez par `src/` et laissez `tests/` moins strict au début, puis durcissez progressivement. Sur un dépôt legacy, activer `strict = true` partout du jour au lendemain produit des milliers d'erreurs et pousse à ajouter des `# type: ignore` en masse. Procédez par paliers mesurables : un mode standard sur `src/`, un compteur d'erreurs de référence en CI, puis une réduction module par module en commençant par les frontières et le domaine. Des règles par chemin (`[[tool.mypy.overrides]]`, `executionEnvironments` de pyright) permettent de durcir un paquet sans bloquer tout le dépôt.
+
+Une **politique d'échappatoires** claire vaut mieux qu'un silence gêné. `Any` est toléré aux frontières explicites et dans les tests de compatibilité, jamais comme solution de confort. `cast(T, value)` affirme un type au vérificateur sans contrôle runtime : réservez-le aux endroits où une validation a déjà eu lieu, avec un commentaire qui explique l'invariant. `# type: ignore[code]` doit citer le code d'erreur et une raison ; `warn_unused_ignores` supprime les exceptions devenues inutiles. `TYPE_CHECKING` permet d'importer des types uniquement pour le vérificateur et d'éviter un cycle à l'exécution ; il ne masque pas un vrai cycle de logique.
+
+Mesurez la qualité des annotations, pas seulement le nombre d'erreurs : un dépôt dont 40 % des fonctions ne sont pas annotées donne une fausse sensation de sécurité, car les appels à ces fonctions retombent en `Any` implicite. Pour les bibliothèques, publiez le marqueur `py.typed` et évitez `Any` dans les signatures publiques. En CI, exécutez le vérificateur sur tout le dépôt et faites échouer le build sur les nouvelles erreurs ; pour une migration, publiez le compteur de dette et exigez qu'il baisse. Les tests de typage (`assert_type`, `reveal_type`, `pyright --verifytypes`, un plugin pytest) complètent les tests d'exécution, mais le plus utile reste un petit module qui appelle les fonctions avec des cas valides et invalides.
+
+**Pièges** : croire qu'une annotation valide à l'exécution ; utiliser `Any` par confort ; abuser de `cast` pour faire taire l'outil ; laisser `# type: ignore` sans code ni raison ; exclure tout un dossier sans plan de sortie ; oublier que `TypedDict` et `NewType` ne valident rien. Le réflexe sain consiste à écrire des types précis aux frontières, à valider les données réelles avec Pydantic, puis à laisser les types riches circuler à l'intérieur.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Utiliser les annotations modernes sans les confondre avec une validation à l'exécution.
+- Choisir entre types intégrés, `Literal`, `NewType`, `Annotated`, génériques, `Protocol` et `TypedDict`.
+- Écrire des contrats lisibles aux frontières et faire progresser un projet vers un typage strict.
+- Configurer mypy ou pyright, interpréter les erreurs et limiter les échappatoires (`Any`, `cast`, `# type: ignore`).
+- Réaliser le TP 2 : modéliser des commandes avec des types et des protocoles, puis vérifier le contrat à l'exécution.
+
+**Mise en pratique guidée**
+
+- **2.4 TP 2 : Contrats typés et protocoles** — modéliser une commande, un statut et un dépôt avec des types précis, puis vérifier le comportement à l'exécution.
+
+## 6. La vérification
+
+1. Une annotation `x: int` empêche-t-elle de passer une chaîne à l'exécution ?
+2. Quelle différence entre `NewType("OrderId", str)` et `Annotated[str, "id"]` ?
+3. Pourquoi préférer `Sequence[T]` à `list[T]` dans un paramètre ?
+4. À quoi sert `Protocol` et comment un objet l'implémente-t-il ?
+5. Pourquoi `cast` est-il dangereux et quand est-il acceptable ?
+
+> **À retenir**
+> Les types sont un **outil de conception** autant qu'un outil de vérification. Des types précis aux frontières, des structures immuables et des protocoles réduisent les erreurs avant l'exécution ; les tests et la validation runtime restent indispensables pour les valeurs, les invariants et les données externes.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Utiliser les annotations modernes sans les confondre avec une validation à l'exécution.
@@ -395,3 +488,4 @@ except ValueError as exc:
 
 > **À retenir**
 > Les types sont un **outil de conception** autant qu'un outil de vérification. Des types précis aux frontières, des structures immuables et des protocoles réduisent les erreurs avant l'exécution ; les tests et la validation runtime restent indispensables pour les valeurs, les invariants et les données externes.
+<!-- DETAIL:FIN -->

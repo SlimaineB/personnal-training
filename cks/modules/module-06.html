@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 6 : Monitoring, logging et sécurité runtime | CKS : Kubernetes Security Specialist</title>
-<meta name="description" content="Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Durée : 4 h · Objectif : journaliser les actions API, détecter…">
+<meta name="description" content="Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cks/modules/module-06.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 6 : Monitoring, logging et sécurité runtime | CKS : Kubernetes Security Specialist">
-<meta property="og:description" content="Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Durée : 4 h · Objectif : journaliser les actions API, détecter…">
+<meta property="og:description" content="Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cks/modules/module-06.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 6 : Monitoring, logging et sécurité runtime | CKS : Kubernetes Security Specialist">
-<meta name="twitter:description" content="Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Durée : 4 h · Objectif : journaliser les actions API, détecter…">
+<meta name="twitter:description" content="Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Monitoring, logging et sécurité runtime", "description": "Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Durée : 4 h · Objectif : journaliser les actions API, détecter…", "url": "https://slimaineb.github.io/personnal-training/cks/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 6 : Monitoring, logging et sécurité runtime", "description": "Module 6 : Monitoring, logging et sécurité runtime (CKS : Kubernetes Security Specialist) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/cks/modules/module-06.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cks/modules/module-06.html", "isPartOf": {"@type": "Course", "name": "CKS : Kubernetes Security Specialist", "url": "https://slimaineb.github.io/personnal-training/cks/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "CKS : Kubernetes Security Specialist", "item": "https://slimaineb.github.io/personnal-training/cks/"}, {"@type": "ListItem", "position": 3, "name": "Module 6 : Monitoring, logging et sécurité runtime", "item": "https://slimaineb.github.io/personnal-training/cks/modules/module-06.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">CKS : Kubernetes Security Specialist <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,160 +46,239 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : CKS, mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
-<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
-<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
-<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Cluster Setup</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
-<li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
-<li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
-<li><a href="module-01.html#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
-<li><a href="module-01.html#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
-<li><a href="module-01.html#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
-<li><a href="module-01.html#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
-<li><a href="module-01.html#18-tp-1-socle-securise">1.8 TP 1 : Socle sécurisé</a></li>
-<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Cluster Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
-<li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
-<li><a href="module-02.html#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
-<li><a href="module-02.html#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
-<li><a href="module-02.html#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 : Durcir les identités et l&#x27;API</a></li>
-<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : System Hardening</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
-<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
-<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
-<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
-<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
-<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 : Durcir les nœuds et les Pods</a></li>
-<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
-<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
-<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
-<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
-<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
-<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 : Charges compromises et isolation</a></li>
-<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
-<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
-<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
-<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
-<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
-<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 : Chaîne logistique de bout en bout</a></li>
-<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 6 : Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
-<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
-<li><a href="#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
-<li><a href="#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
-<li><a href="#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
-<li><a href="#65-tp-6-detecter-et-repondre">6.5 TP 6 : Détecter et répondre</a></li>
-<li><a href="#66-quiz">6.6 Quiz</a></li>
+<li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKS</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 : Questions courtes (20 points, 2 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 : Exercices pratiques (60 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 : Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
-<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle : Namespace et Pod durcis</a></li>
-<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle : RBAC minimal</a></li>
-<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle : NetworkPolicy deny par défaut et DNS</a></li>
-<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle : Politique d&#x27;audit</a></li>
-<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle : Kyverno : digest, registre, signature</a></li>
-<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle : Falco : règle personnalisée</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-securite">Kubernetes : sécurité</a></li>
-<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
-<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
-<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
-<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
-<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
-<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
-<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
-<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
-<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
-<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
-<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 : Socle sécurisé</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 : Identités et API</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 : Durcir nœuds et Pods</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 : Isolation des charges</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 : Chaîne logistique</a></li>
-<li><a href="annexe-e.html#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 : Détecter et répondre</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cks</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Monitoring, logging et sécurité runtime</span></p>
-<h1 id="module-6-monitoring-logging-et-securite-runtime">Module 6 : Monitoring, logging et sécurité runtime</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
-<li><a href="#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
-<li><a href="#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
-<li><a href="#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
-<li><a href="#65-tp-6-detecter-et-repondre">6.5 TP 6 : Détecter et répondre</a></li>
-<li><a href="#66-quiz">6.6 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 : Monitoring, logging et sécurité runtime</span></p>
+    <h1>Module 6 : Monitoring, logging et sécurité runtime</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-06--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<p>Le module 6 complète la prévention par la preuve. L'audit de l'apiserver dit qui a fait quoi via l'API, avec un niveau choisi et des règles ordonnées ; Falco voit le comportement réel mais ne bloque pas par défaut ; l'investigation préserve d'abord les preuves et isole sans supprimer ; la réponse à incident révoque les identités, reconstruit depuis une source saine et corrige la cause. Un cluster sûr est un cluster qui sait aussi raconter et prouver ce qui lui est arrivé.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-06--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/06-monitoring-runtime.svg" alt="Carte du chapitre : Module 6 : Monitoring, logging et sécurité runtime" loading="lazy"><figcaption>Carte du chapitre : Module 6 : Monitoring, logging et sécurité runtime</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>6.1 Journal d'audit de l'apiserver</strong></li>
+<li><strong>6.2 Falco : détecter le comportement réel</strong></li>
+<li><strong>6.3 Enquêter sans détruire les preuves : analyse comportementale</strong></li>
+<li><strong>6.4 Réponse à incident et immuabilité</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-06--concept-ebpf">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>eBPF : programmes du noyau</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/ebpf.svg" alt="Schéma du concept : eBPF : programmes du noyau" loading="lazy"><figcaption>Schéma du concept : eBPF : programmes du noyau</figcaption></figure>
+<p><strong>eBPF</strong> (<em>extended Berkeley Packet Filter</em>) permet d'exécuter de petits programmes vérifiés dans le noyau, déclenchés par des événements (appels système, paquets, traces, timers). On observe ou on filtre sans charger un module noyau complet, donc sans redémarrer l'hôte.</p>
+<p>Le programme est vérifié avant chargement : le vérificateur impose des bornes, interdit les accès mémoire arbitraires et limite les boucles. Le programme communique avec l'espace utilisateur par des <strong>maps</strong>.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Types de programmes : <code>kprobe</code>/<code>kretprobe</code>, <code>tracepoint</code>, <code>fentry</code>/<code>fexit</code>, XDP, TC, cgroup, socket filters.</li>
+<li>Maps : hash, array, ringbuf, perf buffer ; choisir selon le débit et la consommation.</li>
+<li>Outils : <code>bpftool</code>, <code>bpftrace</code>, BCC, libbpf, CO-RE (<code>vmlinux.h</code>, BTF) pour la portabilité entre noyaux.</li>
+<li>Coût : compiler et vérifier, taille des maps, fréquence des événements, risque de perte ; toujours tester en charge.</li>
+<li>Sécurité : un programme eBPF peut être une surface d'attaque ; restreindre le chargement, signer ou auditer, limiter les privilèges.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Le vérificateur et la JIT influencent les performances et les fonctionnalités disponibles ; BTF et CO-RE simplifient la portabilité mais ne remplacent pas les tests sur les noyaux cibles. XDP s'exécute très tôt dans la réception, avant la pile réseau ; TC s'insère plus haut ; kprobes dépendent des symboles et peuvent casser après mise à jour. Les maps partagées et les ring buffers doivent être dimensionnés et surveillés (pertes, pression). En production, séparez l'observation du chemin critique, échantillonnez, agréguez dans le noyau et prévoyez un plan de désactivation.</p></details>
+</aside>
+<h3 id="module-06--61-journal-daudit-de-lapiserver">6.1 Journal d'audit de l'apiserver</h3>
+<p>Le journal d'audit Kubernetes enregistre les requêtes adressées à l'apiserver : qui (utilisateur, groupes, ServiceAccount), quoi (verbe, ressource, namespace, nom), quand, depuis quelle adresse (<code>sourceIPs</code>) et avec quel résultat (<code>responseStatus</code>). C'est un registre des visites au guichet, pas une caméra dans les couloirs : il ne voit ni l'intérieur des conteneurs, ni les commandes exécutées directement via le runtime, ni un accès SSH au nœud, ni une lecture directe d'etcd. Pour une vue complète, corrélez-le avec les journaux applicatifs, l'audit Linux (<code>auditd</code>), les journaux du runtime et les alertes de détection.</p>
+<p>Le pipeline d'audit émet des événements à plusieurs étapes : <code>RequestReceived</code>, puis <code>ResponseStarted</code> et/ou <code>ResponseComplete</code> selon la politique. Chaque événement traverse les règles dans l'ordre ; la <strong>première règle qui correspond</strong> détermine le niveau et les champs enregistrés, puis le traitement s'arrête. L'ordre des règles est donc critique : une règle générale <code>level: Metadata</code> placée avant une règle spécifique <code>level: Request</code> pour les Secrets ou les Pods l'emportera et empêchera la règle spécifique de s'appliquer. Les niveaux se cumulent en détail : <code>None</code> ignore l'événement, <code>Metadata</code> enregistre l'identité et les métadonnées sans corps, <code>Request</code> ajoute le corps de la requête, <code>RequestResponse</code> ajoute le corps de la réponse.</p>
+<p><code>RequestResponse</code> est tentant pour l'investigation mais dangereux : sur les Secrets et les <code>serviceaccounts/token</code>, il écrirait les valeurs et les jetons en clair dans les journaux. Le journal d'audit est lui-même une source sensible à protéger : même en <code>Metadata</code>, les noms de Secrets et les identités qui les lisent y figurent. Pour <code>pods/exec</code>, le contenu de la session interactive passe par un flux SPDY ou websocket et peut ne pas être intégralement présent dans l'événement : ne comptez pas sur l'audit seul pour reconstituer une session. Configurez plutôt <code>Metadata</code> par défaut, <code>Request</code> pour les écritures sensibles hors Secrets, et jamais <code>RequestResponse</code> sur les objets porteurs de secrets.</p>
+<p>Les événements sont envoyés vers un backend fichier (<code>--audit-log-path</code>) et/ou webhook (<code>--audit-webhook-config-file</code>). Le fichier doit être protégé contre la modification, tourné (rotation) et dimensionné : <code>--audit-log-maxage</code>, <code>--audit-log-maxbackup</code>, <code>--audit-log-maxsize</code>. Un disque plein peut empêcher l'apiserver de démarrer ou de fonctionner. Le tampon d'événements a une taille limitée : si le backend est lent ou indisponible, des événements peuvent être perdus ou des requêtes retardées selon la configuration (<code>--audit-webhook-batch-max-wait</code>, mode). Surveillez les erreurs de backend, la taille des fichiers et l'espace disque. Pour un cluster exposé, exportez les journaux hors du cluster vers un stockage en écriture seule, avec une horloge fiable, sinon un attaquant qui obtient un accès au nœud peut effacer ses traces.</p>
+<p>Exemple de flags à connaître sur un manifeste statique d'apiserver :</p>
+<pre><code class="language-yaml">- --audit-policy-file=/etc/kubernetes/audit/policy.yaml
+- --audit-log-path=/var/log/kubernetes/audit.log
+- --audit-log-maxage=7
+- --audit-log-maxsize=100
+</code></pre>
+<p>Vérifiez que le volume de la politique et le répertoire des journaux sont montés dans le Pod de l'apiserver ; sinon, le composant ne démarre pas ou écrit à un endroit inattendu. Après activation, testez avec une action connue (<code>kubectl get secrets</code>, <code>kubectl exec</code>, création d'un RoleBinding) et retrouvez-la dans le journal : identité, verbe, ressource, code de réponse. Un audit activé mais muet est pire qu'une absence d'audit, car il donne une fausse assurance. Enfin, définissez qui peut lire et supprimer les journaux d'audit : ce sont des données sensibles et des preuves potentielles.</p>
+<h3 id="module-06--62-falco--détecter-le-comportement-réel">6.2 Falco : détecter le comportement réel</h3>
+<p>Les contrôles statiques réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. La <strong>sécurité runtime</strong> observe ce qui se passe réellement : processus lancés, appels système, connexions réseau, écritures de fichiers, montages, chargements de modules. <strong>Falco</strong> est l'outil de référence pour cette détection : un agent par nœud (DaemonSet) capture les événements du noyau via <strong>eBPF</strong> (programmes filtrés dans le noyau), un module noyau ou une sonde en espace utilisateur, puis un moteur de règles évalue chaque événement et émet une alerte avec ses champs (conteneur, Pod, namespace, commande, utilisateur).</p>
+<p>Le pipeline comporte deux parties : le <strong>driver</strong> et les <strong>règles</strong>. Le driver est la partie la plus sensible au déploiement : <code>ebpf</code> ou <code>modern_ebpf</code> demande un noyau récent et des permissions adaptées ; <code>kmod</code> charge un module noyau ; <code>nodriver</code> n'observe rien et ne sert qu'à tester la syntaxe des règles. Vérifiez dans les logs du DaemonSet le driver réellement chargé et les erreurs de sonde : un Falco qui démarre sans driver ne détecte aucun comportement. Les règles combinent une condition sur les champs de l'événement et une sortie formatée, avec une priorité. Exemple simplifié pour un shell lancé dans un conteneur :</p>
+<pre><code class="language-yaml">- rule: Shell dans un conteneur
+  condition: spawned_process and container and proc.name in (bash, sh, dash, zsh)
+  output: &quot;shell container=%container.name pod=%k8s.pod.name cmd=%proc.cmdline&quot;
+  priority: WARNING
+</code></pre>
+<p>Les règles par défaut couvrent de nombreux comportements suspects : shell dans un conteneur, écriture dans <code>/etc</code> ou <code>/bin</code>, connexion sortante inhabituelle, montage, élévation de privilèges, accès au socket Docker, lecture de <code>/etc/shadow</code>. Elles produisent aussi du bruit sur des workloads légitimes : un debugger, un agent de télémétrie, un conteneur qui lance un shell au démarrage, un script de sauvegarde qui écrit dans <code>/etc</code>. La méthode saine est de déployer en mode observation, mesurer le volume, créer des exceptions ciblées par namespace, image ou processus, puis élever les règles à fort signal en alertes. Une exception trop large (<code>k8s.ns.name=production</code>) annule la détection ; préférez une condition sur le binaire ou le chemin exact, avec une date de revue.</p>
+<p>Falco <strong>détecte et alerte</strong>, il ne bloque pas par défaut. Pour bloquer, il faut une réponse automatisée (webhook vers un orchestrateur, Tetragon, isolation réseau, politique d'admission) ou un runtime qui refuse l'action. Ne confondez pas détection et prévention : une alerte non traitée n'a aucun effet préventif. Les alertes doivent être routées, dédupliquées et corrélées avec l'audit Kubernetes, les journaux applicatifs et les métriques de flux ; sinon, le bruit les rend inutiles. Testez régulièrement la chaîne de bout en bout : lancer un shell ou <code>curl</code> dans un Pod de test doit produire une alerte visible dans le backend, avec le bon Pod et le bon nœud. Un test qui ne déclenche rien signale un driver, une règle ou une sortie cassés.</p>
+<p>Falco est lui-même un composant à surveiller. Vérifiez que le DaemonSet tourne sur tous les nœuds, que les règles et la configuration n'ont pas été modifiées ou désactivées, que le driver est chargé et que la sortie n'est pas saturée, tronquée ou supprimée. Un attaquant qui désactive Falco ou bouche son canal de sortie obtient le silence. Protégez la configuration par RBAC et audit, et comparez-la à une baseline connue.</p>
+<h3 id="module-06--63-enquêter-sans-détruire-les-preuves--analyse-comportementale">6.3 Enquêter sans détruire les preuves : analyse comportementale</h3>
+<p>La détection d'une anomalie n'est pas une conclusion. Un shell dans un conteneur peut être un débogage légitime ; une écriture dans <code>/tmp</code> peut venir d'une application normale. L'<strong>analyse comportementale</strong> consiste à établir une <strong>baseline</strong> par type de workload : processus attendus au démarrage, ports en écoute, chemins écrits, destinations sortantes, utilisateurs. Une déviation (shell, <code>curl</code>, écriture dans <code>/usr/bin</code>, écoute sur un port inconnu, connexion vers une IP rare) devient suspecte. Cette approche détecte des comportements inconnus sans dépendre d'une signature, mais elle a ses limites : une baseline apprise sur un environnement déjà compromis peut intégrer l'attaquant, une nouvelle version de l'application génère des faux positifs, et un attaquant patient peut imiter le comportement normal. Combinez plusieurs signaux et gardez un jugement humain.</p>
+<p>Les événements runtime sont <strong>volatils</strong> : un processus terminé, une connexion fermée ou un fichier supprimé disparaît rapidement. Collectez les alertes et les journaux en continu vers un stockage centralisé, synchronisez les horloges (NTP ou chrony) pour corréler entre nœuds et avec l'audit, et horodatez les preuves dès leur collecte. Sans horloge fiable, une chronologie d'incident est difficile à reconstituer et contestable. Les sources de signaux se complètent : audit API (actions, <code>exec</code>, création de rôles, accès aux Secrets), Falco ou Tetragon (syscalls, processus, réseau), journaux applicatifs et système, métriques et flux réseau (NetFlow, Cilium Hubble), intégrité de l'hôte (binaires, unités systemd, configuration).</p>
+<p>Le réflexe des trois premières minutes structure l'investigation : <strong>qualifier et corréler</strong> (Pod, nœud, identité, heure), <strong>préserver</strong> (journaux, audit, snapshot, événements), <strong>contenir sans détruire</strong> (isoler réseau ou service), puis seulement <strong>remédier</strong>. Un <code>kubectl exec</code> crée un processus supplémentaire dans le conteneur, peut écrire dans <code>/tmp</code> ou dans les logs, et un attaquant peut détecter la session ou effacer des fichiers. Un <code>kubectl delete pod</code> détruit l'état en mémoire et peut laisser l'attaquant persister ailleurs (DaemonSet, CronJob, webhook, ServiceAccount, image). Privilégiez les copies : <code>kubectl get pod -o yaml</code>, journaux, audit, snapshot du volume ou du conteneur, capture réseau, inspection du nœud avec <code>crictl</code>, <code>ps</code>, <code>ss</code>, <code>lsof</code>. Utilisez <code>kubectl debug</code> ou une copie de l'image plutôt que d'exécuter des binaires dans le conteneur suspect.</p>
+<p>Quelques commandes de collecte encadrent la démarche :</p>
+<pre><code class="language-bash">kubectl -n prod get pod suspect -o yaml &gt; /tmp/suspect.yaml
+kubectl -n prod get events --sort-by=.lastTimestamp | tail
+crictl ps -a
+tcpdump -ni any 'host 10.244.1.37' -w /tmp/suspect.pcap -c 200
+</code></pre>
+<p>La première fige la définition du Pod, la deuxième conserve les événements (éphémères), la troisième identifie les conteneurs et leurs identifiants côté nœud, la quatrième capture les échanges réseau. Pour la <strong>chaîne de custody</strong>, notez qui a collecté quoi, quand, depuis quel nœud, et calculez une empreinte (SHA-256) des fichiers de preuve. Une capture sans hash ni journal n'est pas une preuve fiable. Analysez ensuite hors ligne ou dans un environnement de test isolé, pas sur le cluster de production.</p>
+<p>L'isolement sans suppression est un art : appliquer une NetworkPolicy de quarantaine qui coupe tout sauf l'accès de collecte, retirer le Pod d'un Service ou de l'Ingress, cordonner le nœud pour éviter de nouveaux Pods, mais ne pas supprimer tant que les preuves ne sont pas sécurisées. Vérifiez aussi la persistance dans le cluster et hors du cluster : rôles et bindings créés récemment, webhooks ajoutés, ServiceAccounts ou Secrets modifiés, DaemonSets et CronJobs inconnus, images tirées, clés SSH ou unités systemd sur les nœuds. Un Pod compromis reconstruit sans rotation des identités ni correction de la cause sera compromis à nouveau.</p>
+<h3 id="module-06--64-réponse-à-incident-et-immuabilité">6.4 Réponse à incident et immuabilité</h3>
+<p>La réponse à incident suit un cycle que l'on peut résumer en six étapes : <strong>préparer</strong> (procédures, contacts, journaux centralisés, horloges synchronisées, sauvegardes, accès de secours) ; <strong>détecter et trier</strong> (alerte, périmètre, gravité, faux positif) ; <strong>confiner</strong> (cordonner ou drainer un nœud, appliquer une NetworkPolicy de quarantaine, révoquer les ServiceAccounts et Secrets compromis, retirer un nœud du load balancer) sans détruire les preuves ; <strong>éradiquer</strong> (reconstruire les nœuds et Pods à partir d'images saines plutôt que nettoyer, corriger la cause, faire tourner les identifiants) ; <strong>récupérer</strong> (redéployer, vérifier l'intégrité, surveiller étroitement) ; <strong>apprendre</strong> (chronologie, postmortem sans blâme, détections ajoutées, contrôles renforcés). Chaque étape laisse une trace et évite de détruire des preuves utiles à la compréhension ou à la conformité.</p>
+<p>La révocation est souvent oubliée. Si un jeton de ServiceAccount a fui, supprimer le Pod ne suffit pas : le jeton projeté reste valide jusqu'à expiration, et un jeton durable ou un Secret peut rester utilisable. Supprimez ou faites tourner le Secret, recréez le ServiceAccount ou révoquez ses droits, changez les identifiants de base de données et les clés d'API concernés, retirez les clés SSH et les certificats émis pour l'incident. Vérifiez que l'attaquant n'a pas créé de nouveau ServiceAccount, de ClusterRoleBinding ou de webhook pour se maintenir. Un incident de supply chain peut nécessiter de retirer une image de tous les clusters et de reconstruire depuis un commit sain.</p>
+<p>L'<strong>immuabilité</strong> et l'<strong>intégrité</strong> réduisent la persistance et rendent les altérations détectables. Au niveau du conteneur, <code>readOnlyRootFilesystem: true</code> empêche l'écriture dans la couche éphémère, mais laisse les volumes inscriptibles : limitez les montages et fixez des <code>defaultMode</code> restrictifs pour les Secrets et ConfigMaps. Au niveau du nœud, <code>chattr +i</code> protège un binaire critique contre la modification ou la suppression, même par root, mais un root compromis peut le retirer ; les images système immuables (ostree, Bottlerocket, Talos) rendent la modification persistante plus difficile et facilitent la reconstruction. <strong>IMA</strong> (Integrity Measurement Architecture) et dm-verity vérifient l'intégrité des fichiers au chargement, au prix de complexité et de performance. Au niveau Kubernetes, les politiques d'admission et les ValidatingAdmissionPolicies protègent certains objets ; les webhooks eux-mêmes sont sensibles, car un webhook compromis peut modifier toutes les créations ou désactiver un contrôle. Surveillez leur configuration, leurs certificats et leur <code>failurePolicy</code>.</p>
+<p>Les journaux doivent être centralisés, en écriture seule pour les composants du cluster, avec une rétention suffisante et un horodatage fiable. Vérifiez aussi les composants de surveillance eux-mêmes : un Falco désactivé, un DaemonSet de logs supprimé ou un webhook modifié peuvent aveugler la détection. Comparez périodiquement l'état observé à l'état désiré (GitOps), surveillez les ressources système créées ou modifiées (<code>kubectl get events</code>, audit, diff), et testez la restauration des sauvegardes. Une réponse à incident réussie ne se mesure pas au temps de suppression du Pod, mais à la capacité de prouver ce qui s'est passé, de couper la propagation et d'empêcher le retour.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>activer l'audit, déclencher une détection runtime et mener une enquête.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>6.5 TP 6 : Détecter et répondre</strong> — activer l'audit, déclencher une détection runtime et mener une enquête.</li>
+<li>Étapes : Préparation · Étape 1 : Activer le journal d'audit · Étape 2 : Simuler un <code>exec</code> et identifier l'identité · Étape 3 : Installer Falco et détecter un shell et une écriture dans <code>/etc</code></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-06--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quels champs du journal d'audit permettent de savoir <strong>qui</strong> a fait <strong>quoi</strong> et avec quel résultat ?</li>
+<li>Pourquoi <code>RequestResponse</code> est-il déconseillé pour les Secrets ?</li>
+<li>Que se passe-t-il si la politique d'audit ou ses volumes sont mal configurés sur l'apiserver ?</li>
+<li>Pourquoi Falco ne suffit-il pas à empêcher une attaque ?</li>
+<li>Pourquoi <code>kubectl exec</code> peut-il compromettre une enquête forensique ?</li>
+<li>Citez quatre mécanismes de persistance d'un attaquant dans un cluster.</li>
+<li>Pourquoi faut-il sauvegarder l'audit, les logs et les images avant de supprimer un Pod suspect ?</li>
+<li>Pourquoi un conteneur en lecture seule n'empêche-t-il pas toutes les attaques ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><code>user.username</code> (et <code>user.groups</code>, <code>impersonatedUser</code>), <code>verb</code>, <code>objectRef.resource</code>/<code>namespace</code>/<code>name</code>, <code>requestURI</code>, <code>sourceIPs</code>, <code>stageTimestamp</code>, <code>responseStatus.code</code>. Le contenu dépend du niveau (<code>Metadata</code>, <code>Request</code>, <code>RequestResponse</code>).</li>
+<li>Il enregistre le corps de la réponse, c'est-à-dire la valeur du Secret en clair, ce qui contredit la protection du secret et peut le diffuser dans les journaux, sauvegardes et SIEM. Utilisez <code>Metadata</code> ou <code>Request</code> sans réponse.</li>
+<li>L'apiserver peut échouer à démarrer (fichier de politique introuvable/invalide, volume manquant), rendant le cluster indisponible. Sauvegardez et testez ; vérifiez les logs et l'état du Pod apiserver.</li>
+<li>Falco observe et alerte ; il ne bloque pas nécessairement l'action et ne couvre pas tout (couches absentes, règles non écrites, contournement, accès direct au nœud). Il faut des contrôles préventifs, un sandbox, des politiques et une réponse automatisée ou humaine.</li>
+<li><code>exec</code> crée des processus et fichiers, modifie l'état et peut alerter l'attaquant. Il faut privilégier des copies/snapshots, ou analyser une copie hors ligne ; l'exec reste utile pour un premier tri mais doit être documenté.</li>
+<li>DaemonSet, CronJob, webhook d'admission, ServiceAccount/RoleBinding, Secret, ConfigMap systemd sur l'hôte, image de conteneur piégée, modification de l'audit/Falco, clé SSH ajoutée. Vérifiez aussi les objets créés récemment et les CRD.</li>
+<li>Ils disparaissent avec le Pod ou le nœud (logs éphémères, état mémoire) et l'attaquant peut les effacer ; sans preuves, pas de chronologie, pas de périmètre, pas d'apprentissage. Le snapshot du disque et les journaux centralisés permettent l'analyse ultérieure.</li>
+<li>Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
 <strong>Prérequis</strong> : modules 1 à 5, Linux (processus, <code>/proc</code>, <code>strace</code>), notions de réponse à incident.</p>
-<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="module-06--detail--60-comprendre-les-concepts">6.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 à 5, journalisation Kubernetes, <code>kubectl logs/describe/events</code>, notions SIEM et d'investigation (timeline, preuve, chaîne de custody). Comprendre ce qu'est un appel API et un appel système.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -273,18 +353,18 @@
 <td>Sans suivi, la même compromission revient par le même chemin</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : l'audit API est le registre des visites au guichet ; Falco est la caméra de surveillance dans les couloirs ; les logs applicatifs sont les journaux des occupants ; l'investigation est la scène de crime qu'il faut figer avant de nettoyer.</p>
 <p><strong>Réflexe des 3 premières minutes</strong> : 1) qualifier et corréler (Pod, nœud, identité, heure) ; 2) préserver (logs, audit, snapshot, événements) ; 3) contenir sans détruire (isoler réseau/service) ; 4) seulement ensuite remédier. Chaque scénario du TP 6 applique ce réflexe.</p>
 </blockquote>
 <p>La sécurité runtime part d'une distinction : <strong>prévenir</strong> (empêcher une action dangereuse) et <strong>détecter</strong> (savoir qu'elle a eu lieu ou est en cours). Les contrôles statiques (RBAC, PSS, NetworkPolicy, admission) réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. Il faut donc observer le comportement : processus lancés, appels système, connexions réseau, écritures de fichiers, chargements de modules, accès aux secrets et à l'API.</p>
 <p>Les sources de télémétrie sont complémentaires : les <strong>journaux d'audit Kubernetes</strong> racontent qui a fait quelle action sur l'API ; les événements de kubelet et du runtime montrent les créations, suppressions et échecs ; <strong>Falco</strong> ou les agents eBPF observent les syscalls et les comportements avec des règles ; les métriques et traces applicatives donnent le contexte métier. Une <strong>baseline</strong> comportementale permet de distinguer l'activité normale (un processus qui lit ses fichiers de config) d'une anomalie (un shell lancé dans un conteneur, une connexion vers une IP inconnue, un montage de <code>/proc</code>).</p>
 <p>La détection doit s'intégrer à une <strong>réponse à incident</strong> : triage, qualification, confinement (isoler le Pod, révoquer un jeton, bloquer un flux), collecte de preuves, éradication et postmortem. Les journaux doivent être protégés contre la modification (append-only, export hors du cluster, horodatage fiable). L'immutabilité des conteneurs et des nœuds facilite la détection et la récupération. Enfin, les alertes doivent être utiles : trop de faux positifs tuent la détection aussi sûrement qu'une absence de règles. Le module entraîne à écrire des règles, à les tester et à mener une investigation complète.</p>
-<h2 id="61-journal-daudit-kubernetes">6.1 Journal d'audit Kubernetes</h2>
+<h3 id="module-06--detail--61-journal-daudit-kubernetes">6.1 Journal d'audit Kubernetes</h3>
 <p>Le journal d'audit de l'apiserver enregistre les requêtes : qui (<code>user</code>, <code>groups</code>, <code>serviceAccount</code>), quoi (<code>verb</code>, <code>resource</code>, <code>namespace</code>, <code>name</code>), quand, depuis où (<code>sourceIPs</code>), et le résultat (<code>responseStatus</code>). Il ne journalise pas l'intérieur des conteneurs ; c'est le rôle des journaux applicatifs, de l'audit Linux et des sondes runtime.</p>
 <p>Le pipeline d'audit comporte plusieurs étages : l'apiserver reçoit la requête et émet un événement à <code>RequestReceived</code>, puis selon la politique, il émet un événement à <code>ResponseStarted</code> et/ou <code>ResponseComplete</code>. Chaque événement traverse les règles de la politique dans l'ordre ; la <strong>première règle qui correspond</strong> détermine le niveau et les champs enregistrés, puis le traitement s'arrête (sauf si la règle a un <code>level: None</code> qui ignore l'événement). C'est pour cela que l'ordre des règles est important : une règle générale <code>level: Metadata</code> placée avant une règle spécifique <code>level: Request</code> pour les Secrets ou les Pods l'emportera et empêchera la règle spécifique de s'appliquer. Les événements sont ensuite mis en tampon et envoyés vers un backend : fichier local (<code>--audit-log-path</code>), webhook (<code>--audit-webhook-config-file</code>), ou les deux. Le tampon a une taille limitée ; si le backend est lent ou indisponible, l'apiserver peut perdre des événements ou, selon la configuration, bloquer les requêtes (<code>--audit-webhook-batch-max-wait</code>, <code>--audit-webhook-mode</code>). Un audit bien configuré doit donc surveiller les erreurs de backend, la taille des fichiers et l'espace disque : les journaux d'audit peuvent être volumineux, surtout avec <code>RequestResponse</code>, et un disque plein peut empêcher l'apiserver de démarrer ou de fonctionner.</p>
 <p>Le niveau <code>Metadata</code> enregistre l'identité, le verbe, la ressource, le namespace, le nom, le code de réponse et les métadonnées de la requête, mais pas le corps. <code>Request</code> ajoute le corps de la requête (utile pour voir quel Role ou quel Pod a été créé), <code>RequestResponse</code> ajoute le corps de la réponse (utile pour l'investigation, mais dangereux pour les Secrets, les ConfigMaps et les objets volumineux). Même en <code>Metadata</code>, les noms de Secrets et les identités qui les lisent sont journalisés : c'est utile pour détecter un accès anormal, mais cela signifie que le journal d'audit lui-même est une source sensible à protéger. Ne mettez jamais <code>RequestResponse</code> sur <code>secrets</code> ou <code>serviceaccounts/token</code> : vous stockeriez le contenu des Secrets et des jetons en clair dans les journaux. Pour <code>pods/exec</code>, <code>Request</code> ou <code>RequestResponse</code> peut capturer la commande et la sortie selon le niveau, mais attention : le <code>exec</code> est un flux SPDY/websocket, et le contenu réel peut ne pas être intégralement présent dans l'événement d'audit ; ne comptez pas sur l'audit seul pour reconstituer une session interactive. Enfin, l'audit de l'apiserver ne voit pas les actions qui ne passent pas par l'API : accès SSH aux nœuds, accès direct à etcd, commandes dans un conteneur via le runtime, accès au stockage des journaux. Il doit être corrélé avec l'audit Linux (<code>auditd</code>), les journaux du runtime, les journaux applicatifs et les alertes runtime pour donner une vue complète.</p>
-<h3 id="activer-laudit">Activer l'audit</h3>
+<h4 id="module-06--detail--activer-laudit">Activer l'audit</h4>
 <p>Dans le manifeste statique de l'apiserver (<code>/etc/kubernetes/manifests/kube-apiserver.yaml</code> sur kubeadm) ou les flags du composant :</p>
 <pre><code class="language-yaml">spec:
   containers:
@@ -314,7 +394,7 @@
       type: DirectoryOrCreate
 </code></pre>
 <p>Sur un cluster managé, l'audit est configuré par le fournisseur (Cloud Audit Logs, AKS Audit, etc.) : vérifiez la rétention et l'accès. Sur kubeadm, pensez à sauvegarder la politique avec les manifestes et à vérifier que le volume est bien monté après redémarrage. L'apiserver redémarre automatiquement quand le manifeste change (kubelet surveille le répertoire) ; contrôlez les logs du conteneur et l'état du Pod <code>kube-apiserver-*</code>.</p>
-<h3 id="politique-daudit">Politique d'audit</h3>
+<h4 id="module-06--detail--politique-daudit">Politique d'audit</h4>
 <p>Une politique définit des <strong>niveaux</strong> (<code>None</code>, <code>Metadata</code>, <code>Request</code>, <code>RequestResponse</code>) et des <strong>étages</strong> (<code>RequestReceived</code>, <code>ResponseStarted</code>, <code>ResponseComplete</code>, <code>Panic</code>). <code>Metadata</code> enregistre l'identité et la ressource sans le contenu ; <code>Request</code> ajoute le corps de la requête ; <code>RequestResponse</code> ajoute aussi la réponse (à éviter pour les Secrets et les gros objets).</p>
 <pre><code class="language-yaml">apiVersion: audit.k8s.io/v1
 kind: Policy
@@ -357,11 +437,11 @@ sudo jq -c 'select(.responseStatus.code&gt;=400) | [.user.username,.verb,.object
 <p><strong>À l'examen</strong>
 Ajouter l'audit peut casser l'apiserver s'il manque le volume ou si la politique est invalide : l'apiserver ne démarre plus. Testez la politique dans un lab, vérifiez les logs du conteneur, sauvegardez le manifeste avant modification. Une politique trop verbeuse remplit le disque : activez la rotation (<code>maxage</code>, <code>maxbackup</code>, <code>maxsize</code>) et surveillez l'espace.</p>
 </blockquote>
-<h2 id="62-detection-runtime-falco">6.2 Détection runtime : Falco</h2>
+<h3 id="module-06--detail--62-détection-runtime--falco">6.2 Détection runtime : Falco</h3>
 <p>Falco observe les appels système (via eBPF, module noyau ou sonde userspace) et évalue des règles. Il détecte par exemple : exécution d'un shell dans un conteneur, écriture dans <code>/etc</code> ou <code>/bin</code>, ouverture d'une connexion sortante suspecte, montage, élévation de privilèges, accès à <code>/var/run/docker.sock</code>, lecture de <code>/etc/shadow</code>.</p>
 <p>Le pipeline Falco a deux parties : un <strong>agent</strong> par nœud (DaemonSet) qui capture les événements du noyau via un driver eBPF, un module noyau ou une sonde userspace, et un <strong>moteur de règles</strong> qui évalue chaque événement par rapport à des conditions (par exemple <code>spawned_process and container and proc.name=bash</code>). Quand une règle correspond, Falco émet une alerte avec les champs extraits (<code>container.name</code>, <code>k8s.pod.name</code>, <code>proc.cmdline</code>, <code>user.name</code>, etc.) vers une sortie : stdout, fichier, syslog, webhook, gRPC, Kafka, etc. Le driver est la partie la plus sensible au déploiement : <code>ebpf</code> nécessite un noyau récent et des permissions, <code>kmod</code> compile ou charge un module noyau, <code>modern_ebpf</code> est souvent le choix par défaut sur les noyaux récents, et <code>nodriver</code> n'observe rien (utile seulement pour tester les règles). Vérifiez dans les logs du DaemonSet le driver réellement chargé et les erreurs de sonde ; un Falco qui démarre mais n'a pas de driver ne détecte rien.</p>
 <p>Les règles par défaut couvrent de nombreux comportements suspects mais génèrent aussi du bruit sur des workloads légitimes : un debugger, un agent de télémétrie, un conteneur qui lance un shell au démarrage, un script de sauvegarde qui écrit dans <code>/etc</code>. La bonne pratique est de déployer en mode observation, de mesurer le volume, de créer des exceptions ciblées par namespace, image ou processus, puis d'élever les règles à fort signal en alertes. Une exception trop large (<code>k8s.ns.name=production</code>) annule la détection ; préférez une condition sur le binaire ou le chemin exact, avec une date de revue. Falco ne bloque pas par défaut : il détecte et alerte. Pour bloquer, il faut une action de réponse (webhook vers un orchestrateur, Tetragon, politique d'admission, isolation réseau) ou un runtime qui refuse l'action ; ne confondez pas détection et prévention. Les alertes doivent être routées, dédupliquées et corrélées avec l'audit Kubernetes, les journaux applicatifs et les métriques, sinon elles ne seront pas traitées. Enfin, Falco lui-même est un composant à surveiller : vérifiez que le DaemonSet tourne sur tous les nœuds, que les règles n'ont pas été modifiées ou désactivées, et que la sortie n'est pas saturée ou supprimée par un attaquant.</p>
-<h3 id="deploiement-et-regles">Déploiement et règles</h3>
+<h4 id="module-06--detail--déploiement-et-règles">Déploiement et règles</h4>
 <pre><code class="language-bash">helm repo add falcosecurity https://falcosecurity.github.io/charts
 helm repo update
 helm install falco falcosecurity/falco -n falco --create-namespace \
@@ -391,11 +471,11 @@ kubectl -n falco logs ds/falco --tail=50 | grep -i shell
 <p><strong>Piège</strong>
 Falco alerte, il ne bloque pas par défaut (selon l'intégration). Pour bloquer, il faut une action (réponse automatique, policies d'admission, runtime sandbox) ou une intégration SOAR. Ne confondez pas détection et prévention. Les alertes doivent être routées, dédupliquées et corrélées avec l'audit et les journaux applicatifs.</p>
 </blockquote>
-<h2 id="63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</h2>
+<h3 id="module-06--detail--63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</h3>
 <p>La sécurité runtime s'intéresse à ce que fait réellement une charge, au-delà de ce que dit son manifeste.</p>
 <p>L'analyse comportementale repose sur une <strong>baseline</strong> : pour chaque type de workload, on observe d'abord les processus, ports, fichiers écrits, connexions sortantes et utilisateurs normaux, puis on alerte sur les déviations. Cette approche est plus robuste qu'une liste d'indicateurs statiques, car elle détecte des comportements inconnus (un binaire jamais vu, une connexion vers une destination rare) sans dépendre d'une signature. Elle a aussi ses limites : une baseline apprise sur un environnement bruité ou compromis peut intégrer l'attaquant ; un workload légitime qui change de version peut déclencher de fausses alertes ; un attaquant patient peut imiter le comportement normal. Il faut donc combiner plusieurs signaux et conserver un jugement humain. Les événements runtime sont volatils : un processus terminé, une connexion fermée ou un fichier supprimé disparaît rapidement. Collectez les alertes et les journaux en continu vers un stockage centralisé, synchronisez les horloges (NTP/chrony) pour pouvoir corréler les événements entre nœuds et avec l'audit Kubernetes, et horodatez les preuves dès leur collecte. Sans horloge fiable, une chronologie d'incident est difficile à reconstituer et peut être contestée.</p>
 <p>L'investigation forensique doit préserver l'état avant de le modifier. Un <code>kubectl exec</code> crée un processus supplémentaire dans le conteneur, peut écrire dans <code>/tmp</code> ou dans les logs, et un attaquant peut détecter la session ou effacer des fichiers ; un <code>kubectl delete pod</code> détruit la preuve et peut laisser l'attaquant persister ailleurs (DaemonSet, CronJob, webhook, ServiceAccount, image). Privilégiez les copies : <code>kubectl get pod -o yaml</code>, journaux, audit, snapshot du volume ou du conteneur, capture réseau, inspection du nœud avec <code>crictl</code>, <code>ps</code>, <code>ss</code>, <code>lsof</code>. Isolez d'abord (cordonner le nœud, appliquer une NetworkPolicy de quarantaine, retirer le Pod du Service) sans supprimer, puis analysez hors ligne ou dans un environnement de test. Si vous devez exécuter une commande dans le conteneur, documentez-la et sachez qu'elle modifie l'état ; pour un conteneur sans shell ou pour éviter d'y écrire, utilisez un conteneur éphémère (<code>kubectl debug</code>) ou une copie de l'image. La réponse à incident suit un cycle : préparer, détecter/trier, confiner, éradiquer, récupérer, apprendre. Chaque étape doit laisser une trace et éviter de détruire des preuves utiles à la compréhension de l'attaque ou à la conformité. Enfin, vérifiez la persistance dans le cluster et hors du cluster : rôles et bindings créés récemment, webhooks ajoutés, ServiceAccounts ou Secrets modifiés, DaemonSets/CronJobs, images tirées, clés SSH ou unités systemd sur les nœuds. Un Pod compromis reconstruit sans rotation des identités ou sans correction de la cause initiale sera compromis à nouveau.</p>
-<h3 id="sources-de-signaux">Sources de signaux</h3>
+<h4 id="module-06--detail--sources-de-signaux">Sources de signaux</h4>
 <ul>
 <li><strong>Audit Kubernetes</strong> : actions API, <code>exec</code>, <code>port-forward</code>, créations de rôles, accès aux Secrets.</li>
 <li><strong>Falco / Tetragon / runtime</strong> : appels système, processus, réseau, montages.</li>
@@ -403,9 +483,9 @@ Falco alerte, il ne bloque pas par défaut (selon l'intégration). Pour bloquer,
 <li><strong>Métriques et flux réseau</strong> : connexions inattendues, pics, destinations malveillantes (NetFlow, Cilium Hubble).</li>
 <li><strong>Intégrité de l'hôte</strong> : modifications des binaires, unités systemd, fichiers de configuration, paquets.</li>
 </ul>
-<h3 id="modele-comportemental">Modèle comportemental</h3>
+<h4 id="module-06--detail--modèle-comportemental">Modèle comportemental</h4>
 <p>Pour chaque workload, définissez un profil attendu : processus au démarrage (souvent un seul), ports en écoute, chemins écrits, destinations sortantes, utilisateurs. Une déviation (shell, <code>curl</code>, écriture dans <code>/usr/bin</code>, écoute sur un port inconnu, connexion vers une IP rare) est suspecte.</p>
-<h3 id="enquete-sur-un-pod-suspect">Enquête sur un Pod suspect</h3>
+<h4 id="module-06--detail--enquête-sur-un-pod-suspect">Enquête sur un Pod suspect</h4>
 <pre><code class="language-bash"># 1. Contexte et identité
 kubectl -n prod get pod suspect -o wide
 kubectl -n prod describe pod suspect
@@ -425,7 +505,7 @@ crictl logs &lt;container-id&gt; | tail -50
 tcpdump -ni any 'host &lt;pod-ip&gt;' -w /tmp/suspect.pcap -c 200
 </code></pre>
 <p>Privilégiez les copies et les snapshots. L'<code>exec</code> modifie l'état du Pod (processus supplémentaires, fichiers temporaires) et un attaquant peut le détecter ou effacer des traces. Pour une analyse forensique, isolez le nœud ou le Pod (cordon, drain, NetworkPolicy de quarantaine, <code>kubectl label</code>), copiez les journaux et disques, puis analysez hors ligne. Un conteneur « éphémère » (<code>kubectl debug</code>) ou une copie du volume permet d'inspecter sans exécuter de binaire dans le conteneur suspect.</p>
-<h3 id="reponse-a-incident">Réponse à incident</h3>
+<h4 id="module-06--detail--réponse-à-incident">Réponse à incident</h4>
 <ol>
 <li><strong>Préparer</strong> : procédures, contacts, journaux centralisés, horloges synchronisées, accès de secours, sauvegardes.</li>
 <li><strong>Détecter et trier</strong> : alerte, périmètre, gravité, faux positif.</li>
@@ -438,7 +518,7 @@ tcpdump -ni any 'host &lt;pod-ip&gt;' -w /tmp/suspect.pcap -c 200
 <p><strong>Piège</strong>
 Supprimer immédiatement le Pod compromis détruit les preuves et peut laisser l'attaquant persister (DaemonSet, webhook, ServiceAccount, CronJob, secret, image). Avant de supprimer : snapshot, journaux, audit, inventaire des objets créés récemment, audit des rôles et webhooks. Puis vérifiez la persistance dans le cluster et hors du cluster.</p>
 </blockquote>
-<h2 id="64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</h2>
+<h3 id="module-06--detail--64-immuabilité-et-intégrité">6.4 Immuabilité et intégrité</h3>
 <ul>
 <li><strong>Système de fichiers</strong> : conteneurs en lecture seule quand c'est possible, jours de fichiers immuables (<code>chattr +i</code>) sur les binaires critiques de l'hôte, montages en lecture seule.</li>
 <li><strong>Hôte</strong> : rootfs immuable (ostree, bottlerocket, Talos), mises à jour signées, vérification d'intégrité (AIDE, IMA), pas de SSH interactif si possible.</li>
@@ -448,10 +528,10 @@ Supprimer immédiatement le Pod compromis détruit les preuves et peut laisser l
 </ul>
 <p>L'immuabilité se décline par couches. Au niveau du conteneur, <code>readOnlyRootFilesystem: true</code> empêche l'écriture dans la couche éphémère mais laisse les volumes inscriptibles ; il faut donc limiter les montages et définir des <code>defaultMode</code> restrictifs pour les Secrets et ConfigMaps. Au niveau du nœud, <code>chattr +i</code> (ou <code>+a</code> pour les journaux) empêche la modification ou la suppression de fichiers critiques même par root, mais peut être retiré par un root compromis avec les bons outils ; une image système immuable (ostree, Bottlerocket, Talos) rend la modification persistante plus difficile et facilite la reconstruction. IMA (Integrity Measurement Architecture) et dm-verity vérifient l'intégrité des fichiers au chargement ; ils ajoutent de la complexité et des contraintes de performance, mais rendent une altération détectable. Au niveau Kubernetes, les politiques d'admission et les ValidatingAdmissionPolicies peuvent protéger certains objets et refuser des modifications non autorisées ; les webhooks eux-mêmes sont sensibles, car un webhook compromis peut modifier toutes les créations ou désactiver un contrôle. Surveillez leur configuration, leurs certificats et leurs <code>failurePolicy</code>, et limitez qui peut les créer ou les modifier.</p>
 <p>Vérifiez aussi les composants de surveillance eux-mêmes : un Falco désactivé, un DaemonSet de logs supprimé ou un webhook modifié peuvent aveugler la détection. Surveillez les modifications des ressources système (<code>kubectl get events</code>, audit, comparaison à l'état désiré).</p>
-<h2 id="65-tp-6-detecter-et-repondre">6.5 TP 6 : Détecter et répondre</h2>
+<h3 id="module-06--detail--65-tp-6--détecter-et-répondre">6.5 TP 6 : Détecter et répondre</h3>
 <p><strong>Objectif</strong> : activer l'audit, déclencher une détection runtime et mener une enquête.
 <strong>Durée</strong> : 2 h 30. <strong>Lab</strong> : cluster kind avec accès <code>docker</code> aux nœuds, manifeste statique de l'apiserver accessible, <code>jq</code>, <code>curl</code>, <code>base64</code>, <code>helm</code>, Falco installable. Réutilisez le cluster des TP précédents ou créez-en un.</p>
-<h3 id="preparation">Préparation</h3>
+<h4 id="module-06--detail--préparation">Préparation</h4>
 <p>Créez le namespace d'enquête, identifiez les nœuds et vérifiez les outils :</p>
 <pre><code class="language-bash">kubectl create ns audit-lab
 NODE_CP=$(kubectl get nodes -l node-role.kubernetes.io/control-plane -o jsonpath='{.items[0].metadata.name}')
@@ -465,7 +545,7 @@ kubectl get pods -n kube-system -o wide | grep -Ei 'calico|cilium|kindnet|flanne
 </code></pre>
 <p>Ce TP exige un CNI qui <strong>applique</strong> les NetworkPolicy (la quarantaine de l'étape 4). Utilisez le cluster Calico du TP 1 ou créez un cluster kind avec <code>disableDefaultCNI: true</code> et Calico (voir TP 1, Préparation). Avec le CNI kindnet par défaut, les NetworkPolicy sont acceptées par l'API mais ne filtrent pas le trafic : le test de quarantaine échouerait. Vérifiez la présence de <code>calico-node</code> ou des pods <code>cilium</code> avant de continuer.</p>
 <p>Le cluster kind expose l'apiserver dans le conteneur du nœud de contrôle (<code>$NODE_CP</code>) avec le manifeste statique <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code>. Sur un cluster kubeadm, remplacez <code>docker exec "$NODE_CP"</code> par <code>sudo</code> sur le nœud du plan de contrôle. Sur un cluster managé, l'audit est généralement configuré par le fournisseur cloud : sautez l'édition de l'apiserver et utilisez les journaux d'audit du fournisseur.</p>
-<h3 id="etape-1-activer-le-journal-daudit">Étape 1 : Activer le journal d'audit</h3>
+<h4 id="module-06--detail--étape-1--activer-le-journal-daudit">Étape 1 : Activer le journal d'audit</h4>
 <p>Écrivez une politique qui journalise les écritures RBAC/Pods en <code>Request</code> (avec le corps de requête) et les Secrets en <code>Metadata</code> uniquement (jamais leur contenu) :</p>
 <pre><code class="language-bash">cat &gt; /tmp/audit-policy.yaml &lt;&lt;'EOF'
 apiVersion: audit.k8s.io/v1
@@ -563,7 +643,7 @@ jq -c 'select(.objectRef.resource==&quot;secrets&quot; and .verb==&quot;create&q
 <pre><code class="language-bash">grep -c 'lab-only-password' /tmp/audit.log || true
 </code></pre>
 <p>Le résultat doit être <code>0</code> (aucune fuite du Secret dans l'audit). Si la politique a journalisé le contenu, corrigez le niveau (<code>Metadata</code> pour les Secrets) avant de continuer.</p>
-<h3 id="etape-2-simuler-un-exec-et-identifier-lidentite">Étape 2 : Simuler un <code>exec</code> et identifier l'identité</h3>
+<h4 id="module-06--detail--étape-2--simuler-un-exec-et-identifier-lidentité">Étape 2 : Simuler un <code>exec</code> et identifier l'identité</h4>
 <p>Créez un Pod <code>agent</code> et exécutez une commande d'inspection compromise (lecture de <code>/etc/shadow</code>, tentative réseau) :</p>
 <pre><code class="language-bash">kubectl -n audit-lab run agent --image=busybox:1.36 --labels=app=agent \
   --command -- sleep 3600
@@ -621,7 +701,7 @@ jq -c 'select(.objectRef.subresource==&quot;exec&quot;) |
    request:(.requestObject|tostring|.[0:200])}' /tmp/audit.log | tail -5
 </code></pre>
 <p>Vous devez voir <code>system:serviceaccount:audit-lab:agent-sa</code> pour le second <code>exec</code>, et le corps de requête contenant la commande (<code>["id"]</code>) grâce au niveau <code>Request</code>. Un <code>exec</code> journalisé en <code>Metadata</code> n'aurait pas la commande : c'est le compromis entre visibilité et volume/exposition de données.</p>
-<h3 id="etape-3-installer-falco-et-detecter-un-shell-et-une-ecriture-dans-etc">Étape 3 : Installer Falco et détecter un shell et une écriture dans <code>/etc</code></h3>
+<h4 id="module-06--detail--étape-3--installer-falco-et-détecter-un-shell-et-une-écriture-dans-etc">Étape 3 : Installer Falco et détecter un shell et une écriture dans <code>/etc</code></h4>
 <p>Installez Falco avec Helm et une règle personnalisée. Créez un fichier de valeurs pour que l'installation soit reproductible :</p>
 <pre><code class="language-bash">helm repo add falcosecurity https://falcosecurity.github.io/charts
 helm repo update
@@ -696,7 +776,7 @@ sleep 5
 kubectl -n falco logs &quot;$FALCO_POD&quot; --since=2m | grep -iE 'audit-lab|Ecriture dans' | tail -20
 </code></pre>
 <p>Attendu : l'écriture dans <code>legit</code> ne déclenche pas la règle personnalisée, l'écriture dans <code>audit-lab</code> la déclenche. Les exceptions réelles doivent être étroites (namespace + label + nom de binaire) et revues ; ne désactivez jamais la règle globalement. Les champs <code>k8s.ns.name</code>, <code>k8s.pod.name</code> et la syntaxe des exceptions varient selon la version de Falco : adaptez selon les règles par défaut (<code>/etc/falco/falco_rules.yaml</code>) et <code>kubectl -n falco logs</code>.</p>
-<h3 id="etape-4-collecter-les-preuves-et-mettre-en-quarantaine">Étape 4 : Collecter les preuves et mettre en quarantaine</h3>
+<h4 id="module-06--detail--étape-4--collecter-les-preuves-et-mettre-en-quarantaine">Étape 4 : Collecter les preuves et mettre en quarantaine</h4>
 <p>Traitez <code>agent</code> comme un Pod suspect. Créez un répertoire d'enquête sur votre poste et collectez les preuves <strong>sans supprimer</strong> le Pod :</p>
 <pre><code class="language-bash">mkdir -p /tmp/ir
 kubectl -n audit-lab get pod agent -o yaml &gt; /tmp/ir/agent.yaml
@@ -735,7 +815,7 @@ kubectl -n audit-lab get pod agent -o yaml &gt; /tmp/ir/agent-after.yaml
   {user:.user.username,verb:.verb,ns:.objectRef.namespace,name:.objectRef.name,code:.responseStatus.code}' \
   /tmp/audit.log | tail -5 || true
 </code></pre>
-<h3 id="etape-5-immuabilite-du-systeme-de-fichiers">Étape 5 : Immuabilité du système de fichiers</h3>
+<h4 id="module-06--detail--étape-5--immuabilité-du-système-de-fichiers">Étape 5 : Immuabilité du système de fichiers</h4>
 <p>Créez un Pod avec <code>readOnlyRootFilesystem: true</code>, puis testez les écritures :</p>
 <pre><code class="language-bash">kubectl apply -f - &lt;&lt;'EOF'
 apiVersion: v1
@@ -772,7 +852,7 @@ kubectl -n audit-lab get pod ro -o jsonpath='{.spec.containers[0].securityContex
    chattr -i /tmp/immutable-test 2&gt;/dev/null; rm -f /tmp/immutable-test'
 </code></pre>
 <p>Si <code>chattr</code> échoue avec <code>Operation not supported</code> ou une erreur de permission, indiquez que le système de fichiers du lab ne le permet pas et décrivez la vérification attendue sur un ext4/xfs réel (<code>chattr +i</code>, <code>lsattr</code>, échec de <code>rm</code> même avec root). Les attributs immuables sur l'hôte protègent les binaires et configurations critiques ; ils ne remplacent pas un rootfs de conteneur en lecture seule, ni l'audit, ni les journaux centralisés.</p>
-<h3 id="etape-6-chronologie-persistance-et-rapport-dincident">Étape 6 : Chronologie, persistance et rapport d'incident</h3>
+<h4 id="module-06--detail--étape-6--chronologie-persistance-et-rapport-dincident">Étape 6 : Chronologie, persistance et rapport d'incident</h4>
 <p>Recherchez les objets récents et les mécanismes de persistance que l'attaquant aurait pu créer :</p>
 <pre><code class="language-bash">kubectl get pods,deployments,daemonsets,cronjobs,jobs -A \
   --sort-by=.metadata.creationTimestamp | tail -25
@@ -805,7 +885,7 @@ kubectl get events -A --sort-by=.lastTimestamp | tail -40
 sha256sum /tmp/ir/* | tee /tmp/ir/SHA256SUMS
 </code></pre>
 <p>Citez au moins trois mécanismes de persistance à vérifier : CronJob, DaemonSet, webhook d'admission, RoleBinding/ClusterRoleBinding, Secret/ConfigMap, CRD, unité systemd ou clé SSH sur l'hôte, modification de l'audit ou de Falco. Un Pod compromis peut avoir créé d'autres objets avant sa détection ; la suppression du Pod seul ne suffit pas.</p>
-<h3 id="nettoyage">Nettoyage</h3>
+<h4 id="module-06--detail--nettoyage">Nettoyage</h4>
 <pre><code class="language-bash"># Retirer les ressources de lab
 kubectl delete ns audit-lab legit --ignore-not-found
 helm uninstall falco -n falco || true
@@ -814,7 +894,7 @@ kubectl delete ns falco --ignore-not-found
 # docker exec &quot;$NODE_CP&quot; cp /root/kube-apiserver.audit.bak /etc/kubernetes/manifests/kube-apiserver.yaml
 # kubectl wait --for=condition=Ready pod -n kube-system -l component=kube-apiserver --timeout=180s
 </code></pre>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-06--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] L'audit est actif et les événements clés sont retrouvés dans le journal.</li>
 <li>[ ] Une exécution de shell est détectée par une règle runtime.</li>
@@ -822,7 +902,7 @@ kubectl delete ns falco --ignore-not-found
 <li>[ ] Le confinement réseau est appliqué et vérifié.</li>
 <li>[ ] La chronologie distingue détection, confinement, éradication et récupération.</li>
 </ul>
-<h2 id="66-quiz">6.6 Quiz</h2>
+<h3 id="module-06--detail--66-quiz">6.6 Quiz</h3>
 <ol>
 <li>Quels champs du journal d'audit permettent de savoir <strong>qui</strong> a fait <strong>quoi</strong> et avec quel résultat ?</li>
 <li>Pourquoi <code>RequestResponse</code> est-il déconseillé pour les Secrets ?</li>
@@ -833,19 +913,19 @@ kubectl delete ns falco --ignore-not-found
 <li>Pourquoi faut-il sauvegarder l'audit, les logs et les images avant de supprimer un Pod suspect ?</li>
 <li>Pourquoi un conteneur en lecture seule n'empêche-t-il pas toutes les attaques ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. `user.username` (et `user.groups`, `impersonatedUser`), `verb`, `objectRef.resource`/`namespace`/`name`, `requestURI`, `sourceIPs`, `stageTimestamp`, `responseStatus.code`. Le contenu dépend du niveau (`Metadata`, `Request`, `RequestResponse`).
-2. Il enregistre le corps de la réponse, c'est-à-dire la valeur du Secret en clair, ce qui contredit la protection du secret et peut le diffuser dans les journaux, sauvegardes et SIEM. Utilisez `Metadata` ou `Request` sans réponse.
-3. L'apiserver peut échouer à démarrer (fichier de politique introuvable/invalide, volume manquant), rendant le cluster indisponible. Sauvegardez et testez ; vérifiez les logs et l'état du Pod apiserver.
-4. Falco observe et alerte ; il ne bloque pas nécessairement l'action et ne couvre pas tout (couches absentes, règles non écrites, contournement, accès direct au nœud). Il faut des contrôles préventifs, un sandbox, des politiques et une réponse automatisée ou humaine.
-5. `exec` crée des processus et fichiers, modifie l'état et peut alerter l'attaquant. Il faut privilégier des copies/snapshots, ou analyser une copie hors ligne ; l'exec reste utile pour un premier tri mais doit être documenté.
-6. DaemonSet, CronJob, webhook d'admission, ServiceAccount/RoleBinding, Secret, ConfigMap systemd sur l'hôte, image de conteneur piégée, modification de l'audit/Falco, clé SSH ajoutée. Vérifiez aussi les objets créés récemment et les CRD.
-7. Ils disparaissent avec le Pod ou le nœud (logs éphémères, état mémoire) et l'attaquant peut les effacer ; sans preuves, pas de chronologie, pas de périmètre, pas d'apprentissage. Le snapshot du disque et les journaux centralisés permettent l'analyse ultérieure.
-8. Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Simulation CKS →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li><code>user.username</code> (et <code>user.groups</code>, <code>impersonatedUser</code>), <code>verb</code>, <code>objectRef.resource</code>/<code>namespace</code>/<code>name</code>, <code>requestURI</code>, <code>sourceIPs</code>, <code>stageTimestamp</code>, <code>responseStatus.code</code>. Le contenu dépend du niveau (<code>Metadata</code>, <code>Request</code>, <code>RequestResponse</code>).</li>
+<li>Il enregistre le corps de la réponse, c'est-à-dire la valeur du Secret en clair, ce qui contredit la protection du secret et peut le diffuser dans les journaux, sauvegardes et SIEM. Utilisez <code>Metadata</code> ou <code>Request</code> sans réponse.</li>
+<li>L'apiserver peut échouer à démarrer (fichier de politique introuvable/invalide, volume manquant), rendant le cluster indisponible. Sauvegardez et testez ; vérifiez les logs et l'état du Pod apiserver.</li>
+<li>Falco observe et alerte ; il ne bloque pas nécessairement l'action et ne couvre pas tout (couches absentes, règles non écrites, contournement, accès direct au nœud). Il faut des contrôles préventifs, un sandbox, des politiques et une réponse automatisée ou humaine.</li>
+<li><code>exec</code> crée des processus et fichiers, modifie l'état et peut alerter l'attaquant. Il faut privilégier des copies/snapshots, ou analyser une copie hors ligne ; l'exec reste utile pour un premier tri mais doit être documenté.</li>
+<li>DaemonSet, CronJob, webhook d'admission, ServiceAccount/RoleBinding, Secret, ConfigMap systemd sur l'hôte, image de conteneur piégée, modification de l'audit/Falco, clé SSH ajoutée. Vérifiez aussi les objets créés récemment et les CRD.</li>
+<li>Ils disparaissent avec le Pod ou le nœud (logs éphémères, état mémoire) et l'attaquant peut les effacer ; sans preuves, pas de chronologie, pas de périmètre, pas d'apprentissage. Le snapshot du disque et les journaux centralisés permettent l'analyse ultérieure.</li>
+<li>Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 : Sécurité de la chaîne d&#x27;approvisionnement</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Simulation CKS →</a></nav>
   </main>
   <p class="print-hint"><strong>CKS : Kubernetes Security Specialist &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

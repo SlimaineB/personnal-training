@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Annexe A : Glossaire | C/C++ pour le HFT">
 <meta name="twitter:description" content="Annexe A : Glossaire (C/C++ pour le HFT) : Annexe A : Glossaire">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe A : Glossaire", "description": "Annexe A : Glossaire (C/C++ pour le HFT) : Annexe A : Glossaire", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/annexe-a.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/annexe-a.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Annexe A : Glossaire", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/annexe-a.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,253 +46,249 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-c-premiers-pas.html">Les bases de C : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
 <ul class="toc-sub">
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&gt;, ::, &amp;, *, [], casts, auto, namespaces</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
-<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
-<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
-<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
-<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
-<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
-<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
-<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
-<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
-<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
-<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 : Structures compactes et arène d&#x27;ordres</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Optimisation, compilateur et microarchitecture</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Mémoire, caches, TLB et NUMA</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
-<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
-<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
-<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
-<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 : File SPSC sans verrou et test de stress</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Réseau, sockets et I/O faible latence</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Décodage binaire, carnet et risque</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Mesure, benchmark et performance en CI</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
-<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
-<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
-<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
-<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
-<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
-<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
-<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
-<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
-<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
-<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 : Questions courtes (5 questions, 4 points chacune)</a></li>
-<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 : Décodage et validation (20 points)</a></li>
-<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 : Risque et concurrence (20 points)</a></li>
-<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 : DevOps, build et diagnostic (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+<li><a href="#annexe-a--en-bref">En bref</a></li>
+<li><a href="#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
-<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
-<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
-<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
-<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
-<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
-<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
-<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
-<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
-<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
-<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
-<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
-<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
-<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
-<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
-<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
-<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
-<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
-<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 : Décodage et validation</a></li>
-<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 : Risque et concurrence</a></li>
-<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 : DevOps, build et diagnostic</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe A : Glossaire</span></p>
-<h1 id="annexe-a-glossaire">Annexe A : Glossaire</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li></ul></details>
-<h2 id="a1-langage-c-et-c">A.1 Langage C et C++</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe A : Glossaire</span></p>
+    <h1>Annexe A : Glossaire</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#annexe-a--en-bref">En bref</a></li>
+<li><a href="#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="annexe-a--en-bref">En bref</h2>
+<ul>
+<li><strong>Allocation</strong> : réservation de mémoire dynamique (<code>new</code>, <code>malloc</code>, conteneurs) ; dans le hot path, une allocation introduit un coût non borné et un risque de contention.</li>
+<li><strong>Arène</strong> (<em>arena</em>) : zone mémoire pré-allouée dont on distribue des blocs par simple incrément ou liste libre ; la libération est souvent groupée.</li>
+<li><strong><code>alignas</code></strong> : spécifie l'alignement requis d'une variable ou d'un type ; <code>alignas(64)</code> aligne sur une ligne de cache typique (à vérifier sur l'architecture cible).</li>
+<li><strong><code>auto</code></strong> : déduction automatique du type par le compilateur à partir de l'initialiseur ; ne change pas le type à l'exécution.</li>
+<li><strong><code>constexpr</code></strong> : expression ou fonction évaluable à la compilation lorsqu'elle satisfait les contraintes ; utile pour les constantes et validations statiques.</li>
+<li><strong><code>consteval</code></strong> : fonction obligatoirement évaluée à la compilation (C++20).</li>
+<li><strong>Dangling pointer / référence</strong> : pointeur ou référence vers un objet détruit ; source classique de comportement indéfini.</li>
+<li><strong>Déplacement</strong> (<em>move</em>) : transfert des ressources d'un objet vers un autre via une rvalue ; l'état de la source après déplacement doit être valide mais non spécifié.</li>
+<li><strong>Déréférencement</strong> : accès à la valeur pointée ; doit respecter la durée de vie et l'alignement.</li>
+<li><strong>Durée de vie</strong> : intervalle pendant lequel un objet existe ; dépasser la fin de vie est un comportement indéfini.</li>
+<li><strong>Exception safety</strong> : garanties qu'une opération laisse le programme dans un état valide quand une exception survient (basique, forte, <code>noexcept</code>).</li>
+<li><strong>Famille <code>std::atomic</code></strong> : types supportant des opérations atomiques et des ordres mémoire ; indispensable pour les fichiers SPSC/MPMC.</li>
+<li><strong>Faux partage</strong> (<em>false sharing</em>) : deux variables sur la même ligne de cache modifiées par des cœurs différents, provoquant des invalidations coûteuses.</li>
+<li><strong>HOT path</strong> : chemin critique exécuté à chaque événement; opposé au <em>cold path</em> (démarrage, erreur, reprise).</li>
+<li><strong>Ligne de cache</strong> : unité de transfert entre mémoire et cache, généralement 64 octets sur x86_64 (mesurer sur la cible).</li>
+<li><strong>Memory order</strong> : contrainte d'ordonnancement mémoire pour les atomiques (<code>relaxed</code>, <code>acquire</code>, <code>release</code>, <code>acq_rel</code>, <code>seq_cst</code>).</li>
+<li><strong><code>noexcept</code></strong> : promesse qu'une fonction ne propage pas d'exception ; permet certaines optimisations et garantit l'appel à <code>std::terminate</code> sinon.</li>
+<li><strong>Padding</strong> : octets insérés pour satisfaire l'alignement des membres d'une structure ; il fait partie de la taille et de la disposition.</li>
+<li><strong><code>placement new</code></strong> : construction d'un objet dans une zone mémoire déjà allouée, par exemple un emplacement d'arène.</li>
+<li><strong>RAII</strong> (<em>Resource Acquisition Is Initialization</em>) : acquisition d'une ressource dans un constructeur et libération dans le destructeur ; base de <code>unique_ptr</code>, <code>lock_guard</code>, fichiers, sockets.</li>
+<li><strong>Rvalue / lvalue</strong> : catégories de valeur ; une lvalue désigne un objet persistant, une rvalue un temporaire ou une valeur déplaçable.</li>
+<li><strong><code>std::span</code></strong> : vue non propriétaire sur une séquence contiguë (pointeur + taille), sans allocation.</li>
+<li><strong><code>std::string_view</code></strong> : vue non propriétaire sur des caractères ; ne possède pas les données et ne garantit pas la terminaison nulle.</li>
+<li><strong>Standard-layout</strong> : catégorie de type dont la disposition est compatible avec le C et pour laquelle <code>offsetof</code> est utilisable.</li>
+<li><strong>Strict aliasing</strong> : règle interdisant d'accéder au même objet via des types incompatibles ; les violations sont du comportement indéfini.</li>
+<li><strong>Trivially copyable</strong> : type dont la copie peut être réalisée octet par octet avec <code>memcpy</code> sans violer sa sémantique.</li>
+<li><strong>UB</strong> (<em>Undefined Behavior</em>) : comportement non défini par le standard ; le compilateur peut en supposer l'absence et produire des résultats inattendus.</li>
+<li><strong>Valeur non spécifiée / valide mais non spécifiée</strong> : état légal après un déplacement ou une opération partielle ; ne pas présumer du contenu.</li>
+<li><strong>Zone mémoire</strong> : objet alloué dont il faut gérer l'alignement, la taille, la durée de vie et l'accès concurrent. - <strong>Branch misprediction</strong> : prédiction erronée d'une branche, causant un vidage du pipeline ; un <code>perf stat</code> permet de la suivre.</li>
+<li><strong>Cache L1/L2/L3</strong> : niveaux de cache; latences et tailles varient selon le CPU ; les accès contigus et prévisibles sont favorisés.</li>
+<li><strong>Compteur PMU</strong> : compteur matériel de performance (cycles, instructions, miss, branches) lisible par <code>perf</code>.</li>
+<li><strong>Coordinated omission</strong> : biais où un générateur en boucle fermée omet d'envoyer pendant une pause, masquant la queue de latence.</li>
+<li><strong>Débit vs latence</strong> : nombre d'opérations par unité de temps vs temps d'une opération ; un système peut avoir un bon débit et une mauvaise queue.</li>
+<li><strong>Flamegraph</strong> : visualisation agrégée de piles d'appels échantillonnées, utile pour repérer les points chauds.</li>
+<li><strong>Huge pages</strong> : pages mémoire de grande taille (par exemple 2 Mo ou 1 Go) réduisant la pression sur le TLB.</li>
+<li><strong>Latence</strong> : temps entre l'événement et sa prise en compte ; en HFT, on raisonne en ns/µs et en distribution.</li>
+<li><strong>NUMA</strong> : architecture où la mémoire est attachée à des nœuds CPU ; un accès distant est plus lent.</li>
+<li><strong>Percentile (p50, p99, p99.9)</strong> : valeur sous laquelle se trouve un pourcentage donné des observations ; sensible aux faibles effectifs pour les queues.</li>
+<li><strong>P50 / médiane</strong> : valeur qui sépare 50 % des observations ; moins sensible aux valeurs extrêmes que la moyenne.</li>
+<li><strong>Prefetch</strong> : instruction ou indice pour charger une ligne de cache avant son usage ; peut aider ou nuire selon la charge.</li>
+<li><strong>Skid</strong> : décalage entre la fin de l'événement échantillonné et l'interruption de <code>perf</code>/PMU, qui attribue l'échantillon à l'instruction suivante.</li>
+<li><strong>TLB</strong> : cache de traduction d'adresses virtuelles vers physiques ; ses miss coûtent cher.</li>
+<li><strong>Turbo / fréquence dynamique</strong> : la fréquence CPU varie selon la charge et la thermique ; les mesures doivent documenter ou stabiliser la fréquence.</li>
+</ul>
+<h2 id="annexe-a--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>A.1 Langage C et C++</li>
+<li>A.2 Performance, microarchitecture et mesure</li>
+<li>A.3 Réseau et HFT</li>
+<li>A.4 Concurrence et architecture</li>
+<li>A.5 DevOps, sécurité et exploitation</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><h3 id="annexe-a--detail--a1-langage-c-et-c">A.1 Langage C et C++</h3>
 <ul>
 <li><strong>Allocation</strong> : réservation de mémoire dynamique (<code>new</code>, <code>malloc</code>, conteneurs) ; dans le hot path, une allocation introduit un coût non borné et un risque de contention.</li>
 <li><strong>Arène</strong> (<em>arena</em>) : zone mémoire pré-allouée dont on distribue des blocs par simple incrément ou liste libre ; la libération est souvent groupée.</li>
@@ -323,7 +320,7 @@
 <li><strong>Valeur non spécifiée / valide mais non spécifiée</strong> : état légal après un déplacement ou une opération partielle ; ne pas présumer du contenu.</li>
 <li><strong>Zone mémoire</strong> : objet alloué dont il faut gérer l'alignement, la taille, la durée de vie et l'accès concurrent.</li>
 </ul>
-<h2 id="a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</h2>
+<h3 id="annexe-a--detail--a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</h3>
 <ul>
 <li><strong>Branch misprediction</strong> : prédiction erronée d'une branche, causant un vidage du pipeline ; un <code>perf stat</code> permet de la suivre.</li>
 <li><strong>Cache L1/L2/L3</strong> : niveaux de cache; latences et tailles varient selon le CPU ; les accès contigus et prévisibles sont favorisés.</li>
@@ -341,7 +338,7 @@
 <li><strong>TLB</strong> : cache de traduction d'adresses virtuelles vers physiques ; ses miss coûtent cher.</li>
 <li><strong>Turbo / fréquence dynamique</strong> : la fréquence CPU varie selon la charge et la thermique ; les mesures doivent documenter ou stabiliser la fréquence.</li>
 </ul>
-<h2 id="a3-reseau-et-hft">A.3 Réseau et HFT</h2>
+<h3 id="annexe-a--detail--a3-réseau-et-hft">A.3 Réseau et HFT</h3>
 <ul>
 <li><strong>AF_XDP</strong> : socket de paquets utilisant XDP pour échanger des paquets entre la NIC et l'espace utilisateur via des anneaux et une UMEM.</li>
 <li><strong>Busy polling</strong> : attente active sur un socket ou une file pour réduire la latence de réveil, au prix de CPU.</li>
@@ -359,7 +356,7 @@
 <li><strong>Tick-to-trade</strong> : latence entre la réception d'un événement de marché et l'envoi d'un ordre réactif.</li>
 <li><strong>vDSO</strong> : zone de code du noyau mappée en espace utilisateur permettant certains appels (dont l'horloge) sans transition complète.</li>
 </ul>
-<h2 id="a4-concurrence-et-architecture">A.4 Concurrence et architecture</h2>
+<h3 id="annexe-a--detail--a4-concurrence-et-architecture">A.4 Concurrence et architecture</h3>
 <ul>
 <li><strong>Acquire / release</strong> : paire de barrières assurant qu'une écriture <code>release</code> est visible avant une lecture <code>acquire</code> correspondante.</li>
 <li><strong>Backpressure</strong> : ralentissement ou rejet en amont lorsque l'aval est saturé ; une file doit définir sa politique.</li>
@@ -375,7 +372,7 @@
 <li><strong>Thread pinning / affinité CPU</strong> : fixation d'un thread à un ou plusieurs cœurs pour réduire migrations et interférences.</li>
 <li><strong>Wait-free</strong> : progression bornée de chaque opération en un nombre fini d'étapes, quelle que soit la charge.</li>
 </ul>
-<h2 id="a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</h2>
+<h3 id="annexe-a--detail--a5-devops-sécurité-et-exploitation">A.5 DevOps, sécurité et exploitation</h3>
 <ul>
 <li><strong>ADR</strong> : document court de décision d'architecture (contexte, options, décision, conséquences).</li>
 <li><strong>Artifact / artefact</strong> : binaire, archive ou paquet produit par le build et promu entre environnements.</li>
@@ -395,8 +392,8 @@
 <li><strong>SLSA</strong> : cadre de niveaux de sécurité pour la chaîne d'approvisionnement logicielle (provenance, isolation du build, revue).</li>
 <li><strong>Staging</strong> : environnement de préproduction aussi proche que possible de la production.</li>
 <li><strong>Static analysis</strong> : analyse du code sans exécution (clang-tidy, analyzers, vérificateurs de règles).</li>
-</ul>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="examen.html"><small>Chapitre précédent</small>← Examen final : C/C++ pour le HFT</a><a class="next" href="annexe-b.html"><small>Chapitre suivant</small>Annexe B : Checklists et modèles →</a></nav>
+</ul></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="examen.html"><small>Chapitre précédent</small>← Examen final : C/C++ pour le HFT</a><a class="next" href="annexe-b.html"><small>Chapitre suivant</small>Annexe B : Checklists et modèles →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

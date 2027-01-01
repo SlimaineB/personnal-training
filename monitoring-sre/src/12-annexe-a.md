@@ -1,5 +1,49 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- **Alerte actionnable** : alerte dont le destinataire sait quoi faire, avec un propriétaire, un runbook et un critère de résolution.
+- **Astreinte (on-call)** : rotation de personnes responsables de traiter les alertes et incidents en dehors des heures ouvrées.
+- **Budget d'erreur** : marge d'échec autorisée par un SLO sur une fenêtre ; complément du SLO (1 − SLO).
+- **Burn rate** : vitesse de consommation du budget d'erreur par rapport au rythme soutenable ; un burn rate de 1 consomme exactement le budget sur la fenêtre du SLO.
+- **Chaos engineering** : expérimentation contrôlée consistant à injecter des perturbations pour vérifier la résilience d'un système.
+- **Error budget policy** : politique écrite décrivant les actions lorsque le budget d'erreur est épuisé ou qu'un burn rate critique est atteint.
+- **Golden signals** : latence, trafic, erreurs et saturation, utilisés pour surveiller un service.
+- **Game day** : exercice organisé de simulation d'incident pour tester les personnes, les procédures et les outils.
+- **Incident** : événement qui dégrade un service au point de menacer un SLO ou la sécurité.
+- **MTTD / MTTA / MTTR** : temps moyen de détection, d'acquittement et de rétablissement.
+- **Postmortem sans blâme** : analyse d'incident centrée sur les causes système, les actions correctives et l'apprentissage, sans sanction individuelle.
+- **RED** : méthode de surveillance des requêtes (rate, errors, duration).
+- **Reliability** : capacité d'un système à rendre le service attendu dans les conditions prévues.
+- **Runbook** : procédure opérationnelle décrivant diagnostic, actions, rollback et escalade pour une alerte ou un incident.
+- **SLA** : contrat externe définissant les engagements de service et leurs conséquences.
+- **SLI** : indicateur quantitatif de la qualité de service perçue (succès, latence, fraîcheur, etc.).
+- **SLO** : objectif interne de fiabilité sur un SLI et une fenêtre.
+- **Toil** : travail manuel, répétitif, sans valeur durable et difficile à automatiser.
+- **USE** : méthode de surveillance des ressources (utilisation, saturation, erreurs). - **Cardinalité** : nombre de combinaisons de labels distinctes, donc de séries temporelles actives.
+- **Counter** : métrique cumulative monotone, remise à zéro au redémarrage.
+- **Exemplar** : lien entre un échantillon de métrique et une trace représentative.
+- **Gauge** : métrique instantanée pouvant augmenter ou diminuer.
+- **Histogram** : métrique comptant les observations dans des buckets cumulatifs, utilisée pour calculer des quantiles agrégés.
+- **Label** : paire clé/valeur identifiant une dimension d'une série.
+- **Native histogram** : histogramme à buckets dynamiques stocké dans le TSDB, supporté par les versions récentes de Prometheus et de ses clients.
+- **PromQL** : langage de requête de Prometheus.
+- **Recording rule** : règle qui pré-calcule une expression PromQL et l'enregistre comme nouvelle série.
+- **Série temporelle** : suite d'échantillons `(timestamp, valeur)` identifiée par un nom de métrique et des labels.
+- **Summary** : type de métrique calculant des quantiles côté client, non agrégeables entre instances.
+- **TSDB** : base de données de séries temporelles.
+- **WAL** (*Write-Ahead Log*) : journal d'écriture utilisé par Prometheus pour la durabilité avant compaction.
+
+## Parcours du chapitre
+
+- A.1 Fiabilité et SRE
+- A.2 Métriques et PromQL
+- A.3 Logs, traces et profils
+- A.4 Outils, exploitation et coût
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## A.1 Fiabilité et SRE
 
 - **Alerte actionnable** : alerte dont le destinataire sait quoi faire, avec un propriétaire, un runbook et un critère de résolution.
@@ -70,3 +114,4 @@
 - **SLO burn-rate alert** : alerte fondée sur la vitesse de consommation du budget d'erreur, généralement multi-fenêtres.
 - **Synthétique** : surveillance par sondes automatisées simulant un utilisateur ou un parcours.
 - **TCO** : coût total de possession, incluant licences, infrastructure, exploitation, formation et migration.
+<!-- DETAIL:FIN -->

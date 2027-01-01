@@ -1,5 +1,28 @@
 # Annexe E : Corrigés des TP, ateliers et examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les corrigés donnent les résultats attendus et les points clés d'analyse.
+- Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
+- Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours. **Résultats du script** :
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Projet uv et CLI minimale
+- E.2 TP 2 : Contrats typés et protocoles
+- E.3 TP 3 : Domaine commande et lignes de commande
+- E.4 TP 4 : Valider des événements JSON
+- E.5 TP 5 : ETL pandas, validation et Parquet
+- E.6 TP 6 : Suite de tests, qualité et CI
+- E.7 Atelier 6 : CLI configurée, erreurs et journalisation
+- E.8 Atelier 7 : Téléchargements concurrents bornés
+- E.9 Atelier 9 : Durcir les entrées et profiler
+- E.10 Atelier final : Pipeline de bout en bout
+- E.11 Examen final : Corrigé
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les corrigés donnent les résultats attendus et les points clés d'analyse.
 - Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
 - Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours.
@@ -481,3 +504,4 @@ idempotent=True
     - Revue : justesse et cas limites, frontières/types/erreurs, tests, sécurité, exploitabilité.
     - Rollback : arrêter/pauser le job, redéployer la version précédente ou republier le manifeste précédent, vérifier volumes, cohérence et SLO avant reprise.
     - (3 pts)
+<!-- DETAIL:FIN -->

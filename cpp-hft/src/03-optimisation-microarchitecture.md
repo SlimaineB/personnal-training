@@ -1,5 +1,112 @@
 # Module 3 : Optimisation, compilateur et microarchitecture
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Optimiser en C/C++ ne consiste presque jamais à remplacer `i++` par `++i`. Les gains significatifs viennent de la réduction du travail, de la suppression des allocations et des copies, de la localité, de la prédictibilité des branches et de l'exploitation du parallélisme matériel. Le compilateur fait une grande partie du travail, mais seulement quand il peut prouver que la transformation est légale : comportement indéfini, aliasing, exceptions et appels externes limitent son champ d'action.
+
+## 2. L'intuition
+
+> **À retenir** : le compilateur optimise ce qu'il peut prouver ; l'UB et l'aliasing limitent son travail. Mesurez d'abord, supprimez branches imprévisibles, indirections et copies, puis envisagez SIMD ou PGO avec un désassemblage et des compteurs matériels à l'appui. Un gain non mesuré et non vérifié n'existe pas.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Optimisation, compilateur et microarchitecture](assets/parcours/03-optimisation-microarchitecture.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Ce que fait le compilateur**
+- **Branches, prédiction et code sans branche**
+- **Indirections, virtual et dispatch statique**
+- **SIMD, boucles et désassemblage**
+
+## 4. Le mécanisme réel
+
+### Ce que fait le compilateur
+
+À `-O2`, GCC et Clang suppriment le code mort, propagent les constantes, placent les variables en registres, déroulent certaines boucles et éliminent les allocations inutiles. `-O3` ajoute de l'inlining et de la vectorisation. `-flto` (*Link-Time Optimization*) optimise entre unités de compilation ; `-fprofile-generate` puis `-fprofile-use` (**PGO**, *Profile-Guided Optimization*) guident l'inlining et le layout à partir d'un profil d'exécution réel. Une fonction marquée `[[likely]]`/`[[unlikely]]` ou via `__builtin_expect` documente une probabilité, mais ne remplace pas un profil. `__attribute__((noinline))` interdit l'inlining, utile pour retrouver une fonction dans le désassemblage ou mesurer un appel réel.
+
+Un exemple simple le montre : une boucle qui somme `data[i] * 3` sur 1 024 entiers vaut `3 × (1023 × 1024 / 2) = 1 571 328`. Avec `-O3`, le compilateur peut remplacer la multiplication par des additions et décalages, ou vectoriser ; avec `-O3 -march=native`, il peut produire des instructions AVX2 ou AVX-512. La même source donne donc des binaires différents. Le piège majeur du microbenchmark naît ici : si le résultat n'est pas utilisé, une écriture dans une variable locale non lue ou une boucle sans effet observable peut être supprimée purement et simplement. Le temps mesuré devient alors celui du vide. Pour éviter cela, accumulez un résultat, imprimez-le ou rendez-le dépendant d'une entrée, et vérifiez le désassemblage.
+
+Autre limite du compilateur : l'**aliasing**. Si deux pointeurs peuvent désigner la même zone, il ne peut pas réordonner les écritures ni vectoriser certaines boucles. Les qualificateurs `restrict` en C ou `__restrict` en C++ promettent que les zones ne se recouvrent pas ; cette promesse est un contrat que vous devez respecter sous peine de résultat faux. Enfin, le comportement indéfini est un permis d'optimiser : un débordement signé ou un accès hors bornes autorise le compilateur à supposer qu'il ne se produit jamais. Corrigez d'abord l'UB, mesurez ensuite.
+
+Le flux **PGO** mérite d'être connu dans l'ordre : compiler avec `-fprofile-generate`, exécuter une charge représentative (pas un test unitaire), reconstruire avec `-fprofile-use` et le fichier de profil produit. Le compilateur utilise alors les compteurs de branches réels pour choisir les chemins chauds, l'inlining et le layout du code. Un profil non représentatif peut dégrader le binaire sur un autre motif de trafic : documez la charge de référence et conservez-la avec le profil. **LTO** pose un problème similaire de périmètre : il optimise entre unités compilées ensemble, ce qui suppose que la bibliothèque globale est visible à la liaison ; il augmente aussi le temps de build et peut révéler des violations ODR (*One Definition Rule*, deux définitions différentes du même symbole dans des unités distinctes). Activez-le avec mesure et vérifiez que les symboles exportés restent stables si le binaire est lié dynamiquement.
+
+### Branches, prédiction et code sans branche
+
+Une **branche** est un saut conditionnel (`if`, boucle, `switch`). Le processeur prédit son résultat ; une prédiction correcte est quasi gratuite, une **mauvaise prédiction** coûte typiquement 15 à 30 cycles, car le pipeline doit être vidé et rechargé. Les motifs réguliers (une condition presque toujours vraie, des messages majoritairement du même type) sont bien prédits ; les décisions aléatoires (risque, filtrage sur des valeurs uniformes) sont mal prédites. La parade locale consiste à supprimer la branche par du **code sans branche** (*branchless*) : calculer un masque entier et l'appliquer.
+
+Le motif classique : pour additionner `v` si `v > 100`, la version branchée utilise `if (v > 100) total += v;`. La version sans branche calcule `masque = -(v > 100)` (0 ou `0xFFFFFFFF` en 32 bits non signés), puis `total += v & masque;`. Le résultat est identique, sur `{50, 150, 20, 300, 80}`, les deux donnent `450`, mais la seconde exécute toujours le masquage sans saut. Elle n'est pas toujours plus rapide : elle calcule les deux côtés, consomme des instructions et peut être moins lisible. Mesurez sur une distribution représentative avant de l'adopter.
+
+| Technique | Quand l'utiliser | Risque |
+|---|---|---|
+| `[[likely]]` / `__builtin_expect` | après profil, motif stable | n'améliore guère un prédicteur déjà bon |
+| code sans branche (masque) | condition imprévisible, calcul simple | travail inutile si le cas est rare |
+| trier ou regrouper les messages | par type ou instrument | coût du tri, latence supplémentaire |
+| table de correspondance | petit ensemble, index borné | accès mémoire, cache froid |
+| `switch` dense | enum fermée, compilateur -> saut | mauvaise prédiction si aléatoire |
+
+Un piège : transformer une branche en table de dispatch peut remplacer un saut mal prédit par un accès mémoire et une indirection. Le gain n'est pas garanti. Autre piège : le code sans branche avec `-(v > 100)` repose sur la conversion du booléen en entier puis sur l'arithmétique non signée modulo `2^32` ; c'est défini pour un type non signé, mais peu lisible. Isolez ces motifs dans une fonction nommée et documentez l'invariant. Enfin, le prédicteur matériel apprend les motifs locaux : un `if` qui semble aléatoire peut devenir prévisible si les données arrivent groupées. La mesure sur le flux réel reste le seul juge.
+
+### Indirections, virtual et dispatch statique
+
+Un appel virtuel coûte un chargement de pointeur de vtable, une branche indirecte et empêche souvent l'inlining : le compilateur ne connaît pas la cible à la compilation. Sur un chemin critique, on remplace le polymorphisme d'exécution par du **dispatch statique** quand le type est connu à la compilation : templates et politiques. Un exemple : deux politiques sans héritage `PolitiqueA` (`x * 2`) et `PolitiqueB` (`x * 3 + 1`) exposant la même méthode `calcul`. Un template `appliquer<Politique>(p, x)` génère deux fonctions distinctes où l'appel est direct et inline ; `appliquer(a, 10)` rend `20` et `appliquer(b, 10)` rend `31`.
+
+Le coût du dispatch statique est la taille du binaire et le temps de compilation : chaque type instancié duplique le code. Si le choix n'est connu qu'à l'exécution, plusieurs options se classent par coût croissant : une **variante fermée** (`std::variant` ou `enum` + `switch`) quand l'ensemble des types est petit ; une **table de fonctions** dimensionnée au petit ensemble ; un `virtual` hors de la boucle chaude ; un `std::function` (qui peut allouer et ajoute une indirection) uniquement quand la flexibilité est indispensable. Dans un moteur HFT, les stratégies, codecs et allocateurs sont souvent choisis au démarrage ou à la compilation, ce qui rend le template pertinent ; à l'inverse, un composant configurable dynamiquement gagne à payer une seule indirection au démarrage plutôt qu'une par message.
+
+| Mécanisme | Indirection | Inlining | Taille / flexibilité |
+|---|---|---|---|
+| template / politique | aucune | oui | code dupliqué par type |
+| `std::variant` + `std::visit` | saut fermé | parfois | ensemble de types fixé |
+| table de fonctions | pointeur | rarement | petit ensemble borné |
+| `virtual` | vtable | non | extensible, coût par appel |
+| `std::function` | effacement de type | non | peut allouer, coûteux |
+
+Le piège : ajouter des templates partout pour « aller plus vite » sans mesurer. Un excès d'instanciations gonfle le binaire, dégrade l'I-cache et ralentit les builds ; un `virtual` caché dans un getter appelé par message peut, lui, coûter plus cher qu'une indirection hors boucle. Choisissez selon la fréquence d'appel, la stabilité des types et la taille mesurée avec `size` ou `bloaty`.
+
+### SIMD, boucles et désassemblage
+
+Le **SIMD** (*Single Instruction Multiple Data*) traite plusieurs valeurs en une instruction : SSE, AVX2 (8 entiers 32 bits ou 4 entiers 64 bits par registre), AVX-512, NEON sur ARM. Le compilateur auto-vectorise les boucles simples quand il peut prouver l'absence de dépendances entre itérations et d'aliasing. Des bornes connues, des données contiguës et des pointeurs `__restrict` facilitent cette preuve. Exemple : une boucle `out[i] = in[i] * facteur` sur 1 024 entiers avec `-O3 -march=x86-64-v3` peut devenir une série d'instructions AVX2 ; le résultat reste `21` pour `in` rempli de 7 et un facteur 3.
+
+Pour écrire des intrinsics explicites (`_mm256_loadu_si256`, `_mm256_add_epi32`, `_mm256_store_si256`), isolez-les dans une fonction dédiée et prévoyez un repli scalaire. Une fonction `target("avx2")` ne doit être appelée qu'après vérification `__builtin_cpu_supports("avx2")`, sinon `SIGILL` sur un CPU plus ancien. Attention à l'alignement : `loadu` accepte des adresses non alignées, les variantes alignées exigent 32 octets ; un `store` aligné sur un tampon non aligné est un comportement indéfini. Préférez `alignas(32)` local ou des charges non alignées. N'utilisez AVX-512 que si la fréquence, le downclocking et le parc matériel sont vérifiés.
+
+Avant de vectoriser, réduisez les accès mémoire : parcours séquentiel, **tuilage** (*blocking*) pour rester dans le cache, suppression des dépendances de données, évitement des écritures dans des tableaux lointains. Le **préchargement** logiciel (`__builtin_prefetch`) peut masquer une latence quand l'adresse future est connue d'avance, mais peut aussi polluer le cache ou coûter des instructions inutiles ; mesurez. Le désassemblage (`objdump -d -M intel`, `perf annotate`) et `perf stat` avec `cycles`, `instructions`, `branches`, `branch-misses`, `cache-misses` montrent ce qui a réellement été généré. Un microbenchmark doit fixer le CPU (`taskset -c`), chauffer les caches, répéter et empêcher l'élimination du travail ; un `perf stat` sur 1 ms mesure surtout le démarrage.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Comprendre ce que fait réellement le compilateur avec `-O2`, `-O3`, LTO, PGO et l'inlining.
+- Identifier les coûts de branchement, d'indirection, de virtual dispatch et d'aliasing.
+- Concevoir des structures et boucles vectorisables, et utiliser SIMD avec discernement.
+- Lire un désassemblage et relier les optimisations aux compteurs matériels.
+- Mesurer un gain sans tomber dans les pièges du microbenchmark.
+
+**Mise en pratique guidée**
+
+- **3.6 TP 3 : Microbenchmark d'un parseur et d'un matching** — comparer plusieurs implémentations d'une opération simple sur des messages d'ordres et expliquer les écarts avec le désassemblage et `perf`.
+
+## 6. La vérification
+
+1. Pourquoi `-O3` peut-il révéler un bug qui ne se manifestait pas avec `-O0` ?
+2. Quel est l'effet d'un appel virtuel dans une boucle chaude sur l'inlining et la prédiction ?
+3. Pourquoi `restrict`/`__restrict` peut-il aider le compilateur, et quel contrat impose-t-il ?
+4. Pourquoi une fonction intrinsics AVX2 doit-elle être testée sur le CPU cible et avec un fallback ?
+5. Comment vérifier qu'une optimisation n'a pas simplement fait disparaître le travail mesuré ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le compilateur exploite le comportement indéfini pour optimiser : un débordement signé, un accès hors borne ou un aliasing interdit peut produire un code différent. `-O0` masque parfois le bug.
+2. Il empêche l'inlining, introduit une branche indirecte et charge la vtable ; la prédiction peut échouer si plusieurs types alternent. Le coût dépend du nombre de cibles et du contexte.
+3. Il promet que deux pointeurs ne désignent pas la même zone mémoire ; si la promesse est violée, le code a un comportement indéfini. Il aide la vectorisation et la réorganisation des accès.
+4. Certains CPU n'ont pas AVX2/AVX-512 ; exécuter l'instruction provoque `SIGILL`. Utilisez une détection de fonctionnalité et une implémentation de repli.
+5. Stockez et imprimez une somme de contrôle, comparez avec une version non optimisée, désassemblez et vérifiez que la boucle est présente ; utilisez `volatile` ou des barrières uniquement dans le banc.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Comprendre ce que fait réellement le compilateur avec `-O2`, `-O3`, LTO, PGO et l'inlining.
@@ -260,3 +367,4 @@ Avant de vectoriser, réduisez les accès mémoire : parcourez les données séq
 3. Il promet que deux pointeurs ne désignent pas la même zone mémoire ; si la promesse est violée, le code a un comportement indéfini. Il aide la vectorisation et la réorganisation des accès.
 4. Certains CPU n'ont pas AVX2/AVX-512 ; exécuter l'instruction provoque `SIGILL`. Utilisez une détection de fonctionnalité et une implémentation de repli.
 5. Stockez et imprimez une somme de contrôle, comparez avec une version non optimisée, désassemblez et vérifiez que la boucle est présente ; utilisez `volatile` ou des barrières uniquement dans le banc.
+<!-- DETAIL:FIN -->

@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 4 : Mémoire, caches, TLB et NUMA | C/C++ pour le HFT</title>
-<meta name="description" content="Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 4.">
+<meta name="description" content="Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Le chapitre 5 a posé le layout ; celui-ci explique le coût d&#x27;accès et le placement physique…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-04.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 4 : Mémoire, caches, TLB et NUMA | C/C++ pour le HFT">
-<meta property="og:description" content="Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 4.">
+<meta property="og:description" content="Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Le chapitre 5 a posé le layout ; celui-ci explique le coût d&#x27;accès et le placement physique…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-04.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 4 : Mémoire, caches, TLB et NUMA | C/C++ pour le HFT">
-<meta name="twitter:description" content="Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 4.">
+<meta name="twitter:description" content="Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Le chapitre 5 a posé le layout ; celui-ci explique le coût d&#x27;accès et le placement physique…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Mémoire, caches, TLB et NUMA", "description": "Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Durée : 4 h · Prérequis : modules 1 à 3 · TP associé : TP 4.", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 4 : Mémoire, caches, TLB et NUMA", "description": "Module 4 : Mémoire, caches, TLB et NUMA (C/C++ pour le HFT) : Le chapitre 5 a posé le layout ; celui-ci explique le coût d'accès et le placement physique…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-04.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-04.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Module 4 : Mémoire, caches, TLB et NUMA", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/module-04.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,256 +46,361 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-c-premiers-pas.html">Les bases de C : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
 <ul class="toc-sub">
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&gt;, ::, &amp;, *, [], casts, auto, namespaces</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
-<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
-<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
-<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
-<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
-<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
-<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
-<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
-<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
-<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
-<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 : Structures compactes et arène d&#x27;ordres</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Optimisation, compilateur et microarchitecture</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 4 : Mémoire, caches, TLB et NUMA</a>
 <ul class="toc-sub">
-<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
-<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
-<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
-<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
-<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 : File SPSC sans verrou et test de stress</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Réseau, sockets et I/O faible latence</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Décodage binaire, carnet et risque</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Mesure, benchmark et performance en CI</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
-<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
-<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
-<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
-<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
-<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
-<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
-<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
-<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
-<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
-<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 : Questions courtes (5 questions, 4 points chacune)</a></li>
-<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 : Décodage et validation (20 points)</a></li>
-<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 : Risque et concurrence (20 points)</a></li>
-<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 : DevOps, build et diagnostic (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
-<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
-<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
-<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
-<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
-<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
-<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
-<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
-<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
-<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
-<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
-<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
-<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
-<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
-<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
-<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
-<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
-<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
-<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 : Décodage et validation</a></li>
-<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 : Risque et concurrence</a></li>
-<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 : DevOps, build et diagnostic</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Mémoire, caches, TLB et NUMA</span></p>
-<h1 id="module-4-memoire-caches-tlb-et-numa">Module 4 : Mémoire, caches, TLB et NUMA</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 : Mémoire, caches, TLB et NUMA</span></p>
+    <h1>Module 4 : Mémoire, caches, TLB et NUMA</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-04--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--1-le-problème">1. Le problème</h2>
+<p>Le chapitre 5 a posé le layout ; celui-ci explique le <strong>coût d'accès</strong> et le <strong>placement physique</strong>. Un accès L1 coûte quelques cycles, L2 une dizaine, L3 quelques dizaines, la DRAM des centaines ; à cela s'ajoutent la traduction d'adresses par le TLB et, sur les serveurs multi-sockets, la distance entre le cœur et le nœud mémoire. Ces coûts sont la principale source de variance d'un moteur à faible latence, et ils sont invisibles dans le code C++ si l'on ne mesure pas.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : les caches, le TLB et la topologie NUMA dominent la latence réelle. Séparez les données chaudes, alignez les objets contentieux sur 64 octets, pré-touchez les pages dans le thread et sur le nœud qui les utiliseront, et documentez la topologie de chaque mesure. Une allocation bien placée vaut souvent mieux qu'une optimisation d'instruction.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-04--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/04-memoire-caches-numa.svg" alt="Carte du chapitre : Module 4 : Mémoire, caches, TLB et NUMA" loading="lazy"><figcaption>Carte du chapitre : Module 4 : Mémoire, caches, TLB et NUMA</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>La hiérarchie mémoire et ses ordres de grandeur</strong></li>
+<li><strong>Alignement, false sharing et compteurs par cœur</strong></li>
+<li><strong>Arènes, huge pages, mlock et pré-touch</strong></li>
+<li><strong>NUMA et first-touch</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-04--concept-caches-cpu">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>Cache CPU et localité mémoire</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/caches-cpu.svg" alt="Schéma du concept : Cache CPU et localité mémoire" loading="lazy"><figcaption>Schéma du concept : Cache CPU et localité mémoire</figcaption></figure>
+<p>Un cache est une petite mémoire rapide placée entre le cœur et la DRAM. Le processeur ne lit pas un octet isolé : il charge une <strong>ligne de cache</strong> de 64 octets, puis espère que les accès suivants seront proches dans le temps (<strong>localité temporelle</strong>) ou dans l'espace (<strong>localité spatiale</strong>).</p>
+<p>Deux tableaux de même taille peuvent avoir des performances très différentes : un tableau contigu est préchargé et tient en quelques lignes, une liste chaînée impose des accès dépendants imprévisibles.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Hiérarchie typique : L1 4–6 cycles, L2 12–18 cycles, LLC 40–80 cycles, DRAM locale 80–150 ns.</li>
+<li>Une ligne de 64 octets peut être partagée par deux variables : si deux cœurs les écrivent, c'est du <strong>false sharing</strong>, corrigé par alignement (<code>alignas(64)</code>) ou séparation des données chaudes.</li>
+<li>Le <strong>true sharing</strong> est un partage réel de la même donnée : le coût est intrinsèque, on le réduit par découpage ou passage de messages.</li>
+<li>Les stores non temporels contournent le cache pour de gros volumes écrits une fois ; ils exigent alignement et barrière de visibilité.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>La cohérence MESI fait passer une ligne entre Modified, Exclusive, Shared et Invalid. Une écriture sur une ligne partagée déclenche un RFO (<em>Read For Ownership</em>) et invalide les copies. Le coût se mesure avec <code>perf stat</code> et <code>perf c2c</code>, mais l'échantillonnage exige de vérifier la charge, l'affinité et le périmètre réel du chemin critique. Le préfetch matériel reconnaît des motifs réguliers ; sur une liste chaînée, il faut aplatir les structures ou précharger par lots.</p></details>
+</aside>
+<aside class="concept-inline" id="module-04--concept-numa">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>NUMA et placement mémoire</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/numa.svg" alt="Schéma du concept : NUMA et placement mémoire" loading="lazy"><figcaption>Schéma du concept : NUMA et placement mémoire</figcaption></figure>
+<p>Sur un serveur multi-sockets, chaque processeur possède son propre contrôleur mémoire : c'est le <strong>NUMA</strong> (<em>Non-Uniform Memory Access</em>). Accéder à la DRAM locale est rapide ; accéder à la DRAM d'un autre nœud traverse l'interconnexion et coûte souvent 1,5 à 2 fois plus cher.</p>
+<p>L'allocation et le <strong>premier toucher</strong> décident du placement : la page physique est attribuée au nœud du cœur qui la touche en premier. Un buffer initialisé par le thread principal puis utilisé par un autre nœud peut donc être distant sans qu'aucun réglage ne le signale.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Lire la topologie avec <code>lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE</code>, <code>numactl -H</code> et <code>lstopo</code>.</li>
+<li>Allouer et initialiser les buffers depuis le thread et le nœud qui les utiliseront.</li>
+<li>Utiliser <code>numactl --cpunodebind --membind</code>, <code>mbind</code>, <code>set_mempolicy</code> et <code>numastat</code>/<code>numa_map</code>.</li>
+<li><code>mlock</code> empêche le swap et le reclaim mais ne choisit pas le nœud.</li>
+<li>Aligner les threads, IRQ et buffers sur le même nœud ; vérifier les migrations.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Les distances de <code>numactl -H</code> (souvent 10 local, 21 distant) sont relatives, pas des nanosecondes. Un socket peut être découpé en plusieurs nœuds (NPS, SNC). Les allocateurs, pools et fichiers mappés ont leurs propres politiques : vérifiez le first-touch des pages de chaque pool. Mesurez avec <code>numastat</code>, <code>perf</code> (<code>node-loads</code>, <code>node-load-misses</code> quand disponibles) et des benchmarks épinglés ; comparer sans contrôler l'affinité et le placement invalide le résultat.</p></details>
+</aside>
+<h3 id="module-04--la-hiérarchie-mémoire-et-ses-ordres-de-grandeur">La hiérarchie mémoire et ses ordres de grandeur</h3>
+<p>Chaque cœur possède ses caches L1 (données et instructions) et L2 ; le L3 ou LLC est partagé. Un cache ne transfère pas un octet mais une <strong>ligne de cache</strong>, généralement 64 octets sur x86 : lire un entier charge les 63 octets voisins. C'est pourquoi la localité spatiale est reine : parcourir un tableau contigu est bien plus rapide que suivre des pointeurs épars, même pour le même nombre d'éléments. Les caches sont maintenus cohérents entre cœurs par un protocole qui invalide ou transfère les lignes lors d'une écriture.</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Ordre de grandeur</th>
+<th>Remarque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 données</td>
+<td>4 à 6 cycles</td>
+<td>32 à 64 Ko par cœur</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>12 à 18 cycles</td>
+<td>0,5 à 2 Mo par cœur</td>
+</tr>
+<tr>
+<td>L3 / LLC</td>
+<td>40 à 80 cycles</td>
+<td>partagé, dépend de la topologie</td>
+</tr>
+<tr>
+<td>DRAM locale</td>
+<td>80 à 130 ns</td>
+<td>plusieurs centaines de cycles</td>
+</tr>
+<tr>
+<td>DRAM distante (NUMA)</td>
+<td>130 à 250 ns</td>
+<td>selon interconnect et charge</td>
+</tr>
+<tr>
+<td>Ligne de cache</td>
+<td>64 octets (x86)</td>
+<td>unité de cohérence</td>
+</tr>
+<tr>
+<td>Page standard</td>
+<td>4 Ko</td>
+<td>64 lignes de cache</td>
+</tr>
+<tr>
+<td>Page géante</td>
+<td>2 Mo ou 1 Go</td>
+<td>réduit les défauts de TLB</td>
+</tr>
+<tr>
+<td><code>malloc</code>/<code>free</code></td>
+<td>dizaines de ns à µs</td>
+<td>verrous, fragmentation, cache</td>
+</tr>
+<tr>
+<td>Défaut de page</td>
+<td>µs à ms</td>
+<td>dépend du type et du disque/swap</td>
+</tr>
+</tbody>
+</table>
+<p>À cette hiérarchie s'ajoute la <strong>traduction d'adresses</strong> : le CPU traduit chaque adresse virtuelle en adresse physique via les tables de pages, mises en cache dans le <strong>TLB</strong> (<em>Translation Lookaside Buffer</em>). Avec des pages de 4 Ko, un buffer de plusieurs gigaoctets multiplie les TLB misses et les parcours de tables (<em>page walks</em>), coûteux. Les pages géantes (2 Mo, 1 Go) réduisent ce coût mais introduisent leurs propres pièges : fragmentation, compaction par <code>khugepaged</code>, allocation inégale sur NUMA. Le bon réflexe est de mesurer d'abord : <code>perf stat -e dTLB-load-misses,page-faults,cache-misses</code> et <code>/usr/bin/time -v</code> donnent des indices concrets avant toute optimisation.</p>
+<p>Un buffer chaud de quelques kilo-octets tient dans L1/L2 ; un carnet de plusieurs mégaoctets déborde vers L3 et DRAM. Le travail d'optimisation consiste à garder les structures réellement utilisées à chaque message dans les niveaux rapides et à éviter de parcourir les structures froides. C'est la traduction matérielle de la séparation chaud/froid du chapitre 5.</p>
+<h3 id="module-04--alignement-false-sharing-et-compteurs-par-cœur">Alignement, false sharing et compteurs par cœur</h3>
+<p>Le <strong>false sharing</strong> (<em>fausse répartition</em>) survient quand deux variables indépendantes partagent la même ligne de cache de 64 octets et sont écrites par deux cœurs différents. Chaque écriture invalide la copie de l'autre cœur ; la ligne « ping-pongue » entre les caches et le temps par incrément grimpe, alors que les variables n'ont aucun rapport logique. C'est l'un des fléaux les plus fréquents des compteurs et des files de messages.</p>
+<p>L'exemple canonique compare deux structures : <code>CompteursNonAlignes</code> place deux <code>std::atomic&lt;uint64_t&gt;</code> aux offsets 0 et 8, dans la même ligne ; <code>CompteursAlignes</code> utilise <code>struct alignas(64) Compteur { std::atomic&lt;uint64_t&gt; valeur{0}; };</code>, si bien que chaque compteur occupe sa propre ligne (offsets 0–63 et 64–127). Deux threads incrémentent chacun leur compteur 200 000 fois avec <code>fetch_add(1, relaxed)</code>. Les deux versions rendent la même somme, <code>400 000</code>, mais la version alignée évite les invalidations croisées et peut être plusieurs fois plus rapide selon le matériel et l'épinglage. Le point clé est le diagnostic : si le temps par incrément augmente avec le nombre de threads alors que les compteurs sont indépendants, suspectez le false sharing. <code>perf c2c</code> visualise les accès cache-to-cache (<code>HITM</code>) et confirme l'hypothèse.</p>
+<p>Pour une file SPSC, placez aussi <code>head</code> et <code>tail</code> sur des lignes séparées si le producteur et le consommateur les écrivent chacun de leur côté ; sinon ils se disputent la même ligne et la file ralentit. Pour un compteur par cœur ou par thread, <code>alignas(64)</code> est la parade. Attention au gaspillage : n'alignez que les structures réellement contentieuses, pas tous les objets d'un tableau chaud. <code>alignas(64)</code> sur un type de 8 octets multiplie sa taille par huit ; c'est acceptable pour 4 compteurs, pas pour un million d'entrées.</p>
+<h3 id="module-04--arènes-huge-pages-mlock-et-pré-touch">Arènes, huge pages, mlock et pré-touch</h3>
+<p>Une arène de production complète les principes du chapitre 5 par une taille fixe et bornée (toute demande supérieure échoue proprement), un alignement systématique, un suivi d'occupation avec seuil d'alerte, une destruction explicite des types non triviaux et une <strong>initialisation préalable</strong>. Un pool stocke des blocs de taille fixe et rend un pointeur ou <code>nullptr</code> quand il est vide ; un pool intrusif range la liste libre dans les blocs libres et évite jusqu'au tableau de pointeurs. Dans tous les cas, le pool n'est pas thread-safe par défaut : un pool par thread est le motif le plus simple.</p>
+<p>La démarche de mesure précède l'optimisation : <code>perf stat -e dTLB-load-misses,page-faults,cache-misses</code> sur un parcours de buffer donne une première idée ; <code>/usr/bin/time -v</code> affiche le nombre de défauts de page majeurs et mineurs ; <code>numactl -H</code> et <code>lscpu -e</code> donnent la topologie ; <code>numastat -p &lt;pid&gt;</code> montre où sont réellement les pages d'un processus. Un buffer de 64 Mo représente 16 384 pages de 4 Ko : sans pages géantes, chaque parcours peut multiplier les défauts de TLB ; avec des pages de 2 Mo, il ne reste que 32 pages à traduire. Le coût d'un TLB miss n'est pas visible dans le code C++ : il apparaît dans les compteurs et dans la latence de queue.</p>
+<p>Réserver de la mémoire avec <code>malloc</code> ou <code>aligned_alloc</code> ne crée pas immédiatement les pages physiques : elles sont attribuées au premier accès, ce qui provoque un <strong>défaut de page</strong> de plusieurs microsecondes, voire davantage selon la pression mémoire. Le <strong>pré-touch</strong> consiste à écrire un octet par page au démarrage pour payer ces défauts hors du chemin critique. Exemple : un buffer de 2 Mo pré-touché par pas de 4 096 octets génère 512 défauts de page au démarrage, puis plus aucun pendant la session. Un <code>std::aligned_alloc(2 * 1024 * 1024, taille)</code> exige que la taille soit un multiple de l'alignement ; on vérifie toujours le retour et on affiche l'erreur avec <code>perror</code> en cas d'échec de <code>madvise</code> ou <code>mlock</code>.</p>
+<p>Trois stratégies de pages se complètent :</p>
+<ol>
+<li><strong>THP</strong> (<em>Transparent Huge Pages</em>) : <code>madvise(MADV_HUGEPAGE)</code> ou réglage système. Simple, mais <code>khugepaged</code> et la compaction peuvent introduire des pics de latence.</li>
+<li><strong>HugeTLB explicite</strong> : <code>mmap</code> avec <code>MAP_HUGETLB</code> ou hugetlbfs. Plus déterministe, mais nécessite de réserver un pool de pages au démarrage et de le dimensionner.</li>
+<li><strong>Pages standard + <code>mlock</code></strong> : simple, empêche l'expulsion vers le swap, mais les TLB misses restent nombreux sur les gros buffers. <code>mlock</code> échoue souvent sans privilèges ou au-delà de <code>RLIMIT_MEMLOCK</code> ; gérez l'échec explicitement.</li>
+</ol>
+<p>Le pré-touch doit être fait par le thread qui utilisera la mémoire sur le bon nœud NUMA (section suivante), et non par un thread principal avant la création des workers. Un <code>mlock</code> réussi n'est pas une garantie de latence stable : il évite le swap, pas la compaction ni les TLB misses.</p>
+<h3 id="module-04--numa-et-first-touch">NUMA et first-touch</h3>
+<p>Sur un serveur multi-socket, la mémoire est <strong>NUMA</strong> (<em>Non-Uniform Memory Access</em>) : chaque socket a ses contrôleurs mémoire et un cœur accède plus vite à la mémoire de son socket qu'à celle du socket distant. La distance relative est visible avec <code>numactl -H</code>, qui affiche les nœuds, leurs CPU et les distances (10 pour local, 20 ou plus pour distant selon la topologie). <code>lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE</code> associe chaque CPU logique à son cœur physique, son socket et son nœud ; il permet d'épingler deux threads sur des cœurs <strong>physiques</strong> distincts plutôt que sur deux hyperthreads du même cœur.</p>
+<p>Le placement réel d'une page est décidé au <strong>first-touch</strong> : la page physique est attribuée sur le nœud du thread qui la touche en premier, sous la politique par défaut. Un buffer alloué et zéro-initialisé dans le thread principal avant le démarrage des workers est donc déjà attaché au nœud du thread principal ; le « réallouer sur le nœud 1 » après coup ne suffit pas si les pages ont déjà été touchées. Pour un thread épinglé sur le nœud 1, allouez et initialisez ses buffers depuis ce thread, ou utilisez <code>numa_alloc_onnode</code>/<code>mbind</code> avec <code>MPOL_BIND</code> avant le premier accès. <code>numactl --cpunodebind=1 --membind=1 ./hft_demo</code> exécute le programme sur les cœurs et la mémoire du nœud 1 ; <code>numastat -p &lt;pid&gt;</code> et <code>/proc/&lt;pid&gt;/numa_maps</code> montrent la répartition réelle des pages.</p>
+<pre><code class="language-text">numactl -H
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+numactl --cpunodebind=1 --membind=1 ./hft_demo
+numastat -p &lt;pid&gt;
+</code></pre>
+<p>Le piège symétrique est de croire que <code>numactl --interleave</code> ou une répartition uniforme est toujours meilleure : l'entrelacement répartit les pages mais dégrade la localité des buffers chauds. À l'inverse, tout forcer sur un nœud surcharge son contrôleur mémoire et son LLC. Mesurez la latence locale et distante, puis choisissez par buffer : les structures chaudes près de leur thread, les données partagées selon leur motif d'accès. Un rapport de mesure doit mentionner la topologie, le placement et le pré-touch, sinon les chiffres ne sont pas reproductibles.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Relier temps d'accès, lignes de cache, TLB et topologie NUMA aux performances d'un moteur HFT.</li>
+<li>Détecter et corriger la fausse répartition (<em>false sharing</em>) avec alignement et padding.</li>
+<li>Choisir entre allocation standard, arène, pool, huge pages et mémoire verrouillée.</li>
+<li>Comprendre first-touch, politiques NUMA et défauts de page sur le chemin critique.</li>
+<li>Mettre en place une méthodologie de mesure mémoire reproductible.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>4.6 TP 4 : False sharing, arène et placement NUMA</strong> — démontrer expérimentalement l'effet de la fausse répartition et d'une allocation localisée.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-04--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi deux variables non liées peuvent-elles ralentir deux threads si elles sont adjacentes en mémoire ?</li>
+<li>Quelle est la différence entre <code>mlock</code> et les huge pages ?</li>
+<li>Pourquoi les TLB misses augmentent-ils avec un accès aléatoire sur 1 Go ?</li>
+<li>Pourquoi le first-touch détermine-t-il le placement NUMA ?</li>
+<li>Pourquoi <code>madvise(MADV_HUGEPAGE)</code> peut-il dégrader la queue de latence ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Elles partagent une ligne de cache ; chaque écriture exclusive invalide la copie de l'autre cœur et force un transfert de ligne.</li>
+<li><code>mlock</code> empêche l'expulsion vers le swap mais ne change pas la taille des pages ; les huge pages augmentent la taille de page pour réduire les TLB misses.</li>
+<li>Le TLB a une portée limitée ; un accès aléatoire sur un très grand volume change souvent de page et fait échouer le TLB.</li>
+<li>La page physique est allouée lors du premier accès et placée sur le nœud du CPU qui effectue cet accès (selon la politique en vigueur).</li>
+<li>La compaction et <code>khugepaged</code> peuvent s'exécuter en arrière-plan et bloquer brièvement des threads ; l'allocation initiale peut aussi être plus coûteuse.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Relier temps d'accès, lignes de cache, TLB et topologie NUMA aux performances d'un moteur HFT.</li>
@@ -305,14 +411,14 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 3 · <strong>TP associé</strong> : TP 4.</p>
-<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="module-04--detail--40-comprendre-les-concepts">4.0 Comprendre les concepts</h3>
 <p><strong>Prérequis et vocabulaire.</strong> Il faut avoir lu les modules 1 à 3 et savoir lire <code>std::atomic</code>, les pointeurs et les structures. Vocabulaire : <em>hiérarchie mémoire</em> (registres, L1, L2, L3/LLC, DRAM), <em>ligne de cache</em> (unité de transfert, souvent 64 octets sur x86), <em>cohérence de cache</em> (protocole qui maintient les copies cohérentes entre cœurs), <em>fausse répartition</em> (<em>false sharing</em> : deux variables indépendantes partageant une ligne et écrites par des cœurs différents), <em>TLB</em> (<em>Translation Lookaside Buffer</em>, cache des traductions d'adresses virtuelles), <em>page</em> (bloc de 4 Ko en général), <em>huge page</em> (page de 2 Mo ou 1 Go), <em>NUMA</em> (<em>Non-Uniform Memory Access</em>, latence différente selon le nœud mémoire), <em>first-touch</em> (la page physique est attribuée au premier accès), <em>pré-touch</em> (forcer les défauts de page au démarrage), <em><code>mlock</code></em> (empêcher l'expulsion d'une page vers le swap) et <em>arène/pool</em> (allocation par blocs pré-réservés). Le module 2 a posé le layout ; ici on étudie le <strong>coût d'accès</strong> et le <strong>placement physique</strong>.</p>
 <p>Chaque accès mémoire passe par une hiérarchie de caches de plus en plus grands et lents : registres, L1, L2, L3/LLC, puis DRAM. Un cache ne transfère pas un octet isolé mais une <strong>ligne de cache</strong> (souvent 64 octets sur x86). Deux variables indépendantes situées sur la même ligne sont donc liées par le protocole de cohérence : si deux cœurs écrivent chacune la sienne, la ligne « ping-pongue » entre les caches. C'est le <strong>false sharing</strong>, un des fléaux les plus fréquents des compteurs et des files de messages.</p>
 <p>À cette hiérarchie s'ajoute la <strong>traduction d'adresses</strong> : le CPU traduit chaque adresse virtuelle en adresse physique via les tables de pages et leur cache, le TLB. Avec des pages de 4 Ko, un buffer de plusieurs gigaoctets provoque de nombreux TLB misses et des <em>page walks</em> coûteux. Les pages géantes (2 Mo, 1 Go) réduisent ce coût mais introduisent leurs propres pièges (fragmentation, compaction, <code>khugepaged</code>, allocation inégale sur NUMA).</p>
 <p>Enfin, sur un serveur multi-socket, la mémoire est <strong>NUMA</strong> : un cœur accède plus vite à la mémoire de son socket qu'à celle du socket distant. Le placement réel d'une page est décidé au premier accès (<strong>first-touch</strong>) ou par une politique explicite (<code>mbind</code>, <code>set_mempolicy</code>, <code>numactl</code>). Un buffer alloué sur le nœud 0 puis utilisé par un thread du nœud 1 paie une latence supplémentaire à chaque accès, sans aucun signe visible dans le code C++.</p>
-<h2 id="41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</h2>
+<h3 id="module-04--detail--41-comprendre-les-tailles-et-les-coûts">4.1 Comprendre les tailles et les coûts</h3>
 <p>Les ordres de grandeur aident à choisir un levier, mais mesurent toujours :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Élément</th>
@@ -372,9 +478,9 @@
 <td>dépend du type et du disque/swap</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Un petit buffer chaud (quelques Ko) tient dans L1/L2 ; un carnet de plusieurs Mo déborde vers L3/DRAM. Le travail d'optimisation consiste à garder les structures réellement utilisées à chaque message dans les niveaux rapides et à éviter de parcourir des structures froides.</p>
-<h2 id="42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</h2>
+<h3 id="module-04--detail--42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</h3>
 <p>Pour un compteur par cœur, alignez chaque compteur sur une ligne de cache (ou séparez-les de 64 octets). Sans padding, deux <code>std::atomic&lt;uint64_t&gt;</code> peuvent partager la même ligne et provoquer des invalidations inutiles.</p>
 <pre><code class="language-cpp">#include &lt;atomic&gt;
 #include &lt;cstdint&gt;
@@ -430,7 +536,7 @@ int main() {
 </code></pre>
 <p>Les deux structures exposent la même interface <code>a.valeur</code> et <code>b.valeur</code>, ce qui permet de comparer les deux dispositions avec le même code de mesure. Le point important est le diagnostic : si le temps par incrément augmente avec le nombre de threads alors que les compteurs sont indépendants, suspectez la fausse répartition. <code>perf c2c</code> permet de visualiser les accès <code>HITM</code> (cache-to-cache) et de confirmer.</p>
 <p>Pour un anneau ou un objet partagé entre producteur et consommateur, placez les indices <code>head</code> et <code>tail</code> sur des lignes séparées si chacun est écrit par un thread différent. Attention : aligner sur 64 octets augmente la taille mémoire ; ne le faites que pour les structures réellement contended.</p>
-<h2 id="43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</h2>
+<h3 id="module-04--detail--43-arènes-pools-et-pré-allocation">4.3 Arènes, pools et pré-allocation</h3>
 <p>Le module 2 a introduit l'arène. En production, complétez-la par :</p>
 <ul>
 <li>une <strong>taille fixe et bornée</strong> : toute demande supérieure retourne une erreur ;</li>
@@ -470,7 +576,7 @@ private:
 </code></pre>
 <p><strong>Lecture guidée.</strong> Le constructeur <code>Pool(std::size_t bloc_size, std::size_t count)</code> réserve <code>bloc_size * count</code> octets avec <code>std::malloc</code> et remplit <code>free_list_</code> (un <code>std::vector&lt;void*&gt;</code> de <code>count</code> entrées) d'adresses de blocs successifs : <code>static_cast&lt;std::uint8_t*&gt;(memory_) + i * bloc_size</code> fait de l'arithmétique <strong>en octets</strong> (car <code>std::uint8_t</code> a size 1), contrairement à une arithmétique sur <code>void*</code> qui n'est pas permise en C++. <code>used_</code> est l'indice du prochain bloc libre : <code>acquire()</code> rend <code>nullptr</code> quand <code>used_ == count_</code>, sinon <code>free_list_[used_++]</code> et incrémente <code>used_</code>. <code>reset()</code> remet <code>used_</code> à zéro en O(1), sans libérer chaque bloc : le propriétaire doit avoir fini d'utiliser les blocs ou avoir appelé leurs destructeurs si nécessaire. Le destructeur <code>~Pool()</code> appelle <code>std::free(memory_)</code> et <code>free_list_</code> se détruit tout seul. Attention : <code>bloc_size</code> doit être un multiple de l'alignement requis par les types stockés, et ce pool n'est pas thread-safe (chaque thread doit avoir le sien ou une synchronisation explicite).</p>
 <p>Ici <code>free_list_</code> alloue lui-même un vecteur dynamique ; dans une version zéro-allocation, stockez la liste libre dans les blocs libres eux-mêmes (intrusive free list) ou dans un tableau fixe pré-alloué. Pour les blocs de même taille, un pool intrusif est compact et O(1).</p>
-<h2 id="44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, <code>mlock</code> et pré-touch</h2>
+<h3 id="module-04--detail--44-huge-pages-mlock-et-pré-touch">4.4 Huge pages, <code>mlock</code> et pré-touch</h3>
 <p>Activer les pages géantes réduit les TLB misses mais peut créer des pics si le noyau compacte ou alloue à la demande. Trois stratégies :</p>
 <ol>
 <li><strong>THP</strong> (<code>madvise(MADV_HUGEPAGE)</code> ou <code>/sys/kernel/mm/transparent_hugepage</code>) : simple, mais <code>khugepaged</code> et la compaction peuvent introduire de la latence.</li>
@@ -507,7 +613,7 @@ int main() {
 </code></pre>
 <p><strong>Lecture guidée.</strong> <code>#ifndef _GNU_SOURCE / #define _GNU_SOURCE / #endif</code> active les déclarations GNU (comme <code>madvise</code>) avant d'inclure les en-têtes ; cet ordre est obligatoire, définir la macro après <code>#include</code> est sans effet. <code>constexpr std::size_t taille = 2 * 1024 * 1024;</code> vaut 2 Mo. <code>std::aligned_alloc(2 * 1024 * 1024, taille)</code> réserve 2 Mo alignés sur 2 Mo ; le standard impose que la taille soit un multiple de l'alignement, ce qui est le cas ici. <code>if (!p) return 1;</code> gère l'échec (par exemple mémoire insuffisante). <code>madvise(p, taille, MADV_HUGEPAGE)</code> demande au noyau d'utiliser des pages transparentes géantes pour cette zone ; <code>mlock(p, taille)</code> demande de verrouiller les pages en RAM pour éviter qu'elles soient expulsées. Les deux rendent <code>-1</code> en cas d'échec et positionnent <code>errno</code> ; <code>std::perror("...")</code> affiche le message système correspondant. La boucle <code>for (std::size_t i = 0; i &lt; taille; i += 4096) octets[i] = 1;</code> écrit un octet par page de 4 Ko : c'est le <strong>pré-touch</strong>, qui provoque les défauts de page maintenant plutôt qu'au premier message de marché. <code>octets</code> est un <code>volatile unsigned char*</code> pour que le compilateur ne supprime pas les écritures dans cette démonstration. À la fin, <code>munlock</code> puis <code>std::free</code> rendent la mémoire. Le programme n'affiche que <code>pret</code> si tout réussit ; sur un environnement sans permission <code>mlock</code>, il affiche <code>mlock: ...</code> sans planter, ce qui est le comportement attendu d'un diagnostic.</p>
 <p>Dans le code réel, gérez <code>RLIMIT_MEMLOCK</code>, vérifiez que la taille est un multiple de l'alignement et testez le retour de <code>madvise</code>/<code>mlock</code>. Un <code>mlock</code> échoue souvent sans privilèges ou limite suffisante.</p>
-<h2 id="45-numa-et-first-touch">4.5 NUMA et first-touch</h2>
+<h3 id="module-04--detail--45-numa-et-first-touch">4.5 NUMA et first-touch</h3>
 <p>Sur Linux, identifiez la topologie avec <code>numactl -H</code>, <code>lscpu -e</code> et <code>lstopo</code>. Pour un thread épinglé sur le nœud 1, allouez et initialisez ses buffers depuis ce thread, ou utilisez <code>numa_alloc_onnode</code>/<code>mbind</code> avec <code>MPOL_BIND</code>. <code>numactl --interleave</code> répartit les pages mais peut dégrader la localité ; mesurez.</p>
 <pre><code class="language-text">numactl -H
 lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
@@ -517,7 +623,7 @@ cat /proc/&lt;pid&gt;/numa_maps | head
 </code></pre>
 <p><strong>Lecture des commandes.</strong> <code>numactl -H</code> affiche les nœuds, leurs CPU et les distances relatives (une distance plus grande signifie un accès plus lent). <code>lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE</code> associe chaque CPU logique à son cœur physique, son socket et son nœud NUMA : c'est ce qui permet d'épingler deux threads sur deux cœurs <strong>physiques</strong> distincts (pas deux hyperthreads du même cœur). <code>numactl --cpunodebind=1 --membind=1 ./hft_demo</code> exécute le programme sur les cœurs du nœud 1 et demande que ses allocations mémoire viennent du nœud 1 ; <code>numastat -p &lt;pid&gt;</code> montre la répartition réelle des pages du processus, et <code>/proc/&lt;pid&gt;/numa_maps</code> détaille chaque zone (nombre de pages sur chaque nœud, politiques). Ces commandes sont en lecture seule sauf <code>numactl</code> qui lance un processus : vérifiez la topologie avant d'interpréter une mesure.</p>
 <p><strong>Piège</strong> : un buffer alloué et zéro-initialisé dans le thread principal avant la création des threads est déjà attaché au nœud du thread principal. « Réallouer sur le nœud 1 » après coup ne suffit pas si les pages ont déjà été touchées. Allouez tard, dans le thread cible, ou utilisez <code>mbind</code>/<code>numa_tonode_memory</code> avant le premier accès.</p>
-<h2 id="46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</h2>
+<h3 id="module-04--detail--46-tp-4--false-sharing-arène-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</h3>
 <p><strong>Objectif</strong> : démontrer expérimentalement l'effet de la fausse répartition et d'une allocation localisée.</p>
 <ol>
 <li>Implémentez deux compteurs par thread : une version <code>struct { std::atomic&lt;uint64_t&gt; v; }</code> sans alignement et une version avec <code>alignas(64)</code>. Épinglez deux threads sur deux cœurs physiques distincts (<code>taskset</code> ou <code>pthread_setaffinity_np</code>) et comparez le temps de 10 millions d'incréments.</li>
@@ -527,7 +633,7 @@ cat /proc/&lt;pid&gt;/numa_maps | head
 <li>Rédigez un rapport avec les valeurs p50/p99, les limites (SMT, fréquence, charge, cache chaud) et une recommandation pour un serveur HFT.</li>
 </ol>
 <p><strong>Critères de réussite</strong> : le rapport distingue clairement le coût de l'alignement, du first-touch et du NUMA ; aucune conclusion ne repose sur un seul run ; les commandes sont reproductibles.</p>
-<h2 id="47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</h2>
+<h3 id="module-04--detail--47-vérifiez-votre-compréhension">4.7 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi deux variables non liées peuvent-elles ralentir deux threads si elles sont adjacentes en mémoire ?</li>
 <li>Quelle est la différence entre <code>mlock</code> et les huge pages ?</li>
@@ -542,8 +648,8 @@ cat /proc/&lt;pid&gt;/numa_maps | head
 <li>Le TLB a une portée limitée ; un accès aléatoire sur un très grand volume change souvent de page et fait échouer le TLB.</li>
 <li>La page physique est allouée lors du premier accès et placée sur le nœud du CPU qui effectue cet accès (selon la politique en vigueur).</li>
 <li>La compaction et <code>khugepaged</code> peuvent s'exécuter en arrière-plan et bloquer brièvement des threads ; l'allocation initiale peut aussi être plus coûteuse.</li>
-</ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Optimisation, compilateur et microarchitecture</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : Concurrence, atomics et lock-free →</a></nav>
+</ol></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 : Optimisation, compilateur et microarchitecture</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 : Concurrence, atomics et lock-free →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

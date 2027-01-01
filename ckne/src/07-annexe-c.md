@@ -1,5 +1,27 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Les liens ci-dessous pointent vers les sources officielles ou les projets de référence. Les versions évoluent : vérifiez la date de consultation et la version de Kubernetes/CNI de votre cluster. - CNCF : Certified Kubernetes Network Engineer (CKNE) : https://www.cncf.io/training/certification/ckne/
+- Linux Foundation : CKNE : https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/
+- Curriculum CKNE (CNCF) : https://raw.githubusercontent.com/cncf/curriculum/master/CKNE_Curriculum.pdf
+- Annonce CNCF du 10 novembre 2026 : https://www.cncf.io/announcements/2026/11/10/cncf-launches-certified-kubernetes-network-engineer-certification-ckne-to-advance-production-ready-networking-skills-for-ai-era/
+- Kubernetes : Training and certification : https://kubernetes.io/training/
+
+## Parcours du chapitre
+
+- Certification et curriculum
+- Kubernetes réseau
+- CNI et projets
+- Gateway API et exposition
+- Multi-cluster
+- Sécurité et identité
+- Observabilité
+- Outils de lab
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Les liens ci-dessous pointent vers les sources officielles ou les projets de référence. Les versions évoluent : vérifiez la date de consultation et la version de Kubernetes/CNI de votre cluster.
 
 ## Certification et curriculum
@@ -93,3 +115,4 @@ Les liens ci-dessous pointent vers les sources officielles ou les projets de ré
 - kube-prometheus-stack : https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
 - FRR (BGP de lab) : https://docs.frrouting.org/
 - Killer.sh (simulateur associé aux certifications Linux Foundation) : https://killer.sh/
+<!-- DETAIL:FIN -->

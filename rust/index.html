@@ -5,37 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Rust pour ingénieurs systèmes : sommaire par chapitre</title>
-<meta name="description" content="Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply chain et patterns d&#x27;architecture.">
+<meta name="description" content="Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Rust pour ingénieurs systèmes : sommaire par chapitre">
-<meta property="og:description" content="Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply chain et patterns d&#x27;architecture.">
+<meta property="og:description" content="Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Rust pour ingénieurs systèmes : sommaire par chapitre">
-<meta name="twitter:description" content="Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply chain et patterns d&#x27;architecture.">
+<meta name="twitter:description" content="Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply…">
 <link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=c3cac4e348">
-<script src="../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Rust pour ingénieurs systèmes", "description": "Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply chain et patterns d'architecture.", "url": "https://slimaineb.github.io/personnal-training/rust/", "inLanguage": "fr-FR", "educationalLevel": "Expert", "provider": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT4H"}}</script>
+<link rel="stylesheet" href="../assets/site.css?v=433ad34b6e">
+<script src="../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Rust pour ingénieurs systèmes", "description": "Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply…", "url": "https://slimaineb.github.io/personnal-training/rust/", "inLanguage": "fr-FR", "educationalLevel": "Expert", "provider": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT4H"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}]}</script>
 </head>
 <body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
-    <a class="btn" href="condense.html">Version condensée (2-4 h)</a>
-    <a class="btn" href="cours-complet.html">Cours complet (une page)</a>
-    
+    <a class="btn" href="essentiel.html">Essentiel</a>
+    <a class="btn" href="cours-complet.html">Cours complet</a>
+    <a class="btn" href="../concepts.html">Concepts</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -43,155 +44,144 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="modules/avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="modules/avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="modules/avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="modules/avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="modules/avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="modules/les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="modules/module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="modules/module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="modules/module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="modules/module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="modules/module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="modules/module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="modules/module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="modules/module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="modules/module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="modules/module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="modules/module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="modules/module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="modules/module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="modules/module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="modules/module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="modules/module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="modules/module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="modules/module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="modules/module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="modules/module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="modules/module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="modules/module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="modules/module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="modules/module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="modules/module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="modules/module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="modules/module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="modules/module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="modules/module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="modules/module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="modules/module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="modules/module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="modules/module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="modules/module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="modules/module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="modules/module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="modules/module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="modules/module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="modules/module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="modules/module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="modules/module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="modules/examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="modules/examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="modules/examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="modules/examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="modules/examen.html#examen--en-bref">En bref</a></li>
+<li><a href="modules/examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="modules/annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="modules/annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="modules/annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="modules/annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="modules/annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="modules/annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="modules/annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="modules/annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="modules/annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="modules/annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="modules/annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="modules/annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="modules/annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="modules/annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="modules/annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="modules/annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="modules/annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="modules/annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="modules/annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="modules/annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="modules/annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="modules/annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="modules/annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="modules/annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="modules/annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="modules/annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="modules/annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="modules/annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="modules/annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="modules/annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="modules/annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="modules/parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="modules/parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
@@ -207,32 +197,33 @@
     <div class="cover-bottom">
       <div><strong>Public</strong>Débutants motivés, ingénieurs C/C++, Go, systèmes, backend, sécurité et performance</div>
       <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 34 h + bases 8-10 h + examen 1 h 30 &middot; par chapitre ou une page</div>
-      <div><strong>Versions</strong><a href="condense.html" style="color:#8fe4ec">Condensée (2-4 h)</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Complète (une page)</a></div>
+      <div><strong>Versions</strong><a href="essentiel.html" style="color:#8fe4ec">Parcours essentiel</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Cours complet (une page)</a></div>
     </div>
   </header>
   <section>
-    <p class="small" style="margin-top:20px">Pour une première lecture, commencez par la <a href="condense.html">version condensée</a> : chaque chapitre renvoie aux sections correspondantes du cours complet. Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
-    <h2>Avant-propos et modules</h2>
+    <p class="small" style="margin-top:20px">Commencez par le <a href="essentiel.html">parcours essentiel</a> : il reprend toutes les informations clés des six temps pédagogiques, sans le détail avancé. Chaque chapitre s'ouvre ensuite avec son propre niveau <strong>Approfondir</strong>, et le <a href="cours-complet.html">cours complet</a> rassemble le tout en une page imprimable. Les notions communes sont expliquées dans les <a href="../concepts.html">concepts transversaux</a>.</p>
+    <h2>Avant-propos et chapitres</h2>
 <div class="chapter-grid">
 <a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">2 sections</span></a>
-<a class="chapter-card" href="modules/les-bases-de-rust-premiers-pas.html"><span class="card-kicker">Les bases de Rust</span><strong>Premiers pas</strong><span class="card-meta">13 sections</span></a>
+<a class="chapter-card" href="modules/les-bases-de-rust-premiers-pas.html"><span class="card-kicker">Les bases de Rust</span><strong>Premiers pas</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Ownership, borrowing, lifetimes</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>Traits, généricité, abstraction zéro coût et erreurs</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>Concurrence : threads, canaux, verrous et atomiques</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-04.html"><span class="card-kicker">Module 4</span><strong>Async, runtimes et I/O</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-05.html"><span class="card-kicker">Module 5</span><strong>Mémoire, performance et programmation systèmes</strong><span class="card-meta">6 sections</span></a>
-<a class="chapter-card" href="modules/module-06.html"><span class="card-kicker">Module 6</span><strong>Unsafe, FFI, Pin et interopérabilité</strong><span class="card-meta">5 sections</span></a>
-<a class="chapter-card" href="modules/module-07.html"><span class="card-kicker">Module 7</span><strong>Sécurité, supply chain et chaîne d&#x27;outils</strong><span class="card-meta">7 sections</span></a>
+<a class="chapter-card" href="modules/module-06.html"><span class="card-kicker">Module 6</span><strong>Unsafe, FFI, Pin et interopérabilité</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-07.html"><span class="card-kicker">Module 7</span><strong>Sécurité, supply chain et chaîne d&#x27;outils</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-08.html"><span class="card-kicker">Module 8</span><strong>Concevoir un projet Rust réel</strong><span class="card-meta">6 sections</span></a>
-<a class="chapter-card" href="modules/examen.html"><span class="card-kicker">Examen final</span><strong>Rust</strong><span class="card-meta">4 sections</span></a>
+<a class="chapter-card" href="modules/examen.html"><span class="card-kicker">Examen final</span><strong>Rust</strong><span class="card-meta">2 sections</span></a>
 </div>
-<h2>Annexes</h2>
+<h2>Annexes et révision</h2>
 <div class="chapter-grid">
-<a class="chapter-card" href="modules/annexe-a.html"><span class="card-kicker">Annexe A</span><strong>Glossaire</strong><span class="card-meta">1 page</span></a>
-<a class="chapter-card" href="modules/annexe-b.html"><span class="card-kicker">Annexe B</span><strong>Checklists et modèles</strong><span class="card-meta">5 sections</span></a>
-<a class="chapter-card" href="modules/annexe-c.html"><span class="card-kicker">Annexe C</span><strong>Bibliographie et sources primaires</strong><span class="card-meta">5 sections</span></a>
-<a class="chapter-card" href="modules/annexe-d.html"><span class="card-kicker">Annexe D</span><strong>Formulaire et aide-mémoire</strong><span class="card-meta">5 sections</span></a>
-<a class="chapter-card" href="modules/annexe-e.html"><span class="card-kicker">Annexe E</span><strong>Corrigés des TP et de l&#x27;examen</strong><span class="card-meta">9 sections</span></a>
+<a class="chapter-card" href="modules/annexe-a.html"><span class="card-kicker">Annexe A</span><strong>Glossaire</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-b.html"><span class="card-kicker">Annexe B</span><strong>Checklists et modèles</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-c.html"><span class="card-kicker">Annexe C</span><strong>Bibliographie et sources primaires</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-d.html"><span class="card-kicker">Annexe D</span><strong>Formulaire et aide-mémoire</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-e.html"><span class="card-kicker">Annexe E</span><strong>Corrigés des TP et de l&#x27;examen</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/parcours-revision.html"><span class="card-kicker">Parcours de révision</span><strong>Rust</strong><span class="card-meta">6 sections</span></a>
 </div>
   </section>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

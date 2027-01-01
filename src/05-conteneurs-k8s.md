@@ -1,5 +1,142 @@
 # Module 6 : Conteneurs et Kubernetes : de l'image à l'exécution
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un conteneur n'est pas une machine virtuelle : c'est un processus isolé par des **namespaces** et limité par des **cgroups**, qui partage le noyau de l'hôte. Cette légèreté est sa force et sa fragilité : une évasion atteint le nœud, et tous les conteneurs d'un même nœud partagent le même noyau. Kubernetes ajoute un plan de contrôle, des identités, du réseau, des politiques et de l'observabilité, mais chaque contrôle a une sémantique précise et des contournements possibles. Ce chapitre suit une charge de l'image jusqu'à l'exécution et montre comment réduire le rayon d'impact d'une compromission.
+
+## 2. L'intuition
+
+> **À retenir**
+> - Un conteneur partage le noyau : namespaces et cgroups isolent, ils ne remplacent pas la réduction de surface.
+> - Image minimale, non-root, sans secret dans les couches, référencée par digest et signée.
+> - PSS `restricted`, ServiceAccount sans jeton monté, RBAC minimal, secrets chiffrés dans etcd.
+> - NetworkPolicy en refus par défaut, additive dans les deux directions, et seulement si le CNI l'applique réellement.
+> - L'admission doit être en `Enforce`, GitOps protégé et la détection runtime corrélée aux événements Kubernetes.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 6 : Conteneurs et Kubernetes : de l'image à l'exécution](assets/parcours/05-conteneurs-k8s.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **Le modèle de menace d'un cluster**
+- **Image minimale, non-root et preuve d'intégrité**
+- **Le socle Kubernetes : PSS, RBAC et réseau**
+- **Admission, GitOps et posture du cluster**
+- **Détection runtime et réduction du rayon d'impact**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:kubernetes-pod-security -->
+
+### Le modèle de menace d'un cluster
+
+L'analogie de l'immeuble aide à organiser les couches : le nœud est l'immeuble, les namespaces séparent les pièces, les cgroups limitent l'eau et l'électricité, et le noyau est la fondation commune. Si la fondation fissure, tous les appartements sont concernés. L'admission joue le règlement de copropriété, les NetworkPolicy les portes coupe-feu, le RBAC les badges d'accès au bureau du syndic. Cette image rappelle qu'une couche ne compense pas l'autre : un RBAC parfait dans un cluster dont l'API server est exposé anonymement ne protège rien, et une image propre exécutée avec un compte `cluster-admin` reste compromise.
+
+La chaîne d'attaque type depuis un Pod tient en six étapes. L'attaquant cherche d'abord à s'échapper vers le nœud via un conteneur privilégié, un socket de runtime, un montage `hostPath`, `hostPID` ou `hostNetwork`, ou une faille du noyau. Il lit ensuite le jeton du ServiceAccount monté et interroge l'API server pour découvrir d'autres charges, secrets et droits. Il rebondit vers le cloud en exploitant une identité de charge de travail trop large (IRSA, Workload Identity, Azure Workload Identity) ou des secrets montés. Il se déplace latéralement faute de NetworkPolicy, persiste par un DaemonSet, un webhook d'admission ou un CronJob, puis exfiltre secrets et données par le réseau sortant.
+
+Le scénario de l'endpoint qui télécharge une URL fournie par l'utilisateur montre où placer les contrôles. Une dépendance vulnérable donne une exécution de commande dans le conteneur. Premier réflexe : lire `/var/run/secrets/kubernetes.io/serviceaccount/token` et appeler l'API. Si le ServiceAccount peut lister les Pods, il découvre les services ; s'il peut créer un Pod ou lire des Secrets, il obtient des identifiants ; avec une identité cloud large, il passe dans le compte cloud ; sans NetworkPolicy, il atteint directement la base. À l'inverse, une image distroless sans shell, un jeton non monté, aucun droit RBAC et un réseau refusé par défaut contiennent la même vulnérabilité à un seul conteneur. C'est cette réduction en chaîne, mesurée par le **rayon d'impact**, qu'il faut évaluer plutôt qu'un score de conformité abstrait.
+
+### Image minimale, non-root et preuve d'intégrité
+
+Une image conteneur est un artefact logiciel complet : base système, paquets, bibliothèques, binaire et configuration. Chaque couche ajoute des vulnérabilités et des outils utiles à un attaquant, shell, `curl`, gestionnaire de paquets, compilateur. Le **build multi-étapes** compile dans une image de construction puis copie seulement le binaire et ses bibliothèques d'exécution dans une image finale minimale. Choisissez une base `distroless`, Chainguard, UBI micro ou `scratch` pour un binaire statique ; Alpine n'est pas une garantie magique, car musl peut gêner la compatibilité et l'image reste plus fournie qu'une distroless. Exécutez avec un utilisateur numérique dédié, sans `sudo` ni shell inutile, et montez le système de fichiers en lecture seule avec des volumes éphémères ciblés pour `/tmp` et les caches.
+
+Ne mettez jamais de secret dans une couche : ni `ARG` ou `ENV` sensible, ni `.env`, ni clé SSH. Un `RUN --mount=type=secret` monte un secret le temps d'une commande de build, mais le cache BuildKit peut en garder une trace : protégez ou nettoyez ce cache. Le modèle de couches explique aussi pourquoi certaines corrections sont illusoires. Supprimer un fichier dans une couche ultérieure n'efface pas les octets de la couche précédente ; un secret copié puis supprimé reste extractible de l'image. De même, un `COPY . .` sans `.dockerignore` capture `.git`, les fichiers d'environnement et les clés ; utilisez un `.dockerignore` agressif et vérifiez l'image avec `docker history`, un scan de secrets et un scan de vulnérabilités.
+
+La reproductibilité parfaite (même digest pour les mêmes entrées) demande de figer les versions de paquets, la base par digest et les options de build. En pratique, visez une reconstruction déterministe des dépendances et l'enregistrement des entrées plutôt qu'une égalité garantie. Reconstruisez régulièrement, mais épinglez la base dans le build et mettez-la à jour par une pull request revue : un `FROM alpine:3.20` peut changer de patch sans que vous contrôliez lequel. Enfin, référencez l'image par digest, ajoutez des labels de provenance et attachez le SBOM et l'attestation. Une image minimale facilite le débogage via des conteneurs éphémères, mais elle ne remplace ni l'admission, ni le réseau, ni la détection runtime.
+
+### Le socle Kubernetes : PSS, RBAC et réseau
+
+Les **Pod Security Standards** proposent trois profils : `privileged`, `baseline` et `restricted`. Le profil `restricted` exige notamment `runAsNonRoot`, `allowPrivilegeEscalation: false`, la suppression de toutes les capacités, `seccompProfile: RuntimeDefault`, l'absence de `hostPath`, `hostNetwork` et `hostPID`, et interdit les volumes de type `hostPath`. Appliquez-le par label de namespace, en épinglant la version du profil et en passant d'abord par `audit` et `warn` avant `enforce`. PSS inspecte les champs déclarés, pas le comportement : il ne remplace ni l'image minimale, ni le runtime, ni le réseau. Son intérêt est de fermer les configurations qui donnent un accès direct au nœud et de rendre l'exception visible. Prévoyez aussi les volumes d'écriture nécessaires pour `/tmp` et un UID numérique, faute de quoi le profil casse des applications légitimes.
+
+Côté identités, un **ServiceAccount** dédié par charge de travail et `automountServiceAccountToken: false` par défaut constituent le socle. Si l'application doit appeler l'API, montez un jeton projeté à audience et expiration courtes, ou préférez une identité cloud ou SPIFFE. Le **RBAC** reste namespace-scoped, sans `cluster-admin` pour les applications ni pour les pipelines, avec `resourceNames` quand c'est possible. Certaines permissions valent un privilège de cluster : `create pods` permet de monter n'importe quel ServiceAccount, `get secrets` lit tous les secrets, `create serviceaccounts/token` fabrique un jeton, `impersonate`, `escalate` et `bind` contournent le RBAC, `nodes/proxy` atteint le kubelet. Auditez régulièrement ces droits. Activez aussi le chiffrement des `Secret` dans etcd avec une clé KMS et limitez l'accès aux sauvegardes : sans cela, un dump d'etcd donne tous les secrets du cluster.
+
+Le réseau obéit à une sémantique souvent mal comprise. Sans politique, tous les Pods communiquent entre eux et vers Internet. Créez un **default deny** ingress et egress par namespace, puis autorisez explicitement le DNS et les dépendances. Les NetworkPolicy sont **additives** : pour qu'un flux A vers B passe, il faut à la fois une autorisation egress dans la politique de A et une autorisation ingress dans celle de B ; oublier un côté produit un time-out difficile à lire. Les sélecteurs doivent être protégés, car un tenant capable de modifier les labels de ses Pods peut contourner l'intention de la politique. Surtout, les politiques ne sont appliquées que par un CNI compatible : vérifiez par un test réel que votre CNI les fait respecter, car un `default-deny` déclaré mais non appliqué donne une fausse assurance. La politique DNS ne filtre pas les noms résolus ; limiter l'exfiltration par DNS demande une politique de couche 7 ou un résolveur en liste blanche.
+
+### Admission, GitOps et posture du cluster
+
+L'**admission** transforme une règle en refus effectif. Les **ValidatingAdmissionPolicy** en CEL, intégrées à Kubernetes, conviennent aux règles simples sans contrôleur tiers : par exemple exiger un digest `@sha256:` et refuser `:latest` sur les Pods. **Kyverno** et **OPA Gatekeeper** ajoutent la vérification d'images signées et de provenance ; un contrôleur de politique Sigstore peut jouer le même rôle. Attention à trois pièges : l'ordre d'admission applique d'abord la mutation puis la validation, donc une politique qui inspecte un champ injecté par un mutateur doit en tenir compte ; un webhook avec `failurePolicy: Fail` dont le backend ou le registre devient inaccessible peut bloquer toutes les créations de Pod, surtout s'il s'applique aux namespaces système ; et une politique en mode `Audit` ne bloque rien. Passez en `Enforce` sur un périmètre applicatif, testez le refus avec une image non signée et résolvez le digest plutôt que le tag.
+
+**GitOps** fait du dépôt de manifestes une cible de premier ordre : qui contrôle le dépôt, ou le compte du contrôleur Argo CD ou Flux, contrôle la production. Séparez dépôt applicatif, dépôt de configuration et dépôt de politiques, avec des accès distincts par environnement. Restreignez les contrôleurs : SSO et RBAC, compte admin désactivé, `AppProject` limitant sources, destinations et ressources cluster, versions tenues à jour, pas de secret en clair : SOPS, Sealed Secrets ou External Secrets. Activez la détection de dérive et d'alerte, ou l'auto-réparation si le modèle opérationnel le permet, et vérifiez que les manifestes référencent bien des digests signés : un tag mutable dans Git annule la politique d'admission. La posture du plan de contrôle et des nœuds complète le tableau : API server non exposé publiquement, journaux d'audit exportés hors du cluster, kubelet sans authentification anonyme, OS minimal et immuable si possible, mises à jour planifiées, etcd chiffré et sauvegardé avec test de restauration, `kube-bench` pour les benchmarks CIS et quotas pour limiter l'épuisement de ressources.
+
+### Détection runtime et réduction du rayon d'impact
+
+Les contrôles de configuration ne suffisent pas : une image conforme peut exécuter un binaire inattendu ou ouvrir une connexion sortante malveillante. **Falco** observe les comportements, shell dans un conteneur, écriture dans `/etc`, lecture de `/proc/*/environ`, accès au jeton de ServiceAccount, montage, connexions inattendues, et produit des événements. **Tetragon**, construit sur eBPF, ajoute l'application de politiques en ligne avec blocage de processus ou de flux et une traçabilité fine des accès fichiers et réseau. Le principe d'eBPF est d'exécuter des programmes filtrés dans le noyau sans charger de module : l'observation est proche du système et peu coûteuse, mais elle exige un noyau récent et une maîtrise des politiques pour éviter le bruit.
+
+La valeur d'une alerte dépend du contexte. « Shell interactif dans un conteneur, namespace `app`, image et digest connus » ne dit pas s'il s'agit d'un `kubectl exec` de débogage, d'un job de maintenance ou d'une intrusion. Corrélez avec les journaux d'audit Kubernetes, qui a demandé `pods/exec`, l'identité, et le comportement suivant : lecture de secrets, connexions sortantes, téléchargement. Les événements à surveiller en priorité sont les processus inattendus, l'accès aux secrets et variables d'environnement, les appels à l'API server depuis un Pod applicatif, les résolutions DNS anormales, les connexions sortantes inconnues, les montages sensibles et la création de Pods par un ServiceAccount applicatif.
+
+La réponse doit être préparée : isoler un Pod sans détruire les preuves (via une politique réseau ou une quarantaine, en préservant les journaux et l'état), révoquer l'identité du ServiceAccount et les jetons cloud associés, vérifier l'absence de persistance par DaemonSet, webhook ou CronJob, puis corriger l'admission pour empêcher le retour du même défaut. Réduire le rayon d'impact se joue donc sur toute la chaîne : image minimale, identités courtes et minimales, réseau refusé par défaut, admission stricte et détection corrélée.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Construire des images minimales, non-root, reproductibles, sans secrets, référencées par digest et signées.
+- Expliquer le modèle de sécurité Kubernetes : API server, ServiceAccounts, RBAC, Secrets, PSS, NetworkPolicy.
+- Mettre en œuvre l'admission : PSS `restricted`, politiques de configuration, vérification des signatures et de la provenance, refus des tags mobiles.
+- Sécuriser la chaîne GitOps (Argo CD/Flux) et la posture du plan de contrôle et des nœuds.
+- Détecter les comportements anormaux à l'exécution (Falco/Tetragon), corréler au contexte Kubernetes et savoir quoi faire.
+- Appliquer ces contrôles dans un cluster local et **prouver chaque refus**.
+
+**Mise en pratique guidée**
+
+- **6.8 TP 6 : Cluster durci de bout en bout** — appliquer les contrôles de bout en bout sur un cluster local et vérifier chaque refus (admission, réseau, RBAC, jeton, runtime).
+  - Étapes : Étape 1 : Cluster et namespace (15 min) · Étape 2 : Prouver le refus PSS (20 min) · Étape 3 : Vérifier le jeton et le RBAC (15 min) · Étape 4 : Réseau : refus par défaut et autorisation explicite (20 min)
+
+## 6. La vérification
+
+1. Pourquoi une image `distroless` réduit-elle la surface d'attaque, et quelles limites cela ne lève-t-il pas ?
+2. Quelles sont les différences entre `privileged`, `baseline` et `restricted` dans les Pod Security Standards ?
+3. Pourquoi un ServiceAccount avec `create pods` est-il presque aussi puissant qu'un administrateur dans un namespace ?
+4. Pourquoi `automountServiceAccountToken: false` ne suffit-il pas à supprimer le risque lié au jeton ?
+5. Que faut-il vérifier pour qu'une politique `verifyImages` soit réellement efficace ?
+6. Pourquoi un `default-deny` NetworkPolicy peut-il être appliqué sans être respecté ?
+7. Quels sont les avantages et les limites d'une règle Falco « shell dans un conteneur » ?
+8. Pourquoi le chiffrement des Secrets dans etcd est-il critique, et pourquoi les sauvegardes etcd doivent-elles être protégées ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation.
+    - Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.
+
+2. `privileged` n'impose aucune restriction :
+    - `baseline` interdit les capacités dangereuses, `hostPath`, `hostNetwork`, `hostPID`, conteneurs privilégiés et quelques champs
+    - `restricted` ajoute `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `seccompProfile: RuntimeDefault`, etc.
+
+3. Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques
+    - C'est une escalade horizontale et verticale.
+
+4. Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants
+    - Et un SA sans droits reste utile pour découvrir l'API si le montage est activé.
+    - Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.
+
+5. Le mode `Enforce`, la couverture exacte des namespaces/workloads, la vérification du digest, l'accès du webhook au registre, la politique d'identité (keyless ou clés), la vérification des attestations de provenance, et des tests positifs et négatifs.
+
+6. Parce que l'application des NetworkPolicy dépend du CNI :
+    - Certains CNI ignorent ces objets.
+    - Il faut un CNI qui les supporte et vérifier par un test réel.
+
+7. Avantage : signal simple et à faible bruit pour détecter un shell interactif.
+    - Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (`sh -c`), un `exec` sans TTY
+    - Les équipes utilisent `kubectl exec` en exploitation, d'où le bruit
+    - Il faut corréler avec l'audit et le comportement.
+
+8. Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair.
+    - Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.
+
+
+> **À retenir**
+> - **Image minimale, non-root, en lecture seule, par digest, signée** : le socle.
+> - **Admission = application** : PSS `restricted` + politiques (Kyverno/OPA/CEL) + vérification des signatures, testées en négatif.
+> - **Réseau refusé par défaut**, identités de workload explicites, secrets chiffrés et minimisés.
+> - **Runtime** : surveillez les comportements, pas seulement les configurations, et corréliez au contexte Kubernetes.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Construire des images minimales, non-root, reproductibles, sans secrets, référencées par digest et signées.
@@ -832,3 +969,4 @@ Installez Argo CD (version épinglée), désactivez l'admin local, configurez SS
 > - **Admission = application** : PSS `restricted` + politiques (Kyverno/OPA/CEL) + vérification des signatures, testées en négatif.
 > - **Réseau refusé par défaut**, identités de workload explicites, secrets chiffrés et minimisés.
 > - **Runtime** : surveillez les comportements, pas seulement les configurations, et corréliez au contexte Kubernetes.
+<!-- DETAIL:FIN -->

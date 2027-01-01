@@ -1,5 +1,19 @@
 # Avant-propos : mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours s'adresse à des **ingénieurs systèmes, quant developers, SRE et performance engineers de niveau senior** qui veulent comprendre et maîtriser le comportement d'un serveur de trading à très faible latence : du cycle CPU au paquet réseau, du cache L1 au TLB, du page fault à la politique d'ordonnancement. Le fil rouge est **la latence de queue dans un système déterministe**. En HFT, la moyenne ne dit presque rien : ce qui compte est la distribution des temps de traitement, en particulier p99, p99.9, p99.99 et le maximum observé aux pires moments (ouverture, pic de volatilité, rafale de market data, migration de page, interruption). Un système peut avoir une latence médiane excellente et perdre de l'argent parce que 0,1 % de ses ordres partent trop tard. Tout le cours tourne autour d'une question : **comment réduire, mesurer et prouver cette queue de distribution sans introduire de risque système ?**
+
+## Parcours du chapitre
+
+- Comment utiliser ce support
+- Parcours et travaux pratiques
+- Les principes directeurs
+- Édition décembre 2026 : ce qui compte pour ce cours
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours s'adresse à des **ingénieurs systèmes, quant developers, SRE et performance engineers de niveau senior** qui veulent comprendre et maîtriser le comportement d'un serveur de trading à très faible latence : du cycle CPU au paquet réseau, du cache L1 au TLB, du page fault à la politique d'ordonnancement.
 
 Le fil rouge est **la latence de queue dans un système déterministe**. En HFT, la moyenne ne dit presque rien : ce qui compte est la distribution des temps de traitement, en particulier p99, p99.9, p99.99 et le maximum observé aux pires moments (ouverture, pic de volatilité, rafale de market data, migration de page, interruption). Un système peut avoir une latence médiane excellente et perdre de l'argent parce que 0,1 % de ses ordres partent trop tard. Tout le cours tourne autour d'une question : **comment réduire, mesurer et prouver cette queue de distribution sans introduire de risque système ?**
@@ -65,3 +79,4 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 > - Ce cours vous apprend à **expliquer** une latence par ses causes matérielles et système, puis à la **mesurer** et à la **réduire** sans casser le déterminisme.
 > - Les gains les plus rentables viennent rarement d'une micro-optimisation isolée : ils viennent de la suppression des pages faults, des migrations, des interruptions, des partages de cache et des blocages sur le chemin critique.
 > - Chaque réglage doit être accompagné de sa justification, de son coût (sécurité, énergie, complexité) et de sa mesure.
+<!-- DETAIL:FIN -->

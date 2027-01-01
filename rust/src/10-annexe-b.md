@@ -1,5 +1,25 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Propriété et API** - [ ] Les types du domaine ne dépendent pas d'I/O, de Tokio, de la couche de stockage ou du format de transport.
+- [ ] Les identifiants/unités sont distingués par des newtypes ; les états fermés par des enums.
+- [ ] Les fonctions empruntent (`&str`, `&[T]`, `impl AsRef`) plutôt que d'exiger `String`/`Vec` quand la propriété n'est pas nécessaire.
+- [ ] Les lifetimes explicites sont justifiées ; pas de `'static` ajouté pour contourner un problème de conception sans raison (tâche, cache, thread).
+- [ ] Pas de `clone()`/`to_string()`/`collect()` dans un chemin chaud sans justification mesurée.
+- [ ] Les traits sont utilisés pour l'abstraction réelle ; pas de `dyn` dans un hot path sans mesure.
+
+## Parcours du chapitre
+
+- B.1 Revue de code Rust
+- B.2 Checklist d'audit de sécurité d'un projet Rust (TP 6)
+- B.3 Modèle de rapport de constat
+- B.4 Modèle de `SAFETY` pour FFI
+- B.5 Checklist de revue d'une dépendance critique
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Revue de code Rust
 
 **Propriété et API**
@@ -127,3 +147,4 @@ Le commentaire `SAFETY` justifie chaque bloc à l'intérieur de la fonction ; la
 - [ ] Taille et complexité ; alternatives plus petites ; coût de maintenance.
 - [ ] Tests de la dépendance et notre couverture ; comportement en cas d'erreur/panique.
 - [ ] Plan de mise à jour/vulnerabilité (SBOM, veille, temps de réaction).
+<!-- DETAIL:FIN -->

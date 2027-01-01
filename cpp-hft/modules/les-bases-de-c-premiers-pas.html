@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Les bases de C : premiers pas | C/C++ pour le HFT</title>
-<meta name="description" content="Les bases de C : premiers pas (C/C++ pour le HFT) : Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d&#x27;expérience préalable. Il…">
+<meta name="description" content="Les bases de C : premiers pas (C/C++ pour le HFT) : Le C reste la langue commune de la basse couche : appels système, sockets, manuscrits binaires…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/cpp-hft/modules/les-bases-de-c-premiers-pas.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Les bases de C : premiers pas | C/C++ pour le HFT">
-<meta property="og:description" content="Les bases de C : premiers pas (C/C++ pour le HFT) : Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d&#x27;expérience préalable. Il…">
+<meta property="og:description" content="Les bases de C : premiers pas (C/C++ pour le HFT) : Le C reste la langue commune de la basse couche : appels système, sockets, manuscrits binaires…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/cpp-hft/modules/les-bases-de-c-premiers-pas.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Les bases de C : premiers pas | C/C++ pour le HFT">
-<meta name="twitter:description" content="Les bases de C : premiers pas (C/C++ pour le HFT) : Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d&#x27;expérience préalable. Il…">
+<meta name="twitter:description" content="Les bases de C : premiers pas (C/C++ pour le HFT) : Le C reste la langue commune de la basse couche : appels système, sockets, manuscrits binaires…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Les bases de C : premiers pas", "description": "Les bases de C : premiers pas (C/C++ pour le HFT) : Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/les-bases-de-c-premiers-pas.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/les-bases-de-c-premiers-pas.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Les bases de C : premiers pas", "description": "Les bases de C : premiers pas (C/C++ pour le HFT) : Le C reste la langue commune de la basse couche : appels système, sockets, manuscrits binaires…", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/les-bases-de-c-premiers-pas.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/les-bases-de-c-premiers-pas.html", "isPartOf": {"@type": "Course", "name": "C/C++ pour le HFT", "url": "https://slimaineb.github.io/personnal-training/cpp-hft/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "C/C++ pour le HFT", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/"}, {"@type": "ListItem", "position": 3, "name": "Les bases de C : premiers pas", "item": "https://slimaineb.github.io/personnal-training/cpp-hft/modules/les-bases-de-c-premiers-pas.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,263 +46,291 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
-<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="#top">Les bases de C : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="#c13-ou-continuer">C.13 Où continuer</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ : passage au C++ moderne</a>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html">Les bases de C++ : passage au C++ moderne</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-cpp-passage-au-cpp-moderne.html#les-bases-de-cpp-passage-au-cpp-moderne--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html">Lire du code C/C++ : méthode et syntaxe</a>
 <ul class="toc-sub">
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&gt;, ::, &amp;, *, [], casts, auto, namespaces</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
-<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--1-le-problème">1. Le problème</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="lire-du-code-c-cpp-methode-et-syntaxe.html#lire-du-code-c-cpp-methode-et-syntaxe--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
-<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
-<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
-<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
-<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
-<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 : Projet CMake, CI locale et chaîne de qualité</a></li>
-<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Types, layout et zéro allocation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
-<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
-<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
-<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
-<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
-<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 : Structures compactes et arène d&#x27;ordres</a></li>
-<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Optimisation, compilateur et microarchitecture</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
-<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
-<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
-<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
-<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
-<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 : Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
-<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Mémoire, caches, TLB et NUMA</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
-<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
-<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
-<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
-<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
-<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 : False sharing, arène et placement NUMA</a></li>
-<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Concurrence, atomics et lock-free</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
-<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
-<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
-<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
-<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 : File SPSC sans verrou et test de stress</a></li>
-<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Réseau, sockets et I/O faible latence</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
-<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
-<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
-<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
-<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
-<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
-<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Décodage binaire, carnet et risque</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
-<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
-<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
-<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
-<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 : Parseur, carnet et portail de risque</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Mesure, benchmark et performance en CI</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
-<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
-<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
-<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
-<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
-<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Architecture HFT et exploitation DevOps</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
-<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
-<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
-<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
-<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
-<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet final guidé : mini moteur HFT</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
-<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
-<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
-<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
-<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
-<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
-<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : C/C++ pour le HFT</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 : QCM (20 questions, 1 point chacune)</a></li>
-<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 : Questions courtes (5 questions, 4 points chacune)</a></li>
-<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 : Décodage et validation (20 points)</a></li>
-<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 : Risque et concurrence (20 points)</a></li>
-<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 : DevOps, build et diagnostic (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
 <ul class="toc-sub">
-<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
-<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
-<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
-<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
-<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
-<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
-<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
-<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
-<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
-<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
-<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
-<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
-<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
-<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
-<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
-<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
-<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
-<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
-<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
-<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
-<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
-<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
-<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
-<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
-<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 : Décodage et validation</a></li>
-<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 : Risque et concurrence</a></li>
-<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 : DevOps, build et diagnostic</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : cpp-hft</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Les bases de C : premiers pas</span></p>
-<h1 id="les-bases-de-c-premiers-pas">Les bases de C : premiers pas</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
-<li><a href="#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
-<li><a href="#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
-<li><a href="#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
-<li><a href="#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
-<li><a href="#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
-<li><a href="#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
-<li><a href="#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
-<li><a href="#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
-<li><a href="#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
-<li><a href="#c11-exercices-guides">C.11 Exercices guidés</a></li>
-<li><a href="#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
-<li><a href="#c13-ou-continuer">C.13 Où continuer</a></li></ul></details>
-<p>Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il couvre ce qu'il faut pour lire et écrire du C sûr, compiler un programme, comprendre les pointeurs, la représentation mémoire et l'allocation dynamique, et éviter les comportements indéfinis qui ruinent les benchmarks HFT. Les exemples sont compilables avec <code>gcc -std=c17 -Wall -Wextra</code>. Si une syntaxe vous bloque, gardez ouvert le chapitre <strong>Lire du code C/C++ : méthode et syntaxe</strong> : il explique les mêmes constructions avec une méthode de lecture en 7 étapes.</p>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Les bases de C : premiers pas</span></p>
+    <h1>Les bases de C : premiers pas</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="les-bases-de-c-premiers-pas--1-le-problème">1. Le problème</h2>
+<p>Le C reste la langue commune de la basse couche : appels système, sockets, manuscrits binaires, allocation, interaction avec le matériel. Même en C++ moderne, comprendre comment un programme C devient des octets, comment un pointeur désigne une adresse et ce que signifie « comportement indéfini » évite les erreurs les plus coûteuses en latence comme en correction.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="les-bases-de-c-premiers-pas--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : en C, la taille des types se fixe explicitement, le layout se vérifie à la compilation, la mémoire a un propriétaire unique et tout cas non défini doit être éliminé avant de parler de performance. Les sanitizers et les warnings ne sont pas des options de confort : ils sont le filet de sécurité du hot path.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="les-bases-de-c-premiers-pas--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/00-bases-c.svg" alt="Carte du chapitre : Les bases de C : premiers pas" loading="lazy"><figcaption>Carte du chapitre : Les bases de C : premiers pas</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>De la source au processus : les quatre étapes</strong></li>
+<li><strong>Types, entiers et conversions : ce que voit la machine</strong></li>
+<li><strong>Pointeurs, tableaux, structures et disposition en mémoire</strong></li>
+<li><strong>Pile, tas, propriété et comportement indéfini</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="les-bases-de-c-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="les-bases-de-c-premiers-pas--de-la-source-au-processus--les-quatre-étapes">De la source au processus : les quatre étapes</h3>
+<p>Un fichier <code>.c</code> n'est pas exécuté directement. Il traverse d'abord le <strong>préprocesseur</strong>, qui inclut les en-têtes, remplace les macros et évalue les conditions <code>#if</code> ; puis le <strong>compilateur</strong> traduit le texte en assembleur ; l'<strong>assembleur</strong> produit un fichier objet <code>.o</code> contenant du code machine et une table de symboles ; enfin l'<strong>éditeur de liens</strong> résout les symboles entre objets et avec la bibliothèque C pour fabriquer l'exécutable. Une <strong>unité de compilation</strong> est le couple formé par un <code>.c</code> et tous les en-têtes qu'il inclut. Un <strong>symbole</strong> est le nom d'une fonction ou d'une variable globale tel que le voit l'éditeur de liens : défini (<code>T</code>) dans un objet, ou référencé mais non résolu (<code>U</code>) en attendant qu'un autre objet le fournisse.</p>
+<p>Le point d'entrée standard est <code>main</code>, qui rend un <code>int</code> au système d'exploitation : <code>0</code> pour le succès, une valeur non nulle pour un échec. Cette convention n'est pas décorative : un script de CI qui lance un binaire de test lit ce code de retour et arrête la chaîne si le programme a échoué. On observe les étapes avec <code>gcc -E</code> (préprocesseur seul), <code>gcc -S</code> (assembleur), <code>gcc -c</code> (objet) puis une commande de liaison ; ces commandes sont l'équivalent d'une chaîne de montage où chaque poste ajoute sa transformation et où le contrôle final vérifie que toutes les pièces sont présentes.</p>
+<pre><code class="language-bash">gcc -std=c17 -Wall -Wextra -E bonjour.c | head
+gcc -std=c17 -Wall -Wextra -c bonjour.c -o bonjour.o
+gcc bonjour.o -o bonjour
+./bonjour; echo $?
+</code></pre>
+<p>Un piège fréquent est de croire qu'un fichier qui compile est un fichier correct. La compilation séparée vérifie les déclarations, pas les contrats d'exécution : une signature déclarée dans un en-tête mais définie avec un autre type ailleurs peut produire un comportement imprévisible. D'où la règle : toute unité inclut l'en-tête qu'elle implémente, et les options d'avertissement sont identiques partout.</p>
+<p>La <strong>liaison</strong> (<code>static</code> au niveau fichier) mérite une attention particulière. Une fonction ou une variable globale <code>static</code> n'est visible que dans son unité de compilation : c'est idéal pour un utilitaire privé, mais si vous mettez une fonction <code>static</code> dans un en-tête, chaque fichier qui l'inclut en obtient une copie privée. À l'inverse, définir une variable globale dans un en-tête sans <code>extern</code> produit un symbole dans chaque unité et une erreur <code>multiple definition</code> à l'édition de liens ; la convention C est de déclarer <code>extern int compteur;</code> dans l'en-tête et de définir <code>int compteur = 0;</code> dans un seul <code>.c</code>. En C++, <code>inline</code> autorise une définition dans un en-tête sans conflit, et <code>extern "C"</code> désactive le <em>name mangling</em> pour exposer une interface C. <code>nm -C</code> montre les symboles définis (<code>T</code>) et non résolus (<code>U</code>) d'un objet : c'est l'outil de diagnostic quand la liaison échoue.</p>
+<h3 id="les-bases-de-c-premiers-pas--types-entiers-et-conversions--ce-que-voit-la-machine">Types, entiers et conversions : ce que voit la machine</h3>
+<p>Les types de base du C (<code>char</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>) ont des tailles qui dépendent de la plateforme. Dès que la taille ou la plage compte (prix en centimes, identifiants, numéros de séquence, horodatage) on utilise les types de largeur fixe de <code>&lt;stdint.h&gt;</code> : <code>int32_t</code>, <code>uint32_t</code>, <code>int64_t</code>, <code>uint64_t</code>. Un entier non signé de N bits obéit à l'arithmétique modulo <code>2^N</code> : <code>UINT32_MAX + 1</code> revient à zéro sans comportement indéfini. Un entier signé est représenté en pratique en complément à deux sur x86-64 (<code>-1</code> s'écrit <code>0xFFFFFFFF</code> sur 32 bits), mais son débordement, lui, est <strong>indéfini</strong> : le compilateur est autorisé à supposer qu'il ne se produit jamais.</p>
+<p>Les opérateurs bitwise (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>) servent à découper les messages binaires, composer des masques et calculer des alignements. Deux règles évitent les surprises : travailler sur des types non signés pour les décalages, et convertir explicitement avant les décalages ou les multiplications pour que le calcul se fasse dans la bonne largeur. Par exemple, lire quatre octets big-endian consiste à placer le premier octet en poids fort, puis à décaler et combiner ; si l'on oublie de promouvoir un <code>uint8_t</code> vers <code>uint32_t</code>, le décalage peut se faire sur un type trop étroit.</p>
+<pre><code class="language-text">uint8_t p[4] = {0x00, 0x01, 0xE2, 0x40};
+valeur big-endian = 0x0001E240 = 123456
+</code></pre>
+<p>Les <strong>promotions entières</strong> transforment <code>char</code>, <code>short</code> ou <code>uint8_t</code> en <code>int</code> avant une opération arithmétique ; les <strong>conversions usuelles</strong> alignent ensuite les types selon le plus large ou le non signé. C'est la source de bugs silencieux : <code>uint32_t a = 1; uint32_t b = a - 2;</code> donne <code>0xFFFFFFFF</code> et non <code>-1</code> ; comparer <code>int x = -1</code> avec <code>unsigned u = 1</code> convertit <code>x</code> en très grand nombre, faussant <code>x &lt; u</code>. De même, la division entière tronque vers zéro et le reste garde le signe du dividende (<code>-7 / 2 == -3</code>, <code>-7 % 2 == -1</code>). Pour de l'argent, on reste en entiers de centimes et on documente les arrondis ; on active <code>-Wconversion</code> et <code>-Wsign-compare</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Comportement</th>
+<th>Réflexe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Débordement non signé</td>
+<td>modulo <code>2^N</code>, défini</td>
+<td>utiliser pour masques et hachages</td>
+</tr>
+<tr>
+<td>Débordement signé</td>
+<td>indéfini</td>
+<td>convertir en 64 bits avant de multiplier</td>
+</tr>
+<tr>
+<td>Comparaison signé/non signé</td>
+<td>conversion vers non signé</td>
+<td>typer explicitement, activer les warnings</td>
+</tr>
+<tr>
+<td>Décalage d'un signé</td>
+<td>indéfini</td>
+<td>décaler des types non signés</td>
+</tr>
+<tr>
+<td><code>printf</code> avec mauvais format</td>
+<td>indéfini</td>
+<td>caster vers le type attendu par le spécificateur</td>
+</tr>
+</tbody>
+</table>
+<p>Définir tôt les unités du domaine (centimes, nanosecondes, quantités entières) évite de mélanger des flottants et des entiers dans les calculs critiques. Un <code>double</code> peut sembler commode pour un prix, mais il ne représente pas exactement <code>0,10</code> et rend les tests d'égalité fragiles.</p>
+<h3 id="les-bases-de-c-premiers-pas--pointeurs-tableaux-structures-et-disposition-en-mémoire">Pointeurs, tableaux, structures et disposition en mémoire</h3>
+<p>Un <strong>pointeur</strong> contient une adresse ; <code>&amp;x</code> prend l'adresse d'un objet, <code>*p</code> lit ou écrit l'objet pointé. Un tableau passé à une fonction se convertit en pointeur vers son premier élément : la taille disparaît de la signature, d'où l'intérêt de la transmettre séparément et de préférer <code>size_t</code> pour les indices. Un pointeur non initialisé, nul déréférencé, ou utilisé après libération constitue un comportement indéfini. Les <strong>pointeurs de fonction</strong> (<code>int (*f)(int, int)</code>) permettent les callbacks et les tables de dispatch ; leur syntaxe se lit de l'intérieur vers l'extérieur, et un <code>typedef</code> rend la signature lisible.</p>
+<p>Une <code>struct</code> regroupe des champs, mais le compilateur insère du <strong>padding</strong> pour que chaque champ soit aligné sur une puissance de deux : un <code>uint64_t</code> sur 8 octets, un <code>uint32_t</code> sur 4, un <code>uint8_t</code> sur 1, et la taille totale doit être un multiple de l'alignement maximal. L'ordre des champs change donc la taille réelle. Dans l'exemple pédagogique d'un ordre contenant identifiant 64 bits, instrument 32 bits, quantité 32 bits, prix 64 bits et côté, le layout bien ordonné tient en 32 octets, tandis qu'un petit champ placé avant un grand crée des trous. <code>offsetof(Type, champ)</code> donne le décalage d'un champ, <code>sizeof</code> la taille, et <code>_Static_assert</code> (C11) ou <code>static_assert</code> (C++) figent le contrat à la compilation.</p>
+<pre><code class="language-text">struct { uint8_t side; uint64_t id; uint8_t venue; uint32_t qty; } -&gt; 24 octets
+struct { uint64_t id; uint32_t qty; uint8_t side; uint8_t venue; } -&gt; 16 octets
+</code></pre>
+<p>Cette différence de 8 octets par élément peut sembler anecdotique ; sur un million d'ordres, elle représente 8 Mo et des lignes de cache supplémentaires. Le layout n'est pas un détail d'esthétique : c'est une décision de performance et, pour les formats réseau, un contrat binaire qu'il faut documenter, vérifier et ne jamais supposer identique à celui d'une structure C. Le lien suivant détaille pointeurs, tableaux et structures.</p>
+<h3 id="les-bases-de-c-premiers-pas--pile-tas-propriété-et-comportement-indéfini">Pile, tas, propriété et comportement indéfini</h3>
+<p>La <strong>pile</strong> (<em>stack</em>) stocke les variables locales et les arguments ; son allocation est quasi gratuite (un déplacement de pointeur), mais sa taille est limitée (souvent 8 Mo par thread sous Linux) et un grand tableau local peut provoquer un débordement de pile. Le <strong>tas</strong> (<em>heap</em>) est la mémoire dynamique : <code>malloc</code> réserve un bloc, <code>calloc</code> le zéro-initialise, <code>realloc</code> redimensionne (et peut déplacer), <code>free</code> libère. Chaque allocation doit avoir un <strong>propriétaire</strong> clair et un unique chemin de libération, y compris en cas d'erreur. Trois fautes classiques structurent la revue de code : la <strong>fuite</strong> (bloc jamais libéré), l'<strong>usage après libération</strong> (<em>use-after-free</em>) et le <strong>double free</strong>.</p>
+<p>L'allocateur du tas n'est pas gratuit : il gère des listes, parfois des verrous et des appels système (<code>brk</code>, <code>mmap</code>). Dans un moteur HFT, <code>malloc</code> est banni du chemin critique non par dogme mais parce qu'il introduit une latence non bornée, des défauts de page et une fragmentation. On réserve au démarrage des arènes et des pools, puis on découpe sans appeler l'allocateur. Le chapitre 5 revient sur ces techniques ; retenez ici que la durée de vie et la propriété se décident avant d'écrire la première ligne.</p>
+<p>Le <strong>comportement indéfini</strong> (UB, <em>undefined behavior</em>) regroupe les cas que le standard ne définit pas : débordement signé, accès hors bornes, déréférencement d'un pointeur nul ou libéré, lecture d'une variable non initialisée, violation de l'<em>aliasing</em> strict, mauvais format <code>printf</code>, data race. Le compilateur peut alors optimiser en supposant que ces cas n'arrivent jamais : un programme « qui marche » en <code>-O0</code> peut changer de comportement en <code>-O3</code>. La parade est méthodique : compiler avec <code>-Wall -Wextra -Werror</code>, initialiser les variables et les structures, vérifier les tailles et les retours, utiliser les sanitizers en test (<code>-fsanitize=address,undefined</code>), préférer les API bornées (<code>snprintf</code>, <code>memcpy</code> avec taille vérifiée) et tester les limites : taille nulle, doublon, saturation, entrée tronquée.</p>
+<p>Un exemple concret : <code>int prix = 15000; ajouter_cents(&amp;prix, 25);</code> modifie la variable de l'appelant via l'adresse, et le résultat vaut <code>15025</code>. Si <code>ajouter_cents</code> oublie de vérifier <code>prix == NULL</code>, un appel depuis une entrée invalide ou une allocation échouée plante. Le C ne vous protège pas ; il vous donne le contrôle, à condition de le prendre sérieusement. Le langage ne gère pas non plus la mémoire automatiquement : <code>free</code> après <code>printf</code> est une obligation, pas une option, et relire le pointeur après <code>free</code> est une faute.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="les-bases-de-c-premiers-pas--5-lapplication">5. L'application</h2>
+<p>Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="les-bases-de-c-premiers-pas--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Reformulez le problème traité par ce chapitre en trois phrases.</li>
+<li>Donnez un exemple chiffré qui montre le mécanisme principal.</li>
+<li>Citez deux pièges ou limites et la manière de les vérifier.</li>
+</ol></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p>Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il couvre ce qu'il faut pour lire et écrire du C sûr, compiler un programme, comprendre les pointeurs, la représentation mémoire et l'allocation dynamique, et éviter les comportements indéfinis qui ruinent les benchmarks HFT. Les exemples sont compilables avec <code>gcc -std=c17 -Wall -Wextra</code>. Si une syntaxe vous bloque, gardez ouvert le chapitre <strong>Lire du code C/C++ : méthode et syntaxe</strong> : il explique les mêmes constructions avec une méthode de lecture en 7 étapes.</p>
 <p><strong>Prérequis et vocabulaire.</strong> Aucune expérience de C n'est nécessaire, mais il faut savoir ouvrir un terminal, lancer <code>gcc</code> et lire un message d'erreur. Vocabulaire utilisé dès ce chapitre : <em>unité de compilation</em> (un fichier <code>.c</code> et ses <code>#include</code>), <em>symbole</em> (nom de fonction ou de variable vu par l'éditeur de liens), <em>pile</em> (mémoire rapide et limitée des variables locales), <em>tas</em> (mémoire dynamique allouée avec <code>malloc</code>), <em>pointeur</em> (adresse d'un objet), <em>comportement indéfini</em> (cas que le langage ne définit pas et que le compilateur peut optimiser arbitrairement), <em>liaison</em> (étape qui résout les symboles entre fichiers objets).</p>
-<h2 id="c1-comment-c-sexecute">C.1 Comment C s'exécute</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c1-comment-c-sexécute">C.1 Comment C s'exécute</h3>
 <p>Un fichier <code>.c</code> passe par quatre étapes : préprocesseur (inclusion des en-têtes, macros), compilation en assembleur, assemblage en fichier objet <code>.o</code>, puis édition de liens avec la bibliothèque C pour produire un exécutable. Le point d'entrée standard est <code>main</code>, qui retourne un entier au système d'exploitation : <code>0</code> pour succès, une valeur non nulle pour erreur.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 
@@ -320,7 +349,7 @@ int main(void) {
 ./bonjour
 </code></pre>
 <p><code>-Wall -Wextra</code> active les avertissements utiles. Prenez l'habitude de les traiter comme des erreurs dans vos projets (<code>-Werror</code> en CI), car une conversion implicite ou une variable non initialisée est souvent un bug de logique ou de sécurité.</p>
-<h2 id="c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c2-types-variables-et-opérateurs">C.2 Types, variables et opérateurs</h3>
 <p>Les types de base sont <code>char</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>long long</code>, <code>float</code>, <code>double</code> et <code>void</code>. Leur taille exacte dépend de la plateforme : utilisez <code>&lt;stdint.h&gt;</code> (<code>int32_t</code>, <code>uint64_t</code>, etc.) dès que la taille compte, notamment pour les formats binaires et les entiers monétaires en centimes.</p>
 <pre><code class="language-c">#include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
@@ -342,7 +371,7 @@ int main(void) {
 <pre><code class="language-text">AAPL: 3 x 150 centimes = 4.50
 </code></pre>
 <p>Attention aux conversions : <code>int</code> peut déborder, la division d'entiers tronque, et comparer un entier signé à un <code>size_t</code> non signé peut inverser la condition. Préférez les types de largeur fixe et des conversions explicites.</p>
-<h3 id="representation-memoire-des-entiers-et-operations-bitwise">Représentation mémoire des entiers et opérations bitwise</h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--représentation-mémoire-des-entiers-et-opérations-bitwise">Représentation mémoire des entiers et opérations bitwise</h4>
 <p>Un entier non signé de <code>N</code> bits est stocké en binaire et ses opérations arithmétiques se font modulo <code>2^N</code> : <code>UINT32_MAX + 1u</code> revient à <code>0</code> sans comportement indéfini. Un entier signé utilise en pratique le complément à deux sur x86-64 : <code>-1</code> en <code>int32_t</code> a pour motif binaire <code>0xFFFFFFFF</code>. En revanche, le débordement d'un entier signé est un comportement indéfini : <code>INT32_MAX + 1</code> ne doit jamais être écrit.</p>
 <p>Les opérateurs bitwise travaillent sur les bits du motif : <code>&amp;</code> (et), <code>|</code> (ou), <code>^</code> (ou exclusif), <code>~</code> (complément), <code>&lt;&lt;</code> et <code>&gt;&gt;</code> (décalages). En HFT, ils servent à extraire des champs d'un message binaire, composer une adresse ou un identifiant, calculer un alignement ou un masque. Pour les décalages et les masques, utilisez des types <strong>non signés</strong> : décaler un signé ou décaler d'au moins la largeur du type est indéfini. <code>byte &amp; 0xFFu</code> garde l'octet bas ; <code>(v &gt;&gt; 8) &amp; 0xFFu</code> extrait l'octet suivant ; <code>(x + 7u) &amp; ~7u</code> arrondit <code>x</code> au multiple de 8 supérieur.</p>
 <pre><code class="language-c">#include &lt;stdint.h&gt;
@@ -364,7 +393,7 @@ int main(void) {
 <p><strong>Résultat attendu.</strong></p>
 <pre><code class="language-text">bas=120 suivant=86 recompose=0x00005678 negatif=0xFFFFFFFF
 </code></pre>
-<h3 id="promotions-conversions-usuelles-et-types-de-retour">Promotions, conversions usuelles et types de retour</h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--promotions-conversions-usuelles-et-types-de-retour">Promotions, conversions usuelles et types de retour</h4>
 <p>En C, une expression combine souvent des types différents et le compilateur applique les <strong>promotions entières</strong> (un <code>char</code>, <code>short</code> ou <code>uint8_t</code> est promu en <code>int</code> dans une opération arithmétique) puis les <strong>conversions usuelles</strong> (le type le plus large ou le non signé impose le type du résultat). Quelques conséquences pratiques à lire dans le code :</p>
 <ul>
 <li><code>uint32_t a = 1; uint32_t b = a - 2;</code> donne <code>0xFFFFFFFF</code> (arithmétique non signée modulo <code>2^32</code>), pas <code>-1</code>.</li>
@@ -374,7 +403,7 @@ int main(void) {
 <li><code>sizeof</code> rend un <code>size_t</code> (non signé), <code>ptrdiff_t</code> (dans <code>&lt;stddef.h&gt;</code>) sert à la différence de deux pointeurs, et <code>ssize_t</code> (POSIX, dans <code>&lt;sys/types.h&gt;</code>) sert aux tailles pouvant valoir <code>-1</code> (retour de <code>read</code>/<code>write</code>).</li>
 </ul>
 <p>Une fonction C rend une valeur par <code>return</code>, ou <code>void</code> si elle ne rend rien. Le type de retour fait partie du contrat : <code>int</code> pour un code d'erreur conventionnel (<code>0</code> succès, non nul échec), un pointeur pour un objet ou <code>NULL</code> en échec, <code>ssize_t</code> pour un nombre d'octets pouvant être négatif. Ne mélangez pas silencieusement ces conventions : appelez <code>if (ret &lt; 0)</code> pour une erreur système et <code>if (ret == NULL)</code> pour une allocation ou une ouverture, et vérifiez toujours avant de déréférencer ou de convertir.</p>
-<h2 id="c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c3-conditions-boucles-et-contrôle-de-flux">C.3 Conditions, boucles et contrôle de flux</h3>
 <p>C fournit <code>if</code>/<code>else</code>, <code>switch</code>, <code>while</code>, <code>do</code>/<code>while</code>, <code>for</code>, <code>break</code> et <code>continue</code>. Une condition est vraie si elle est non nulle ; les expressions comme <code>if (x = 0)</code> compilent mais affectent <code>x</code> au lieu de comparer. Activez les avertissements du compilateur pour détecter ce piège.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 
@@ -401,7 +430,7 @@ int main(void) {
 total=31
 </code></pre>
 <p>Le calcul est <code>12 + 7 + 3 + 9 = 31</code>. En lecture, repérez les <code>continue</code> et <code>break</code> : ils changent le flux sans parenthèses visibles et sont une source fréquente d'erreur logique.</p>
-<h2 id="c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c4-tableaux-chaînes-et-fonctions">C.4 Tableaux, chaînes et fonctions</h3>
 <p>Un tableau C est une zone contiguë d'éléments ; son nom se convertit souvent en pointeur vers son premier élément. Il ne connaît pas sa longueur : passez-la explicitement ou utilisez une taille constante calculée avec <code>sizeof</code>. Une chaîne C est un tableau de <code>char</code> terminé par <code>'\0'</code> ; les fonctions <code>&lt;string.h&gt;</code> comme <code>strlen</code>, <code>strcmp</code>, <code>snprintf</code> travaillent sur cette convention.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
@@ -431,7 +460,7 @@ int main(void) {
 <pre><code class="language-text">AAPL=150.25 (longueur=11)
 </code></pre>
 <p><code>snprintf</code> retourne le nombre de caractères qui <em>auraient</em> été écrits ; vérifiez qu'il tient dans le tampon. Ne copiez jamais une entrée externe avec <code>strcpy</code> ou <code>sprintf</code> sans borne.</p>
-<h2 id="c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c5-structures-énumérations-et-types-composés">C.5 Structures, énumérations et types composés</h3>
 <p>Une <code>struct</code> regroupe des champs ; son layout dépend de l'alignement et du padding. <code>typedef</code> et <code>enum</code> rendent les types du domaine plus lisibles. En HFT, les structures envoyées sur le réseau ou partagées entre threads utilisent des types de largeur fixe et un layout vérifié.</p>
 <pre><code class="language-c">#include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
@@ -465,7 +494,7 @@ int main(void) {
 <pre><code class="language-text">taille=32 id=1001 qty=200 prix=15025 cote=0
 </code></pre>
 <p>Les champs peuvent être réordonnés pour réduire le padding : placez les plus gros alignements d'abord. Vérifiez avec <code>sizeof</code> et <code>offsetof</code> plutôt que de supposer.</p>
-<h3 id="alignement-padding-et-offsetof">Alignement, padding et <code>offsetof</code></h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--alignement-padding-et-offsetof">Alignement, padding et <code>offsetof</code></h4>
 <p>Chaque type a un <strong>alignement</strong> (souvent égal à sa taille pour les entiers) : l'adresse d'un objet de ce type doit être un multiple de cet alignement. Le compilateur insère donc des octets inutilisés (padding) entre les champs et après le dernier pour que chaque champ et le tableau d'objets respectent cette règle. Sur x86-64, un <code>uint64_t</code> est aligné sur 8 octets, un <code>uint32_t</code> sur 4, un <code>uint8_t</code> sur 1. Mettre un petit champ avant un grand force un trou ; regrouper les grands champs puis les petits réduit la taille. Pour un tableau de millions d'ordres, un gain de 8 octets par élément économise 8 Mo et des lignes de cache.</p>
 <p><code>offsetof(Type, champ)</code> (dans <code>&lt;stddef.h&gt;</code>) donne le décalage en octets du champ depuis le début de la structure. Utilisez-le avec <code>sizeof</code> et des assertions de compilation (<code>_Static_assert</code> en C11) pour figer un layout binaire. Ne supposez jamais qu'une structure C correspond directement à un paquet réseau sans vérifier l'alignement, l'endianness et le padding.</p>
 <pre><code class="language-c">#include &lt;stddef.h&gt;
@@ -497,7 +526,7 @@ int main(void) {
 <p><strong>Résultat attendu.</strong></p>
 <pre><code class="language-text">Mauvais=24 Bon=16 offset_id=0 offset_qty=8
 </code></pre>
-<h2 id="c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c6-pointeurs-et-références-indirectes">C.6 Pointeurs et références indirectes</h3>
 <p>Un pointeur contient une adresse. <code>&amp;x</code> prend l'adresse de <code>x</code>, <code>*p</code> déréférence <code>p</code>. Un pointeur non initialisé ou libéré puis réutilisé est un bug grave (undefined behavior). Un pointeur peut être nul ; vérifiez-le avant déréférencement lorsqu'il vient d'une entrée ou d'une allocation.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 
@@ -520,7 +549,7 @@ int main(void) {
 <pre><code class="language-text">prix=15025
 </code></pre>
 <p>En C, les tableaux sont souvent parcourus par pointeur ; c'est idiomatique mais source d'erreurs de borne. Préférez <code>size_t</code> pour les indices et ne mélangez pas <code>int</code> et <code>size_t</code> dans les comparaisons.</p>
-<h3 id="pointeurs-de-fonction-et-callbacks">Pointeurs de fonction et callbacks</h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--pointeurs-de-fonction-et-callbacks">Pointeurs de fonction et callbacks</h4>
 <p>Un <strong>pointeur de fonction</strong> stocke l'adresse d'une fonction et permet de l'appeler indirectement. La syntaxe se lit de l'intérieur vers l'extérieur : <code>int (*f)(int, int)</code> signifie « <code>f</code> est un pointeur vers une fonction prenant deux <code>int</code> et rendant un <code>int</code> ». Les parenthèses autour de <code>*f</code> sont obligatoires, sinon <code>int *f(int, int)</code> déclare une fonction qui rend un <code>int *</code>. Un <code>typedef</code> rend la signature lisible : <code>typedef int (*Comparateur)(int, int);</code>. Les callbacks servent aux tables de dispatch, aux comparateurs de tri (<code>qsort</code>), aux interfaces d'événements et aux politiques configurables ; en HFT, un appel indirect peut empêcher l'inlining, mais il est parfois préférable à un <code>switch</code> géant.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 
@@ -546,10 +575,10 @@ int main(void) {
 <pre><code class="language-text">7
 3
 </code></pre>
-<h3 id="qualificatifs-pointeurs-de-pointeurs-et-arithmetique-de-pointeurs">Qualificatifs, pointeurs de pointeurs et arithmétique de pointeurs</h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--qualificatifs-pointeurs-de-pointeurs-et-arithmétique-de-pointeurs">Qualificatifs, pointeurs de pointeurs et arithmétique de pointeurs</h4>
 <p>Lisez <code>const</code> de droite à gauche : <code>const int *p</code> (ou <code>int const *p</code>) est un pointeur <strong>modifiable</strong> vers un entier constant (on peut changer <code>p</code>, pas <code>*p</code>) ; <code>int *const p</code> est un pointeur <strong>constant</strong> vers un entier modifiable (on ne peut pas changer <code>p</code>, on peut écrire <code>*p</code>) ; <code>const int *const p</code> interdit les deux. <code>volatile</code> dit au compilateur que la valeur peut changer hors du flot visible (registre matériel, mémoire partagée avec un signal) et l'empêche d'optimiser les accès ; ce n'est <strong>pas</strong> une primitive d'atomicité ni de synchronisation entre threads. <code>restrict</code> (C99, ou <code>__restrict</code> en C++/extension) sur un pointeur promet qu'aucun autre pointeur n'accède à la même zone pendant la portée : le compilateur peut alors vectoriser, mais violer la promesse est un comportement indéfini.</p>
 <p>Un <code>T **pp</code> est l'adresse d'un pointeur : il sert quand une fonction doit modifier le pointeur de l'appelant (par exemple un <code>malloc</code> qui rend un <code>void **</code> ou une fonction qui avance dans une liste). La règle de lecture : compter les <code>*</code> et vérifier qui possède quoi ; chaque déréférencement doit correspondre à un objet valide. L'arithmétique de pointeur <code>p + n</code> avance de <code>n</code> <strong>éléments</strong> de type <code>T</code> (soit <code>n * sizeof(T)</code> octets), <code>p - q</code> rend la distance en éléments entre deux pointeurs du même tableau, et <code>p[i]</code> équivaut à <code>*(p + i)</code>. Un pointeur à un élément après la fin (<code>p + n</code>) est valide comme adresse mais ne doit pas être déréférencé ; comparer deux pointeurs qui ne désignent pas le même tableau n'a pas de sens défini. Préférez <code>size_t</code> pour les indices et bornes, et évitez <code>int</code> pour <code>sizeof</code> ou une taille de buffer.</p>
-<h2 id="c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : <code>malloc</code>, <code>calloc</code>, <code>realloc</code>, <code>free</code></h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c7-allocation-dynamique--malloc-calloc-realloc-free">C.7 Allocation dynamique : <code>malloc</code>, <code>calloc</code>, <code>realloc</code>, <code>free</code></h3>
 <p>Le tas permet d'allouer à l'exécution. <code>malloc</code> retourne <code>NULL</code> en cas d'échec, <code>calloc</code> initialise à zéro, <code>realloc</code> redimensionne et peut déplacer le bloc, <code>free</code> libère. Chaque allocation doit avoir un propriétaire clair et un chemin de libération unique, y compris en cas d'erreur.</p>
 <pre><code class="language-c">#include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
@@ -579,10 +608,10 @@ int main(void) {
 <pre><code class="language-text">somme=40150
 </code></pre>
 <p>Sur le chemin critique d'un moteur HFT, <code>malloc</code> est généralement banni : il peut prendre un verrou, provoquer un défaut de page ou échouer à un moment critique. Les modules 2 et 4 remplacent les allocations dynamiques par des arènes et des pools pré-alloués.</p>
-<h3 id="pile-tas-et-propriete-dune-allocation">Pile, tas et propriété d'une allocation</h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--pile-tas-et-propriété-dune-allocation">Pile, tas et propriété d'une allocation</h4>
 <p>La <strong>pile</strong> (<em>stack</em>) contient les variables locales et les arguments ; son allocation est un simple déplacement de pointeur d'une instruction, mais sa taille est limitée (souvent 8 Mo par thread sous Linux). Un grand tableau local <code>char buf[10 * 1024 * 1024];</code> peut donc provoquer un débordement de pile (<code>SIGSEGV</code>). Le <strong>tas</strong> (<em>heap</em>) est la mémoire dynamique : sa taille est grande, mais <code>malloc</code>/<code>calloc</code>/<code>realloc</code>/<code>free</code> passent par un allocateur qui gère des listes, des verrous et parfois des appels système (<code>brk</code>, <code>mmap</code>). Une allocation non libérée est une <strong>fuite</strong> ; une libération suivie d'un accès est un <strong>use-after-free</strong> ; libérer deux fois est un <strong>double free</strong>.</p>
 <p>Chaque allocation doit avoir un propriétaire unique et un chemin de libération unique, y compris en cas d'erreur. En C, ce contrat est dans la documentation et la revue de code ; en C++, RAII et les pointeurs intelligents l'expriment dans le type. Pour les buffers chauds, la pile convient aux petits objets de durée de vie courte, une arène pré-allouée convient aux buffers de session, et le tas standard doit être réservé au démarrage.</p>
-<h2 id="c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c8-fichiers-entréessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</h3>
 <p><code>fopen</code> ouvre un fichier, <code>fread</code>/<code>fwrite</code> manipulent des blocs binaires, <code>fgets</code> lit une ligne, <code>fclose</code> ferme et vérifie les erreurs d'écriture. Les appels système bas niveau (<code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>) évitent la bufférisation cachée de <code>stdio</code> ; choisissez selon le besoin et vérifiez systématiquement les valeurs de retour.</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
@@ -623,7 +652,7 @@ int main(void) {
 <pre><code class="language-text">symbol=AAPL
 price_cents=15025
 </code></pre>
-<h3 id="appels-systeme-posix-open-read-write-close">Appels système POSIX : <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code></h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--appels-système-posix--open-read-write-close">Appels système POSIX : <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code></h4>
 <p>Un <strong>appel système</strong> est une fonction de la bibliothèque C qui demande au noyau une opération protégée (ouvrir un fichier, lire, écrire, créer un socket). La convention POSIX est stable : la fonction rend un <strong>descripteur</strong> (un petit entier non négatif) ou <code>-1</code> en cas d'erreur, et positionne <code>errno</code> (déclaré dans <code>&lt;errno.h&gt;</code>) avec un code d'erreur consultable par <code>perror</code> ou <code>strerror</code>. Un descripteur de fichier est une ressource du processus : il doit être fermé par <code>close</code> sur tous les chemins, sinon il fuit jusqu'à épuisement de la table des descripteurs.</p>
 <p>Les opérations ne sont pas garanties « tout ou rien » : <code>read</code> sur un fichier ou un socket peut rendre <strong>moins</strong> que demandé, <code>write</code> peut écrire partiellement, et un appel bloquant peut être interrompu par un signal avec <code>EINTR</code>. Un code robuste boucle jusqu'à avoir transféré le nombre voulu ou avoir détecté une erreur réelle. Les options d'ouverture sont des drapeaux combinés par <code>|</code> : <code>O_CREAT | O_WRONLY | O_TRUNC</code>, avec un mode (par exemple <code>0644</code>) requis quand <code>O_CREAT</code> est présent. Pour écrire du C portable avec les déclarations POSIX sous <code>-std=c17</code>, définissez <code>_POSIX_C_SOURCE 200809L</code> avant les <code>#include</code>.</p>
 <pre><code class="language-c">#define _POSIX_C_SOURCE 200809L
@@ -674,7 +703,7 @@ int main(void) {
 <pre><code class="language-text">relu=AAPL 15025
 </code></pre>
 <p>Attention : <code>sizeof(buf) - 1</code> laisse la place au terminateur, mais si le fichier était plus grand que 63 octets, <code>read</code> ne lirait qu'un morceau ; un vrai lecteur boucle jusqu'à <code>read</code> rende <code>0</code> (fin de fichier) ou gère le tampon partiel. De même, <code>write</code> peut écrire partiellement sur un socket ; le code de production boucle sur le reste.</p>
-<h2 id="c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c9-modularité--en-têtes-et-compilation-séparée">C.9 Modularité : en-têtes et compilation séparée</h3>
 <p>Un projet C sérieux sépare les déclarations (<code>.h</code>) des définitions (<code>.c</code>). Une unité de compilation inclut le <code>.h</code>, et l'éditeur de liens relie les symboles. Utilisez des gardes d'inclusion (<code>#ifndef</code> ou <code>#pragma once</code>), limitez les macros et compilez chaque fichier avec les mêmes options.</p>
 <pre><code class="language-c">/* order.h — déclarations */
 #ifndef ORDER_H
@@ -707,11 +736,11 @@ gcc order.o main.o -o app
 <p><strong>Résultat attendu.</strong></p>
 <pre><code class="language-text">3005000
 </code></pre>
-<h3 id="compilation-separee-liaison-et-pieges-staticextern">Compilation séparée, liaison et pièges <code>static</code>/<code>extern</code></h3>
+<h4 id="les-bases-de-c-premiers-pas--detail--compilation-séparée-liaison-et-pièges-staticextern">Compilation séparée, liaison et pièges <code>static</code>/<code>extern</code></h4>
 <p>La <strong>compilation séparée</strong> permet de compiler chaque <code>.c</code> indépendamment et de ne les relier qu'à la fin. Chaque objet contient des <strong>symboles</strong> : les fonctions et variables globales définies (symboles exportés) et celles seulement déclarées puis utilisées (symboles non résolus). <code>nm -C order.o</code> montre par exemple <code>T notionnel_cents</code> (symbole texte défini) ; <code>nm -C main.o</code> montre <code>U notionnel_cents</code> (symbole non défini, à résoudre). L'éditeur de liens échoue avec <code>undefined reference</code> s'il ne trouve aucun objet ou bibliothèque fournissant le symbole, et avec <code>multiple definition</code> si deux objets définissent le même symbole global.</p>
 <p>Le mot-clé <code>static</code> au niveau fichier (sur une fonction ou une variable globale) réduit la <strong>liaison interne</strong> : le symbole n'est pas exporté vers les autres unités de compilation. C'est utile pour les fonctions utilitaires privées d'un <code>.c</code>, mais attention : si vous mettez une fonction <code>static</code> dans un <code>.h</code>, chaque <code>.c</code> qui inclut cet en-tête en obtient une copie privée ; le code grossit mais il n'y a pas de conflit de liaison. À l'inverse, une variable globale définie dans un <code>.h</code> sans <code>extern</code> sera définie dans chaque <code>.c</code> qui l'inclut, produisant un <code>multiple definition</code>. La convention C est de déclarer <code>extern int compteur_global;</code> dans le <code>.h</code> et de définir <code>int compteur_global = 0;</code> dans un seul <code>.c</code>.</p>
 <p>En C++, <code>inline</code> sur une fonction ou une variable autorise une définition dans un en-tête sans conflit entre unités ; le compilateur C++ gère les noms en les <strong>mangeant</strong> (<em>name mangling</em>) pour encoder les types de paramètres, alors que le C utilise des noms simples. Une interface C appelée depuis C++ doit être déclarée avec <code>extern "C"</code> pour éviter ce mangling, ce que détaillent les modules 1 et 2.</p>
-<h2 id="c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c10-pièges-et-comportement-indéfini">C.10 Pièges et comportement indéfini</h3>
 <p>Le C laisse le compilateur optimiser agressivement les cas de comportement indéfini : débordement d'entier signé, accès hors borne, déréférencement d'un pointeur nul ou libéré, lecture d'une variable non initialisée, aliasing strict non respecté. Un programme qui « marche » avec <code>-O0</code> peut se comporter autrement avec <code>-O3</code>. Pour du code critique :</p>
 <ul>
 <li>compilez avec <code>-Wall -Wextra -Werror</code> et les sanitizers (<code>-fsanitize=address,undefined</code>) en test ;</li>
@@ -721,7 +750,7 @@ gcc order.o main.o -o app
 <li>préférez les API bornées (<code>snprintf</code>, <code>memcpy</code> avec taille vérifiée) ;</li>
 <li>documentez les préconditions et testez les cas limites (taille nulle, doublon, saturation, entrée tronquée).</li>
 </ul>
-<h2 id="c11-exercices-guides">C.11 Exercices guidés</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c11-exercices-guidés">C.11 Exercices guidés</h3>
 <ol>
 <li>Écrire un programme qui lit un entier <code>n</code> puis affiche la somme des <code>n</code> premiers entiers sans dépasser <code>n = 1 000 000</code> ; vérifier le type utilisé pour la somme.</li>
 <li>Écrire une fonction <code>int parse_prix(const char *s, int64_t *out)</code> qui accepte un prix décimal comme <code>150.25</code> et le convertit en centimes, sans accepter de caractère parasite ni de dépassement.</li>
@@ -730,16 +759,16 @@ gcc order.o main.o -o app
 <li>Expliquer pourquoi ce code est dangereux et proposer une version sûre : <code>char buf[16]; strcpy(buf, entree_externe);</code>.</li>
 <li>Écrire une fonction qui inverse un tableau d'entiers en place sans utiliser de tableau auxiliaire, puis vérifier les cas vide et un élément.</li>
 </ol>
-<h2 id="c12-corriges-des-exercices">C.12 Corrigés des exercices</h2>
+<h3 id="les-bases-de-c-premiers-pas--detail--c12-corrigés-des-exercices">C.12 Corrigés des exercices</h3>
 <p><strong>1. Somme des entiers.</strong> Utilisez <code>uint64_t</code> pour la somme et calculez <code>n * (n + 1) / 2</code> ou une boucle avec <code>uint64_t</code>. Avec <code>int</code>, le dépassement pour <code>n = 1 000 000</code> est un comportement indéfini.</p>
 <p><strong>2. Prix décimal.</strong> Lisez avec <code>strtoll</code> la partie entière, exigez un point et exactement deux chiffres, vérifiez <code>errno</code> et la plage avant de multiplier par 100 puis d'ajouter les centimes. Refusez signe négatif, espaces et caractères restants.</p>
 <p><strong>3. Notionnel.</strong> Parcourez le tableau avec un <code>size_t</code>, vérifiez la quantité et le prix, puis accumulez dans <code>int64_t</code> ou <code>__int128</code> si le produit peut dépasser 64 bits. Documentez l'unité.</p>
 <p><strong>4. Fichier.</strong> Ouvrez avec <code>fopen</code>, vérifiez <code>NULL</code>, lisez avec <code>fgets</code>, supprimez le saut de ligne et comptez les lignes dont la longueur est strictement positive et inférieure à la taille du tampon. Fermez toujours le fichier.</p>
 <p><strong>5. Copie non bornée.</strong> <code>strcpy</code> écrit sans connaître la taille de destination : un débordement corrompt la pile. Utilisez <code>snprintf(buf, sizeof(buf), "%s", entree)</code> puis vérifiez que le résultat est complet, ou allouez et copiez avec une taille calculée.</p>
 <p><strong>6. Inversion.</strong> Utilisez deux indices <code>size_t i = 0, j = n;</code> et échangez <code>a[i]</code> avec <code>a[j - 1]</code> tant que <code>i &lt; j</code>, en gérant <code>n == 0</code> sans calcul d'indice négatif.</p>
-<h2 id="c13-ou-continuer">C.13 Où continuer</h2>
-<p>Vous savez maintenant écrire un programme C, le découper en unités, gérer des structures et des fichiers, et reconnaître les pièges de base. Le chapitre suivant présente C++ moderne et RAII : il réutilise ces fondations mais remplace progressivement les tableaux nus et <code>malloc</code> par des types qui expriment la propriété et la durée de vie.</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="les-bases-de-c-passage-au-c-moderne.html"><small>Chapitre suivant</small>Les bases de C++ : passage au C++ moderne →</a></nav>
+<h3 id="les-bases-de-c-premiers-pas--detail--c13-où-continuer">C.13 Où continuer</h3>
+<p>Vous savez maintenant écrire un programme C, le découper en unités, gérer des structures et des fichiers, et reconnaître les pièges de base. Le chapitre suivant présente C++ moderne et RAII : il réutilise ces fondations mais remplace progressivement les tableaux nus et <code>malloc</code> par des types qui expriment la propriété et la durée de vie.</p></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos : mode d&#x27;emploi</a><a class="next" href="les-bases-de-cpp-passage-au-cpp-moderne.html"><small>Chapitre suivant</small>Les bases de C++ : passage au C++ moderne →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

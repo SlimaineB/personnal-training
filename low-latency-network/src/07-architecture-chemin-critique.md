@@ -1,5 +1,128 @@
 # Module 7 : Architecture du chemin critique
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+Concevoir le chemin critique, c'est tracer un itinéraire : bourse → switch → NIC → ring → cœur isolé → application → risque → ordre. Trois questions guident toutes les décisions :
+
+- **Quel est le chemin le plus court** qui respecte la sécurité et le contrôle ? Chaque proxy, sidecar, pare-feu ou overlay ajoute des files, de la latence et des pannes.
+- **Quels sont les domaines de panne ?** Deux liens qui passent par le même switch ne sont pas deux chemins indépendants.
+- **Comment bascule-t-on ?** Une redondance non testée est une hypothèse. Le plan de management (logs, PTP, capture) reste hors du chemin critique.
+
+![Architecture redondée : deux chemins distincts, un ring, un cœur isolé et un plan de management séparé](assets/08-architecture.svg)
+
+## 3. La construction mentale
+
+![Architecture d'un chemin réseau critique](assets/diagrams/architecture.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Le chemin de bout en bout et le choix d'hébergement**
+- **7.2 Redondance, domaines de panne et temps de convergence**
+- **7.3 Multicast, BGP, sécurité et contrôle hors du chemin**
+- **7.4 Modèle de conception, ADR et revue par propriétés**
+
+## 4. Le mécanisme réel
+
+### 7.1 Le chemin de bout en bout et le choix d'hébergement
+
+Une architecture de trading à faible latence se conçoit **de bout en bout**, pas composant par composant. Le chemin critique relie l'exchange, le réseau, la NIC, le noyau ou le bypass, l'application, la **risk gateway** (passerelle de contrôle des risques), l'émission des ordres et l'accusé de réception. Chaque élément ajouté (pare-feu, proxy, équilibreur de charge, sidecar, chiffrement, collecteur synchrone) ajoute un saut, une file et un point de panne. La bonne question n'est donc pas « quel composant est le plus rapide ? » mais « quel chemin le plus court et le plus déterministe satisfait les exigences de sécurité, de contrôle et de supervision ? ». Un chemin plus long mais stable peut battre un chemin court dont le p99 s'envole sous charge.
+
+Le choix d'hébergement découle de l'exigence dominante. La **colocation** rapproche les serveurs de l'exchange : elle réduit la propagation (quelques dizaines de microsecondes par centaine de kilomètres de fibre) et donne accès au matériel, à la NIC et à PTP, au prix de contraintes de baie et d'exploitation. Le **cloud public** apporte élasticité et déploiement rapide, mais ajoute virtualisation, overlay et bruit voisin : il convient à la recherche et au backtest. L'architecture **hybride** combine recherche dans le cloud et exécution colocalisée sur bare metal. Une **VM** convient aux services non critiques ; une **SmartNIC/DPU** déporte contrôle et isolation, avec plus de complexité. Définissez toujours la frontière de confiance entre environnements et vérifiez que le secours ne partage pas les dépendances (DNS, annuaire, messagerie, région) du site primaire.
+
+| Architecture | Force | Faiblesse | Usage typique |
+|---|---|---|---|
+| Colocation bare metal | Propagation minimale, matériel et PTP maîtrisés | Coût fixe, capacité limitée, opérations sur site | Exécution d'ordres, market data critique |
+| Colocation VM / nuage privé | Mutualisation, industrialisation | Hyperviseur, virtio, bruit voisin, IOMMU | Services moins critiques, préproduction |
+| Cloud public | Élasticité, déploiement rapide, services managés | Jitter, overlay, contrôle limité, sortie coûteuse | Recherche, backtest, analytics, débordement |
+| Hybride | Recherche cloud, exécution colocalisée | Complexité de synchronisation et de gouvernance | Cas le plus fréquent en trading |
+| SmartNIC / DPU | Déport du contrôle, isolation, virtio accéléré | Complexité, dépendance fournisseur, observabilité | Séparation contrôle/données à grande échelle |
+
+Le budget de latence rend ces compromis mesurables. Pour un flux d'ordre de bout en bout avec une enveloppe de 400 µs, on peut répartir par exemple 30 µs pour la propagation et les switches, 20 µs pour la NIC et PCIe, 40 µs pour la pile noyau et la socket, 120 µs pour le parsing et la décision, 50 µs pour le contrôle des risques, 60 µs pour la sérialisation et l'émission, et 80 µs de marge. Ce budget n'est pas une prévision : c'est un **contrat de mesure** qui précise la charge, la taille des messages, la définition du p99, la fenêtre, le nombre d'échantillons et la précision des horloges. Si la mesure de bout en bout dépasse la somme des segments, il manque un étage non instrumenté (proxy, switch, attente de verrou, ordonnanceur) ou une différence d'horloge. À chaque changement de pilote, de version ou de switch, comparez chaque étage à son enveloppe, pas seulement le total.
+
+### 7.2 Redondance, domaines de panne et temps de convergence
+
+La redondance utile se raisonne en **domaines de panne**, pas en nombre de composants. Deux NIC dans le même serveur reliées au même switch ne protègent pas d'une panne de switch ; deux switches dans la même baie ne protègent pas d'une coupure d'alimentation ou de refroidissement ; deux chemins qui partagent le même grandmaster PTP ou le même routeur de bordure ne protègent pas de leur défaillance. Pour chaque composant, demandez ce qui tombe avec lui : alimentation, baie, ToR (*Top of Rack*), spine, transceiver, firmware, outil de configuration ou opération humaine. Une architecture se juge sur son **pire chemin** et sur l'indépendance réelle de ses secours. Un système à 90 % d'utilisation nominale n'a pas de marge pour absorber la panne d'un pair : gardez au moins un cœur de réserve pour les IRQ, la supervision et les pics, et définissez le **mode dégradé**, quels flux sont abandonnés, quels ordres sont bloqués, quelles fonctions sont désactivées, comment on décide du retour à la normale.
+
+| Domaine de panne | Composants affectés | Prévention | Reprise attendue |
+|---|---|---|---|
+| Cœur / CPU | Thread applicatif, IRQ, polling | Isolation, redondance serveur, N+1 | Secondes à minutes |
+| NIC / PCIe | Queue, timestamping, lien | Deux NIC, deux slots, pilotes testés | Secondes |
+| Switch / ToR | Tous les liens du rack | Deux ToR, MLAG ou routage redondé | Millisecondes à secondes |
+| Lien / optique | Flux traversant le lien | Deux liens, deux chemins, BFD | Millisecondes à secondes |
+| Alimentation / refroidissement | Baie entière | Deux arrivées, onduleur, baie distincte | Minutes à heures |
+| Horloge | Timestamps, ordonnancement | Deux grands maîtres, holdover, GNSS | Microsecondes à secondes |
+| Configuration | Plusieurs serveurs | Versionnement, déploiement progressif, rollback | Minutes |
+| Dépendance externe | Session, DNS, authentification | Cache, chemin de secours, suppression du chemin critique | À borner explicitement |
+
+Le **mode de redondance** change le comportement pendant la panne. En actif/passif, le standby doit être chaud : configuration chargée, sessions établies ou rapidement rétablies : et la détection indépendante du composant fautif. En actif/actif, vérifiez la symétrie des chemins et le retour par le même équipement, sinon TCP souffre du déséquencement, ainsi que la capacité restante après perte d'un membre. En **bonding** 802.3ad (LACP), le hash répartit les flux : un flux unique reste sur un seul lien, donc la perte de ce lien coupe le flux même si l'agrégat existe ; le mode actif/passif bascule tout le trafic mais peut exiger des timeouts ARP ou des annonces gratuites. En **anycast**, la convergence BGP peut être plus lente que la détection locale et déplace le trafic sans prévenir.
+
+Mesurez trois temps distincts : la **détection**, la **convergence** (le trafic arrive ailleurs) et le **rétablissement applicatif** (la session FIX redevient exploitable sans ordre dupliqué). Le budget doit couvrir leur pire cas. Les **RTO** (*Recovery Time Objective*, délai de reprise visé) et **RPO** (*Recovery Point Objective*, perte de données tolérée) se testent par injections de panne : coupure de lien ou de switch, arrêt de NIC, perte du grandmaster PTP, saturation d'une file, perte de 0,1 % des paquets multicast, arrêt du collecteur de journaux. Testez aussi le **retour à la normale** : une bascule réussie suivie d'un retour raté reste un incident.
+
+### 7.3 Multicast, BGP, sécurité et contrôle hors du chemin
+
+Le **multicast** sert le market data : un émetteur, plusieurs abonnés, un arbre de distribution. Entre **ASM** (*Any Source Multicast*, IGMPv2/v3 avec rendez-vous) et **SSM** (*Source-Specific Multicast*, IGMPv3 avec source spécifiée), SSM simplifie l'arbre et le filtrage ; ASM ajoute un point de rendez-vous (**RP**). Vérifiez le TTL, le filtrage par source et groupe, le support **PIM** (*Protocol Independent Multicast*), les tables multicast et le comportement en lien redondant (IGMP snooping, querier). La perte multicast est **silencieuse** côté UDP : l'application doit gérer un numéro de séquence par canal, détecter les gaps, distinguer perte, déséquencement et doublon, puis récupérer par snapshot ou rejeu. Un nouvel abonné reçoit le flux à partir du paquet suivant et doit attendre un snapshot. La **conflation** (ne garder que le dernier état par instrument) réduit la charge mais ajoute du retard et perd la séquence : distinguez-la d'une perte.
+
+**BGP** (*Border Gateway Protocol*) et anycast servent à distribuer un service sur plusieurs sites, absorber un DDoS ou fournir un secours géographique, pas à optimiser la latence nominale. La convergence BGP (timers, détection de lien (**BFD**, *Bidirectional Forwarding Detection*), routeurs, préfixes) prend de quelques centaines de millisecondes à plusieurs dizaines de secondes, et le secours peut avoir une latence très différente. Préférez une topologie explicite et déterministe, et réservez BGP à la bordure. En anycast, vérifiez **symétrie** et **persistance** : une route qui change en cours de session casse TCP ; drainez proprement (retrait d'annonces, baisse de local-pref, BFD). Le **VXLAN** encapsule une trame Ethernet dans UDP/IP sur un underlay L3 : environ 50 octets d'en-tête (MTU à ajuster), un point d'encapsulation et de la variabilité ; sur un chemin ultra-critique, préférez souvent un underlay L3 explicite ou un réseau dédié.
+
+La **sécurité** ne s'ajoute pas au milieu du chemin sans mesure. Un pare-feu *stateful* inspecte chaque paquet et ajoute latence, mémoire et point de panne. Séparez la politique du chemin des données : **ACL** stateless sur le switch, miroir **SPAN** ou tap vers une sonde **IDS** (*Intrusion Detection System*) hors ligne, broker de paquets, pare-feu bypass *fail-open*, ou proxy applicatif quand l'inspection du contenu l'exige. Le plan de **management** (SSH, collecte, déploiement) passe par un réseau hors bande ou un VLAN dédié, avec authentification forte et journalisation ; le plan de données applique un **deny par défaut** testé pour ne pas bloquer la récupération. Ne placez jamais DNS, annuaire ou collecteur de logs sur le chemin critique.
+
+| Option de contrôle | Latence ajoutée | Sécurité | Comportement en panne | Piège |
+|---|---|---|---|---|
+| ACL switch stateless | Négligeable | Filtrage L3/L4, pas d'inspection | Forwarding selon la règle | Journal applicatif limité |
+| Tap / SPAN + IDS | Nulle sur le flux | Détection, pas de blocage | La sonde peut tomber sans impact | Le miroir peut saturer le switch |
+| Broker de paquets | Faible à moyenne | Filtrage centralisé, journalisation | Dépend du mode bypass | Latence de file si buffer |
+| Pare-feu bypass fail-open | Faible en nominal | Stateful, inspection | Fail-open = perte de contrôle | Dérive de politique |
+| Proxy applicatif | Élevée | Contenu, authentification, audit | Point de panne unique | Handshake, mémoire, sessions |
+
+### 7.4 Modèle de conception, ADR et revue par propriétés
+
+Un modèle simple décrit chaque flux en cinq couches. **Entrée** : NIC dédiée, queue RSS, IRQ sur un cœur dédié, ring dimensionné, timestamp matériel. **Traitement** : cœur isolé, mémoire NUMA locale, zéro copie si possible, parsing borné, aucune allocation dans le chemin chaud. **Sortie** : socket ou queue dédiée, `TCP_NODELAY`, pacing, buffer dimensionné, horodatage, acquittement. **Contrôle** : risk gateway, limites, **kill switch** (arrêt d'urgence), journal d'audit, métriques. **Secours** : deuxième NIC ou switch, chemin de secours, basculement testé, rollback documenté. Les points de rupture typiques se lisent dans ce modèle : un seul switch, une seule NIC, toutes les IRQ sur un cœur, un pare-feu stateful en ligne, un DNS ou un annuaire sur le chemin, un collecteur de logs synchrone, un disque partagé lent ou une configuration non versionnée.
+
+La **revue de conception** vérifie des propriétés, pas des goûts. L'auteur fournit le schéma (données, management, temps), la liste des flux (source, destination, port, protocole, débit, budget), les composants et leur redondance, les décisions et le budget par étage. On parcourt chaque flux de bout en bout en demandant : où peut-il être perdu, retardé, altéré ? comment le sait-on ? comment revient-on à un état sain ? Les constats sont **classés** avec propriétaire, échéance et critère de vérification : « ajouter un compteur de drops par queue et une alerte à zéro, vérifiée par injection de perte » est actionnable ; « plus de supervision » ne l'est pas.
+
+L'**ADR** (*Architecture Decision Record*) capture le contexte, la décision, les options écartées, les conséquences et le statut. Un ADR minimal contient : titre, date, statut (`proposé`, `accepté`, `remplacé`), contexte et forces, décision, alternatives écartées, conséquences, risques et plan de vérification. Exemples : colocation contre cloud, noyau contre AF_XDP ou DPDK, multicast contre unicast, PTP sur NIC dédiée contre horloge système, pare-feu stateful hors chemin, actif/passif contre bonding, politique de capture. Les ADR se versionnent avec le code et se lient aux tickets et aux runbooks.
+
+L'atelier du module 7 audite une conception : NIC sur le nœud NUMA 0, application sur le nœud 1, IRQ sur les cœurs critiques, NIC et switch uniques, source PTP unique, capture permanente, pare-feu stateful et buffer de 8 Mo pour un lien 10 Gbit/s avec 80 µs de RTT. Le **BDP** vaut `10e9 / 8 × 80e-6 = 100 000` octets ; 8 Mo représentent 80 fois le BDP et ajoutent potentiellement des millisecondes de file. Le script produit sept constats, à classer selon l'impact (probabilité × gravité) et l'effort : les correctifs à fort impact et faible effort (affinité IRQ, capture réduite, buffer dimensionné, documentation) se traitent immédiatement ; ceux à fort impact et fort effort (redondance NIC/switch, second grandmaster) exigent un plan daté et un mode dégradé documenté. Chaque remédiation a un test de vérification : « IRQ réparties » se prouve par `/proc/interrupts` et une charge ; « redondance testée » par une coupure contrôlée et la mesure du temps de bascule et de perte de session.
+
+> **À retenir** : Une architecture faible latence est un chemin court, déterministe et observable, avec une redondance testée et des contrôles de sécurité placés intelligemment. Raisonnez en domaines de panne et en temps de détection, de convergence et de rétablissement applicatif ; documentez chaque décision dans un ADR, mesurez chaque étage contre son budget et n'ajoutez un saut que s'il est justifié.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir une topologie réseau à faible latence : NIC, queues, CPU, NUMA, switches et redondance.
+- Comprendre les compromis entre colocation, cloud, bare metal et virtualisation.
+- Organiser le multicast, le failover, la supervision et les chemins de secours.
+- Réaliser l'atelier : auditer une conception et identifier les points de rupture.
+
+**Mise en pratique guidée**
+
+- **7.2 Atelier : Auditer une conception** — évaluer une description de plateforme et produire des constats priorisés.
+  - Étapes : Priorisation et plan de remédiation · Plan de basculement type · Injections de défaillance et métriques de validation
+
+## 6. La vérification
+
+1. Pourquoi le chemin le plus court n'est-il pas toujours le meilleur ?
+2. Quels sont les risques du multicast pour le market data ?
+3. Pourquoi un basculement non testé est-il une fausse redondance ?
+4. Quels composants doivent être hors du chemin critique ?
+5. Comment concilier sécurité et latence pour un firewall ?
+6. Quels sont les domaines de panne à considérer au-delà des NIC et des switches ?
+7. Quelle différence entre temps de détection, de convergence et de rétablissement applicatif ?
+8. Quelles décisions méritent une ADR et comment la reliez-vous au runbook ?
+9. Pourquoi anycast peut-il dégrader une session TCP longue ?
+10. Comment vérifier qu'un plan de secours cloud ne partage pas les dépendances du chemin primaire ?
+
+> **À retenir**
+> Une architecture faible latence est un **chemin court, déterministe et observable**, avec une redondance testée et des contrôles de sécurité placés intelligemment. Chaque saut doit être justifié par un besoin et mesuré.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir une topologie réseau à faible latence : NIC, queues, CPU, NUMA, switches et redondance.
@@ -311,3 +434,4 @@ L'atelier 7 ne consiste pas à cocher une checklist : chaque constat doit être 
 
 > **À retenir**
 > Une architecture faible latence est un **chemin court, déterministe et observable**, avec une redondance testée et des contrôles de sécurité placés intelligemment. Chaque saut doit être justifié par un besoin et mesuré.
+<!-- DETAIL:FIN -->

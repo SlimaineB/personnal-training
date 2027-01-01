@@ -1,5 +1,24 @@
 # Annexe D : Aide-mémoire des commandes
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe D : Aide-mémoire des commandes) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Contexte et diagnostic
+- RBAC et ServiceAccounts
+- Pod Security et admission
+- Réseau et politiques
+- Audit de l'apiserver
+- Chiffrement secrets et etcd
+- Hôte, noyau, runtime
+- Supply chain
+- Runtime et investigation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## Contexte et diagnostic
 
 ```bash
@@ -145,3 +164,4 @@ kubectl cordon <node>
 kubectl -n secure label pod suspect quarantine=true --overwrite
 kubectl -n secure apply -f quarantine-netpol.yaml
 ```
+<!-- DETAIL:FIN -->

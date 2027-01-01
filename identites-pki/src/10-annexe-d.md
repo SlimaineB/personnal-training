@@ -1,5 +1,22 @@
 # Annexe D : Aide-mémoire des commandes
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cet aide-mémoire regroupe les commandes utilisées dans le cours. Les chemins, noms de fichiers et options varient selon les versions et les systèmes : vérifiez avec `--help` ou `--version` avant de copier en production. Sauf mention contraire, les exemples sont destinés à un laboratoire local et ne contiennent aucun secret réel. **Note versions** : pour la vérification hors ligne, `openssl verify` utilise `-CRLfile`. Pour `s_server`/`s_client`, les options CRL peuvent s'appeler `-CRL <fichier>` et `-crl_check` selon la version (OpenSSL 3.0.2 notamment) ; vérifiez `openssl s_client -help | grep -i crl` et adaptez. Ne désactivez jamais la vérification pour « faire passer » un test.
+
+## Parcours du chapitre
+
+- D.1 OpenSSL : certificats, TLS, mTLS, révocation
+- D.2 Vault / OpenBao : secrets, politiques, Transit, PKI
+- D.3 SPIRE / SPIFFE
+- D.4 Keycloak, OIDC et validation JWT
+- D.5 KMS, HSM et SoftHSM
+- D.6 Kubernetes, cert-manager et vérifications
+- D.7 Diagnostics et nettoyage
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cet aide-mémoire regroupe les commandes utilisées dans le cours. Les chemins, noms de fichiers et options varient selon les versions et les systèmes : vérifiez avec `--help` ou `--version` avant de copier en production. Sauf mention contraire, les exemples sont destinés à un laboratoire local et ne contiennent aucun secret réel.
 
 ## D.1 OpenSSL : certificats, TLS, mTLS, révocation
@@ -348,3 +365,4 @@ rm -rf .venv-tp5 .venv-tp6 tokens.json access.jwt id.jwt api.log
 ```
 
 > **Règle d'or** : une commande de diagnostic ne doit jamais afficher un secret en clair dans un terminal partagé, un journal CI ou un ticket. Utilisez des fichiers à permissions restreintes (`chmod 600`), des variables locales et des sorties expurgées (`jq` sur des champs choisis).
+<!-- DETAIL:FIN -->

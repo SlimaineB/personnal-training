@@ -1,5 +1,34 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni les obligations réglementaires applicables ; ils servent de point de départ pour les revues et les exercices du cours. - [ ] Le changement est motivé (ticket, incident, exigence) et limité à un périmètre relisible.
+- [ ] Aucun secret, jeton, clé privée, donnée de marché ou information client n'apparaît dans le diff, les fixtures ou les logs.
+- [ ] Les providers, modules et actions CI sont épinglés ; le lock file est à jour et commité.
+- [ ] Le plan a été relu : ressources créées, modifiées, remplacées ou détruites ; tout remplacement est expliqué.
+- [ ] Les ressources critiques (bases, coffres, états, réseaux) sont protégées contre la destruction accidentelle (`prevent_destroy`, sauvegardes, suppression différée).
+- [ ] Les politiques Terraform passent en positif et en négatif ; les exceptions éventuelles sont motivées et datées.
+- [ ] Les ressources Kubernetes exposées sont conformes : labels, images, ressources, sécurité des conteneurs, réseau.
+- [ ] Le changement est promu par version/artifact, pas par copie manuelle entre environnements.
+- [ ] La matrice RACI et les approbations requises sont respectées ; une revue sécurité est demandée si le risque l'exige.
+- [ ] Le rollback est possible et décrit (revert + plan/apply, restauration, désactivation de politique) ; le plan de vérification post-déploiement est fourni.
+- [ ] La documentation et les runbooks sont mis à jour si le comportement opérationnel change.
+
+## Parcours du chapitre
+
+- B.1 Checklist de revue d'une pull request IaC
+- B.2 Checklist de mise en production d'une plateforme IaC
+- B.3 Checklist de revue d'une politique
+- B.4 Formulaire de demande d'exception
+- B.5 Modèle d'ADR (Architecture Decision Record)
+- B.6 Modèle de menace simplifié
+- B.7 Modèle de runbook
+- B.8 Modèle de post-mortem sans blâme
+- B.9 Matrice RACI type
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni les obligations réglementaires applicables ; ils servent de point de départ pour les revues et les exercices du cours.
 
 ## B.1 Checklist de revue d'une pull request IaC
@@ -134,3 +163,4 @@ Exemples d'ADR attendus dans le projet : choix OpenTofu/Terraform ; séparation 
 | Incident de sécurité | C | R/A | C | C | I |
 
 R = réalise, A = approuve/rend compte, C = consulté, I = informé. Adaptez : une seule personne A par activité, et les seuils d'escalade doivent être écrits.
+<!-- DETAIL:FIN -->

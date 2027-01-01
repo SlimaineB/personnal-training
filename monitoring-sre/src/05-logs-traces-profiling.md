@@ -1,5 +1,101 @@
 # Module 5 : Logs, traces et profiling
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+> **À retenir**
+> Les logs structurés portent le contexte, les traces relient les opérations, les profils montrent où le code consomme son temps et les événements expliquent les changements. La valeur naît de leurs liens (`trace_id`, `span_id`, exemplars) et d'une discipline de rétention : assez de détail pour diagnostiquer, pas tout conserver pour toujours.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 5 : Logs, traces et profiling](assets/parcours/05-logs-traces-profiling.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **5.1 Logs structurés : fidélité, coût et rétention**
+- **5.2 Traces, spans et propagation du contexte**
+- **5.3 Profilage continu, événements et corrélation**
+- **5.4 Méthode d'enquête et pièges de la corrélation**
+
+## 4. Le mécanisme réel
+
+### 5.1 Logs structurés : fidélité, coût et rétention
+
+Les métriques sont agrégées et peu coûteuses, mais elles ne disent ni pourquoi une requête est lente ni quelle instance a échoué. Les **logs** racontent des événements discrets avec un contexte riche ; leur volume et leur indexation coûtent cher. Un **log structuré** encode chaque événement en champs stables (par exemple en JSON) : horodatage UTC, niveau normalisé (`info`, `warn`, `error`), service, version, identifiant de trace, identifiant de span, message, champs métier. Cette structure permet la recherche, l'agrégation et la corrélation. Un log multi-lignes non structuré oblige à des expressions coûteuses au moment de la requête et complique l'analyse pendant un incident.
+
+Le dimensionnement se calcule à partir du débit et de la taille moyenne. Un service à 500 requêtes par seconde qui écrit une ligne de 400 octets par requête produit 200 Ko par seconde, soit environ 17,3 Go par jour avant compression. Avec un facteur de compression de 4 sur du texte structuré et redondant, cela fait environ 4,3 Go par jour, soit 60 Go sur quatorze jours. Diviser la verbosité par deux ou échantillonner les logs de debug réduit la facture proportionnellement. Attention au coût caché du parsing et de l'indexation : un champ extrait dynamiquement à chaque requête consomme du processeur à chaque recherche ; un index trop large ralentit l'ingestion et multiplie l'espace disque.
+
+Le modèle de données des systèmes de logs (Loki, Elasticsearch, etc.) influence la cardinalité. Dans Loki, un **flux** est un ensemble de lignes partageant les mêmes labels ; un label à forte cardinalité comme `trace_id`, `user_id` ou une URL complète crée un flux par valeur et fait exploser l'index. Les identifiants doivent vivre dans le **corps** du log ou dans des métadonnées structurées, pas dans les labels de flux. La **rétention** et le cycle de vie (ILM pour Elasticsearch) distinguent le stockage chaud, tiède et froid ; les logs opérationnels peuvent être conservés quatorze à trente jours, tandis que les logs d'audit exigent une durée conforme, une intégrité et un accès restreint. Séparez ces deux familles dès la conception : un journal d'audit noyé dans les logs applicatifs ne prouve rien.
+
+La **redaction** des données sensibles se fait à la source. Un filtre par expression régulière sur le message brut donne un faux sentiment de sécurité : il rate le JSON `"password": "..."`, les valeurs encodées en URL ou en base64, les en-têtes `Authorization`, les cookies, les jetons en paramètre de requête et les requêtes SQL complètes. La bonne approche est structurelle : ne journalisez pas les corps sensibles, utilisez une liste blanche de champs autorisés, masquez ou hachez les identifiants, tronquez les chaînes longues et appliquez la redaction dans le SDK, le collecteur et le backend. Testez avec de faux secrets canaris en intégration et vérifiez qu'ils n'apparaissent ni dans le stockage ni dans les tableaux de bord.
+
+Les **événements** (déploiements, changements de configuration, expirations de certificat, bascules de trafic) complètent les logs. Horodatés dans le même référentiel temporel que les métriques et les traces, ils transforment une courbe en chronologie d'incident. Les logs d'audit (qui a fait quoi, quand, sur quelle ressource) servent à la sécurité et à la conformité : ils ont leur propre pipeline, leur rétention et leurs contrôles d'accès.
+
+### 5.2 Traces, spans et propagation du contexte
+
+Une **trace** est un arbre de **spans**. Chaque span décrit une opération : nom, service, début, durée, statut, attributs (méthode HTTP, code de statut, requête bases de données expurgée) et événements. Un span enfant représente un appel ou un traitement déclenché par le parent ; le **span racine** couvre la requête entière. Le **contexte de trace** se propage via les en-têtes W3C `traceparent` et `tracestate`, qui transportent le `trace_id`, le `span_id` et le parent. L'instrumentation automatique d'OpenTelemetry couvre de nombreux frameworks HTTP, gRPC, SQL et clients de files, mais elle doit être complétée par des attributs métier et une propagation correcte à travers les proxys, les files et les frontières asynchrones.
+
+Le **chemin critique** est la chaîne de spans qui détermine la durée totale. Un service peut passer 20 millisecondes dans son code et 1 800 millisecondes à attendre un appel aval : la trace le montre immédiatement. Considérez une trace `T-7842` d'une commande : le frontend dure 1 900 ms, l'authentification 120 ms, l'API commandes 1 720 ms, l'autorisation de paiement 1 600 ms avec deux tentatives de 300 ms et 900 ms, et l'insertion en base 60 ms. Le span racine peut afficher un statut OK alors qu'un enfant est en erreur : lisez toujours le statut des enfants le long du chemin critique. Repérez les appels séquentiels qui pourraient être parallélisés, les boucles N+1, les retries et les attentes de verrou. La durée propre d'un span se calcule en retranchant le temps des enfants exécutés dans sa fenêtre, sans compter deux fois des enfants qui se chevauchent.
+
+L'**échantillonnage** réduit le volume. L'échantillonnage en **tête** décide au début de la trace, par exemple 1 à 10 %, et peut rater des erreurs rares. L'échantillonnage en **queue** attend d'avoir vu la trace complète pour décider : il permet de conserver toutes les erreurs et toutes les requêtes lentes, au prix d'un tampon et d'une architecture qui voit tous les spans d'une même trace. La combinaison recommandée est un taux de base faible en tête, puis une politique en queue qui garde les erreurs, les durées élevées et un échantillon de requêtes normales. La décision doit être cohérente par trace, pas par span, sinon les arbres reconstitués sont incomplets. Les métriques restent la source de vérité des taux et des SLO ; les traces servent au diagnostic.
+
+Le volume se chiffre. Vingt spans de 500 octets pèsent 10 Ko par trace, soit 10 Go par jour pour un million de requêtes à 100 %, et 500 Mo à 5 %. L'échantillonnage en queue exige de conserver la trace pendant la fenêtre de décision : à 5 000 traces par seconde pendant trente secondes, cela représente environ 1,5 Go de tampon par passerelle, avant le surcoût du runtime. Prévoyez la mémoire et une architecture de routage par `trace_id` si vous répartissez la charge sur plusieurs réplicas. Synchronisez les horloges par NTP : des spans avec des horodatages incohérents produisent un chemin critique faux.
+
+L'**exemplar** relie un bucket d'histogramme à une trace échantillonnée : quand un p95 dépasse le seuil, on ouvre directement une trace représentative. Le `trace_id` dans les logs permet de passer d'un span à ses lignes et inversement. Ces liens doivent être testés en recette : un identifiant présent mais tronqué, reformaté ou non indexé ne permet pas la jointure. Documentez où trouver quoi et vérifiez la corrélation de bout en bout, pas seulement l'instrumentation isolée de chaque service.
+
+### 5.3 Profilage continu, événements et corrélation
+
+Le **profilage continu** échantillonne périodiquement la pile d'appels d'un processus pour produire des **flame graphs** et des profils agrégés : temps CPU, temps réel, allocations mémoire, contention de verrous, entrées-sorties. Il répond à la question « où le code passe-t-il son temps ? » que les métriques et les traces ne résolvent pas complètement. Un profileur statistique prélève la pile à intervalle régulier, par exemple 99 Hz ; chaque échantillon attribue le temps aux fonctions présentes dans la pile, ce qui donne une estimation proportionnelle avec un surcoût typiquement de 1 à 2 % selon la fréquence et l'agent.
+
+Un flame graph se lit de bas en haut. La largeur d'une barre représente la proportion du temps ou des allocations, pas une durée absolue ; l'axe horizontal est fusionné et généralement trié par ordre alphabétique, pas chronologique. Une barre large en bas indique une fonction fréquemment exécutée ; une pile profonde indique une chaîne d'appels. Comparez les profils avant et après un déploiement : un profil différentiel met en évidence les fonctions qui gagnent ou perdent des échantillons. Sans symboles (binaire strippé, code généré à la volée, JIT), le profil reste difficile à exploiter : conservez les symboles ou l'accès aux sources. Les profils doivent aussi être corrélés aux traces et aux métriques pour relier une régression CPU à un déploiement ou à une route précise.
+
+La **corrélation** est le cœur de l'observabilité. Un log structuré contient un `trace_id` ; un span contient des attributs et des événements d'erreur ; une métrique d'histogramme porte un exemplar ; un profil est lié à un span par le contexte. Les **événements** de déploiement et de changement donnent la dimension temporelle. Sans ces liens, chaque signal reste une énigme séparée et l'enquête prend des heures. La corrélation se prépare avant l'incident : choisir les identifiants, propager le contexte dans les appels, normaliser les noms de services et les niveaux de log, documenter les sources et tester les jointures.
+
+L'enquête type part du symptôme, descend dans la trace, ouvre les logs du span en cause puis le profil si nécessaire. Par exemple, un p99 qui passe de 300 ms à 2 secondes : l'exemplar ouvre une trace où `payments/authorize` dure 1 600 ms, les logs montrent un timeout vers un service tiers, et le profil révèle la saturation d'un pool de connexions. Chaque étape réduit l'hypothèse ; l'objectif est de rendre cette chaîne possible avec un volume maîtrisé.
+
+> **Piège : tracer tout ou échantillonner les erreurs.** Tracer 100 % des requêtes coûte cher et sature le stockage ; échantillonner uniquement en tête élimine justement les traces des erreurs rares. Combinez un taux de base faible avec un échantillonnage en queue pour les erreurs et les lenteurs. Vérifiez aussi que le `trace_id` des logs retrouve bien la trace correspondante.
+
+### 5.4 Méthode d'enquête et pièges de la corrélation
+
+La méthode d'enquête se résume en quatre questions. Que dit le symptôme utilisateur (latence, erreur, parcours cassé) ? Quelle trace illustre une requête représentative ? Quels logs du span en cause expliquent l'échec ? Quel profil ou quelle ressource montre la cause interne ? Les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent. Cette division du travail évite de chercher dans les logs ce que la trace montre en deux clics, ou de demander à une métrique agrégée de raconter une histoire qu'elle ne peut pas contenir.
+
+Les pièges techniques sont nombreux. Des horloges désynchronisées entre nœuds faussent les durées et l'ordre des événements : synchronisez par NTP et préférez les durées mesurées localement. Un span sans parent dans l'arbre signale une propagation manquante ou un échantillonnage partiel. Un `trace_id` présent dans les logs mais absent des traces vient souvent d'un échantillonnage en tête ou d'un réassemblage incohérent. Une trace avec des attributs manquants (ni code HTTP, ni erreur) est souvent un span non instrumenté. Enfin, une trace peut sembler lente alors que le temps est passé dans un appel tiers non instrumenté : ajoutez des spans aux frontières critiques ou instrumentez le client.
+
+Les pièges de rétention et de coût comptent autant. Conserver tous les logs de debug et toutes les traces pendant un an est rarement soutenable ; ne garder que des moyennes agrégées rend le diagnostic impossible. La bonne combinaison est une rétention courte pour le détail, longue pour les agrégats et les événements, un échantillonnage qui préserve les erreurs et les requêtes lentes, et une redaction à la source.
+
+Le TP du module illustre l'analyse d'une trace de commande. On reconstruit l'arbre à partir d'une liste plate de spans, on identifie le chemin critique, on compte les erreurs et on relie une ligne de log à un span par `trace_id` et `span_id`. L'exercice met en évidence que le span racine peut être OK alors que trois spans enfants sont en erreur, et que la latence vient de l'autorisation de paiement et de son retry. La leçon pratique : toujours vérifier la cohérence des statuts le long du chemin critique et ne pas se fier au seul résultat racine.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir des logs structurés, corrélables et économiquement maîtrisés.
+- Comprendre le modèle de spans, le contexte distribué et les stratégies d'échantillonnage.
+- Lire une trace, identifier le chemin critique et corréler logs, métriques et traces.
+- Utiliser le profilage continu pour expliquer les coûts CPU, mémoire et verrous.
+- Réaliser le TP 5 : analyser une trace distribuée et corréler des logs à un incident.
+
+**Mise en pratique guidée**
+
+- **5.4 TP 5 : Analyser une trace et corréler des logs** — reconstruire un arbre de spans, identifier le chemin critique, localiser l'erreur et relier une ligne de log à un span.
+
+## 6. La vérification
+
+1. Pourquoi les `trace_id` ne doivent-ils pas être des labels Loki ?
+2. Quelle différence entre échantillonnage en tête et en queue ?
+3. Comment lit-on un flame graph, et que représente la largeur d'une barre ?
+4. Quels champs minimaux rendre obligatoires dans un log structuré ?
+5. Pourquoi les métriques restent-elles la source de vérité des SLO même avec les traces ?
+
+> **À retenir**
+> Les logs, traces et profils sont complémentaires : **les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent**. Leur valeur vient de leurs liens (`trace_id`, `span_id`, exemplaires, événements) et de la discipline de rétention qui les rend abordables.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir des logs structurés, corrélables et économiquement maîtrisés.
@@ -194,3 +290,4 @@ print(f"log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id[log_
 
 > **À retenir**
 > Les logs, traces et profils sont complémentaires : **les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent**. Leur valeur vient de leurs liens (`trace_id`, `span_id`, exemplaires, événements) et de la discipline de rétention qui les rend abordables.
+<!-- DETAIL:FIN -->

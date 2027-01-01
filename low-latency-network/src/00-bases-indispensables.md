@@ -1,5 +1,75 @@
 # Préliminaires : Les bases réseau et kernel indispensables
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Avant de parler budget et tuning, fixons une image commune. Un paquet qui arrive n'est pas « traité par le réseau » : il traverse une chaîne de composants matériels et logiciels, et **chaque flèche est une file d'attente potentielle**.
+
+## 2. L'intuition
+
+Chaque flèche du trajet est une file d'attente potentielle : le temps total est la somme du temps de service et des temps d'attente.
+
+## 3. La construction mentale
+
+![Vue d'ensemble du trajet d'un paquet, en réception et en émission, avec les files d'attente possibles](assets/01-trajet-paquet.svg)
+
+Suivez ce parcours avant d'entrer dans les manipulations :
+
+1. DMA, rings et descripteurs
+2. RSS/RETA, files et IRQ MSI-X
+3. NAPI, coalescing et busy polling
+4. Pages, TLB, hugepages, NUMA et IOMMU
+5. Unités, débit, BDP et familles de kernel bypass
+
+## 4. Le mécanisme réel
+
+Le trajet complet se lit de bas en haut : la NIC écrit le paquet en mémoire, le pilote et NAPI le font monter dans la pile réseau, puis la socket le remet à l'application.
+
+```text
+ fibre ──► PHY/MAC ──► DMA vers RAM (ring + descripteurs)
+                                 │
+                     MSI-X (IRQ) ou polling
+                                 ▼
+                    pilote + NAPI ──► pile IP/TCP ──► socket
+                                                        │
+                                                        ▼
+                                                 votre application
+ émission : application -> send() -> qdisc -> ring Tx -> DMA -> NIC -> fibre
+```
+
+Le **DMA** (*Direct Memory Access*) permet à la NIC d'écrire le paquet en mémoire sans le CPU : le paquet est en RAM **avant** que le noyau ne le sache. Le **ring** est un tableau circulaire de **descripteurs** ; chaque descripteur pointe vers un buffer (souvent 2 Ko) et indique s'il est prêt. Si le CPU ne rend pas les descripteurs assez vite, le ring se remplit et la NIC jette des paquets. Un **petit ring** favorise la latence mais supporte mal les rafales ; un **grand ring** absorbe les rafales mais transforme un drop en millisecondes d'attente cachée.
+
+Côté répartition, **RSS** calcule un hash sur le quadruplet source/destination et choisit une file via une table, la **RETA**. Chaque file a sa propre **IRQ MSI-X**, associée à un cœur. Conséquence essentielle : **un flux unique reste sur une seule file, donc sur un seul cœur** ; huit queues servent huit flux, pas un. **NAPI** évite la tempête d'IRQ : après la première sonnette, le pilote désactive l'IRQ et vide le ring par polling borné. Le **coalescing** regroupe plusieurs paquets avant de sonner (moins de CPU, plus de latence pour le premier) ; le **busy polling** fait attendre le thread sans sonnette (latence minimale, cœur occupé en permanence).
+
+Côté mémoire, les **pages** de 4 Ko sont traduites par la **MMU** et mises en cache dans le **TLB** ; les **hugepages** (2 Mo ou 1 Go) réduisent les traductions manquées. En **NUMA**, la NIC et la mémoire sont rattachées à un socket : un buffer alloué et touché sur l'autre nœud coûte plus cher à chaque accès (**first-touch**). L'**IOMMU** traduit et protège les accès DMA ; il est indispensable au **VFIO**, qui donne à un processus utilisateur le contrôle d'une NIC pour faire du kernel bypass.
+
+Enfin, les unités : un lien 10 Gbit/s transporte 1,25 Go/s ; un paquet de 64 octets occupe 84 octets sur le fil (20 octets de préambule/SFD/IFG), soit environ 14,88 Mpps à 10 Gbit/s, contre 0,81 Mpps pour des paquets de 1 500 octets. Le **BDP** (`débit × RTT`) donne la quantité d'octets à garder « en vol » : 10 Gbit/s × 80 µs = 100 000 octets.
+
+Le **kernel bypass** consiste à traiter les paquets critiques en espace utilisateur sans traverser la pile du noyau : on supprime interruptions, copies et réveils, mais on perd le routage, le pare-feu, TCP prêt à l'emploi et les outils de capture. **DPDK** pilote la NIC entièrement en espace utilisateur (poll mode) ; **AF_XDP** partage des rings via un socket kernel ; **RDMA** écrit directement dans la mémoire d'une autre machine ; **Onload** imite les sockets ; **eBPF/XDP** filtre tôt dans le chemin ; **io_uring** accélère les I/O mais reste dans le noyau.
+
+## 5. L'application
+
+Redessinez le trajet d'un paquet de la fibre à l'application sans regarder le schéma, puis replacez chaque sigle (DMA, ring, RSS, RETA, NAPI, MSI-X, TLB, NUMA, IOMMU) sur votre schéma. Vérifiez ensuite vos réponses avec le détail du chapitre et les manipulations P.10.
+
+## 6. La vérification
+
+Répondez sans regarder, puis vérifiez les éléments de réponse dans le détail du chapitre (P.12).
+
+1. Pourquoi un paquet est-il déjà en mémoire avant que le noyau ne le sache ?
+2. Quelle est la différence entre un descripteur et un buffer dans un ring ?
+3. Que se passe-t-il si le CPU ne rend pas les descripteurs assez vite ?
+4. Pourquoi un flux TCP unique n'utilise-t-il qu'un seul cœur même avec RSS ?
+5. Que signifie `time_squeeze` dans `/proc/net/softnet_stat` ?
+6. Pourquoi le coalescing peut-il améliorer le débit et dégrader le p99 ?
+7. Combien d'octets utiles par seconde transporte un lien 25 Gbit/s ?
+8. Combien de paquets par seconde de 64 octets tient un lien 10 Gbit/s ?
+9. Que calcule le BDP, et pourquoi un buffer trop petit plafonne-t-il le débit TCP ?
+10. Pourquoi le first-touch détermine-t-il le placement NUMA d'une page ?
+11. Que supprime et que fait perdre un kernel bypass ?
+12. Pourquoi l'IOMMU est-il indispensable au VFIO ?
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce chapitre est une **passerelle** entre ce que vous connaissez déjà (Linux, les processus, les sockets, TCP/IP, le code) et le vocabulaire matériel du reste du cours : NIC, DMA, ring, MSI-X, RSS, NAPI, NUMA, IOMMU, poll mode, AF_XDP, DPDK, RDMA. Il ne suppose aucune connaissance de microarchitecture réseau. Il ne répète pas non plus les bases : chaque notion est reliée à ce que vous faites déjà au quotidien, puis expliquée par un schéma, un ordre de grandeur et une erreur fréquente.
 
 **Durée conseillée : 1 h 30 à 2 h**, plus 30 min pour les manipulations de la section P.10. Lisez-le une première fois sans chercher à tout retenir, puis revenez-y dès qu'un sigle du cours vous échappe. Les chiffres sont des ordres de grandeur : votre matériel, votre noyau et votre trafic les déplacent.
@@ -522,3 +592,4 @@ Répondez sans regarder, puis vérifiez les éléments de réponse en P.12.
 > - RSS répartit des **flux** entre des files et des cœurs ; un flux unique reste sur un cœur, avec une IRQ, un ring et un nœud NUMA.
 > - Le noyau fournit des services coûteux (copies, réveils, TCP, routage, sécurité) ; le kernel bypass les échange contre de la latence, à condition de les reconstruire et de les superviser.
 > - Au-delà du vocabulaire, retenez trois questions : **où le paquet attend-il, qui le retient, et combien de fois est-il copié ?**
+<!-- DETAIL:FIN -->

@@ -1,5 +1,20 @@
 # Examen final : IaC & Policy as Code
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Consignes : répondez de manière concise mais précise ; pour les exercices, écrivez le code demandé et justifiez brièvement les choix. Indiquez les versions d'outils lorsque le comportement en dépend. Ne recopiez pas de secrets dans vos réponses. **A1 (4 pts).** Expliquez pourquoi `sensitive = true` sur une variable Terraform ne protège pas un secret à lui seul. Citez trois endroits où la valeur peut subsister et deux contrôles complémentaires.
+
+## Parcours du chapitre
+
+- Partie A : Connaissances (20 points)
+- Partie B : Analyse Terraform (20 points)
+- Partie C : Politique Rego et tests (20 points)
+- Partie D : Politiques Kubernetes (20 points)
+- Partie E : Cas d'incident (20 points)
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 2 h · **Barème** : 100 points · **Documents autorisés** : notes personnelles et documentation officielle hors ligne ; pas de compte cloud, pas d'assistant de code en ligne. Les réponses détaillées et le barème commenté se trouvent dans l'**Annexe E**.
 
 Consignes : répondez de manière concise mais précise ; pour les exercices, écrivez le code demandé et justifiez brièvement les choix. Indiquez les versions d'outils lorsque le comportement en dépend. Ne recopiez pas de secrets dans vos réponses.
@@ -175,3 +190,4 @@ spec:
 **E3 (5 pts)** Comment corrigez-vous la dérive et rétablissez-vous la confiance dans l'état et les secrets ? Quelles vérifications faites-vous avant de déclarer l'incident clos ?
 
 **E4 (5 pts)** Proposez trois améliorations durables (identités, pipeline/artifacts, politiques/détection) et les preuves d'audit à conserver pour le post-mortem et les auditeurs.
+<!-- DETAIL:FIN -->

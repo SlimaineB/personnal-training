@@ -1,5 +1,21 @@
 # Avant-propos : IaC & Policy as Code
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours s'adresse aux **DevOps, platform engineers, SRE et futurs DevSecOps** qui veulent exploiter l'Infrastructure as Code (IaC) et les politiques as code en production, avec le niveau d'exigence d'un hedge fund : reproductibilité, preuve d'audit, séparation des devoirs et maîtrise du risque. Il ne se limite pas à écrire du HCL : il explique comment le plan devient une preuve, comment l'état devient un secret, comment les politiques deviennent un contrôle exécutable et comment la chaîne CI/CD résiste à la compromission d'un compte, d'un runner ou d'un module. Le fil rouge tient en une phrase : **une infrastructure de production n'est fiable que si son changement est planifiable, revu, vérifié par une politique, appliqué par une identité courte et traçable, puis auditable**. Chaque module relie un mécanisme technique à une exigence opérationnelle et à un preuve que l'on peut présenter à un auditeur ou à la direction des risques.
+
+## Parcours du chapitre
+
+- Objectifs pédagogiques
+- Public et prérequis
+- Avertissement lab : cloud, état et coûts
+- Parcours des 8 modules et 6 TP
+- Comment lire ce cours
+- Sources primaires et bibliographie
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours s'adresse aux **DevOps, platform engineers, SRE et futurs DevSecOps** qui veulent exploiter l'Infrastructure as Code (IaC) et les politiques as code en production, avec le niveau d'exigence d'un hedge fund : reproductibilité, preuve d'audit, séparation des devoirs et maîtrise du risque. Il ne se limite pas à écrire du HCL : il explique comment le plan devient une preuve, comment l'état devient un secret, comment les politiques deviennent un contrôle exécutable et comment la chaîne CI/CD résiste à la compromission d'un compte, d'un runner ou d'un module.
 
 Le fil rouge tient en une phrase : **une infrastructure de production n'est fiable que si son changement est planifiable, revu, vérifié par une politique, appliqué par une identité courte et traçable, puis auditable**. Chaque module relie un mécanisme technique à une exigence opérationnelle et à un preuve que l'on peut présenter à un auditeur ou à la direction des risques.
@@ -94,3 +110,4 @@ Les sources ci-dessous sont les références à privilégier ; les versions évo
 
 > **En production / hedge fund**
 > Un hedge fund ne protège pas seulement son infrastructure : il protège sa capacité à prouver qui a changé quoi, quand, pourquoi et avec quelle autorisation. Les régulateurs et les équipes de risque ne demandent pas « avez-vous Terraform ? » mais « montrez-moi le changement, l'approbation, l'identité, le test et la trace ». Ce cours vous entraîne à répondre à cette question avec des mécanismes vérifiables, pas avec des captures d'écran.
+<!-- DETAIL:FIN -->

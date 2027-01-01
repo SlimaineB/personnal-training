@@ -1,5 +1,136 @@
 # Module 3 : Caches et localité
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+La mémoire est le goulot dominant de la plupart des chemins critiques HFT : un accès L1 coûte quelques cycles, un accès DRAM locale 250 à 450 cycles à 3 GHz, et un accès distant encore plus. Les caches masquent cet écart grâce à la localité, mais leur efficacité dépend de la disposition des données, du motif d'accès et du comportement des autres cœurs. Ce chapitre explique l'organisation matérielle d'un cache, la cohérence entre cœurs, les techniques de conception et les outils de mesure. La règle directrice : **un cache miss DRAM coûte environ cent fois un accès L1**, donc la localité bat souvent l'optimisation algorithmique.
+
+## 2. L'intuition
+
+> **À retenir** : une ligne de 64 octets est l'unité de coût ; la localité et le motif d'accès pèsent plus que le nombre d'instructions ; le false sharing se corrige par l'alignement et la séparation des données écrites par des cœurs différents ; le préchargement et les stores non temporels sont des outils à mesurer ; et `perf stat`, `perf c2c` et un banc contrôlé sont les juges de paix.
+
+## 3. La construction mentale
+
+![Hiérarchie des caches et ligne de 64 octets](assets/diagrams/hierarchie-caches.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **4.1 Hiérarchie, ligne de 64 octets et adressage**
+- **4.2 Cohérence, false sharing et true sharing**
+- **4.3 Concevoir pour le cache**
+- **4.4 Mesurer les caches avec `perf`**
+- **4.5 Pièges et méthode de travail**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:caches-cpu -->
+
+### 4.1 Hiérarchie, ligne de 64 octets et adressage
+
+Un cache est une mémoire SRAM rapide organisée en niveaux : **L1** (32 à 64 Kio par cœur, 4 à 6 cycles), **L2** (0,5 à 2 Mio, 12 à 18 cycles) et **LLC** (*Last Level Cache*, souvent L3, 16 à 128 Mio partagés, 40 à 80 cycles). La DRAM locale se situe autour de 80 à 130 ns, la DRAM distante autour de 130 à 250 ns. Les registres et les buffers de store/load sont les niveaux les plus proches (0 à 1 cycle). Ces valeurs sont des ordres de grandeur à confirmer sur votre machine, mais le rapport de cent entre L1 et DRAM est structurant.
+
+L'unité de transfert est la **ligne de cache** (*cache line*), de 64 octets sur x86 et la plupart des serveurs. Charger un octet charge la ligne entière : lire deux champs voisins coûte presque le même prix que lire un seul, alors que toucher deux lignes distinctes paie deux fois. Le cache est organisé en **ensembles** (*sets*), chacun contenant $N$ **voies** (*ways*) ; une adresse est décomposée en **tag** (bits hauts), indice d'ensemble et **offset** dans la ligne. Un cache de 48 Kio à 12 voies et 64 octets par ligne comporte $48\,\text{Kio}/(12 \times 64) = 64$ ensembles. Une éviction remplace une ligne de l'ensemble selon une politique de type **LRU** ou pseudo-LRU. Conséquence contre-intuitive : deux adresses distantes d'un multiple de la taille du cache (par exemple 48 Kio) peuvent se disputer le même ensemble et s'évincer mutuellement, même si le cache est loin d'être plein : c'est un **conflit d'ensemble** (*cache aliasing*). Les boucles qui parcourent de grands tableaux avec un pas de puissance de deux (64 Kio, 1 Mio) y sont sensibles ; un padding ou un ordre de parcours différent peut aider.
+
+Quand un chargement rate L1, la requête est enregistrée dans un **MSHR** (*Miss Status Holding Register*). D'autres chargements indépendants peuvent alors progresser ; la requête descend vers L2, puis la LLC, puis le contrôleur mémoire. Si la ligne est détenue dans un autre cache, la cohérence la transfère directement sans passer par la DRAM, avec une latence intermédiaire. À chaque niveau, la ligne installée remonte et devient accessible aux niveaux supérieurs ; une ligne sale évincée doit être écrite vers le bas (*write-back*). C'est pourquoi une chaîne de chargements dépendants est si coûteuse : chaque miss s'additionne en série, alors qu'un balayage séquentiel déclenche le **préfetcheur** matériel qui recouvre les latences.
+
+Exemple chiffré : un tableau de 20 `uint64_t` contigus occupe 160 octets, soit 3 lignes ; parcouru séquentiellement, il tient en L1 et le préfetcheur charge la suite à l'avance, pour quelques dizaines de cycles au total. Une liste chaînée de 20 nœuds dispersés en DRAM, chacun contenant l'adresse du suivant, impose 20 chargements dépendants ; si 15 ratent le cache à 100 ns et 5 touchent la LLC à 25 ns, le coût est d'environ $15 \times 100 + 5 \times 25 = 1\,625$ ns, soit près de 4 900 cycles à 3 GHz, pour lire la même quantité de données utiles. La différence ne vient pas de l'algorithme mais de la disposition et des dépendances.
+
+### 4.2 Cohérence, false sharing et true sharing
+
+Les caches de plusieurs cœurs doivent donner l'illusion d'une mémoire unique : c'est la **cohérence**, assurée par un protocole de type **MESI** : *Modified* (modifiée dans ce cache uniquement, DRAM périmée), *Exclusive* (propre, présente uniquement ici), *Shared* (propre, copie possible ailleurs), *Invalid* (non valide). Le protocole **MOESI** ajoute *Owned* : une ligne modifiée mais partagée, dont le propriétaire fournit la donnée aux autres. Pour écrire dans une ligne qu'il ne détient pas seul, un cœur émet une requête **RFO** (*Read For Ownership*) : il obtient la ligne en exclusivité et les autres copies sont invalidées. Si la ligne était modifiée ailleurs, elle est d'abord transférée cache-à-cache.
+
+Le **true sharing** est un partage logique réel : plusieurs cœurs lisent ou écrivent la même variable, un compteur, une file ou un carnet. Le coût est intrinsèque, mais on peut le réduire par découpage (*sharding*), par compteurs par cœur agrégés hors chemin critique, ou par passage de messages. Le **false sharing** est un partage accidentel : deux threads écrivent deux variables **différentes** situées sur la **même ligne de 64 octets**. Le matériel ne distingue pas les octets : chaque écriture invalide la ligne chez l'autre, qui doit la reprendre pour écrire à son tour. Le ping-pong de lignes peut multiplier le coût par 10 ou plus et produire une latence erratique.
+
+Déroulons le coût : le cœur 0 détient la ligne en état M et incrémente son compteur en quelques cycles. Le cœur 1 veut incrémenter le sien, sur la même ligne : il envoie une RFO, attend le transfert (souvent 40 à 100 cycles intra-socket), écrit, puis le cœur 0 doit reprendre la ligne. Si un aller-retour intra-socket coûte 60 cycles et que deux cœurs alternent sur un même compteur, un million d'incréments prend au moins 60 millions de cycles, soit environ 20 ms à 3 GHz. Avec deux compteurs séparés sur des lignes distinctes, chaque incrément reste en L1 autour de 2 cycles : environ 2 millions de cycles, soit 0,67 ms, et l'agrégation se fait hors hot path. Pour des variables chaudes, on aligne et espace : `struct alignas(64) PaddedCounter { std::atomic<uint64_t> value{0}; };` ou `std::hardware_destructive_interference_size` lorsqu'il est défini.
+
+Attention aux nuances : les lectures concurrentes d'une ligne en état S sont gratuites tant que personne n'écrit, donc mettre du padding partout gaspille de la mémoire et dégrade la localité et le TLB. Un `std::atomic` garantit l'atomicité et l'ordonnancement, pas l'absence de partage de ligne. Vérifiez la taille de vos structures : un objet de 72 octets chevauche deux lignes, et une structure alignée suivie d'un autre champ peut recréer un partage inattendu. Enfin, le **4K aliasing** et les échecs de **store-to-load forwarding** (chargement et stockage récents dont les adresses diffèrent de 4 Kio) peuvent ajouter des ralentissements dans les boucles de copie ; les compteurs dédiés et un test contrôlé permettent de les identifier.
+
+### 4.3 Concevoir pour le cache
+
+La conception commence par le motif d'accès réel. Un tableau contigu parcouru séquentiellement est optimal ; une table de hachage ouverte à seaux contigus peut battre un arbre de pointeurs malgré une complexité théorique moins bonne. La comparaison **AoS** (*Array of Structures*) et **SoA** (*Structure of Arrays*) se tranche par la mesure : si vous ne lisez qu'un champ sur tous les éléments (par exemple les prix pour un VWAP ou une statistique), un tableau par champ évite de charger les champs inutiles, sur 100 000 entrées de 32 octets dont 8 utiles, on lit 3,2 Mo en AoS contre 0,8 Mo en SoA. Si vous lisez toujours prix, quantité et côté ensemble pour un niveau de carnet, un AoS compact de 16 à 24 octets, sans pointeur froid ni champ d'audit, est souvent meilleur et tient dans une seule ligne.
+
+Deux principes complémentaires : **séparer chaud et froid** (les champs d'historique, d'identifiant client ou de journal ne doivent pas occuper la ligne du hot path) et **éviter les pointeurs**. Chaque pointeur ajoute un accès dépendant souvent imprévisible ; des indices compacts dans un tableau contigu ou une arène pré-allouée remplacent avantageusement listes chaînées et allocations individuelles. L'**alignement** sur 64 octets des buffers et des indices chauds évite qu'une ligne soit partagée ou qu'un objet traverse deux lignes ; pour les allocations dynamiques, utilisez `posix_memalign` ou `aligned_alloc`. Attention aux anneaux : capacité puissance de deux pour remplacer le modulo par un masque, indices `head` et `tail` sur des lignes séparées, copies de messages trivialement copiables (Module 8).
+
+Le **préchargement** (*prefetch*) existe sous deux formes. Le préfetcheur matériel reconnaît les motifs séquentiels et certains motifs réguliers ; il ne peut pas deviner un accès aléatoire. Le préchargement logiciel (`__builtin_prefetch(addr, rw, locality)`) demande une ligne à l'avance ; il aide quand la chaîne de dépendances empêche le recouvrement (par exemple parcourir un tableau d'indices pour précharger les lignes qui seront lues ensuite), mais mal placé il gaspille de la bande passante, pollue le cache et ajoute des instructions. Mesurez le nombre de lignes utiles et le gain réel plutôt que d'en saupoudrer partout. Les **écritures non temporelles** (`movntdq`, stores non temporaires) contournent le cache pour les grosses écritures séquentielles qui ne seront pas relues, afin de ne pas évincer les données chaudes ; elles exigent alignement et barrière, et sont dangereuses pour de petites structures réutilisées immédiatement.
+
+Autre levier : **réduire la taille de travail** pour qu'elle tienne dans L2 ou la LLC. Un carnet, une table de correspondance ou un historique de court terme qui tient dans 32 Mio au lieu de 200 Mio évite des millions d'accès DRAM. Pensez aussi aux **set-associativity conflicts** : des tableaux de taille puissance de deux accédés avec un pas régulier peuvent se concentrer sur quelques ensembles ; changer la taille, ajouter un décalage ou transformer le motif d'accès peut supprimer ces conflits sans changer l'algorithme.
+
+### 4.4 Mesurer les caches avec `perf`
+
+Les compteurs génériques donnent d'abord une orientation : `L1-dcache-load-misses`, `LLC-loads`, `LLC-load-misses`, `cache-misses`, `dTLB-load-misses`. Calculez des ratios (misses par chargement, par instruction, par événement métier) plutôt que de lire des totaux isolés. Un LLC miss rate élevé sur un chemin court signale des données trop grosses ou trop dispersées ; un taux L1 élevé avec peu de LLC misses peut venir d'un conflit d'ensemble ou d'un motif irrégulier ; des chargements dépendants se voient au fait que le temps croît linéairement avec la profondeur de chaîne alors que le nombre d'instructions reste stable.
+
+`perf c2c` met en évidence le partage entre cœurs et les accès **HITM** (une ligne modifiée dans un autre cache au moment de l'accès), typiques du false sharing ou du true sharing intense. `perf mem record` et `perf mem report` donnent les accès mémoire par adresse et par symbole, utiles pour trouver les structures qui pèsent. Ces outils dépendent du processeur et du noyau ; en VM ou sur certains CPU, ils peuvent être indisponibles ou partiels. Complétez avec `perf stat` sur un microbenchmark qui isole le motif (accès séquentiel contre aléatoire, une variable par ligne contre variables voisines, taille de travail balayée de 1 Kio à 256 Mio) pour obtenir les courbes de latence qui correspondent à votre hiérarchie.
+
+```bash
+perf stat -e cycles,instructions,L1-dcache-loads,L1-dcache-load-misses,\
+LLC-loads,LLC-load-misses,cache-misses \
+taskset -c 4 ./bench
+perf c2c record -F 999 -- taskset -c 4,6 ./bench
+perf c2c report --stdio
+```
+
+### 4.5 Pièges et méthode de travail
+
+Les erreurs les plus fréquentes sont de raisonner en nombre d'accès sans compter les lignes et les dépendances ; de croire qu'un `std::atomic` supprime le false sharing ; de déclarer le false sharing absent parce que les threads ne s'exécutent jamais en même temps dans le test ; de choisir SoA « par principe » alors que le motif lit tous les champs ensemble ; de mettre du padding sur des données lues seules ; de précharger sans mesurer ; ou de tester sur une taille de travail qui tient déjà en L2 et de conclure que la disposition n'a aucun effet. Vérifiez toujours la fréquence, l'affinité et le warm-up de votre banc avant de comparer.
+
+Une méthode fiable : (1) décrire le motif d'accès dominant et le budget de lignes par événement ; (2) mesurer avec `perf stat` et, si besoin, `perf c2c` ; (3) localiser les structures responsables avec `perf report`/`perf annotate` ; (4) proposer une modification unique (compacter, séparer, aligner, précharger) ; (5) comparer sur plusieurs runs en alternant A/B/B/A, avec une taille de travail réaliste et une distribution de latence complète, pas seulement une moyenne. Le TP 2 du cours formalise cette démarche sur l'alignement et le false sharing.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Expliquer la hiérarchie de caches, l'organisation par ligne de 64 octets, les correspondances et les politiques de remplacement.
+- Comprendre la cohérence de cache (MESI/MOESI), le false sharing, le true sharing et le coût des écritures partagées.
+- Concevoir des structures de données et des buffers adaptés au cache : tableaux contigus, séparation chaud/froid, alignement, padding, anneaux SPSC.
+- Utiliser prefetch, préchargement logiciel et écritures non temporelles à bon escient.
+- Mesurer les cache misses et le false sharing avec `perf` et `perf c2c`, et corriger un microbenchmark contaminé.
+
+**Mise en pratique guidée**
+
+- **3.5 TP 2 : Cache, alignement et false sharing** — mesurer l'effet du false sharing et le corriger, puis nettoyer un microbenchmark contaminé par le compilateur.
+
+## 6. La vérification
+
+1. Pourquoi deux variables différentes peuvent-elles provoquer des invalidations de cache ? Comment le détecter et le corriger ?
+2. Qu'est-ce qu'un conflit d'ensemble et comment un pas de puissance de deux peut-il le provoquer ?
+3. Pourquoi vaut-il mieux stocker des indices compacts que des pointeurs dans une structure parcourue sur le chemin critique ?
+4. Quand un store non temporel est-il utile, et quels sont ses pièges ?
+5. Pourquoi le prefetch matériel est-il inefficace sur une liste chaînée ? Que peut-on faire ?
+6. Comment `perf c2c` met-il en évidence le false sharing, et pourquoi faut-il tout de même interpréter avec prudence ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que le cache travaille par lignes de 64 octets : deux variables sur la même ligne sont invalidées mutuellement quand deux cœurs écrivent.
+    - On le détecte avec `perf c2c` (HITM) ou un microbenchmark, on corrige par `alignas(64)`, le padding ou la séparation des structures par cœur.
+
+2. Une adresse est répartie entre ensemble, tag et offset :
+    - Deux adresses distantes d'un multiple de la taille du cache (ou d'un pas critiquement aligné) peuvent viser le même ensemble et s'évincer mutuellement malgré des voies libres ailleurs.
+
+3. Chaque pointeur ajoute un accès dépendant et souvent imprévisible :
+    - Un indice compact dans un tableau contigu améliore la localité, permet le préchargement et réduit les lignes nécessaires.
+
+4. Pour de gros volumes écrits une fois et non relus (journaux, copies), afin d'éviter de polluer les caches et les RFO :
+    - Pièges : alignement requis, `sfence` de visibilité, et forte dégradation si la donnée est relue rapidement.
+
+5. Le préfetcheur matériel détecte des motifs réguliers :
+    - Une liste chaînée a des adresses dépendantes imprévisibles.
+    - On peut aplatir la structure en tableau contigu, utiliser un prefetch logiciel à distance, ou précharger par lots.
+
+6. Il échantillonne les accès et repère les lignes modifiées partagées entre cœurs :
+    - Il faut vérifier que l'échantillonnage est suffisant, que les threads sont bien placés et que le coût observé est réellement dans le chemin critique.
+
+
+> **À retenir**
+> - **64 octets** est l'unité de travail du cache : alignez, séparez le chaud du froid, évitez le partage d'écriture.
+> - **La localité et le parcours séquentiel** battent souvent les structures à pointeurs et les algorithmes asymptotiquement meilleurs.
+> - Le **false sharing** se détecte avec `perf c2c` et se corrige par le padding/alignement ou par le découpage par cœur.
+> - Prefetch et stores non temporels sont des outils **spécifiques**, à mesurer ; ils ne remplacent pas une bonne structure de données.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Expliquer la hiérarchie de caches, l'organisation par ligne de 64 octets, les correspondances et les politiques de remplacement.
@@ -413,3 +544,4 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 > - **La localité et le parcours séquentiel** battent souvent les structures à pointeurs et les algorithmes asymptotiquement meilleurs.
 > - Le **false sharing** se détecte avec `perf c2c` et se corrige par le padding/alignement ou par le découpage par cœur.
 > - Prefetch et stores non temporels sont des outils **spécifiques**, à mesurer ; ils ne remplacent pas une bonne structure de données.
+<!-- DETAIL:FIN -->

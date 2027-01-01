@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 1 : Ownership, borrowing, lifetimes | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : programmation systèmes · TP associé : TP 1.">
+<meta name="description" content="Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Ce module est le cœur de Rust. Il faut cesser de raisonner en termes de « copie…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-01.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 1 : Ownership, borrowing, lifetimes | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : programmation systèmes · TP associé : TP 1.">
+<meta property="og:description" content="Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Ce module est le cœur de Rust. Il faut cesser de raisonner en termes de « copie…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-01.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 1 : Ownership, borrowing, lifetimes | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : programmation systèmes · TP associé : TP 1.">
+<meta name="twitter:description" content="Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Ce module est le cœur de Rust. Il faut cesser de raisonner en termes de « copie…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Ownership, borrowing, lifetimes", "description": "Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : programmation systèmes · TP associé : TP 1.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Ownership, borrowing, lifetimes", "description": "Module 1 : Ownership, borrowing, lifetimes (Rust pour ingénieurs systèmes) : Ce module est le cœur de Rust. Il faut cesser de raisonner en termes de « copie…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 1 : Ownership, borrowing, lifetimes", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-01.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,170 +46,267 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Ownership, borrowing, lifetimes</span></p>
-<h1 id="module-1-ownership-borrowing-lifetimes">Module 1 : Ownership, borrowing, lifetimes</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Ownership, borrowing, lifetimes</span></p>
+    <h1>Module 1 : Ownership, borrowing, lifetimes</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--1-le-problème">1. Le problème</h2>
+<p>Ce module est le cœur de Rust. Il faut cesser de raisonner en termes de « copie ou référence » pour penser en <strong>responsabilités</strong> : qui possède la ressource, qui la prête, combien de temps le prêt reste valide. Le compilateur transforme ces questions en erreurs concrètes, et la plupart des conflits révèlent une API ou une responsabilité mal placée.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- Chaque valeur a un propriétaire unique ; move et drop en découlent.
+- Soit plusieurs <code>&amp;T</code>, soit un seul <code>&amp;mut T</code>, jamais les deux simultanément.
+- Les lifetimes expriment des relations de durée, pas des durées mesurées.
+- Choisir qui possède est une décision de conception ; <code>clone</code>, <code>Rc&lt;RefCell&lt;_&gt;&gt;</code> et lifetimes ne sont pas des rustines par défaut.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/01-ownership.svg" alt="Carte du chapitre : Module 1 : Ownership, borrowing, lifetimes" loading="lazy"><figcaption>Carte du chapitre : Module 1 : Ownership, borrowing, lifetimes</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Propriété, move et drop</strong></li>
+<li><strong>Emprunts, règles d'aliasing et slices</strong></li>
+<li><strong>Lifetimes sans mystère</strong></li>
+<li><strong>Concevoir avec le borrow checker</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-01--propriété-move-et-drop">Propriété, move et drop</h3>
+<p><strong>Définitions.</strong> Une <strong>valeur</strong> est une donnée vivante ; son <strong>propriétaire</strong> est la variable ou le champ responsable de sa destruction. Un <strong>move</strong> transfère cette propriété : l'ancienne variable devient inutilisable, même si aucun octet n'a été copié. <code>Copy</code> autorise une copie implicite bit à bit pour les types simples (entiers, booléens, références partagées, tuples de tels types) ; <code>Clone</code> exige une copie explicite, éventuellement coûteuse. <strong>RAII</strong> (Resource Acquisition Is Initialization) désigne la libération automatique par le destructeur <code>Drop</code> à la fin de la portée : fichiers, sockets, verrous et buffers sont libérés de façon déterministe.</p>
+<p><strong>Analogie.</strong> Un livre de bibliothèque a un propriétaire unique qui doit le rendre. Le prêter à plusieurs lecteurs correspond à <code>&amp;T</code> ; le confier à un seul annotateur correspond à <code>&amp;mut T</code> ; une <strong>lifetime</strong> est la date de retour inscrite sur le bon de prêt. Un livre déplacé change de porteur : l'ancien n'a plus le droit de le référencer.</p>
+<p><strong>Chiffres et layout.</strong> Un <code>String</code> occupe 24 octets sur une pile 64 bits (pointeur, longueur, capacité) et son buffer vit sur le tas ; <code>Option&lt;String&gt;</code> occupe aussi 24 octets grâce à la <strong>niche</strong> du pointeur non nul, tandis que <code>Option&lt;u32&gt;</code> en occupe 8 (valeur plus discriminant). Un <code>Vec&lt;T&gt;</code> est également un triplet de 3 mots machine. Ces détails comptent quand on stocke des millions de valeurs.</p>
+<p><strong>Drop et move partiel.</strong> Un type qui implémente <code>Drop</code> ne peut pas être démonté champ par champ sans précaution : le compilateur interdit de déplacer un champ hors d'un tout qui a un destructeur, sauf via <code>mem::take</code> ou <code>ManuallyDrop</code>. Un move partiel laisse le reste utilisable si le type n'a pas de <code>Drop</code>, mais rend le tout inutilisable.</p>
+<p><strong>Pièges.</strong> <code>clone()</code> sur un grand buffer coûte une allocation et une copie ; <code>Copy</code> ne doit pas masquer une ressource (ne rendez jamais <code>Copy</code> un type qui possède un handle). Retenez que <code>let y = x;</code> déplace un <code>String</code> mais copie un <code>i32</code>, et que passer une valeur à une fonction est aussi un move.</p>
+<h3 id="module-01--emprunts-règles-daliasing-et-slices">Emprunts, règles d'aliasing et slices</h3>
+<p>Un <strong>emprunt partagé</strong> <code>&amp;T</code> permet la lecture sans transfert de propriété ; plusieurs <code>&amp;T</code> peuvent coexister. Un <strong>emprunt mutable</strong> <code>&amp;mut T</code> est exclusif : pendant sa durée, personne d'autre ne peut lire ni écrire la valeur, pas même son propriétaire. Ces deux règles d'<strong>aliasing</strong> (soit plusieurs lecteurs, soit un seul écrivain) sont vérifiées à la compilation par le <strong>borrow checker</strong>. Depuis les <strong>NLL</strong> (non-lexical lifetimes), un emprunt se termine à sa dernière utilisation réelle, pas à la fin du bloc.</p>
+<p><strong>Définitions.</strong> Une <strong>slice</strong> <code>&amp;[T]</code> ou <code>&amp;str</code> est un <strong>pointeur épais</strong> : adresse plus longueur. Elle emprunte une séquence sans la posséder, ce qui permet de passer des vues sur un buffer sans allouer. La <strong>variance</strong> décrit la manière dont les lifetimes se propagent : <code>&amp;'a T</code> est covariant en <code>'a</code> (une référence à vie longue se raccourcit), tandis que <code>&amp;'a mut T</code> est invariant en <code>T</code>, ce qui empêche de glisser un type à vie courte dans un emplacement mutable.</p>
+<p><strong>Exemple chiffré.</strong> Un parseur reçoit un fichier de 10 Mo. S'il découpe chaque ligne en <code>String</code>, il recopie potentiellement 10 Mo ; s'il produit des <code>&amp;str</code> pointant dans le buffer d'entrée, il ne fait que stocker des couples (adresse, longueur), soit 16 octets par vue sur 64 bits, et zéro allocation. La contrepartie est que ces vues ne peuvent pas survivre au buffer : la lifetime l'exprime.</p>
+<p><strong>Règles pratiques.</strong> Pour lire, préférez <code>&amp;str</code> et <code>&amp;[T]</code> ; pour posséder, <code>String</code> et <code>Vec&lt;T&gt;</code> ; pour posséder seulement si nécessaire, <code>Cow&lt;'a, str&gt;</code>. Dans une struct, stocker une référence impose un paramètre de lifetime explicite ; stocker la donnée possédée simplifie souvent l'API. Un emprunt mutable ne peut pas coexister avec un autre accès, même en lecture, ce qui interdit de muter une collection pendant qu'on l'itère par référence.</p>
+<p><strong>Pièges.</strong> Le motif « je parcours <code>Vec</code> et j'y ajoute un élément » ne compile pas : l'itérateur emprunte le vecteur. Collectez les indices ou les données nécessaires, puis modifiez, ou utilisez <code>retain</code>, <code>drain</code> ou un index explicite. De même, renvoyer une référence vers une variable locale est refusé : elle mourrait avant l'appelant.</p>
+<h3 id="module-01--lifetimes-sans-mystère">Lifetimes sans mystère</h3>
+<p>Une <strong>lifetime</strong> (<code>'a</code>) est une contrainte de relation entre références, pas une durée mesurée à l'exécution. Elle dit par exemple « la référence retournée vit au plus aussi longtemps que l'entrée ». Le plus souvent, l'<strong>élision</strong> les rend implicites : une fonction à un seul paramètre référence retourne une référence de même lifetime. Dans une struct emprunteuse, il faut nommer le paramètre : <code>struct Vue&lt;'a&gt; { texte: &amp;'a str }</code>.</p>
+<p><strong>Pourquoi <code>'static</code>.</strong> <code>'static</code> désigne une donnée valable pour toute l'exécution : littéraux, variables globales immuables, allocations fuitées volontairement (<code>Box::leak</code>). Une <code>&amp;'static str</code> peut se raccourcir en <code>&amp;'a str</code> par covariance, l'inverse est faux. Attention : <code>T: 'static</code> ne signifie pas que <code>T</code> vit éternellement, mais qu'il ne contient aucune référence de durée plus courte que le programme ; un <code>String</code> possédé est <code>'static</code>.</p>
+<p><strong>Analogie.</strong> La lifetime est le <strong>bon de prêt</strong> qui relie la fiche (la référence) au livre (la donnée). Le compilateur ne chronomètre pas la lecture ; il vérifie que le livre reste sur l'étagère tant qu'une fiche circule. Deux fiches sur le même livre sont permises pour lire, mais une fiche « annotation » exclut toutes les autres.</p>
+<p><strong>Cas concrets.</strong> <code>fn premier&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str</code> renvoie une vue liée à l'entrée. Si une fonction prend <code>(&amp;'a str, &amp;'a str) -&gt; &amp;'a str</code>, elle doit choisir une donnée qui vit au moins aussi longtemps que les deux : souvent on écrit <code>fn choisir&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str</code> et le compilateur impose que <code>'a</code> soit l'intersection de vivacité. Les lifetimes dans les types génériques (<code>Iter&lt;'a, T&gt;</code>) documentent les emprunts internes ; les macros et les dérives (<code>#[derive(Clone)]</code>) gèrent la plupart des cas.</p>
+<p><strong>Pièges.</strong> Ajouter des lifetimes partout ne résout rien si la responsabilité est mauvaise. Une struct qui emprunte un buffer d'entrée complique les tests et le stockage ; si la donnée doit survivre, possédez-la ou utilisez <code>Arc&lt;str&gt;</code>. Ne cherchez pas à « allonger » une référence locale : c'est impossible par construction.</p>
+<h3 id="module-01--concevoir-avec-le-borrow-checker">Concevoir avec le borrow checker</h3>
+<p>Le borrow checker n'est pas un obstacle arbitraire : chaque diagnostic pointe un endroit où deux responsabilités se chevauchent. Lisez la <strong>note</strong> et la suggestion : « value borrowed here after move », « cannot borrow as mutable because it is also borrowed as immutable », « returns a value referencing data owned by the current function ». Ces trois messages couvrent une grande partie des débuts.</p>
+<p><strong>Stratégies de refactor.</strong> Pour un conflit d'emprunt, demandez-vous qui devrait posséder : passer un <code>&amp;mut</code> au lieu d'un <code>&amp;</code>, déplacer la mutation dans une méthode, scinder un gros <code>struct</code> en deux (souvent la solution : deux champs distincts peuvent être empruntés mutuellement), ou retourner une valeur au lieu d'écrire dans un paramètre. Pour un graphe, préférez des <strong>indices</strong> (<code>Vec&lt;Noeud&gt;</code> + <code>Vec&lt;usize&gt;</code>) ou une <strong>arena</strong> plutôt qu'une forêt de <code>Rc&lt;RefCell&lt;...&gt;&gt;</code>. Pour des données partagées en lecture, <code>Arc&lt;T&gt;</code> suffit tant qu'il n'y a pas de mutation ; <code>RefCell</code> et <code>Mutex</code> ne sont à introduire qu'après avoir vérifié que le partage est réel.</p>
+<p><strong>Définitions.</strong> <code>Rc&lt;T&gt;</code> partage la propriété sur un seul thread ; <code>Arc&lt;T&gt;</code> est sa version atomique pour plusieurs threads. <code>RefCell&lt;T&gt;</code> déplace les vérifications d'emprunt à l'exécution et peut paniquer en cas de conflit ; <code>Cell&lt;T&gt;</code> copie des valeurs simples sans référence. <code>Cow&lt;'a, T&gt;</code> emprunte ou possède selon la modification.</p>
+<p><strong>TP et mesure.</strong> Un parseur de tokens <strong>zéro-copie</strong> stocke typiquement <code>enum Token&lt;'a&gt; { Mot(&amp;'a str), Nombre(u64), Ponct(char) }</code> et parcourt le buffer avec un index. On évite ainsi une allocation par token ; sur 1 million de tokens, cela économise potentiellement des dizaines de mégaoctets et des millions d'appels à l'allocateur. Le prix est une lifetime liée au buffer, ce qui est acceptable tant que le parseur et la consommation restent dans la même portée.</p>
+<p><strong>Pièges.</strong> <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> pour tout est un anti-pattern : il déplace les erreurs à l'exécution, crée des cycles de références (<code>Rc</code> fuit si le graphe est cyclique, d'où <code>Weak</code>), et masque une architecture floue. De même, <code>clone()</code> pour « satisfaire le compilateur » masque souvent un partage ou une propriété mal définis ; mesurez avant de céder.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Expliquer move, copy, drop, emprunts partagés/mutables et les règles d'aliasing sans réciter par cœur.</li>
+<li>Choisir entre posséder (<code>T</code>), emprunter (<code>&amp;T</code>, <code>&amp;mut T</code>), cloner, partager (<code>Rc&lt;T&gt;</code>, <code>Arc&lt;T&gt;</code>) ou utiliser des indices.</li>
+<li>Écrire des lifetimes explicites quand elles clarifient une API, et comprendre l'élision et les structs emprunteuses.</li>
+<li>Concevoir des API qui évitent les conflits du borrow checker au lieu de les contourner par <code>clone()</code>/<code>RefCell</code>.</li>
+<li>Réaliser le TP 1 : un parseur de tokens zéro-copie qui emprunte le buffer d'entrée.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>1.4 TP 1 : Parseur de tokens zéro-copie</strong> — écrire un lexer simple qui produit des tokens empruntant le buffer d'entrée, sans allouer de <code>String</code> par token, et l'utiliser pour parser une ligne de commande ou une requête.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi Rust interdit-il d'utiliser <code>s1</code> après <code>let s2 = s1</code> pour un <code>String</code>, et pourquoi un entier est-il autorisé ?</li>
+<li>Que signifie « plusieurs lecteurs ou un seul écrivain » et comment le compilateur l'applique-t-il ?</li>
+<li>Quand une lifetime explicite est-elle nécessaire ? Que signifie <code>'static</code> pour une référence et pour un type <code>T: 'static</code> ?</li>
+<li>Pourquoi <code>RefCell</code>/<code>Rc&lt;RefCell&lt;T&gt;&gt;</code> peut-il poser problème, et quelles alternatives privilégier ?</li>
+<li>Pourquoi une struct emprunteuse ne peut-elle pas être stockée arbitrairement dans une collection possédée ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce que <code>String</code> possède un buffer alloué : le move transfère la propriété pour éviter une double libération :</p>
+<ul>
+<li>Un entier est <code>Copy</code>, la copie est bon marché et ne possède pas de ressource, donc l'original reste valide.</li>
+</ul>
+</li>
+<li>
+<p>Un <code>&amp;T</code> peut être dupliqué tant que la donnée n'est pas modifiée :</p>
+<ul>
+<li>Un <code>&amp;mut T</code> est exclusif, aucun autre emprunt ni usage du propriétaire n'est permis pendant sa durée de vie.</li>
+<li>Le compilateur (borrow checker) l'applique statiquement.</li>
+</ul>
+</li>
+<li>
+<p>Quand plusieurs entrées pourraient être à l'origine de la sortie ou que la relation n'est pas unique :</p>
+<ul>
+<li><code>'static</code> pour une référence : valable toute la durée du programme</li>
+<li>Pour un type <code>T: 'static</code> : le type ne contient pas de références empruntées de durée plus courte (il peut contenir des données possédées ou des références <code>'static</code>).</li>
+</ul>
+</li>
+<li>
+<p>Parce que les vérifications d'emprunt se font à l'exécution (panique possible), que les cycles de <code>Rc</code> fuient, et que cela complique la concurrence et le raisonnement.</p>
+<ul>
+<li>Préférer des indices/arena, des phases de construction/emprunt, des canaux, des types possédés ou <code>Arc</code> sans <code>RefCell</code> si mutable partagé nécessaire.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la struct emprunte un buffer dont la durée de vie doit dépasser celle de la collection :</p>
+<ul>
+<li>Si la collection possède des valeurs qui empruntent un buffer local, le compilateur ne peut pas garantir la validité après la fin de vie du buffer.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>Propriété unique, emprunts aliasés suivis par le compilateur</strong> : move, <code>Copy</code>, drop sont vos outils de base.
+- <strong>Choisir la propriété est une décision de conception</strong> : <code>&amp;str</code> pour lire, <code>String</code> pour posséder, <code>Cow</code> pour les deux, indices/arena pour les graphes.
+- <strong>Lifetimes = relations de durée de vie</strong> ; l'élision suffit souvent, explicitez quand la relation est ambiguë ou dans les structs emprunteuses.
+- <strong><code>RefCell</code>/<code>clone()</code> ne sont pas des solutions par défaut</strong> : préférez la restructuration.</p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Expliquer move, copy, drop, emprunts partagés/mutables et les règles d'aliasing sans réciter par cœur.</li>
@@ -219,8 +317,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : programmation systèmes · <strong>TP associé</strong> : TP 1.</p>
-<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-01--detail--10-comprendre-les-concepts">1.0 Comprendre les concepts</h3>
+<h4 id="module-01--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : avoir écrit un petit programme Rust (<code>let</code>, fonctions, <code>String</code>, <code>Vec</code>) et savoir ce qu'est une pile, un tas et une référence. Aucune connaissance préalable des lifetimes ni du borrow checker n'est nécessaire ; le module part du diagnostic du compilateur.</p>
 <p>Avant de lire les règles, fixez ces mots :</p>
 <ul>
@@ -247,7 +345,7 @@ emprunt &amp;'a str         [--------------]  'a ≤ vie du buffer
 <p>L'<strong>ownership</strong> répond à une question simple : qui est responsable de libérer une ressource, et quand ? En Rust, chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est détruite automatiquement (RAII). Une affectation ou un passage par valeur <strong>déplace</strong> cette responsabilité : l'ancienne variable devient inutilisable, ce qui interdit la double libération et l'usage après libération. Les types <code>Copy</code> (entiers, booléens, références partagées) sont copiés bit à bit parce qu'ils ne possèdent aucune ressource ; pour les autres, <code>clone()</code> rend la copie explicite et visible dans le code.</p>
 <p>Un <strong>emprunt</strong> (<code>&amp;T</code> ou <code>&amp;mut T</code>) permet d'utiliser une valeur sans en prendre la propriété. La règle fondamentale est « soit plusieurs lecteurs, ou un seul écrivain, jamais les deux en même temps » : elle garantit l'absence de data races et autorise le compilateur à optimiser. Une <strong>lifetime</strong> n'est pas une durée à l'exécution : c'est une relation vérifiée à la compilation entre une référence et la donnée qu'elle emprunte. Le borrow checker refuse un code qui garderait une référence pendant qu'un autre accès la déplacerait ou la modifierait.</p>
 <p>Le réflexe utile est de voir les erreurs du borrow checker comme des questions de <strong>conception</strong> : qui doit posséder cette donnée ? Combien de temps ? L'appelant a-t-il besoin de la valeur après l'appel ? Faut-il emprunter, cloner, partager avec <code>Rc</code>/<code>Arc</code> ou utiliser un indice ? Le module construit ce modèle mental avant d'aborder les lifetimes explicites et les structs emprunteuses.</p>
-<h2 id="11-propriete-move-et-drop">1.1 Propriété, move et drop</h2>
+<h3 id="module-01--detail--11-propriété-move-et-drop">1.1 Propriété, move et drop</h3>
 <p>En Rust, chaque valeur a un <strong>propriétaire</strong> unique. Quand le propriétaire sort de portée, la valeur est libérée (drop). Une affectation ou un passage par valeur <strong>déplace</strong> (move) la propriété, sauf pour les types <code>Copy</code> (entiers, bool, char, références partagées, tuples/tableaux de types <code>Copy</code>). Après un move, l'ancienne variable ne peut plus être utilisée : le compilateur le vérifie, ce qui empêche les doubles libérations, les pointeurs pendants et les utilisations après libération.</p>
 <pre><code class="language-rust">let s1 = String::from(&quot;hello&quot;);
 let s2 = s1;          // move : s1 n'est plus utilisable
@@ -279,7 +377,7 @@ let s2 = s1;          // move : s1 n'est plus utilisable
 <p><strong>Drop</strong> s'exécute à la fin de la portée, dans l'ordre inverse de déclaration, y compris en cas de retour, de <code>?</code> ou de panique (déroulement). Pour une ressource (fichier, socket, verrou), un type qui implémente <code>Drop</code> libère automatiquement ; c'est la base de RAII. <code>std::mem::drop(v)</code> libère explicitement ; <code>ManuallyDrop</code> et <code>mem::forget</code> permettent de désactiver le drop (à réserver à <code>unsafe</code>/FFI).</p>
 <p><strong>Ce qui se passe réellement au drop.</strong> Quand une valeur sort de portée, le compilateur insère un « drop glue » : il appelle d'abord <code>Drop::drop(&amp;mut self)</code> si le type l'implémente, puis détruit les champs dans leur ordre de déclaration. À l'intérieur de <code>Drop::drop</code>, les champs sont encore valides, c'est le dernier moment où l'on peut lire l'état pour journaliser, fermer un descripteur ou libérer un sous-objet. Sur un retour anticipé (<code>return</code>, <code>?</code>) ou une panique déroulée, le compilateur place des « drop flags » sur la pile pour ne détruire que les variables déjà initialisées ; c'est ce mécanisme qui rend les blocs conditionnels sûrs sans fuite ni double drop. Avec <code>panic = "abort"</code>, le déroulement n'a pas lieu et les destructeurs ne s'exécutent pas : un service qui repose sur <code>Drop</code> pour libérer des ressources partagées doit en tenir compte. <code>mem::drop</code> n'est pas magique : c'est une fonction qui prend son argument par valeur et le laisse sortir de portée à la fin de son propre corps. <code>mem::forget</code> et <code>ManuallyDrop</code> désactivent la libération et peuvent donc fuir des ressources ou casser des invariants ; ils ne sont justifiés que pour transférer une propriété à une API externe (FFI, <code>into_raw</code>).</p>
 <p><strong>Cloner</strong> est explicite (<code>clone()</code>), ce qui rend le coût visible. <code>Copy</code> ne s'applique qu'aux types bon marché ; implémenter <code>Copy</code> sur un type qui possède une ressource (par exemple <code>String</code> ou un handle) serait incorrect.</p>
-<h3 id="111-layout-niches-et-ordre-des-grandeurs">1.1.1 Layout, niches et ordre des grandeurs</h3>
+<h4 id="module-01--detail--111-layout-niches-et-ordre-des-grandeurs">1.1.1 Layout, niches et ordre des grandeurs</h4>
 <p>Les règles d'ownership deviennent plus concrètes quand on connaît la taille des valeurs. Sur une cible 64 bits, un <code>String</code> et un <code>Vec&lt;u8&gt;</code> occupent 24 octets sur la pile (pointeur, capacité, longueur), un <code>Box&lt;u8&gt;</code> 8 octets, une référence <code>&amp;u8</code> ou <code>&amp;mut u8</code> 8 octets, mais une <code>&amp;str</code> ou une <code>&amp;[u8]</code> 16 octets car ce sont des pointeurs épais (adresse + longueur). Un tableau <code>[u8; 32]</code> occupe les 32 octets directement dans la structure qui le contient : le déplacer copie les 32 octets, alors que déplacer un <code>Box&lt;[u8; 32]&gt;</code> ne copie que 8 octets et laisse le tableau sur le tas. C'est le premier arbitrage de layout : embarquer une petite valeur pour supprimer une allocation et une indirection, ou la boxer pour garder les structures petites et les déplacements bon marché.</p>
 <p>Le compilateur exploite aussi les <strong>niches</strong>, c'est-à-dire les valeurs invalides d'un type (un pointeur non nul, un <code>NonZeroU32</code>, un discriminant d'énumération) pour encoder un cas supplémentaire sans ajouter de mot. Ainsi <code>size_of::&lt;Option&lt;Box&lt;u8&gt;&gt;&gt;()</code> vaut 8 octets : <code>None</code> est représenté par le pointeur nul, sans discriminant séparé. En revanche <code>Option&lt;u32&gt;</code> occupe 8 octets car toutes les valeurs de <code>u32</code> sont valides et il faut un octet ou un mot de discriminant (aligné). <code>Option&lt;NonZeroU32&gt;</code> retombe à 4 octets. Le même mécanisme explique qu'un <code>enum</code> à variantes de tailles très différentes prenne la taille de la plus grande variante plus le discriminant : si une variante contient un <code>[u8; 1024]</code> et les autres un entier, toutes les valeurs de l'enum font plus de 1 Kio, même quand la variante courante est petite. Boxer la variante volumineuse (<code>Box&lt;[u8; 1024]&gt;</code>) ramène l'enum à la taille d'un pointeur, au prix d'une allocation uniquement quand cette variante est construite.</p>
 <pre><code class="language-rust">use std::mem::{align_of, size_of};
@@ -304,7 +402,7 @@ fn main() {
 }
 </code></pre>
 <p>Sur une cible 64 bits, ce programme affiche <code>LayoutC=24</code> et <code>LayoutRust=16</code> : <code>#[repr(C)]</code> impose l'ordre de déclaration et laisse 7 octets de bourrage entre <code>a</code> et <code>b</code> puis 7 après <code>c</code>, tandis que <code>#[repr(Rust)]</code> réordonne les champs en <code>(b, a, c)</code> et ne gaspille que 6 octets de fin. La taille n'est pas un détail d'implémentation quand on stocke des millions d'éléments dans un <code>Vec</code> : passer d'une structure de 24 à 16 octets économise un tiers de la bande passante mémoire et améliore le taux de remplissage du cache. Pour l'ABI et la FFI, en revanche, <code>#[repr(C)]</code> est obligatoire car le réordonnancement de <code>repr(Rust)</code> n'est pas stable d'une version du compilateur à l'autre.</p>
-<h3 id="112-deplacements-partiels-et-types-drop">1.1.2 Déplacements partiels et types <code>Drop</code></h3>
+<h4 id="module-01--detail--112-déplacements-partiels-et-types-drop">1.1.2 Déplacements partiels et types <code>Drop</code></h4>
 <p>Le déplacement ne porte pas toujours sur la valeur entière. Si une structure ne possède pas de <code>Drop</code>, on peut déplacer un champ isolé et continuer à utiliser les autres :</p>
 <pre><code class="language-rust">struct Paire { nom: String, id: u32 }
 
@@ -321,7 +419,7 @@ fn main() {
 <blockquote class="pro">
 <p><strong>En production / DevOps</strong> : dans un service réseau, la signature de vos fonctions de parsing dicte le coût par requête. Un handler qui prend <code>&amp;str</code> ou <code>&amp;[u8]</code> évite des allocations par champ ; un type de configuration qui stocke ses valeurs possède des <code>String</code>. Les gardes <code>Drop</code> libèrent sockets et fichiers même en cas d'erreur, mais <code>mem::forget</code> ou <code>ManuallyDrop</code> peuvent fuir des descripteurs : réservez-les à une frontière FFI explicite et testée.</p>
 </blockquote>
-<h2 id="12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d'aliasing</h2>
+<h3 id="module-01--detail--12-emprunts-et-règles-daliasing">1.2 Emprunts et règles d'aliasing</h3>
 <p>Un <strong>emprunt partagé</strong> <code>&amp;T</code> permet la lecture sans prendre la propriété ; plusieurs <code>&amp;T</code> coexistent. Un <strong>emprunt mutable</strong> <code>&amp;mut T</code> est exclusif : pendant sa durée de vie, aucun autre emprunt (partagé ou mutable) à la même donnée n'est autorisé, et le propriétaire ne peut pas être utilisé. Le compilateur applique ces règles à la compilation, ce qui élimine les data races en code sûr.</p>
 <p><strong>Ce qui se passe réellement dans le borrow checker.</strong> Une référence <code>&amp;T</code> est représentée par un pointeur non nul, aligné, garanti valide pour toute la région <code>'a</code> ; <code>&amp;mut T</code> ajoute la garantie d'unicité : aucune autre référence vivante ni aucun accès via le propriétaire ne peut coexister avec elle. Le compilateur ne raisonne pas en temps d'exécution mais en <strong>régions</strong> (ensembles de points du programme) : chaque emprunt crée un « loan » qui couvre toutes les utilisations de la référence qui en dépend, et le vérificateur refuse qu'un accès mutable ou un move du propriétaire tombe dans cette région. Depuis l'édition 2018, l'analyse NLL (non-lexical lifetimes) arrête la région à la <strong>dernière utilisation réelle</strong> de la référence, et non à la fin du bloc lexical. Cela explique pourquoi ce code compile :</p>
 <pre><code class="language-rust">let mut v = vec![1, 2, 3];
@@ -349,7 +447,7 @@ println!(&quot;{first}&quot;);   // `first` est encore vivant ici
 <p>Les corrections reflètent le problème réel : copier la valeur (<code>let first = v[0];</code> pour un <code>i32</code>), terminer la lecture avant la mutation, ou utiliser un indice plutôt qu'une référence si l'on doit modifier la collection ensuite. La même règle explique le refus classique de muter une collection pendant qu'on l'itère (<code>for x in &amp;v { v.push(*x); }</code> échoue avec E0502) : l'itérateur détient un emprunt partagé pendant toute la boucle. Pour muter des éléments sans conflit, on utilise <code>iter_mut</code>, et pour obtenir deux sous-tranches mutables disjointes, <code>split_at_mut</code>. L'exclusivité de <code>&amp;mut</code> autorise aussi <code>rustc</code> et LLVM à marquer la référence <code>noalias</code> : le compilateur peut optimiser des lectures et des écritures en supposant qu'aucune autre référence ne touche la donnée, ce qui serait invalide avec des pointeurs C aliasés.</p>
 <p>Un point souvent mal compris est qu'un <code>&amp;mut T</code> n'est pas « un pointeur mutable » au sens C : c'est une <strong>capacité temporaire exclusive</strong> sur une donnée. On peut le déplacer, le réemprunter (<code>&amp;mut *r</code> ou passage direct à une fonction, qui crée un nouveau loan de durée plus courte), le convertir en <code>&amp;T</code>, mais on ne peut pas le dupliquer. Le réemprunt explique qu'une méthode prenant <code>&amp;mut self</code> puisse appeler une autre méthode <code>&amp;mut self</code> : le compilateur crée un emprunt imbriqué dont la portée est l'appel.</p>
 <p><strong>Deux-phase borrows.</strong> Un cas qui surprend en arrivant d'autres langages est <code>v.push(v.len())</code> : l'expression semble emprunter <code>v</code> en mutable (<code>push</code>) et en partagé (<code>v.len()</code>) au même instant. Le compilateur accepte parce qu'il traite l'emprunt mutable comme <em>réservé</em> pendant l'évaluation des arguments, puis comme <em>activé</em> seulement au moment de l'appel. Pendant la phase de réservation, des lectures partagées restent autorisées ; elles doivent avoir cessé avant l'activation. Ce mécanisme est ce qui permet d'écrire des méthodes naturelles comme <code>trie.insert(trie.len())</code> ou <code>map.insert(k, map.len())</code> sans passer par une variable temporaire, tout en conservant la garantie d'exclusivité au moment où la mutation commence réellement.</p>
-<h3 id="121-variance-pourquoi-static-str-se-raccourcit-mais-pas-mut-t">1.2.1 Variance : pourquoi <code>&amp;'static str</code> se raccourcit mais pas <code>&amp;mut T</code></h3>
+<h4 id="module-01--detail--121-variance--pourquoi-static-str-se-raccourcit-mais-pas-mut-t">1.2.1 Variance : pourquoi <code>&amp;'static str</code> se raccourcit mais pas <code>&amp;mut T</code></h4>
 <p>Les lifetimes sont des paramètres génériques et Rust applique dessus des règles de sous-typage appelées <strong>variance</strong>. <code>&amp;'a T</code> est <em>covariant</em> en <code>'a</code> et en <code>T</code> : une <code>&amp;'static str</code> peut être passée là où une <code>&amp;'a str</code> est attendue, et une <code>&amp;'a &amp;'static str</code> peut devenir <code>&amp;'a &amp;'a str</code>. C'est ce qui rend naturel le passage d'un littéral statique à une fonction qui n'en garde qu'une vue temporaire. <code>&amp;'a mut T</code> est covariant en <code>'a</code> mais <strong>invariant</strong> en <code>T</code> : on peut raccourcir la durée de l'emprunt, mais pas remplacer le type pointé par un sous-type. La raison est qu'on peut lire <em>et écrire</em> à travers <code>&amp;mut T</code> : une API qui écrirait un <code>&amp;'static str</code> dans un emplacement vu comme <code>&amp;'a str</code> laisserait une référence statique dans un conteneur de durée plus courte, ce qui est sans danger dans ce sens, mais la conversion inverse écrirait une référence courte dans un emplacement censé être statique. L'invariance bloque les deux sens par prudence.</p>
 <p>Cette règle apparaît dans les diagnostic quand on essaie de stocker une référence de durée courte dans une structure qui en attend une plus longue, ou quand un conteneur comme <code>Vec&lt;&amp;'a str&gt;</code> est passé à une fonction attendant <code>Vec&lt;&amp;'static str&gt;</code> : <code>Vec&lt;T&gt;</code> est covariant en <code>T</code> (via son pointeur possédé), donc <code>Vec&lt;&amp;'static str&gt;</code> se raccourcit en <code>Vec&lt;&amp;'a str&gt;</code>, mais pas l'inverse. Les types à mutabilité intérieure comme <code>Cell&lt;&amp;'a str&gt;</code> ou <code>RefCell&lt;&amp;'a str&gt;</code> sont invariants en <code>'a</code> car ils permettent d'écrire une référence à l'intérieur d'un emprunt partagé. Retenez le principe pratique : plus un type permet d'écrire dans un emplacement, moins ses paramètres sont flexibles. C'est aussi pour cela que les signatures avec <code>&amp;mut</code> exigent souvent des lifetimes plus explicites que celles avec <code>&amp;</code>.</p>
 <p>Conséquences pratiques :</p>
@@ -377,7 +475,7 @@ println!(&quot;{first}&quot;);   // `first` est encore vivant ici
 <p>Le buffer <code>s</code> est libéré à la fin de <code>bad</code> ; toute référence retournée pointerait sur de la mémoire libérée. Une lifetime explicite ne peut pas « sauver » ce code : elle ne fait que décrire une durée de vie qui n'existe pas. Les solutions sont de retourner la valeur possédée (<code>String</code>), de faire emprunter un buffer fourni par l'appelant (<code>fn parse&lt;'a&gt;(input: &amp;'a str) -&gt; Token&lt;'a&gt;</code>), ou de retourner un indice/slice calculé sur une entrée qui vit plus longtemps. C'est exactement le contrat d'un lexer zéro-copie : la lifetime des tokens est liée à celle du buffer d'entrée, et le compilateur refuse de laisser les tokens survivre au buffer. Pour <code>T: 'static</code>, retenez qu'il s'agit d'une borne sur les <strong>références contenues</strong> dans <code>T</code> : un <code>String</code> ou un <code>Vec&lt;u8&gt;</code> est <code>'static</code> même s'il est alloué dynamiquement, car il ne contient aucune référence empruntée ; en revanche <code>&amp;'a str</code> n'est <code>'static</code> que si <code>'a</code> l'est.</p>
 <p><strong>Structs emprunteuses et collections.</strong> Une struct <code>Token&lt;'a&gt; { text: &amp;'a str }</code> ne peut pas être stockée dans une structure qui survit au buffer emprunté, et un <code>Vec&lt;Token&lt;'a&gt;&gt;</code> hérite de la même contrainte. C'est le compilateur qui propage la lifetime à travers champs, génériques et collections : un <code>Vec&lt;&amp;'a str&gt;</code> est lié à <code>'a</code> parce que son paramètre de type contient <code>'a</code>. Si l'on veut détacher les tokens du buffer, il faut soit copier les données (<code>String</code>), soit partager la propriété du buffer avec un type à comptage de références (<code>Bytes</code>, <code>Arc&lt;str&gt;</code>, <code>Rc&lt;str&gt;</code>) : la slice empruntée devient alors une vue sur un buffer dont la durée de vie est gérée par le compteur, ce qui supprime la contrainte de lifetime au prix d'un comptage atomique ou non et d'une allocation partagée.</p>
 <p><strong>Éviter les pièges</strong> : <code>RefCell</code>/<code>Cell</code> déplacent les vérifications à l'exécution (panique si emprunt mutable concurrent dans le même thread) ; <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> est souvent un signe d'architecture à revoir (cycles, runtime borrow panics). Pour les graphes, préférez des indices dans un <code>Vec</code> ou un arena. Pour partager entre threads, <code>Arc&lt;Mutex&lt;T&gt;&gt;</code> est correct mais peut créer de la contention ; les canaux et la propriété unique sont souvent mieux.</p>
-<h2 id="13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</h2>
+<h3 id="module-01--detail--13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</h3>
 <p>Les conflits du borrow checker viennent souvent de vouloir stocker des références à l'intérieur d'une structure qu'on modifie ensuite. Solutions :</p>
 <ol>
 <li><strong>Stocker des indices</strong> (<code>usize</code>, <code>u32</code>) au lieu de références dans une collection centrale ; éviter les problèmes de propriété et les cycles.</li>
@@ -406,10 +504,10 @@ impl&lt;'a&gt; Cursor&lt;'a&gt; {
 <p><strong>Sortir une valeur sans aliasing.</strong> Pour remplacer le contenu d'un champ tout en le laissant valide, <code>std::mem::replace(&amp;mut slot, new_value)</code> échange les deux valeurs et retourne l'ancienne, tandis que <code>Option::take(&amp;mut self.field)</code> remplace un <code>Option&lt;T&gt;</code> par <code>None</code> et rend l'ancien <code>Some(v)</code>. Ces opérations déplacent proprement la propriété et évitent les <code>clone()</code> inutiles ou les indices intermédiaires. De la même manière, pour retirer un élément d'un <code>Vec</code> sans décaler toute la fin, <code>Vec::swap_remove</code> échange l'élément avec le dernier puis le dépile, ce qui modifie l'ordre mais reste en O(1) ; pour un parcours complet avec suppression, <code>retain</code> évite les conflits d'emprunt en encapsulant l'itération. Ces primitives sont la traduction directe des règles d'ownership dans la bibliothèque standard : elles ne contournent pas le borrow checker, elles expriment des opérations que le compilateur peut vérifier.</p>
 <p><strong>Indices plutôt que références.</strong> Dans un graphe, un arbre ou un parseur avec des nœuds qui se pointent entre eux, stocker des <code>&amp;Node</code> exige de prouver que tous les nœuds vivent plus longtemps que la structure, ce qui est rarement possible et mène aux cycles de <code>Rc&lt;RefCell&lt;_&gt;&gt;</code>. Stocker des <code>usize</code> ou des newtypes (<code>struct NodeId(u32);</code>, avec <code>#[derive(Copy, Clone, Eq, PartialEq, Hash)]</code>) dans un <code>Vec&lt;Node&gt;</code> centralise la propriété : les liens deviennent des indices, la suppression se fait par <code>swap_remove</code> ou par une arena générationnelle (<code>slotmap</code>, <code>generational-arena</code>) qui détecte les indices périmés. Le coût est une vérification de borne et un accès indirect à l'arène ; le gain est une structure <code>Send</code>, sans comptage de références ni panique d'emprunt runtime, qui reste facile à sérialiser et à tester. Pour les API publiques, un newtype d'indice empêche par ailleurs de mélanger un <code>NodeId</code> et un <code>EdgeId</code>, un bug de type classique qui compile avec des <code>usize</code> nus.</p>
 <p><strong>Ce que coûte <code>RefCell</code>.</strong> <code>RefCell&lt;T&gt;</code> déplace la vérification des règles d'aliasing à l'exécution : <code>borrow()</code> renvoie un <code>Ref&lt;T&gt;</code> et <code>borrow_mut()</code> un <code>RefMut&lt;T&gt;</code> ; si un <code>borrow_mut</code> est demandé alors qu'un emprunt est actif, le programme panique. Cela permet d'écrire des structures où la relation de propriété n'est pas connue statiquement (par exemple un cache partagé dans un même thread), mais le contrat n'est plus garanti par le compilateur : un panique peut survenir sur un chemin d'exécution rare, et le type reste <code>!Sync</code>, donc inutilisable entre threads. <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> ajoute les cycles de comptage (deux nœuds qui se référencent ne sont jamais libérés), les fuites mémoire et une perte de clarté sur qui possède quoi. Avant d'y recourir, se demander si les données peuvent être possédées par un parent unique avec des indices, si l'écriture peut être différée en collectant des commandes puis en les appliquant, ou si un canal vers un propriétaire unique (acteur) ne simplifie pas le modèle. <code>Mutex</code>/<code>RwLock</code> jouent le même rôle de vérification runtime mais avec synchronisation pour le multi-thread, et avec le même coût de panique/backpressure potentielle.</p>
-<h3 id="131-lire-un-diagnostic-du-borrow-checker">1.3.1 Lire un diagnostic du borrow checker</h3>
+<h4 id="module-01--detail--131-lire-un-diagnostic-du-borrow-checker">1.3.1 Lire un diagnostic du borrow checker</h4>
 <p>Un message E0502 (« cannot borrow as mutable because it is also borrowed as immutable ») se lit toujours de la même façon : d'abord la ligne marquée <code>mutable borrow occurs here</code>, puis celle marquée <code>immutable borrow later used here</code> (ou l'inverse). Ces deux annotations donnent les points exacts entre lesquels le compilateur considère que l'emprunt est vivant ; le remède consiste à raccourcir cet intervalle, pas à combattre le message. Trois cas reviennent en pratique. Si la référence partagée n'est utilisée qu'à une ligne, déplacer son utilisation avant la mutation ou copier la valeur (<code>let x = v[i];</code>) ferme la région. Si la mutation doit avoir lieu pendant la lecture, c'est que l'algorithme a besoin de deux phases séparées : collecter les modifications dans un petit <code>Vec</code>, puis les appliquer ; ou découper la collection avec <code>split_at_mut</code>. Si la référence est stockée dans une structure, le compilateur indique souvent <code>borrowed later used here</code> sur un <code>return</code> ou un <code>Drop</code> : le conflit est alors architectural et se résout par des indices, <code>Cow</code>, ou un partage de propriété explicite (<code>Arc</code>).</p>
 <p>Deux options aggravent presque toujours les choses. <code>clone()</code> supprime le symptôme en masquant le coût réel : dans une boucle qui traite 1 000 requêtes par seconde avec un buffer de 10 Kio, cloner une fois par requête copie 10 Mio/s ; si le buffer fait 1 Mio, on atteint 1 Gio/s de bande passante mémoire, ce qui peut dominer le temps CPU du service. <code>RefCell</code> déplace le refus de compilation vers une panique à l'exécution, ce qui transforme un bug détectable en incident de production sous charge. Un bon réflexe de diagnostic est donc de lire les deux extrémités de l'emprunt, d'estimer combien de temps la donnée doit réellement rester empruntée, puis de choisir la structure de données qui reflète cette durée (<code>&amp;str</code> pour la durée de l'appel, indice ou <code>Arc&lt;str&gt;</code> pour une durée plus longue). <code>cargo clippy</code> signale en outre les <code>clone()</code> de types <code>Copy</code> ou les emprunts redondants qui brouillent cette lecture.</p>
-<h2 id="14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</h2>
+<h3 id="module-01--detail--14-tp-1--parseur-de-tokens-zéro-copie">1.4 TP 1 : Parseur de tokens zéro-copie</h3>
 <p><strong>Objectif</strong> : écrire un lexer simple qui produit des tokens empruntant le buffer d'entrée, sans allouer de <code>String</code> par token, et l'utiliser pour parser une ligne de commande ou une requête.</p>
 <p><strong>Étape 1</strong>. Définissez un type possédé <code>Input { buffer: String }</code> (ou un <code>Vec&lt;u8&gt;</code>), puis un type de token :</p>
 <pre><code class="language-rust">#[derive(Debug, PartialEq)]
@@ -429,8 +527,8 @@ enum Token&lt;'a&gt; {
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : savez dire pourquoi <code>Token&lt;'a&gt;</code> ne peut pas survivre au buffer d'entrée, comment <code>&amp;mut self</code> autorise <code>Cursor::next</code> à modifier <code>pos</code> sans conflit, et pourquoi <code>clone()</code> ou <code>Rc&lt;RefCell&lt;_&gt;&gt;</code> ne sont pas les réponses par défaut à une erreur du borrow checker.</p>
 </blockquote>
-<h3 id="depannage">Dépannage</h3>
-<div class="table-wrap"><table>
+<h4 id="module-01--detail--dépannage">Dépannage</h4>
+<table>
 <thead>
 <tr>
 <th>Symptôme</th>
@@ -460,8 +558,8 @@ enum Token&lt;'a&gt; {
 <td>Revoir la propriété, utiliser des indices/arena, <code>Cow</code>, <code>Arc</code> si partage réel</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</h2>
+</table>
+<h3 id="module-01--detail--15-vérifiez-votre-compréhension">1.5 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi Rust interdit-il d'utiliser <code>s1</code> après <code>let s2 = s1</code> pour un <code>String</code>, et pourquoi un entier est-il autorisé ?</li>
 <li>Que signifie « plusieurs lecteurs ou un seul écrivain » et comment le compilateur l'applique-t-il ?</li>
@@ -510,8 +608,8 @@ enum Token&lt;'a&gt; {
 - <strong>Choisir la propriété est une décision de conception</strong> : <code>&amp;str</code> pour lire, <code>String</code> pour posséder, <code>Cow</code> pour les deux, indices/arena pour les graphes.
 - <strong>Lifetimes = relations de durée de vie</strong> ; l'élision suffit souvent, explicitez quand la relation est ambiguë ou dans les structs emprunteuses.
 - <strong><code>RefCell</code>/<code>clone()</code> ne sont pas des solutions par défaut</strong> : préférez la restructuration.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="les-bases-de-rust-premiers-pas.html"><small>Chapitre précédent</small>← Les bases de Rust : premiers pas</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Traits, généricité, abstraction zéro coût et erreurs →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="les-bases-de-rust-premiers-pas.html"><small>Chapitre précédent</small>← Les bases de Rust : premiers pas</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : Traits, généricité, abstraction zéro coût et erreurs →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

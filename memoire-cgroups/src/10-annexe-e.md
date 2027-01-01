@@ -1,5 +1,28 @@
 # Annexe E : Corrigés des TP et de l'examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- Le tableau anonyme privé (256 Mo) doit apparaître en `RssAnon`/`Anonymous` (RSS, PSS ≈ RSS si non partagé, USS ≈ RSS) et dans `smaps_rollup` ; avant le toucher, `VmRSS` reste bas (allocation virtuelle).
+- Le fichier mappé (`MAP_SHARED`) apparaît dans `RssFile`/`Shared_Clean` (ou `Shared_Dirty` si modifié) et dans le page cache ; il n'est pas dans USS. Le RSS le compte dans le processus, mais PSS le divise si d'autres le mappent.
+- Le segment `shm_open` apparaît en `RssShmem`/`Shmem` (et `ShmemPmdMapped`/`ShmemHugePages` éventuellement) ; il est compté dans le cgroup créateur. Deux processus qui le mappent : somme des RSS = 2 × segment, somme des PSS ≈ segment, USS de chaque processus ≈ 0 pour ce segment.
+- Les défauts de page : `VmRSS` ne bouge pas avant le toucher ; `minflt` augmente au toucher (allocation zéro + PTE) ; `majflt` apparaît si le fichier doit être lu. `perf stat -e page-faults,minor-faults,major-faults` le confirme.
+- `MADV_HUGEPAGE` : `AnonHugePages` augmente si THP est en `always`/`madvise` et si l'allocation réussit ; les défauts mineurs diminuent souvent (une page 2 Mo au lieu de 512 pages de 4 Ko), mais cela dépend de la compaction. **Pièges**
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Attribuer la mémoire d'un processus
+- E.2 TP 2 : `mmap`, page cache et reclaim
+- E.3 TP 3 : Fragmentation, THP, hugetlbfs
+- E.4 TP 4 : cgroups v2
+- E.5 TP 5 : Pression et OOM
+- E.6 TP 6 : Audit et dimensionnement
+- E.7 Corrigé de l'examen : Partie 1
+- E.8 Corrigé de l'examen : Partie 2
+- E.9 Corrigé de l'examen : Partie 3
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > Les valeurs dépendent du noyau, de la distribution et de la machine. Les corrigés donnent la démarche et les raisonnements attendus.
 
 ## E.1 TP 1 : Attribuer la mémoire d'un processus
@@ -336,3 +359,4 @@ Erreurs fréquentes à corriger :
     - `/dev/shm` et `emptyDir` mémoire de taille limitée et non partagés avec l'hôte
     - Conteneur non-root, capabilities minimales, `readOnlyRootFilesystem`, seccomp/AppArmor/SELinux, pas de `hostPID`/`hostIPC`/`hostPath` sensible
     - Vérifier `memfd_secret` si utilisé et les accès aux cgroups.
+<!-- DETAIL:FIN -->

@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 8 : Capture, traçage et analyse réseau | Linux &amp; réseau</title>
-<meta name="description" content="Module 8 : Capture, traçage et analyse réseau (Linux &amp; réseau) : Durée : 3 h 30 · Prérequis : modules 4, 5 et 6 · Atelier inclus.">
+<meta name="description" content="Module 8 : Capture, traçage et analyse réseau (Linux &amp; réseau) : Une capture de paquets est une preuve chronologique, pas une explication. Elle devient…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-08.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 8 : Capture, traçage et analyse réseau | Linux &amp; réseau">
-<meta property="og:description" content="Module 8 : Capture, traçage et analyse réseau (Linux &amp; réseau) : Durée : 3 h 30 · Prérequis : modules 4, 5 et 6 · Atelier inclus.">
+<meta property="og:description" content="Module 8 : Capture, traçage et analyse réseau (Linux &amp; réseau) : Une capture de paquets est une preuve chronologique, pas une explication. Elle devient…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-08.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 8 : Capture, traçage et analyse réseau | Linux &amp; réseau">
-<meta name="twitter:description" content="Module 8 : Capture, traçage et analyse réseau (Linux &amp; réseau) : Durée : 3 h 30 · Prérequis : modules 4, 5 et 6 · Atelier inclus.">
+<meta name="twitter:description" content="Module 8 : Capture, traçage et analyse réseau (Linux &amp; réseau) : Une capture de paquets est une preuve chronologique, pas une explication. Elle devient…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Capture, traçage et analyse réseau", "description": "Module 8 : Capture, traçage et analyse réseau (Linux & réseau) : Durée : 3 h 30 · Prérequis : modules 4, 5 et 6 · Atelier inclus.", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 8 : Capture, traçage et analyse réseau", "description": "Module 8 : Capture, traçage et analyse réseau (Linux & réseau) : Une capture de paquets est une preuve chronologique, pas une explication. Elle devient…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-08.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-08.html", "isPartOf": {"@type": "Course", "name": "Linux & réseau", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}, {"@type": "ListItem", "position": 3, "name": "Module 8 : Capture, traçage et analyse réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/modules/module-08.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,180 +46,281 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="#85-quiz">8.5 Quiz</a></li>
+<li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Capture, traçage et analyse réseau</span></p>
-<h1 id="module-8-capture-tracage-et-analyse-reseau">Module 8 : Capture, traçage et analyse réseau</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="#85-quiz">8.5 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 8 : Capture, traçage et analyse réseau</span></p>
+    <h1>Module 8 : Capture, traçage et analyse réseau</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-08--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--1-le-problème">1. Le problème</h2>
+<p>Une capture de paquets est une preuve chronologique, pas une explication. Elle devient utile quand on sait où observer, quel filtre poser, quelle taille conserver et quelles couches lire. Ce chapitre montre comment capturer proprement avec <code>tcpdump</code>, comment interpréter un flux TCP, ICMP, DNS ou TLS, et comment croiser la capture avec les sockets, les routes et les journaux pour réduire une panne à une preuve vérifiable.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : choisissez le bon point d'observation, filtrez avec BPF, bornez la durée et la taille. Lisez d'abord les couches et les flags : <code>RST</code> = refus, silence = <code>drop</code>, <code>win=0</code> = application lente, retransmissions = perte ou congestion. Croisez toujours la capture avec <code>ss</code>, les routes, conntrack et les journaux ; une capture seule n'est pas une preuve complète.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-08--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/08-capture-analyse.svg" alt="Carte du chapitre : Module 8 : Capture, traçage et analyse réseau" loading="lazy"><figcaption>Carte du chapitre : Module 8 : Capture, traçage et analyse réseau</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>8.1 Capturer proprement avec <code>tcpdump</code></strong></li>
+<li><strong>8.2 Lire une capture : TCP, ICMP, DNS et TLS</strong></li>
+<li><strong>8.3 Outils complémentaires : chemins, sockets, syscalls et noyau</strong></li>
+<li><strong>8.4 Réduire une panne réseau à une preuve</strong></li>
+<li><strong>8.5 Pièges, confidentialité et bonnes pratiques</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<h3 id="module-08--81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec <code>tcpdump</code></h3>
+<p><code>tcpdump</code> utilise <code>libpcap</code> et un filtre <strong>BPF</strong> (Berkeley Packet Filter) compilé dans le noyau : le filtre s'exécute avant la copie des paquets vers l'espace utilisateur, ce qui réduit fortement le volume. Les options essentielles sont <code>-i &lt;interface&gt;</code> pour choisir l'interface, <code>-nn</code> pour ne pas résoudre noms et ports, <code>-c &lt;n&gt;</code> pour s'arrêter après un nombre de paquets, <code>-s &lt;octets&gt;</code> pour tronquer la capture (96 octets suffisent souvent pour les en-têtes), <code>-w fichier.pcap</code> pour écrire en binaire et <code>-r</code> pour relire. <code>-B</code> dimensionne le tampon de capture, et <code>-Z &lt;utilisateur&gt;</code> abandonne les privilèges après l'ouverture.</p>
+<p>Les filtres BPF se composent avec <code>and</code>, <code>or</code>, <code>not</code> et des parenthèses : <code>host 10.10.0.10</code>, <code>net 10.10.0.0/24</code>, <code>port 443</code>, <code>portrange 8000-8100</code>, <code>tcp</code>, <code>udp</code>, <code>icmp</code>, <code>arp</code>. Un filtre trop large sur un serveur chargé remplit le disque et ajoute de la latence ; bornez toujours par <code>-c</code>, par une durée (<code>timeout 30</code>) ou par une rotation (<code>-C</code> et <code>-W</code>). Le filtre est écrit entre guillemets simples pour que le shell ne l'interprète pas. Au-delà d'un simple <code>tcp port</code>, des expressions comme <code>tcp[tcpflags] &amp; (tcp-syn|tcp-ack) == tcp-syn</code> ciblent les <code>SYN</code> purs, et <code>icmp[icmptype] == icmp-unreach</code> les messages d'erreur.</p>
+<p>Le <strong>point d'observation</strong> compte autant que le filtre. Une trame vue sur <code>eth0</code> côté hôte n'est pas forcément la même que celle vue dans le namespace d'un conteneur, sur un bridge ou à l'intérieur d'un tunnel. La <strong>promiscuité</strong> permet de recevoir les trames qui ne sont pas destinées à la carte sur un segment partagé, mais dans un réseau commuté le switch n'envoie que les diffusions et les trames destinées à votre MAC, sauf miroir de port. Une capture sur un bridge ou un tunnel montre une encapsulation différente de l'original.</p>
+<p>Les privilèges nécessaires sont <code>CAP_NET_RAW</code>, parfois <code>CAP_NET_ADMIN</code>. Plutôt que de donner <code>sudo</code> complet, on peut accorder ces capabilities au binaire ou utiliser un groupe dédié avec <code>dumpcap</code>. Une capture peut contenir des cookies de session, des identifiants en clair ou des données personnelles : stockez-la dans un répertoire en <code>0700</code>, chiffrez-la si elle quitte la machine et définissez une durée de rétention. Si <code>libpcap</code> indique des paquets perdus (<code>pcap_stats</code>), ce n'est pas la preuve que le réseau les a perdus : c'est peut-être l'analyse qui n'a pas suivi le débit.</p>
+<h3 id="module-08--82-lire-une-capture--tcp-icmp-dns-et-tls">8.2 Lire une capture : TCP, ICMP, DNS et TLS</h3>
+<p>Dans un flux TCP sain, on lit <code>SYN</code>, <code>SYN-ACK</code>, <code>ACK</code>, puis des segments de données acquittés, et enfin <code>FIN</code>/<code>FIN-ACK</code>/<code>ACK</code> ou <code>RST</code>. Les numéros de séquence numérotent les <strong>octets</strong>, pas les paquets : après un <code>SYN</code> de séquence initiale <code>x</code>, le premier octet de données porte <code>x+1</code>, et un segment de 1 448 octets est acquitté par <code>ACK = x+1+1448</code>. <code>SYN</code> et <code>FIN</code> consomment aussi un numéro de séquence. Wireshark affiche souvent des numéros relatifs, mais la relation <code>ACK = SEG.SEQ + SEG.LEN</code> reste la clé pour repérer un octet manquant.</p>
+<p>Les signatures sont parlantes. Un port fermé répond souvent par un <code>RST</code> immédiat après le <code>SYN</code>. Un port filtré par un <code>drop</code> laisse des <code>SYN</code> répétés sans réponse, ce qui produit un timeout côté client. Une <strong>retransmission</strong> réémet le même numéro de séquence avec les mêmes données, souvent après un timeout ou trois <code>dup ACK</code> ; les <code>dup ACK</code> répètent le même acquittement et déclenchent une retransmission rapide, avec parfois des blocs SACK qui indiquent les plages reçues. Un segment hors séquence porte un numéro plus élevé et est tamponné avant réassemblage : ce n'est pas forcément une perte définitive.</p>
+<p>Une fenêtre annoncée à zéro (<code>win=0</code>, <strong>zero window</strong>) signifie que l'application réceptrice ne lit plus ; l'émetteur attend et sonde la fenêtre. C'est un symptôme applicatif, pas réseau. Un <code>RST</code> peut venir d'un port fermé, d'un <code>reject</code> ou d'une application qui coupe. Des <code>SYN</code> répétés sans réponse signalent un <code>drop</code>, une route absente ou une MTU impossible. Un message ICMP <code>Fragmentation Needed</code> indique qu'un routeur a rejeté un paquet trop grand avec <code>DF</code> : c'est la piste PMTU. Un ICMP <code>Destination Unreachable</code> peut venir d'un routeur ou d'un hôte, et son code précise la cause.</p>
+<p>Pour DNS et TLS, la capture montre les requêtes et réponses sans nécessairement le contenu chiffré. DNS apparaît en UDP ou TCP sur le port 53 : on peut lire le nom demandé, le type, le code de réponse (<code>NXDOMAIN</code>, <code>SERVFAIL</code>, <code>NOERROR</code>) et le TTL. Pour TLS, on voit le <code>ClientHello</code> avec le <strong>SNI</strong> et l'<strong>ALPN</strong>, puis le <code>ServerHello</code> et le certificat si le handshake n'est pas chiffré dans la version considérée ; le reste du trafic est chiffré. <code>tshark</code> lit les fichiers pcap avec des filtres d'affichage (<code>-Y</code>) différents des filtres de capture (<code>-f</code>) : <code>tcp.analysis.retransmission</code>, <code>tcp.flags.syn == 1 and tcp.flags.ack == 0</code>, <code>dns.flags.rcode</code>, <code>tls.handshake.extensions_server_name</code>. Le déchiffrement TLS n'est possible qu'avec les clés de session (<code>SSLKEYLOGFILE</code>), à manipuler avec un contrôle d'accès strict.</p>
+<h3 id="module-08--83-outils-complémentaires--chemins-sockets-syscalls-et-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls et noyau</h3>
+<p>La capture ne dit pas tout : elle montre ce qui passe sur une interface, pas ce que voit l'application ni ce que décide le noyau. <code>ss -tinp</code> relie le flux à son processus et à ses files ; <code>ip route get</code>, <code>ip neigh</code> et <code>bridge fdb</code> expliquent le chemin ; <code>conntrack -L</code> montre l'état suivi ; <code>nft list ruleset</code> montre le filtrage. <code>mtr</code> combine <code>traceroute</code> et <code>ping</code> par saut, et <code>tracepath</code> tente de découvrir la PMTU. Attention : un routeur peut déprioriser les réponses ICMP, donc une perte affichée sur un saut intermédiaire n'est pas forcément une perte réelle du trafic applicatif ; la preuve se trouve sur la destination et dans les retransmissions.</p>
+<p><code>strace -f -e trace=network -p &lt;pid&gt;</code> montre les appels système réseau d'un processus et leurs codes d'erreur : <code>ECONNREFUSED</code> correspond à un <code>RST</code> (port fermé ou rejet), <code>ETIMEDOUT</code> à des <code>SYN</code> sans réponse (drop, route, MTU), <code>EAGAIN</code> sur une socket non bloquante à une file vide. <code>strace</code> ne voit ni les paquets perdus après émission ni le routage, et le <code>ptrace</code> a un coût en performance ; corrélez-le avec <code>ss</code>, <code>tcpdump</code> et <code>ip route get</code>. <code>socat -v TCP-LISTEN:9001,reuseaddr,fork TCP:127.0.0.1:9000</code> permet de relayer un flux et d'observer ce qui passe, utile pour isoler un problème applicatif.</p>
+<p><code>perf</code> et <code>bpftrace</code> observent le noyau sans copier tous les paquets. Par exemple, <code>bpftrace -e 'kprobe:tcp_retransmit_skb { @[comm] = count(); }'</code> compte les retransmissions par processus, et des kprobes sur <code>tcp_connect</code> ou <code>napi_poll</code> éclairent le chemin. Ces outils exigent des privilèges, un noyau avec BTF pour bpftrace, et une instrumentation bornée : une sonde trop large coûte du CPU et peut créer la panne qu'on cherche. Les horloges doivent être synchronisées (NTP/chrony) pour comparer deux machines ou deux captures ; à défaut, utilisez une trace monotone locale et documentez le décalage.</p>
+<p>L'analogie du diagnostic médical aide : la capture est une radio, <code>ss</code> est l'examen des organes internes, <code>strace</code> est une biopsie des appels, et les compteurs sont les analyses de sang. Aucun examen unique ne suffit ; c'est le croisement de plusieurs observations dans la même fenêtre temporelle qui produit une preuve solide.</p>
+<h3 id="module-08--84-réduire-une-panne-réseau-à-une-preuve">8.4 Réduire une panne réseau à une preuve</h3>
+<p>La méthode d'atelier consiste à partir d'un symptôme, formuler une hypothèse et choisir l'observation qui la réfute. Exemple : un service HTTP sur le port 8080 est inaccessible depuis un namespace. Première hypothèse, le service n'écoute pas : <code>ss -lntp</code> dans le bon namespace montre ou non l'écoute. Deuxième hypothèse, la route manque : <code>ip route get</code> depuis le client et depuis le serveur vérifie l'aller et le retour. Troisième hypothèse, un pare-feu bloque : une capture sur l'interface du client montre un <code>SYN</code> émis, et une capture côté serveur montre s'il arrive. Si le <code>SYN</code> arrive mais rien ne repart, le <code>drop</code> est local ; s'il n'arrive pas, le filtrage ou le routage est en amont.</p>
+<p>Un scénario classique oppose trois causes au même symptôme « connexion refusée ou bloquée ». Port fermé : <code>SYN</code> puis <code>RST</code> immédiat dans la capture, <code>ss</code> ne montre aucune écoute. Port filtré : <code>SYN</code> répétés sans réponse, timeout côté client. Application lente : le handshake aboutit, les données partent, puis la fenêtre tombe à zéro et <code>Recv-Q</code> est plein côté serveur. Un quatrième cas est le trou noir PMTU : handshake et petites requêtes réussissent, les gros transferts se figent, et une capture montre des segments de taille maximale sans acquittement tandis que l'ICMP <code>fragmentation needed</code> est absent.</p>
+<p>Pour transformer une observation en preuve, horodatez, notez l'interface, le namespace et le filtre, conservez le pcap et les sorties de commandes dans un même dossier, et rédigez une chronologie courte : heure, événement, source d'observation, conclusion intermédiaire. Une capture sans métadonnées ni contexte est difficile à exploiter ; une capture avec filtre trop étroit peut avoir caché la cause, par exemple si l'on a filtré sur un port alors que le problème était DNS. Vérifiez aussi que la capture n'a pas elle-même perdu des paquets et que les horloges des deux extrémités sont comparables.</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Interprétation</th>
+<th>Action de vérification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SYN</code> puis <code>RST</code></td>
+<td>Port fermé ou rejet</td>
+<td><code>ss -lntp</code>, règle <code>reject</code></td>
+</tr>
+<tr>
+<td><code>SYN</code> répétés, pas de réponse</td>
+<td><code>drop</code> ou route</td>
+<td><code>nft</code>, <code>ip route get</code></td>
+</tr>
+<tr>
+<td>Handshake OK, <code>win=0</code></td>
+<td>Application lente</td>
+<td><code>ss -tn</code>, logs applicatifs</td>
+</tr>
+<tr>
+<td>Gros paquets bloqués, petits OK</td>
+<td>PMTU</td>
+<td><code>ping -M do</code>, <code>tracepath</code></td>
+</tr>
+<tr>
+<td>Retransmissions et <code>dup ACK</code></td>
+<td>Perte ou congestion</td>
+<td><code>ss -ti</code>, compteurs NIC</td>
+</tr>
+</tbody>
+</table>
+<h3 id="module-08--85-pièges-confidentialité-et-bonnes-pratiques">8.5 Pièges, confidentialité et bonnes pratiques</h3>
+<p>Le piège le plus fréquent est de capturer trop large, trop longtemps, sans rotation, puis de conclure à partir d'une capture incomplète. Un filtre trop étroit est l'erreur symétrique : il masque la cause. Lire la charge utile sans regarder les flags mène à des conclusions fausses ; comparer deux captures prises sur des interfaces ou des horloges différentes fabrique de fausses latences. Enfin, croire qu'une capture prise sur l'hôte voit le trafic d'un conteneur est une erreur de point d'observation : le namespace, le bridge et le tunnel changent ce qui est visible.</p>
+<p>La confidentialité est une exigence technique et légale : une capture peut contenir des données personnelles, des secrets ou des identifiants. Limitez la durée, tronquez avec <code>-s</code>, stockez dans un répertoire <code>0700</code>, chiffrez au repos, contrôlez l'accès et effacez selon une politique définie à l'avance. Ne laissez pas un <code>tcpdump</code> oublié tourner en production. Pour toute analyse, privilégiez des captures courtes et ciblées, complétées par des compteurs et des journaux.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Capturer le minimum utile avec <code>tcpdump</code> et des filtres BPF précis, sans saturer le système.</li>
+<li>Lire une capture : handshake TCP, options, retransmissions, <code>RST</code>, ICMP, ARP/ND, DNS, TLS.</li>
+<li>Croiser capture, <code>ss</code>, <code>mtr</code>/<code>tracepath</code>, <code>strace</code> et <code>bpftrace</code> pour isoler la couche fautive.</li>
+<li>Appliquer les règles de sécurité et de preuve : portée, durée, taille, conservation.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>8.4 Atelier : Réduire une panne réseau à une preuve</strong> — produire une capture courte et une conclusion chiffrée pour trois symptômes : port fermé, perte, MTU trop faible.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-08--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi le filtre BPF est-il préférable à un <code>grep</code> sur la sortie de <code>tcpdump</code> ?</li>
+<li>Que signifient un <code>SYN</code> répété sans réponse et un <code>RST</code> immédiat après un <code>SYN</code> ?</li>
+<li>Pourquoi <code>tcpdump -i any</code> peut-il manquer du trafic loopback ou afficher des paquets en double selon la version ?</li>
+<li>Pourquoi une capture pcap doit-elle être protégée même sur un réseau interne ?</li>
+<li>Quelle différence entre <code>mtr</code> et <code>tcpdump</code> pour diagnostiquer une perte ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que BPF filtre dans le noyau avant de copier les paquets vers l'espace utilisateur : moins de CPU, moins de volume, moins de paquets perdus par la capture, et la sortie reste lisible.</li>
+<li><code>SYN</code> répété sans réponse : paquets perdus ou filtrés en <code>drop</code> (route, pare-feu, MTU, serveur saturé). <code>RST</code> immédiat : port fermé ou rejet explicite (<code>reject</code>) par un pare-feu/une application.</li>
+<li>Selon la version et les interfaces, <code>any</code> utilise une capture agrégée qui peut ne pas voir tout le loopback ou dupliquer les paquets sur ingress/egress ; capturez sur <code>lo</code> ou l'interface précise pour un diagnostic ciblé.</li>
+<li>Parce qu'un pcap peut contenir des identifiants, cookies, noms internes et données personnelles ; il doit être stocké avec des droits restrictifs, chiffré hors machine et supprimé après usage.</li>
+<li><code>mtr</code> mesure la perte et la latence par saut via ICMP/UDP/TCP mais ne montre pas le contenu ni les flags ; <code>tcpdump</code> montre les paquets exacts et permet de corréler une perte avec une retransmission ou un <code>RST</code>.</li>
+</ol>
+</details>
+<blockquote class="retenir">
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Filtrez dans le noyau, bornez la capture et lisez les flags</strong> : un pcap court et ciblé vaut mieux qu'un fichier de plusieurs gigaoctets.</li>
+<li><strong><code>RST</code> ≠ <code>drop</code></strong>, <strong>retransmission ≠ perte définitive</strong> : corrélez capture, <code>ss -ti</code> et compteurs.</li>
+<li><strong>Une capture est une donnée sensible</strong> : portée, durée, stockage et suppression sont partie du diagnostic.</li>
+</ul>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Capturer le minimum utile avec <code>tcpdump</code> et des filtres BPF précis, sans saturer le système.</li>
@@ -228,10 +330,10 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : modules 4, 5 et 6 · <strong>Atelier inclus</strong>.</p>
-<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-08--detail--80-comprendre-les-concepts">8.0 Comprendre les concepts</h3>
+<h4 id="module-08--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : modules 4, 5 et 6, connaître le handshake TCP, lire une adresse IP/un port et utiliser <code>tcpdump</code> ou <code>ping</code> de base ; les flags et anomalies TCP sont expliqués ici.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -306,8 +408,8 @@
 <td>Une capture sans contexte ni accès contrôlé n'est pas une preuve exploitable</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-lire-une-panne-tcp-dans-la-capture">Schéma : lire une panne TCP dans la capture</h3>
+</table>
+<h4 id="module-08--detail--schéma--lire-une-panne-tcp-dans-la-capture">Schéma : lire une panne TCP dans la capture</h4>
 <pre><code class="language-text">port ouvert        : SYN -&gt; SYN-ACK -&gt; ACK -&gt; requête -&gt; réponse -&gt; FIN/RST
 port fermé         : SYN -&gt; RST (immédiat, aucun écouteur)
 port filtré (drop) : SYN -&gt; ... SYN -&gt; ... (aucune réponse ; timeouts)
@@ -323,7 +425,7 @@ MTU blackhole      : handshake et petits paquets OK ; gros paquets bloqués, ICM
 <p>Capturer des paquets, c'est choisir un <strong>point d'observation</strong> : quelle interface, quel namespace, quel hook, avec quel filtre et quel horodatage. Un paquet vu sur <code>eth0</code> côté hôte n'est pas forcément le même que celui vu dans le namespace du conteneur, et une capture sur un bridge ou un tunnel montre une encapsulation différente. La <strong>promiscuité</strong> permet de voir le trafic qui ne vous est pas destiné sur un segment, mais elle ne garantit pas de voir tout le trafic dans un réseau commuté ou encapsulé.</p>
 <p>Une capture est une chronologie de paquets, pas une explication. Il faut lire les couches : Ethernet, IP, TCP/UDP, DNS, TLS (sans déchiffrer le contenu), et reconnaître les symptômes (retransmissions, dup ACK, zero window, RST, ICMP unreachable, fragmentation, MTU). Les filtres de capture BPF réduisent le volume, mais un filtre trop étroit peut masquer la cause ; les fichiers <strong>pcap</strong> avec rotation et taille bornée évitent de remplir le disque, et les horodatages doivent être comparés avec la même base de temps.</p>
 <p>La capture se combine avec d'autres preuves : sockets (<code>ss</code>), conntrack, routes, voisinage, journaux applicatifs, traces et compteurs noyau. L'analyse doit respecter la confidentialité et le cadre légal : une capture peut contenir des données personnelles ou des secrets ; chiffrez-la, limitez sa rétention et contrôlez l'accès. Le module entraîne à formuler une hypothèse, capturer au bon endroit, lire la preuve et distinguer un problème réseau d'un problème applicatif.</p>
-<h2 id="81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</h2>
+<h3 id="module-08--detail--81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</h3>
 <p><code>tcpdump</code> utilise libpcap et un filtre BPF compilé dans le noyau pour ne remonter que les paquets utiles. Les options essentielles :</p>
 <ul>
 <li><code>-i &lt;iface&gt;</code> : interface (<code>any</code> capture toutes les interfaces, mais pas les paquets de loopback sur toutes les versions) ;</li>
@@ -340,10 +442,10 @@ sudo tcpdump -nn -tttt -r /tmp/cap.pcap
 </code></pre>
 <p>Les filtres BPF se combinent avec <code>and</code>, <code>or</code>, <code>not</code>, parenthèses : <code>src host</code>, <code>dst net 10.10.0.0/16</code>, <code>portrange 8000-8100</code>, <code>ip[6:2] &amp; 0x1fff != 0</code> (fragments), <code>tcp[tcpflags] &amp; (tcp-syn|tcp-ack) == tcp-syn</code> (SYN seuls), <code>icmp[icmptype] == icmp-unreach</code>, <code>arp</code>. Écrivez le filtre entre guillemets simples pour que le shell ne l'interprète pas. Un filtre trop large (<code>tcpdump -i any</code>) sur un serveur chargé remplit le disque et ajoute de la latence ; bornez toujours par <code>-c</code>, <code>-w</code> avec <code>-C</code>/<code>-W</code> en rotation, ou un timeout (<code>timeout 30 tcpdump ...</code>).</p>
 <p><strong>Privilèges</strong> : la capture exige <code>CAP_NET_RAW</code> (et souvent <code>CAP_NET_ADMIN</code>). Plutôt que <code>sudo</code> pour tout, accordez la capability au binaire (<code>setcap cap_net_raw,cap_net_admin=eip /usr/bin/tcpdump</code>) ou utilisez un groupe dédié avec <code>dumpcap</code> (Wireshark). Une capture contient des données sensibles (Session cookies, identifiants en clair, télémetrie) : stockez-la dans un répertoire <code>0700</code>, chiffrez-la si elle quitte la machine, et supprimez-la après analyse.</p>
-<h3 id="811-ce-que-libpcap-fait-entre-la-carte-et-le-fichier">8.1.1 Ce que libpcap fait entre la carte et le fichier</h3>
+<h4 id="module-08--detail--811-ce-que-libpcap-fait-entre-la-carte-et-le-fichier">8.1.1 Ce que libpcap fait entre la carte et le fichier</h4>
 <p><code>tcpdump</code> ouvre une socket <code>AF_PACKET</code>, attache le filtre BPF compilé côté noyau, puis lit un tampon circulaire de paquets copiés depuis le ring de la NIC. Le filtre s'exécute <strong>avant</strong> la copie vers l'espace utilisateur : <code>tcp port 443</code> évite de remonter le reste, mais ne voit que les paquets arrivés jusqu'à la socket. <code>-s 96</code> tronque chaque paquet à 96 octets, assez pour IP/TCP et bien moins coûteux ; <code>-B</code> dimensionne le tampon. Si l'analyse ne suit pas le débit, libpcap compte des paquets perdus (<code>pcap_stats</code>) : ce n'est pas une preuve que le réseau les a perdus.</p>
 <p>Le mode promiscuous active <code>IFF_PROMISC</code> pour recevoir les trames non destinées sur un segment partagé ; sur un réseau commuté, le switch n'envoie que diffusions et trames pour votre MAC, sauf miroir/VLAN. Une même trame n'a ni la même forme ni le même horodatage sur <code>eth0</code> et sur le <code>veth</code> d'un conteneur. Les filtres se composent : <code>ip[6:2] &amp; 0x1fff != 0</code> cible les fragments et <code>tcp[tcpflags] &amp; (tcp-syn|tcp-ack) == tcp-syn</code> les <code>SYN</code> purs. <code>-Z</code> abandonne les privilèges après l'ouverture.</p>
-<h2 id="82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</h2>
+<h3 id="module-08--detail--82-lire-une-capture--tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</h3>
 <p>Ouvrez la capture dans Wireshark/<code>tshark</code> pour les protocoles, mais sachez lire les lignes brutes :</p>
 <pre><code class="language-bash">sudo tshark -r /tmp/cap.pcap -q -z io,stat,0
 sudo tshark -r /tmp/cap.pcap -Y 'tcp.flags.syn == 1 and tcp.flags.ack == 0'
@@ -361,10 +463,10 @@ sudo tshark -r /tmp/cap.pcap -Y 'dns' -T fields -e frame.time_relative -e dns.qr
 <li><strong>DNS <code>SERVFAIL</code>/timeout</strong> : résolveur, DNSSEC, pare-feu UDP 53.</li>
 </ul>
 <p><code>tshark</code> applique des <strong>display filters</strong> (<code>-Y</code>) différents des filtres de capture (<code>-f</code>) : par exemple <code>tcp.port == 443 &amp;&amp; tls.handshake.extensions_server_name == "example.com"</code>. Il peut déchiffrer TLS uniquement si vous fournissez la clé de session (<code>keylog_filename</code>, <code>SSLKEYLOGFILE</code> côté client) ; ne l'activez pas en production sans contrôle d'accès.</p>
-<h3 id="821-numeros-de-sequence-ack-et-diagnostic-des-pertes">8.2.1 Numéros de séquence, ACK et diagnostic des pertes</h3>
+<h4 id="module-08--detail--821-numéros-de-séquence-ack-et-diagnostic-des-pertes">8.2.1 Numéros de séquence, ACK et diagnostic des pertes</h4>
 <p>TCP numérote les <strong>octets</strong>, pas les paquets : après un <code>SYN</code> de séquence initiale <code>x</code>, le premier octet de données porte <code>x+1</code> ; un segment de 1 448 octets <code>SEQ=x+1</code> est acquitté par <code>ACK=x+1+1448</code>. <code>SYN</code> et <code>FIN</code> consomment aussi un numéro. Wireshark affiche des numéros relatifs à partir de 0, mais <code>ACK = SEG.SEQ + SEG.LEN</code> reste la clé pour vérifier qu'aucun octet ne manque.</p>
 <p>Une <strong>retransmission</strong> réémet le même numéro de séquence avec les mêmes données, souvent après un <code>RTO</code> ou trois <code>dup ACK</code> ; un segment <strong>hors séquence</strong> porte un numéro plus élevé et est tamponné avant réassemblage, sans être forcément une perte définitive. Trois <code>dup ACK</code> (même <code>ACK</code> répété) déclenchent la retransmission rapide et les blocs SACK indiquent les plages reçues. <code>win=0</code> signifie que l'application réceptrice ne lit plus ; le pair sonde la fenêtre. Un <code>RST</code> peut venir d'un port fermé, d'un <code>reject</code> ou d'une application qui coupe ; des <code>SYN</code> répétés sans réponse signalent un <code>drop</code>, une route absente ou une MTU impossible. La <em>window scaling</em> négociée au handshake change la lecture de <code>win</code>.</p>
-<h2 id="83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</h2>
+<h3 id="module-08--detail--83-outils-complémentaires--chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</h3>
 <p><code>mtr</code> combine <code>traceroute</code> et <code>ping</code> par saut ; <code>tracepath</code> découvre la PMTU ; <code>socat</code> relie des flux pour isoler un problème ; <code>strace</code> montre les appels réseau d'un processus ; <code>perf</code>/<code>bpftrace</code> attrapent des événements noyau sans capturer tout le trafic.</p>
 <pre><code class="language-bash">mtr -rwzc 20 198.51.100.10
 tracepath -n 198.51.100.10
@@ -374,10 +476,10 @@ sudo bpftrace -e 'kprobe:tcp_retransmit_skb { @[comm] = count(); }'
 sudo ss -tinp state established '( sport = :9000 or dport = :9000 )'
 </code></pre>
 <p><code>mtr</code> distingue une perte locale d'une perte sur un saut intermédiaire (attention : les routeurs dépriorisent souvent ICMP). <code>strace</code> montre les <code>connect()</code>, <code>sendto()</code>, <code>recvfrom()</code>, <code>setsockopt()</code> et leurs codes d'erreur (<code>EAGAIN</code>, <code>ECONNREFUSED</code>, <code>ETIMEDOUT</code>). <code>bpftrace</code> exige le noyau avec BTF et des privilèges ; utilisez des scripts bornés et lisez la version de <code>bpftrace</code>. Ne laissez pas une sonde <code>kprobe</code> en production sans test de charge.</p>
-<h3 id="831-croiser-les-preuves-sans-se-tromper-de-couche">8.3.1 Croiser les preuves sans se tromper de couche</h3>
+<h4 id="module-08--detail--831-croiser-les-preuves-sans-se-tromper-de-couche">8.3.1 Croiser les preuves sans se tromper de couche</h4>
 <p><code>strace</code> relie un appel système à son résultat : <code>ECONNREFUSED</code> correspond à un <code>RST</code> (port fermé ou <code>reject</code>), <code>ETIMEDOUT</code> à des <code>SYN</code> sans réponse (drop, route, MTU), et un <code>EAGAIN</code> sur <code>recvfrom()</code> à une socket non bloquante vide. Il ne voit ni les paquets perdus après émission ni le routage : corrélez avec <code>ss</code>, <code>tcpdump</code> et <code>ip route get</code>. Attention au coût de <code>ptrace</code> et à <code>CAP_SYS_PTRACE</code>/<code>yama.ptrace_scope</code>.</p>
 <p><code>mtr</code> mesure la latence par saut ; une perte sur un routeur intermédiaire peut venir de son rate limiting ICMP alors que le trafic applicatif passe. La preuve reste la perte sur la destination et la retransmission dans la capture. <code>bpftrace</code>/<code>perf</code> observent le noyau sans copier les paquets, mais les kprobes varient selon la version et l'instrumentation coûte du CPU ; bornez les scripts et comparez à <code>ethtool -S</code> et <code>nstat</code>. Comparer deux machines exige des horloges synchronisées (NTP/chrony) ou une trace monotone locale.</p>
-<h2 id="84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</h2>
+<h3 id="module-08--detail--84-atelier--réduire-une-panne-réseau-à-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</h3>
 <p><strong>Objectif</strong> : produire une capture courte et une conclusion chiffrée pour trois symptômes : port fermé, perte, MTU trop faible.</p>
 <ol>
 <li>Préparez un serveur local et un client, puis capturez le handshake et la requête :</li>
@@ -419,8 +521,8 @@ sudo tc qdisc del dev lo root 2&gt;/dev/null || true
 </li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous savez capturer sans capturer tout, distinguer <code>RST</code> et <code>drop</code>, lire les flags TCP et les retransmissions, et produire une preuve reproductible plutôt qu'une intuition.</p>
-<h3 id="lecture-pas-a-pas-de-latelier-8-et-des-captures">Lecture pas à pas de l'atelier 8 et des captures</h3>
-<div class="table-wrap"><table>
+<h4 id="module-08--detail--lecture-pas-à-pas-de-latelier-8-et-des-captures">Lecture pas à pas de l'atelier 8 et des captures</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / commande</th>
@@ -485,9 +587,9 @@ sudo tc qdisc del dev lo root 2&gt;/dev/null || true
 <td>Livrer une capture sans horodatage, filtre ni conclusion n'est pas une preuve</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Dans l'atelier, distinguez toujours une perte réelle d'une perte de capture : vérifiez si le buffer de capture a dropé, si le filtre est trop étroit et si le point d'observation voit bien les deux sens. Une capture réussie ne prouve que ce qui passe à cet endroit précis.</p>
-<h2 id="85-quiz">8.5 Quiz</h2>
+<h3 id="module-08--detail--85-quiz">8.5 Quiz</h3>
 <ol>
 <li>Pourquoi le filtre BPF est-il préférable à un <code>grep</code> sur la sortie de <code>tcpdump</code> ?</li>
 <li>Que signifient un <code>SYN</code> répété sans réponse et un <code>RST</code> immédiat après un <code>SYN</code> ?</li>
@@ -495,17 +597,15 @@ sudo tc qdisc del dev lo root 2&gt;/dev/null || true
 <li>Pourquoi une capture pcap doit-elle être protégée même sur un réseau interne ?</li>
 <li>Quelle différence entre <code>mtr</code> et <code>tcpdump</code> pour diagnostiquer une perte ?</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Parce que BPF filtre dans le noyau avant de copier les paquets vers l'espace utilisateur : moins de CPU, moins de volume, moins de paquets perdus par la capture, et la sortie reste lisible.
-2. `SYN` répété sans réponse : paquets perdus ou filtrés en `drop` (route, pare-feu, MTU, serveur saturé). `RST` immédiat : port fermé ou rejet explicite (`reject`) par un pare-feu/une application.
-3. Selon la version et les interfaces, `any` utilise une capture agrégée qui peut ne pas voir tout le loopback ou dupliquer les paquets sur ingress/egress ; capturez sur `lo` ou l'interface précise pour un diagnostic ciblé.
-4. Parce qu'un pcap peut contenir des identifiants, cookies, noms internes et données personnelles ; il doit être stocké avec des droits restrictifs, chiffré hors machine et supprimé après usage.
-5. `mtr` mesure la perte et la latence par saut via ICMP/UDP/TCP mais ne montre pas le contenu ni les flags ; `tcpdump` montre les paquets exacts et permet de corréler une perte avec une retransmission ou un `RST`.
-
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Parce que BPF filtre dans le noyau avant de copier les paquets vers l'espace utilisateur : moins de CPU, moins de volume, moins de paquets perdus par la capture, et la sortie reste lisible.</li>
+<li><code>SYN</code> répété sans réponse : paquets perdus ou filtrés en <code>drop</code> (route, pare-feu, MTU, serveur saturé). <code>RST</code> immédiat : port fermé ou rejet explicite (<code>reject</code>) par un pare-feu/une application.</li>
+<li>Selon la version et les interfaces, <code>any</code> utilise une capture agrégée qui peut ne pas voir tout le loopback ou dupliquer les paquets sur ingress/egress ; capturez sur <code>lo</code> ou l'interface précise pour un diagnostic ciblé.</li>
+<li>Parce qu'un pcap peut contenir des identifiants, cookies, noms internes et données personnelles ; il doit être stocké avec des droits restrictifs, chiffré hors machine et supprimé après usage.</li>
+<li><code>mtr</code> mesure la perte et la latence par saut via ICMP/UDP/TCP mais ne montre pas le contenu ni les flags ; <code>tcpdump</code> montre les paquets exacts et permet de corréler une perte avec une retransmission ou un <code>RST</code>.</li>
+</ol>
 </details>
-
 <blockquote class="retenir">
 <p><strong>À retenir</strong></p>
 <ul>
@@ -513,8 +613,8 @@ sudo tc qdisc del dev lo root 2&gt;/dev/null || true
 <li><strong><code>RST</code> ≠ <code>drop</code></strong>, <strong>retransmission ≠ perte définitive</strong> : corrélez capture, <code>ss -ti</code> et compteurs.</li>
 <li><strong>Une capture est une donnée sensible</strong> : portée, durée, stockage et suppression sont partie du diagnostic.</li>
 </ul>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Pare-feu, NAT, conntrack et nftables</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Performance réseau, tuning et exploitation →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 : Pare-feu, NAT, conntrack et nftables</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 : Performance réseau, tuning et exploitation →</a></nav>
   </main>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

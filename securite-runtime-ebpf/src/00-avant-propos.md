@@ -1,5 +1,21 @@
 # Avant-propos : Sécurité runtime & observabilité eBPF
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours s'adresse aux **DevOps, DevSecOps, SRE, platform engineers et équipes de sécurité** qui doivent comprendre et exploiter eBPF en production, avec le niveau d'exigence d'un hedge fund : latence maîtrisée, preuve d'audit, détection fiable, réponse graduée et aucun angle mort sur les charges de trading. Il ne se limite pas à lancer quelques one-liners `bpftrace` : il montre comment lire le noyau, choisir un hook, écrire une règle, mesurer son coût, réduire les faux positifs et décider ce qui doit alerter, ce qui doit bloquer et ce qui doit être corrélé plus tard. Le fil rouge tient en une phrase : **eBPF transforme le noyau en capteur programmable ; encore faut-il choisir le bon hook, filtrer au plus près de l'événement, prouver la détection et maîtriser le coût**. Chaque module relie un mécanisme du noyau à une décision d'exploitation et à une preuve que l'on peut présenter en revue de risque ou en incident.
+
+## Parcours du chapitre
+
+- Objectifs pédagogiques
+- Public et prérequis
+- Avertissement lab : noyau, privilèges et données
+- Parcours des 8 modules et 6 TP
+- Comment lire ce cours
+- Sources de référence
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours s'adresse aux **DevOps, DevSecOps, SRE, platform engineers et équipes de sécurité** qui doivent comprendre et exploiter eBPF en production, avec le niveau d'exigence d'un hedge fund : latence maîtrisée, preuve d'audit, détection fiable, réponse graduée et aucun angle mort sur les charges de trading. Il ne se limite pas à lancer quelques one-liners `bpftrace` : il montre comment lire le noyau, choisir un hook, écrire une règle, mesurer son coût, réduire les faux positifs et décider ce qui doit alerter, ce qui doit bloquer et ce qui doit être corrélé plus tard.
 
 Le fil rouge tient en une phrase : **eBPF transforme le noyau en capteur programmable ; encore faut-il choisir le bon hook, filtrer au plus près de l'événement, prouver la détection et maîtriser le coût**. Chaque module relie un mécanisme du noyau à une décision d'exploitation et à une preuve que l'on peut présenter en revue de risque ou en incident.
@@ -95,3 +111,4 @@ Les sources ci-dessous sont les références à privilégier ; les versions et l
 - Kubernetes, sécurité des pods et runtime : https://kubernetes.io/docs/concepts/security/ ; Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/.
 - MITRE ATT&CK, conteneurs : https://attack.mitre.org/matrices/enterprise/containers/ ; NIST SP 800-61 (réponse à incident) : https://csrc.nist.gov/pubs/sp/800/61/r3/final ; NIST SP 800-190 (sécurité des conteneurs) : https://csrc.nist.gov/pubs/sp/800/190/final.
 - DORA, règlement (UE) 2022/2554 : https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en ; NIS2, directive (UE) 2022/2555 : https://digital-strategy.ec.europa.eu/en/policies/nis2-directive.
+<!-- DETAIL:FIN -->

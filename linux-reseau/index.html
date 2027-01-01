@@ -5,37 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Linux &amp; réseau : sommaire par chapitre</title>
-<meta name="description" content="Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture, performance, audit et réponse à incident.">
+<meta name="description" content="Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/linux-reseau/">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Linux &amp; réseau : sommaire par chapitre">
-<meta property="og:description" content="Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture, performance, audit et réponse à incident.">
+<meta property="og:description" content="Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/linux-reseau/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Linux &amp; réseau : sommaire par chapitre">
-<meta name="twitter:description" content="Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture, performance, audit et réponse à incident.">
+<meta name="twitter:description" content="Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture…">
 <link rel="icon" href="../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=c3cac4e348">
-<script src="../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Linux & réseau", "description": "Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture, performance, audit et réponse à incident.", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/", "inLanguage": "fr-FR", "educationalLevel": "Expert", "provider": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT4H"}}</script>
+<link rel="stylesheet" href="../assets/site.css?v=433ad34b6e">
+<script src="../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Linux & réseau", "description": "Cours complet Linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, I/O, routage, TCP/IP, DNS, TLS, HTTP, nftables, capture…", "url": "https://slimaineb.github.io/personnal-training/linux-reseau/", "inLanguage": "fr-FR", "educationalLevel": "Expert", "provider": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT4H"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Linux & réseau", "item": "https://slimaineb.github.io/personnal-training/linux-reseau/"}]}</script>
 </head>
 <body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../index.html">Linux &amp; réseau <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
-    <a class="btn" href="condense.html">Version condensée (2-4 h)</a>
-    <a class="btn" href="cours-complet.html">Cours complet (une page)</a>
-    
+    <a class="btn" href="essentiel.html">Essentiel</a>
+    <a class="btn" href="cours-complet.html">Cours complet</a>
+    <a class="btn" href="../concepts.html">Concepts</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -43,165 +44,154 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="modules/avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="modules/avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="modules/avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="modules/avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="modules/avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/module-01.html">Module 1 : Fichiers, permissions, processus et systemd</a>
 <ul class="toc-sub">
-<li><a href="modules/module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
-<li><a href="modules/module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
-<li><a href="modules/module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
-<li><a href="modules/module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
-<li><a href="modules/module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 : Service durci, permissions et diagnostic d&#x27;un processus</a></li>
-<li><a href="modules/module-01.html#16-quiz">1.6 Quiz</a></li>
+<li><a href="modules/module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-02.html">Module 2 : Privilèges, capabilities, namespaces et isolation</a>
 <ul class="toc-sub">
-<li><a href="modules/module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
-<li><a href="modules/module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
-<li><a href="modules/module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
-<li><a href="modules/module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
-<li><a href="modules/module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique : cartographier et réduire les privilèges</a></li>
-<li><a href="modules/module-02.html#26-quiz">2.6 Quiz</a></li>
+<li><a href="modules/module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-03.html">Module 3 : Stockage, systèmes de fichiers et I/O</a>
 <ul class="toc-sub">
-<li><a href="modules/module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
-<li><a href="modules/module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
-<li><a href="modules/module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
-<li><a href="modules/module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
-<li><a href="modules/module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="modules/module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="modules/module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-04.html">Module 4 : Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
 <ul class="toc-sub">
-<li><a href="modules/module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
-<li><a href="modules/module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
-<li><a href="modules/module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
-<li><a href="modules/module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 : Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
-<li><a href="modules/module-04.html#45-quiz">4.5 Quiz</a></li>
+<li><a href="modules/module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-05.html">Module 5 : TCP/IP, sockets et diagnostic de flux</a>
 <ul class="toc-sub">
-<li><a href="modules/module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
-<li><a href="modules/module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
-<li><a href="modules/module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
-<li><a href="modules/module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 : Serveur TCP, saturation contrôlée et capture</a></li>
-<li><a href="modules/module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="modules/module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-06.html">Module 6 : DNS, TLS et HTTP de bout en bout</a>
 <ul class="toc-sub">
-<li><a href="modules/module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
-<li><a href="modules/module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
-<li><a href="modules/module-06.html#63-http-versions-proxy-et-timeouts">6.3 HTTP : versions, proxy et timeouts</a></li>
-<li><a href="modules/module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier : diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
-<li><a href="modules/module-06.html#65-quiz">6.5 Quiz</a></li>
+<li><a href="modules/module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-07.html">Module 7 : Pare-feu, NAT, conntrack et nftables</a>
 <ul class="toc-sub">
-<li><a href="modules/module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
-<li><a href="modules/module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
-<li><a href="modules/module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
-<li><a href="modules/module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="modules/module-07.html#75-quiz">7.5 Quiz</a></li>
+<li><a href="modules/module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-08.html">Module 8 : Capture, traçage et analyse réseau</a>
 <ul class="toc-sub">
-<li><a href="modules/module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
-<li><a href="modules/module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
-<li><a href="modules/module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
-<li><a href="modules/module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier : Réduire une panne réseau à une preuve</a></li>
-<li><a href="modules/module-08.html#85-quiz">8.5 Quiz</a></li>
+<li><a href="modules/module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-09.html">Module 9 : Performance réseau, tuning et exploitation</a>
 <ul class="toc-sub">
-<li><a href="modules/module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
-<li><a href="modules/module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
-<li><a href="modules/module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
-<li><a href="modules/module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
-<li><a href="modules/module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier : Profil de performance et test de charge reproductible</a></li>
-<li><a href="modules/module-09.html#96-quiz">9.6 Quiz</a></li>
+<li><a href="modules/module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/module-10.html">Module 10 : Audit, observabilité et réponse à incident</a>
 <ul class="toc-sub">
-<li><a href="modules/module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="modules/module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
-<li><a href="modules/module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
-<li><a href="modules/module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
-<li><a href="modules/module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 : Audit Linux/réseau et incident simulé</a></li>
-<li><a href="modules/module-10.html#105-quiz">10.5 Quiz</a></li>
+<li><a href="modules/module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="modules/examen.html">Examen final : Linux &amp; réseau</a>
 <ul class="toc-sub">
-<li><a href="modules/examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="modules/examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 : Analyse et exercices pratiques (30 points)</a></li>
-<li><a href="modules/examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="modules/examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="modules/examen.html#examen--en-bref">En bref</a></li>
+<li><a href="modules/examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="modules/annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="modules/annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="modules/annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
-<li><a href="modules/annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
-<li><a href="modules/annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
-<li><a href="modules/annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
-<li><a href="modules/annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
-<li><a href="modules/annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+<li><a href="modules/annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="modules/annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
-<li><a href="modules/annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
-<li><a href="modules/annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
-<li><a href="modules/annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
-<li><a href="modules/annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="modules/annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="modules/annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
-<li><a href="modules/annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
-<li><a href="modules/annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
-<li><a href="modules/annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
-<li><a href="modules/annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
-<li><a href="modules/annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="modules/annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="modules/annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="modules/annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="modules/annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 : Service durci, permissions et diagnostic</a></li>
-<li><a href="modules/annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 : Loop device, filesystem, montage persistant et I/O</a></li>
-<li><a href="modules/annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 : Réseau virtuel namespaces, veth, bridge</a></li>
-<li><a href="modules/annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 : TCP, files, backlog et capture</a></li>
-<li><a href="modules/annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 : Filtrer et NATer un réseau de namespaces</a></li>
-<li><a href="modules/annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 : Audit et incident simulé</a></li>
-<li><a href="modules/annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
-<li><a href="modules/annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="modules/annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="modules/annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="modules/annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="modules/annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="modules/parcours-revision.html">Parcours de révision : linux-reseau</a>
+<ul class="toc-sub">
+<li><a href="modules/parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="modules/parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
@@ -217,33 +207,34 @@
     <div class="cover-bottom">
       <div><strong>Public</strong>Administrateurs Linux, SRE, DevOps, platform engineers, ingénieurs réseau et sécurité</div>
       <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 38 h + examen blanc 2 h &middot; par chapitre ou une page</div>
-      <div><strong>Versions</strong><a href="condense.html" style="color:#8fe4ec">Condensée (2-4 h)</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Complète (une page)</a></div>
+      <div><strong>Versions</strong><a href="essentiel.html" style="color:#8fe4ec">Parcours essentiel</a> &middot; <a href="cours-complet.html" style="color:#8fe4ec">Cours complet (une page)</a></div>
     </div>
   </header>
   <section>
-    <p class="small" style="margin-top:20px">Pour une première lecture, commencez par la <a href="condense.html">version condensée</a> : chaque chapitre renvoie aux sections correspondantes du cours complet. Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
-    <h2>Avant-propos et modules</h2>
+    <p class="small" style="margin-top:20px">Commencez par le <a href="essentiel.html">parcours essentiel</a> : il reprend toutes les informations clés des six temps pédagogiques, sans le détail avancé. Chaque chapitre s'ouvre ensuite avec son propre niveau <strong>Approfondir</strong>, et le <a href="cours-complet.html">cours complet</a> rassemble le tout en une page imprimable. Les notions communes sont expliquées dans les <a href="../concepts.html">concepts transversaux</a>.</p>
+    <h2>Avant-propos et chapitres</h2>
 <div class="chapter-grid">
 <a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">2 sections</span></a>
-<a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Fichiers, permissions, processus et systemd</strong><span class="card-meta">7 sections</span></a>
-<a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>Privilèges, capabilities, namespaces et isolation</strong><span class="card-meta">7 sections</span></a>
-<a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>Stockage, systèmes de fichiers et I/O</strong><span class="card-meta">7 sections</span></a>
+<a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Fichiers, permissions, processus et systemd</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>Privilèges, capabilities, namespaces et isolation</strong><span class="card-meta">6 sections</span></a>
+<a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>Stockage, systèmes de fichiers et I/O</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-04.html"><span class="card-kicker">Module 4</span><strong>Réseau Linux : interfaces, namespaces, veth, bridges et routes</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-05.html"><span class="card-kicker">Module 5</span><strong>TCP/IP, sockets et diagnostic de flux</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-06.html"><span class="card-kicker">Module 6</span><strong>DNS, TLS et HTTP de bout en bout</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-07.html"><span class="card-kicker">Module 7</span><strong>Pare-feu, NAT, conntrack et nftables</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-08.html"><span class="card-kicker">Module 8</span><strong>Capture, traçage et analyse réseau</strong><span class="card-meta">6 sections</span></a>
-<a class="chapter-card" href="modules/module-09.html"><span class="card-kicker">Module 9</span><strong>Performance réseau, tuning et exploitation</strong><span class="card-meta">7 sections</span></a>
+<a class="chapter-card" href="modules/module-09.html"><span class="card-kicker">Module 9</span><strong>Performance réseau, tuning et exploitation</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-10.html"><span class="card-kicker">Module 10</span><strong>Audit, observabilité et réponse à incident</strong><span class="card-meta">6 sections</span></a>
-<a class="chapter-card" href="modules/examen.html"><span class="card-kicker">Examen final</span><strong>Linux &amp; réseau</strong><span class="card-meta">4 sections</span></a>
+<a class="chapter-card" href="modules/examen.html"><span class="card-kicker">Examen final</span><strong>Linux &amp; réseau</strong><span class="card-meta">2 sections</span></a>
 </div>
-<h2>Annexes</h2>
+<h2>Annexes et révision</h2>
 <div class="chapter-grid">
-<a class="chapter-card" href="modules/annexe-a.html"><span class="card-kicker">Annexe A</span><strong>Glossaire</strong><span class="card-meta">1 page</span></a>
-<a class="chapter-card" href="modules/annexe-b.html"><span class="card-kicker">Annexe B</span><strong>Checklists et modèles</strong><span class="card-meta">6 sections</span></a>
-<a class="chapter-card" href="modules/annexe-c.html"><span class="card-kicker">Annexe C</span><strong>Bibliographie et sources primaires</strong><span class="card-meta">5 sections</span></a>
-<a class="chapter-card" href="modules/annexe-d.html"><span class="card-kicker">Annexe D</span><strong>Formulaire et aide-mémoire</strong><span class="card-meta">6 sections</span></a>
-<a class="chapter-card" href="modules/annexe-e.html"><span class="card-kicker">Annexe E</span><strong>Corrigés des TP, ateliers et examen</strong><span class="card-meta">10 sections</span></a>
+<a class="chapter-card" href="modules/annexe-a.html"><span class="card-kicker">Annexe A</span><strong>Glossaire</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-b.html"><span class="card-kicker">Annexe B</span><strong>Checklists et modèles</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-c.html"><span class="card-kicker">Annexe C</span><strong>Bibliographie et sources primaires</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-d.html"><span class="card-kicker">Annexe D</span><strong>Formulaire et aide-mémoire</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/annexe-e.html"><span class="card-kicker">Annexe E</span><strong>Corrigés des TP, ateliers et examen</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/parcours-revision.html"><span class="card-kicker">Parcours de révision</span><strong>Linux-reseau</strong><span class="card-meta">6 sections</span></a>
 </div>
   </section>
   <p class="print-hint"><strong>Linux &amp; réseau &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

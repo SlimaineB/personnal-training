@@ -1,5 +1,36 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- CNCF : Certified Kubernetes Security Specialist (CKS) : https://www.cncf.io/training/certification/cks/
+- Linux Foundation : CKS : https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/
+- Curriculum officiel CNCF : https://github.com/cncf/curriculum
+- FAQ et règles d'examen : vérifiez la page de l'examen et votre e-mail de convocation avant le jour J. - Vue d'ensemble Sécurité : https://kubernetes.io/docs/concepts/security/
+- Pod Security Standards : https://kubernetes.io/docs/concepts/security/pod-security-standards/
+- Pod Security Admission : https://kubernetes.io/docs/concepts/security/pod-security-admission/
+- RBAC : https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+- ServiceAccounts et gestion des tokens : https://kubernetes.io/docs/concepts/security/service-accounts/
+- NetworkPolicy : https://kubernetes.io/docs/concepts/services-networking/network-policies/
+- Secrets : https://kubernetes.io/docs/concepts/configuration/secret/
+- Chiffrement au repos : https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/
+- Journal d'audit : https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
+- Admission controllers et webhooks : https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/
+- ValidatingAdmissionPolicy : https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/
+- kubelet : https://kubernetes.io/docs/reference/node/kubelet/
+- Sécuriser un cluster : https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/
+
+## Parcours du chapitre
+
+- Certification et curriculum
+- Kubernetes : sécurité
+- Durcissement système
+- Chaîne d'approvisionnement logicielle
+- Détection et runtime
+- Outils de lab
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## Certification et curriculum
 
 - CNCF : Certified Kubernetes Security Specialist (CKS) : https://www.cncf.io/training/certification/cks/
@@ -73,3 +104,4 @@
 - Cilium : https://docs.cilium.io/
 - Istio : https://istio.io/latest/docs/
 - OpenSSL : https://www.openssl.org/docs/
+<!-- DETAIL:FIN -->

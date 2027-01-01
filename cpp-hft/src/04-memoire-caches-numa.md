@@ -1,5 +1,126 @@
 # Module 4 : Mémoire, caches, TLB et NUMA
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Le chapitre 5 a posé le layout ; celui-ci explique le **coût d'accès** et le **placement physique**. Un accès L1 coûte quelques cycles, L2 une dizaine, L3 quelques dizaines, la DRAM des centaines ; à cela s'ajoutent la traduction d'adresses par le TLB et, sur les serveurs multi-sockets, la distance entre le cœur et le nœud mémoire. Ces coûts sont la principale source de variance d'un moteur à faible latence, et ils sont invisibles dans le code C++ si l'on ne mesure pas.
+
+## 2. L'intuition
+
+> **À retenir** : les caches, le TLB et la topologie NUMA dominent la latence réelle. Séparez les données chaudes, alignez les objets contentieux sur 64 octets, pré-touchez les pages dans le thread et sur le nœud qui les utiliseront, et documentez la topologie de chaque mesure. Une allocation bien placée vaut souvent mieux qu'une optimisation d'instruction.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 4 : Mémoire, caches, TLB et NUMA](assets/parcours/04-memoire-caches-numa.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **La hiérarchie mémoire et ses ordres de grandeur**
+- **Alignement, false sharing et compteurs par cœur**
+- **Arènes, huge pages, mlock et pré-touch**
+- **NUMA et first-touch**
+
+## 4. Le mécanisme réel
+
+<!-- CONCEPT:caches-cpu -->
+
+<!-- CONCEPT:numa -->
+
+### La hiérarchie mémoire et ses ordres de grandeur
+
+Chaque cœur possède ses caches L1 (données et instructions) et L2 ; le L3 ou LLC est partagé. Un cache ne transfère pas un octet mais une **ligne de cache**, généralement 64 octets sur x86 : lire un entier charge les 63 octets voisins. C'est pourquoi la localité spatiale est reine : parcourir un tableau contigu est bien plus rapide que suivre des pointeurs épars, même pour le même nombre d'éléments. Les caches sont maintenus cohérents entre cœurs par un protocole qui invalide ou transfère les lignes lors d'une écriture.
+
+| Élément | Ordre de grandeur | Remarque |
+|---|---|---|
+| L1 données | 4 à 6 cycles | 32 à 64 Ko par cœur |
+| L2 | 12 à 18 cycles | 0,5 à 2 Mo par cœur |
+| L3 / LLC | 40 à 80 cycles | partagé, dépend de la topologie |
+| DRAM locale | 80 à 130 ns | plusieurs centaines de cycles |
+| DRAM distante (NUMA) | 130 à 250 ns | selon interconnect et charge |
+| Ligne de cache | 64 octets (x86) | unité de cohérence |
+| Page standard | 4 Ko | 64 lignes de cache |
+| Page géante | 2 Mo ou 1 Go | réduit les défauts de TLB |
+| `malloc`/`free` | dizaines de ns à µs | verrous, fragmentation, cache |
+| Défaut de page | µs à ms | dépend du type et du disque/swap |
+
+À cette hiérarchie s'ajoute la **traduction d'adresses** : le CPU traduit chaque adresse virtuelle en adresse physique via les tables de pages, mises en cache dans le **TLB** (*Translation Lookaside Buffer*). Avec des pages de 4 Ko, un buffer de plusieurs gigaoctets multiplie les TLB misses et les parcours de tables (*page walks*), coûteux. Les pages géantes (2 Mo, 1 Go) réduisent ce coût mais introduisent leurs propres pièges : fragmentation, compaction par `khugepaged`, allocation inégale sur NUMA. Le bon réflexe est de mesurer d'abord : `perf stat -e dTLB-load-misses,page-faults,cache-misses` et `/usr/bin/time -v` donnent des indices concrets avant toute optimisation.
+
+Un buffer chaud de quelques kilo-octets tient dans L1/L2 ; un carnet de plusieurs mégaoctets déborde vers L3 et DRAM. Le travail d'optimisation consiste à garder les structures réellement utilisées à chaque message dans les niveaux rapides et à éviter de parcourir les structures froides. C'est la traduction matérielle de la séparation chaud/froid du chapitre 5.
+
+### Alignement, false sharing et compteurs par cœur
+
+Le **false sharing** (*fausse répartition*) survient quand deux variables indépendantes partagent la même ligne de cache de 64 octets et sont écrites par deux cœurs différents. Chaque écriture invalide la copie de l'autre cœur ; la ligne « ping-pongue » entre les caches et le temps par incrément grimpe, alors que les variables n'ont aucun rapport logique. C'est l'un des fléaux les plus fréquents des compteurs et des files de messages.
+
+L'exemple canonique compare deux structures : `CompteursNonAlignes` place deux `std::atomic<uint64_t>` aux offsets 0 et 8, dans la même ligne ; `CompteursAlignes` utilise `struct alignas(64) Compteur { std::atomic<uint64_t> valeur{0}; };`, si bien que chaque compteur occupe sa propre ligne (offsets 0–63 et 64–127). Deux threads incrémentent chacun leur compteur 200 000 fois avec `fetch_add(1, relaxed)`. Les deux versions rendent la même somme, `400 000`, mais la version alignée évite les invalidations croisées et peut être plusieurs fois plus rapide selon le matériel et l'épinglage. Le point clé est le diagnostic : si le temps par incrément augmente avec le nombre de threads alors que les compteurs sont indépendants, suspectez le false sharing. `perf c2c` visualise les accès cache-to-cache (`HITM`) et confirme l'hypothèse.
+
+Pour une file SPSC, placez aussi `head` et `tail` sur des lignes séparées si le producteur et le consommateur les écrivent chacun de leur côté ; sinon ils se disputent la même ligne et la file ralentit. Pour un compteur par cœur ou par thread, `alignas(64)` est la parade. Attention au gaspillage : n'alignez que les structures réellement contentieuses, pas tous les objets d'un tableau chaud. `alignas(64)` sur un type de 8 octets multiplie sa taille par huit ; c'est acceptable pour 4 compteurs, pas pour un million d'entrées.
+
+### Arènes, huge pages, mlock et pré-touch
+
+Une arène de production complète les principes du chapitre 5 par une taille fixe et bornée (toute demande supérieure échoue proprement), un alignement systématique, un suivi d'occupation avec seuil d'alerte, une destruction explicite des types non triviaux et une **initialisation préalable**. Un pool stocke des blocs de taille fixe et rend un pointeur ou `nullptr` quand il est vide ; un pool intrusif range la liste libre dans les blocs libres et évite jusqu'au tableau de pointeurs. Dans tous les cas, le pool n'est pas thread-safe par défaut : un pool par thread est le motif le plus simple.
+
+La démarche de mesure précède l'optimisation : `perf stat -e dTLB-load-misses,page-faults,cache-misses` sur un parcours de buffer donne une première idée ; `/usr/bin/time -v` affiche le nombre de défauts de page majeurs et mineurs ; `numactl -H` et `lscpu -e` donnent la topologie ; `numastat -p <pid>` montre où sont réellement les pages d'un processus. Un buffer de 64 Mo représente 16 384 pages de 4 Ko : sans pages géantes, chaque parcours peut multiplier les défauts de TLB ; avec des pages de 2 Mo, il ne reste que 32 pages à traduire. Le coût d'un TLB miss n'est pas visible dans le code C++ : il apparaît dans les compteurs et dans la latence de queue.
+
+Réserver de la mémoire avec `malloc` ou `aligned_alloc` ne crée pas immédiatement les pages physiques : elles sont attribuées au premier accès, ce qui provoque un **défaut de page** de plusieurs microsecondes, voire davantage selon la pression mémoire. Le **pré-touch** consiste à écrire un octet par page au démarrage pour payer ces défauts hors du chemin critique. Exemple : un buffer de 2 Mo pré-touché par pas de 4 096 octets génère 512 défauts de page au démarrage, puis plus aucun pendant la session. Un `std::aligned_alloc(2 * 1024 * 1024, taille)` exige que la taille soit un multiple de l'alignement ; on vérifie toujours le retour et on affiche l'erreur avec `perror` en cas d'échec de `madvise` ou `mlock`.
+
+Trois stratégies de pages se complètent :
+
+1. **THP** (*Transparent Huge Pages*) : `madvise(MADV_HUGEPAGE)` ou réglage système. Simple, mais `khugepaged` et la compaction peuvent introduire des pics de latence.
+2. **HugeTLB explicite** : `mmap` avec `MAP_HUGETLB` ou hugetlbfs. Plus déterministe, mais nécessite de réserver un pool de pages au démarrage et de le dimensionner.
+3. **Pages standard + `mlock`** : simple, empêche l'expulsion vers le swap, mais les TLB misses restent nombreux sur les gros buffers. `mlock` échoue souvent sans privilèges ou au-delà de `RLIMIT_MEMLOCK` ; gérez l'échec explicitement.
+
+Le pré-touch doit être fait par le thread qui utilisera la mémoire sur le bon nœud NUMA (section suivante), et non par un thread principal avant la création des workers. Un `mlock` réussi n'est pas une garantie de latence stable : il évite le swap, pas la compaction ni les TLB misses.
+
+### NUMA et first-touch
+
+Sur un serveur multi-socket, la mémoire est **NUMA** (*Non-Uniform Memory Access*) : chaque socket a ses contrôleurs mémoire et un cœur accède plus vite à la mémoire de son socket qu'à celle du socket distant. La distance relative est visible avec `numactl -H`, qui affiche les nœuds, leurs CPU et les distances (10 pour local, 20 ou plus pour distant selon la topologie). `lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE` associe chaque CPU logique à son cœur physique, son socket et son nœud ; il permet d'épingler deux threads sur des cœurs **physiques** distincts plutôt que sur deux hyperthreads du même cœur.
+
+Le placement réel d'une page est décidé au **first-touch** : la page physique est attribuée sur le nœud du thread qui la touche en premier, sous la politique par défaut. Un buffer alloué et zéro-initialisé dans le thread principal avant le démarrage des workers est donc déjà attaché au nœud du thread principal ; le « réallouer sur le nœud 1 » après coup ne suffit pas si les pages ont déjà été touchées. Pour un thread épinglé sur le nœud 1, allouez et initialisez ses buffers depuis ce thread, ou utilisez `numa_alloc_onnode`/`mbind` avec `MPOL_BIND` avant le premier accès. `numactl --cpunodebind=1 --membind=1 ./hft_demo` exécute le programme sur les cœurs et la mémoire du nœud 1 ; `numastat -p <pid>` et `/proc/<pid>/numa_maps` montrent la répartition réelle des pages.
+
+```text
+numactl -H
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+numactl --cpunodebind=1 --membind=1 ./hft_demo
+numastat -p <pid>
+```
+
+Le piège symétrique est de croire que `numactl --interleave` ou une répartition uniforme est toujours meilleure : l'entrelacement répartit les pages mais dégrade la localité des buffers chauds. À l'inverse, tout forcer sur un nœud surcharge son contrôleur mémoire et son LLC. Mesurez la latence locale et distante, puis choisissez par buffer : les structures chaudes près de leur thread, les données partagées selon leur motif d'accès. Un rapport de mesure doit mentionner la topologie, le placement et le pré-touch, sinon les chiffres ne sont pas reproductibles.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Relier temps d'accès, lignes de cache, TLB et topologie NUMA aux performances d'un moteur HFT.
+- Détecter et corriger la fausse répartition (*false sharing*) avec alignement et padding.
+- Choisir entre allocation standard, arène, pool, huge pages et mémoire verrouillée.
+- Comprendre first-touch, politiques NUMA et défauts de page sur le chemin critique.
+- Mettre en place une méthodologie de mesure mémoire reproductible.
+
+**Mise en pratique guidée**
+
+- **4.6 TP 4 : False sharing, arène et placement NUMA** — démontrer expérimentalement l'effet de la fausse répartition et d'une allocation localisée.
+
+## 6. La vérification
+
+1. Pourquoi deux variables non liées peuvent-elles ralentir deux threads si elles sont adjacentes en mémoire ?
+2. Quelle est la différence entre `mlock` et les huge pages ?
+3. Pourquoi les TLB misses augmentent-ils avec un accès aléatoire sur 1 Go ?
+4. Pourquoi le first-touch détermine-t-il le placement NUMA ?
+5. Pourquoi `madvise(MADV_HUGEPAGE)` peut-il dégrader la queue de latence ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Elles partagent une ligne de cache ; chaque écriture exclusive invalide la copie de l'autre cœur et force un transfert de ligne.
+2. `mlock` empêche l'expulsion vers le swap mais ne change pas la taille des pages ; les huge pages augmentent la taille de page pour réduire les TLB misses.
+3. Le TLB a une portée limitée ; un accès aléatoire sur un très grand volume change souvent de page et fait échouer le TLB.
+4. La page physique est allouée lors du premier accès et placée sur le nœud du CPU qui effectue cet accès (selon la politique en vigueur).
+5. La compaction et `khugepaged` peuvent s'exécuter en arrière-plan et bloquer brièvement des threads ; l'allocation initiale peut aussi être plus coûteuse.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Relier temps d'accès, lignes de cache, TLB et topologie NUMA aux performances d'un moteur HFT.
@@ -234,3 +355,4 @@ cat /proc/<pid>/numa_maps | head
 3. Le TLB a une portée limitée ; un accès aléatoire sur un très grand volume change souvent de page et fait échouer le TLB.
 4. La page physique est allouée lors du premier accès et placée sur le nœud du CPU qui effectue cet accès (selon la politique en vigueur).
 5. La compaction et `khugepaged` peuvent s'exécuter en arrière-plan et bloquer brièvement des threads ; l'allocation initiale peut aussi être plus coûteuse.
+<!-- DETAIL:FIN -->

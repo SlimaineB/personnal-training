@@ -1,5 +1,28 @@
 # Annexe E : Corrigés des TP et de l'examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Attendu** : un programme qui mesure une opération (par exemple un accès mémoire ou un traitement de message) sur un grand nombre d'itérations, avec : - horodatage par `rdtscp` ou `clock_gettime(CLOCK_MONOTONIC_RAW)`, jamais `gettimeofday` pour les durées ;
+- stockage des échantillons dans un tableau pré-alloué (pas de `vector::push_back` non réservé pendant la mesure), ou histogramme à buckets logarithmiques pour limiter la mémoire ;
+- suppression des optimisations par `asm volatile` sur le résultat ou impression d'une somme de contrôle ;
+- calcul des percentiles exacts sur les échantillons ou à partir de l'histogramme, avec la définition précise (plus petite valeur telle que p % des observations soient ≤, ou interpolation, précisez) ;
+- échauffement, affinité fixe, nombre d'itérations suffisant (par exemple 10⁶ à 10⁷), plusieurs runs.
+
+## Parcours du chapitre
+
+- E.1 TP 1 : Banc de mesure de latence et histogramme
+- E.2 TP 2 : Cache, alignement et false sharing
+- E.3 TP 3 : TLB : 4 Ko, 2 Mo et 1 Go
+- E.4 TP 4 : NUMA, first-touch et politiques
+- E.5 TP 5 : Isolation, bruit et IRQ
+- E.6 TP 6 : Audit et budget tick-to-trade
+- E.7 Corrigé de l'examen : Partie 1
+- E.8 Corrigé de l'examen : Partie 2
+- E.9 Corrigé de l'examen : Partie 3
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Avertissement sur les corrigés de TP** : les valeurs numériques exactes dépendent du CPU, du microcode, du noyau, de la charge et de la configuration. Les corrigés donnent la **démarche**, les **ordres de grandeur attendus** et les **pièges** ; un TP est réussi si la mesure est reproductible et l'explication cohérente, pas si le chiffre correspond à un exemple.
 
 ## E.1 TP 1 : Banc de mesure de latence et histogramme
@@ -432,3 +455,4 @@
     - (3) si la queue reste inacceptable, passer à un pool hugetlbfs dédié, réservé par nœud, avec pré-touch et vérification au démarrage, ou réduire la taille des buffers pour limiter la pression
     - (4) ajuster les limites du cgroup et la marge mémoire, surveiller `pressure/memory` et OOM
     - (5) documenter le rollback (retour à THP/`never`, libération du pool, redémarrage contrôlé) et valider sur une charge représentative avant généralisation.
+<!-- DETAIL:FIN -->

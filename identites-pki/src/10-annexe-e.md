@@ -1,5 +1,26 @@
 # Annexe E : Corrigés des TP et de l'examen
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Cette annexe fournit les résultats attendus, les points de contrôle et les corrigés détaillés. Les sorties exactes peuvent varier selon les versions de logiciels et les noms d'utilisateurs ; ce qui compte est le comportement de sécurité démontré. Les corrigés d'examen proposent une réponse complète ; toute réponse équivalente correctement justifiée doit être acceptée. - **Ordre de la chaîne** : le fichier envoyé par le serveur doit contenir feuille puis intermédiaire (racine optionnelle mais utile pour diagnostic). `openssl verify` hors ligne exige `-untrusted intermediate.crt` si l'intermédiaire n'est pas dans le fichier de confiance.
+- **SAN vs CN** : un certificat avec seulement `CN=payments.lab.internal` peut être refusé par les clients modernes ; le SAN est obligatoire. Le nom testé doit correspondre exactement (DNS, IP, `localhost`).
+- **Usages** : un certificat serveur sans `serverAuth` ou un certificat client sans `clientAuth` échoue selon le client ; ne mettez pas `CA:TRUE` sur une feuille.
+- **CRL** : la CRL doit être signée par l'émetteur du certificat révoqué et à jour. Une CRL expirée ou un contrôle non activé ne révoque rien. Selon la version d'OpenSSL, `s_server`/`s_client` attendent `-CRL <fichier> -crl_check` ; `openssl verify` utilise `-CRLfile`. Vérifiez l'aide de votre version.
+- **Erreurs fréquentes** : `openssl ca` échoue si `index.txt`, `serial` ou `crlnumber` manquent ou si le CSR a déjà été signé (`TXT_DB error number 2`). Vérifiez la section `[ca]` et `default_ca` du fichier de config.
+
+## Parcours du chapitre
+
+- E.1 TP 1 : CA locale, certificats, mTLS et révocation
+- E.2 TP 2 : Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement
+- E.3 TP 3 : SPIRE local : entrées, SVID, refus et rotation
+- E.4 TP 4 : Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2
+- E.5 TP 5 : OIDC Authorization Code + PKCE avec Keycloak
+- E.6 TP 6 : Projet final : plateforme de données de marché
+- E.7 Corrigé de l'examen final
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Cette annexe fournit les résultats attendus, les points de contrôle et les corrigés détaillés. Les sorties exactes peuvent varier selon les versions de logiciels et les noms d'utilisateurs ; ce qui compte est le comportement de sécurité démontré. Les corrigés d'examen proposent une réponse complète ; toute réponse équivalente correctement justifiée doit être acceptée.
 
 ## E.1 TP 1 : CA locale, certificats, mTLS et révocation
@@ -254,3 +275,4 @@ Ne pas désactiver TLS. 1) Qualifier l'échec 403 : corriger le rôle/politique 
 ### Barème de l'examen et seuil
 
 Le barème détaillé par partie est indiqué dans l'énoncé et rappelé ci-dessus. Les réponses aux cas pratiques sont évaluées sur la justesse technique, l'ordre des actions, la préservation des preuves, le moindre privilège, la prise en compte de la continuité et l'absence de pratiques dangereuses. Une note globale supérieure ou égale à 70/100 avec au moins 40 % dans chaque partie peut valoir validation ; les critères exacts de certification doivent être fixés par le formateur ou l'organisation.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,17 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- A.1 Termes de mesure et de latence
+- A.2 Termes d'exploitation et de résilience
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition opérationnelle |
 |---|---|
 | **Best bid / best ask** | Meilleur prix acheteur et meilleur prix vendeur d'un carnet. |
@@ -70,3 +82,4 @@
 | **SBOM** | *Software Bill of Materials* : inventaire des composants d'un artefact pour la chaîne d'approvisionnement. |
 | **Shadow / ombre** | Exécution d'une nouvelle version sans envoi réel, comparaison avec la version de référence. |
 | **WORM** | *Write Once Read Many* : stockage en ajout seul, utilisé pour l'intégrité des preuves. |
+<!-- DETAIL:FIN -->

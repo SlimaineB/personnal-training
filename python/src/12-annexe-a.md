@@ -1,5 +1,50 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- **ADR** (*Architecture Decision Record*) : document court qui consigne une décision d'architecture, son contexte, les alternatives et ses conséquences.
+- **CI/CD** : intégration continue (vérifications automatiques à chaque changement) et livraison/déploiement continus (construction et mise à disposition automatisées des artefacts).
+- **Dépendance directe / transitive** : paquet déclaré par le projet / paquet requis par une dépendance.
+- **Environnement virtuel** : interpréteur et paquets isolés par projet, généralement dans `.venv/`.
+- **Entry point** : commande ou fonction exposée par un paquet, par exemple `[project.scripts] orders = "orders.cli:main"`.
+- **Groupe de dépendances** : ensemble nommé de dépendances (par exemple `dev`, `test`, `docs`) géré par uv ou par un outil équivalent.
+- **Lockfile** : fichier (`uv.lock`) qui fige les versions résolues et les hashes des dépendances pour des installations reproductibles.
+- **PEP 517 / PEP 621** : standards de construction de paquets et de métadonnées de projet dans `pyproject.toml`.
+- **Pre-commit** : outil qui exécute des contrôles rapides avant chaque commit.
+- **`pyproject.toml`** : fichier déclaratif central d'un projet Python : métadonnées, dépendances, configuration des outils.
+- **Ruff** : linter et formateur Python rapide, configurable dans `pyproject.toml`.
+- **SemVer** : convention de version `MAJEUR.MINEUR.CORRECTIF` ; une rupture incompatible incrémente le majeur.
+- **Sdist / wheel** : archive source / archive binaire installable d'un paquet Python.
+- **Layout `src`** : organisation où le paquet vit sous `src/<paquet>/`, ce qui évite les imports accidentels depuis le répertoire courant.
+- **uv** : gestionnaire de projets, environnements, dépendances et outils Python.
+- **Workspace uv** : ensemble de paquets partageant un même lockfile et un même environnement. - **Annotation** : indication de type sur une variable, un paramètre ou un retour ; elle documente et alimente l'analyse statique, sans validation à l'exécution.
+- **`Annotated`** : attache des métadonnées (contraintes, validateurs) à un type sans créer de classe.
+- **Dataclass** : classe générée par `@dataclass` pour porter des données, avec `__init__`, `__repr__` et `__eq__` générés.
+- **`frozen=True`** : interdit la réaffectation des attributs d'une dataclass ; ne rend pas immuables les objets mutables qu'elle contient.
+- **Invariant** : propriété qui doit toujours être vraie pour qu'un objet soit valide (par exemple `quantity > 0`).
+- **`kw_only=True`** : impose de construire la dataclass avec des arguments nommés.
+- **`Literal`** : type restreint à un ensemble de valeurs constantes.
+- **`NamedTuple`** : tuple immuable nommé, compatible avec le déballage et l'indexation.
+- **`NewType`** : alias nominal léger pour distinguer des types de même représentation (par exemple `OrderId` et `CustomerId`).
+- **`Optional[T]` / `T | None`** : valeur de type `T` ou absente (`None`).
+- **`Protocol`** : contrat structurel ; une classe est compatible si elle possède les méthodes et attributs requis, sans héritage explicite.
+- **`slots=True`** : supprime `__dict__` par instance pour réduire la mémoire et interdire les attributs dynamiques.
+- **Typage statique** : vérification des types avant l'exécution par mypy, pyright ou un IDE.
+- **`TypedDict`** : dictionnaire dont les clés et types de valeurs sont déclarés.
+- **TypeVar** : variable de type rendant une fonction ou une classe générique.
+- **`Union` / `A | B`** : valeur de l'un des types indiqués.
+
+## Parcours du chapitre
+
+- A.1 Projet Python et outillage
+- A.2 Typage et domaine
+- A.3 Validation et Pydantic v2
+- A.4 Données, ETL et stockage
+- A.5 Concurrence, sécurité et performance
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## A.1 Projet Python et outillage
 
 - **ADR** (*Architecture Decision Record*) : document court qui consigne une décision d'architecture, son contexte, les alternatives et ses conséquences.
@@ -95,3 +140,4 @@
 - **Benchmark** : mesure comparative reproductible d'une performance avant et après optimisation.
 - **Cache** : stockage de résultats calculés ; doit définir une clé complète, une durée de vie et une stratégie d'invalidation.
 - **Dette technique** : raccourci ou conception sous-optimale qui augmente le coût futur de modification ou le risque, à nommer et prioriser.
+<!-- DETAIL:FIN -->

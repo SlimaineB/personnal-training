@@ -1,5 +1,17 @@
 # Annexe D : Formulaire et aide-mémoire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Statistiques robustes et anomalies** **SLO, budget et alertes**
+
+## Parcours du chapitre
+
+- D.1 Formules utiles
+- D.2 Commandes et extraits
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Formules utiles
 
 **Statistiques robustes et anomalies**
@@ -171,3 +183,4 @@ Symptôme
 ├─ Accès hors périmètre → couper l'index/tenant, préserver preuves, DPO/sécurité/juridique
 └─ Panne d'index / doc supprimé → snapshot, réindexation, vérifier caches et suppression
 ```
+<!-- DETAIL:FIN -->

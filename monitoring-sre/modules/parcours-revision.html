@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : monitoring-sre | Monitoring &amp; SRE</title>
+<meta name="description" content="Parcours de révision : monitoring-sre (Monitoring &amp; SRE) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : monitoring-sre | Monitoring &amp; SRE">
+<meta property="og:description" content="Parcours de révision : monitoring-sre (Monitoring &amp; SRE) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/monitoring-sre/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : monitoring-sre | Monitoring &amp; SRE">
+<meta name="twitter:description" content="Parcours de révision : monitoring-sre (Monitoring &amp; SRE) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : monitoring-sre", "description": "Parcours de révision : monitoring-sre (Monitoring & SRE) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant…", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Monitoring & SRE", "url": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Monitoring & SRE", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : monitoring-sre", "item": "https://slimaineb.github.io/personnal-training/monitoring-sre/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Monitoring &amp; SRE <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Fondations SRE et monitoring</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Métriques et PromQL</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Architecture de collecte et stockage</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Panorama des outils du marché</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Logs, traces et profiling</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Dashboards, alerting et astreinte</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Synthétique, RUM et SLO de bout en bout</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Tuning et performance de la plateforme</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 : Sécurité, gouvernance et coût de l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 : Opérations SRE et maturité</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Monitoring &amp; SRE</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, PromQL et configuration</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : monitoring-sre</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : monitoring-sre</span></p>
+    <h1>Parcours de révision : monitoring-sre</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li><strong>La fiabilité se juge du point de vue de l'utilisateur</strong> : disponibilité, latence, fraîcheur et qualité métier comptent davantage que l'état des machines.</li>
+<li><strong>Un SLI est une formule précise</strong> (événement bon, population, source, fenêtre) ; un SLO fixe une cible interne ; un SLA externe reste moins ambitieux que le SLO.</li>
+<li><strong>Le budget d'erreur se pilote avec le burn rate</strong> et une politique écrite : à 99,9 % sur trente jours, on dispose de 43,2 minutes ; un burn de 14,4 pendant une heure consomme 2 % du budget.</li>
+<li><strong>On alerte sur les symptômes et le burn rate</strong>, on diagnostique avec les causes, les ressources et les événements, et on planifie la capacité avec le temps avant saturation.</li>
+<li><strong>Chaque label crée une série</strong> : la cardinalité se calcule par produit et se réduit à la source ; un compteur se lit avec <code>rate()</code>, un histogramme avec <code>histogram_quantile()</code> après agrégation des buckets.</li>
+<li><strong>Le pull simplifie la découverte et le débogage</strong>, le push répond aux contraintes réseau et aux jobs batch ; le dimensionnement part des séries actives, de l'intervalle de scrape et de la rétention.</li>
+<li><strong>Métriques, logs, traces et profils se corrèlent</strong> : les métriques détectent, les traces localisent, les logs expliquent, les profils optimisent. Sans <code>trace_id</code> propagé et testé, chaque signal reste isolé.</li>
+<li><strong>Une alerte actionnable a un propriétaire, une sévérité, un runbook et un critère de résolution</strong> ; Alertmanager regroupe, route, inhibe et trace les silences, et l'astreinte se mesure pour rester soutenable.</li>
+<li><strong>La sécurité et le coût se conçoivent dès le pipeline</strong> : authentification, RBAC, mTLS, isolation des tenants, redaction à la source, catalogue et rétention sont aussi importants que l'échantillonnage et les budgets.</li>
+<li><strong>La fiabilité est une boucle</strong> : SLO, budget d'erreur, postmortem sans blâme avec actions suivies, game days, changements progressifs et réduction mesurée du toil transforment le monitoring en pratique durable.</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Ce condensé se lit en 2 à 4 heures de la façon suivante. <strong>Première heure : les objectifs et les signaux.</strong> Lisez les chapitres 1, 2 et 3, puis reformulez à voix haute la différence entre SLI, SLO et SLA, le calcul d'un budget d'erreur et la différence entre symptôme, cause et capacité. Sachez expliquer pourquoi un compteur se lit avec <code>rate()</code>, pourquoi un histogramme s'agrège avant <code>histogram_quantile()</code>, et comment un scrape, une règle et Alertmanager s'additionnent dans le délai de notification.</p>
+<p><strong>Deuxième heure : la collecte et le diagnostic.</strong> Parcourez les chapitres 4, 5 et 6. Pour un service imaginaire, dessinez la chaîne collecte → stockage → requête → alerte, puis décrivez ce que vous regardez dans les logs, les traces et les profils. Vérifiez que vous savez expliquer pull et push, le WAL et les blocs de deux heures, le <code>traceparent</code>, l'échantillonnage en queue et la différence entre <code>group_wait</code>, <code>group_interval</code> et <code>repeat_interval</code>.</p>
+<p><strong>Troisième heure : l'expérience utilisateur et le coût.</strong> Lisez les chapitres 7, 8 et 9. Refaites le calcul des dépendances en série (<code>0,9995^5 ≈ 0,9975</code>), le calcul de cardinalité (produit des labels) et le coût par transaction. Expliquez ce que chaque source (synthétique, RUM, métriques serveur, métriques métier) peut prouver et ne peut pas prouver. Décrivez trois contrôles de sécurité du pipeline et deux leviers FinOps qui ne dégradent pas la fiabilité.</p>
+<p><strong>Quatrième heure : les opérations et la restitution.</strong> Lisez le chapitre 10, puis rédigez en dix lignes un mini-scénario : un déploiement dégrade le paiement, le burn rate déclenche une page, le commandant coordonne, le rollback rétablit, le postmortem produit deux actions vérifiables. Terminez par la liste des dix choses ci-dessous et vérifiez que vous pouvez expliquer chaque point avec un exemple chiffré.</p>
+<table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Chapitres</th>
+<th>À savoir restituer</th>
+<th>Durée indicative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Socle</td>
+<td>1 à 3</td>
+<td>SLI/SLO/SLA, budget d'erreur, golden signals, PromQL, collecte et stockage</td>
+<td>60 à 75 min</td>
+</tr>
+<tr>
+<td>Diagnostic</td>
+<td>4 à 6</td>
+<td>Choix d'outils, logs, traces, profils, dashboards, alerting, astreinte</td>
+<td>45 à 60 min</td>
+</tr>
+<tr>
+<td>Parcours et coût</td>
+<td>7 à 9</td>
+<td>Synthétique, RUM, SLO de bout en bout, capacité, tuning, sécurité, FinOps</td>
+<td>45 à 60 min</td>
+</tr>
+<tr>
+<td>Pratique</td>
+<td>10</td>
+<td>Incident, postmortem, game day, chaos, canari, maturité, toil</td>
+<td>30 min</td>
+</tr>
+</tbody>
+</table>
+<p>Pour chaque chapitre, un indicateur de maîtrise simple : pouvez-vous répondre à trois questions sans relire ? Si non, relisez le bloc « À retenir », puis ouvrez le lien « Approfondir » correspondant. Les liens renvoient au cours complet pour les exemples détaillés, les scripts et les corrigés.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>La fiabilité se juge du point de vue de l'utilisateur</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un SLI est une formule précise</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le budget d'erreur se pilote avec le burn rate</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>On alerte sur les symptômes et le burn rate</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Chaque label crée une série</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Le pull simplifie la découverte et le débogage</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Métriques, logs, traces et profils se corrèlent</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Une alerte actionnable a un propriétaire, une sévérité, un runbook et un critère de résolution</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La sécurité et le coût se conçoivent dès le pipeline</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>La fiabilité est une boucle</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP, ateliers et examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Monitoring &amp; SRE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

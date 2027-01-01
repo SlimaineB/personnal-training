@@ -1,5 +1,106 @@
 # Module 3 : Gestion des secrets avec Vault
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Un gestionnaire de secrets comme **Vault** (HashiCorp Vault) ou **OpenBao**, son fork open source, résout trois problèmes à la fois : le stockage chiffré, le contrôle d'accès centralisé et l'émission de secrets à durée de vie limitée. Il ne rend pas une architecture sûre à lui seul : une application qui journalise ses secrets ou un compte humain partagé restent des failles, même avec le meilleur coffre du monde. Un Vault mal administré, avec un root token partagé, des politiques trop larges et l'audit désactivé, donne surtout l'illusion de la sécurité et concentre tous les secrets au même endroit, ce qui augmente le rayon d'explosion.
+
+## 2. L'intuition
+
+> **À retenir** : Vault stocke, contrôle et émet des secrets courts, mais il ne sécurise pas une application mal écrite. Séparez les usages, privilégiez les secrets dynamiques, écrivez des politiques par chemin et par environnement, authentifiez les charges par leur plateforme, testez les refus et restaurez les sauvegardes avec les clés de scellement.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 3 : Gestion des secrets avec Vault](assets/parcours/03-vault-secrets.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **3.1 Ce que le coffre doit porter, et ce qu'il ne doit pas porter**
+- **3.2 Architecture, scellement et haute disponibilité**
+- **3.3 Authentifier les humains et les charges**
+- **3.4 Politiques, moteurs et exploitation**
+
+## 4. Le mécanisme réel
+
+### 3.1 Ce que le coffre doit porter, et ce qu'il ne doit pas porter
+
+Tous les secrets ne se valent pas, et tous ne doivent pas finir dans le même outil. La première étape est un inventaire qui associe à chaque secret un propriétaire, un usage, un consommateur, une durée de vie et une méthode de révocation. Une clé d'API de courtier ou de marché peut vivre dans un moteur clé-valeur avec un propriétaire identifié et une rotation de 30 à 90 jours. Un mot de passe de base de données mérite mieux : le moteur de base de données génère des comptes éphémères d'une heure à 24 heures, à condition que la base sache créer et révoquer ces comptes. Un certificat TLS interne peut être émis par le moteur PKI, cert-manager ou SPIRE. Une clé de chiffrement de données (DEK) ne doit jamais être stockée en clair : elle est enveloppée par une clé de chiffrement de clés (KEK) dans un KMS ou un HSM.
+
+| Type de secret | Bonne cible | Remarque |
+|---|---|---|
+| Mot de passe humain | Annuaire ou SSO avec MFA | Pas Vault : il sert aux secrets applicatifs et machine |
+| Mot de passe de base | Moteur Database, secret dynamique | Éviter les comptes partagés |
+| Certificat TLS interne | Moteur PKI, cert-manager ou SPIRE | Durée courte, renouvellement automatique |
+| Clé de chiffrement de données | KMS, HSM ou Transit en enveloppe | Jamais en clair dans une base de secrets |
+| Secret d'amorçage d'une charge | Identité de plateforme (ServiceAccount, IAM, SPIRE, AppRole contraint) | C'est le secret zéro, à protéger par la plateforme |
+| Clé privée de CA racine | HSM hors ligne | Vault PKI peut gérer les intermédiaires |
+
+Avant de mettre un secret dans Vault, posez trois questions opérationnelles : qui doit le lire, qui doit le faire tourner et comment prouver qu'il a été révoqué ? Si vous ne pouvez pas répondre, le problème n'est pas l'outil mais la gouvernance. Le **root token** (jeton total) ne doit jamais servir à l'exploitation courante : il viole le moindre privilège, rend l'audit inattribuable et ne peut pas être révoqué sans perdre l'administration. Créez des administrateurs nominatifs à durée courte, puis révoquez le root token ou conservez-le scellé pour les seuls cas de récupération.
+
+### 3.2 Architecture, scellement et haute disponibilité
+
+Vault chiffre les données avant de les écrire dans son backend de stockage (fichier, Raft ou Consul). La **clé de chiffrement de la barrière** (barrier key) protège les données, elle-même est chiffrée par une **clé maîtresse** (master key), protégée par les parts **Shamir** ou par une clé KMS d'**auto-unseal**. Le principe du **barrier** est que le backend ne voit que des octets chiffrés : voler le stockage ne suffit pas sans les clés de scellement. Lorsque Vault est **scellé** (sealed), la clé maîtresse n'est pas disponible et toutes les opérations sont refusées ; le déscellement fournit les parts Shamir (par exemple deux parts sur trois) ou la clé KMS.
+
+Chaque requête traverse le listener TLS, l'authentification, l'évaluation de la politique sur le chemin et l'opération, le moteur de secrets, puis la journalisation d'audit. Un Vault de production est un système de niveau zéro : le superviser comme une passerelle de trading signifie surveiller l'état `sealed`, la latence, les erreurs 5xx, l'espace disque d'audit, l'âge des sauvegardes, l'expiration des baux et les refus. Sans auto-unseal, un simple redémarrage de nœud peut devenir une panne prolongée si la procédure de déscellement n'est pas documentée et testée.
+
+En mode Raft haute disponibilité, un nœud est actif et les autres sont en veille ; un répartiteur sonde `/v1/sys/health` pour diriger le trafic. Trois nœuds dans trois zones de disponibilité, avec disques persistants chiffrés, constituent un minimum raisonnable. Il faut documenter les objectifs de reprise : par exemple une perte de données maximale de 15 minutes (RPO) et un temps de reprise de 30 minutes (RTO). Les sauvegardes Raft sont des instantanés chiffrés qu'il faut stocker hors du compte, avec un contrôle d'accès distinct, et tester par une restauration réelle dans un cluster isolé. Un instantané restauré avec les clés de scellement peut aussi réintroduire des secrets révoqués entre-temps : la procédure doit prévoir cette vérification.
+
+Le **scellement en incident** coupe immédiatement l'accès aux secrets, y compris pour les applications, et peut donc arrêter le trading. C'est une décision de crise à prendre avec les responsables métier et sécurité. Le scellement n'est pas une remédiation : il achète du temps. La bonne réaction combine révocation sélective des jetons et baux concernés, suppression des rôles d'authentification compromis, rotation des secrets exposés et révocation des certificats émis.
+
+### 3.3 Authentifier les humains et les charges
+
+Vault n'accorde aucun droit sans authentification. Chaque méthode a son cas d'usage et ses pièges. Le jeton Vault est réservé à l'administration ou à des cas particuliers, avec une durée courte et une révocation possible. **AppRole** convient aux charges hors Kubernetes, machines virtuelles et CI : le client présente un `role_id`, qui n'est pas secret, et un `secret_id`, qui l'est. Le `secret_id` doit être livré par un canal sûr, à usage unique, avec une durée de 60 à 600 secondes, éventuellement enveloppé dans un **response wrapping token** à courte durée. Ne mettez jamais ces valeurs dans une image Docker ou un dépôt Git.
+
+La méthode **Kubernetes** permet à un Pod de présenter le jeton de son ServiceAccount ; Vault interroge ensuite l'API Kubernetes via `TokenReview`. Le rôle doit lier précisément le namespace et le nom du ServiceAccount, avec un émetteur (`issuer`) correct. Un rôle avec `bound_service_account_names="*"` et `bound_service_account_namespaces="*"` transforme n'importe quel Pod du cluster en client Vault. La méthode **JWT/OIDC** valide un jeton par JWKS et par claims, ce qui convient aux charges cloud, aux pipelines et aux humains via un flux navigateur. Les méthodes cloud (AWS, GCP, Azure) vérifient l'identité de la plateforme ; la confiance dans les métadonnées doit être limitée (IMDSv2, Workload Identity). Les certificats TLS conviennent aux machines, et LDAP ou OIDC aux humains, avec MFA gérée par l'IdP.
+
+Les jetons portent des politiques, un TTL, éventuellement un `max_ttl`, et un accessor. `vault token lookup` affiche `ttl`, `policies` et `renewable`. Un jeton orphelin, sans parent, survit à la révocation de son parent : à éviter sauf besoin précis. `vault token renew` prolonge dans la limite du `max_ttl` ; `vault token revoke` ou `vault lease revoke` coupe l'accès. En incident, on peut révoquer par accessor sans exposer le jeton : `vault token revoke -accessor <accessor>`. Le **bail** (lease) est la durée de vie attachée à un secret dynamique ou à un jeton ; à expiration, le secret devient invalide, et le client doit renouveler ou redemander plutôt que mettre indéfiniment en cache.
+
+### 3.4 Politiques, moteurs et exploitation
+
+Une politique Vault est un ensemble de règles HCL sur des chemins et des capacités : `create`, `read`, `update`, `patch`, `delete`, `list`, `sudo`, `deny`. Par défaut, tout est refusé. En KV v2, les chemins API contiennent `/data/` pour les valeurs et `/metadata/` pour les versions et métadonnées : écrire `path "kv/payments/*"` ne correspond à rien d'utile. Une application de paiement lit `kv/data/payments/*` avec `read`, liste `kv/metadata/payments` avec `list`, et utilise Transit via `update` sur `transit/encrypt/payments` et `transit/decrypt/payments` sans jamais pouvoir lire ni faire tourner la clé. Pour vérifier une politique, n'utilisez jamais le root token : `vault token capabilities -self <chemin>` avec un jeton de test montre `read` ou `deny` attendu. Toute règle avec un préfixe large, `sudo`, ou toutes les capacités sur un même chemin doit être justifiée.
+
+Les moteurs de secrets couvrent des besoins distincts. **KV v2** conserve plusieurs versions avec suppression logique et destruction réelle : `delete` marque une version supprimée mais récupérable, `destroy` l'efface, `undelete` la restaure. Le versionnement permet aussi l'écriture conditionnelle avec `cas` pour éviter les écrasements concurrents. **Database** génère des utilisateurs éphémères via des instructions de création et de révocation ; la chaîne de connexion doit utiliser `sslmode=verify-full` pour vérifier le certificat du serveur, et non `require` qui chiffre sans authentifier. **Transit** chiffre et déchiffre côté serveur sans exposer la clé : le texte chiffré porte un préfixe de version, par exemple `vault:v1:`, et la rotation crée une nouvelle version de clé que l'on peut appliquer aux anciens chiffrés avec `rewrap`. **PKI** émet des certificats courts à condition que le rôle restreigne les domaines autorisés, les types de clés, les usages et les durées ; un rôle avec `allow_any_name` et `allow_bare_domains` peut signer n'importe quel nom.
+
+L'audit device enregistre les requêtes et réponses avec un identifiant de corrélation ; les champs sensibles sont hachés en HMAC, tandis que le chemin, l'opération, l'identité et l'horodatage restent lisibles. Activez au moins deux destinations et surveillez l'espace disque : si un device d'audit échoue, Vault peut refuser les requêtes en mode fail-closed. `log_raw = true` désactive le hachage et ne doit servir qu'à un diagnostic temporaire. Les sauvegardes Raft ne remplacent pas la sauvegarde des clés de scellement ou de la politique KMS : sans elles, l'instantané est inutilisable. Testez la restauration, mesurez le RTO réel et conservez les clés de scellement séparément, avec double possession.
+
+Parmi les pièges fréquents : donner `read` sur `kv/data/*` à toutes les applications, tester une politique avec le root token, laisser un rôle Kubernetes trop large, oublier que les jetons et les baux expirent, ou croire qu'une rotation de clé Transit rechiffre automatiquement les données. Un coffre bien tenu est un coffre dont on peut prouver les refus autant que les accès.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- déployer un Vault non-dev en conteneur, l'initialiser, le désceller avec Shamir, activer KV v2, créer une politique minimale, authentifier une charge par AppRole, émettre un secret via Transit et un certificat PKI, prouver un accès refusé, lire l'audit, sceller et désceller.
+
+**Mise en pratique guidée**
+
+- **3.7 TP 2 : Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement** — déployer un Vault non-dev en conteneur, l'initialiser, le désceller avec Shamir, activer KV v2, créer une politique minimale, authentifier une charge par AppRole, émettre un secret via Transit et un certificat PKI, prouver un accès refusé, lire l'audit, sceller et désceller.
+  - Étapes : Étape 1 : Démarrer Vault en mode serveur · Étape 2 : Initialiser et sceller/désceller (Shamir 2/3) · Étape 3 : KV v2, secrets, politique minimale · Étape 4 : AppRole et preuve d'accès refusé
+
+## 6. La vérification
+
+1. Pourquoi un backend de stockage chiffré ne dispense-t-il pas de protéger les parts Shamir ou la clé d'auto-unseal ?
+2. Un service doit lire `kv/data/payments/db` mais la politique accorde `path "kv/payments/*" { capabilities = ["read"] }`. Que se passe-t-il et pourquoi ?
+3. Quelle est la différence entre `vault kv delete` et `vault kv destroy` ? Quel droit faut-il pour chacun ?
+4. Pourquoi un `secret_id` AppRole à usage unique et TTL court est-il préférable à un mot de passe statique dans une variable d'environnement ? Quelles limites subsistent ?
+5. Que se passe-t-il si tous les audit devices échouent ? Quelles mesures de surveillance et d'exploitation prenez-vous ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le backend ne contient que des données chiffrées par le barrier, dont la clé est protégée par la clé maîtresse. Sans les parts Shamir (ou la clé KMS d'auto-unseal), le backend volé est inutilisable ; inversement, si un attaquant obtient le backend et les parts de déscellement, il peut déchiffrer. Les deux doivent donc être protégés séparément, avec des contrôles d'accès distincts et des sauvegardes testées.
+
+2. La requête échoue avec `403 permission denied`. En KV v2, les données sont à l'API `kv/data/payments/db` ; la règle `kv/payments/*` ne correspond pas à ce chemin. Il faut `path "kv/data/payments/*" { capabilities = ["read"] }` (et éventuellement `kv/metadata/...` pour lister). Le test doit se faire avec un jeton non-root via `vault token capabilities -self kv/data/payments/db`.
+
+3. `delete` effectue une suppression logique : la version est marquée supprimée, mais récupérable par `undelete` et toujours présente dans les métadonnées jusqu'à destruction/purge. `destroy` efface définitivement les données de la version. Les droits correspondants sont sur `kv/delete/...` et `kv/destroy/...` (et `kv/undelete/...` pour restaurer) ; une application ne devrait généralement pas avoir `destroy`.
+
+4. Parce que le `secret_id` est éphémère, à usage unique et limité par TTL : sa fuite a une fenêtre d'exploitation courte, et chaque livraison est traçable. Un mot de passe statique en variable d'environnement peut fuiter dans les logs, les dumps de processus, les images ou les sauvegardes et rester valide indéfiniment. Limites : il faut un canal de livraison sûr pour le `secret_id` (orchestrateur, wrapping), l'identité de la charge reste dépendante de la sécurité de l'orchestrateur et du secret zero, et un jeton Vault volé reste utilisable jusqu'à son TTL sauf révocation.
+
+5. Si tous les audit devices échouent, Vault refuse les requêtes (fail-closed) pour ne pas laisser des actions non journalisées : c'est une panne de service. Mesures : au moins deux devices sur des supports/serveurs distincts, surveillance de l'espace disque et de la santé, rotation testée, collecte externe (syslog/socket) avec buffer, alertes sur échec d'écriture, procédure de dégradation documentée et testée. On ne désactive pas l'audit pour « rétablir le service » sans décision explicite et tracée.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée** : 4 h avec TP · **Objectif** : comprendre l'architecture de Vault/OpenBao, modéliser ses usages (KV, dynamique, Transit, PKI), écrire des politiques de moindre privilège, authentifier des charges, auditer et exploiter le scellement/déscellement.
 **Prérequis** : modules 1 et 2, Docker ou binaire Vault/OpenBao, `jq`, notions de base de données et de TLS.
 
@@ -618,3 +719,4 @@ rm -rf ~/lab-identites-pki/tp2
 5. Si tous les audit devices échouent, Vault refuse les requêtes (fail-closed) pour ne pas laisser des actions non journalisées : c'est une panne de service. Mesures : au moins deux devices sur des supports/serveurs distincts, surveillance de l'espace disque et de la santé, rotation testée, collecte externe (syslog/socket) avec buffer, alertes sur échec d'écriture, procédure de dégradation documentée et testée. On ne désactive pas l'audit pour « rétablir le service » sans décision explicite et tracée.
 
 </details>
+<!-- DETAIL:FIN -->

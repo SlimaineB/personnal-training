@@ -1,5 +1,38 @@
 # Annexe B : Checklists et modèles YAML
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+- [ ] J'ai noté l'état initial (objets, métriques, captures) et la commande de retour arrière.
+- [ ] Je travaille sur le bon contexte (`kubectl config current-context`) et le bon namespace.
+- [ ] Le CNI supporte les objets que je vais créer (NetworkPolicy standard, CRD L7, egress gateway).
+- [ ] Je n'annonce aucun préfixe public par erreur ; les plages sont réservées.
+- [ ] Mes changements DNS / Gateway / politiques sont testés depuis un Pod, pas seulement depuis mon poste.
+- [ ] Je n'expose pas de Secret ni de données sensibles dans les logs, traces ou annotations.
+- [ ] Les certificats ont un SAN correct et ne sont pas proches de l'expiration.
+- [ ] Je sais quelle commande prouvera que le changement fonctionne. - [ ] `kubectl get pod -o wide`, `describe`, événements.
+- [ ] Namespace réseau du Pod, interfaces, routes, DNS (`/etc/resolv.conf`).
+- [ ] Joignabilité IP du Pod, puis nom du Service, puis nom du Pod.
+- [ ] EndpointSlices prêtes et ports corrects.
+- [ ] NetworkPolicy dans le namespace du client et du serveur, y compris le DNS.
+- [ ] Composants CNI en bonne santé, logs sans erreur, pas d'IPAM épuisé.
+- [ ] Règles kube-proxy/eBPF pour le Service, compteurs, conntrack.
+- [ ] MTU et pertes de gros paquets (`ping -M do`, compteurs d'interface).
+- [ ] Capture sur le client, sur le nœud, dans le namespace du serveur.
+- [ ] Si le nom échoue et l'IP fonctionne : DNS ; si l'IP du Pod fonctionne et le Service non : datapath Service.
+
+## Parcours du chapitre
+
+- B.1 Checklist avant de modifier un cluster
+- B.2 Checklist de diagnostic réseau
+- B.3 Modèle : Service, Deployment et NetworkPolicy
+- B.4 Modèle : Gateway API avec TLS et redirection
+- B.5 Modèle : Pod multi-interface
+- B.6 Modèle : Egress gateway Cilium
+- B.7 Modèle : PromQL d'alerte
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Checklist avant de modifier un cluster
 
 - [ ] J'ai noté l'état initial (objets, métriques, captures) et la commande de retour arrière.
@@ -231,3 +264,4 @@ groups:
 ```
 
 Vérifiez les noms de métriques et de labels de votre installation avant de déployer ces règles.
+<!-- DETAIL:FIN -->

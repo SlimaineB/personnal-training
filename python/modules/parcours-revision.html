@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parcours de révision : python | Python moderne</title>
+<meta name="description" content="Parcours de révision : python (Python moderne) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver…">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://slimaineb.github.io/personnal-training/python/modules/parcours-revision.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ingénierie en pratique">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Parcours de révision : python | Python moderne">
+<meta property="og:description" content="Parcours de révision : python (Python moderne) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver…">
+<meta property="og:url" content="https://slimaineb.github.io/personnal-training/python/modules/parcours-revision.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Parcours de révision : python | Python moderne">
+<meta name="twitter:description" content="Parcours de révision : python (Python moderne) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver…">
+<link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parcours de révision : python", "description": "Parcours de révision : python (Python moderne) : Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver…", "url": "https://slimaineb.github.io/personnal-training/python/modules/parcours-revision.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/python/modules/parcours-revision.html", "isPartOf": {"@type": "Course", "name": "Python moderne", "url": "https://slimaineb.github.io/personnal-training/python/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Python moderne", "item": "https://slimaineb.github.io/personnal-training/python/"}, {"@type": "ListItem", "position": 3, "name": "Parcours de révision : python", "item": "https://slimaineb.github.io/personnal-training/python/modules/parcours-revision.html"}]}</script>
+</head>
+<body id="top" class="multi" data-depth="maitriser">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Python moderne &amp; bonnes pratiques <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-python-premiers-pas.html">Les bases de Python : premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#les-bases-de-python-premiers-pas--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 : Projet Python moderne et uv</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 : Typage statique et contrats</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 : Dataclasses et modèles de domaine</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 : Pydantic v2 aux frontières</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 : Données avec pandas (et alternatives)</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 : Structure, configuration, CLI, erreurs et logs</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 : Async, I/O et concurrence</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 : Tests, qualité et CI/CD</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 : Sécurité, supply chain et performance</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 : Projet réel, mise en production et revue de code</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final : Python moderne</a>
+<ul class="toc-sub">
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes, code et configuration</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="#top">Parcours de révision : python</a>
+<ul class="toc-sub">
+<li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Parcours de révision : python</span></p>
+    <h1>Parcours de révision : python</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#parcours-revision--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--1-le-problème">1. Le problème</h2>
+<p>Comment consolider tout le cours en une lecture active, sans relire chaque page, tout en sachant retrouver la preuve ou le mécanisme précis ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--2-lintuition">2. L'intuition</h2>
+<p>Relisez d'abord les dix idées, puis revenez sur les mécanismes et les mesures qui les justifient.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="parcours-revision--3-la-construction-mentale">3. La construction mentale</h2>
+<ol>
+<li>
+<p><strong>Un projet reproductible tient sur trois objets</strong> : <code>pyproject.toml</code> pour les contraintes, <code>uv.lock</code> pour les versions et hashes, <code>.venv</code> pour l'exécution. En CI, utilisez <code>uv sync --locked</code> (ou <code>--frozen</code> après <code>uv lock --check</code>) et testez la wheel dans un environnement neuf.</p>
+</li>
+<li>
+<p><strong>Les types décrivent, la validation protège</strong> : une annotation ne refuse rien à l'exécution ; <code>Literal</code>, <code>NewType</code>, <code>Annotated</code>, <code>TypedDict</code> et <code>Protocol</code> clarifient le domaine, mais les données externes se valident avec Pydantic ou un parseur. <code>Any</code> se propage, <code>object</code> force à vérifier.</p>
+</li>
+<li>
+<p><strong>Les dataclasses sont pour le domaine</strong> : elles génèrent constructeur, affichage et égalité ; <code>frozen=True</code> est une immutabilité de surface, <code>slots=True</code> économise la mémoire, <code>kw_only=True</code> évite les erreurs d'ordre. Les invariants vivent dans <code>__post_init__</code> ou une fabrique, et l'argent se compte en centimes entiers ou en <code>Decimal</code>.</p>
+</li>
+<li>
+<p><strong>Pydantic garde la porte</strong> : <code>extra="forbid"</code> refuse les champs inconnus, le mode strict évite les conversions surprises, les validateurs <code>before</code>/<code>after</code> normalisent et vérifient, les unions discriminées donnent des erreurs précises. Pilotez sur <code>type</code> et <code>loc</code>, jamais sur <code>msg</code> ni sur <code>input</code>, et n'exposez pas le modèle d'entrée comme réponse.</p>
+</li>
+<li>
+<p><strong>Un DataFrame a un schéma</strong> : lisez avec des dtypes explicites, préférez les types nullables, stockez les instants en UTC, validez <code>how</code> et <code>validate</code> dans <code>merge</code>, vérifiez l'unicité des clés et la conservation des totaux, et écrivez Parquet atomiquement.</p>
+</li>
+<li>
+<p><strong>Structurez et validez tôt</strong> : les dépendances vont vers l'intérieur ; les erreurs forment une hiérarchie avec causes conservées et codes de sortie documentés ; la configuration se charge et se valide au démarrage ; les résultats machine vont sur <code>stdout</code>, les logs structurés sur <code>stderr</code>, sans secrets.</p>
+</li>
+<li>
+<p><strong>Async recouvre les attentes, il ne parallélise pas le calcul</strong> : une coroutine ne démarre qu'à l'<code>await</code>, l'annulation est coopérative et <code>CancelledError</code> doit être relancée. Bornez concurrence, files, deadlines et retries ; réservez les processus au CPU et les threads aux I/O.</p>
+</li>
+<li>
+<p><strong>Testez le comportement, pas les lignes</strong> : un bon test est déterministe, isolé, lisible et rapide ; préférez les fakes aux mocks, injectez l'horloge, couvrez les cas limites et les erreurs, et corrigez la cause d'un test fragile au lieu de le relancer. La couverture est un indicateur, pas un objectif.</p>
+</li>
+<li>
+<p><strong>Chaque frontière a une API sûre</strong> : requêtes paramétrées, listes d'arguments sans shell, <code>yaml.safe_load</code>, JSON validé au lieu de <code>pickle</code>, chemins résolus sous une racine, contrôle DNS et des redirections pour les URL, secrets jamais loggés ni passés en arguments. Un lockfile et un SBOM documentent et tracent, ils ne prouvent pas l'innocuité.</p>
+</li>
+<li>
+<p><strong>Mesurez, livrez petit, préparez le retour</strong> : profilez avant d'optimiser, privilégiez algorithme, I/O et structures ; migrez par caractérisation et paliers, construisez une fois l'artefact avant de le promouvoir, <code>readyz</code> avant le trafic, <code>SIGTERM</code> pour un arrêt propre, <code>expand/contract</code> pour les schémas, SLI/SLO et budget d'erreur pour arbitrer, runbook et rollback testé pour réagir.</p>
+</li>
+</ol>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<p>Cette section propose un ordre de révision réaliste sur deux semaines, à adapter selon votre point de départ. L'objectif n'est pas de relire tout le cours, mais de réactiver les gestes et les raisonnements essentiels, puis de vérifier par la pratique.</p>
+<table>
+<thead>
+<tr>
+<th>Jour</th>
+<th>Thème</th>
+<th>À savoir refaire sans notes</th>
+<th>Vérification rapide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J1</td>
+<td>Bases Python</td>
+<td>Types, collections, fonctions, erreurs</td>
+<td>Écrire un parseur de ligne qui valide un montant en centimes</td>
+</tr>
+<tr>
+<td>J2</td>
+<td>uv et projet</td>
+<td><code>init</code>, <code>add</code>, <code>sync --locked</code>, <code>build</code></td>
+<td>Créer un projet, lancer tests et wheel dans un venv neuf</td>
+</tr>
+<tr>
+<td>J3</td>
+<td>Typage et dataclasses</td>
+<td>Annotation vs validation, <code>Literal</code>/<code>NewType</code>, <code>frozen</code>/<code>slots</code></td>
+<td>Modéliser une commande avec invariants et types riches</td>
+</tr>
+<tr>
+<td>J4</td>
+<td>Pydantic</td>
+<td><code>Field</code>, <code>ConfigDict</code>, <code>before</code>/<code>after</code>, <code>extra="forbid"</code></td>
+<td>Valider un événement JSON et lister <code>loc</code>/<code>type</code> des erreurs</td>
+</tr>
+<tr>
+<td>J5</td>
+<td>pandas et Parquet</td>
+<td>dtypes, <code>merge(validate=...)</code>, UTC, écriture atomique</td>
+<td>Rejouer un petit ETL avec quarantaine et contrôle des totaux</td>
+</tr>
+<tr>
+<td>J6</td>
+<td>Structure et CLI</td>
+<td>Couches, exceptions, settings, logs, codes de sortie</td>
+<td>Écrire une CLI qui lit un JSONL et retourne un résumé</td>
+</tr>
+<tr>
+<td>J7</td>
+<td>Repos ou rattrapage</td>
+<td>Relire ses notes et refaire les TP 1 à 5</td>
+<td>Corriger les exercices sans regarder les corrigés</td>
+</tr>
+<tr>
+<td>J8</td>
+<td>Async</td>
+<td>Coroutine, <code>Task</code>, annulation, sémaphore, deadline, retry</td>
+<td>Écrire un téléchargement borné avec timeout et rapport</td>
+</tr>
+<tr>
+<td>J9</td>
+<td>Tests et CI</td>
+<td>Fixtures, fakes, <code>autospec</code>, couverture, matrice</td>
+<td>Configurer ruff, typage, tests et workflow reproductible</td>
+</tr>
+<tr>
+<td>J10</td>
+<td>Sécurité et performance</td>
+<td>API sûres, <code>pickle</code>, SSRF, <code>pip-audit</code>, profilage</td>
+<td>Durcir un parseur et profiler une agrégation</td>
+</tr>
+<tr>
+<td>J11</td>
+<td>Projet réel</td>
+<td>Canari, <code>expand/contract</code>, <code>readyz</code>, <code>SIGTERM</code>, SLO</td>
+<td>Rédiger un plan de bascule et un runbook d'une page</td>
+</tr>
+<tr>
+<td>J12</td>
+<td>Revue et synthèse</td>
+<td>Checklist de revue, ADR, dix idées clés</td>
+<td>Relire un de vos modules avec la grille de revue</td>
+</tr>
+</tbody>
+</table>
+<p>Pour chaque thème, appliquez le cycle <strong>expliquer, refaire, vérifier</strong> : expliquez à voix haute le concept en une minute sans jargon inutile, refaites un exercice minimal sans copier, puis vérifiez avec une commande ou un test. Si vous ne pouvez pas expliquer pourquoi <code>frozen=True</code> ne gèle pas une liste, pourquoi un <code>inner join</code> peut faire baisser un total, pourquoi <code>exception["input"]</code> ne doit pas partir dans une réponse HTTP ou pourquoi un canari de 1 % peut être insuffisant, revenez au chapitre correspondant et à la section complète.</p>
+<p>Quelques automatismes à acquérir avant de se considérer prêt : créer un projet <code>uv</code> et vérifier son lock ; écrire une dataclass immuable avec invariant ; valider un JSON avec Pydantic sans laisser fuiter l'entrée ; lire un CSV avec des dtypes explicites et faire une jointure validée ; borner des tâches asynchrones avec sémaphore, timeout et retry ; écrire un test déterministe avec fake et <code>tmp_path</code> ; configurer une CI qui rejoue les commandes locales ; expliquer pourquoi <code>pickle.loads</code> est dangereux et quelle API sûre utiliser à la place ; mesurer avant d'optimiser ; et préparer un déploiement réversible. Ces automatismes recoupent les exercices et ateliers du cours complet.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--5-lapplication">5. L'application</h2>
+<ul>
+<li>Refaire les TP et les ateliers du cours en cachant les corrigés.</li>
+<li>Produire une fiche d'une page : définitions, ordres de grandeur, commandes réflexes et pièges.</li>
+<li>Répondre aux quiz des chapitres puis à l'examen final sans relire.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="parcours-revision--6-la-vérification">6. La vérification</h2>
+<ul>
+<li>[ ] Je peux expliquer sans notes : <strong>Un projet reproductible tient sur trois objets</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Les types décrivent, la validation protège</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Les dataclasses sont pour le domaine</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Pydantic garde la porte</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Un DataFrame a un schéma</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Structurez et validez tôt</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Async recouvre les attentes, il ne parallélise pas le calcul</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Testez le comportement, pas les lignes</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Chaque frontière a une API sûre</strong>.</li>
+<li>[ ] Je peux expliquer sans notes : <strong>Mesurez, livrez petit, préparez le retour</strong>.</li>
+</ul></section>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E : Corrigés des TP, ateliers et examen</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Python moderne &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+</body>
+</html>

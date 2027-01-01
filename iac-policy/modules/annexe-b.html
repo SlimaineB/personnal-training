@@ -18,26 +18,27 @@
 <meta name="twitter:title" content="Annexe B : Checklists et modèles | IaC &amp; Policy as Code">
 <meta name="twitter:description" content="Annexe B : Checklists et modèles (IaC &amp; Policy as Code) : Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Annexe B : Checklists et modèles", "description": "Annexe B : Checklists et modèles (IaC & Policy as Code) : Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni…", "url": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-b.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-b.html", "isPartOf": {"@type": "Course", "name": "IaC & Policy as Code", "url": "https://slimaineb.github.io/personnal-training/iac-policy/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "IaC & Policy as Code", "item": "https://slimaineb.github.io/personnal-training/iac-policy/"}, {"@type": "ListItem", "position": 3, "name": "Annexe B : Checklists et modèles", "item": "https://slimaineb.github.io/personnal-training/iac-policy/modules/annexe-b.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">IaC &amp; Policy as Code <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,167 +46,170 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
-<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
-<li><a href="avant-propos.html#avertissement-lab-cloud-etat-et-couts">Avertissement lab : cloud, état et coûts</a></li>
-<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
-<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
-<li><a href="avant-propos.html#sources-primaires-et-bibliographie">Sources primaires et bibliographie</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Fondations de l&#x27;Infrastructure as Code</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-du-script-a-la-plateforme-declarative">1.1 Du script à la plateforme déclarative</a></li>
-<li><a href="module-01.html#12-etat-plan-et-drift-la-source-de-verite-nest-pas-le-code-seul">1.2 État, plan et drift : la source de vérité n&#x27;est pas le code seul</a></li>
-<li><a href="module-01.html#13-environnements-git-et-promotion">1.3 Environnements, Git et promotion</a></li>
-<li><a href="module-01.html#14-policy-as-code-du-reglement-au-controle-executable">1.4 Policy as Code : du règlement au contrôle exécutable</a></li>
-<li><a href="module-01.html#15-modele-de-menace-de-la-chaine-iac">1.5 Modèle de menace de la chaîne IaC</a></li>
-<li><a href="module-01.html#16-anti-patterns-et-echelle-de-maturite">1.6 Anti-patterns et échelle de maturité</a></li>
-<li><a href="module-01.html#17-quiz">1.7 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : OpenTofu/Terraform : HCL, état et cycle de vie</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-opentofu-et-terraform-deux-implementations-un-heritage-commun">2.1 OpenTofu et Terraform : deux implémentations, un héritage commun</a></li>
-<li><a href="module-02.html#22-hcl-variables-locals-outputs-et-data-sources">2.2 HCL : variables, locals, outputs et data sources</a></li>
-<li><a href="module-02.html#23-cycle-de-vie-init-validate-plan-apply-destroy">2.3 Cycle de vie : init, validate, plan, apply, destroy</a></li>
-<li><a href="module-02.html#24-tp-1-projet-local-cycle-complet-drift-et-etat">2.4 TP 1 : Projet local : cycle complet, drift et état</a></li>
-<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Modules, environnements et state avancé</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-concevoir-des-modules-reutilisables">3.1 Concevoir des modules réutilisables</a></li>
-<li><a href="module-03.html#32-environnements-repertoires-workspaces-ou-stacks">3.2 Environnements : répertoires, workspaces ou stacks</a></li>
-<li><a href="module-03.html#33-etat-avance-backend-distant-verrouillage-et-chiffrement">3.3 État avancé : backend distant, verrouillage et chiffrement</a></li>
-<li><a href="module-03.html#34-tp-2-modules-environnements-etat-chiffre-et-tests">3.4 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécuriser la chaîne IaC</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-modele-de-menace-et-principes-de-conception">4.1 Modèle de menace et principes de conception</a></li>
-<li><a href="module-04.html#42-secrets-et-etat-ce-qui-fuit-ou-et-comment">4.2 Secrets et état : ce qui fuit, où et comment</a></li>
-<li><a href="module-04.html#43-oidc-en-ci-identites-courtes-et-roles-separes">4.3 OIDC en CI : identités courtes et rôles séparés</a></li>
-<li><a href="module-04.html#44-plan-approbation-apply-et-derive">4.4 Plan, approbation, apply et dérive</a></li>
-<li><a href="module-04.html#45-tp-3-pipeline-local-securise-plan-approbation-apply-drift-audit">4.5 TP 3 : Pipeline local sécurisé : plan, approbation, apply, drift, audit</a></li>
-<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : OPA et Rego : politiques et tests</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-opa-et-rego-mecanismes-et-style">5.1 OPA et Rego : mécanismes et style</a></li>
-<li><a href="module-05.html#52-politiques-pour-iac-ce-quon-verifie-et-a-quel-etage">5.2 Politiques pour IaC : ce qu&#x27;on vérifie et à quel étage</a></li>
-<li><a href="module-05.html#53-opa-cli-conftest-et-integration-ci">5.3 OPA CLI, Conftest et intégration CI</a></li>
-<li><a href="module-05.html#54-tp-4-politiques-oparego-pour-terraform-et-kubernetes">5.4 TP 4 : Politiques OPA/Rego pour Terraform et Kubernetes</a></li>
-<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : OPA Gatekeeper pour Kubernetes</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-architecture-et-cycle-de-vie-dune-politique">6.1 Architecture et cycle de vie d&#x27;une politique</a></li>
-<li><a href="module-06.html#62-audit-enforcement-et-exploitation">6.2 Audit, enforcement et exploitation</a></li>
-<li><a href="module-06.html#63-tp-5-gatekeeper-labels-images-audit-et-exemption">6.3 TP 5 : Gatekeeper : labels, images, audit et exemption</a></li>
-<li><a href="module-06.html#64-quiz">6.4 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Kyverno : politiques Kubernetes natives</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-architecture-et-types-de-politiques">7.1 Architecture et types de politiques</a></li>
-<li><a href="module-07.html#72-exceptions-rapports-et-exploitation">7.2 Exceptions, rapports et exploitation</a></li>
-<li><a href="module-07.html#73-tp-6-kyverno-valider-muter-generer-exempter-et-observer">7.3 TP 6 : Kyverno : valider, muter, générer, exempter et observer</a></li>
-<li><a href="module-07.html#74-quiz">7.4 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Projet : plateforme IaC et politiques en production</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-cible">8.1 Architecture cible</a></li>
-<li><a href="module-08.html#82-cycle-de-vie-des-politiques-et-des-exceptions">8.2 Cycle de vie des politiques et des exceptions</a></li>
-<li><a href="module-08.html#83-projet-final-helios-plateforme-iac-et-politiques-pour-un-fonds">8.3 Projet final : « Helios » : plateforme IaC et politiques pour un fonds</a></li>
-<li><a href="module-08.html#84-operations-derive-incidents-et-amelioration-continue">8.4 Opérations : dérive, incidents et amélioration continue</a></li>
-<li><a href="module-08.html#85-maturite-et-feuille-de-route">8.5 Maturité et feuille de route</a></li>
-<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : IaC &amp; Policy as Code</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-a-connaissances-20-points">Partie A : Connaissances (20 points)</a></li>
-<li><a href="examen.html#partie-b-analyse-terraform-20-points">Partie B : Analyse Terraform (20 points)</a></li>
-<li><a href="examen.html#partie-c-politique-rego-et-tests-20-points">Partie C : Politique Rego et tests (20 points)</a></li>
-<li><a href="examen.html#partie-d-politiques-kubernetes-20-points">Partie D : Politiques Kubernetes (20 points)</a></li>
-<li><a href="examen.html#partie-e-cas-dincident-20-points">Partie E : Cas d&#x27;incident (20 points)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="#top">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
-<li><a href="#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
-<li><a href="#b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d&#x27;une politique</a></li>
-<li><a href="#b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d&#x27;exception</a></li>
-<li><a href="#b5-modele-dadr-architecture-decision-record">B.5 Modèle d&#x27;ADR (Architecture Decision Record)</a></li>
-<li><a href="#b6-modele-de-menace-simplifie">B.6 Modèle de menace simplifié</a></li>
-<li><a href="#b7-modele-de-runbook">B.7 Modèle de runbook</a></li>
-<li><a href="#b8-modele-de-post-mortem-sans-blame">B.8 Modèle de post-mortem sans blâme</a></li>
-<li><a href="#b9-matrice-raci-type">B.9 Matrice RACI type</a></li>
+<li><a href="#annexe-b--en-bref">En bref</a></li>
+<li><a href="#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#c1-iac-opentofu-et-terraform">C.1 IaC : OpenTofu et Terraform</a></li>
-<li><a href="annexe-c.html#c2-politiques-opa-rego-et-conftest">C.2 Politiques : OPA, Rego et Conftest</a></li>
-<li><a href="annexe-c.html#c3-admission-kubernetes-gatekeeper-et-kyverno">C.3 Admission Kubernetes : Gatekeeper et Kyverno</a></li>
-<li><a href="annexe-c.html#c4-chaine-dapprovisionnement-identites-et-secrets">C.4 Chaîne d&#x27;approvisionnement, identités et secrets</a></li>
-<li><a href="annexe-c.html#c5-referentiels-et-reglementations">C.5 Référentiels et réglementations</a></li>
-<li><a href="annexe-c.html#c6-lecture-recommandee">C.6 Lecture recommandée</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-opentofu-terraform">D.1 OpenTofu / Terraform</a></li>
-<li><a href="annexe-d.html#d2-opa-rego-et-conftest">D.2 OPA, Rego et Conftest</a></li>
-<li><a href="annexe-d.html#d3-gatekeeper">D.3 Gatekeeper</a></li>
-<li><a href="annexe-d.html#d4-kyverno-120">D.4 Kyverno 1.20+</a></li>
-<li><a href="annexe-d.html#d5-kubernetes-git-et-audit">D.5 Kubernetes, Git et audit</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-cycle-local-drift-et-etat">E.1 TP 1 : Cycle local, drift et état</a></li>
-<li><a href="annexe-e.html#e2-tp-2-modules-environnements-etat-chiffre-et-tests">E.2 TP 2 : Modules, environnements, état chiffré et tests</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pipeline-local-securise">E.3 TP 3 : Pipeline local sécurisé</a></li>
-<li><a href="annexe-e.html#e4-tp-4-politiques-oparego">E.4 TP 4 : Politiques OPA/Rego</a></li>
-<li><a href="annexe-e.html#e5-tp-5-gatekeeper">E.5 TP 5 : Gatekeeper</a></li>
-<li><a href="annexe-e.html#e6-tp-6-kyverno-120">E.6 TP 6 : Kyverno 1.20</a></li>
-<li><a href="annexe-e.html#e7-examen-final-corrige-et-bareme">E.7 Examen final : corrigé et barème</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : iac-policy</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe B : Checklists et modèles</span></p>
-<h1 id="annexe-b-checklists-et-modeles">Annexe B : Checklists et modèles</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d&#x27;une pull request IaC</a></li>
-<li><a href="#b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d&#x27;une plateforme IaC</a></li>
-<li><a href="#b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d&#x27;une politique</a></li>
-<li><a href="#b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d&#x27;exception</a></li>
-<li><a href="#b5-modele-dadr-architecture-decision-record">B.5 Modèle d&#x27;ADR (Architecture Decision Record)</a></li>
-<li><a href="#b6-modele-de-menace-simplifie">B.6 Modèle de menace simplifié</a></li>
-<li><a href="#b7-modele-de-runbook">B.7 Modèle de runbook</a></li>
-<li><a href="#b8-modele-de-post-mortem-sans-blame">B.8 Modèle de post-mortem sans blâme</a></li>
-<li><a href="#b9-matrice-raci-type">B.9 Matrice RACI type</a></li></ul></details>
-<p>Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni les obligations réglementaires applicables ; ils servent de point de départ pour les revues et les exercices du cours.</p>
-<h2 id="b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d'une pull request IaC</h2>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe B : Checklists et modèles</span></p>
+    <h1>Annexe B : Checklists et modèles</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#annexe-b--en-bref">En bref</a></li>
+<li><a href="#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li></ul></details>
+    <h2 id="annexe-b--en-bref">En bref</h2>
+<p>Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni les obligations réglementaires applicables ; ils servent de point de départ pour les revues et les exercices du cours. - [ ] Le changement est motivé (ticket, incident, exigence) et limité à un périmètre relisible.
+- [ ] Aucun secret, jeton, clé privée, donnée de marché ou information client n'apparaît dans le diff, les fixtures ou les logs.
+- [ ] Les providers, modules et actions CI sont épinglés ; le lock file est à jour et commité.
+- [ ] Le plan a été relu : ressources créées, modifiées, remplacées ou détruites ; tout remplacement est expliqué.
+- [ ] Les ressources critiques (bases, coffres, états, réseaux) sont protégées contre la destruction accidentelle (<code>prevent_destroy</code>, sauvegardes, suppression différée).
+- [ ] Les politiques Terraform passent en positif et en négatif ; les exceptions éventuelles sont motivées et datées.
+- [ ] Les ressources Kubernetes exposées sont conformes : labels, images, ressources, sécurité des conteneurs, réseau.
+- [ ] Le changement est promu par version/artifact, pas par copie manuelle entre environnements.
+- [ ] La matrice RACI et les approbations requises sont respectées ; une revue sécurité est demandée si le risque l'exige.
+- [ ] Le rollback est possible et décrit (revert + plan/apply, restauration, désactivation de politique) ; le plan de vérification post-déploiement est fourni.
+- [ ] La documentation et les runbooks sont mis à jour si le comportement opérationnel change.</p>
+<h2 id="annexe-b--parcours-du-chapitre">Parcours du chapitre</h2>
+<ul>
+<li>B.1 Checklist de revue d'une pull request IaC</li>
+<li>B.2 Checklist de mise en production d'une plateforme IaC</li>
+<li>B.3 Checklist de revue d'une politique</li>
+<li>B.4 Formulaire de demande d'exception</li>
+<li>B.5 Modèle d'ADR (Architecture Decision Record)</li>
+<li>B.6 Modèle de menace simplifié</li>
+<li>B.7 Modèle de runbook</li>
+<li>B.8 Modèle de post-mortem sans blâme</li>
+<li>B.9 Matrice RACI type</li>
+</ul><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p>Modèles pratiques à adapter à votre organisation. Ils ne remplacent pas les procédures internes ni les obligations réglementaires applicables ; ils servent de point de départ pour les revues et les exercices du cours.</p>
+<h3 id="annexe-b--detail--b1-checklist-de-revue-dune-pull-request-iac">B.1 Checklist de revue d'une pull request IaC</h3>
 <ul>
 <li>[ ] Le changement est motivé (ticket, incident, exigence) et limité à un périmètre relisible.</li>
 <li>[ ] Aucun secret, jeton, clé privée, donnée de marché ou information client n'apparaît dans le diff, les fixtures ou les logs.</li>
@@ -219,7 +223,7 @@
 <li>[ ] Le rollback est possible et décrit (revert + plan/apply, restauration, désactivation de politique) ; le plan de vérification post-déploiement est fourni.</li>
 <li>[ ] La documentation et les runbooks sont mis à jour si le comportement opérationnel change.</li>
 </ul>
-<h2 id="b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d'une plateforme IaC</h2>
+<h3 id="annexe-b--detail--b2-checklist-de-mise-en-production-dune-plateforme-iac">B.2 Checklist de mise en production d'une plateforme IaC</h3>
 <ul>
 <li>[ ] Backends distants séparés par environnement, chiffrés, versionnés, verrouillés, sauvegardés et journalisés.</li>
 <li>[ ] Identités OIDC par environnement et par rôle (<code>plan</code>, <code>apply</code>, <code>drift</code>) ; pas de clé statique longue durée.</li>
@@ -233,7 +237,7 @@
 <li>[ ] Tableau de bord et SLO en place ; revue mensuelle des exceptions et trimestrielle des politiques/rôles.</li>
 <li>[ ] Plan de sortie/cession documenté (export des états, politiques, journaux, dépendances).</li>
 </ul>
-<h2 id="b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d'une politique</h2>
+<h3 id="annexe-b--detail--b3-checklist-de-revue-dune-politique">B.3 Checklist de revue d'une politique</h3>
 <ul>
 <li>[ ] Exigence source identifiée (réglementation, norme interne, incident, bon pratique) et propriétaire nommé.</li>
 <li>[ ] Périmètre précis : types de ressources, actions, environnements, exclusions explicites.</li>
@@ -244,7 +248,7 @@
 <li>[ ] Impact sur la disponibilité et la latence du webhook évalué ; capacité et surveillance prévues.</li>
 <li>[ ] Versionnement, revue par sécurité/équipe concernée et déploiement en environnement de test avant production.</li>
 </ul>
-<h2 id="b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d'exception</h2>
+<h3 id="annexe-b--detail--b4-formulaire-de-demande-dexception">B.4 Formulaire de demande d'exception</h3>
 <pre><code class="language-markdown"># Demande d'exception de politique
 
 - **ID / ticket** : SEC-____
@@ -259,7 +263,7 @@
 - **Preuve de suivi** : lien vers le ticket, rapport PolicyReport, revue datée
 </code></pre>
 <p>Règles : une exception nominative, limitée à une politique et à un périmètre, avec expiration et contrôle compensatoire. Les exceptions sans ticket ou expirées doivent être détectées automatiquement et revues.</p>
-<h2 id="b5-modele-dadr-architecture-decision-record">B.5 Modèle d'ADR (Architecture Decision Record)</h2>
+<h3 id="annexe-b--detail--b5-modèle-dadr-architecture-decision-record">B.5 Modèle d'ADR (Architecture Decision Record)</h3>
 <pre><code class="language-markdown"># ADR-____ : [décision en une phrase]
 
 - **Statut** : proposé | accepté | remplacé par ADR-____ | déprécié
@@ -272,14 +276,14 @@
 - **Preuves / références** : tests, benchmarks, documentation, liens internes
 </code></pre>
 <p>Exemples d'ADR attendus dans le projet : choix OpenTofu/Terraform ; séparation des états/environnements ; moteur Kubernetes principal ; stratégie d'exceptions ; conservation des preuves.</p>
-<h2 id="b6-modele-de-menace-simplifie">B.6 Modèle de menace simplifié</h2>
+<h3 id="annexe-b--detail--b6-modèle-de-menace-simplifié">B.6 Modèle de menace simplifié</h3>
 <pre><code class="language-markdown">| Actif | Flux / points d'entrée | Menace / acteur | Impact | Contrôles préventifs | Contrôles détectifs | Risque résiduel |
 |---|---|---|---|---|---|---|
 | État IaC prod | Bucket, rôles CI, humains | Lecture/écriture non autorisée, fuite de secrets | Élevé | Chiffrement, IAM, lock, rotation | Logs d'accès, alertes, comparaison de hash | ____ |
 | Pipeline CI | Workflows, OIDC, artifacts | Compromission d'un job, substitution d'artifact | Élevé | Permissions minimales, épinglage, environnements protégés | Journal des runs, signature/attestation, alertes | ____ |
 | Admission K8s | Webhooks, politiques, exceptions | Contournement, indisponibilité, faux positif | Moyen/élevé | Politiques testées, haute disponibilité, RBAC | PolicyReports, métriques, audit | ____ |
 </code></pre>
-<h2 id="b7-modele-de-runbook">B.7 Modèle de runbook</h2>
+<h3 id="annexe-b--detail--b7-modèle-de-runbook">B.7 Modèle de runbook</h3>
 <pre><code class="language-markdown"># Runbook — [scénario]
 
 - **Déclencheur / alerte** : ____
@@ -296,7 +300,7 @@
 - **Révocation des accès temporaires** : ____
 - **Post-mortem / leçons** : lien vers le ticket
 </code></pre>
-<h2 id="b8-modele-de-post-mortem-sans-blame">B.8 Modèle de post-mortem sans blâme</h2>
+<h3 id="annexe-b--detail--b8-modèle-de-post-mortem-sans-blâme">B.8 Modèle de post-mortem sans blâme</h3>
 <pre><code class="language-markdown"># Post-mortem — [incident]
 
 - **Résumé exécutif** : ____
@@ -308,8 +312,8 @@
 - **Détection** : comment l'incident a été vu, délai ; améliorer métriques/alertes
 - **Prévention** : politiques, identités, tests, runbooks à mettre à jour
 </code></pre>
-<h2 id="b9-matrice-raci-type">B.9 Matrice RACI type</h2>
-<div class="table-wrap"><table>
+<h3 id="annexe-b--detail--b9-matrice-raci-type">B.9 Matrice RACI type</h3>
+<table>
 <thead>
 <tr>
 <th>Activité</th>
@@ -370,9 +374,9 @@
 <td>I</td>
 </tr>
 </tbody>
-</table></div>
-<p>R = réalise, A = approuve/rend compte, C = consulté, I = informé. Adaptez : une seule personne A par activité, et les seuils d'escalade doivent être écrits.</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-a.html"><small>Chapitre précédent</small>← Annexe A : Glossaire</a><a class="next" href="annexe-c.html"><small>Chapitre suivant</small>Annexe C : Bibliographie et sources primaires →</a></nav>
+</table>
+<p>R = réalise, A = approuve/rend compte, C = consulté, I = informé. Adaptez : une seule personne A par activité, et les seuils d'escalade doivent être écrits.</p></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-a.html"><small>Chapitre précédent</small>← Annexe A : Glossaire</a><a class="next" href="annexe-c.html"><small>Chapitre suivant</small>Annexe C : Bibliographie et sources primaires →</a></nav>
   </main>
   <p class="print-hint"><strong>IaC & Policy as Code &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

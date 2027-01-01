@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 1 : Fondations et budget de latence | Low-Latency Networking &amp; Kernel Bypass</title>
-<meta name="description" content="Module 1 : Fondations et budget de latence (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : Linux, TCP/IP, notions de CPU et de…">
+<meta name="description" content="Module 1 : Fondations et budget de latence (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-01.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 1 : Fondations et budget de latence | Low-Latency Networking &amp; Kernel Bypass">
-<meta property="og:description" content="Module 1 : Fondations et budget de latence (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : Linux, TCP/IP, notions de CPU et de…">
+<meta property="og:description" content="Module 1 : Fondations et budget de latence (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-01.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 1 : Fondations et budget de latence | Low-Latency Networking &amp; Kernel Bypass">
-<meta name="twitter:description" content="Module 1 : Fondations et budget de latence (Low-Latency Networking &amp; Kernel Bypass) : Durée : 4 h · Prérequis : Linux, TCP/IP, notions de CPU et de…">
+<meta name="twitter:description" content="Module 1 : Fondations et budget de latence (Low-Latency Networking &amp; Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Fondations et budget de latence", "description": "Module 1 : Fondations et budget de latence (Low-Latency Networking & Kernel Bypass) : Durée : 4 h · Prérequis : Linux, TCP/IP, notions de CPU et de…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 1 : Fondations et budget de latence", "description": "Module 1 : Fondations et budget de latence (Low-Latency Networking & Kernel Bypass) : Pourquoi ce sujet est-il important, et quel problème concret…", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-01.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-01.html", "isPartOf": {"@type": "Course", "name": "Low-Latency Networking & Kernel Bypass", "url": "https://slimaineb.github.io/personnal-training/low-latency-network/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Low-Latency Networking & Kernel Bypass", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/"}, {"@type": "ListItem", "position": 3, "name": "Module 1 : Fondations et budget de latence", "item": "https://slimaineb.github.io/personnal-training/low-latency-network/modules/module-01.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Low-Latency Networking &amp; Kernel Bypass <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    <a class="btn" href="../pedagogique/index.html">Formation pédagogique</a>
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,186 +46,267 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--avant-de-commencer--les-idées-simples-qui-portent-tout-le-cours">Avant de commencer : les idées simples qui portent tout le cours</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html">Préliminaires : Les bases réseau et kernel indispensables</a>
 <ul class="toc-sub">
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
-<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--1-le-problème">1. Le problème</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="preliminaires-les-bases-reseau-et-kernel-indispensables.html#preliminaires-les-bases-reseau-et-kernel-indispensables--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 1 : Fondations et budget de latence</a>
 <ul class="toc-sub">
-<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
-<li><a href="#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
-<li><a href="#13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</a></li>
-<li><a href="#14-quiz">1.4 Quiz</a></li>
+<li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : NIC, PCIe, DMA, queues et interruptions</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</a></li>
-<li><a href="module-02.html#22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 : Audit RSS, IRQ et équilibrage</a></li>
-<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : TCP/UDP et tuning socket</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-options-et-pieges">3.1 Options et pièges</a></li>
-<li><a href="module-03.html#32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 : Dimensionner le BDP et les buffers</a></li>
-<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Kernel bypass et frameworks</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-capacite-et-dimensionnement">4.1 Capacité et dimensionnement</a></li>
-<li><a href="module-04.html#42-tp-4-comparer-des-profils-de-capacite">4.2 TP 4 : Comparer des profils de capacité</a></li>
-<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Horodatage, PTP et synchronisation</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
-<li><a href="module-05.html#52-tp-5-offsets-derive-et-decision">5.2 TP 5 : Offsets, dérive et décision</a></li>
-<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Capture, observabilité et diagnostic</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-du-symptome-a-la-mesure">6.1 Du symptôme à la mesure</a></li>
-<li><a href="module-06.html#62-atelier-analyser-une-trace-synthetique">6.2 Atelier : Analyser une trace synthétique</a></li>
-<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 : Architecture du chemin critique</a>
 <ul class="toc-sub">
-<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="module-07.html#71-modele-de-conception">7.1 Modèle de conception</a></li>
-<li><a href="module-07.html#72-atelier-auditer-une-conception">7.2 Atelier : Auditer une conception</a></li>
-<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+<li><a href="module-07.html#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="module-07.html#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-07.html#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-07.html#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-07.html#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-07.html#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Sécurité, isolation et durcissement</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
-<li><a href="module-08.html#82-atelier-auditer-une-configuration">8.2 Atelier : Auditer une configuration</a></li>
-<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-09.html">Module 9 : Capacité, benchmarks et validation</a>
 <ul class="toc-sub">
-<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
-<li><a href="module-09.html#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
-<li><a href="module-09.html#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+<li><a href="module-09.html#module-09--1-le-problème">1. Le problème</a></li>
+<li><a href="module-09.html#module-09--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-09.html#module-09--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-09.html#module-09--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-09.html#module-09--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-09.html#module-09--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 : Projet réel et runbook</a>
 <ul class="toc-sub">
-<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
-<li><a href="module-10.html#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
-<li><a href="module-10.html#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier : Valider un dossier et un runbook</a></li>
-<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+<li><a href="module-10.html#module-10--1-le-problème">1. Le problème</a></li>
+<li><a href="module-10.html#module-10--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-10.html#module-10--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-10.html#module-10--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-10.html#module-10--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-10.html#module-10--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Low-Latency Networking &amp; Kernel Bypass</a>
 <ul class="toc-sub">
-<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
-<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
-<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
-<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 : Analyse et calcul (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
-<li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
-<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
-<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
-<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
-<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
-<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
-<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
-<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documents-techniques">Documents techniques</a></li>
-<li><a href="annexe-c.html#livres">Livres</a></li>
-<li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
-<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
-<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
-<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire commandes et code</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-inventaire-reseau">D.1 Inventaire réseau</a></li>
-<li><a href="annexe-d.html#d2-diagnostic-et-performance">D.2 Diagnostic et performance</a></li>
-<li><a href="annexe-d.html#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
-<li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
-<li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
-<li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
-<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
-<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
-<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
-<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
-<li><a href="annexe-d.html#d11-tuning-linux-reseau-lire-regler-verifier">D.11 Tuning Linux réseau : lire, régler, vérifier</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP, ateliers et examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-budget-et-percentiles">E.1 TP 1 : Budget et percentiles</a></li>
-<li><a href="annexe-e.html#e2-tp-2-audit-rss-irq">E.2 TP 2 : Audit RSS, IRQ</a></li>
-<li><a href="annexe-e.html#e3-tp-3-bdp-et-buffers">E.3 TP 3 : BDP et buffers</a></li>
-<li><a href="annexe-e.html#e4-tp-4-capacite-poll-mode">E.4 TP 4 : Capacité poll-mode</a></li>
-<li><a href="annexe-e.html#e5-tp-5-offsets-et-derive">E.5 TP 5 : Offsets et dérive</a></li>
-<li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 : Capacité et latence de queue</a></li>
-<li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
-<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
-<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires : éléments de corrigé</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : low-latency-network</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Fondations et budget de latence</span></p>
-<h1 id="module-1-fondations-et-budget-de-latence">Module 1 : Fondations et budget de latence</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
-<li><a href="#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
-<li><a href="#13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</a></li>
-<li><a href="#14-quiz">1.4 Quiz</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 : Fondations et budget de latence</span></p>
+    <h1>Module 1 : Fondations et budget de latence</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-01--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--1-le-problème">1. Le problème</h2>
+<p>Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--2-lintuition">2. L'intuition</h2>
+<p>Mesurer la latence, c'est mesurer <strong>combien de temps un message met</strong>, pas seulement <strong>combien de temps votre code met à le traiter</strong>. Imaginez une livraison : préparer un colis prend cinq minutes, mais si deux cents colis attendent devant l'ouvrier, le client attend des heures. En réseau, les paquets attendent dans des files : ring de la carte, pile du noyau, buffer du socket, file de votre application.</p>
+<ul>
+<li><strong>Latence</strong> = temps total ; <strong>débit</strong> = combien par seconde ; <strong>jitter</strong> = irrégularité.</li>
+<li><strong>Service vs attente</strong> : optimiser le code ne sert à rien si 2 ms sont passées dans une file.</li>
+<li><strong>p99</strong> : le temps en dessous duquel se situent 99 % des messages. C'est lui qui décide, pas la moyenne.</li>
+<li><strong>Charge ouverte</strong> : on continue à envoyer à cadence fixe même quand le système ralentit, sinon on masque les pires latences (<em>coordinated omission</em>).</li>
+</ul>
+<figure class="illus"><img src="../assets/07-charge-ouverte-fermee.svg" alt="Charge ouverte et charge fermée : en boucle ouverte, les envois continuent pendant un gel et la latence mesurée reste honnête" loading="lazy"><figcaption>Charge ouverte et charge fermée : en boucle ouverte, les envois continuent pendant un gel et la latence mesurée reste honnête</figcaption></figure>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-01--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/diagrams/budget-latence.svg" alt="Budget de latence de bout en bout" loading="lazy"><figcaption>Budget de latence de bout en bout</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>1.1 Ce que mesurent vraiment latence, débit et jitter</strong></li>
+<li><strong>1.2 Décomposer le chemin et poser un budget</strong></li>
+<li><strong>1.3 Files d'attente, loi de Little et intuition des percentiles</strong></li>
+<li><strong>1.4 Mesurer sans se tromper : échantillon, charge ouverte et omission coordonnée</strong></li>
+<li><strong>1.5 Horloges, pièges statistiques et protocole minimal</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-01--concept-latence-percentiles">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>Latence, débit et percentiles</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/latence-percentiles.svg" alt="Schéma du concept : Latence, débit et percentiles" loading="lazy"><figcaption>Schéma du concept : Latence, débit et percentiles</figcaption></figure>
+<p>La <strong>latence</strong> est le temps que met un événement à traverser un système ; le <strong>débit</strong> est le nombre d'événements traités par seconde. Un péage peut faire passer beaucoup de voitures par minute tout en bloquant une voiture une minute : le débit est bon, la queue de latence est mauvaise.</p>
+<p>En exploitation, la moyenne cache les incidents. On regarde donc la <strong>distribution</strong> : p50 décrit le cas courant, p99 et p99.9 décrivent les cas qui font mal. Pour estimer un p99.9 de façon crédible, il faut au moins quelques centaines d'événements au-delà du seuil, donc un grand nombre de mesures et la charge réelle.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Convertir les cycles en temps avec la fréquence réelle : <code>T = cycles / fréquence</code>. À 3 GHz, 1 000 cycles valent environ 333 ns.</li>
+<li>Publier <code>N</code>, la fenêtre, la charge, la règle de troncature et plusieurs percentiles (p50, p99, p99.9, max).</li>
+<li>Mesurer en <strong>boucle ouverte</strong> avec des échéances planifiées pour éviter l'<strong>omission coordonnée</strong> : si le générateur attend une réponse avant d'envoyer l'échéance suivante, il efface les événements qui auraient dû arriver pendant une pause.</li>
+<li>Séparer latence de service et temps d'attente ; appliquer la loi de Little (<code>L = λ × W</code>) pour relier débit, nombre d'éléments en vol et latence.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Une pause de 10 ms sur un flux planifié toutes les 100 µs omet environ 100 échéances. Un générateur naïf produit un seul échantillon à 10 ms et sous-estime massivement le p99.9 ; un générateur en boucle ouverte enregistre les 100 échéances en retard. Les comparaisons A/B doivent alterner les runs (A/B/B/A), chauffer caches et fréquences, et documenter BIOS, microcode, noyau et governor.</p></details>
+</aside>
+<h3 id="module-01--11-ce-que-mesurent-vraiment-latence-débit-et-jitter">1.1 Ce que mesurent vraiment latence, débit et jitter</h3>
+<p>La <strong>latence</strong> est le temps écoulé entre un événement et son effet observable : un tick de marché quitte la bourse et devient une décision dans votre application, ou un ordre part de votre machine et reçoit son acquittement. Le <strong>débit</strong> est le nombre d'événements ou d'octets traités par seconde, exprimé en messages par seconde, en paquets par seconde (<em>pps</em>) ou en gigabits par seconde (Gbit/s). Ces deux grandeurs sont indépendantes : un système peut tenir un débit énorme tout en offrant une latence catastrophique, ou afficher une latence moyenne flatteuse tout en perdant des opportunités à cause de ses pics.</p>
+<p>Le <strong>jitter</strong> est la variation rapide de la latence autour de sa tendance. Un flux à 100 µs de moyenne mais qui oscille entre 80 µs et 800 µs d'un paquet à l'autre est beaucoup plus difficile à exploiter qu'un flux stable à 150 µs. La <strong>tail latency</strong>, ou latence de queue, désigne la latence des percentiles élevés : p99, p999, voire p9999. Un <strong>percentile</strong> est une valeur de seuil : le p99 est le délai en dessous duquel 99 % des observations se situent. Un système à 100 µs de moyenne et 10 ms au p99 n'est pas « un système à 100 µs » pour un trader : une fois sur cent, son ordre part avec 10 ms de retard, ce qui suffit à perdre l'opportunité ou à déclencher un comportement anormal.</p>
+<p>Il faut aussi distinguer le <strong>temps de service</strong>, c'est-à-dire le temps de traitement effectif d'un message, du <strong>temps d'attente</strong>, c'est-à-dire le temps passé dans une file avant d'être traité. La latence totale est la somme des temps de service <strong>plus</strong> les temps d'attente traversés à chaque étage. C'est cette somme de files qui fabrique le p99. Une application qui optimise son code de 20 µs alors qu'un message attend 2 ms dans un buffer de socket a travaillé sur le mauvais poste. Cette distinction est le fil rouge de tout le cours : avant de modifier un composant, demandez-vous s'il s'agit de service ou d'attente.</p>
+<p>Enfin, toute mesure doit être définie précisément : quel horodatage, quelle horloge, quel point de capture, quel échantillon, quelle fenêtre d'observation. Un p99 calculé sur 100 messages n'a pas la même valeur statistique qu'un p99 calculé sur 10 millions. Nous reviendrons sur ce point dans la section 1.4, car c'est la source numéro un de conclusions fausses.</p>
+<h3 id="module-01--12-décomposer-le-chemin-et-poser-un-budget">1.2 Décomposer le chemin et poser un budget</h3>
+<p>Un événement de marché traverse une chaîne de domaines : le support physique et les switches, la carte réseau, le bus PCIe, le noyau ou un chemin de contournement, puis l'application (décodage, carnet d'ordres, décision, contrôle des risques, sérialisation, émission). Chaque domaine a un coût nominal et une variance. Poser un <strong>budget de latence</strong> consiste à attribuer à chaque étage une enveloppe chiffrée, un propriétaire, un instrument de mesure et une marge, puis à vérifier que la somme reste sous l'objectif global.</p>
+<p>Prenons un exemple chiffré pour un flux d'ordres. Supposons un budget de bout en bout de 500 µs entre la réception du tick et l'envoi de l'ordre. On peut le répartir ainsi : 60 µs de propagation et de traversée des switches, 80 µs pour la réception NIC et la traversée PCIe jusqu'à la mémoire, 90 µs pour la pile réseau et la remontée vers l'application, 200 µs pour la logique applicative et le contrôle des risques, 40 µs pour la sérialisation et l'émission vers la NIC, et 30 µs de marge pour les rafales. Cette répartition n'est pas universelle : elle se mesure sur votre plateforme et se versionne comme un contrat d'ingénierie.</p>
+<p>L'intérêt du budget est d'arbitrer et de localiser un dépassement. Si le p99 passe de 450 µs à 1,2 ms, on peut interroger chaque étage avec sa propre métrique et voir lequel a consommé la marge. Sans budget, on optimise au hasard et on déplace souvent le goulot : un réglage qui accélère la réception peut saturer l'émission et dégrader le p99 global. Une comparaison entre deux installations sans budget commun ne veut rien dire ; c'est comme comparer deux voitures sur des circuits différents.</p>
+<p>Un budget doit également être exprimé en distribution, pas seulement en moyenne. On écrit par exemple « p50 sous 150 µs, p99 sous 500 µs, p999 sous 1 ms », avec la charge, la fenêtre et la topologie associées. L'objectif est de rendre le dépassement détectable et attribuable. Le budget sert à décider où investir (un cœur isolé, une NIC plus rapide, un algorithme plus simple) et non à produire un chiffre marketing.</p>
+<h3 id="module-01--13-files-dattente-loi-de-little-et-intuition-des-percentiles">1.3 Files d'attente, loi de Little et intuition des percentiles</h3>
+<p>La <strong>loi de Little</strong> relie trois grandeurs observables : le nombre moyen d'éléments dans un système (<code>L</code>), le débit moyen (<code>λ</code>) et le temps moyen passé dans le système (<code>W</code>). Elle s'écrit <code>L = λ × W</code> et reste vraie pour tout système stable, sans hypothèse sur la forme des distributions. C'est un outil de contrôle de cohérence remarquable. Si une file de réception contient 4 Mo et que le débit est de 1,25 Go/s (10 Gbit/s), le temps moyen de vidange est de <code>4 Mo / 1,25 Go/s ≈ 3,2 ms</code>. Si l'application prétend traiter en 300 µs, il y a contradiction : soit le débit réel est plus faible, soit la file n'est pas vidée au rythme annoncé, soit la mesure ne couvre pas le même périmètre. La loi de Little ne prouve pas la cause, mais elle signale rapidement une incohérence.</p>
+<p>La <strong>théorie des files</strong> explique pourquoi la latence explose quand l'utilisation approche 100 %. Notons <code>ρ</code> (rho) l'utilisation moyenne d'un serveur, égale au débit divisé par la capacité de service. Dans le modèle le plus simple, M/M/1 (arrivées de Poisson, temps de service exponentiel, un seul serveur, file infinie), l'attente moyenne en file vaut <code>Wq = ρ / (1 − ρ) × (1/μ)</code>, où <code>1/μ</code> est le temps de service moyen. Avec un service de 10 µs, une utilisation de 50 % donne 10 µs d'attente, mais 90 % donne déjà 90 µs, 95 % donne 190 µs et 99 % donne 990 µs. Chaque point d'utilisation gagné au-delà de 90 % coûte beaucoup plus cher que le précédent.</p>
+<p>Le modèle M/D/1, où le temps de service est constant, divise environ l'attente par deux : 45 µs à 90 % au lieu de 90 µs. C'est une leçon d'ingénierie : réduire la <strong>variance</strong> du temps de service (préallocation, traitement sans allocation dynamique, lots de taille bornée) rapporte souvent plus qu'augmenter le débit nominal. Le modèle général M/G/1 montre que l'attente dépend du second moment du service : un composant à 10 µs de moyenne mais avec des pics à 100 µs coûte bien plus cher qu'un composant régulier à 12 µs.</p>
+<p>En pratique, les files sont en cascade : ring de la carte réseau, file du noyau, socket, file applicative. Le p99 final reflète le premier étage saturé. C'est pourquoi mesurer la profondeur de chaque file et son débit est souvent plus instructif qu'un profil CPU. Une file qui contient 200 messages à 50 000 messages par seconde implique 4 ms d'attente, même si le traitement ne prend que 5 µs.</p>
+<h3 id="module-01--14-mesurer-sans-se-tromper--échantillon-charge-ouverte-et-omission-coordonnée">1.4 Mesurer sans se tromper : échantillon, charge ouverte et omission coordonnée</h3>
+<p>La précision d'un percentile dépend du nombre d'échantillons. Avec 1 000 observations, le p99 repose sur une dizaine de points et bouge fortement d'une fenêtre à l'autre. Pour un p999, il faut viser au moins <code>n ≥ 1000 / (1 − q)</code> observations dans la queue, soit de l'ordre d'un million d'échantillons pour une garantie sérieuse ; quelques dizaines de milliers donnent déjà un ordre de grandeur. Un p99 calculé minute par minute sur 6 000 messages est bruité ; un p99 horaire lisse un incident de 30 secondes. Le bon réflexe est de conserver les deux résolutions et de toujours afficher l'effectif à côté du percentile.</p>
+<p>Le piège majeur est le <strong>coordinated omission</strong>, ou omission coordonnée. Un générateur en boucle <strong>fermée</strong> envoie une requête, attend la réponse, puis envoie la suivante. Si le système se fige pendant 100 ms, aucune requête n'est planifiée durant ce gel : les requêtes qui <strong>auraient dû</strong> partir ne sont jamais comptées, et la queue est sous-estimée de plusieurs ordres de grandeur. Exemple classique : une requête par milliseconde pendant une seconde, 900 réponses en 1 ms, puis un gel de 100 ms suivi de 100 requêtes en 1 ms. La mesure naïve annonce un p99 et un p999 de 1 ms. La mesure corrigée, qui part de la date d'émission prévue, montre des requêtes étagées jusqu'à environ 100 ms, avec un p99 autour de 10 ms et un p999 proche de 90 à 100 ms.</p>
+<p>Le remède est la <strong>charge ouverte</strong> : le générateur planifie les envois à des instants fixes, <code>t_i = t_0 + i / λ</code>, indépendamment des réponses. Si le service ralentit, les requêtes continuent d'arriver et la file grandit, ce qui révèle la vraie dégradation. Il faut aussi vérifier que le générateur tient lui-même la cadence : mesurez son CPU, sa dérive d'émission et ses propres files. Un générateur qui s'effondre produit des chiffres aussi faux qu'un générateur en boucle fermée. Documentez toujours si un percentile est corrigé ou brut, et ne comparez jamais un chiffre corrigé avec un chiffre brut.</p>
+<h3 id="module-01--15-horloges-pièges-statistiques-et-protocole-minimal">1.5 Horloges, pièges statistiques et protocole minimal</h3>
+<p>Quatre domaines de temps cohabitent sur une machine : le <strong>TSC</strong> (Time Stamp Counter, compteur de cycles du processeur, dont il faut vérifier la constance et la synchronisation entre sockets), <code>CLOCK_MONOTONIC</code> (horloge monotone, adaptée aux durées locales), <code>CLOCK_REALTIME</code> (horloge murale, qui peut sauter lors d'un ajustement d'heure) et la <strong>PHC</strong> (PTP Hardware Clock, horloge matérielle de la carte réseau, détaillée au chapitre 5). Comparer deux temps issus de domaines différents sans conversion produit des latences négatives ou des distributions absurdes. Entre deux machines, l'erreur résiduelle de synchronisation fait partie du résultat : ±2 µs d'incertitude sur une mesure de 10 µs représente 20 % d'erreur, et sur 500 ns la mesure n'a plus de sens.</p>
+<p>Les pièges statistiques classiques sont nombreux. <strong>Moyenner des percentiles</strong> n'a aucun sens : le p99 moyen de dix machines n'est pas le p99 global ; seuls des histogrammes fusionnables (HDRHistogram, DDSketch, t-digest, buckets identiques) permettent de recomposer une distribution. <strong>Comparer des fenêtres différentes</strong> ou des charges différentes conduit à des conclusions inverses. <strong>Oublier le warm-up</strong> (montée en charge initiale où le JIT, les caches et les connexions se stabilisent) fausse le début de la mesure. <strong>Confondre corrélation et causalité</strong> sur une courbe de latence peut faire attribuer un gain à un réglage alors que la charge a simplement changé.</p>
+<p>Un protocole de mesure minimal tient en sept points : définir exactement la latence mesurée (service, ingestion, aller-retour) et ses bornes ; nommer chaque point de capture (timestamp NIC, entrée noyau, entrée et sortie applicative, réponse de la bourse) ; documenter la charge (débit, profil de rafale, tailles de messages, mélange, pertes, durée des paliers) ; documenter les horloges (source, offset, dérive, holdover) ; fixer boucle ouverte, fréquence, durée, warm-up et répétitions ; archiver versions du noyau, du pilote, du firmware, du CPU, du Turbo, de la NUMA, des IRQ, du switch et du MTU ; publier percentiles, histogramme, dépassements, distribution par cœur, par queue et par flux, et incertitude.</p>
+<p>Un même débit moyen injecté selon trois profils (régulier, poissonnien, rafales d'une milliseconde) peut révéler des p99 très différents. Caractérisez donc la charge, pas seulement sa moyenne. Enfin, gardez en tête qu'un percentile ne s'additionne pas : on additionne des temps par étage sur un même message, pas des p99 entre étages.</p>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : La latence est une distribution et un budget de bout en bout. Séparez temps de service et temps d'attente, surveillez la profondeur des files, mesurez en charge ouverte avec des timestamps prévus pour corriger l'omission coordonnée, et documentez horloges, effectifs et versions avant de comparer quoi que ce soit.</p>
+</blockquote>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Décomposer la latence d'un message en étapes mesurables et distinguer latence, débit, jitter et tail latency.</li>
+<li>Comprendre l'effet des files d'attente, de la charge et des chemins chauds sur le p99/p999.</li>
+<li>Construire un budget de latence par composant et savoir quelle mesure instrumenter.</li>
+<li>Réaliser le TP 1 : calculer des percentiles et vérifier un budget de bout en bout.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>1.3 TP 1 : Budget et percentiles</strong> — calculer p50/p95/p99, comparer au budget et produire un verdict.</li>
+<li>Étapes : 1.3.1 Lecture critique du TP : petits échantillons et queue cachée</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-01--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Quelle différence entre latence, débit et jitter ?</li>
+<li>Pourquoi la latence augmente-t-elle fortement quand l'utilisation approche 100 % ?</li>
+<li>Que dit la loi de Little sur une file d'attente ?</li>
+<li>Pourquoi une moyenne de percentiles n'est-elle pas un percentile ?</li>
+<li>Quels éléments doivent accompagner un budget de latence pour être utile ?</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+La latence est une <strong>distribution</strong> dominée par les files et les chemins chauds. Décomposez-la par composant, mesurez les queues et les percentiles, et utilisez un budget versionné pour arbitrer les optimisations.</p>
+</blockquote></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Décomposer la latence d'un message en étapes mesurables et distinguer latence, débit, jitter et tail latency.</li>
@@ -234,8 +316,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, TCP/IP, notions de CPU et de statistiques · <strong>TP associé</strong> : TP 1.</p>
-<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
-<div class="clair"><h3 id="vue-densemble">Vue d'ensemble</h3>
+<h3 id="module-01--detail--10-comprendre-les-concepts">1.0 Comprendre les concepts</h3>
+<div class="clair"><h4 id="module-01--detail--vue-densemble">Vue d'ensemble</h4>
 <p>Vous savez déjà mesurer un temps d'exécution : vous lancez un chronomètre et vous regardez une moyenne. En réseau à faible latence, ce réflexe devient trompeur pour une raison simple : <strong>un paquet ne subit pas seulement un temps de traitement, il passe aussi du temps dans des files d'attente</strong>. Imaginez un service de livraison : préparer un colis prend cinq minutes, mais si deux cents colis attendent devant l'ouvrier, le client attendra des heures. La « moyenne de préparation » ne dit rien de ce que vit le client.</p>
 <p>Deux images à garder en tête :</p>
 <ul>
@@ -251,9 +333,9 @@
 </code></pre>
 <p>Retenez enfin qu'un système est un ensemble de <strong>files en cascade</strong> : ring de la NIC, file du noyau, socket buffer, file applicative. Le p99 final reflète souvent <strong>la première file qui sature</strong>, pas le code que vous avez optimisé.</p>
 <figure class="illus"><img src="../assets/07-charge-ouverte-fermee.svg" alt="Charge ouverte et charge fermée : en boucle ouverte, les envois continuent pendant un gel et la latence mesurée reste honnête" loading="lazy"><figcaption>Charge ouverte et charge fermée : en boucle ouverte, les envois continuent pendant un gel et la latence mesurée reste honnête</figcaption></figure>
-</div><h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+</div><h4 id="module-01--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : Linux de base (processus, fichiers, <code>top</code>), notions TCP/IP (paquet, port, RTT), savoir lire une moyenne et un pourcentage. Aucun calcul de files d'attente n'est supposé connu : les formules utiles sont rappelées ci-dessous.</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -308,8 +390,8 @@
 <td>Sert à arbitrer et localiser un dépassement, pas à communiquer un chiffre marketing</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="schema-le-chemin-dun-evenement-de-marche">Schéma : le chemin d'un événement de marché</h3>
+</table>
+<h4 id="module-01--detail--schéma--le-chemin-dun-événement-de-marché">Schéma : le chemin d'un événement de marché</h4>
 <pre><code class="language-text">tick exchange
   | propagation + switch + NIC       (budget réseau/physique)
   v
@@ -333,7 +415,7 @@ socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
 <p>Le chemin d'un paquet traverse plusieurs domaines : le <strong>média et le switch</strong> (série, propagation, files de sortie, QoS), la <strong>NIC</strong> (réception, DMA, ring, coalescing), le <strong>PCIe</strong> (transfert vers la mémoire), le <strong>kernel</strong> (IRQ, NAPI, pile réseau, copies, socket, ordonnanceur), puis l'<strong>application</strong> (parsing, logique, sérialisation, envoi). Chaque étape a un coût nominal et une variance. La latence totale est la somme des temps de service <strong>plus les temps d'attente</strong> dans les files. C'est pourquoi un composant rapide mais saturé peut dominer le p99.</p>
 <p>La <strong>loi de Little</strong> relie le nombre moyen d'éléments dans un système <code>L</code>, le débit <code>λ</code> et le temps moyen <code>W</code> : <code>L = λ × W</code>. Si une file contient 1 000 messages et que le débit est de 100 000 messages/s, le temps moyen d'attente est de 10 ms, même si le service ne prend que quelques microsecondes. La <strong>théorie des files</strong> montre que l'attente explose quand l'utilisation approche 100 % : à 90 % de charge, la queue est déjà plusieurs fois le temps de service. Pour la latence, il faut donc dimensionner avec de la marge et mesurer la <strong>profondeur de file</strong>, pas seulement le CPU.</p>
 <p>La <strong>mesure</strong> doit être définie : quel timestamp, quelle horloge, quel point de capture, quel échantillon, quelle fenêtre. Un p99 calculé sur 100 messages n'a pas la même signification que sur 10 millions. Utilisez des histogrammes (HDR, Prometheus, eBPF) et conservez les unités. Séparez les mesures <strong>matérielles</strong> (NIC/PHC), <strong>kernel</strong> (socket, drops), <strong>applicatives</strong> et <strong>externes</strong> (réponse exchange). Comparez toujours une distribution avant/après sur la même charge et la même topologie.</p>
-<h3 id="101-theorie-des-files-mm1-md1-et-intuition-reseau">1.0.1 Théorie des files : M/M/1, M/D/1 et intuition réseau</h3>
+<h4 id="module-01--detail--101-théorie-des-files--mm1-md1-et-intuition-réseau">1.0.1 Théorie des files : M/M/1, M/D/1 et intuition réseau</h4>
 <p>La notation de Kendall <code>A/S/c/K</code> décrit un système : arrivées (<code>A</code>), temps de service (<code>S</code>), nombre de serveurs (<code>c</code>), capacité (<code>K</code>). Les modèles servent à <strong>raisonner les ordres de grandeur</strong>, pas à prédire un p99 de production : le trafic de marché est corrélé, en rafale, et les temps de service ne sont pas exponentiels.</p>
 <p>Pour un serveur unique avec arrivées de Poisson et service exponentiel (M/M/1), d'utilisation <code>ρ = λ/μ</code> (λ = débit, μ = capacité de service), les formules classiques donnent :</p>
 <ul>
@@ -344,7 +426,7 @@ socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
 </ul>
 <p>Le modèle <strong>M/D/1</strong> (service déterministe) divise l'attente par deux environ : <code>Wq = ρ / (2(1 − ρ)) × 1/μ</code>. C'est déjà une leçon d'ingénierie : réduire la <strong>variance</strong> du temps de service (batching, préallocation, chemin sans allocation) vaut souvent plus qu'augmenter le débit nominal. Le modèle général <strong>M/G/1</strong> (Pollaczek–Khinchine) montre que l'attente dépend du second moment du service : <code>Wq = λ·E[S²] / (2(1 − ρ))</code>. Un composant avec un temps de service moyen de 10 µs mais des pics à 100 µs coûte bien plus cher à 80 % de charge qu'un composant régulier à 12 µs.</p>
 <p>Ordre de grandeur pour un service <code>1/μ = 10 µs</code> :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Utilisation ρ</th>
@@ -385,18 +467,18 @@ socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
 <td>inacceptable sans priorité</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Au-delà de 90 %, chaque point d'utilisation supplémentaire multiplie l'attente : un dimensionnement à 70 % en pointe n'est pas du gaspillage. Les files réelles sont en cascade (ring NIC → NAPI → socket → file applicative) et le p99 final reflète le <strong>premier étage saturé</strong> : mesurer la profondeur de chaque file explique souvent la queue plus vite qu'un profilage CPU.</p>
-<h3 id="102-loi-de-little-et-application-aux-systemes-reels">1.0.2 Loi de Little et application aux systèmes réels</h3>
+<h4 id="module-01--detail--102-loi-de-little-et-application-aux-systèmes-réels">1.0.2 Loi de Little et application aux systèmes réels</h4>
 <p>La loi de Little <code>L = λ × W</code> est une identité de conservation valable pour tout système stable en régime permanent, sans hypothèse sur les distributions. Elle relie trois observables faciles à mesurer séparément : le nombre moyen d'éléments en attente, le débit moyen et le temps moyen passé. Elle permet des <strong>contrôles de cohérence</strong> : si <code>ss -ti</code> indique 4 Mo en file de réception, un débit de 10 Gbit/s (1,25 Go/s) implique un temps de vidange moyen de <code>4 Mo / 1,25 Go/s ≈ 3,2 ms</code>. Si l'application annonce 300 µs de traitement, il y a contradiction : soit le débit réel diffère, soit la file n'est pas vidée assez vite, soit la mesure de temps ne couvre pas le même système.</p>
 <p>Applications concrètes : un ring NIC de 4 096 descripteurs × 2 Ko (8 Mo) rempli à 50 % à 1,3 Go/s implique ~3 ms d'attente ; 200 messages en file à 50 000 msg/s impliquent 4 ms, même si la logique prend 5 µs ; la même loi donne <code>BDP = débit × RTT</code> pour les bits en vol (module 3). <code>L</code> doit être mesuré dans le <strong>même périmètre</strong> que <code>λ</code> et <code>W</code>, en régime stable : c'est un test de cohérence, jamais une preuve unique.</p>
-<h3 id="103-percentiles-taille-dechantillon-et-coordinated-omission">1.0.3 Percentiles, taille d'échantillon et coordinated omission</h3>
+<h4 id="module-01--detail--103-percentiles-taille-déchantillon-et-coordinated-omission">1.0.3 Percentiles, taille d'échantillon et coordinated omission</h4>
 <p>Un percentile est une statistique d'ordre. Conséquences quantitatives : avec 1 000 échantillons, le p99 est à 10 points du maximum et très instable ; pour un p999, viser <code>n ≥ 1000 / (1 − q)</code> observations dans la queue, soit ~1 000 000 échantillons pour une garantie sérieuse (10 000 à 100 000 donnent déjà un ordre de grandeur). Un p99 « par minute » sur 6 000 messages est bruité, un p99 horaire lisse un incident de 30 s : conservez les deux.</p>
 <p>Le <strong>coordinated omission</strong> est l'erreur de mesure la plus fréquente. Un générateur en boucle fermée envoie une requête, attend la réponse, puis envoie la suivante. Si le système gèle 100 ms, aucune requête n'est planifiée pendant ce temps : les requêtes qui <strong>auraient dû</strong> partir ne sont jamais comptées, et la queue est sous-estimée de plusieurs ordres de grandeur. Exemple : 1 requête/ms pendant 1 s (1 000 requêtes), 900 réponses en 1 ms puis gel de 100 ms suivi de 100 requêtes en 1 ms. Mesure naïve : p99 = p999 = 1 ms. Corrigée (date d'émission prévue) : les requêtes touchées s'étagent jusqu'à ~100 ms, p99 ≈ 10 ms et p999 ≈ 90–100 ms. Remède : boucle <strong>ouverte</strong> à débit imposé, timestamp d'émission prévu conservé, et vérification que le générateur tient lui-même la charge.</p>
-<h3 id="104-domaines-dhorloge-et-protocole-de-mesure">1.0.4 Domaines d'horloge et protocole de mesure</h3>
+<h4 id="module-01--detail--104-domaines-dhorloge-et-protocole-de-mesure">1.0.4 Domaines d'horloge et protocole de mesure</h4>
 <p>Quatre domaines cohabitent : le <strong>TSC</strong> (cycles CPU, à vérifier <code>constant_tsc</code>/<code>nonstop_tsc</code> et la synchronisation inter-sockets), <code>CLOCK_MONOTONIC</code> (monotone, fréquence asservie par adjtimex), <code>CLOCK_REALTIME</code> (peut sauter sur <code>settimeofday</code> ou pas PTP, à ne jamais utiliser pour une durée locale) et le <strong>PHC</strong> de la NIC, à convertir vers l'application via <code>phc2sys</code> ou les paires de conversion de <code>SO_TIMESTAMPING</code>. Entre deux machines, l'erreur résiduelle de synchronisation fait partie du résultat : ±2 µs sur une mesure de 10 µs, c'est 20 % d'incertitude ; sur 500 ns, la mesure n'a pas de sens.</p>
 <p><strong>Protocole de mesure minimal</strong> : 1) définir la latence exacte (service, ingestion, aller-retour) et ses bornes ; 2) nommer chaque point de capture (timestamp NIC, entrée kernel, entrée/sortie application, exchange) ; 3) documenter la charge (débit, profil de rafale, tailles, mix, perte, durée de palier) ; 4) documenter les horloges (source, offset, dérive, holdover) ; 5) fixer boucle ouverte, fréquence, durée, warm-up et répétitions ; 6) archiver kernel, firmware, driver, version, CPU, Turbo, NUMA, IRQ, switch, MTU ; 7) publier percentiles, histogramme, dépassements, distribution par cœur/queue/flux et incertitude. <strong>Caractériser la charge</strong> : un débit moyen ne suffit pas ; documentez inter-arrivées (régulier, Poisson, rafales), taille de rafale, mix et saisonnalité. Injecter le même débit moyen en trois profils (régulier, Poisson, rafales de 1 ms) révèle la vraie sensibilité de la queue.</p>
-<h3 id="105-pieges-statistiques-et-erreurs-classiques-de-benchmark">1.0.5 Pièges statistiques et erreurs classiques de benchmark</h3>
+<h4 id="module-01--detail--105-pièges-statistiques-et-erreurs-classiques-de-benchmark">1.0.5 Pièges statistiques et erreurs classiques de benchmark</h4>
 <ul>
 <li><strong>Moyenne de percentiles</strong> : le p99 moyen de 10 machines n'est pas le p99 global ; seuls des histogrammes fusionnables (HDR, DDSketch, t-digest, buckets identiques) le donnent correctement.</li>
 <li><strong>Bimodalité</strong> : deux populations (cache chaud/froid, cœur rapide/lent) rendent moyenne et p50 trompeurs ; tracez l'histogramme.</li>
@@ -407,10 +489,10 @@ socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
 <li><strong>Mauvais étage</strong> : gagner 5 µs sur le kernel quand la file applicative ajoute 2 ms est inutile ; attribuez la queue avant d'optimiser.</li>
 <li><strong>Référence omise</strong> : un A/B valide ne change qu'une variable et conserve charge, topologie et graine de trafic.</li>
 </ul>
-<h2 id="11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</h2>
+<h3 id="module-01--detail--11-décomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</h3>
 <p>Un budget de latence est un contrat par composant : par exemple 250 µs de NIC/PCIe, 400 µs de kernel/socket, 300 µs d'application, 120 µs de switch et 250 µs de marge pour un total de 1 320 µs. Le budget doit être <strong>mesuré</strong> et <strong>versionné</strong> ; il sert à arbitrer un achat, un kernel bypass ou une optimisation. Si le p99 dépasse le budget, identifiez le composant qui contribue à la queue avant de changer un réglage.</p>
 <p>Sources fréquentes de latence et de jitter :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Source</th>
@@ -460,10 +542,10 @@ socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
 <td><code>chronyc tracking</code>, <code>pmc</code></td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="111-construire-un-budget-par-etage-pas-une-moyenne-globale">1.1.1 Construire un budget par étage, pas une moyenne globale</h3>
+</table>
+<h4 id="module-01--detail--111-construire-un-budget-par-étage-pas-une-moyenne-globale">1.1.1 Construire un budget par étage, pas une moyenne globale</h4>
 <p>Un budget utile est une <strong>table d'allocation</strong> où chaque ligne a un propriétaire, une mesure et une marge, obtenue en mesurant chaque segment sur une charge de référence. Exemple pour un flux d'ordres (application → NIC) :</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Étage</th>
@@ -524,14 +606,14 @@ socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
 <td>bout en bout</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Deux règles : les p99 <strong>ne s'additionnent pas naïvement</strong> (indépendants, le total est sous la somme ; corrélés par une même rafale ou pause CPU, il peut la dépasser) et la marge absorbe l'écart test/production. Chaque ligne doit avoir des timestamps distincts, sinon l'attribution sera fausse. Le budget se <strong>versionne</strong> (date, kernel, firmware, switch, charge, résultat, décision) et se distingue du <strong>SLO</strong> externe : le budget interne localise la responsabilité, le SLO se mesure côté client/exchange.</p>
-<h3 id="112-arbitrer-un-depassement-methode-dattribution">1.1.2 Arbitrer un dépassement : méthode d'attribution</h3>
+<h4 id="module-01--detail--112-arbitrer-un-dépassement--méthode-dattribution">1.1.2 Arbitrer un dépassement : méthode d'attribution</h4>
 <p>Face à un p99 qui dépasse le budget : 1) <strong>vérifier la mesure</strong> (horloges, points de capture, coordinated omission, échantillon, charge comparable) ; 2) <strong>localiser l'étage</strong> dont le p99 croît avec le débit ou la profondeur de file ; 3) <strong>séparer service et attente</strong> : si l'attente domine, le problème est le dimensionnement ou la rafale, pas le code ; 4) <strong>chercher la corrélation</strong> avec un cœur (IRQ/NUMA), le débit (file), un flux ou une heure ; 5) <strong>expérimenter une variable à la fois</strong> avec rollback ; 6) <strong>décider</strong> entre optimiser le service, réduire sa variance (préallocation, batch, sans verrou) ou déplacer la charge (RSS, partitionnement, instances).</p>
-<h2 id="12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</h2>
+<h3 id="module-01--detail--12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</h3>
 <p>Un percentile est une <strong>estimation</strong> : selon la méthode (nearest-rank, interpolation linéaire), les valeurs diffèrent légèrement. Pour comparer des systèmes, fixez la méthode et la fenêtre. Pour une SLA, documentez le percentile, la fenêtre et le seuil. Pour un incident, regardez la distribution complète et les événements extrêmes, pas seulement la moyenne. Les histogrammes à buckets fixes sont agrégables ; les moyennes de percentiles ne le sont pas.</p>
 <p>Le TP suivant utilise une méthode <strong>nearest-rank</strong> : pour <code>q</code> pour cent, on trie les valeurs et on prend l'indice <code>ceil(q/100 × n) - 1</code>. C'est simple, reproductible et suffisant pour un budget. En production, préférez un histogramme natif ou un outil qui conserve les buckets et permet d'agréger plusieurs instances.</p>
-<h3 id="121-comparer-les-methodes-nearest-rank-interpolation-histogrammes">1.2.1 Comparer les méthodes : nearest-rank, interpolation, histogrammes</h3>
+<h4 id="module-01--detail--121-comparer-les-méthodes--nearest-rank-interpolation-histogrammes">1.2.1 Comparer les méthodes : nearest-rank, interpolation, histogrammes</h4>
 <ul>
 <li><strong>Nearest-rank</strong> : retourne une valeur observée. Défini pour tout <code>n</code>, robuste, facile à expliquer. Il est enclin à sauter à la valeur suivante quand un seul point entre ou sort de l'échantillon, surtout dans les queues.</li>
 <li><strong>Interpolation linéaire</strong> (type numpy/Excel) : interpole entre deux observations voisines ; donne une valeur plus lisse mais qui n'a jamais été observée, et dépend de la convention exacte (inclusive/exclusive). Ne mélangez jamais deux implémentations dans une même série.</li>
@@ -540,7 +622,7 @@ socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
 <li><strong>DDSketch / t-digest</strong> : résumés fusionnables avec garantie d'erreur relative ; utiles pour les flux à très forte cardinalité, mais le résultat reste une estimation avec une erreur bornée à documenter.</li>
 </ul>
 <p>Règle de choix : si le résultat sert à une <strong>décision d'ingénierie</strong>, utilisez un histogramme fusionnable et gardez les buckets ; si le résultat sert à illustrer un échantillon unique, nearest-rank suffit. Dans tous les cas, stockez la méthode, le nombre de valeurs, la fenêtre et l'unité avec le chiffre.</p>
-<h3 id="122-verifier-un-modele-de-file-avec-du-calcul">1.2.2 Vérifier un modèle de file avec du calcul</h3>
+<h4 id="module-01--detail--122-vérifier-un-modèle-de-file-avec-du-calcul">1.2.2 Vérifier un modèle de file avec du calcul</h4>
 <p>Le script suivant met en regard M/M/1 et M/D/1 pour un temps de service donné et vérifie la loi de Little. Il est exécutable en Python 3.10 avec la bibliothèque standard.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -562,7 +644,7 @@ for rho in (0.50, 0.80, 0.90, 0.95, 0.99):
     )
 </code></pre>
 <p>Lecture attendue : à <code>rho=0.90</code>, l'attente M/M/1 vaut 90 µs contre 45 µs en M/D/1 ; le fait de supprimer la variance du service divise la file par deux. Le contrôle de Little vérifie la cohérence interne du modèle (<code>Lq = λ·Wq</code>). Sur un système réel, remplacez <code>service_us</code> par le temps de service mesuré et comparez la prédiction à la profondeur de file observée : un écart important signale des rafales (non-Poisson) ou des temps de service non exponentielles (souvent pires que M/M/1 à cause des queues de service).</p>
-<h2 id="13-tp-1-budget-et-percentiles">1.3 TP 1 : Budget et percentiles</h2>
+<h3 id="module-01--detail--13-tp-1--budget-et-percentiles">1.3 TP 1 : Budget et percentiles</h3>
 <p><strong>Objectif</strong> : calculer p50/p95/p99, comparer au budget et produire un verdict.</p>
 <pre><code class="language-python">from __future__ import annotations
 
@@ -606,7 +688,7 @@ print(f&quot;verdict={'OK' if p99 &lt;= budget_us else 'DEPASSEMENT'}&quot;)
 <li>Proposez un budget pour un flux de market data et un flux d'ordres. Pourquoi les budgets diffèrent-ils ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>n=12 p50=810 p95=1200 p99=1200 max=1200</code>, <code>budget_us=1500 reste_us=300 marge_pct=20.0</code>, <code>verdict=OK</code>. Le budget est un outil de décision : il ne remplace pas la distribution complète.</p>
-<h3 id="131-lecture-critique-du-tp-petits-echantillons-et-queue-cachee">1.3.1 Lecture critique du TP : petits échantillons et queue cachée</h3>
+<h4 id="module-01--detail--131-lecture-critique-du-tp--petits-échantillons-et-queue-cachée">1.3.1 Lecture critique du TP : petits échantillons et queue cachée</h4>
 <p>Le jeu de 12 mesures du TP est délibérément petit et « propre » : p50 = 810 µs, puis deux valeurs à 1 200 µs qui déterminent p95 et p99. Trois enseignements :</p>
 <ul>
 <li><strong>Un seul point déplace la queue.</strong> Retirez la valeur 1 200 : p95 tombe à 1 000 et p99 à 1 200 selon la méthode ; ajoutez un point à 5 000 et p99 reste 1 200 (nearest-rank) alors que le maximum explose. C'est pour cela qu'il faut toujours publier max, nombre de dépassements et histogramme, pas seulement p99.</li>
@@ -615,8 +697,8 @@ print(f&quot;verdict={'OK' if p99 &lt;= budget_us else 'DEPASSEMENT'}&quot;)
 </ul>
 <p>Pour un test de charge réaliste, calculez aussi le <strong>taux de dépassement</strong> <code>count(x &gt; budget) / n</code> et le comparez au taux cible (par exemple moins de 0,1 %). Un p99 sous budget avec 5 % de dépassements est incohérent (problème de méthode ou de mélange de populations). Ajoutez un test de stabilité : découpez la fenêtre en 10 sous-fenêtres et vérifiez que le p99 ne dérive pas de plus de 20 % ; une dérive temporelle indique une fuite, un échauffement, un voisin bruyant ou une file qui se remplit lentement.</p>
 <p>Cas d'échec fréquent en entreprise : le rapport présente <code>moyenne = 850 µs, p99 = 1 150 µs, budget OK</code>, mais la comparaison avant/après porte sur deux semaines différentes avec des volumes différents, sans horloge commune, et le générateur était en boucle fermée. Le chiffre est peut-être juste, la conclusion ne l'est pas. Avant de signer un gain, exigez : même charge (débit, mix, rafales), même topologie, même point de capture, même fenêtre, échantillon suffisant, et une mesure de l'incertitude (répétitions, intervalles de confiance bootstrap ou au minimum min/max des répétitions).</p>
-<h3 id="lecture-pas-a-pas-du-tp-1-et-usage-en-incident-reel">Lecture pas à pas du TP 1 et usage en incident réel</h3>
-<div class="table-wrap"><table>
+<h4 id="module-01--detail--lecture-pas-à-pas-du-tp-1-et-usage-en-incident-réel">Lecture pas à pas du TP 1 et usage en incident réel</h4>
+<table>
 <thead>
 <tr>
 <th>Étape / ligne</th>
@@ -651,15 +733,15 @@ print(f&quot;verdict={'OK' if p99 &lt;= budget_us else 'DEPASSEMENT'}&quot;)
 <td>Taille d'échantillon trop faible pour comparer avant/après</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>En incident réel : si un trader signale « les ordres partent tard », commencez par extraire la distribution sur la même fenêtre et par étage (NIC, kernel, application, exchange). Utilisez le budget comme grille de lecture : l'étage dont le p99 croît avec le débit ou la profondeur de file est le premier suspect. Le TP vous entraîne à distinguer <strong>un p99 calculé sur 12 points</strong> d'un p99 exploitable (des millions de points, histogramme fusionnable, charge ouverte).</p>
-<h3 id="depannage">Dépannage</h3>
+<h4 id="module-01--detail--dépannage">Dépannage</h4>
 <ul>
 <li><strong>Percentiles instables</strong> : échantillon trop petit ou fenêtre trop courte ; agrégez plusieurs instances et utilisez un histogramme.</li>
 <li><strong>Mesures incohérentes entre machines</strong> : horloges non synchronisées ou timestamps pris à des endroits différents ; vérifiez PTP/NTP et le point de capture.</li>
 <li><strong>p99 bon mais plaintes utilisateurs</strong> : regardez p999, le jitter, les drops et les événements de queue, pas seulement le serveur.</li>
 </ul>
-<h2 id="14-quiz">1.4 Quiz</h2>
+<h3 id="module-01--detail--14-quiz">1.4 Quiz</h3>
 <ol>
 <li>Quelle différence entre latence, débit et jitter ?</li>
 <li>Pourquoi la latence augmente-t-elle fortement quand l'utilisation approche 100 % ?</li>
@@ -670,8 +752,8 @@ print(f&quot;verdict={'OK' if p99 &lt;= budget_us else 'DEPASSEMENT'}&quot;)
 <blockquote class="retenir">
 <p><strong>À retenir</strong>
 La latence est une <strong>distribution</strong> dominée par les files et les chemins chauds. Décomposez-la par composant, mesurez les queues et les percentiles, et utilisez un budget versionné pour arbitrer les optimisations.</p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html"><small>Chapitre précédent</small>← Préliminaires : Les bases réseau et kernel indispensables</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : NIC, PCIe, DMA, queues et interruptions →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="preliminaires-les-bases-reseau-et-kernel-indispensables.html"><small>Chapitre précédent</small>← Préliminaires : Les bases réseau et kernel indispensables</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 : NIC, PCIe, DMA, queues et interruptions →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

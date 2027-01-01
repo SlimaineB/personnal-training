@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 7 : Sécurité, supply chain et chaîne d&#x27;outils | Rust pour ingénieurs systèmes</title>
-<meta name="description" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-6.">
+<meta name="description" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils (Rust pour ingénieurs systèmes) : La mémoire sûre de Rust ne protège ni d&#x27;une dépendance malveillante…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/rust/modules/module-07.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils | Rust pour ingénieurs systèmes">
-<meta property="og:description" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-6.">
+<meta property="og:description" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils (Rust pour ingénieurs systèmes) : La mémoire sûre de Rust ne protège ni d&#x27;une dépendance malveillante…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/rust/modules/module-07.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils | Rust pour ingénieurs systèmes">
-<meta name="twitter:description" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-6.">
+<meta name="twitter:description" content="Module 7 : Sécurité, supply chain et chaîne d&#x27;outils (Rust pour ingénieurs systèmes) : La mémoire sûre de Rust ne protège ni d&#x27;une dépendance malveillante…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Sécurité, supply chain et chaîne d'outils", "description": "Module 7 : Sécurité, supply chain et chaîne d'outils (Rust pour ingénieurs systèmes) : Durée : 4 h · Prérequis : Modules 1-6.", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 7 : Sécurité, supply chain et chaîne d'outils", "description": "Module 7 : Sécurité, supply chain et chaîne d'outils (Rust pour ingénieurs systèmes) : La mémoire sûre de Rust ne protège ni d'une dépendance malveillante…", "url": "https://slimaineb.github.io/personnal-training/rust/modules/module-07.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/rust/modules/module-07.html", "isPartOf": {"@type": "Course", "name": "Rust pour ingénieurs systèmes", "url": "https://slimaineb.github.io/personnal-training/rust/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Rust pour ingénieurs systèmes", "item": "https://slimaineb.github.io/personnal-training/rust/"}, {"@type": "ListItem", "position": 3, "name": "Module 7 : Sécurité, supply chain et chaîne d'outils", "item": "https://slimaineb.github.io/personnal-training/rust/modules/module-07.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Rust <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,171 +46,323 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust : premiers pas</a>
 <ul class="toc-sub">
-<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
-<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--1-le-problème">1. Le problème</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#les-bases-de-rust-premiers-pas--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
-<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
-<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
-<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
-<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
-<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
-<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
-<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
-<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
-<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Async, runtimes et I/O</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
-<li><a href="module-04.html#42-tokio-utilisation">4.2 Tokio : utilisation</a></li>
-<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
-<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-05.html">Module 5 : Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
-<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
-<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
-<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
-<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-05.html#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="module-05.html#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-05.html#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-05.html#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-05.html#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-05.html#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-06.html">Module 6 : Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
-<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
-<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
-<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
-<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
-<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#module-06--1-le-problème">1. Le problème</a></li>
+<li><a href="module-06.html#module-06--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-06.html#module-06--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-06.html#module-06--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-06.html#module-06--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-06.html#module-06--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
-<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+<li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-08.html">Module 8 : Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
-<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
-<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
-<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
-<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
-<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
-<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-08.html#module-08--1-le-problème">1. Le problème</a></li>
+<li><a href="module-08.html#module-08--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-08.html#module-08--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-08.html#module-08--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-08.html#module-08--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-08.html#module-08--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Rust</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 : Questions de compréhension (30 points)</a></li>
-<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 : Analyse et code (30 points)</a></li>
-<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 : Études de cas (40 points)</a></li>
-<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
-<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
-<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
-<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
-<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
-<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
-<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
-<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
-<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Formulaire et aide-mémoire</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
-<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
-<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
-<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
-<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 : Parseur de tokens zéro-copie</a></li>
-<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 : Machine à états typée et CLI</a></li>
-<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 : Pool de workers avec file bornée</a></li>
-<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 : Serveur TCP line-based avec limites</a></li>
-<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 : Benchmark et réduction des allocations</a></li>
-<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 : Audit complet d&#x27;un projet Rust : grille</a></li>
-<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen : Partie 1</a></li>
-<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen : Partie 2</a></li>
-<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen : Partie 3</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : rust</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</span></p>
-<h1 id="module-7-securite-supply-chain-et-chaine-doutils">Module 7 : Sécurité, supply chain et chaîne d'outils</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
-<li><a href="#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
-<li><a href="#72-dependances-et-build">7.2 Dépendances et build</a></li>
-<li><a href="#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
-<li><a href="#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
-<li><a href="#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</a></li>
-<li><a href="#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li></ul></details>
-<blockquote>
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</span></p>
+    <h1>Module 7 : Sécurité, supply chain et chaîne d&#x27;outils</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-07--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-07--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-07--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-07--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-07--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-07--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--1-le-problème">1. Le problème</h2>
+<p>La mémoire sûre de Rust ne protège ni d'une dépendance malveillante, ni d'une erreur de logique, ni d'un secret journalisé, ni d'un script de build compromis. Un projet Rust moderne est un assemblage de dizaines ou de centaines de crates, de proc-macros et de workflows CI : chaque maillon est une surface d'attaque. Ce module adopte une posture d'audit : connaître les menaces, réduire et verrouiller les dépendances, écrire du code qui résiste aux entrées hostiles, et rendre la chaîne de livraison traçable.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- La sûreté mémoire ne couvre ni les dépendances, ni la logique, ni les secrets, ni la chaîne de build.
+- Verrouillez (<code>--locked</code>), auditez (<code>audit</code>, <code>deny</code>, revue des <code>build.rs</code>) et réduisez le graphe.
+- Validez et bornez toute entrée avant d'allouer, décoder ou récurser ; protégez les secrets.
+- CI : format, lint, tests, audit, fuzzing/Miri ciblés, artefacts reproductibles et signés.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-07--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/07-securite-supply-chain.svg" alt="Carte du chapitre : Module 7 : Sécurité, supply chain et chaîne d'outils" loading="lazy"><figcaption>Carte du chapitre : Module 7 : Sécurité, supply chain et chaîne d'outils</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Menaces sur un projet Rust</strong></li>
+<li><strong>Dépendances et build : verrouiller, auditer, réduire</strong></li>
+<li><strong>Écrire du code sûr face à des entrées hostiles</strong></li>
+<li><strong>CI/CD, build reproductible et réponse à incident</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-07--concept-supply-chain-sbom">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>Chaîne d&#x27;approvisionnement logicielle et SBOM</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/supply-chain-sbom.svg" alt="Schéma du concept : Chaîne d'approvisionnement logicielle et SBOM" loading="lazy"><figcaption>Schéma du concept : Chaîne d'approvisionnement logicielle et SBOM</figcaption></figure>
+<p>La <strong>chaîne d'approvisionnement logicielle</strong> (<em>supply chain</em>) désigne tout ce qui entre dans un artefact : code source, dépendances, compilateurs, images de base, workflows CI et dépôts. Un attaquant n'a pas besoin de compromettre votre code : une dépendance transitive, un script d'installation ou un runner CI suffit.</p>
+<p>Un <strong>SBOM</strong> (<em>Software Bill of Materials</em>) décrit les composants livrés et leurs relations. Ce n'est pas une preuve de sécurité : c'est une carte qui permet de savoir où et comment répondre quand une vulnérabilité tombe.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Verrouiller les dépendances (<code>lockfile</code>), activer les dépôts vérifiés et surveiller les scripts d'installation.</li>
+<li>Produire un SBOM au build, le signer et le rattacher à l'artefact ; conserver aussi les métadonnées de build (SLSA, provenance).</li>
+<li>Vérifier les signatures et l'origine avant déploiement (Sigstore, attestations, politiques d'admission).</li>
+<li>Gérer les vulnérabilités avec priorisation et <strong>VEX</strong> : distinguer « composant présent » et « vulnérabilité exploitable dans ce contexte ».</li>
+<li>Moindre privilège sur la CI : jetons à courte durée, environnements protégés, dépendances de workflow épinglées.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>La question utile n'est pas seulement « avons-nous un SBOM ? » mais « pouvons-nous répondre en quelques minutes à : cet artefact donné contient-il le composant X, construit par quel build, avec quel accès ? ». Les formats SPDX et CycloneDX ont des forces différentes ; choisissez selon l'écosystème et l'outillage. Les attaques récentes ciblent les mainteneurs, les scripts post-install, les versions publiées puis retirées et les workflows réutilisables. Défendez en profondeur : verrouillage, quarantaine, revue, provenance, signature, admission et capacité de reconstruire ou de révoquer. Un inventaire incomplet donne une fausse assurance : couvrez images, binaires, bibliothèques et modèles.</p></details>
+</aside>
+<h3 id="module-07--menaces-sur-un-projet-rust">Menaces sur un projet Rust</h3>
+<p><strong>Définitions.</strong> La <strong>chaîne d'approvisionnement</strong> (supply chain) regroupe les dépendances, outils, scripts de build, registres, caches et workflows qui produisent un artefact ; une faille dans un maillon compromet le binaire final. Le <strong>typosquatting</strong> consiste à publier un crate au nom proche d'un crate populaire (<code>serde_json</code> vs <code>serde_jason</code>) pour piéger une faute de frappe. Une version <strong>yankée</strong> n'est plus proposée aux nouvelles résolutions mais reste utilisable par les lockfiles existants. La <strong>feature unification</strong> fusionne les features demandées par plusieurs dépendances pour un même build : une feature activée par un voisin peut élargir le code compilé de manière inattendue. Un <strong>build.rs</strong> est un script exécuté à la compilation avec les droits de l'utilisateur ou du runner CI ; une <strong>proc-macro</strong> s'exécute dans le compilateur et peut lire des fichiers, lancer des processus ou exfiltrer des données.</p>
+<p><strong>Analogie.</strong> Un projet est une <strong>cuisine de traiteur</strong> qui livre des repas à des clients. Les crates sont les fournisseurs, <code>Cargo.lock</code> est le bon de commande exact, <code>build.rs</code> est un livreur qui entre dans la cuisine pendant la préparation, et le SBOM est la liste des lots servis. Une serrure sur la porte d'entrée ne sert à rien si un fournisseur compromis ajoute un ingrédient pendant la cuisson : il faut contrôler les fournisseurs, les livraisons et la traçabilité des plats sortis.</p>
+<p><strong>Menaces typiques.</strong> Un mainteneur de dépendance voit son compte compromis et publie une version malveillante ; une dépendance tire une dépendance transitive vulnérable ; un <code>build.rs</code> lit des variables d'environnement contenant un jeton CI ; un cache CI empoisonné réutilise un artefact non relu ; une feature « all » active une bibliothèque native fragile ; un avis RustSec concerne une crate utilisée en profondeur ; un registre miroir ou un dépôt Git non épinglé change sous vos pieds. Les dépendances ne sont pas seulement du code : ce sont des personnes, des comptes, des scripts et des artefacts.</p>
+<p><strong>Surface d'attaque.</strong> Les données externes (réseau, fichiers, CLI, FFI) sont évidemment hostiles, mais la chaîne de build l'est aussi : un crate de développement n'est pas compilé dans le binaire final, mais son <code>build.rs</code> s'exécute pendant les tests et la CI. Les secrets (jetons, clés) fuient par les logs, les variables d'environnement affichées, les core dumps, les messages d'erreur ou les copies mémoire non effacées. Une attaque par déni de service peut venir d'une entrée qui déclenche une allocation disproportionnée (longueur 32 bits annoncée avant tout contenu, JSON imbriqué profondément, bombe zip 1000:1) ou une récursion non bornée.</p>
+<p><strong>Pièges.</strong> Croire qu'un crate très téléchargé est automatiquement sûr ; croire que <code>Cargo.lock</code> rend une dépendance inoffensive ; croire que Rust protège des injections, des autorisations manquantes ou des failles cryptographiques. Le <code>--locked</code> fige les versions, pas leur contenu : une version peut être yankée ou un dépôt Git peut être réécrit si la source n'est pas épinglée par commit.</p>
+<h3 id="module-07--dépendances-et-build--verrouiller-auditer-réduire">Dépendances et build : verrouiller, auditer, réduire</h3>
+<p><strong>Définitions et outils.</strong> <code>Cargo.lock</code> enregistre les versions exactes et les sommes de contrôle ; <code>--locked</code> fait échouer Cargo si le build devait modifier le lockfile, ce qui garantit que la CI teste exactement les versions relues. Les <strong>avis RustSec</strong> sont une base de vulnérabilités connues dans les crates ; <code>cargo audit</code> compare le lockfile aux avis et signale aussi les versions yankées. <code>cargo deny</code> applique une politique configurable dans <code>deny.toml</code> (avis, licences autorisées, sources, versions multiples, doublons). <code>cargo vet</code> et <code>cargo crev</code> organisent des attestations de revue humaine des dépendances. <code>cargo tree</code> affiche le graphe réel avec les features et les versions multiples.</p>
+<p><strong>Analogie.</strong> <code>cargo tree -d</code> est le <strong>plan des fournisseurs</strong> : il révèle qu'une même marchandise arrive en trois versions incompatibles, chacune tirant ses propres sous-traitants. <code>cargo audit</code> compare la liste des lots livrés aux rappels de sécurité publiés ; il ne voit que ce qui est déjà connu et publié, pas une porte dérobée inédite.</p>
+<table>
+<thead>
+<tr>
+<th>Geste</th>
+<th>But</th>
+<th>Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cargo tree -d</code></td>
+<td>repérer les versions multiples</td>
+<td>ne juge pas la qualité</td>
+</tr>
+<tr>
+<td><code>cargo audit</code></td>
+<td>avis RustSec et versions yankées</td>
+<td>ne voit que le publié</td>
+</tr>
+<tr>
+<td><code>cargo deny check</code></td>
+<td>politique licences/sources/avis</td>
+<td>dépend de la configuration</td>
+</tr>
+<tr>
+<td><code>cargo vet</code> / <code>crev</code></td>
+<td>revue humaine attestée</td>
+<td>coût de maintien</td>
+</tr>
+<tr>
+<td>revue de <code>build.rs</code></td>
+<td>détecter scripts hostiles</td>
+<td>manuelle, chronophage</td>
+</tr>
+<tr>
+<td><code>cargo metadata</code></td>
+<td>inventaire exact des crates</td>
+<td>pas une évaluation de risque</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Politique de dépendances.</strong> Minimisez le nombre de crates et préférez les bibliothèques bien maintenues, à licence compatible et à historique lisible. Épinglez les sources Git par commit (<code>rev = "..."</code>) et vérifiez les registres miroirs. Auditez les <code>build.rs</code> et les proc-macros des dépendances critiques, ou remplacez-les par une alternative sans script. Révisez les mises à jour par lots plutôt qu'une par jour : c'est plus efficace et cela limite les surprises. Utilisez <code>--locked</code> en CI et dans les builds reproductibles. Pour les dépendances internes, un workspace et une politique de propriété claire réduisent l'inventaire.</p>
+<p><strong>Feature unification.</strong> Les features Cargo sont <strong>additives</strong> : activer une feature ne peut qu'ajouter du code ou des dépendances. Par conséquent, une feature demandée par une dépendance transitive s'applique à votre build. Auditez avec <code>cargo tree -e features</code> les features réellement actives, en particulier celles qui activent du code natif, du réseau ou de l'<code>unsafe</code>. Ne concevez pas vos propre features de manière à casser la compilation si deux d'entre elles sont actives en même temps.</p>
+<p><strong>Pièges.</strong> Un <code>cargo audit</code> vert ne signifie pas « aucune vulnérabilité », seulement « aucune connue dans la base ». Un avis peut concerner une fonctionnalité que vous n'utilisez pas : lisez la portée, ne mettez pas à jour aveuglément. Un lockfile jamais mis à jour accumule des versions obsolètes ; un lockfile mis à jour sans revue laisse entrer du code neuf. Ne commitez jamais de jeton dans <code>.cargo/config.toml</code>.</p>
+<h3 id="module-07--écrire-du-code-sûr-face-à-des-entrées-hostiles">Écrire du code sûr face à des entrées hostiles</h3>
+<p><strong>Validation aux frontières.</strong> Toute donnée externe doit être validée avant d'être utilisée pour dimensionner une allocation, indexer, décoder ou lancer une récursion. Définissez des bornes explicites : taille maximale de message (par exemple 1 Mio), longueur maximale de chaîne, profondeur maximale d'imbrication (par exemple 32), nombre maximal d'éléments. Refusez tôt avec une erreur typée. <strong>Ne faites jamais confiance à une longueur annoncée</strong> : un en-tête qui dit « 4 milliards d'octets » ne doit pas provoquer <code>Vec::with_capacity(4_000_000_000)</code> avant d'avoir lu le contenu ; allouez par blocs plafonnés ou utilisez <code>try_reserve</code> pour transformer l'échec d'allocation en erreur.</p>
+<p><strong>Bombes de désérialisation.</strong> Un format autorisant la récursion (JSON, XML, structures arborescentes) peut provoquer un débordement de pile ; un format de compression peut se décompresser avec un ratio énorme ; un texte peut contenir des millions de délimiteurs. Limitez la profondeur, la taille décompressée, le nombre de tokens et le temps de traitement. Un parseur zéro-copie reste vulnérable s'il accepte une entrée de 10 Gio.</p>
+<p><strong>Secrets.</strong> Un secret (mot de passe, clé, jeton) ne doit apparaître ni dans les logs, ni dans <code>Debug</code>, ni dans les messages d'erreur, ni dans les variables d'environnement exposées au build. <code>secrecy</code> masque le <code>Debug</code> et restreint l'accès explicite (<code>expose_secret</code>) ; <code>zeroize</code> efface la mémoire à la destruction. Attention : <code>String</code> et <code>Vec</code> peuvent être réalloués et laisser des copies ; <code>zeroize</code> fonctionne sur les buffers que vous contrôlez. Les secrets ne doivent pas être passés en arguments de ligne de commande (visibles dans <code>ps</code>) ; utilisez un fichier ou un descripteur. Prévoyez la rotation et ne réutilisez jamais un secret entre environnements.</p>
+<p><strong>Cryptographie applicative.</strong> Utilisez des bibliothèques éprouvées (<code>RustCrypto</code>, <code>ring</code>, wrappers audités) plutôt que d'écrire votre propre primitive. Un <strong>AEAD</strong> (chiffrement authentifié avec données associées, par exemple AES-GCM ou ChaCha20-Poly1305) chiffre et authentifie en même temps. Un <strong>nonce</strong> ne doit jamais être réutilisé avec la même clé : utilisez un compteur unique ou un nonce aléatoire de taille suffisante (par exemple 96 bits pour AES-GCM) et documentez la stratégie. Les mots de passe se stockent avec une fonction de dérivation lente (Argon2id, scrypt, bcrypt), jamais avec un simple hachage rapide. Comparez les secrets en temps constant (<code>subtle</code>), pas avec <code>==</code> qui peut fuiter par le temps d'exécution.</p>
+<p><strong>Débordements et paniques.</strong> En release, les débordements d'entiers enveloppent ; si une longueur ou un index peut déborder, utilisez <code>checked_add</code>/<code>checked_sub</code>, <code>try_into</code> et des bornes explicites. Une panique dans un handler de requête peut être acceptable si elle est isolée, mais une panique dans une bibliothèque ou à travers une FFI ne l'est pas. Enfin, les erreurs doivent être <strong>génériques côté client</strong> et <strong>détaillées côté journal</strong> : ne renvoyez pas une trace de pile ou un chemin de fichier à un attaquant.</p>
+<p><strong>Pièges.</strong> Valider après avoir alloué ; utiliser <code>unwrap()</code> sur un <code>parse()</code> d'entrée ; journaliser un corps de requête contenant des données personnelles ou des jetons ; implémenter un « chiffrement maison » ; réutiliser un IV/nonce ; comparer des tokens avec <code>==</code> ; oublier que le mode debug peut afficher des structures entières. Enfin, les tests de sécurité doivent inclure des cas hostiles (taille maximale, profondeur maximale, UTF-8 invalide, chaîne sans terminateur) et pas seulement des cas nominaux.</p>
+<h3 id="module-07--cicd-build-reproductible-et-réponse-à-incident">CI/CD, build reproductible et réponse à incident</h3>
+<p><strong>Définitions.</strong> Un <strong>build reproductible</strong> produit les mêmes octets à partir des mêmes entrées, options et versions d'outils ; on le vérifie en comparant les empreintes (hashes) de deux builds indépendants. Un <strong>SBOM</strong> (Software Bill of Materials) est l'inventaire des composants et de leurs versions. La <strong>provenance</strong> (par exemple SLSA) atteste du dépôt, du commit et du workflow qui ont produit un artefact ; les signatures (Sigstore/cosign) lient un artefact à une identité. Un <strong>cache CI</strong> réutilise des compilations ou des téléchargements ; s'il est partagé ou empoisonné, il peut injecter du code.</p>
+<p><strong>Pipeline minimal.</strong> À chaque changement : <code>cargo fmt --check</code> ; <code>cargo clippy --all-targets -- -D warnings</code> ; <code>cargo test --locked</code> ; <code>cargo audit</code> et <code>cargo deny check</code> ; pour les zones sensibles, fuzzing court, Miri et sanitizers ; construction avec <code>--locked --release</code> et options de reproductibilité documentées ; génération d'un SBOM et signature de l'artefact. Les secrets CI doivent être limités aux jobs qui en ont besoin, avec des permissions minimales et sans exposition aux pull requests non fiables. Les actions et images doivent être épinglées par digest ou commit, pas par tag mouvant.</p>
+<p><strong>Reproductibilité.</strong> Fixez la chaîne d'outils (<code>rust-toolchain.toml</code> avec une version et des composants précis), le lockfile, les variables d'environnement pertinentes et le répertoire de build. Évitez les chemins absolus et les dates injectées dans le binaire ; si la date de build est nécessaire, passez-la par une variable contrôlée. Vérifiez la reproductibilité par un second build dans un conteneur propre, pas dans le même cache.</p>
+<p><strong>Réponse à un avis de sécurité.</strong> Identifiez la version et la fonctionnalité concernées, la portée réelle dans votre graphe (<code>cargo tree -i crate</code>), les conditions d'exploitation et les atténuations possibles. Décidez : mise à jour, rétrogradation, désactivation de feature, correctif local documenté avec échéance. Testez le changement, déployez avec un retour arrière prévu, puis mettez à jour le lockfile et la documentation. N'improvisez pas un correctif cryptographique sous pression : isolez l'incident, limitez l'exposition et communiquez.</p>
+<p><strong>TP d'audit.</strong> Prenez un projet réel ou fourni, produisez un rapport structuré : inventaire des dépendances et versions multiples, résultats d'<code>audit</code>/<code>deny</code>, revue des <code>build.rs</code> et proc-macros, features actives, entrées non validées, secrets potentiels, état de la CI, reproductibilité, plan de remédiation priorisé. La checklist détaillée se trouve dans les annexes du cours.</p>
+<p><strong>Pièges.</strong> Un pipeline vert ne garantit pas l'absence de faille ; il garantit que les contrôles prévus ont passé. Un artefact signé peut avoir été construit depuis un code compromis : la signature prouve l'origine, pas l'innocuité. Un cache partagé entre branches ouvre la porte à l'empoisonnement. Enfin, ne stockez pas les journaux de build contenant des secrets : nettoyez les variables et les sorties.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>Sécuriser la chaîne de build et les dépendances : Cargo.lock, audit, licences, vulnérabilités, crates malveillantes, build scripts.</li>
+<li>Écrire du code Rust résistant : validation des entrées, gestion des secrets, crypto via bibliothèques éprouvées, erreurs sûres, permissions.</li>
+<li>Utiliser les outils : <code>cargo audit</code>, <code>cargo deny</code>, <code>cargo vet</code>/<code>cargo crev</code>, <code>cargo fuzz</code>, Miri, sanitizers, Clippy, <code>cargo-geiger</code>.</li>
+<li>Organiser la CI/CD : builds reproductibles, tests multi-cibles, SBOM, signatures, déploiement minimal.</li>
+<li>Comprendre les menaces spécifiques à Rust et les limites des outils.</li>
+<li>Réaliser l'audit de sécurité d'un projet (lien avec le TP 6).</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>7.5 TP associé : Audit complet (TP 6, Module 8)</strong> — Sécuriser la chaîne de build et les dépendances : Cargo.lock, audit, licences, vulnérabilités, crates malveillantes, build scripts.</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-07--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi <code>Cargo.lock</code> est-il important pour les applications, et pourquoi <code>--locked</code> en CI ?</li>
+<li>Pourquoi un <code>build.rs</code> est-il une surface d'attaque, et comment limiter le risque ?</li>
+<li>Pourquoi <code>cargo audit</code> ne suffit-il pas à garantir la sécurité ?</li>
+<li>Pourquoi ne faut-il jamais implémenter sa propre crypto, et que vérifier dans une bibliothèque crypto ?</li>
+<li>Pourquoi la désérialisation peut-elle provoquer un déni de service, et comment s'en protéger ?</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>
+<p>Parce qu'il fixe les versions exactes des dépendances transitives, assurant des builds reproductibles et évitant qu'une mise à jour surprenante introduise une régression ou une vulnérabilité</p>
+<ul>
+<li><code>--locked</code> échoue si le lock n'est pas à jour ou si Cargo devrait le modifier, garantissant que la CI teste exactement les versions verrouillées.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il s'exécute à la compilation avec les droits de l'utilisateur/CI et peut exécuter du code arbitraire, lire des secrets, écrire des fichiers, accéder au réseau</p>
+<ul>
+<li>Limitez les dépendances qui en contiennent, auditez-les, isolez la CI, minimisez les secrets et utilisez des environnements éphémères.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il ne connaît que les avis publiés dans la base RustSec :</p>
+<ul>
+<li>Une vulnérabilité non encore signalée, une crate malveillante, un bug logique, un <code>unsafe</code> incorrect ou une mauvaise configuration ne sont pas détectés.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la crypto est facile à mal implémenter (nonces, padding, constant-time, aléa, side-channels) et que les erreurs sont souvent invisibles</p>
+<ul>
+<li>Utilisez des bibliothèques éprouvées, vérifiez les versions/avis, l'usage correct des API (AEAD, RNG cryptographique, gestion des nonces/clés), les tests et la documentation.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'une entrée peut demander des allocations énormes, une récursion profonde, des structures complexes ou un temps de calcul excessif :</p>
+<ul>
+<li>Limitez les tailles/profondeur, utilisez des lecteurs bornés, validez avant d'allouer, configurez des timeouts et des limites de ressources, testez avec fuzzing.</li>
+</ul>
+</li>
+</ol>
+<blockquote class="retenir">
+<p><strong>À retenir</strong>
+- <strong>La sûreté mémoire de Rust ne protège pas des dépendances, de la logique, des secrets ni de la chaîne de build.</strong>
+- <strong><code>Cargo.lock</code> + <code>--locked</code>, <code>cargo audit</code>/<code>deny</code>, revue des <code>build.rs</code>/proc-macros, SBOM et builds reproductibles.</strong>
+- <strong>Crypto éprouvée, validation aux frontières, moindre privilège, pas de secrets dans les logs/core.</strong>
+- <strong>CI : fmt, clippy, tests, audit, fuzzing/Miri/sanitizers pour les zones sensibles, artefacts signés.</strong></p>
+</blockquote>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
 <li>Sécuriser la chaîne de build et les dépendances : Cargo.lock, audit, licences, vulnérabilités, crates malveillantes, build scripts.</li>
@@ -221,8 +374,8 @@
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-6.</p>
-<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
-<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<h3 id="module-07--detail--70-comprendre-les-concepts">7.0 Comprendre les concepts</h3>
+<h4 id="module-07--detail--prérequis-et-vocabulaire">Prérequis et vocabulaire</h4>
 <p><strong>Prérequis</strong> : savoir créer un projet Cargo, lire un <code>Cargo.toml</code> et lancer <code>cargo build</code>, <code>cargo test</code> et <code>cargo tree</code>. Les notions de CI, de conteneur et de variables d'environnement sont utiles pour la seconde moitié du module.</p>
 <p>Avant d'auditer un projet, fixez ces mots :</p>
 <ul>
@@ -253,7 +406,7 @@ CI (runner, secrets, cache) ──▶ compilation ──▶ binaire + SBOM + sig
 <p>Une application Rust dépend de dizaines ou centaines de crates, chacune avec ses propres dépendances, scripts de build et macros procédurales. La <strong>supply chain</strong> ne se limite donc pas aux vulnérabilités connues : un crate peut être malveillant, un mainteneur peut être compromis, une version peut changer de comportement, et un <code>build.rs</code> ou une macro procédurale s'exécute pendant la compilation avec accès au système de fichiers et au réseau selon l'environnement. Le fichier <code>Cargo.lock</code> fixe les versions exactes ; encore faut-il l'auditer et le mettre à jour volontairement.</p>
 <p>Les outils complètent cette lecture : <code>cargo audit</code>/<code>cargo deny</code> signalent les avis et les licences, l'analyse de dépendances montre l'arbre, la curation et les délais d'adoption réduisent le risque de typosquatting ou de version piégée, et l'épinglage par hash/commit est utile pour les dépôts critiques. Les tests de sécurité ne suffisent pas : <strong>fuzzing</strong> cherche des crashs et des invariants, Miri/sanitizers cherchent les erreurs mémoire et de concurrence, et les tests de propriétés vérifient des comportements. La cryptographie doit venir de bibliothèques éprouvées, avec des clés gérées hors du code.</p>
 <p>Enfin, la chaîne de build fait partie du périmètre : CI, runners, caches, secrets, publication, signatures. Une dépendance compromise dans un job qui détient un jeton de publication peut transformer une bibliothèque en porte d'entrée. Le module relie donc <strong>choix des dépendances</strong>, <strong>outillage de vérification</strong>, <strong>gestion des secrets</strong> et <strong>séparation des identités</strong> dans une même démarche de moindre privilège.</p>
-<h2 id="71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</h2>
+<h3 id="module-07--detail--71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</h3>
 <p>Rust élimine de nombreuses classes de bugs (débordements mémoire, UAF, data races en code sûr), mais pas :</p>
 <ul>
 <li><strong>dépendances compromises</strong> : typosquatting, mainteneur malveillant, compte piraté, <code>build.rs</code> exécutant du code à la compilation, proc-macros malveillantes ;</li>
@@ -265,7 +418,7 @@ CI (runner, secrets, cache) ──▶ compilation ──▶ binaire + SBOM + sig
 <li><strong>déploiement</strong> : conteneur sur-privilégié, images de base vulnérables, ports exposés, fichiers de config faibles.</li>
 </ul>
 <p>Le code sûr réduit la surface mais ne remplace pas la revue de sécurité, les tests et le durcissement.</p>
-<h2 id="72-dependances-et-build">7.2 Dépendances et build</h2>
+<h3 id="module-07--detail--72-dépendances-et-build">7.2 Dépendances et build</h3>
 <p><strong>Cargo.lock</strong> : pour les applications (binaires), committez <code>Cargo.lock</code> et utilisez <code>--locked</code> en CI pour garantir des versions exactes. Pour les bibliothèques, <code>Cargo.lock</code> n'est pas publié/consommé de la même manière, mais l'audit des dépendances reste nécessaire. Épinglez les versions (<code>=x.y.z</code> seulement si nécessaire), évitez les dépendances inutiles, préférez les crates maintenues et à surface réduite.</p>
 <p><strong><code>cargo audit</code></strong> : compare <code>Cargo.lock</code> aux avis (RustSec Advisory Database) et signale les vulnérabilités connues ; intégrez-le en CI, avec une politique pour les exceptions (<code>audit.toml</code>). Il ne détecte que les avis connus : absence de vulnérabilité signalée ≠ sûreté.</p>
 <p><strong><code>cargo deny</code></strong> : politique complète : avis (advisories), licences autorisées/interdites, sources autorisées (registre, git), doublons de versions, dépendances inutilisées ; configuration dans <code>deny.toml</code>. Utile en CI pour bloquer les régressions de licence/sécurité.</p>
@@ -302,23 +455,23 @@ cargo metadata --format-version 1 --no-deps &gt; metadata.json
 <p><strong>Build scripts (<code>build.rs</code>) et proc-macros</strong> : ils s'exécutent <strong>à la compilation</strong> avec les droits de l'utilisateur et peuvent lancer du code arbitraire, télécharger des ressources, lire des variables d'environnement. Limitez les dépendances qui en contiennent, lisez-les, préférez <code>cargo-vet</code>/revue pour les crates sensibles, et en CI utilisez un environnement isolé/éphémère avec des secrets minimaux. <code>cargo-geiger</code> compte les usages d'<code>unsafe</code> dans les dépendances (indice, pas verdict).</p>
 <p><strong>Registre et sources</strong> : utilisez le registre officiel (crates.io) et un miroir/vendor contrôlé si nécessaire (<code>cargo vendor</code>, <code>[source]</code> configuré), surtout pour les builds hors ligne/reproductibles. Vérifiez les noms de crates (typosquatting), les mainteneurs, l'activité et le dépôt source. Les dépendances git doivent être épinglées par révision (<code>rev</code>), pas par branche.</p>
 <p><strong>SBOM</strong> : générez un inventaire des composants (<code>cargo cyclonedx</code>/<code>cargo sbom</code> selon outils, <code>cargo metadata</code>) avec les versions, licences et hashes ; stockez-le avec l'artefact pour la réponse aux incidents.</p>
-<h3 id="721-lire-larbre-reel-features-versions-multiples-et-portee">7.2.1 Lire l'arbre réel : features, versions multiples et portée</h3>
+<h4 id="module-07--detail--721-lire-larbre-réel--features-versions-multiples-et-portée">7.2.1 Lire l'arbre réel : features, versions multiples et portée</h4>
 <p>Le manifeste ne montre que les dépendances directes ; ce qui est compilé est la fermeture transitive. Une crate qui déclare 15 dépendances directes en embarque couramment 150 à 250, et chaque dépendance apporte son propre <code>build.rs</code>, ses proc-macros et ses features. Les features Cargo sont <strong>additives et unifiées</strong> pour une compilation donnée : si un crate active <code>rustls-tls</code> sur un client HTTP et qu'un autre active <code>native-tls</code>, les deux piles TLS peuvent être compilées et liées, avec leurs racines de certificats et leur code cryptographique. <code>default-features = false</code> réduit la surface, mais seulement si vous réactivez explicitement le strict nécessaire et vérifiez avec <code>cargo tree -e features</code> ce qui reste actif.</p>
 <p>Trois lectures complètent l'audit. <code>cargo tree -d</code> montre les <strong>versions multiples</strong> d'une même crate : deux versions de <code>syn</code>, <code>tokio</code> ou <code>ring</code> signifient deux copies compilées, deux surfaces à mettre à jour et parfois des types incompatibles entre bibliothèques. <code>cargo tree -i &lt;crate&gt;</code> remonte les parents d'une dépendance vulnérable et indique si elle est tirée par une dépendance de développement, une cible <code>cfg(windows)</code> ou le chemin de production. <code>cargo tree --edges normal</code> exclut les dépendances de build et de test pour voir ce qui est réellement lié au binaire ; attention toutefois, une dépendance de build s'exécute pendant la compilation et reste critique pour la CI. Sur un service qui embarque 30 dépendances directes et 300 transitives, une seule mise à jour de <code>Cargo.lock</code> peut changer des dizaines de versions : relisez le diff du lockfile en revue, pas seulement <code>Cargo.toml</code>.</p>
 <p>Le diagnostic d'un avis RustSec suit ce chemin : identifier la version touchée dans <code>Cargo.lock</code>, vérifier avec <code>cargo tree -i</code> quel parent l'impose et si l'arête est normale, build ou dev, puis vérifier si la fonctionnalité vulnérable est activée. Une dépendance transitive peut être absente de la cible de production (<code>--target x86_64-unknown-linux-gnu</code>) tout en restant présente dans le lockfile ; cela change la priorité, pas la nécessité de documenter et de planifier la mise à jour. À l'inverse, une dépendance de dev qui s'exécute en CI sur des runners avec secrets reste une surface d'attaque.</p>
-<h3 id="722-confiance-registre-et-curation-des-dependances">7.2.2 Confiance, registre et curation des dépendances</h3>
+<h4 id="module-07--detail--722-confiance-registre-et-curation-des-dépendances">7.2.2 Confiance, registre et curation des dépendances</h4>
 <p>crates.io garantit qu'une version publiée n'est pas modifiée a posteriori (elle peut seulement être retirée de l'index par un <em>yank</em> pour les nouvelles résolutions), donc le contenu d'une version épinglée est stable ; le risque se déplace vers les <strong>nouvelles versions</strong> et la <strong>prise de contrôle</strong> d'un mainteneur ou d'un compte. Un attaquant peut publier une version malveillante d'un crate existant, ajouter un <code>build.rs</code> ou une proc-macro à une mise à jour mineure, ou créer un nom proche d'un crate populaire (typosquatting, suffixe <code>-rs</code>, variantes). Le délai d'adoption et la lecture du changelog réduisent ce risque, mais ne remplacent pas une politique : version épinglée dans le lockfile, mise à jour groupée et testée, revue des nouveaux <code>build.rs</code> et proc-macros, et liste blanche des sources.</p>
 <p>Une source peut aussi être détournée par configuration : un <code>.cargo/config.toml</code> versionné peut remplacer crates.io par un miroir ou un registre alternatif (<code>replace-with</code>, <code>registries</code>). Un dépôt ou une PR qui modifie cette configuration peut faire télécharger du code arbitraire à la CI ; revoyez ce fichier comme un fichier d'exécution, pas comme un réglage anodin. Pour les dépendances Git, épinglez un <code>rev</code> (SHA) et non une branche ; pour les builds hors ligne, <code>cargo vendor</code> copie les sources avec un <code>.cargo-checksum.json</code> vérifié par Cargo. <code>cargo deny</code> peut restreindre les registres autorisés (<code>[sources]</code>), et une revue du diff de <code>.cargo/config.toml</code> fait partie des contrôles de PR.</p>
 <p><code>cargo vet</code> et <code>cargo crev</code> formalisent la <strong>curation</strong> : ils enregistrent qui a revu quelle version et avec quel niveau de confiance (<code>safe-to-deploy</code>, <code>safe-to-run</code>, exemptions, audits). Ils ne rendent pas une dépendance sûre ; ils rendent la décision auditable et obligent à traiter les changements de version. Le coût est humain et proportionnel au nombre de dépendances : commencez par les crates qui traitent les entrées, les secrets ou l'<code>unsafe</code>, utilisez les audits publiés par d'autres organisations quand vous leur faites confiance, et revoyez les exemptions à échéance. Les outils comme <code>cargo-geiger</code> donnent un indice de surface, pas un verdict : une crate sans <code>unsafe</code> peut avoir une faille logique, et une crate crypto réputée en contient pour de bonnes raisons.</p>
 <p>Enfin, <code>cargo install</code> en CI installe du code qui s'exécute avec les droits du job : épinglez la version et utilisez <code>--locked</code>, ou installez depuis un artefact vérifié. Les actions de workflow et les outils de build font partie de la même chaîne de confiance que les dépendances du projet.</p>
-<h2 id="73-ecrire-du-code-sur">7.3 Écrire du code sûr</h2>
+<h3 id="module-07--detail--73-écrire-du-code-sûr">7.3 Écrire du code sûr</h3>
 <p><strong>Validation aux frontières</strong> : validez toutes les entrées externes (réseau, fichiers, CLI, variables d'environnement, désérialisation) : tailles maximales, encodages, types, plages, nombre d'éléments, profondeur de structures imbriquées (éviter le stack overflow/DoS), timeouts. Utilisez des types qui représentent les invariants (newtypes, enums, <code>TryFrom</code>) plutôt que de revalider partout. Ne faites pas confiance aux données même internes si elles viennent d'un autre service.</p>
 <p><strong>Désérialisation</strong> : <code>serde</code> est sûr par défaut mais peut être un vecteur de DoS (structures profondes, allocations massives, <code>deny_unknown_fields</code> selon les cas, tailles limites, <code>serde_json</code> avec <code>StreamDeserializer</code>/bounded reader). Pour les formats binaires, validez les longueurs avant d'allouer ; attention aux crates qui allouent selon une taille fournie par l'entrée. <code>#[serde(deny_unknown_fields)]</code> peut aider à la validation stricte ; désactivez les features inutiles.</p>
 <p><strong>Crypto</strong> : n'implémentez pas de crypto vous-même ; utilisez des bibliothèques éprouvées (<code>RustCrypto</code> pour les primitives, <code>ring</code>, <code>aws-lc-rs</code>, <code>rustls</code> pour TLS, <code>libsodium</code>/<code>sodiumoxide</code> pour des constructions de haut niveau) avec des API sûres (AEAD, <code>rand</code>/<code>getrandom</code> pour l'aléa cryptographique, pas <code>rand</code> par défaut sans <code>OsRng</code>). Vérifiez les versions, les avis, les usages (nonce unique, clés, rotation), et ne réutilisez jamais un nonce. Pour les mots de passe, utilisez Argon2/scrypt/PBKDF2 avec paramètres recommandés, pas un hash rapide.</p>
 <p><strong>Secrets</strong> : ne les journalisez jamais ; utilisez des types qui ne les affichent pas en <code>Debug</code>/<code>Display</code> (newtype avec <code>Debug</code> redacted), chargez-les depuis des sources sûres (variables d'environnement avec prudence, fichiers avec permissions, Vault/KMS/HSM, secrets Kubernetes), limitez leur durée de vie, effacez (au mieux) les buffers (<code>zeroize</code> pour les types sensibles), désactivez les core dumps, attention aux swap/KSM/<code>/proc</code>. <code>secrecy</code>/<code>zeroize</code> aident mais ne garantissent pas l'effacement de toutes les copies (mémoire, logs, crates).</p>
 <p><strong>Paniques et déni de service</strong> : une panique dans une tâche Tokio est isolée mais consomme des ressources ; dans un thread FFI, elle peut être catastrophique. <code>unwrap()</code> sur une entrée utilisateur, <code>expect()</code> non justifié, indexation directe, tranches non vérifiées, récursion non bornée, désérialisation de structures profondes, boucles sur des tailles fournies par l'utilisateur → DoS. Configurez <code>panic = "abort"</code> en production si vous préférez un crash propre à un état incohérent, ou gérez les paniques par tâche avec supervision ; dans tous les cas, testez et alertez.</p>
 <p><strong>Permissions et sandbox</strong> : le processus doit tourner avec le minimum de privilèges (utilisateur non root, capabilities supprimées, seccomp/AppArmor/SELinux, système de fichiers en lecture seule, pas de réseau sortant si inutile). Pour les bibliothèques qui exécutent du code ou du WASM, utilisez un sandbox (Wasmtime avec limites de mémoire/CPU, isolation, pas d'accès OS par défaut). Rust n'est pas une sandbox par lui-même.</p>
-<h3 id="731-bornes-largeurs-et-amplification-valider-avant-dallouer">7.3.1 Bornes, largeurs et amplification : valider avant d'allouer</h3>
+<h4 id="module-07--detail--731-bornes-largeurs-et-amplification--valider-avant-dallouer">7.3.1 Bornes, largeurs et amplification : valider avant d'allouer</h4>
 <p>La règle qui évite la majorité des dénis de service applicatifs tient en une phrase : <strong>ne jamais dimensionner une allocation ou une récursion à partir d'un entier non fiable sans borne supérieure</strong>. Un préfixe de longueur codé sur 32 bits peut annoncer jusqu'à 4 294 967 295 octets : si le code fait <code>vec![0u8; longueur]</code>, une requête de 4 octets demande environ 4 Gio. Sur 64 connexions simultanées, cela fait 256 Gio avant même que le timeout ne se déclenche ; en pratique l'allocateur échoue et le processus s'arrête, car l'échec d'allocation n'est pas rattrapable par <code>catch_unwind</code>. L'amplification est du même ordre avec un payload compressé (1 Mio qui se décompresse en 1 Gio, ratio 1000:1) ou une structure récursive profonde (<code>[[[[...</code> de 10 000 niveaux) qui épuise la pile. <code>serde_json</code> impose par défaut une limite de profondeur pour cette raison ; ne la désactivez pas sur des entrées externes. Les formats binaires sans délimiteur de profondeur et les bibliothèques qui lisent une longueur avant d'allouer demandent la même vigilance.</p>
 <p>La validation doit donc se faire <strong>en flux</strong> : lire l'en-tête, vérifier la longueur contre un maximum métier et contre le budget mémoire restant, vérifier les débordements d'addition (<code>checked_add</code>), puis seulement lire ou allouer le corps. Voici un extracteur minimal qui ne panique pas sur un préfixe partiel, ne dépasse pas 8 Kio et distingue « en attente » de « erreur » :</p>
 <pre><code class="language-rust">const MAX_TRAME: usize = 8 * 1024;
@@ -365,7 +518,7 @@ fn main() {
 <p><strong>Erreur de débutant</strong> : faire <code>vec![0u8; longueur]</code> ou <code>Vec::with_capacity(longueur)</code> juste après avoir lu un entier de longueur dans une requête. Un préfixe de quatre octets peut demander 4 Gio : l'allocation échoue et fait tomber le processus, ou pire, déclenche une pression mémoire qui tue les voisins. Vérifiez la longueur contre un maximum métier et le budget mémoire <strong>avant</strong> d'allouer, et lisez le corps en flux seulement une fois la trame complète et validée.</p>
 </blockquote>
 <p>Le test <code>annonce</code> montre que le rejet a lieu avant toute allocation : <code>longueur</code> n'est qu'un entier comparé à <code>MAX_TRAME</code>. Le <code>checked_add</code> protège la borne supérieure sur les architectures 32 bits où l'addition pourrait déborder malgré la limite. Dans un vrai adaptateur, le buffer d'entrée doit lui-même être borné (par exemple ne grandir que jusqu'à <code>4 + MAX_TRAME</code>) et le code ne doit pas allouer la charge utile tant que la trame n'est pas complète ; <code>BytesMut::split_to</code> permet ensuite de découper la trame validée sans recopier tout le buffer. Les autres frontières suivent le même principe : refuser les chemins absolus et <code>..</code> après normalisation ou via <code>openat2</code>, vérifier les redirections et les noms d'hôtes pour le SSRF, utiliser <code>try_into()</code> plutôt que <code>as</code> pour les conversions de tailles et de signes, et borner le nombre d'en-têtes, de champs et d'éléments imbriqués.</p>
-<h3 id="732-secrets-fuites-involontaires-effacement-et-rotation">7.3.2 Secrets : fuites involontaires, effacement et rotation</h3>
+<h4 id="module-07--detail--732-secrets--fuites-involontaires-effacement-et-rotation">7.3.2 Secrets : fuites involontaires, effacement et rotation</h4>
 <p>Un secret fuit rarement par un attaquant qui casse le chiffrement ; il fuit par un <code>#[derive(Debug)]</code> sur une structure de configuration, un message d'erreur qui inclut l'URL de connexion avec le mot de passe, un champ de log structuré, un core dump ou une variable d'environnement. Côté système, les arguments de ligne de commande sont visibles dans <code>ps</code> et <code>/proc/&lt;pid&gt;/cmdline</code>, l'environnement est lisible par le même utilisateur dans <code>/proc/&lt;pid&gt;/environ</code> et hérité par les sous-processus, et les fichiers de configuration doivent avoir des permissions restrictives (0600). Les secrets compilés dans le binaire sont extractibles avec <code>strings</code> : aucune clé de production ne doit être intégrée à l'image ou au dépôt.</p>
 <p>En mémoire, <code>String</code> et <code>Vec</code> ne sont pas effacés au <code>drop</code> : le contenu reste dans l'allocateur, peut être réutilisé par une autre allocation, copié dans un <code>Clone</code> ou un <code>format!</code>, et se retrouve éventuellement dans un core dump ou la swap. La crate <code>zeroize</code> écrit de façon volatile avec une barrière compilateur pour empêcher l'élimination par optimisation ; la crate <code>secrecy</code> enveloppe une valeur sensible, masque son <code>Debug</code> et limite l'accès à une méthode explicite d'exposition. Aucune des deux ne peut effacer les copies que vous avez créées vous-même (logs, chaînes intermédiaires, autres crates) : la discipline consiste à limiter le nombre de copies et leur durée de vie. Un type métier avec un <code>Debug</code> manuel et une méthode d'accès explicite suffit souvent à éviter l'affichage accidentel :</p>
 <pre><code class="language-rust">use std::fmt;
@@ -397,10 +550,10 @@ fn main() {
 </code></pre>
 <p><strong>Lecture pas à pas du type <code>Secret</code>.</strong> Le tuple struct <code>Secret(String)</code> est privé : le code extérieur ne peut pas lire la chaîne directement. <code>new</code> copie la valeur dans un <code>String</code> possédé ; <code>exposer</code> est la seule porte de sortie explicite. L'implémentation manuelle de <code>Debug</code> affiche <code>Secret(&lt;redacted&gt;)</code> au lieu du contenu, donc un <code>#[derive(Debug)]</code> sur une structure de configuration qui contient un <code>Secret</code> ne fuit rien. Le test vérifie le contrat d'affichage et l'accès explicite ; il ne prétend pas effacer la mémoire. Pour l'effacement, ajoutez <code>zeroize</code> sur le buffer et limitez les copies (<code>to_string</code>, <code>format!</code>, logs) car chaque copie crée un nouveau secret à effacer.</p>
 <p>Le test vérifie que le <code>Debug</code> ne contient pas la valeur ; il ne prétend pas effacer la mémoire, ce que <code>zeroize</code> fait mieux au prix d'une dépendance et de contraintes sur les types. En exploitation, ajoutez la <strong>rotation</strong> et la moindre exposition : jetons courts, clés par usage, identifiant de clé dans les journaux plutôt que la clé, coffre ou KMS pour les clés de production, désactivation des core dumps pour les processus qui manipulent des secrets. En cas de fuite, la rotation et l'invalidation des sessions priment sur le nettoyage des logs déjà copiés.</p>
-<h3 id="733-crypto-applicative-nonces-derivation-de-cles-et-comparaison">7.3.3 Crypto applicative : nonces, dérivation de clés et comparaison</h3>
+<h4 id="module-07--detail--733-crypto-applicative--nonces-dérivation-de-clés-et-comparaison">7.3.3 Crypto applicative : nonces, dérivation de clés et comparaison</h4>
 <p>La plupart des bugs crypto applicatifs ne viennent pas de l'algorithme mais de son <strong>mode d'emploi</strong>. Avec un chiffrement authentifié (AES-GCM, ChaCha20-Poly1305), la sécurité repose sur l'unicité du couple <code>(clé, nonce)</code> : réutiliser un nonce avec la même clé révèle le XOR des messages clairs et permet des attaques sur l'authentification, pas seulement une simple perte de confidentialité. Un compteur de nonces doit être persistant et réservé par instance ; après un redémarrage ou une restauration de snapshot, repartir de zéro avec la même clé reproduit le nonce. Si vous tirez les nonces au hasard sur 96 bits, le nombre de messages par clé est borné par le paradoxe des anniversaires : à 2^32 messages la probabilité de collision est d'environ 2^-33, et à 10 000 messages par seconde on atteint 2^32 en cinq jours. Utilisez un compteur 64 bits avec une clé par période, un nonce plus long (XChaCha20-Poly1305, 192 bits) ou changez de clé bien avant la limite. N'utilisez jamais un chiffrement non authentifié seul pour des données adverses, et n'agissez pas sur un message clair avant que la vérification d'authenticité ait réussi.</p>
 <p>Pour les mots de passe, un hash rapide comme SHA-256 se calcule des milliards de fois par seconde sur GPU ; utilisez une fonction lente et gourmande en mémoire (Argon2id, scrypt ou bcrypt selon les contraintes) avec un sel aléatoire unique par mot de passe et des paramètres calibrés sur votre matériel. Un Argon2id à 64 Mio et trois itérations coûte quelques centaines de millisecondes de CPU par tentative : c'est acceptable pour une connexion, mais 100 connexions par seconde exigent alors des dizaines de cœurs rien que pour le hachage, donc dimensionnez et limitez le débit avant d'augmenter les paramètres. Pour les jetons et les MAC, comparez en temps constant (<code>subtle</code>, <code>hmac::verify</code>) : une comparaison <code>==</code> qui s'arrête au premier octet différent fuit un préfixe, difficile à exploiter à travers le réseau mais exploitable en local, sur des services à forte répétition ou avec un attaquant qui mesure la variance. Pour l'aléa, <code>getrandom</code>/<code>OsRng</code> fournit la source système (clés, nonces, jetons) ; les générateurs reproductibles comme <code>StdRng</code> ou <code>SmallRng</code> sont réservés aux tests et aux simulations. Enfin, côté TLS, ne désactivez jamais la vérification du certificat et du nom d'hôte (<code>danger_accept_invalid_certs</code>, <code>NoCertificateVerification</code>) : ces options de test copiées en production annulent la protection. <code>rustls</code> avec un magasin de racines explicite, les versions TLS récentes et les suites par défaut est un bon point de départ ; <code>lingering</code> sur les clés et certificats reste un sujet d'exploitation à part entière.</p>
-<h3 id="734-debordements-paniques-et-limites-dexecution">7.3.4 Débordements, paniques et limites d'exécution</h3>
+<h4 id="module-07--detail--734-débordements-paniques-et-limites-dexécution">7.3.4 Débordements, paniques et limites d'exécution</h4>
 <p>En mode <code>release</code>, Rust désactive par défaut la vérification des débordements d'entiers : une multiplication sur <code>u32</code> peut donc envelopper silencieusement. Un calcul de taille <code>largeur * hauteur * 4</code> avec <code>largeur = hauteur = 1 &lt;&lt; 15</code> donne <code>4 294 967 296</code>, soit <code>2^32</code>, qui vaut <code>0</code> après enveloppement ; le code croit avoir alloué zéro octet puis écrit des mégaoctets, ce qui provoque une panique s'il reste en code sûr vérifié ou un dépassement mémoire en <code>unsafe</code>/FFI. Les tests en debug détectent le débordement, la production non. Utilisez <code>checked_mul</code>, <code>saturating_mul</code> si l'écrêtage est acceptable, <code>try_into()</code> pour les conversions, et activez <code>overflow-checks = true</code> dans le profil de release pour les services exposés à des entrées non fiables. Le coût est mesurable (souvent quelques pour cent, à vérifier au benchmark) ; le gain est qu'un bug arithmétique devient une erreur ou une panique au lieu d'une corruption silencieuse.</p>
 <p>Le choix de gestion des paniques est un arbitrage explicite. Avec <code>panic = "abort"</code>, une panique dans une tâche ou un thread termine le processus, ce qui évite de propager un état incohérent ou de dérouler à travers une frontière C, mais empêche aussi <code>catch_unwind</code> et la supervision d'une tâche Tokio de contenir l'incident. Avec <code>unwind</code>, Tokio capture la panique d'une tâche dans son <code>JoinHandle</code> et les verrous standard deviennent empoisonnés, ce qui oblige à traiter l'erreur ou à décider consciemment de récupérer. Une panique ne doit jamais traverser <code>extern "C"</code> : l'ABI C ne connaît pas l'unwinding et le résultat est un comportement indéfini ou un abort ; rattrapez-la dans le callback avec <code>catch_unwind</code> et renvoyez un code d'erreur. Les limites d'exécution complètent cette défense : timeouts de lecture/écriture, taille maximale de requête, nombre maximal de connexions, plafonds de tâches et de canaux, limites cgroups (mémoire, CPU, pids) et <code>ulimit</code> pour les fichiers ouverts. Sans timeout d'inactivité, 5 000 connexions lentes qui gardent chacune 16 Kio de buffer immobilisent environ 80 Mio et autant de sockets ; l'attaquant n'a qu'à ouvrir de nouvelles connexions si le plafond est absent. Un profil de release durci pour un service réseau ressemble à ceci, à valider par vos mesures :</p>
 <pre><code class="language-toml">[profile.release]
@@ -409,7 +562,7 @@ panic = &quot;abort&quot;
 lto = &quot;thin&quot;
 codegen-units = 1
 </code></pre>
-<h2 id="74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</h2>
+<h3 id="module-07--detail--74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</h3>
 <ul>
 <li><strong>Toolchain épinglée</strong> : <code>rust-toolchain.toml</code> (version stable/nightly, composants) ; Dependabot/Renovate pour les mises à jour, avec tests.</li>
 <li><strong>CI</strong> : <code>cargo fmt --check</code>, <code>cargo clippy --all-targets --all-features -- -D warnings</code>, <code>cargo test</code>, tests d'intégration, <code>cargo audit</code>/<code>cargo deny</code>, <code>cargo doc</code> (si pertinent), tests sur les cibles supportées, <code>cargo build --release --locked</code>.</li>
@@ -446,22 +599,22 @@ jobs:
 </code></pre>
 <p><strong>Lecture pas à pas du workflow.</strong> <code>actions/checkout</code> récupère le commit ; l'action toolchain installe Rust avec <code>rustfmt</code> et <code>clippy</code>. Les étapes <code>cargo fmt --check</code>, <code>clippy -D warnings</code>, <code>test --locked</code> et <code>build --release --locked</code> échouent au premier écart : le job ne publie rien. <code>cargo install cargo-audit cargo-deny --locked</code> installe les outils avec leurs propres dépendances figées ; mieux vaut idéalement les obtenir d'une image ou d'un artefact vérifié. <code>cargo audit</code> et <code>cargo deny check</code> bloquent sur les avis ou licences interdites. <code>upload-artifact</code> avec <code>if: always()</code> conserve les rapports même en cas d'échec. Ce workflow n'a ni permissions minimales explicites ni épinglage des actions par SHA : à ajouter pour un dépôt sensible.</p>
 <p>Ce workflow n'est pas une garantie : il exécute du code de dépendances et de <code>build.rs</code> dans le runner. Pour un projet sensible, séparez les jobs, limitez les permissions (<code>permissions: contents: read</code>), n'utilisez pas <code>pull_request_target</code> avec du code non fiable, épinglez les actions tierces par SHA plutôt que par tag, et ne mettez aucun secret dans les jobs de PR. Pour la publication d'un binaire, ajoutez une signature/attestation de provenance et vérifiez que l'artefact publié correspond au commit testé. Enfin, mettez à jour la toolchain et les dépendances de façon planifiée (Renovate/Dependabot) : un projet sans vulnérabilité aujourd'hui peut en avoir une demain via une dépendance transitive, et un audit ponctuel ne remplace pas une surveillance continue.</p>
-<h3 id="741-reproductibilite-provenance-et-pieges-du-cache-ci">7.4.1 Reproductibilité, provenance et pièges du cache CI</h3>
+<h4 id="module-07--detail--741-reproductibilité-provenance-et-pièges-du-cache-ci">7.4.1 Reproductibilité, provenance et pièges du cache CI</h4>
 <p>Un build est reproductible si deux constructions du même commit, avec les mêmes entrées, produisent des octets identiques. Les sources de non-déterminisme sont nombreuses : version de rustc, <code>Cargo.lock</code>, features activées, variables d'environnement lues par un <code>build.rs</code>, chemins absolus inscrits dans les messages de panique ou les informations de debug, horodatage injecté dans un binaire, ordre de parallélisme ou données téléchargées pendant la compilation. Fixez la toolchain (<code>rust-toolchain.toml</code> + version exacte), utilisez <code>cargo build --release --locked</code>, définissez <code>SOURCE_DATE_EPOCH</code> si votre outillage le respecte et <code>--remap-path-prefix</code> pour ne pas exposer le chemin de la machine de build. Puis vérifiez réellement le résultat : construisez deux fois dans deux conteneurs propres et comparez <code>sha256sum</code> des artefacts ; une différence localisée avec <code>diffoscope</code> révèle rapidement un chemin, un timestamp ou un fichier généré. La provenance (attestations SLSA/in-toto, signatures Sigstore/cosign) répond à une autre question : elle prouve quel commit et quel workflow ont produit l'artefact, à condition que la clé de signature ne soit pas accessible au job qui compile n'importe quelle PR.</p>
 <p>Le cache CI est une surface d'attaque souvent oubliée. Une clé de cache doit inclure <code>Cargo.lock</code>, la version de rustc et la cible ; un cache partagé entre branches ou entre PR non fiables peut contenir des dépendances ou des sorties de <code>build.rs</code> modifiées. Ne mettez jamais de secrets, de fichiers <code>~/.cargo/credentials</code> ni de répertoires <code>target</code> issus d'une exécution non fiable dans un job privilégié. Préférez des runners éphémères, des permissions minimales et des actions tierces épinglées par leur SHA de commit (un tag comme <code>@v4</code> est mutable). Le workflow donné plus haut peut servir de base, mais remplacez l'installation non épinglée des outils par des versions fixées et relisez le diff du lockfile avant de publier. Enfin, rappelez-vous que la CI exécute du code arbitraire de vos dépendances : un job de test qui détient un jeton de publication transforme une dépendance compromise en compromission de l'artefact publié.</p>
-<h3 id="742-reagir-a-un-avis-de-securite-sans-improviser">7.4.2 Réagir à un avis de sécurité sans improviser</h3>
+<h4 id="module-07--detail--742-réagir-à-un-avis-de-sécurité-sans-improviser">7.4.2 Réagir à un avis de sécurité sans improviser</h4>
 <p>Lorsqu'un avis touche une de vos dépendances, la première question n'est pas « peut-on ignorer ? » mais « quelle version est verrouillée, qui la tire, et le code vulnérable est-il atteint ? ». Confirmez la plage de versions corrigée, inspectez <code>Cargo.toml</code>/<code>Cargo.lock</code> et <code>cargo tree -i</code>, puis vérifiez les features et les cibles concernées. Si l'avis porte sur un <code>build.rs</code> ou une proc-macro compromise publiée puis retirée, traitez la CI comme compromise : les secrets présents pendant la compilation (jetons de registre, clés cloud, variables d'environnement) doivent être révoqués et remplacés, pas seulement la dépendance mise à jour. Pour une vulnérabilité d'exécution, mettez à jour avec <code>cargo update -p &lt;crate&gt; --precise &lt;version-corrigée&gt;</code>, relisez le diff du lockfile, lancez les tests et l'audit, reconstruisez avec <code>--locked</code>, régénérez le SBOM et republiez un artefact signé.</p>
 <p>Si un correctif n'est pas disponible, un <code>[patch]</code> ou la désactivation temporaire d'une feature peut réduire l'exposition, mais doit être daté et suivi comme une dette ; une exception dans <code>deny.toml</code> n'est pas une correction et doit porter une justification, un propriétaire et une date de réévaluation. Documentez la décision dans le rapport d'incident avec l'empreinte des artefacts déployés et la liste des environnements touchés. Enfin, vérifiez qu'aucune version yankée ou vulnérable ne reste dans les images ou binaires en circulation : le SBOM stocké avec chaque artefact permet de retrouver les déploiements concernés sans reconstruire l'historique à la main.</p>
 <blockquote class="pro">
 <p><strong>En production / DevOps</strong> : séparez les identités qui compilent, qui signent et qui déploient. Un runner de PR ne doit avoir aucun secret de publication ; un job de release doit être déclenché depuis une branche protégée et signer l'artefact avec une clé inaccessible aux builds de PR. Activez <code>overflow-checks = true</code>, des timeouts réseau, des limites de concurrence et des profils <code>panic = "abort"</code> ou supervisés selon que vous préférez un crash propre ou une reprise contenue. En incident supply chain, révoquez d'abord les jetons exposés puis remplacez la dépendance : mettre à jour le lockfile ne suffit pas si la CI a déjà été compromise.</p>
 </blockquote>
-<h2 id="75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</h2>
+<h3 id="module-07--detail--75-tp-associé--audit-complet-tp-6-module-8">7.5 TP associé : Audit complet (TP 6, Module 8)</h3>
 <p>Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open source) : inventaire des dépendances, <code>cargo audit</code>/<code>deny</code>, revue des <code>unsafe</code>/FFI, analyse des entrées, secrets, build, CI, tests (fuzzing/Miri/sanitizers), performance. Le corrigé (annexe E) donne la grille et les points de contrôle.</p>
 <p><strong>Lecture pas à pas de l'audit.</strong> Commencez par <code>cargo tree --depth 1</code> et le diff de <code>Cargo.lock</code> pour cartographier les dépendances directes et les changements récents. Lancez ensuite <code>cargo audit</code> puis <code>cargo deny check</code> et notez chaque échec avec sa cause (avis, licence, source). Ouvrez les <code>build.rs</code> et les proc-macros des crates qui touchent les entrées ou les secrets ; vérifiez le <code>.cargo/config.toml</code> pour un miroir inattendu. Passez au code : cherchez <code>unsafe</code>, <code>extern "C"</code>, <code>unwrap</code>, <code>expect</code>, indexations et conversions <code>as</code>, puis vérifiez les bornes de taille et les timeouts. Terminez par la CI et le déploiement : qui détient les secrets, quelles actions sont épinglées par SHA, l'artefact est-il signé et le SBOM conservé ? Classez chaque constat avec preuve, impact et correctif.</p>
 <blockquote class="expliquer">
 <p><strong>À savoir expliquer</strong> : pourquoi <code>cargo audit</code> ne voit pas un <code>build.rs</code> malveillant ni une faille logique, pourquoi <code>Cargo.lock</code> + <code>--locked</code> sont indispensables en CI, pourquoi une entrée de longueur 32 bits ne doit jamais dimensionner une allocation, et pourquoi un nonce réutilisé casse la confidentialité et l'authentification.</p>
 </blockquote>
-<h2 id="76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</h2>
+<h3 id="module-07--detail--76-vérifiez-votre-compréhension">7.6 Vérifiez votre compréhension</h3>
 <ol>
 <li>Pourquoi <code>Cargo.lock</code> est-il important pour les applications, et pourquoi <code>--locked</code> en CI ?</li>
 <li>Pourquoi un <code>build.rs</code> est-il une surface d'attaque, et comment limiter le risque ?</li>
@@ -508,8 +661,8 @@ jobs:
 - <strong><code>Cargo.lock</code> + <code>--locked</code>, <code>cargo audit</code>/<code>deny</code>, revue des <code>build.rs</code>/proc-macros, SBOM et builds reproductibles.</strong>
 - <strong>Crypto éprouvée, validation aux frontières, moindre privilège, pas de secrets dans les logs/core.</strong>
 - <strong>CI : fmt, clippy, tests, audit, fuzzing/Miri/sanitizers pour les zones sensibles, artefacts signés.</strong></p>
-</blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Unsafe, FFI, Pin et interopérabilité</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Concevoir un projet Rust réel →</a></nav>
+</blockquote></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 : Unsafe, FFI, Pin et interopérabilité</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 : Concevoir un projet Rust réel →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

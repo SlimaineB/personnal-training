@@ -1,5 +1,113 @@
 # Module 9 : Capacité, benchmarks et validation
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Pourquoi ce sujet est-il important, et quel problème concret cherche-t-il à résoudre ?
+
+## 2. L'intuition
+
+Un chiffre de capacité sans protocole est un slogan. Un benchmark répond à : « à quelle charge, avec quel trafic, sur quelle topologie, pendant combien de temps, pour quel p99 et quel taux d'erreur ? »
+
+- **Charge ouverte** : envoyer à cadence fixe, même si le service ralentit → la file et la latence se voient.
+- **Charge fermée** : attendre la réponse avant d'envoyer → les requêtes qui auraient dû partir pendant un gel sont oubliées (*coordinated omission*) et le p99 est sous-estimé.
+- **Capacité sûre** : charge qui respecte le budget avec une marge, pas le débit maximum observé. Entre capacité sûre et point de rupture, il y a une zone de risque.
+
+![Charge ouverte et charge fermée : le gel du service crée un trou de mesure si le générateur attend la réponse](assets/07-charge-ouverte-fermee.svg)
+
+## 3. La construction mentale
+
+![Capacité, NUMA et chemins de données](assets/diagrams/architecture-numa.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **9.1 Charge ouverte, charge fermée et omission coordonnée**
+- **9.2 Histogrammes, percentiles et validité statistique**
+- **9.3 Modèle de file, capacité sûre et marge**
+- **9.4 Protocole de benchmark, test de saturation et critères d'acceptation**
+
+## 4. Le mécanisme réel
+
+### 9.1 Charge ouverte, charge fermée et omission coordonnée
+
+Un benchmark de latence répond à une question précise : « à quelle charge, avec quel trafic, sur quelle topologie, quel p99 et quel taux d'erreur ? ». La **charge ouverte** envoie des requêtes à des instants planifiés, indépendamment du temps de réponse : `t_i = t_0 + i / λ`. Le débit est la variable de contrôle et la latence est la réponse. La **charge fermée** attend la réponse avant d'envoyer la suivante : la concurrence est la variable de contrôle, et si le service ralentit, le débit baisse automatiquement, ce qui donne une latence artificiellement flatteuse. Elle est utile pour mesurer le débit maximal avec `N` clients ou une saturation, mais pas pour affirmer un **SLO** (*Service Level Objective*, objectif de niveau de service) à débit imposé. Un flux de marché suit la cadence des événements : mesurez-le en charge ouverte.
+
+Le **coordinated omission** (omission coordonnée) est le biais qui consiste à ne pas mesurer les requêtes qui **auraient dû** être envoyées pendant une pause. Un générateur doit envoyer toutes les millisecondes ; le service se fige 100 ms ; un générateur bloqué n'envoie qu'une requête au lieu de cent. Les 99 requêtes manquées ne sont jamais comptées, alors qu'elles auraient subi la pause : le p99 observé reste faible alors que l'expérience réelle a subi 100 ms. Le script du module 9 le montre : dix requêtes donnent une latence brute de 500 µs partout, mais une latence corrigée par rapport à l'échéance planifiée qui atteint **100 ms** au p99. La correction mesure depuis l'instant planifié, `latence_corrigée = fin − t_planifié`, ou enregistre le retard d'émission avec chaque échantillon, par exemple avec `recordValueWithExpectedInterval`. Documentez toujours si un chiffre est corrigé ou brut et ne comparez jamais les deux.
+
+| Type de charge | Variable contrôlée | Ce qu'elle révèle | Piège |
+|---|---|---|---|
+| Ouverte à débit constant | Débit d'émission | Latence et file sous débit imposé | Générateur en retard, omission coordonnée |
+| Ouverte en rafales | Profil temporel | Absorption des pics, drops | Rafale non reproductible |
+| Fermée à N clients | Concurrence | Débit maximal, saturation | Latence flatteuse quand le service ralentit |
+| Fermée à durée fixe | Cycles ou itérations | Débit et coût par requête | Ne teste pas un débit cible |
+| Mixte | Plusieurs classes | Priorités, blocage en tête de file | Interprétation complexe |
+
+Le générateur doit être **indépendant** du système mesuré : processus ou machine séparés, CPU et réseau dimensionnés, horloge synchronisée, pas de collecte lourde. Vérifiez qu'il n'est pas lui-même le goulot en envoyant à vide vers une cible de référence et en mesurant sa dérive d'émission, son CPU et sa file interne. Pour un trafic réaliste, reproduisez la distribution des tailles de messages, les rafales (ouverture de marché, annonce), la proportion de messages de contrôle, les sessions multiples et les reprises après erreur. Un générateur qui envoie des messages de taille fixe à débit constant peut surestimer fortement la capacité.
+
+### 9.2 Histogrammes, percentiles et validité statistique
+
+Un **HdrHistogram** stocke les valeurs dans des buckets logarithmiques à précision configurable (par exemple trois chiffres significatifs), ce qui couvre une large plage : microsecondes à secondes : avec une mémoire bornée, permet de **fusionner** des histogrammes de plusieurs threads ou machines et de calculer p50, p99, p999, maximum et moyenne sans conserver chaque échantillon. Choisissez l'unité et la précision avant la mesure et vérifiez l'erreur d'arrondi maximale. Un histogramme brut sans correction d'omission coordonnée reste biaisé ; un histogramme corrigé sans indication de la cadence attendue n'est pas reproductible. Un **percentile** ne s'additionne pas : le p99 de bout en bout n'est pas la somme des p99 par étage, car les pires paquets diffèrent souvent d'un étage à l'autre. Additionnez des temps mesurés sur le **même** message ou recomposez la distribution complète.
+
+La taille de l'échantillon borne ce que l'on peut affirmer. Pour qu'un p99 soit interprétable, il faut des centaines d'observations dans la zone concernée ; pour un p999, il en faut des milliers. Si la probabilité de dépassement est de 1 %, la probabilité de n'en observer aucun sur `n` requêtes est `0,99^n` : il faut environ **299 requêtes** pour avoir 95 % de chances d'observer au moins un dépassement du p99, et environ **2 996** pour le p999. Avec douze échantillons, un p999 n'a aucun sens. Pour un flux à dix messages par seconde, un p99 sur une minute ne repose que sur quelques points : mesurez sur des heures ou utilisez des compteurs d'événements rares et des seuils explicites.
+
+La **validité statistique** distingue le signal du bruit. Mesurez la variance sur au moins 5 à 10 runs, calculez un intervalle de confiance (bootstrap) et comparez des distributions plutôt que des moyennes : un gain de 10 µs avec une dispersion de 30 µs n'est pas démontré. Tester dix réglages et retenir le meilleur crée un biais de sélection ; pré-enregistrez les hypothèses, alternez les variantes (A/B/A/B) et conservez les données brutes. Un test de **soak** dure des heures ou des jours et révèle fuites mémoire, descripteurs non libérés, dérive thermique ou d'horloge, disque plein. Un test de **chaos** injecte des pannes contrôlées (`tc netem`, coupure de lien, saturation CPU, saut d'horloge) avec hypothèse, périmètre, critère d'arrêt et rollback : il cible une propriété et vérifie qu'elle tient.
+
+### 9.3 Modèle de file, capacité sûre et marge
+
+Le modèle **M/M/1** suppose des arrivées de Poisson, un service exponentiel, un serveur unique et une file infinie. Avec un taux d'arrivée `λ`, un taux de service `μ` et une utilisation `ρ = λ / μ`, l'attente moyenne vaut `W = ρ / (μ − λ)`, et le quantile d'attente peut être approché par `t_q = ln(1 / ((1 − q) ρ)) / (μ − λ)`. Le message essentiel est que la queue **diverge quand ρ approche 1** : un système à 95 % d'utilisation n'a presque plus de marge pour les rafales. Le TP 6 le chiffre avec un temps de service de 6 µs et un budget de p99 de 250 µs : à `ρ = 0,50` l'attente p99 est de 46,9 µs (`OK`), à 0,70 de 85,0 µs (`OK`), à 0,80 de 131,5 µs (`OK`), mais à 0,90 elle atteint 270,0 µs (`DÉPASSEMENT`) et à 0,95 546,5 µs. Le modèle est une approximation : il sert à **raisonner** et à choisir un ordre de grandeur, tandis que le benchmark sert à **décider**.
+
+| Modèle | Hypothèse | Attente moyenne indicative | Enseignement |
+|---|---|---|---|
+| M/M/1 | Poisson, service exponentiel, file infinie | `ρ / (μ − λ)` | La queue diverge quand `ρ → 1` |
+| M/D/1 | Service déterministe | `ρ / (2(μ − λ))` | Réduire la variance divise l'attente |
+| M/M/c | `c` serveurs parallèles | Erlang C | Le pooling aide, chaque serveur reste saturé à `ρ → 1` |
+| M/M/1/K | File finie à `K` places | Blocage quand pleine | La perte remplace l'attente |
+| G/G/1 (Kingman) | Variabilité générale | `≈ ρ/(1−ρ) × (Ca² + Cs²)/2 × 1/μ` | Les rafales et la variabilité dominent |
+
+La **formule de Kingman** rappelle que deux systèmes au même `ρ` peuvent avoir des queues très différentes si l'un a des services variables ou des arrivées corrélées. Réduire la variance (lissage, pacing, tailles bornées, préallocation) peut rapporter plus que réduire la charge moyenne. Pour une **file finie** M/M/1/K, la probabilité de blocage vaut `P_K = (1 − ρ) ρ^K / (1 − ρ^(K+1))` (et `1/(K+1)` si `ρ = 1`) ; le débit effectif est `λ (1 − P_K)`. Avec `K = 10` et un service de 6 µs, le TP 6 obtient une probabilité de blocage de 0,05 % à `ρ = 0,50`, 2,35 % à 0,80 et 6,94 % à 0,95 : le séjour moyen reste borné, mais la perte augmente. Le choix de `K` est donc un arbitrage explicite entre attente et perte. La **loi de Little** `L = λ W` convertit un budget en nombre de messages en vol : à 100 000 messages/s et 200 µs de budget, il y a en moyenne 20 messages dans le système ; à 2 Ko chacun, cela représente 40 Ko de données en traitement, hors buffers de transport. Vérifiez cette cohérence : un `L` mesuré très supérieur à `λ W` révèle une file cachée ou une mesure incomplète.
+
+La **capacité sûre** est la charge maximale qui respecte le budget de latence et le taux d'erreur avec une marge ; le **point de rupture** est la charge où la queue explose ou les erreurs deviennent inacceptables. Entre les deux se trouve une zone de risque. Une règle courante est de viser au plus **60 à 70 %** de la capacité mesurée pour le trafic nominal, avec un test explicite du mode dégradé à capacité réduite. Cette marge absorbe les rafales, la perte d'un pair, la maintenance et la dérive de configuration ; elle doit être justifiée par des mesures de rafales, pas choisie arbitrairement. La saturation apparaît souvent **localement** avant d'être globale : un cœur qui traite les IRQ, une queue RSS qui concentre un flux, un ring trop petit, une file par session ou un buffer de switch partagé. Mesurez donc par cœur, par queue, par flux et par étage, pas seulement au niveau du serveur. Séparez aussi les classes de trafic (market data, ordres, contrôle) pour éviter le **head-of-line blocking** où un message lent bloque tous les suivants.
+
+### 9.4 Protocole de benchmark, test de saturation et critères d'acceptation
+
+Un benchmark reproductible archive versions du code, du noyau, du firmware, de la NIC, de la configuration, du générateur, de la topologie et de la charge. Il inclut un **warm-up** (JIT, caches, connexions), une durée suffisante (minutes à heures), des périodes de repos et la mesure des ressources. Le **plan de test de saturation** procède par paliers (par exemple 50, 70, 80, 90, 100 et 110 % de la capacité cible, 5 à 15 minutes chacun) en observant p50/p99/p999, débit effectif, drops à chaque couche, profondeur des files, CPU, retransmissions, gaps et offset PTP ; il s'arrête si le p99 ou les drops franchissent le seuil, si une file reste saturée ou si le système ne revient pas à la baseline ; il teste ensuite le mode dégradé (coupure d'un pair ou d'un lien), puis restaure et consigne courbes, capacité sûre, marge et limites. Le critère d'arrêt est automatique ou confié à un opérateur désigné : un test qui finit en effondrement non maîtrisé est un incident, pas un résultat.
+
+Un critère d'acceptation typique combine : à `λ` messages/s pendant une heure, p99 sous budget, p999 sous `budget × 1,5`, zéro drop NIC, zéro gap non récupéré, erreur applicative inférieure ou égale à `10⁻⁶`, CPU par cœur sous 70 %, mémoire stable, offset PTP dans le seuil et rollback testé. Pour un flux d'ordres, ajoutez zéro perte, zéro duplication et comportement de saturation vérifié. Le **mode d'échec accepté** doit être explicite : en saturation, ralentir l'amont, borner les files, rejeter avec un code d'erreur ou déclencher le kill switch, préserver l'audit et rester diagnosticable. Un système qui « tient » jusqu'à 100 % puis perd des messages sans le signaler échoue, même si sa moyenne est excellente. Le rapport contient configuration complète, conditions de charge, résultats par étage, drops et erreurs, variance, limites et décision. Pièges : boucle fermée, absence de warm-up, moyenne seule, comparaison sans contrôle de variance, générateur goulot et oubli des saturations locales.
+
+> **À retenir** : Un benchmark est une expérience contrôlée, pas une capture de chiffres. Mesurez en charge ouverte avec des échéances planifiées pour corriger l'omission coordonnée, publiez les percentiles avec leur effectif et leur variance, convertissez un budget en messages en vol par la loi de Little, et choisissez une capacité sûre avec marge après avoir testé la saturation et le mode dégradé.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Concevoir un benchmark représentatif : charge ouverte, warmup, durée, percentiles, erreurs et ressources.
+- Éviter les pièges classiques : coordinated omission, système fermé, mesure locale, trafic irréaliste.
+- Déterminer une capacité sûre et un point de rupture, puis définir des seuils d'alerte.
+- Réaliser le TP 6 : modéliser la latence de queue selon la charge et choisir une capacité cible.
+
+**Mise en pratique guidée**
+
+- **9.2 TP 6 : Capacité et latence de queue** — calculer le p99 d'attente pour plusieurs taux de charge et identifier la charge qui respecte un budget.
+  - Étapes : Extension : file finie et coordinated omission · Plan de test de saturation
+
+## 6. La vérification
+
+1. Quelle différence entre charge ouverte et charge fermée ?
+2. Qu'est-ce que le coordinated omission ?
+3. Pourquoi une capacité sûre doit-elle inclure une marge ?
+4. Quels paramètres doivent être versionnés pour un benchmark reproductible ?
+5. Que doit faire un système en saturation pour « échouer proprement » ?
+6. Pourquoi un test en charge fermée ne prouve-t-il pas un SLO de latence à débit imposé ?
+7. Combien de requêtes faut-il observer pour avoir 95 % de chances de voir un dépassement du p999 ?
+8. Comment une file finie transforme-t-elle une partie de l'attente en perte, et comment choisir sa taille ?
+9. Quelles signatures distinguent une saturation de ring NIC, de backlog kernel et de file applicative ?
+10. Quels éléments rendent un test de saturation réussi plutôt qu'incidentel ?
+
+> **À retenir**
+> Un benchmark est une **expérience contrôlée**, pas une capture de chiffres. Mesurez en charge ouverte, incluez les queues, versionnez la configuration et choisissez une capacité avec marge et un comportement de saturation testé.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Concevoir un benchmark représentatif : charge ouverte, warmup, durée, percentiles, erreurs et ressources.
@@ -309,3 +417,4 @@ Pour le TP 6, retrouvez le point de rupture en augmentant ρ puis en vérifiant 
 
 > **À retenir**
 > Un benchmark est une **expérience contrôlée**, pas une capture de chiffres. Mesurez en charge ouverte, incluez les queues, versionnez la configuration et choisissez une capacité avec marge et un comportement de saturation testé.
+<!-- DETAIL:FIN -->

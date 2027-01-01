@@ -1,5 +1,17 @@
 # Avant-propos : mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours s'adresse aux **SRE, DevOps, platform engineers, ingénieurs data/IA, administrateurs d'infrastructure et équipes sécurité** qui veulent concevoir, exploiter et gouverner des systèmes d'IA en production, et utiliser l'IA pour améliorer l'exploitation (AIOps) sans sacrifier la fiabilité, la sécurité ni la maîtrise des coûts. Le fil rouge : **un système d'IA est un système distribué avec des composants probabilistes**. Il combine des données, des modèles, des prompts, des index vectoriels, des outils, des files d'attente, des GPU, des API externes et des humains. Une sortie n'est ni déterministe ni automatiquement vraie : elle se mesure, se teste, se surveille et s'encadre. L'AIOps, de son côté, n'est pas « mettre un LLM sur les alertes » : c'est d'abord de la télémétrie fiable, des détections évaluées, des corrélations vérifiables et des boucles d'action sûres.
+
+## Parcours du chapitre
+
+- Parcours et travaux pratiques
+- Les principes directeurs
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours s'adresse aux **SRE, DevOps, platform engineers, ingénieurs data/IA, administrateurs d'infrastructure et équipes sécurité** qui veulent concevoir, exploiter et gouverner des systèmes d'IA en production, et utiliser l'IA pour améliorer l'exploitation (AIOps) sans sacrifier la fiabilité, la sécurité ni la maîtrise des coûts.
 
 Le fil rouge : **un système d'IA est un système distribué avec des composants probabilistes**. Il combine des données, des modèles, des prompts, des index vectoriels, des outils, des files d'attente, des GPU, des API externes et des humains. Une sortie n'est ni déterministe ni automatiquement vraie : elle se mesure, se teste, se surveille et s'encadre. L'AIOps, de son côté, n'est pas « mettre un LLM sur les alertes » : c'est d'abord de la télémétrie fiable, des détections évaluées, des corrélations vérifiables et des boucles d'action sûres.
@@ -36,3 +48,4 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 6. **Observer le système complet.** Un modèle peut dériver parce que les données ont changé, parce qu'un fournisseur a mis à jour son API, parce qu'un GPU throttle, parce qu'un prompt a été modifié ou parce qu'un index est périmé. Corrélez qualité, latence, coût, sécurité et expérience utilisateur.
 7. **Savoir arrêter et revenir.** Chaque déploiement de modèle, de prompt, d'index ou d'agent doit avoir un propriétaire, une version, un test de non-régression, un budget, un mode dégradé et une procédure de rollback.
 8. **Documenter et gouverner.** Inventaire, classification des risques, preuves d'évaluation, journaux, décisions et limites : la conformité se construit avec l'ingénierie, pas après coup.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,16 @@
 # Annexe A : Glossaire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce chapitre (Annexe A : Glossaire) complète le cours : il précise le cadre, les règles ou les ressources utiles.
+
+## Parcours du chapitre
+
+- Lisez le détail ci-dessous pour les exemples, les tableaux et les références.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 | Terme | Définition |
 |---|---|
 | **ACL** | Liste de contrôle d'accès ; filtre le trafic selon des critères (source, destination, port, protocole). |
@@ -55,3 +66,4 @@
 | **VXLAN** | Encapsulation L2-dans-UDP utilisée par de nombreux CNI pour créer un réseau overlay. |
 | **WireGuard** | VPN moderne du noyau, utilisé pour chiffrer le trafic entre nœuds. |
 | **Zone** | Domaine de défaillance (souvent un datacenter ou une zone cloud) utilisé par la topologie. |
+<!-- DETAIL:FIN -->

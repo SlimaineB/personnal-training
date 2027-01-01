@@ -1,5 +1,24 @@
 # Annexe C : Bibliographie et sources primaires
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Sources consultées pour rédiger le cours (dernière vérification : décembre 2026). Les documentations évoluent : vérifiez toujours la version de votre outil avant de copier une configuration, en particulier pour OpenTofu, Gatekeeper et Kyverno. Les références réglementaires sont citées pour le cadrage ; elles ne constituent pas un avis juridique. - Commencer par les tutoriels officiels OPA/Rego et Gatekeeper ou Kyverno, puis refaire les TP du cours sans copier-coller.
+- Lire une politique réelle de bout en bout : exigence → règle → tests positifs/négatifs → mode d'application → exception → métrique.
+- Comparer les documentations OpenTofu et Terraform sur l'état, le verrouillage et le chiffrement : les différences sont instructives et évitent les copier-coller dangereux.
+- Vérifier les versions de Gatekeeper/Kyverno dans les notes de version avant de passer en production, en particulier pour Rego v1, les champs CEL et les types de politiques supprimés.
+
+## Parcours du chapitre
+
+- C.1 IaC : OpenTofu et Terraform
+- C.2 Politiques : OPA, Rego et Conftest
+- C.3 Admission Kubernetes : Gatekeeper et Kyverno
+- C.4 Chaîne d'approvisionnement, identités et secrets
+- C.5 Référentiels et réglementations
+- C.6 Lecture recommandée
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Sources consultées pour rédiger le cours (dernière vérification : décembre 2026). Les documentations évoluent : vérifiez toujours la version de votre outil avant de copier une configuration, en particulier pour OpenTofu, Gatekeeper et Kyverno. Les références réglementaires sont citées pour le cadrage ; elles ne constituent pas un avis juridique.
 
 ## C.1 IaC : OpenTofu et Terraform
@@ -69,3 +88,4 @@ Sources consultées pour rédiger le cours (dernière vérification : décembre 
 - Lire une politique réelle de bout en bout : exigence → règle → tests positifs/négatifs → mode d'application → exception → métrique.
 - Comparer les documentations OpenTofu et Terraform sur l'état, le verrouillage et le chiffrement : les différences sont instructives et évitent les copier-coller dangereux.
 - Vérifier les versions de Gatekeeper/Kyverno dans les notes de version avant de passer en production, en particulier pour Rego v1, les champs CEL et les types de politiques supprimés.
+<!-- DETAIL:FIN -->

@@ -1,5 +1,18 @@
 # Avant-propos : mode d'emploi
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Ce cours prépare à la certification **CKNE : Certified Kubernetes Network Engineer**, lancée par la CNCF et la Linux Foundation le **10 novembre 2026**. Il s'adresse aux administrateurs Kubernetes, SRE, platform engineers, ingénieurs réseau et sécurité qui savent déjà exploiter un cluster (niveau CKA) et veulent maîtriser la couche réseau : CNI, IPAM, Services, DNS, Gateway API, routage avancé, politiques, chiffrement, identité et observabilité. L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des tâches à résoudre avec le terminal et des interfaces web, sans QCM. Ce cours suit exactement le blueprint officiel et privilégie les gestes, les commandes, les YAML, les chemins de paquets et les méthodes de diagnostic.
+
+## Parcours du chapitre
+
+- Ce que dit le blueprint officiel
+- Parcours et travaux pratiques
+- Les principes directeurs
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce cours prépare à la certification **CKNE : Certified Kubernetes Network Engineer**, lancée par la CNCF et la Linux Foundation le **10 novembre 2026**. Il s'adresse aux administrateurs Kubernetes, SRE, platform engineers, ingénieurs réseau et sécurité qui savent déjà exploiter un cluster (niveau CKA) et veulent maîtriser la couche réseau : CNI, IPAM, Services, DNS, Gateway API, routage avancé, politiques, chiffrement, identité et observabilité.
 
 L'examen CKNE est **pratique** : deux heures sur un bureau Linux distant, des tâches à résoudre avec le terminal et des interfaces web, sans QCM. Ce cours suit exactement le blueprint officiel et privilégie les gestes, les commandes, les YAML, les chemins de paquets et les méthodes de diagnostic.
@@ -42,3 +55,4 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 5. **Le chiffrement ne remplace ni l'identité ni l'autorisation.** WireGuard/IPsec protègent le transport, mTLS/SPIFFE authentifient les charges, les politiques autorisent.
 6. **La sécurité de l'examen passe par la maîtrise du temps.** Lisez le contexte, sauvegardez les ressources, vérifiez avec des commandes, nettoyez les états partiels, passez les tâches bloquantes.
 7. **Mesurez avant d'optimiser.** Pour l'IA et le temps réel, les métriques utiles sont la latence de queue, le TTFT, le TPOT, les réutilisations de cache et le temps passé dans chaque composant.
+<!-- DETAIL:FIN -->

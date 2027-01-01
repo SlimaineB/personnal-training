@@ -1,5 +1,26 @@
 # Annexe B : Checklists et modèles
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Matériel et firmware** - [ ] Modèle CPU exact, nombre de cœurs/threads, SMT actif ou non, microcode, révision.
+- [ ] Nombre de sockets, topologie NUMA (`numactl -H`), mode NPS/SNC, distances.
+- [ ] Fréquence de base, fréquence maximale, enveloppe thermique, refroidissement.
+- [ ] Mémoire : quantité, canaux peuplés, vitesse, erreurs ECC, alignement des barrettes.
+- [ ] Cartes réseau : modèle, firmware, pilote, interface PCIe (socket/CCD), SR-IOV/VF.
+- [ ] BIOS/UEFI : version, profil d'alimentation, turbo, C-states, SMT, VT-d/IOMMU, Secure Boot, ventilation.
+- [ ] Accès BMC/IPMI : réseau dédié, authentification forte, journalisation, firmware à jour.
+
+## Parcours du chapitre
+
+- B.1 Checklist d'audit d'un serveur de latence
+- B.2 Checklist de déploiement
+- B.3 Runbook d'incident « pics de latence »
+- B.4 Modèle de rapport de mesure
+- B.5 Modèle de budget tick-to-trade
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## B.1 Checklist d'audit d'un serveur de latence
 
 **Matériel et firmware**
@@ -102,3 +123,4 @@ Décision
 | **Bout en bout** | | | | | | | |
 
 Règles : les cibles par étage ne s'additionnent pas arithmétiquement pour donner un percentile global ; mesurez toujours le total de bout en bout. Laissez une marge explicite pour les rafales, les événements système et la variabilité matérielle. Documentez la définition exacte des points de mesure (timestamp matériel NIC, timestamp logiciel, etc.).
+<!-- DETAIL:FIN -->

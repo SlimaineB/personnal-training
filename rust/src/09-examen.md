@@ -1,5 +1,19 @@
 # Examen final : Rust
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+**Durée conseillée** : 1 h 30 · Partie 1 sans documents ; parties 2 et 3 avec la documentation standard et l'accès à une machine si possible. **Corrigés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de raisonner en termes d'invariants, de propriété, de coûts et de risques, pas de réciter une syntaxe. Répondez en 3 à 6 lignes par question, en justifiant.
+
+## Parcours du chapitre
+
+- Partie 1 : Questions de compréhension (30 points)
+- Partie 2 : Analyse et code (30 points)
+- Partie 3 : Études de cas (40 points)
+- Grille d'évaluation
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 **Durée conseillée** : 1 h 30 · Partie 1 sans documents ; parties 2 et 3 avec la documentation standard et l'accès à une machine si possible. **Corrigés en annexe E.** **Barème indicatif** : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de raisonner en termes d'invariants, de propriété, de coûts et de risques, pas de réciter une syntaxe.
 
 ## Partie 1 : Questions de compréhension (30 points)
@@ -95,3 +109,4 @@ Une crate `fastbuf` expose `pub unsafe fn from_parts(ptr: *mut u8, len: usize) -
 | Communication | Confus | Structuré | Priorisé, actionnable, vérifiable |
 
 > **Consigne** : toute réponse qui recommande de retirer les limites, de supprimer les vérifications (Miri, tests, `catch_unwind`) ou de copier du `unsafe` sans contrat ne peut pas obtenir la note maximale.
+<!-- DETAIL:FIN -->

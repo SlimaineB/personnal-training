@@ -1,5 +1,88 @@
 # Module 8 : Tests, qualité et CI/CD
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Une suite de tests utile n'est pas un concours de pourcentage de couverture : c'est un filet qui attrape les régressions de comportement et les cas limites sans ralentir la boucle de développement. Autour des tests, le lint, le typage, les hooks pre-commit et la CI rejouent les mêmes commandes dans un environnement neuf. Ce chapitre condense le module 8 : écrire des tests fiables, choisir ses doubles, lire la couverture et construire un pipeline de qualité reproductible.
+
+## 2. L'intuition
+
+> **À retenir** : un bon test est déterministe, isolé, lisible et rapide ; les fakes remplacent les dépendances métier, les mocks vérifient une interaction précise et `patch` cible le lieu d'utilisation ; la couverture mesure l'exécution, pas la pertinence des assertions ; un test fragile se corrige par sa cause ; pre-commit garde le retour rapide et la CI rejoue les mêmes commandes dans un environnement verrouillé, avec matrice, artefacts et permissions minimales.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 8 : Tests, qualité et CI/CD](assets/parcours/08-tests-qualite-ci.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **9.1 Écrire et organiser les tests**
+- **9.2 Doubles de test : fake, stub, mock et pièges**
+- **9.3 Couverture, mutation et tests fragiles**
+- **9.4 Lint, pre-commit et CI reproductible**
+
+## 4. Le mécanisme réel
+
+### 9.1 Écrire et organiser les tests
+
+Un **test unitaire** isole une fonction ou un objet sans dépendance réelle ; un **test d'intégration** fait collaborer plusieurs composants (fichier, validation, agrégation) ; un **test de bout en bout (E2E)** traverse la CLI ou l'API complète. La **pyramide des tests** n'est pas une loi : elle rappelle que trop de tests E2E lents et fragiles coûtent cher, tandis que des tests unitaires bien ciblés donnent un retour rapide. Pour un pipeline de données, les tests d'intégration sur des échantillons réalistes sont souvent les plus précieux. Un bon test est **déterministe** (pas d'horloge réelle, pas d'aléatoire non seedé, pas de réseau, pas de base partagée), **isolé** (indépendant de l'ordre et des résidus), **lisible** (nom décrivant le comportement, structure arrange-act-assert, assertions explicites) et **rapide** (la suite complète doit pouvoir tourner à chaque modification ; les tests lents sont marqués et séparés).
+
+Avec **pytest**, les tests sont des fonctions `test_*`, les assertions sont natives (`assert`), et les **fixtures** fournissent des ressources avec un cycle de vie clair (création, `yield`, nettoyage). Le **paramétrage** (`@pytest.mark.parametrize`) exécute le même corps pour plusieurs entrées et rapporte chaque cas séparément. Les builtins `tmp_path`, `monkeypatch` et `capsys` couvrent fichiers, variables d'environnement et sorties standard sans dépendance externe. Avec **unittest**, les tests sont des méthodes d'une classe `TestCase`, les assertions sont des méthodes (`assertEqual`, `assertRaises`, `assertRaisesRegex`), `subTest` regroupe des cas et `unittest.mock.patch` remplace un attribut pendant un bloc. `unittest` est dans la bibliothèque standard, pratique pour un projet sans dépendance de test ; pytest est plus concis et dispose d'un écosystème riche. Choisissez une convention et évitez de mélanger les deux styles dans un même dépôt, sauf migration planifiée.
+
+Les cas à couvrir pour un domaine ou un pipeline : le cas nominal représentatif ; les cas limites (zéro, négatif, maximum, chaîne vide, liste vide, minuit, changement de mois ou d'année, fuseau horaire) ; les erreurs attendues (bon type d'exception, bon code ou message, aucun effet de bord partiel) ; les invariants (un objet valide reste valide après transformation, une remise ne rend pas un total négatif) ; l'idempotence (relancer le même lot donne le même résultat) ; les données invalides (ligne rejetée, fichier vide, colonne manquante, doublon, BOM, mauvais encodage) ; et la sérialisation (aller-retour JSON ou Parquet, schéma stable, champs optionnels). Un test doit échouer si le comportement promis est cassé ; s'il ne vérifie qu'une valeur truthy ou qu'un appel a eu lieu sans oracle, il donne une fausse assurance.
+
+### 9.2 Doubles de test : fake, stub, mock et pièges
+
+Les termes se recouvrent mais recouvrent des contrats différents. Un **dummy** ne sert qu'à remplir un paramètre ; un **stub** renvoie des réponses prédéfinies ; un **spy** enregistre les appels pour qu'on les inspecte ; un **mock** combine réponses et attentes d'interaction ; un **fake** est une implémentation simplifiée mais fonctionnelle (dépôt en mémoire, client HTTP simulé, horloge contrôlée). Pour une dépendance métier (dépôt, client, horloge), préférez un **fake** : il se comporte comme l'interface, survit à l'évolution des méthodes internes et rend les scénarios lisibles. Gardez `Mock` pour vérifier un effet de bord précis vers l'extérieur (envoi d'email, appel à un webhook), et n'assertionnez les appels que lorsque l'interaction **est** le contrat.
+
+Deux pièges sont fréquents. D'abord, `patch` doit cibler l'endroit où le nom est **utilisé**, pas où il est défini : si `orders.cli` importe `send_email` depuis `orders.email`, patchez `orders.cli.send_email` ; patcher `orders.email.send_email` ne remplace pas la référence déjà liée dans `orders.cli`. Ensuite, un `Mock` nu accepte n'importe quel argument et n'importe quelle signature : un test peut passer avec un appel faux qui échouerait en production. `create_autospec(Classe, instance=True)` ou `spec=` vérifie la signature et refuse les méthodes inexistantes ; `spec_set=True` empêche en plus de créer un attribut fantôme. Un mock sans spécification reste acceptable pour des objets tiers dynamiques, pas pour votre propre code.
+
+Injectez ce qui est non déterministe plutôt que de le patcher par surprise : une fonction `clock` pour l'heure, une fonction `new_id` pour les identifiants, un `random.Random(seed)` pour l'aléatoire, et `tmp_path` pour les fichiers. Un test d'expiration de jeton devient déterministe et instantané si on lui passe une horloge fixe et une seconde horloge simulée à la limite, au lieu d'utiliser `datetime.now()` ou `sleep`. De la même manière, un `FakeNotifier` qui conserve la liste des messages envoyés permet de vérifier le comportement sans réseau ni serveur SMTP. Si un test dépend d'une vraie base ou d'un vrai réseau, marquez-le `integration` et laissez-le hors du chemin rapide.
+
+### 9.3 Couverture, mutation et tests fragiles
+
+La **couverture de lignes** compte les instructions exécutées par les tests. Une fonction de 100 lignes couverte à 90 % laisse 10 lignes jamais exécutées ; si ces lignes contiennent le traitement d'une erreur de fichier ou une date limite, le pourcentage rassure à tort. La **couverture de branches** (`branch = true`) vérifie aussi que les deux issues d'un `if`, d'un `match` ou d'une expression booléenne ont été prises. Un test sans assertion peut atteindre 100 % de couverture sans rien vérifier : la couverture mesure l'exécution, pas la qualité des oracles. Les **tests de mutation** (mutmut, cosmic-ray) modifient volontairement le code (`>` en `>=`, `+` en `-`, `0` en `1`) et vérifient qu'au moins un test échoue ; un score faible révèle des assertions trop laxistes, même à couverture parfaite. Fixez des objectifs différenciés : seuil élevé sur le domaine et la validation, plus bas sur les adaptateurs et la CLI, et surtout une **couverture des différences** élevée sur chaque pull request. Refusez les tests qui ne font qu'appeler le code pour monter le compteur.
+
+Les **tests fragiles** (*flaky*) échouent de façon non déterministe à cause de l'horloge, de l'ordre d'exécution, du réseau, d'un port occupé, d'un état partagé ou d'un `sleep` trop court. Corrigez la cause plutôt que de relancer automatiquement : injectez une horloge, isolez le répertoire de travail, attendez un événement ou une condition avec une limite, rendez les tests indépendants de l'ordre. Activez périodiquement la randomisation de l'ordre (`pytest-randomly`) pour révéler les dépendances cachées. Un test réellement lent va dans un job séparé ou une suite marquée avec un budget de durée explicite ; un test instable connu doit être isolé avec un ticket et une échéance, pas ignoré en silence. La parallélisation (`pytest-xdist -n auto`) accélère les tests unitaires sans état partagé : 1 200 tests à 0,4 s coûtent 480 s en série ; avec quatre workers parfaits on descend à 120 s, mais l'overhead de démarrage, de collecte et de fixtures porte souvent le gain réel à 2,5–3×. Isolez les tests d'intégration qui partagent une base ou un port, et combinez les rapports de couverture (`coverage combine`) avant d'appliquer un seuil global.
+
+### 9.4 Lint, pre-commit et CI reproductible
+
+`pyproject.toml` centralise la configuration : `[tool.ruff]` pour la longueur de ligne et la version cible, `[tool.ruff.lint]` pour les familles de règles (`E`, `F`, `I`, `B`, `UP`, `SIM`, `RUF`, et `S` pour la sécurité si pertinent), `[tool.mypy]` ou `[tool.pyright]` pour le typage, `[tool.pytest.ini_options]` pour `testpaths`, `addopts` (`-q --strict-markers`) et les marqueurs déclarés, `[tool.coverage.run]` pour `branch = true` et `source`. `ruff check` cherche les problèmes, `ruff format` reformate, `ruff check --fix` applique les corrections sûres ; commencez par les modules critiques et étendez progressivement plutôt que d'ajouter des `# type: ignore` globaux.
+
+Le fichier `.pre-commit-config.yaml` exécute les contrôles rapides avant chaque commit : ruff, formatage, typage sur les fichiers modifiés, détection de secrets, fins de ligne. N'y mettez pas les tests lents ; réservez-les à la CI ou à un hook manuel. Installez les hooks (`pre-commit install`) et faites exécuter les mêmes contrôles par la CI pour éviter les contournements locaux.
+
+Une **CI** utile rejoue dans un environnement neuf exactement les commandes locales : `uv sync --locked` (ou `--frozen` après `uv lock --check`), `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy src tests` ou `uv run pyright`, `uv run pytest --cov=...`, puis `uv build`. Utilisez une **matrice** de versions Python avec au minimum la version la plus ancienne supportée (`requires-python`) et la plus récente ciblée, et `fail-fast: false` pour voir toutes les combinaisons en une exécution. Mettez en cache le répertoire de cache d'uv avec une clé qui inclut `uv.lock` et la version de Python, pas le `.venv` lui-même : un cache d'environnement entre branches ou versions peut produire des imports fantômes. Séparez les jobs lint/typage (rapides, sans réseau), tests unitaires, tests d'intégration et build. Construisez la wheel une seule fois, conservez les rapports (JUnit, couverture, SBOM) comme **artefacts** avec une durée de rétention adaptée, et réutilisez l'artefact pour les tests d'installation et la publication.
+
+Côté sécurité, épinglez les actions tierces par SHA pour les workflows sensibles, limitez les permissions (`permissions: contents: read` par défaut), n'exposez jamais de secrets aux pull requests de forks, et n'exécutez pas de code non fiable avec des secrets. Une publication (`uv publish` sur PyPI avec un jeton stocké dans les secrets de la CI) doit être déclenchée par un tag ou une protection d'environnement, jamais depuis un poste avec des identifiants en clair. Ne masquez pas un test instable par un retry automatique systématique : mesurez sa fréquence, corrigez la cause ou retirez-le du chemin bloquant avec un ticket et une date. Une CI qui échoue sur un formatage ou un type est plus saine qu'une CI qui laisse passer une dérive en la relançant.
+
+**Pièges** : mocker toute la chaîne jusqu'à ne tester que le mock ; viser 100 % de couverture avec des assertions faibles ; corriger un test fragile avec `sleep` ou un retry ; oublier `--locked` en CI ; mettre les tests lents dans pre-commit ; relancer toute la suite au lieu d'analyser l'échec ; construire un artefact différent par environnement. Le réflexe : fakes pour les dépendances, cas limites explicites, horloge injectée, commandes locales identiques à la CI, échecs visibles et artefacts traçables.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Écrire des tests utiles qui vérifient des comportements et des cas limites, avec `unittest` ou `pytest`.
+- Utiliser fixtures, paramétrage, mocks, `tmp_path` et `monkeypatch` à bon escient, sans sur-mocker.
+- Configurer ruff, mypy/pyright, la couverture, pre-commit et une CI reproductible avec uv.
+- Comprendre ce que la couverture mesure, ce qu'elle ne mesure pas, et comment lutter contre les tests fragiles.
+- Réaliser le TP 6 : suite de tests, configuration qualité et workflow CI.
+
+**Mise en pratique guidée**
+
+- **8.3 TP 6 : Suite de tests, qualité et CI** — écrire une suite `unittest` exécutable sans dépendance externe, couvrir les cas nominaux et limites, utiliser un mock pour une frontière, et fournir la configuration qualité/CI.
+
+## 6. La vérification
+
+1. Quelle différence entre test unitaire, d'intégration et de bout en bout ?
+2. Pourquoi un mock ne doit-il pas remplacer la logique métier testée ?
+3. Que mesure la couverture de code, et que ne mesure-t-elle pas ?
+4. Pourquoi `uv sync --locked` est-il préférable en CI ?
+5. Comment rendre déterministes les tests dépendant du temps, du hasard ou de fichiers ?
+
+> **À retenir**
+> Des tests **déterministes et ciblés** protègent les comportements et les cas limites ; ruff, mypy/pyright, pre-commit et la CI automatisent la qualité sans remplacer la revue. La couverture est un indicateur, pas une preuve, et un lockfile figé rend la CI reproductible.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Écrire des tests utiles qui vérifient des comportements et des cas limites, avec `unittest` ou `pytest`.
@@ -406,3 +489,4 @@ if __name__ == "__main__":
 
 > **À retenir**
 > Des tests **déterministes et ciblés** protègent les comportements et les cas limites ; ruff, mypy/pyright, pre-commit et la CI automatisent la qualité sans remplacer la revue. La couverture est un indicateur, pas une preuve, et un lockfile figé rend la CI reproductible.
+<!-- DETAIL:FIN -->

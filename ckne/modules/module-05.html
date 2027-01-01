@@ -5,39 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <title>Module 5 : Observabilité réseau | Kubernetes Networking : préparation CKNE</title>
-<meta name="description" content="Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Durée : 4 h · Objectif : mesurer la santé réseau, tracer une requête de bout en…">
+<meta name="description" content="Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Le cinquième module transforme les commandes de diagnostic en méthode. Le…">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://slimaineb.github.io/personnal-training/ckne/modules/module-05.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ingénierie en pratique">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Module 5 : Observabilité réseau | Kubernetes Networking : préparation CKNE">
-<meta property="og:description" content="Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Durée : 4 h · Objectif : mesurer la santé réseau, tracer une requête de bout en…">
+<meta property="og:description" content="Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Le cinquième module transforme les commandes de diagnostic en méthode. Le…">
 <meta property="og:url" content="https://slimaineb.github.io/personnal-training/ckne/modules/module-05.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Module 5 : Observabilité réseau | Kubernetes Networking : préparation CKNE">
-<meta name="twitter:description" content="Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Durée : 4 h · Objectif : mesurer la santé réseau, tracer une requête de bout en…">
+<meta name="twitter:description" content="Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Le cinquième module transforme les commandes de diagnostic en méthode. Le…">
 <link rel="icon" href="../../assets/favicon.svg?v=a9d512430b" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css?v=c3cac4e348">
-<script src="../../assets/site.js?v=ac4fc7dac5" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Observabilité réseau", "description": "Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Durée : 4 h · Objectif : mesurer la santé réseau, tracer une requête de bout en…", "url": "https://slimaineb.github.io/personnal-training/ckne/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ckne/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Kubernetes Networking : préparation CKNE", "url": "https://slimaineb.github.io/personnal-training/ckne/"}}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=433ad34b6e">
+<script src="../../assets/site.js?v=59928ef7e4" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Module 5 : Observabilité réseau", "description": "Module 5 : Observabilité réseau (Kubernetes Networking : préparation CKNE) : Le cinquième module transforme les commandes de diagnostic en méthode. Le…", "url": "https://slimaineb.github.io/personnal-training/ckne/modules/module-05.html", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Ingénierie en pratique", "url": "https://slimaineb.github.io/personnal-training/", "logo": "https://slimaineb.github.io/personnal-training/assets/favicon.svg"}, "mainEntityOfPage": "https://slimaineb.github.io/personnal-training/ckne/modules/module-05.html", "isPartOf": {"@type": "Course", "name": "Kubernetes Networking : préparation CKNE", "url": "https://slimaineb.github.io/personnal-training/ckne/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://slimaineb.github.io/personnal-training/"}, {"@type": "ListItem", "position": 2, "name": "Kubernetes Networking : préparation CKNE", "item": "https://slimaineb.github.io/personnal-training/ckne/"}, {"@type": "ListItem", "position": 3, "name": "Module 5 : Observabilité réseau", "item": "https://slimaineb.github.io/personnal-training/ckne/modules/module-05.html"}]}</script>
 </head>
-<body id="top" class="multi">
+<body id="top" class="multi" data-depth="maitriser">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
   <a class="topbar-brand" href="../../index.html">Kubernetes Networking &amp; CKNE <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../../index.html">Tous les cours</a>
-    <a class="btn" href="../condense.html">Version condensée</a>
-    <a class="btn" href="../cours-complet.html">Version complète</a>
-    
+    <a class="btn" href="../essentiel.html">Essentiel</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="../../concepts.html">Concepts</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire du cours" aria-hidden="true">
   <div class="drawer-head">
     <strong>Sommaire du cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
@@ -45,151 +46,213 @@
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos : mode d&#x27;emploi</a>
 <ul class="toc-sub">
-<li><a href="avant-propos.html#ce-que-dit-le-blueprint-officiel">Ce que dit le blueprint officiel</a></li>
-<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
-<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#avant-propos--en-bref">En bref</a></li>
+<li><a href="avant-propos.html#avant-propos--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 : Cœur réseau, CNI et IPAM</a>
 <ul class="toc-sub">
-<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
-<li><a href="module-01.html#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
-<li><a href="module-01.html#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
-<li><a href="module-01.html#13-la-specification-cni">1.3 La spécification CNI</a></li>
-<li><a href="module-01.html#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
-<li><a href="module-01.html#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
-<li><a href="module-01.html#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
-<li><a href="module-01.html#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
-<li><a href="module-01.html#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 : Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
-<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+<li><a href="module-01.html#module-01--1-le-problème">1. Le problème</a></li>
+<li><a href="module-01.html#module-01--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-01.html#module-01--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-01.html#module-01--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-01.html#module-01--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-01.html#module-01--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-02.html">Module 2 : Service Networking, DNS et Gateway API</a>
 <ul class="toc-sub">
-<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
-<li><a href="module-02.html#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
-<li><a href="module-02.html#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
-<li><a href="module-02.html#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
-<li><a href="module-02.html#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
-<li><a href="module-02.html#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
-<li><a href="module-02.html#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 : Publier une application, DNS et Gateway API</a></li>
-<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+<li><a href="module-02.html#module-02--1-le-problème">1. Le problème</a></li>
+<li><a href="module-02.html#module-02--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-02.html#module-02--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-02.html#module-02--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-02.html#module-02--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-02.html#module-02--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 : Gestion avancée du trafic</a>
 <ul class="toc-sub">
-<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
-<li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
-<li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
-<li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
-<li><a href="module-03.html#34-multi-cluster-decouverte-et-equilibrage">3.4 Multi-cluster : découverte et équilibrage</a></li>
-<li><a href="module-03.html#35-tp-3-egress-controle-bgp-et-multi-cluster">3.5 TP 3 : Egress contrôlé, BGP et multi-cluster</a></li>
-<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+<li><a href="module-03.html#module-03--1-le-problème">1. Le problème</a></li>
+<li><a href="module-03.html#module-03--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-03.html#module-03--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-03.html#module-03--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-03.html#module-03--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-03.html#module-03--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="module-04.html">Module 4 : Sécurité réseau et politiques</a>
 <ul class="toc-sub">
-<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
-<li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
-<li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
-<li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
-<li><a href="module-04.html#44-tls-pour-gateway-api">4.4 TLS pour Gateway API</a></li>
-<li><a href="module-04.html#45-identite-des-charges-spiffespire-et-mtls">4.5 Identité des charges : SPIFFE/SPIRE et mTLS</a></li>
-<li><a href="module-04.html#46-authentification-et-autorisation-au-niveau-pod">4.6 Authentification et autorisation au niveau Pod</a></li>
-<li><a href="module-04.html#47-tp-4-zero-confiance-tls-et-identite-de-charge">4.7 TP 4 : Zéro confiance, TLS et identité de charge</a></li>
-<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+<li><a href="module-04.html#module-04--1-le-problème">1. Le problème</a></li>
+<li><a href="module-04.html#module-04--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="module-04.html#module-04--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="module-04.html#module-04--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="module-04.html#module-04--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="module-04.html#module-04--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 5 : Observabilité réseau</a>
 <ul class="toc-sub">
-<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
-<li><a href="#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
-<li><a href="#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
-<li><a href="#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
-<li><a href="#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
-<li><a href="#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 : Incidents réseau et postmortem</a></li>
-<li><a href="#57-quiz">5.7 Quiz</a></li>
+<li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 <li><a href="examen.html">Examen final : Simulation CKNE</a>
 <ul class="toc-sub">
-<li><a href="examen.html#partie-1-questions-courtes-30-points-3-points-chacune">Partie 1 : Questions courtes (30 points, 3 points chacune)</a></li>
-<li><a href="examen.html#partie-2-exercices-pratiques-40-points">Partie 2 : Exercices pratiques (40 points)</a></li>
-<li><a href="examen.html#partie-3-cas-dincident-30-points-15-points-chacun">Partie 3 : Cas d&#x27;incident (30 points, 15 points chacun)</a></li>
+<li><a href="examen.html#examen--en-bref">En bref</a></li>
+<li><a href="examen.html#examen--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A : Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#annexe-a--en-bref">En bref</a></li>
+<li><a href="annexe-a.html#annexe-a--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B : Checklists et modèles YAML</a>
 <ul class="toc-sub">
-<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
-<li><a href="annexe-b.html#b2-checklist-de-diagnostic-reseau">B.2 Checklist de diagnostic réseau</a></li>
-<li><a href="annexe-b.html#b3-modele-service-deployment-et-networkpolicy">B.3 Modèle : Service, Deployment et NetworkPolicy</a></li>
-<li><a href="annexe-b.html#b4-modele-gateway-api-avec-tls-et-redirection">B.4 Modèle : Gateway API avec TLS et redirection</a></li>
-<li><a href="annexe-b.html#b5-modele-pod-multi-interface">B.5 Modèle : Pod multi-interface</a></li>
-<li><a href="annexe-b.html#b6-modele-egress-gateway-cilium">B.6 Modèle : Egress gateway Cilium</a></li>
-<li><a href="annexe-b.html#b7-modele-promql-dalerte">B.7 Modèle : PromQL d&#x27;alerte</a></li>
+<li><a href="annexe-b.html#annexe-b--en-bref">En bref</a></li>
+<li><a href="annexe-b.html#annexe-b--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C : Bibliographie et sources primaires</a>
 <ul class="toc-sub">
-<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
-<li><a href="annexe-c.html#kubernetes-reseau">Kubernetes réseau</a></li>
-<li><a href="annexe-c.html#cni-et-projets">CNI et projets</a></li>
-<li><a href="annexe-c.html#gateway-api-et-exposition">Gateway API et exposition</a></li>
-<li><a href="annexe-c.html#multi-cluster">Multi-cluster</a></li>
-<li><a href="annexe-c.html#securite-et-identite">Sécurité et identité</a></li>
-<li><a href="annexe-c.html#observabilite">Observabilité</a></li>
-<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+<li><a href="annexe-c.html#annexe-c--en-bref">En bref</a></li>
+<li><a href="annexe-c.html#annexe-c--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D : Aide-mémoire des commandes</a>
 <ul class="toc-sub">
-<li><a href="annexe-d.html#contexte-et-inspection">Contexte et inspection</a></li>
-<li><a href="annexe-d.html#namespace-reseau-et-nud">Namespace réseau et nœud</a></li>
-<li><a href="annexe-d.html#cni-ipam-et-bgp">CNI, IPAM et BGP</a></li>
-<li><a href="annexe-d.html#services-dns-et-regles">Services, DNS et règles</a></li>
-<li><a href="annexe-d.html#multus">Multus</a></li>
-<li><a href="annexe-d.html#gateway-api-et-tls">Gateway API et TLS</a></li>
-<li><a href="annexe-d.html#politiques">Politiques</a></li>
-<li><a href="annexe-d.html#capture-et-reseau">Capture et réseau</a></li>
-<li><a href="annexe-d.html#observabilite">Observabilité</a></li>
-<li><a href="annexe-d.html#promql-a-adapter">PromQL à adapter</a></li>
-<li><a href="annexe-d.html#securite-et-contexte-dexamen">Sécurité et contexte d&#x27;examen</a></li>
+<li><a href="annexe-d.html#annexe-d--en-bref">En bref</a></li>
+<li><a href="annexe-d.html#annexe-d--parcours-du-chapitre">Parcours du chapitre</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E : Corrigés des TP et de l&#x27;examen blanc</a>
 <ul class="toc-sub">
-<li><a href="annexe-e.html#e1-corrige-du-tp-1-rayons-x-dun-pod-cni-multus-et-capture">E.1 Corrigé du TP 1 : Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
-<li><a href="annexe-e.html#e2-corrige-du-tp-2-publier-une-application-dns-et-gateway-api">E.2 Corrigé du TP 2 : Publier une application, DNS et Gateway API</a></li>
-<li><a href="annexe-e.html#e3-corrige-du-tp-3-egress-bgp-et-multi-cluster">E.3 Corrigé du TP 3 : Egress, BGP et multi-cluster</a></li>
-<li><a href="annexe-e.html#e4-corrige-du-tp-4-zero-confiance-tls-et-identite">E.4 Corrigé du TP 4 : Zéro confiance, TLS et identité</a></li>
-<li><a href="annexe-e.html#e5-corrige-du-tp-5-incidents-et-postmortem">E.5 Corrigé du TP 5 : Incidents et postmortem</a></li>
-<li><a href="annexe-e.html#e6-corrige-de-lexamen-blanc">E.6 Corrigé de l&#x27;examen blanc</a></li>
+<li><a href="annexe-e.html#annexe-e--en-bref">En bref</a></li>
+<li><a href="annexe-e.html#annexe-e--parcours-du-chapitre">Parcours du chapitre</a></li>
+</ul>
+</li>
+<li><a href="parcours-revision.html">Parcours de révision : ckne</a>
+<ul class="toc-sub">
+<li><a href="parcours-revision.html#parcours-revision--1-le-problème">1. Le problème</a></li>
+<li><a href="parcours-revision.html#parcours-revision--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="parcours-revision.html#parcours-revision--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="parcours-revision.html#parcours-revision--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="parcours-revision.html#parcours-revision--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="parcours-revision.html#parcours-revision--6-la-vérification">6. La vérification</a></li>
 </ul>
 </li>
 </ol></div>
 </aside>
 <div class="page">
   <main class="content chapter-page">
-<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Observabilité réseau</span></p>
-<h1 id="module-5-observabilite-reseau">Module 5 : Observabilité réseau</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
-<li><a href="#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
-<li><a href="#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
-<li><a href="#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
-<li><a href="#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
-<li><a href="#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
-<li><a href="#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 : Incidents réseau et postmortem</a></li>
-<li><a href="#57-quiz">5.7 Quiz</a></li></ul></details>
-<p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : mesurer la santé réseau, tracer une requête de bout en bout, exploiter les logs et l'audit, et mener un diagnostic structuré.
+    <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 : Observabilité réseau</span></p>
+    <h1>Module 5 : Observabilité réseau</h1>
+    <div class="level-bar no-print"><div class="niveau-switch no-print" role="group" aria-label="Niveau de lecture"><span class="niveau-switch-label">Profondeur :</span><button type="button" data-level="comprendre">Comprendre</button><button type="button" data-level="maitriser" class="active" aria-pressed="true">Maîtriser</button><button type="button" data-level="approfondir">Approfondir</button></div></div>
+    <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#module-05--1-le-problème">1. Le problème</a></li>
+<li><a href="#module-05--2-lintuition">2. L&#x27;intuition</a></li>
+<li><a href="#module-05--3-la-construction-mentale">3. La construction mentale</a></li>
+<li><a href="#module-05--4-le-mécanisme-réel">4. Le mécanisme réel</a></li>
+<li><a href="#module-05--5-lapplication">5. L&#x27;application</a></li>
+<li><a href="#module-05--6-la-vérification">6. La vérification</a></li></ul></details>
+    <section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--1-le-problème">1. Le problème</h2>
+<p>Le cinquième module transforme les commandes de diagnostic en méthode. Le réseau est transversal : la même panne peut apparaître comme une latence applicative, un <code>502</code> du proxy, un timeout TCP ou une erreur DNS. Observer consiste à choisir le bon signal, au bon endroit, avec les mêmes étiquettes et la même horloge.</p>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--2-lintuition">2. L'intuition</h2>
+<blockquote class="retenir">
+<p><strong>À retenir</strong> : Métriques, traces et logs ont chacun un angle mort : corrélez-les par labels et par horodatage avec NTP. Lisez les compteurs avec <code>rate()</code>, les jauges directement et les histogrammes en quantiles ; une moyenne cache les queues. Maîtrisez la cardinalité et l'échantillonnage : les traces en erreur valent plus que le volume. Les flow logs montrent les verdicts, l'audit montre les intentions et les modifications, l'application montre l'impact. Enfin, un diagnostic est une méthode : symptôme, hypothèse, preuve la moins coûteuse, une modification à la fois, puis postmortem et test de non-régression.</p>
+</blockquote>
+</section><section class="lecon-section niveau-comprendre" data-niveau="comprendre"><h2 id="module-05--3-la-construction-mentale">3. La construction mentale</h2>
+<figure class="illus"><img src="../assets/parcours/05-observabilite.svg" alt="Carte du chapitre : Module 5 : Observabilité réseau" loading="lazy"><figcaption>Carte du chapitre : Module 5 : Observabilité réseau</figcaption></figure>
+<p><strong>Chemin de construction</strong> — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.</p>
+<ul>
+<li><strong>Trois signaux, trois angles morts</strong></li>
+<li><strong>Prometheus et PromQL pour le réseau</strong></li>
+<li><strong>Tracing de bout en bout</strong></li>
+<li><strong>Logs, flow logs et audit</strong></li>
+<li><strong>Méthode d'incident et postmortem</strong></li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--4-le-mécanisme-réel">4. Le mécanisme réel</h2>
+<aside class="concept-inline" id="module-05--concept-ebpf">
+<div class="concept-head"><span class="concept-kicker">Concept partagé</span> <strong>eBPF : programmes du noyau</strong></div>
+<div class="concept-level" data-niveau="comprendre"><div class="concept-level-label">Comprendre</div><figure class="illus"><img src="../assets/concepts/ebpf.svg" alt="Schéma du concept : eBPF : programmes du noyau" loading="lazy"><figcaption>Schéma du concept : eBPF : programmes du noyau</figcaption></figure>
+<p><strong>eBPF</strong> (<em>extended Berkeley Packet Filter</em>) permet d'exécuter de petits programmes vérifiés dans le noyau, déclenchés par des événements (appels système, paquets, traces, timers). On observe ou on filtre sans charger un module noyau complet, donc sans redémarrer l'hôte.</p>
+<p>Le programme est vérifié avant chargement : le vérificateur impose des bornes, interdit les accès mémoire arbitraires et limite les boucles. Le programme communique avec l'espace utilisateur par des <strong>maps</strong>.</p></div>
+<div class="concept-level" data-niveau="maitriser"><div class="concept-level-label">Maîtriser</div><ul>
+<li>Types de programmes : <code>kprobe</code>/<code>kretprobe</code>, <code>tracepoint</code>, <code>fentry</code>/<code>fexit</code>, XDP, TC, cgroup, socket filters.</li>
+<li>Maps : hash, array, ringbuf, perf buffer ; choisir selon le débit et la consommation.</li>
+<li>Outils : <code>bpftool</code>, <code>bpftrace</code>, BCC, libbpf, CO-RE (<code>vmlinux.h</code>, BTF) pour la portabilité entre noyaux.</li>
+<li>Coût : compiler et vérifier, taille des maps, fréquence des événements, risque de perte ; toujours tester en charge.</li>
+<li>Sécurité : un programme eBPF peut être une surface d'attaque ; restreindre le chargement, signer ou auditer, limiter les privilèges.</li>
+</ul></div>
+<details class="concept-approfondir niveau-detail" data-niveau="approfondir"><summary>Approfondir ce concept</summary><p>Le vérificateur et la JIT influencent les performances et les fonctionnalités disponibles ; BTF et CO-RE simplifient la portabilité mais ne remplacent pas les tests sur les noyaux cibles. XDP s'exécute très tôt dans la réception, avant la pile réseau ; TC s'insère plus haut ; kprobes dépendent des symboles et peuvent casser après mise à jour. Les maps partagées et les ring buffers doivent être dimensionnés et surveillés (pertes, pression). En production, séparez l'observation du chemin critique, échantillonnez, agréguez dans le noyau et prévoyez un plan de désactivation.</p></details>
+</aside>
+<h3 id="module-05--trois-signaux-trois-angles-morts">Trois signaux, trois angles morts</h3>
+<p>Les <strong>métriques</strong> sont des séries temporelles étiquetées ; elles répondent à « est-ce que ça va, à quelle vitesse, depuis quand ? ». Les <strong>traces</strong> suivent une requête de bout en bout ; elles répondent à « par où passe-t-elle et où attend-elle ? ». Les <strong>logs</strong> racontent un événement horodaté ; ils répondent à « que s'est-il passé exactement ? ». L'analogie du tableau de bord, du journal de bord et de l'itinéraire GPS résume la complémentarité.</p>
+<p>Chaque signal a son angle mort. Une métrique agrégée ne dit pas quelle requête a échoué ni quel saut a pris du temps ; une moyenne stable peut cacher 1 % de requêtes à plusieurs secondes. Une trace n'existe que si chaque saut est instrumenté et propage le contexte : un DNS ou un pare-feu n'émet pas de span, et l'échantillonnage peut ne garder que les requêtes rapides. Un log est local à un composant : un refus de politique peut n'apparaître que dans le log du CNI alors que le client ne voit qu'un timeout. La méthode consiste donc à partir du symptôme utilisateur, formuler une hypothèse de couche, puis demander au signal le moins coûteux la preuve qui confirme ou réfute l'hypothèse.</p>
+<p>Les priorités de mesure sont concrètes. Pour la <strong>santé</strong>, surveillez la disponibilité des composants CNI, CoreDNS, kube-proxy et Gateway, leurs redémarrages et leurs erreurs. Pour le <strong>trafic</strong>, regardez requêtes par seconde, octets, paquets, connexions établies, taux d'erreur et latence p50, p95 et p99. Pour la <strong>saturation</strong>, surveillez CPU et mémoire des composants réseau, conntrack, files d'attente, drops, épuisement IPAM, maps eBPF et limites de débit. Pour le <strong>DNS</strong>, suivez les requêtes, les <code>NXDOMAIN</code>, les <code>SERVFAIL</code>, la latence et les cache hits. Pour la <strong>fiabilité</strong>, regardez retransmissions TCP, resets, timeouts et paquets perdus. Enfin, pour la <strong>configuration</strong>, comptez les Endpoints prêts, les Services sans endpoints, les politiques en échec et les certificats proches de l'expiration.</p>
+<p>Attention à la <strong>cardinalité</strong>, le nombre de combinaisons uniques d'étiquettes. Une étiquette <code>pod</code>, <code>service</code>, <code>node</code> ou <code>zone</code> est utile ; ajouter <code>client_ip</code> ou <code>request_id</code> peut créer des millions de séries et faire exploser le stockage Prometheus. Une étiquette <code>pod</code> devient de plus en plus bruitée après les redéploiements, alors qu'une étiquette <code>service</code> ou <code>app</code> reste stable. Préférez agréger par Service pour les tableaux de bord et garder le détail par Pod pour l'investigation, avec une rétention plus courte.</p>
+<h3 id="module-05--prometheus-et-promql-pour-le-réseau">Prometheus et PromQL pour le réseau</h3>
+<p>Avant d'écrire une requête, vérifiez le type de métrique. Un <strong>compteur</strong> ne fait que croître : lisez-le avec <code>rate()</code> ou <code>increase()</code>. Une <strong>jauge</strong> monte et descend : lisez-la directement, ou utilisez <code>delta()</code> pour sa variation. Un <strong>histogramme</strong> expose des buckets et se lit avec <code>histogram_quantile()</code>. Appliquer <code>rate()</code> à une jauge donne des résultats absurdes. Une fenêtre <code>rate()</code> doit contenir au moins deux échantillons et rester cohérente avec l'intervalle de scrape ; un <code>rate()</code> trop court après un scrape manqué produit des trous ou des pics.</p>
+<p>Prenons quelques requêtes et ce qu'elles révèlent. <code>rate(container_network_receive_bytes_total{namespace="app"}[5m])</code> agrégé par Pod donne les débits ; précisez <code>interface="eth0"</code> pour le trafic applicatif. <code>rate(container_network_receive_packets_dropped_total[5m])</code> doit être corrélé avec la congestion, la MTU, les retransmissions TCP et les politiques. Pour CoreDNS, un <code>coredns_dns_responses_total{rcode!="NOERROR"}</code> qui monte est un signal ; <code>NXDOMAIN</code> peut être normal avec les suffixes de recherche, mais <code>SERVFAIL</code> et les timeouts ne le sont pas. Un <code>histogram_quantile(0.99, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket[5m])))</code> donne la queue de latence, à condition que les buckets couvrent la plage observée.</p>
+<p>Les signaux de saturation sont souvent les plus prédictifs. La jauge <code>node_nf_conntrack_entries</code> comparée à <code>node_nf_conntrack_entries_limit</code> dépasse 0,8 puis 0,9 avant que les insertions n'échouent. Les redémarrages de CoreDNS ou d'un agent CNI expliquent souvent des trous de métriques : cherchez la cause, OOM ou CrashLoop, plutôt que de lisser le signal. Un EndpointSlice sans adresse prête ou un IPAM épuisé annonce une panne avant le premier <code>ContainerCreating</code>. Les certificats expirant sous quatorze jours et les Services sans endpoint prêt sont des alertes simples et utiles.</p>
+<p>Pour chaque Service critique, appliquez les <strong>golden signals</strong> : latence client en p50, p95 et p99, trafic et sa répartition entre backends, erreurs <code>5xx</code>, timeouts, resets, refus DNS, et saturation CPU, mémoire, connexions, files ou GPU. Ajoutez un <strong>SLI</strong> (indicateur mesuré) et un <strong>SLO</strong> (objectif sur une fenêtre), par exemple « 99 % des requêtes HTTP réussissent en moins de 500 ms sur 28 jours ». Un SLO sans fenêtre ni définition du succès est inexploitable ; le budget d'erreur restant aide à prioriser.</p>
+<h3 id="module-05--tracing-de-bout-en-bout">Tracing de bout en bout</h3>
+<p>Une <strong>trace</strong> est un arbre de <strong>spans</strong> partageant un <code>trace_id</code>. Chaque span porte une durée, un parent, un nom d'opération et des attributs : méthode, route, code, pair, Pod, nœud. On lit un arbre en comparant les durées et les heures de début, pas seulement la durée totale. Si le span racine du client dure 2 secondes, celui du Gateway 1,9 seconde et celui du backend 200 millisecondes, le temps est passé dans la file du Gateway, une résolution DNS, une connexion TCP/TLS ou le réseau. Si le span Gateway commence 1,7 seconde après la racine, le trou est entre le client et le Gateway. Si le backend dure 1,8 seconde, le temps est applicatif ou dans un appel aval non instrumenté.</p>
+<p><strong>OpenTelemetry</strong> fournit les API, SDK et le collecteur pour corréler métriques, logs et traces. La <strong>propagation de contexte</strong> transmet l'en-tête W3C <code>traceparent</code>, complété éventuellement par <code>tracestate</code>, de saut en saut. Un proxy qui supprime cet en-tête casse l'arbre : le composant aval démarre une nouvelle trace. L'en-tête a la forme <code>00-&lt;trace-id 32 hex&gt;-&lt;parent-span-id 16 hex&gt;-01</code>. Les horloges doivent être synchronisées par NTP, sinon les sons apparaissent en avance ou en retard et les durées relatives deviennent fausses.</p>
+<p>L'<strong>échantillonnage</strong> est un compromis de coût. L'échantillonnage par tête décide au départ, selon un pourcentage, et ne peut pas rattraper une erreur survenue plus tard ; il est simple mais manque souvent les incidents rares. L'échantillonnage par queue bufferise les spans d'une trace dans le collecteur et décide lorsque la trace est complète : il peut conserver toutes les traces en erreur ou lentes et échantillonner le reste. Il coûte de la mémoire et du délai. Pour le diagnostic réseau, la queue est souvent préférable, car les incidents sont rares et les traces intéressantes sont justement lentes ou en erreur.</p>
+<p>Un span en erreur doit porter le code et la raison, par exemple <code>http.status_code</code> ou <code>grpc.status_code</code>, sans exposer de secrets ni de données personnelles. Les attributs utiles sont le namespace, le Pod, le nœud, le service, le pair, l'IP, le port et la taille des messages. Un span manquant laisse un trou que l'on comble avec les métriques du proxy, les logs d'accès et, en dernier recours, une capture ciblée.</p>
+<h3 id="module-05--logs-flow-logs-et-audit">Logs, flow logs et audit</h3>
+<p>Chaque source de log répond à une famille de symptômes. Les logs applicatifs confirment l'impact et l'heure, mais ne voient pas le réseau avant l'application. Les logs du proxy montrent accès L7, backends, temps de réponse et retries. Ceux du CNI révèlent politiques, drops, erreurs BGP ou IPAM. CoreDNS journalise requêtes et erreurs d'amont ; kubelet et containerd racontent les échecs de sandbox. Le noyau expose OOM, drops et saturation de conntrack.</p>
+<p>Le réflexe est de choisir la source selon le symptôme. Un <code>502</code> oriente vers le proxy et le backend ; un timeout sans réponse vers le CNI, la politique, conntrack et une capture ; un échec de résolution vers CoreDNS et <code>/etc/resolv.conf</code> ; un Pod qui ne démarre pas vers kubelet, containerd et les événements ; une modification suspecte vers l'audit. N'activez les logs détaillés de politique que le temps du diagnostic, filtrés par namespace ou par Pod : le volume peut être énorme et les journaux peuvent exposer des noms internes.</p>
+<p>Les <strong>flow logs</strong> comblent le trou entre le paquet et l'application. Cilium Hubble expose source, destination, verdict et politique ; Calico propose des logs de politique et, selon l'édition, des flow logs. Dans une sortie Hubble, lisez d'abord le verdict : <code>FORWARDED</code>, <code>DROPPED</code> ou <code>AUDIT</code>. Un <code>DROPPED</code> avec une politique nommée est un refus explicite ; sans politique, il peut venir d'une route, de la MTU, de conntrack ou d'un chargement en cours. Le mode <code>AUDIT</code> teste une politique sans bloquer le trafic. Filtrez par namespace, Pod, protocole ou fenêtre, et rappelez-vous que le retour d'une connexion autorisée apparaît séparément.</p>
+<p>L'<strong>audit Kubernetes</strong> enregistre les requêtes à l'apiserver avec l'utilisateur, le verbe, la ressource et le statut. Il est indispensable pour savoir qui a modifié un Service, une NetworkPolicy, un Gateway, un Secret TLS ou une annotation Multus. Ses niveaux vont de <code>Metadata</code>, qui garde qui, quand, quoi, sans le corps, à <code>Request</code> puis <code>RequestResponse</code>, qui ajoutent la requête et la réponse. En production, montez le niveau pour les ressources réseau critiques et restez à <code>Metadata</code> ailleurs, pour limiter le coût et ne pas exposer de Secrets. L'audit ne voit pas le trafic Pod-à-Pod : il explique une intention ou une modification, pas un paquet perdu.</p>
+<p>Enfin, définissez ce qui est conservé, combien de temps et à quel coût ; masquez secrets et données personnelles et indexez par labels utiles.</p>
+<h3 id="module-05--méthode-dincident-et-postmortem">Méthode d'incident et postmortem</h3>
+<p>Un incident réseau se traite avec six questions. <strong>Quoi</strong> : quel symptôme exact, depuis quand, pour qui ? <strong>Où</strong> : quel saut du chemin, DNS, Service, Gateway, politique, CNI, nœud ou application ? <strong>Quand</strong> : corréler avec un déploiement, un changement de politique, un certificat ou une charge. <strong>Quelle ampleur</strong> : un Pod, un nœud, un namespace, un cluster, tous les clusters ? <strong>Quelle couche</strong> : L3/L4, DNS, TLS, identité ou L7 ? <strong>Quelle preuve</strong> : métrique, trace, log, capture ou compteur ?</p>
+<p>Prenons un exemple concret. Des utilisateurs reçoivent des <code>503</code> depuis 10 h 05, juste après un déploiement de <code>web</code>. Les métriques montrent zéro endpoint prêt pour le Service ; les EndpointSlices sont vides ou <code>ready: false</code> ; le Gateway journalise « no healthy upstream ». Les Pods <code>web</code> sont <code>Running</code>, mais leur readiness probe échoue, ou le selector du Service ne correspond plus aux nouveaux labels. Le <code>503</code> vient du Gateway sans backend sain, pas du DNS ni de la politique. Une trace aurait montré un span Gateway en erreur sans span backend ; une capture n'aurait rien apporté. Si le déploiement avait changé le port du conteneur, les endpoints auraient été présents mais le <code>targetPort</code> aurait été faux, et il aurait fallu tester directement le Pod.</p>
+<p>L'arbre de décision simplifié suit la chaîne de résolution. Le nom DNS se résout-il ? Sinon, regardez <code>resolv.conf</code>, CoreDNS, le Service <code>kube-dns</code>, la politique 53 et l'amont. S'il se résout, l'IP du Pod répond-elle ? Sinon, regardez CNI, route, politique, MTU, nœud et charge. Si oui, le Service répond-il ? Sinon, regardez EndpointSlice, port, kube-proxy ou eBPF et politique. S'il répond, le FQDN du Service répond-il ? Sinon, regardez DNS, endpoints et cache. Si oui, montez au L7 : statut du Gateway et de la route, certificat, backend, timeouts. Chaque branche doit être prouvée par une commande ou une métrique, et le test doit partir d'un Pod représentatif, pas du poste de travail.</p>
+<p>Pendant l'incident, stabilisez d'abord si nécessaire, puis comprenez ; conservez les preuves avant de modifier. Ne changez qu'une chose à la fois, vérifiez immédiatement et gardez un retour arrière possible. Notez la chronologie et communiquez. Après l'incident, rédigez un <strong>postmortem</strong> sans blâme : impact, chronologie, cause racine, facteurs contributifs, ce qui a bien fonctionné, actions correctives avec responsables et échéances. Ajoutez un test de non-régression (politique, alerte, test synthétique) car un incident réseau qui se répète révèle souvent un contrôle manquant.</p>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--5-lapplication">5. L'application</h2>
+<p><strong>Objectifs du chapitre</strong></p>
+<ul>
+<li>diagnostiquer avec métriques, traces et logs, puis documenter.</li>
+</ul>
+<p><strong>Mise en pratique guidée</strong></p>
+<ul>
+<li><strong>5.6 TP 5 : Incidents réseau et postmortem</strong> — diagnostiquer avec métriques, traces et logs, puis documenter.</li>
+<li>Étapes : Partie A : Observer · Partie B : Trois pannes · Partie C : Postmortem et alerte · Critères de réussite</li>
+</ul>
+</section><section class="lecon-section niveau-maitriser" data-niveau="maitriser"><h2 id="module-05--6-la-vérification">6. La vérification</h2>
+<ol>
+<li>Pourquoi une moyenne de latence est-elle insuffisante pour un Service réseau ? Quelles métriques préférez-vous ?</li>
+<li>Que signifie un taux élevé de <code>NXDOMAIN</code> vs <code>SERVFAIL</code> dans CoreDNS ?</li>
+<li>Un span client dure 2 s, le span serveur 200 ms, aucun span intermédiaire. Que suspectez-vous et comment confirmer ?</li>
+<li>Pourquoi l'audit Kubernetes ne suffit-il pas à observer le trafic des Pods ?</li>
+<li>Quelles métriques et commandes utilisez-vous pour détecter la saturation du suivi de connexions ?</li>
+<li>Qu'est-ce qu'un échantillonnage de traces par queue et quel avantage apporte-t-il ?</li>
+<li>Citez trois actions de prévention après un incident réseau.</li>
+</ol>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Une moyenne masque les queues et les minorités lentes ; utilisez p50/p95/p99, la distribution (histogramme), le taux d'erreur et la saturation, corrélés par Service/Pod/zone.</li>
+<li><code>NXDOMAIN</code> = nom inexistant (peut être normal avec les search paths ou une faute de nom), <code>SERVFAIL</code>/timeouts = échec de résolution (CoreDNS, upstream, politique, surcharge), à investiguer.</li>
+<li>Le temps est passé entre le client et le serveur ou dans un intermédiaire non instrumenté (proxy, DNS, LB, réseau, file). Confirmez avec des métriques proxy/LB, des captures réseau et le tracing du saut manquant.</li>
+<li>L'audit enregistre les appels à l'apiserver (création/modification d'objets), pas les paquets entre Pods ; il faut les flow logs, métriques, traces et logs d'accès.</li>
+<li><code>node_nf_conntrack_entries</code>/<code>limit</code>, <code>conntrack -S</code> (insert_failed, drop), <code>dmesg</code> (table full), <code>sysctl net.netfilter.nf_conntrack_max</code>, et les métriques de drops/erreurs.</li>
+<li>L'échantillonnage décide de conserver ou non une trace après l'avoir vue en entier (par exemple dans le collecteur), ce qui permet de garder toutes les traces lentes ou en erreur tout en échantillonnant les traces normales.</li>
+<li>Par exemple : alerte/test synthétique sur le Service, revue de changement des politiques/certificats, documentation et runbook, formation, postmortem sans blâme, contrôle automatisé (CI) des manifestes réseau.</li>
+</ol>
+</details></section><details class="niveau-detail" data-niveau="approfondir"><summary>Approfondir : le mécanisme complet, les TP et les mesures</summary><p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : mesurer la santé réseau, tracer une requête de bout en bout, exploiter les logs et l'audit, et mener un diagnostic structuré.
 <strong>Prérequis</strong> : modules 1 à 4, Prometheus/PromQL de base, notions de tracing distribué.</p>
-<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="module-05--detail--50-comprendre-les-concepts">5.0 Comprendre les concepts</h3>
 <blockquote>
 <p><strong>Prérequis et vocabulaire</strong></p>
 <p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 à 4, Prometheus/PromQL de base (instantané, plage, labels, agrégation), notions de logs structurés et de tracing distribué (trace, span, contexte).</p>
-<div class="table-wrap"><table>
+<table>
 <thead>
 <tr>
 <th>Terme</th>
@@ -264,15 +327,15 @@
 <td>Sans test de non-régression, la même panne revient</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p><strong>Analogie de départ</strong> : les métriques sont le tableau de bord (vitesse, carburant, voyants), les logs sont le journal de bord horodaté, les traces sont l'itinéraire GPS d'une requête. Une trace sans métrique ne dit pas combien d'usagers sont touchés ; une métrique sans log ni trace dit qu'il y a un problème sans dire lequel.</p>
 <p><strong>Méthode</strong> : partir du symptôme utilisateur, formuler une hypothèse de couche, choisir le signal le moins coûteux qui la confirme ou la réfute, puis corréler par labels et horodatage (NTP). En cas de doute, une capture ciblée est la preuve ultime, mais elle ne remplace pas les compteurs du datapath.</p>
 </blockquote>
 <p>L'observabilité réseau repose sur trois signaux complémentaires : les <strong>métriques</strong> (compteurs, débits, latences, erreurs), les <strong>logs</strong> (événements, décisions, refus) et les <strong>traces</strong> (chemin d'une requête à travers les composants). Une métrique répond à « combien et à quelle vitesse ? », une trace à « par où est passée cette requête et où a-t-elle attendu ? », un log à « que s'est-il passé à cet instant ? ». Aucun des trois ne suffit seul : un taux d'erreur élevé sans trace donne le symptôme, une trace sans métrique ne dit pas l'ampleur.</p>
 <p>Dans Kubernetes, il faut instrumenter des couches différentes : nœuds et CNI, Services et EndpointSlices, CoreDNS, kube-proxy/eBPF, Gateway, applications. Les conventions <strong>OpenTelemetry</strong> (métriques, logs, traces, contexte de propagation) permettent de corréler les signaux, mais le coût et la <strong>cardinalité</strong> explosent vite : une étiquette <code>pod</code> ou <code>user_id</code> multipliée par des chemins et des codes peut créer des millions de séries. Il faut choisir les dimensions utiles, agréger au bon endroit et échantillonner les traces sans perdre les erreurs.</p>
 <p>Le diagnostic doit être une <strong>méthode</strong>, pas une collection de commandes : partir du symptôme, délimiter le périmètre (un Pod, un nœud, un Service, un namespace), vérifier le DNS, les EndpointSlices, les politiques, le datapath, les routes et le MTU, puis corréler avec les changements récents. Les tableaux de bord doivent guider cette enquête (golden signals, saturation, erreurs par Service) plutôt qu'afficher des dizaines de graphes sans hiérarchie. Le module entraîne à formuler une hypothèse, choisir la preuve suivante et conclure sans confondre corrélation et cause.</p>
-<h2 id="51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</h2>
-<div class="table-wrap"><table>
+<h3 id="module-05--detail--51-les-trois-signaux-appliqués-au-réseau">5.1 Les trois signaux, appliqués au réseau</h3>
+<table>
 <thead>
 <tr>
 <th>Signal</th>
@@ -297,10 +360,10 @@
 <td>logs conteneurs, logs CNI/CoreDNS/kube-proxy, journaux d'accès L7, Flow Logs (Cilium Hubble, Calico), audit Kubernetes</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le réseau est <strong>transversal</strong> : la même panne peut apparaître comme une latence applicative, un 502 du proxy, une erreur DNS ou un timeout TCP. Corréler les signaux avec les <strong>mêmes étiquettes</strong> (namespace, pod, service, node, zone) est la clé.</p>
 <p>Chaque signal a un angle mort qu'il faut connaître avant d'interpréter. Les métriques sont agrégées et peu coûteuses, mais elles ne disent pas quelle requête a échoué ni quel saut a pris du temps : un compteur de drops élevé ne prouve pas que le flux utilisateur est touché, et une latence moyenne stable peut cacher 1 % de requêtes à 30 secondes. Les traces montrent le chemin d'une requête, mais seulement si chaque saut est instrumenté et propage le contexte ; un DNS ou un pare-feu n'émet pas de span, et l'échantillonnage peut ne garder que les requêtes rapides. Les logs donnent le détail exact, mais ils sont volumineux, parfois asynchrones et souvent locaux à un composant : un refus de politique réseau peut n'apparaître que dans le log du CNI, tandis que le client ne voit qu'un timeout. La méthode efficace consiste à partir du symptôme utilisateur, à formuler une hypothèse sur la couche, puis à demander au signal le moins coûteux qui peut la confirmer ou la réfuter : d'abord une métrique de santé ou de saturation, ensuite une trace ou un log ciblé, enfin une capture si les trois ne tranchent pas. Corréler par les labels et par l'horodatage (avec NTP) évite de comparer deux entités différentes ou deux fenêtres décalées.</p>
-<h3 id="ce-quil-faut-mesurer-en-priorite">Ce qu'il faut mesurer en priorité</h3>
+<h4 id="module-05--detail--ce-quil-faut-mesurer-en-priorité">Ce qu'il faut mesurer en priorité</h4>
 <ul>
 <li><strong>Santé</strong> : disponibilité des composants CNI, CoreDNS, kube-proxy/Gateway ; redémarrages, <code>Ready</code>, erreurs de configuration.</li>
 <li><strong>Trafic</strong> : requêtes/s, octets/s, paquets/s, connexions établies, taux d'erreur, latence p50/p95/p99.</li>
@@ -310,8 +373,8 @@
 <li><strong>Configuration</strong> : nombre d'Endpoints prêts, Services sans endpoints, politiques en échec, certificats proches de l'expiration.</li>
 </ul>
 <p>Le choix des étiquettes est un compromis entre précision et coût. Une métrique par Pod, par Service, par nœud et par zone est utile, mais ajouter une étiquette <code>client_ip</code> ou <code>request_id</code> fait exploser la cardinalité et le stockage Prometheus ; une étiquette <code>pod</code> seule devient inutilisable après quelques redéploiements (les noms changent), tandis qu'une étiquette <code>service</code>/<code>app</code> reste stable. Préférez agréger au niveau du Service pour les tableaux de bord et garder le détail par Pod pour l'investigation, avec une rétention plus courte. Pour le réseau, les métriques de compteurs (octets, paquets, requêtes) doivent être lues en taux, les jauges (connexions établies, entrées conntrack, endpoints prêts) en niveau, et les histogrammes en quantiles. Une métrique de disponibilité qui ne distingue pas « aucun trafic » de « trafic en erreur » n'est pas exploitable : combinez toujours volume et erreur.</p>
-<h2 id="52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</h2>
-<h3 id="decouvrir-les-metriques-disponibles">Découvrir les métriques disponibles</h3>
+<h3 id="module-05--detail--52-prometheus-et-promql-pour-le-réseau">5.2 Prometheus et PromQL pour le réseau</h3>
+<h4 id="module-05--detail--découvrir-les-métriques-disponibles">Découvrir les métriques disponibles</h4>
 <pre><code class="language-bash"># Ports-forward vers Prometheus ou utilisation de l'API
 kubectl -n monitoring get svc
 kubectl -n monitoring port-forward svc/prometheus-kube-prometheus-prometheus 9090:9090 &amp;
@@ -348,7 +411,7 @@ kube_endpoint_address_available{namespace!~&quot;kube-system&quot;} == 0
 # Redémarrages des composants réseau
 sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=&quot;kube-system&quot;}[15m])) &gt; 0
 </code></pre>
-<h3 id="interpreter-correctement">Interpréter correctement</h3>
+<h4 id="module-05--detail--interpréter-correctement">Interpréter correctement</h4>
 <ul>
 <li><strong><code>rate()</code> sur un compteur</strong> : toujours sur une fenêtre assez longue (5m, 10m) pour lisser les scrapes ; un compteur qui redémarre crée des artefacts, utilisez <code>increase()</code> avec prudence et les métriques de redémarrage.</li>
 <li><strong>Latence</strong> : p50/p95/p99 via <code>histogram_quantile</code> ; une moyenne cache les queues. Regardez la distribution et l'évolution.</li>
@@ -357,7 +420,7 @@ sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=&quot;
 <li><strong>Saturation</strong> : les seuils fixes sont trompeurs ; une latence qui monte avant la saturation est plus utile qu'un pourcentage unique.</li>
 </ul>
 <p>Prenons une lecture typique : <code>rate(coredns_dns_responses_total{rcode="SERVFAIL"}[5m])</code> monte brutalement, <code>coredns_dns_request_duration_seconds</code> s'allonge, et <code>node_nf_conntrack_entries/limit</code> dépasse 0,9 sur un nœud. Le rapprochement suggère une saturation du suivi de connexions ou de l'amont DNS plutôt qu'un problème de zone cluster, mais il faut confirmer : <code>conntrack -S</code> montre <code>insert_failed</code> et les drops, <code>dmesg</code> peut afficher « table full », et les logs CoreDNS indiquent si <code>forward</code> échoue ou si les requêtes expirant viennent d'un client particulier. À l'inverse, un <code>NXDOMAIN</code> élevé avec une latence normale et un trafic stable est souvent bénin (search paths, noms inexistants supprimés) et ne doit pas déclencher une alerte sans comparaison avec un changement de configuration ou une augmentation soudaine. Un taux de drops <code>container_network_receive_packets_dropped_total</code> non nul sur un Pod peut venir de la congestion, d'une MTU ou d'une politique ; corrélez-le avec les retransmissions TCP (<code>ss -ti</code>, <code>nstat</code>) et la taille des paquets avant de conclure. Enfin, une métrique de redémarrage (<code>kube_pod_container_status_restarts_total</code>) qui augmente sur CoreDNS ou un agent CNI explique souvent des trous de métriques ou des erreurs ponctuelles : cherchez la cause du redémarrage (OOM, CrashLoop, perte de nœud) plutôt que de lisser le signal.</p>
-<h3 id="golden-signals-pour-un-service">Golden signals pour un Service</h3>
+<h4 id="module-05--detail--golden-signals-pour-un-service">Golden signals pour un Service</h4>
 <p>Pour chaque Service critique, surveillez :</p>
 <ol>
 <li><strong>Latence</strong> côté client (et côté serveur si possible) en p50/p95/p99.</li>
@@ -366,10 +429,10 @@ sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=&quot;
 <li><strong>Saturation</strong> (CPU, mémoire, connexions, files, GPU pour l'inférence).</li>
 </ol>
 <p>Ajoutez la dimension <strong>SLI/SLO</strong> : par exemple « 99 % des requêtes HTTP réussissent en moins de 500 ms sur 28 jours ». Les fenêtres de budget d'erreur guident la priorisation des incidents.</p>
-<h2 id="53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</h2>
+<h3 id="module-05--detail--53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</h3>
 <p>Une trace est un arbre de <strong>spans</strong> partageant un <code>trace_id</code> : client → DNS → Gateway/Proxy → Service → backend. Chaque span porte une durée, un parent, des attributs (méthode, route, code, peer, pod, nœud). Le tracing distribué permet de répondre à « où passe le temps ? » sans deviner.</p>
 <p>Un arbre de spans se lit en regardant les écarts entre parent et enfant, pas seulement la durée totale. Si le span racine du client dure 2 s, que le span du Gateway dure 1,9 s et que le span du backend dure 200 ms, alors l'essentiel du temps est passé avant ou après le backend : dans la file du Gateway, dans une résolution DNS, dans la connexion TCP/TLS ou dans le réseau. Si le span Gateway commence 1,7 s après le span racine, le trou est entre le client et le Gateway (DNS, connexion, proxy intermédiaire). Si le span backend dure 1,8 s et que le client 2 s, le temps est applicatif ou dans un appel aval non instrumenté. Les spans doivent être ordonnés par heure de début avec des horloges synchronisées : un décalage NTP de quelques centaines de millisecondes crée des « temps négatifs » ou des chevauchements impossibles. Un ou plusieurs sauts manquants laissent un trou que l'on comble avec les métriques du proxy, les logs d'accès et une capture ciblée. Enfin, un span en erreur doit porter le code et la raison (<code>error</code>, <code>http.status_code</code>, <code>grpc.status_code</code>) : sans attribut d'erreur, la trace est lente mais ne dit pas pourquoi.</p>
-<h3 id="opentelemetry-en-bref">OpenTelemetry en bref</h3>
+<h4 id="module-05--detail--opentelemetry-en-bref">OpenTelemetry en bref</h4>
 <ul>
 <li><strong>Instrumentation</strong> : SDK dans l'application (auto ou manuelle) ou collecteur/sidecar pour les protocoles non instrumentés.</li>
 <li><strong>Propagation</strong> : en-têtes W3C <code>traceparent</code>/<code>tracestate</code> (ou B3 selon l'écosystème). Un proxy doit propager les en-têtes, pas les effacer.</li>
@@ -377,7 +440,7 @@ sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=&quot;
 <li><strong>Stockage</strong> : Jaeger, Tempo, backend propriétaire ; corrélation avec les logs via <code>trace_id</code>.</li>
 </ul>
 <p>Le collecteur est l'endroit où l'on décide du coût et de la valeur. Un échantillonnage par tête décide au départ, à partir d'un tirage ou d'un pourcentage, et ne peut pas rattraper une erreur survenue plus tard ; il est simple, peu coûteux, mais peut manquer précisément les traces intéressantes. Un échantillonnage par queue bufferise les spans d'une trace dans le collecteur et décide quand la trace est complète : il peut conserver toutes les traces en erreur ou au-delà d'un seuil de latence et échantillonner le reste. Le compromis est la mémoire du collecteur et le délai de décision ; il faut dimensionner et prévoir la perte si le collecteur est saturé. Pour le diagnostic réseau, un échantillonnage par queue est souvent préférable, car les incidents sont rares et les traces lentes ou en erreur sont celles qu'on veut garder. Vérifiez aussi la propagation : si un proxy ou un middleware supprime les en-têtes <code>traceparent</code>, le span aval devient une nouvelle trace et l'arbre est cassé. Les attributs doivent rester de cardinalité raisonnable : un <code>error.message</code> libre est utile mais peut contenir des secrets ou des données personnelles ; un <code>pod</code> ou <code>node</code> est acceptable, un identifiant de requête par span ne l'est pas pour l'agrégation.</p>
-<h3 id="points-dattention-reseau">Points d'attention réseau</h3>
+<h4 id="module-05--detail--points-dattention-réseau">Points d'attention réseau</h4>
 <ul>
 <li><strong>Spans manquants</strong> : un saut non instrumenté (DNS, proxy sans tracing, base de données) n'apparaît pas ; la propagation s'arrête si un intermédiaire supprime les en-têtes.</li>
 <li><strong>Horloges</strong> : les spans de nœuds différents nécessitent des horloges synchronisées (NTP) ; sinon les durées relatives et l'ordre sont faux.</li>
@@ -393,9 +456,9 @@ echo &quot;$TRACE&quot;
 </code></pre>
 <p>Interrogez ensuite le backend de traces (UI ou API) avec ce <code>trace_id</code> et vérifiez chaque span, ses attributs et les écarts de durée. En examen, on peut vous demander de lire une trace ou d'identifier un saut manquant.</p>
 <p>L'en-tête <code>traceparent</code> a le format <code>00-&lt;trace-id 32 hex&gt;-&lt;parent-span-id 16 hex&gt;-01</code> : la version, l'identifiant de trace, l'identifiant du span parent et les flags (échantillonné). En injecter un à la main ne suffit pas : il faut que le premier composant instrumenté l'accepte et crée une trace, puis que chaque saut le propage. Si la trace n'apparaît pas, vérifiez que l'échantillonnage n'a pas rejeté la requête, que le collecteur exporte bien vers le stockage, que le service instrumenté lit les en-têtes entrants (certains frameworks doivent être configurés pour l'extraction W3C/B3) et que le <code>traceparent</code> n'est pas écrasé par un proxy. Pour un test rapide, un en-tête <code>00-&lt;32 hex&gt;-&lt;16 hex&gt;-01</code> valide et un service qui propage vers un backend instrumenté donnent généralement une trace visible ; sinon, cherchez dans les logs du collecteur les erreurs d'export ou de pipeline.</p>
-<h2 id="54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</h2>
-<h3 id="logs-a-connaitre">Logs à connaître</h3>
-<div class="table-wrap"><table>
+<h3 id="module-05--detail--54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</h3>
+<h4 id="module-05--detail--logs-à-connaître">Logs à connaître</h4>
+<table>
 <thead>
 <tr>
 <th>Source</th>
@@ -445,9 +508,9 @@ echo &quot;$TRACE&quot;
 <td>fichier/journal d'audit de l'apiserver</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Le réflexe utile est de choisir la source en fonction du symptôme plutôt que de tout parcourir. Une erreur 502 côté proxy renvoie d'abord aux logs du proxy et du backend (connexion refusée, reset, timeout) ; un timeout sans réponse renvoie aux logs du CNI/politique, à conntrack et à une capture ; un échec de résolution renvoie à CoreDNS et à <code>/etc/resolv.conf</code> ; un Pod qui ne démarre pas renvoie à kubelet/containerd et aux événements ; une modification suspecte d'objet renvoie à l'audit de l'apiserver. Les logs applicatifs sont utiles pour confirmer l'impact et l'heure, mais ils ne voient pas ce que le réseau a fait avant d'arriver à l'application : un paquet jeté par une politique ne produit aucune ligne applicative, seulement un refus côté CNI ou un timeout côté client. Inversement, les logs CNI peuvent être très volumineux et exposer des noms internes ; activez les logs de politique seulement le temps du diagnostic, avec un filtre par namespace ou par pod. Les flow logs (Hubble, flow logs Calico selon édition) comblent le trou entre le paquet et l'application en indiquant source, destination, verdict et politique ; leur intérêt est de montrer les flux refusés et acceptés sans capturer chaque paquet, mais leur rétention et leur coût doivent être calibrés.</p>
-<h3 id="flow-logs-et-audit-reseau">Flow logs et audit réseau</h3>
+<h4 id="module-05--detail--flow-logs-et-audit-réseau">Flow logs et audit réseau</h4>
 <p>Cilium Hubble expose les flux (source, destination, verdict, politique, L7) et permet des requêtes très précises. Calico propose des logs de politique et, selon l'édition, des flow logs. Vérifiez l'activation, la rétention et le coût.</p>
 <pre><code class="language-bash"># Cilium Hubble (si activé)
 kubectl -n kube-system exec ds/cilium -- hubble observe --namespace app --last 50
@@ -458,13 +521,13 @@ kubectl get networkpolicies -n app
 </code></pre>
 <p>Sans Hubble, activez les logs de politique du CNI (par exemple <code>policyAuditMode</code>/logs Felix selon configuration) avec prudence : le volume peut être énorme. Un log de refus doit indiquer la politique et le flux ; corrélez avec le test client.</p>
 <p>Dans une sortie Hubble, lisez d'abord la colonne verdict (<code>FORWARDED</code>, <code>DROPPED</code>, <code>AUDIT</code>), puis la source et la destination avec le namespace et le type (<code>pod</code>, <code>service</code>, <code>world</code>), le protocole et le port, et enfin la politique ou la raison. Un <code>DROPPED</code> avec une politique nommée est un refus explicite ; un <code>DROPPED</code> sans politique peut venir d'un autre mécanisme (route, MTU, conntrack, policy enforcement en cours de chargement). <code>AUDIT</code> est précieux pour tester une politique sans bloquer le trafic : on observe ce qui serait refusé avant de passer en mode appliqué. Filtrez par namespace, pod ou protocole (<code>--protocol http</code>) pour réduire le bruit, et utilisez <code>--last</code> avec une fenêtre cohérente avec l'heure du test. Attention au sens : <code>--to-pod</code> et <code>--from-pod</code> ne sont pas symétriques, et le trafic de retour d'une connexion autorisée peut apparaître séparément. Enfin, un flux accepté par une politique L3/L4 mais refusé par une règle L7 apparaît comme <code>DROPPED</code> avec une raison différente ; croisez avec les logs du proxy Envoy si Cilium L7 est actif.</p>
-<h3 id="audit-kubernetes">Audit Kubernetes</h3>
+<h4 id="module-05--detail--audit-kubernetes">Audit Kubernetes</h4>
 <p>L'audit de l'apiserver enregistre les requêtes (<code>RequestResponse</code>, <code>Metadata</code>, <code>Request</code>) avec utilisateur, verbe, ressource, statut. Pour le réseau, il est utile pour : création/modification de Services, NetworkPolicies, Gateways, secrets TLS, annotations Multus, RBAC. Il ne voit <strong>pas</strong> le trafic des Pods (sauf à travers l'API). Configurez une politique d'audit ciblée pour éviter le bruit.</p>
 <p>Le niveau d'audit détermine ce que vous pourrez reconstituer. <code>Metadata</code> enregistre qui, quand, quel verbe et quelle ressource, mais pas le contenu de la requête ; <code>Request</code> ajoute le corps de la requête ; <code>RequestResponse</code> ajoute aussi la réponse. En production, un audit <code>RequestResponse</code> sur toutes les ressources coûte cher et peut contenir des Secrets ou des données sensibles ; définissez une politique qui monte le niveau pour les ressources réseau critiques (Services, NetworkPolicies, Gateways, Secrets TLS, CRD CNI) et reste à <code>Metadata</code> ailleurs. L'audit est la source pour répondre à « qui a changé la politique à 14 h 02 ? » : corrélez l'horodatage et l'utilisateur avec les logs du contrôleur et les événements Kubernetes. Il ne remplace pas les flow logs pour le trafic, et il n'explique pas un paquet perdu : il explique une intention ou une modification d'objet.</p>
-<h3 id="retention-et-cout">Rétention et coût</h3>
+<h4 id="module-05--detail--rétention-et-coût">Rétention et coût</h4>
 <p>Logs et traces peuvent coûter plus cher que l'infrastructure. Définissez : ce qui est conservé, combien de temps, à quel niveau, avec quel échantillonnage ; masquez les secrets et données personnelles ; utilisez des index par labels utiles (namespace, service) et non par contenu arbitraire.</p>
-<h2 id="55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d'incident</h2>
-<h3 id="les-six-questions">Les six questions</h3>
+<h3 id="module-05--detail--55-méthode-de-diagnostic-dincident">5.5 Méthode de diagnostic d'incident</h3>
+<h4 id="module-05--detail--les-six-questions">Les six questions</h4>
 <ol>
 <li><strong>Quoi</strong> : symptôme exact, depuis quand, pour qui (namespace, service, utilisateur) ?</li>
 <li><strong>Où</strong> : quel saut du chemin ? (DNS, Service, Gateway, politique, CNI, nœud, application)</li>
@@ -474,7 +537,7 @@ kubectl get networkpolicies -n app
 <li><strong>Quelle preuve</strong> : métrique, trace, log, capture, compteur.</li>
 </ol>
 <p>Prenons un incident concret : « les utilisateurs de <code>front</code> reçoivent des 503 depuis 10 h 05 ; le déploiement de <code>web</code> a eu lieu à 10 h ». Les six questions orientent immédiatement : quoi (503 sur un Service), où (probablement le Service/endpoints ou un backend), quand (juste après un déploiement), quelle ampleur (tous les clients ou un namespace ?), quelle couche (L7 ou L4), quelle preuve. Les métriques montrent <code>kube_endpoint_address_available{service="web"} == 0</code> ; les EndpointSlices sont vides ou <code>ready: false</code> ; les logs du Gateway montrent des erreurs de connexion vers des backends ou « no healthy upstream ». On vérifie alors les Pods <code>web</code> : ils sont <code>Running</code> mais leur readiness probe échoue, ou bien le selector du Service ne correspond plus aux labels du nouveau déploiement. Le 503 vient du Gateway qui n'a aucun backend sain, pas de la politique réseau ni du DNS. Une trace aurait montré un span Gateway long ou en erreur sans span backend ; une capture n'aurait rien apporté. Cet exemple illustre la règle : partir du symptôme, vérifier l'objet et ses endpoints, puis descendre dans le datapath seulement si nécessaire. Si le déploiement avait changé le port du conteneur, le Service aurait des endpoints mais le <code>targetPort</code> serait faux : la métrique d'endpoints serait normale et il faudrait lire les ports de l'EndpointSlice et tester une connexion directe au Pod.</p>
-<h3 id="arbre-de-decision-simplifie">Arbre de décision simplifié</h3>
+<h4 id="module-05--detail--arbre-de-décision-simplifié">Arbre de décision simplifié</h4>
 <pre><code class="language-text">Le nom DNS se résout ?
 ├─ non → /etc/resolv.conf, CoreDNS, Service kube-dns, politique 53, upstream
 └─ oui → L'IP du Pod répond ?
@@ -486,38 +549,38 @@ kubectl get networkpolicies -n app
           └─ oui → Gateway/HTTP : status, certificat, route, backend, timeouts
 </code></pre>
 <p>Cet arbre est un ordre de tests, pas une garantie que la couche fautive est unique. Par exemple, un nom DNS peut se résoudre mais vers une ancienne IP à cause d'un cache, ou le Service peut répondre mais avec un backend lent. Chaque branche doit être validée par une commande ou une métrique : « le nom se résout » se prouve avec <code>dig</code>/<code>getent</code> depuis le Pod, « l'IP du Pod répond » avec <code>ping</code>/<code>curl</code> direct, « le Service répond » avec <code>curl</code> sur la ClusterIP, « le nom du Service répond » avec <code>curl</code> sur le FQDN. En cas de succès partiel, notez la différence exacte entre les deux tests : c'est elle qui désigne la couche. Attention aux tests depuis le poste de travail : l'IP source, le DNS et les politiques ne sont pas ceux du Pod ; exécutez toujours depuis un Pod représentatif du namespace et du ServiceAccount concernés. Si un test échoue, capturez la sortie complète et l'heure avant de modifier, puis refaites le même test après chaque changement.</p>
-<h3 id="pendant-lincident">Pendant l'incident</h3>
+<h4 id="module-05--detail--pendant-lincident">Pendant l'incident</h4>
 <ul>
 <li><strong>Stabiliser</strong> d'abord si nécessaire (rollback, scale, retrait d'une politique), puis comprendre ; conservez les preuves (logs, captures, métriques).</li>
 <li><strong>Une modification à la fois</strong>, avec une vérification immédiate et un retour arrière possible.</li>
 <li><strong>Notez la chronologie</strong> : heure de début, changements, actions, observations.</li>
 <li><strong>Communiquez</strong> avec les équipes concernées ; en examen, gérez le temps et ne restez pas bloqué sur une tâche.</li>
 </ul>
-<h3 id="apres-lincident">Après l'incident</h3>
+<h4 id="module-05--detail--après-lincident">Après l'incident</h4>
 <p>Rédigez un postmortem sans blâme : impact, chronologie, cause racine, facteurs contributifs, ce qui a bien fonctionné, actions correctives avec responsables et échéances. Ajoutez des tests de non-régression (politique, alerte, test synthétique). Un incident réseau qui se reproduit est souvent un contrôle manquant : métrique absente, alerte trop tardive, documentation incomplète, ou règle appliquée sans test.</p>
-<h2 id="56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 : Incidents réseau et postmortem</h2>
+<h3 id="module-05--detail--56-tp-5--incidents-réseau-et-postmortem">5.6 TP 5 : Incidents réseau et postmortem</h3>
 <p><strong>Objectif</strong> : diagnostiquer avec métriques, traces et logs, puis documenter.
 <strong>Durée</strong> : 1 h 15. <strong>Lab</strong> : cluster de TP avec Prometheus/Grafana (kube-prometheus-stack) et, si possible, Hubble ou Istio/Jaeger.</p>
-<h3 id="partie-a-observer">Partie A : Observer</h3>
+<h4 id="module-05--detail--partie-a--observer">Partie A : Observer</h4>
 <ol>
 <li>Déployez une application <code>web</code> (nginx) et un client. Générez du trafic (boucle <code>curl</code>, éventuellement avec des noms DNS valides et invalides).</li>
 <li>Interrogez Prometheus : trafic par Pod, erreurs DNS, endpoints prêts, redémarrages. Trouvez au moins trois métriques pertinentes et écrivez une requête PromQL pour chacune.</li>
 <li>Activez ou utilisez le tracing disponible. Envoyez une requête avec un <code>traceparent</code>, retrouvez la trace et listez les spans. Si le tracing n'est pas disponible, décrivez les spans attendus et les attributs utiles.</li>
 </ol>
-<h3 id="partie-b-trois-pannes">Partie B : Trois pannes</h3>
+<h4 id="module-05--detail--partie-b--trois-pannes">Partie B : Trois pannes</h4>
 <ol start="4">
 <li><strong>Panne DNS</strong> : appliquez une NetworkPolicy qui bloque UDP/TCP 53 pour le client. Constatez avec <code>dig</code>, logs CoreDNS et métriques. Corrigez.</li>
 <li><strong>Panne Service</strong> : modifiez le selector pour qu'il ne corresponde à aucun Pod. Observez les EndpointSlices, les métriques <code>kube_endpoint_address_available</code>, les logs éventuels. Corrigez.</li>
 <li><strong>Panne TLS/Gateway</strong> : rendez le Secret TLS invalide ou expirez le certificat. Observez les conditions, les logs du contrôleur et l'erreur client (<code>curl -v</code>, <code>openssl s_client</code>). Corrigez.</li>
 <li>Pour chaque panne, notez : heure, symptôme, signal utilisé, hypothèse, test, cause, correctif, temps de résolution.</li>
 </ol>
-<h3 id="partie-c-postmortem-et-alerte">Partie C : Postmortem et alerte</h3>
+<h4 id="module-05--detail--partie-c--postmortem-et-alerte">Partie C : Postmortem et alerte</h4>
 <ol start="8">
 <li>Rédigez un postmortem d'une page pour la panne Service : impact, chronologie, cause racine, actions.</li>
 <li>Écrivez deux règles d'alerte Prometheus pertinentes (par exemple endpoints nuls sur un Service critique, taux de SERVFAIL DNS anormal) avec un seuil justifié et une durée. Expliquez pourquoi un seuil trop sensible ou trop lent est problématique.</li>
 <li>Proposez un test synthétique (blackbox exporter ou CronJob) qui aurait détecté la panne avant les utilisateurs.</li>
 </ol>
-<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<h4 id="module-05--detail--critères-de-réussite">Critères de réussite</h4>
 <ul>
 <li>[ ] Vous avez corrélé au moins deux signaux (métriques + logs ou trace) pour une panne.</li>
 <li>[ ] Vous avez identifié la couche fautive sans modifier au hasard.</li>
@@ -525,7 +588,7 @@ kubectl get networkpolicies -n app
 <li>[ ] Vous avez écrit une requête PromQL et une alerte justifiée.</li>
 <li>[ ] Vous avez expliqué ce que l'observabilité réseau ne peut pas voir (par exemple du chiffrement de bout en bout sans terminaison).</li>
 </ul>
-<h2 id="57-quiz">5.7 Quiz</h2>
+<h3 id="module-05--detail--57-quiz">5.7 Quiz</h3>
 <ol>
 <li>Pourquoi une moyenne de latence est-elle insuffisante pour un Service réseau ? Quelles métriques préférez-vous ?</li>
 <li>Que signifie un taux élevé de <code>NXDOMAIN</code> vs <code>SERVFAIL</code> dans CoreDNS ?</li>
@@ -535,18 +598,18 @@ kubectl get networkpolicies -n app
 <li>Qu'est-ce qu'un échantillonnage de traces par queue et quel avantage apporte-t-il ?</li>
 <li>Citez trois actions de prévention après un incident réseau.</li>
 </ol>
-<details>
-<summary>Réponses</summary>
-
-1. Une moyenne masque les queues et les minorités lentes ; utilisez p50/p95/p99, la distribution (histogramme), le taux d'erreur et la saturation, corrélés par Service/Pod/zone.
-2. `NXDOMAIN` = nom inexistant (peut être normal avec les search paths ou une faute de nom), `SERVFAIL`/timeouts = échec de résolution (CoreDNS, upstream, politique, surcharge), à investiguer.
-3. Le temps est passé entre le client et le serveur ou dans un intermédiaire non instrumenté (proxy, DNS, LB, réseau, file). Confirmez avec des métriques proxy/LB, des captures réseau et le tracing du saut manquant.
-4. L'audit enregistre les appels à l'apiserver (création/modification d'objets), pas les paquets entre Pods ; il faut les flow logs, métriques, traces et logs d'accès.
-5. `node_nf_conntrack_entries`/`limit`, `conntrack -S` (insert_failed, drop), `dmesg` (table full), `sysctl net.netfilter.nf_conntrack_max`, et les métriques de drops/erreurs.
-6. L'échantillonnage décide de conserver ou non une trace après l'avoir vue en entier (par exemple dans le collecteur), ce qui permet de garder toutes les traces lentes ou en erreur tout en échantillonnant les traces normales.
-7. Par exemple : alerte/test synthétique sur le Service, revue de changement des politiques/certificats, documentation et runbook, formation, postmortem sans blâme, contrôle automatisé (CI) des manifestes réseau.
-</details>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Sécurité réseau et politiques</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Simulation CKNE →</a></nav>
+<details class="answer"><summary>Réponses</summary>
+<ol>
+<li>Une moyenne masque les queues et les minorités lentes ; utilisez p50/p95/p99, la distribution (histogramme), le taux d'erreur et la saturation, corrélés par Service/Pod/zone.</li>
+<li><code>NXDOMAIN</code> = nom inexistant (peut être normal avec les search paths ou une faute de nom), <code>SERVFAIL</code>/timeouts = échec de résolution (CoreDNS, upstream, politique, surcharge), à investiguer.</li>
+<li>Le temps est passé entre le client et le serveur ou dans un intermédiaire non instrumenté (proxy, DNS, LB, réseau, file). Confirmez avec des métriques proxy/LB, des captures réseau et le tracing du saut manquant.</li>
+<li>L'audit enregistre les appels à l'apiserver (création/modification d'objets), pas les paquets entre Pods ; il faut les flow logs, métriques, traces et logs d'accès.</li>
+<li><code>node_nf_conntrack_entries</code>/<code>limit</code>, <code>conntrack -S</code> (insert_failed, drop), <code>dmesg</code> (table full), <code>sysctl net.netfilter.nf_conntrack_max</code>, et les métriques de drops/erreurs.</li>
+<li>L'échantillonnage décide de conserver ou non une trace après l'avoir vue en entier (par exemple dans le collecteur), ce qui permet de garder toutes les traces lentes ou en erreur tout en échantillonnant les traces normales.</li>
+<li>Par exemple : alerte/test synthétique sur le Service, revue de changement des politiques/certificats, documentation et runbook, formation, postmortem sans blâme, contrôle automatisé (CI) des manifestes réseau.</li>
+</ol>
+</details></details>
+    <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 : Sécurité réseau et politiques</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final : Simulation CKNE →</a></nav>
   </main>
   <p class="print-hint"><strong>Kubernetes Networking : préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

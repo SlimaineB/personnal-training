@@ -1,5 +1,121 @@
 # Module 9 : Mesure, profilage et chasse aux latences
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Mesurer un système, c'est observer un système qui continue de fonctionner : l'instrumentation consomme des cycles, remplit les caches, prend parfois des verrous et déclenche des interruptions. Les outils se complètent : le **comptage** par compteurs matériels (PMU) donne des totaux précis avec peu de perturbation, tandis que l'**échantillonnage** et le **tracing** reconstituent où et quand le temps passe. Un chiffre isolé ne prouve rien : la valeur d'une mesure vient de la question posée, de la charge représentative, de la méthode et de la documentation. Ce chapitre donne les métriques, la boîte à outils, la démarche de chasse aux latences et les pièges classiques.
+
+## 2. L'intuition
+
+> **À retenir** : la question précède l'outil ; compteurs pour les totaux, échantillonnage et traces pour la chronologie ; la distribution et la queue priment sur la moyenne ; toute mesure doit documenter charge, horloge, fréquence, warm-up, nombre d'échantillons et impact de l'instrumentation ; et une cause n'est établie que par une expérience contrôlée qui reproduit et fait disparaître le symptôme.
+
+## 3. La construction mentale
+
+![PMU, compteurs, traces et histogrammes](assets/diagrams/mesure-profiling.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **10.1 Ce qu'on mesure et les biais**
+- **10.2 Boîte à outils : choisir la bonne sonde**
+- **10.3 Méthode de chasse aux latences**
+- **10.4 Atelier, investigation guidée et pièges**
+
+## 4. Le mécanisme réel
+
+### 10.1 Ce qu'on mesure et les biais
+
+Quatre familles de métriques reviennent : la **latence** d'un événement de bout en bout en distribution (p50, p99, p99.9, p99.99, max), le **débit** (messages/s, ordres/s, Mpps), l'**utilisation** (cycles, instructions, misses, bande passante, files) et la **stabilité** (variance, dérive, comportement en rafale, à froid et à chaud). En HFT, la queue décide : une moyenne de 40 µs avec des pics à 2 ms est un problème, pas un bon résultat. Segmentez par régime de charge (calme, nominal, rafale, ouverture) car une moyenne sur la journée mélange des populations non comparables.
+
+Une mesure fiable repose sur une charge représentative (tailles de messages, taux, rafales, mix d'ordres), une **horloge adaptée** (`clock_gettime(CLOCK_MONOTONIC_RAW)` ou TSC validé, jamais `gettimeofday` dans le hot path), un **échantillonnage honnête** qui corrige la **coordinated omission**, une **répétition** avec alternance A/B/B/A, et un **contrôle des facteurs** : affinité, fréquence, turbo, C-states, SMT, IRQ, autres processus, THP, NUMA. Documentez ce qui est contrôlé et ce qui ne l'est pas. Mesurez aussi l'**impact** de l'instrumentation : un horodatage par événement ajoute quelques dizaines de cycles ; un log synchrone, un appel système ou une écriture disque par événement peut coûter plus cher que l'événement lui-même et déplacer la queue que vous cherchez à observer.
+
+Le **coordinated omission** mérite un rappel : un générateur qui attend la réponse avant d'envoyer l'événement suivant omet les événements qui auraient dû arriver pendant une pause. Exemple : une requête toutes les 100 µs pendant 10 s, soit 100 000 requêtes ; une pause de 10 ms fait manquer 100 échéances. Le générateur naïf n'enregistre qu'une latence de 10 ms et laisse croire que le p99.9 est bas ; une mesure en boucle ouverte qui compare l'heure réelle à l'heure planifiée produit 100 échantillons élevés et place le p99.9 dans la queue. Autres biais : benchmark contaminé par le compilateur qui supprime du travail, boucle trop courte sans warm-up, cache trop chaud ou trop froid, branche parfaitement prédite, données trop petites pour la taille réelle, changement de deux paramètres à la fois, ou optimisation d'une moyenne en dégradant la queue.
+
+### 10.2 Boîte à outils : choisir la bonne sonde
+
+`perf stat` donne des compteurs agrégés : `cycles`, `instructions`, `branches`, `branch-misses`, `cache-references`, `cache-misses`, `L1-dcache-load-misses`, `LLC-load-misses`, `dTLB-load-misses`, `context-switches`, `cpu-migrations`, `page-faults`. Interprétez par ratios (IPC, misses par chargement, branches mal prédites par branche) et vérifiez `perf stat -v` : un CPU expose peu de compteurs simultanés (souvent 4 à 8) ; au-delà, `perf` multiplexe les événements et extrapole, avec un pourcentage de temps mesuré inférieur à 100 % et des valeurs estimées. Un événement matériel a aussi un **skid** : l'échantillon est attribué quelques instructions après celle qui a causé l'événement ; PEBS (Intel) et IBS (AMD) réduisent ce décalage, pas toujours disponibles en VM. Notez les noms exacts des événements et la version de `perf`.
+
+`perf record -F 999 -g --call-graph dwarf` échantillonne les piles ; `perf report` et `perf annotate` montrent les fonctions et instructions chaudes. Le choix de la fréquence est un compromis : plus d'échantillons capturent mieux les pics mais coûtent plus cher et perturbent davantage. `perf c2c` met en évidence les lignes partagées et les accès **HITM** (false sharing) ; `perf mem` donne les accès par adresse et symbole. `ftrace` et `trace-cmd` tracent les événements noyau (scheduling, IRQ, softirq, timers) avec un surcoût faible si peu d'événements sont actifs. `bpftrace`/eBPF permet des mesures ciblées et des histogrammes agrégés dans le noyau ; préférez les tracepoints stables aux kprobes sur des fonctions internes, et limitez la fréquence en production. `strace -c` révèle les appels système inattendus mais ralentit fortement le processus ; à utiliser sur une courte durée, pas en permanence. `objdump -d`, `perf annotate`, `llvm-mca` vérifient le code généré ; `valgrind`/`cachegrind` sont déterministes mais très lents et inadaptés à la latence réelle ; `gdb` et `rr` servent à reproduire un bug ou une race, pas à mesurer la performance.
+
+```bash
+perf stat -e cycles,instructions,branches,branch-misses,\
+cache-references,cache-misses,L1-dcache-load-misses,LLC-load-misses,\
+dTLB-load-misses,context-switches,cpu-migrations,page-faults \
+taskset -c 4 ./app
+perf record -F 999 -g --call-graph dwarf -o /tmp/perf.data -- taskset -c 4 ./app
+perf report -i /tmp/perf.data --stdio --percent-limit 1
+```
+
+### 10.3 Méthode de chasse aux latences
+
+La démarche va du symptôme vers la cause, en éliminant les hypothèses. **Étape 1** : définir le symptôme et un seuil d'acceptation (p99, p99.9, pics périodiques, baisse de débit, perte de messages). **Étape 2** : reproduire dans un scénario contrôlé (charge, durée, environnement) ; sans reproduction, l'analyse reste anecdotique. **Étape 3** : mesurer de bout en bout en segmentant le chemin par des horodatages peu coûteux (arrivée dans le buffer RX, début et fin de parsing, décision, émission), puis identifier l'étage qui porte la queue. Attention : si l'horodatage ne couvre que le parseur, l'attente dans la file et le réveil sont invisibles. **Étape 4** : regarder le système : CPU par cœur, IRQ et softirqs, migrations et context switches, fréquence et throttling, mémoire et PSI, réseau (pertes, bufferbloat). **Étape 5** : descendre dans le code avec `perf record`, `perf annotate`, les compteurs et le désassemblage ; chercher accès mémoire, branches, divisions, allocations, verrous, appels système.
+
+**Étape 6** : formuler une hypothèse et la tester en modifiant **une seule** variable, en alternant A/B et en répétant sur plusieurs runs. Si le pic disparaît quand vous déplacez l'IRQ et que le compteur associé baisse, l'hypothèse gagne ; si le compteur change mais que le pic persiste, l'hypothèse est incomplète. **Étape 7** : documenter configuration, versions, paramètres, métriques et décision, et ajouter un test de non-régression si possible.
+
+La chronologie est essentielle. Un pic **périodique** évoque des timers, `khugepaged`, `kswapd`, RCU, cron, sauvegarde, logrotate ou GC : corrélez les horodatages avec `dmesg -T`, `ftrace` et les logs. Un pic **aléatoire** évoque une IRQ réseau, un TLB shootdown, un page fault, une allocation, du steal time ou du throttling thermique. Une **dégradation progressive** évoque une fuite mémoire, une fragmentation, une baisse de fréquence, une file qui s'accumule ou des logs qui grossissent. Une queue longue **sans CPU saturé** évoque un verrou, une I/O, un réveil de thread, du réseau ou une mesure contaminée par coordinated omission. Un compteur seul (par exemple `LLC-load-misses` élevé) ne prouve pas la causalité : montrez que le pic coïncide avec le compteur ou l'événement de trace sur la même fenêtre temporelle.
+
+### 10.4 Atelier, investigation guidée et pièges
+
+L'atelier du cours prépare un petit binaire qui effectue des accès aléatoires dans un tableau de 256 Mio, compile avec `-O2 -g -fno-omit-frame-pointer`, le lance épinglé, puis compare `perf stat`, `perf record` et `perf annotate` avec la version séquentielle. Le profil doit concentrer les échantillons sur le chargement dépendant de l'indice aléatoire et montrer un taux de misses LLC élevé ; remplacer l'index aléatoire par un parcours séquentiel fait chuter les misses et la durée, ce qui valide l'hypothèse. C'est le modèle de toute enquête : un symptôme, une manipulation contrôlée, une mesure avant/après.
+
+L'investigation guidée classique : un service signale un p99.9 de 2 ms alors que la moyenne est de 40 µs et que le CPU n'est pas saturé. Le plan attendu : vérifier la définition de la métrique et la coordinated omission ; capturer 15 minutes de latences par étape, CPU par cœur, IRQ, fréquence, PSI et réseau ; vérifier l'affinité, SMT, IRQ et isolation ; lancer `perf stat` puis `perf record` ; utiliser `perf c2c` et `perf mem` selon la suspicion ; tracer les événements noyau (`sched_switch`, IRQ, page faults, TLB shootdowns, RCU, timers) avec `trace-cmd` ou `bpftrace` ; corréler les horodatages des pics avec logs et `dmesg` ; tester une hypothèse à la fois ; documenter cause racine, correctif, mesures avant/après et prévention.
+
+Pièges fréquents : profiler sans hypothèse ni question ; confondre corrélation et causalité ; collecter trop de données et perturber le système ; mesurer sur une machine « propre » sans la charge de fond de production ; changer plusieurs paramètres à la fois ; publier un gain de 5 % alors que la variabilité inter-runs est de 10 % ; conclure sur un seul run ou sur un seul percentile sans donner $N$, la durée et le nombre d'événements ; oublier de désactiver l'instrumentation lourde en production ; ou interpréter un compteur multiplexé comme une valeur exacte. Le TP 6 et l'examen final demandent de produire un rapport reproductible qui relie chaque conclusion à une mesure.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Construire un plan de mesure crédible : unité de mesure, charge représentative, métriques, garde-fous d'expérimentation.
+- Choisir le bon outil selon la question : `perf stat`, `perf record`, `perf c2c`, `bpftrace`, `ftrace`, `strace`, `valgrind`, compteurs matériels, instrumentation applicative.
+- Éviter les biais : ordonnancement des benchmarks, fréquence, cache froid, warm-up, coordonnées manquantes, bruit système, mesures qui changent le système.
+- Diagnostiquer un chemin critique par élimination : réseau → noyau → ordonnanceur → application → mémoire → sortie.
+- Automatiser la collecte et la comparaison, et documenter les résultats.
+- Réaliser une investigation guidée sur un système qui « a des pics ».
+
+**Mise en pratique guidée**
+
+- **9.5 Atelier pratique : préparer un binaire pour `perf`** — Construire un plan de mesure crédible : unité de mesure, charge représentative, métriques, garde-fous d'expérimentation.
+
+## 6. La vérification
+
+1. Pourquoi la moyenne de latence est-elle insuffisante pour un système HFT ?
+2. Qu'est-ce que la coordinated omission et comment la corrige-t-on ?
+3. Quand utiliser `perf stat` plutôt que `perf record` ?
+4. Pourquoi `strace` ne doit-il pas être laissé actif en production sur un chemin critique ?
+5. Comment distinguer un pic dû au CPU d'un pic dû à l'attente (I/O, verrou, réseau)?
+6. Pourquoi une mesure qui change deux paramètres n'est-elle pas exploitable ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que la queue de distribution (p99, p99.9, max) détermine l'expérience et le risque :
+    - Une moyenne basse peut cacher des pics coûteux ou des événements manqués.
+
+2. C'est le biais qui consiste à ne mesurer que les événements traités à temps et à ignorer les retards : on sous-estime la queue.
+    - On corrige en horodatant l'arrivée prévue et la sortie réelle, en comptant les événements en retard/manqués et en incluant leur latence.
+
+3. Pour un diagnostic macro et des ratios agrégés (IPC, misses, context switches, migrations) sans vouloir l'attribution par fonction :
+    - `perf record` est préférable pour trouver où le temps est passé.
+
+4. Parce que chaque appel système intercepté est ralenti et génère des événements, ce qui dégrade fortement le chemin critique et peut créer les problèmes observés
+    - On l'utilise ponctuellement, avec un résumé ou sur un banc.
+
+5. En corrélant la latence avec les compteurs : CPU saturé, run queue, context switches, attentes de verrou/futex, I/O (`iowait`, PSI I/O), réseau (pertes, retransmissions, bufferbloat), et le tracing sched/block/net.
+
+6. Parce qu'on ne peut pas attribuer l'effet à l'un ou l'autre paramètre :
+    - Il faut modifier une variable à la fois et randomiser l'ordre des essais.
+
+
+> **À retenir**
+> - **Une question, une métrique, une charge représentative** : la queue et la stabilité avant la moyenne.
+> - **`perf stat` pour le diagnostic, `perf record` pour le code, `perf c2c` pour le partage, ftrace/bpf pour le noyau** ; l'instrumentation applicative pour le bout en bout.
+> - **Reproduire, isoler, modifier une variable, répéter, documenter** ; ne jamais optimiser sur une mesure contaminée.
+> - **L'observation coûte** : échantillonnez, agréguez, et mesurez l'impact de vos outils.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Construire un plan de mesure crédible : unité de mesure, charge représentative, métriques, garde-fous d'expérimentation.
@@ -219,3 +335,4 @@ Le profil doit concentrer les échantillons sur l'accès `acc += p[...]` et ses 
 > - **`perf stat` pour le diagnostic, `perf record` pour le code, `perf c2c` pour le partage, ftrace/bpf pour le noyau** ; l'instrumentation applicative pour le bout en bout.
 > - **Reproduire, isoler, modifier une variable, répéter, documenter** ; ne jamais optimiser sur une mesure contaminée.
 > - **L'observation coûte** : échantillonnez, agréguez, et mesurez l'impact de vos outils.
+<!-- DETAIL:FIN -->

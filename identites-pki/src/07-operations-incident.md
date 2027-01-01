@@ -1,5 +1,111 @@
 # Module 7 : Exploitation, rotation, audit et réponse à incident
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Une identité ou un secret n'est jamais terminé le jour de sa création : il vieillit, se périme, fuit parfois, et doit pouvoir être remplacé ou coupé sans arrêter l'activité légitime. Exploiter des identités et des secrets, c'est tenir un inventaire à jour, organiser la rotation et la révocation, journaliser ce qui compte, et savoir répondre à un incident en quelques minutes. En environnement financier, la différence entre un incident contenu et une crise systémique tient souvent à quelques heures : savoir quel jeton a fuité, quelles API il pouvait appeler, comment le révoquer et comment le prouver.
+
+## 2. L'intuition
+
+> **À retenir** : rotation et révocation sont deux opérations différentes ; la première remplace sans casser, la seconde coupe un accès compromis. Un journal sans centralisation ni horodatage fiable ne prouve rien, et un runbook jamais testé ne protège personne. Préservez les preuves, confineze vite, corrigez la cause, faites tourner ce qui a été exposé et vérifiez le refus de l'ancienne valeur.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 7 : Exploitation, rotation, audit et réponse à incident](assets/parcours/07-operations-incident.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **7.1 Cycle de vie et inventaire**
+- **7.2 Rotation sans coupure et révocation**
+- **7.3 Audit, détection et réponse à incident**
+- **7.4 Break-glass, tabletop et preuve de maturité**
+
+## 4. Le mécanisme réel
+
+### 7.1 Cycle de vie et inventaire
+
+Un secret sans inventaire est un secret sans contrôle. Pour chaque actif, il faut documenter l'identité ou le secret (certificat, clé privée, mot de passe, jeton, clé d'API, DEK, KEK, identité SPIFFE, client OIDC), le propriétaire métier et technique, l'emplacement (coffre, HSM, KMS, Secret Kubernetes, CI/CD, poste, variable d'environnement, code), les consommateurs et leur mécanisme de rechargement, la criticité et les données protégées, la durée de vie et la politique de rotation, la procédure de révocation avec sa commande exacte et son délai de propagation, et enfin la sauvegarde et la restauration associées. Sans propriétaire, personne ne répond en cas d'incident ; sans date d'expiration, le secret devient une dette technique permanente.
+
+Les indicateurs rendent la progression mesurable : pourcentage de secrets sous gestion centralisée, âge médian et âge maximal des clés, taux de rotation automatique réussie, nombre de secrets détectés hors coffre, temps médian de révocation, nombre de certificats expirant sous 30 jours, nombre d'accès break-glass et durée de vie des exceptions. La découverte complète l'inventaire : scanner les dépôts et les images pour les secrets commités, inspecter les fichiers de configuration et les variables d'environnement, interroger les API des coffres, des clusters et des fournisseurs cloud, examiner les certificats exposés par les points de terminaison TLS. Un secret trouvé dans Git est compromis : le retirer de l'historique ne suffit pas, il faut le révoquer et le remplacer.
+
+Le cycle de vie complet va de l'émission à la distribution, puis à l'utilisation, à la rotation, à la révocation et à la destruction. Chaque étape a un propriétaire et une preuve. Une exception doit être datée, justifiée, associée à un ticket et à une date de revue ; une exception sans échéance devient un accès permanent déguisé. Les secrets statiques et les comptes partagés sont les principaux signes d'un cycle de vie non maîtrisé : ils survivent au départ des personnes et se retrouvent dans les sauvegardes, les journaux et les images.
+
+### 7.2 Rotation sans coupure et révocation
+
+La rotation remplace une valeur par une nouvelle avec une transition contrôlée des consommateurs ; elle n'est pas une suppression. Le pattern le plus sûr est la **rotation à double clé** avec période de recouvrement : émettre la nouvelle clé, la distribuer, vérifier que tous les consommateurs l'utilisent, puis révoquer l'ancienne après la fenêtre de transition. Pour des secrets symétriques comme une clé d'API, le serveur accepte temporairement les deux valeurs. Pour un certificat serveur, le service présente le nouveau certificat et sa chaîne, les clients font confiance à la nouvelle chaîne et ne doivent pas épingler une feuille ou une clé privée sans plan de sortie. Pour un chiffrement enveloppe, on fait tourner la KEK, on re-enveloppe les DEK, puis on fait tourner les DEK et on rechiffre progressivement les données si nécessaire, en conservant les anciennes versions le temps de la migration. Pour les clés de signature OIDC, on publie la nouvelle clé dans le JWKS avant de signer avec, on accepte les anciennes clés pendant la durée de vie maximale des jetons, puis on les retire. Pour les accès humains, la rotation d'un mot de passe ne révoque pas toujours les sessions existantes : il faut aussi révoquer les sessions et les refresh tokens.
+
+Les **identités éphémères** restent la meilleure rotation : un SVID SPIRE, un jeton Vault dynamique ou un jeton de ServiceAccount projeté se renouvellent automatiquement, et la meilleure rotation est celle qui est fréquente et automatique. Pour un certificat TLS serveur, un runbook simple consiste à vérifier l'échéance et l'empreinte du certificat en service, à émettre un nouveau certificat avec la même identité (mêmes SAN et usages) et la même chaîne, à déployer sur une instance pilote, à recharger le service, à vérifier localement et à distance avec `openssl s_client` et `-verify_return_error`, puis à déployer progressivement en surveillant les erreurs TLS et les journaux clients. Après la fenêtre de recouvrement, on révoque l'ancien certificat si la politique l'exige, on met à jour CRL ou OCSP, et on vérifie que les clients qui épinglaient l'ancien certificat ont été migrés.
+
+Pour un secret ou une clé dans un KMS ou Vault, la séquence est comparable : identifier le secret, ses versions, ses consommateurs et sa politique ; créer une nouvelle version ou une nouvelle clé nommée sans écraser sans période de recouvrement ; mettre à jour ou recharger les consommateurs et tester en lecture et en écriture ; pour une enveloppe, re-envelopper les DEK avec `rewrap` et vérifier un déchiffrement témoin ; désactiver ou révoquer l'ancienne version après la fenêtre, en alertant sur toute utilisation résiduelle ; mettre à jour l'inventaire et journaliser l'opération. L'erreur classique est de faire tourner la clé mais d'oublier les sauvegardes, les caches, les files d'attente ou les jobs planifiés qui détiennent encore l'ancienne valeur. Testez la rotation de bout en bout en recette, avec un plan de retour arrière pour la transition, mais jamais pour ressusciter une clé compromise.
+
+La **révocation en urgence** suit cinq temps. Confirmez d'abord le périmètre : quel secret, quelle version, quelles permissions, quelle date d'émission, quels journaux d'utilisation. Révoquez ensuite d'abord et préservez les preuves : désactivez le secret dans le coffre, révoquez sessions et refresh tokens, retirez la clé de confiance, publiez une CRL ou invalidez les identités compromises ; si une investigation forensique est nécessaire, copiez journaux et instantanés avant qu'ils ne soient écrasés. Faites tourner ce qui a été exposé, y compris les secrets dérivés qu'un jeton volé a pu permettre de créer. Cherchez ensuite l'usage malveillant : appels inhabituels, nouvelles clés, nouveaux clients OIDC, modifications de politiques, accès aux sauvegardes. Durcissez et vérifiez enfin : la nouvelle valeur fonctionne, l'ancienne est refusée, la révocation est effective sur tous les consommateurs et l'incident est documenté. Pour les clés racine et les accès administrateur de coffre, appliquez le double contrôle, des fenêtres d'accès courtes, des approbations hors bande et une journalisation infalsifiable ; testez la révocation d'urgence au moins une fois par an.
+
+### 7.3 Audit, détection et réponse à incident
+
+Un journal exploitable a des propriétés précises : horodatage fiable via NTP et en UTC, attribution (utilisateur, service, adresse IP, identifiant de requête, version du secret), centralisation en quasi-temps réel vers un stockage que l'attaquant ne peut pas modifier avec ses propres droits, idéalement immuable et chiffré, rétention alignée sur les obligations légales et la politique interne, contrôle d'accès empêchant les administrateurs de supprimer leurs propres traces sans laisser de preuve. Il faut journaliser l'émission et le cycle de vie (création, rotation, révocation, expiration imminente, modification de politique), l'authentification et l'autorisation (succès, échec, facteur MFA, `sub`, `client_id`, source, ressource, décision, motif de refus), les opérations sensibles (déchiffrement, signature, lecture de secrets, scellement, utilisation de break-glass, création de jetons admin) et les événements système (redémarrages, sauvegardes, échecs de réplication, dérive d'horloge). Ne journalisez jamais les mots de passe, clés privées, jetons complets, codes d'autorisation ou données clients sensibles : un identifiant tronqué ou un `jti` suffit à la corrélation.
+
+La **détection** transforme les journaux en signal. Alertes recommandées : pic de refus 403 sur des secrets ou des rôles, échecs de validation JWT par audience ou émetteur, utilisation d'un secret depuis une source réseau ou un compte de service inattendu, création de nouveaux jetons admin, clés de signature, clients OIDC ou entrées SPIRE, accès aux sauvegardes du coffre, lecture massive de secrets, volume de déchiffrement anormal, break-glass hors fenêtre annoncée, révocation oubliée après incident, certificats expirant sous 30 jours sans rotation planifiée, erreurs TLS en hausse et rotations en échec répétées. Chaque alerte doit être enrichie du propriétaire de l'actif et d'un lien vers le runbook ; une alerte sans action ni propriétaire est du bruit.
+
+La réponse à incident suit les phases classiques de préparation, détection, confinement, éradication, rétablissement et leçons. La préparation comprend l'inventaire, les runbooks, les contacts, les canaux de crise hors bande, les accès de secours testés, les sauvegardes restaurables et les obligations de notification. La détection qualifie l'événement et déclenche la cellule de crise selon des seuils prédéfinis. Le confinement révoque les identités compromises, isole les systèmes, bloque les sources, désactive les clients OIDC ou entrées SPIRE, retire les clés de confiance et préserve les preuves avant toute opération destructive. L'éradication corrige la cause (secret codé en dur, politique trop large, image vulnérable, poste compromis), fait tourner tous les secrets exposés ou dérivés et nettoie les persistances. Le rétablissement restaure avec des identités neuves et vérifie que les anciennes valeurs sont refusées. Les leçons produisent une chronologie, des preuves, des actions correctives avec responsable et échéance, et une mise à jour des runbooks et des détections.
+
+Le triage rapide tient en cinq questions : quel secret ou identité (type, version, propriétaire, dates), quel pouvoir (scopes, rôles, policies, capacité à créer d'autres secrets), où et pendant combien de temps il a fuité, quel usage depuis son émission, et quelles dépendances et quels délais de notification. Quelques mini-cas éclairent la démarche. Pour une clé privée de serveur exposée : révoquer le certificat, publier la CRL, émettre un nouveau couple, redéployer, vérifier l'absence d'épinglage et rechercher les connexions avec l'ancien certificat. Pour un access token volé : révoquer session et refresh token, ajouter le `jti` à une liste si l'architecture le permet, faire tourner le secret d'origine et analyser les appels API. Pour un root token Vault exposé : considérer tout le coffre comme compromis, révoquer le jeton, examiner l'audit, faire tourner les clés et secrets critiques, vérifier politiques et devices d'audit, restaurer une sauvegarde saine si la malveillance est avérée. Pour un dépôt public contenant des secrets : révoquer immédiatement tous les secrets concernés, même supprimés de l'historique, identifier les usages et ajouter un scan pré-commit. Pour une compromission de l'IdP : révoquer les sessions, faire tourner les clés de signature, examiner les clients et mappers ajoutés, réinitialiser les administrateurs et vérifier fédérations et webhooks. L'erreur de débutant est de supprimer les journaux ou redémarrer avant d'avoir copié les preuves : le confinement précède la remédiation, mais la préservation précède l'écrasement.
+
+### 7.4 Break-glass, tabletop et preuve de maturité
+
+Le **break-glass** est un accès d'urgence nominatif, activable sur approbation (idéalement deux personnes), à durée courte, journalisé de façon renforcée et systématiquement revu après usage. Les mots de passe et clés de secours sont conservés dans un coffre hors bande ou un HSM, avec une procédure de scellement et de descellement. Un compte partagé permanent, un mot de passe dans un wiki ou un root token Vault sans double contrôle ne sont pas du break-glass. Les **cérémonies de clés** doivent être scriptées, avec rôles définis, témoins, enregistrement des numéros de série et des empreintes, et quorum pour la restauration. Pour les clés HSM, testez la restauration sur un HSM de secours ou un environnement isolé et ne stockez pas les parts de quorum au même endroit. Ne conservez pas de root token actif : utilisez des jetons admin courts, des politiques minimales et un mécanisme de récupération documenté, par exemple les parts de descellement.
+
+La **continuité** identifie les dépendances critiques (IdP, coffre, CA interne, DNS, SIEM, NTP), définit les objectifs de reprise et les modes dégradés. Un mode dégradé sans MFA doit rester exceptionnel, limité dans le temps et compensé par une surveillance humaine. Les sauvegardes doivent être chiffrées, isolées, immuables et testées par restauration ; pour Vault, sauvegardez le stockage et les clés de descellement ou de récupération séparément, car un seul fichier ne suffit pas à restaurer un cluster. Un exercice **tabletop** consiste à simuler sur table un scénario de crise sans impact sur la production, avec animateur, garde-temps et scribe. Trois scénarios représentatifs : une clé d'API de paiement fuitée dans un dépôt public (révoquer, chercher l'usage, évaluer les notifications, ajouter un scan de secrets), un certificat serveur expiré pendant une séance de marché (bascule vers un certificat de secours, vérification TLS complète, alertes à J-30, J-7 et J-1, test synthétique de renouvellement), et une compromission suspectée du coffre (isoler le Pod et le compte de service, préserver journaux et instantanés, révoquer jetons et baux, faire tourner les secrets lus, renforcer l'admission Kubernetes). Un bon débrief produit au moins une amélioration concrète et testée.
+
+La **maturité** se mesure moins au nombre d'outils qu'à la capacité à répondre à quelques questions. Sait-on où sont tous les secrets et qui les possède ? Peut-on révoquer ou faire tourner un secret en moins d'une heure, sans coupure, un dimanche ? Peut-on prouver qui a accédé à quoi et quand ? A-t-on testé la restauration et la crise récemment ? Les exceptions ont-elles une date d'expiration et un propriétaire ? Sait-on détecter un usage anormal en moins de 24 heures ? Si la réponse à l'une de ces questions est non, c'est la priorité suivante. Un auditeur ou un régulateur ne demande pas seulement une politique signée : il veut voir la preuve d'application, les journaux, les tests de restauration, les exercices et les actions correctives suivies.
+
+## 5. L'application
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+1. **Pourquoi la révocation d'un refresh token ne suffit-elle pas à invalider immédiatement un access token JWT déjà émis ?**
+   - A. Parce qu'un access token JWT est autoporteur et vérifié hors ligne jusqu'à son expiration, sauf mécanisme de révocation/introspection.
+   - B. Parce que les JWT ne sont jamais signés.
+   - C. Parce que le refresh token est plus récent.
+   - D. Parce que Keycloak ne gère pas la révocation.
+
+2. **Quelle est la bonne séquence pour une fuite confirmée de secret ?**
+   - A. Supprimer les logs, faire tourner le secret, communiquer.
+   - B. Attendre la fin du trimestre pour changer le secret.
+   - C. Confirmer le périmètre, préserver les preuves utiles, révoquer/faire tourner, chercher les usages malveillants et persistances, vérifier puis documenter.
+   - D. Révoquer le secret uniquement, car la fuite est déjà publique.
+
+3. **Pourquoi une rotation KEK nécessite-t-elle souvent un `rewrap` des DEK ?**
+   - A. Parce que les données chiffrées ne peuvent plus être lues.
+   - B. Parce que `rewrap` change les données en clair.
+   - C. Parce que la nouvelle KEK doit être stockée dans Git.
+   - D. Parce que les DEK sont enveloppées avec la KEK : changer la KEK sans ré-envelopper laisse les enveloppes liées à l'ancienne KEK.
+
+4. **Quel contrôle est le plus pertinent pour un accès break-glass ?**
+   - A. Un compte administrateur partagé avec mot de passe dans un wiki.
+   - B. Une activation temporaire, approuvée par deux personnes, nominative, journalisée et revue après usage.
+   - C. Un root token permanent stocké dans un fichier `.env`.
+   - D. Un token sans expiration mais avec un nom explicite.
+
+5. **Un journal d'audit local est modifiable par l'administrateur de la plateforme. Quel est le problème principal ?**
+   - A. Il consomme trop de disque.
+   - B. Il n'est pas lisible par les applications.
+   - C. En cas de compromission du compte admin, l'attaquant peut effacer ou altérer ses traces, ce qui détruit la valeur d'enquête et de preuve.
+   - D. Il ne contient pas les secrets en clair.
+
+<details><summary>Réponses</summary>
+
+1. **A.** Le JWT d'accès est validé localement par l'API jusqu'à son `exp`. Pour une invalidation immédiate, il faut une liste de révocation, une introspection, des durées très courtes ou une liaison au client ; la révocation du refresh token empêche seulement d'obtenir de nouveaux jetons.
+2. **C.** On qualifie et on préserve les preuves avant qu'elles ne disparaissent, puis on révoque/rotat, on chasse les usages malveillants et persistances, et on rétablit avec des identités neuves. Supprimer les logs ou attendre aggrave l'incident.
+3. **D.** Une enveloppe chiffrée contient une DEK protégée par la KEK. Si la KEK change, il faut ré-envelopper les DEK avec la nouvelle KEK (`rewrap`), sinon les anciennes enveloppes restent dépendantes de l'ancienne KEK. Les données en clair ne sont pas modifiées par le rewrap.
+4. **B.** Le break-glass doit être exceptionnel, nominatif, temporaire, à double contrôle, tracé et révocable/revu. Un compte partagé permanent ou un root token stocké en clair contredit le principe.
+5. **C.** Une journalisation sans intégrité ni séparation des rôles peut être altérée ou effacée par l'attaquant, en particulier s'il obtient les droits d'administration. La centralisation immuable et l'horodatage fiable sont des exigences de preuve, pas un luxe.
+
+</details>
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## 7.0 Comprendre les concepts
 
 > **Prérequis et vocabulaire**
@@ -282,3 +388,4 @@ Un programme identités/secrets mature se mesure moins au nombre d'outils qu'à 
 5. **C.** Une journalisation sans intégrité ni séparation des rôles peut être altérée ou effacée par l'attaquant, en particulier s'il obtient les droits d'administration. La centralisation immuable et l'horodatage fiable sont des exigences de preuve, pas un luxe.
 
 </details>
+<!-- DETAIL:FIN -->

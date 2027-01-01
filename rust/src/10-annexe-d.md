@@ -1,5 +1,26 @@
 # Annexe D : Formulaire et aide-mémoire
 
+<!-- ESSENTIEL:DEBUT -->
+## En bref
+
+Vérifiez avec `size_of`/`align_of` et `cargo asm`/`-Z print-type-sizes` (nightly) ; les tailles ci-dessus peuvent varier selon l'ABI/plateforme. - **Débit** : messages/s, octets/s, requêtes/s, traitement par message (µs), budget CPU.
+- **Latence** : p50/p99/p99.9/p99.99, budget par étage, influence de la charge, queue.
+- **Mémoire** : taille des messages/buffers/files/caches, nombre de connexions/tâches, pics, RSS, allocations/s, fragmentation.
+- **Concurrence** : nombre de workers Tokio, opérations bloquantes, pool `spawn_blocking`, limite de connexions (`Semaphore`), taille des canaux (backpressure).
+- **Résilience** : timeouts (lecture, écriture, idle, requête), retries avec backoff/jitter (idempotence), arrêt propre, limites de taille, rejets précoces.
+- **Observabilité** : logs structurés sans secrets, métriques (compteurs, histogrammes, saturation), traces corrélées, alertes sur symptômes.
+- **Sécurité** : TLS/mTLS, validation, authz, secrets, permissions, limites de ressources, dépendances auditées.
+
+## Parcours du chapitre
+
+- D.1 Ordres de grandeur (à vérifier sur votre matériel)
+- D.2 Tailles de types utiles
+- D.3 Aide-mémoire des API standard
+- D.4 Checklist de dimensionnement d'un service Rust
+- D.5 Commandes utiles
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 ## D.1 Ordres de grandeur (à vérifier sur votre matériel)
 
 | Élément | Ordre de grandeur | Remarque |
@@ -101,3 +122,4 @@ perf stat -p <pid> sleep 10
 ```
 
 Adaptez les options aux versions installées ; les commandes nightly ne doivent pas être la seule vérification avant une mise en production.
+<!-- DETAIL:FIN -->

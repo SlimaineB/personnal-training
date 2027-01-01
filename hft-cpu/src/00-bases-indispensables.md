@@ -1,5 +1,115 @@
 # Préliminaires : Les bases CPU indispensables
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Ce chapitre fournit le vocabulaire sans lequel les modules suivants restent opaques. On y part du bit pour arriver au thread, au pipeline, aux caches, au TLB et au NUMA. Les chiffres cités sont des ordres de grandeur à confirmer sur votre machine : ils servent à construire une intuition, pas à remplacer une mesure. L'objectif est de pouvoir lire `lscpu`, `numactl -H` et `perf stat` en comprenant ce que chaque colonne raconte.
+
+## 2. L'intuition
+
+> **À retenir** : un cycle à 3 GHz dure un tiers de nanoseconde ; un cœur moderne exécute des µops hors ordre autour de chaînes de dépendances ; la mémoire se gagne par localité (cache, ligne, page, nœud) ; et la topologie réelle se lit dans `lscpu`, `lstopo` et `numactl`, jamais dans les numéros de CPU.
+
+## 3. La construction mentale
+
+![Échelle de latence du cycle CPU à la DRAM et au réseau](assets/diagrams/anatomie-latence.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **1.1 Bits, octets, fréquence et temps**
+- **1.2 Du socket au thread matériel**
+- **1.3 Instructions, pipeline et exécution dans le désordre**
+- **1.4 Caches, mémoire virtuelle et TLB en première approche**
+- **1.5 Noyau, interruptions et NUMA**
+
+## 4. Le mécanisme réel
+
+### 1.1 Bits, octets, fréquence et temps
+
+Un **bit** est l'unité binaire élémentaire, valant 0 ou 1 ; huit bits forment un **octet** (*byte*), et quatre bits forment un **nibble**, qui s'écrit avec un chiffre **hexadécimal** (base 16, préfixe `0x` en C). L'hexadécimal est un raccourci pratique pour lire les adresses et les tailles : une **ligne de cache** de 64 octets vaut `0x40`, une **page mémoire** standard de 4 096 octets vaut `0x1000`. Un masque comme `0x3f` isole les 6 bits de poids faible, donc la position dans une ligne de 64 octets. Attention aux préfixes : en mémoire, Kio et Mio valent respectivement 1 024 et 1 048 576 octets, alors qu'en réseau ou en fréquence les préfixes k, M et G sont décimaux.
+
+La **fréquence** d'un cœur indique combien de **cycles** d'horloge il effectue par seconde ; elle s'exprime en hertz (Hz). La relation centrale est simple : le temps en secondes vaut le nombre de cycles divisé par la fréquence. À 3 GHz, un cycle dure environ 0,333 ns : 300 cycles font 100 ns, 3 000 cycles font 1 µs. À 2 GHz, le même cycle vaut 0,5 ns. Une **nanoseconde** (ns) vaut 10⁻⁹ s, une **microseconde** (µs) 10⁻⁶ s et une **milliseconde** (ms) 10⁻³ s. Un accès DRAM de 100 ns représente donc 300 cycles à 3 GHz et 240 cycles à 2,4 GHz : le coût en cycles change avec la fréquence, pas le nombre d'instructions.
+
+Un piège majeur concerne le **TSC** (*Time Stamp Counter*), compteur d'horodatage 64 bits lu par `rdtsc` sur x86. Il n'avance pas nécessairement à la fréquence instantanée du cœur : il suit une fréquence de référence constante, souvent la fréquence de base. Si le TSC est calibré à 2,5 GHz et que le cœur tourne à 3,8 GHz, un tick TSC correspond à environ 1,52 cycle cœur. Convertir 1 000 ticks avec 2,5 GHz donne 400 ns, pas 263 ns. Il faut donc toujours identifier l'horloge utilisée (TSC, cycles cœur, horloge monotone) et documenter la fréquence réelle pendant la mesure. Un budget de 1 µs correspond à environ 3 000 cycles à 3 GHz : cela aide à comparer un besoin exprimé en temps et un coût exprimé en instructions.
+
+### 1.2 Du socket au thread matériel
+
+Un **CPU** désigne la puce montée dans un **socket**, support physique de la carte mère ; un serveur peut avoir deux sockets (2S), quatre (4S), etc. Chaque socket contient plusieurs **cœurs** physiques, et chaque cœur peut exposer un ou deux **threads matériels** (ou CPU logiques). Le **SMT** (*Simultaneous Multithreading*, Hyper-Threading chez Intel) fait apparaître deux threads matériels par cœur physique ; ils partagent les unités d'exécution, les caches L1 et L2, le TLB et le prédicteur de branches, mais possèdent des registres architecturaux distincts. Un **thread logiciel** est, lui, un flux créé par le programme (`std::thread`, pthread) que l'ordonnanceur place sur un CPU logique : ne confondez pas les deux emplois du mot « thread ».
+
+Résumé du partage des ressources :
+
+| Ressource | Partagée par | Conséquence |
+|---|---|---|
+| Registres, `rip`, pile | un thread logiciel | état indépendant |
+| L1 instruction/données, L2, TLB L1 | les deux threads SMT d'un cœur | contention et variabilité |
+| LLC (*Last Level Cache*, souvent L3) | cœurs d'un CCD ou d'un socket | transferts et évictions mutuelles |
+| Contrôleur mémoire et DRAM | cœurs d'un nœud NUMA | latence et bande passante locales ou distantes |
+| Interconnexion inter-sockets | tous les cœurs du serveur | latence plus élevée entre sockets |
+
+Chez AMD, un **CCD** (*Core Complex Die*) regroupe des cœurs et une tranche de L3 ; un **CCX** (*Core Complex*) est un sous-ensemble historique de cœurs partageant une L3. Deux cœurs de CCD différents ne partagent pas leur L3 et communiquent par l'interconnexion interne. Chez Intel, la LLC est généralement partagée à l'échelle du socket, parfois en tranches sur un anneau ou un maillage ; les CPU hybrides mélangent **P-cores** (performance) et **E-cores** (efficacité), avec fréquences et latences différentes. La règle pratique : ne déduisez jamais la topologie du numéro de CPU. Lisez `lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE` et `lstopo --of console`. Si `lscpu -e` montre `CPU=4 CORE=2` et `CPU=5 CORE=2` sur le même socket, 4 et 5 sont deux frères SMT du même cœur physique : les placer comme producteur et consommateur crée de la contention, pas du parallélisme.
+
+### 1.3 Instructions, pipeline et exécution dans le désordre
+
+Le **jeu d'instructions** (*ISA*, *Instruction Set Architecture*) est le contrat entre le logiciel et le processeur : il définit les instructions et les **registres** (petites mémoires du cœur à accès quasi immédiat). x86-64 est une architecture **CISC** à encodage variable, ARM une architecture **RISC** à encodage fixe, mais les CPU x86 découpent eux-mêmes les instructions en **micro-opérations** (µops). En x86-64, `rax` à `r15` sont des registres généraux de 64 bits, `rsp` le pointeur de pile, `rip` le pointeur d'instruction, et `xmm`/`ymm`/`zmm` des registres vectoriels SSE/AVX. Trop de variables vivantes simultanément obligent le compilateur à les déverser sur la pile (*spilling*), ce qui ajoute des accès mémoire.
+
+Le **pipeline** est une chaîne de montage : **fetch** (lire les octets d'instruction à l'adresse `rip`), **decode** (traduire en µops), **rename/allocate** (renommer les registres pour supprimer les fausses dépendances et réserver une entrée dans le **ROB**, *Reorder Buffer*), **issue/execute** (envoyer les µops prêtes sur des **ports d'exécution** spécialisés), **memory** (chargements et stockages via l'unité d'adresse, le TLB et les caches), puis **retire** (valider les résultats dans l'ordre du programme). Un cœur **superscalaire** émet plusieurs µops par cycle ; un pipeline profond permet une fréquence élevée mais amplifie le coût d'un mauvais pari de branche.
+
+Deux notions ne doivent pas être confondues : le **débit** (*throughput*) compte les opérations terminées par cycle, tandis que la **latence** mesure les cycles entre le début et la fin d'une opération. Une addition entière a une latence de 1 cycle et un débit de plusieurs par cycle ; une division a une latence de plusieurs dizaines de cycles et un débit faible. Une chaîne de 100 additions dépendantes prend environ 100 cycles, alors que 100 additions indépendantes réparties sur quatre accumulateurs peuvent prendre environ 25 cycles : le nombre d'opérations n'a pas changé, seule la **chaîne de dépendances** a changé. Les trois familles d'aléas sont les aléas de données (une instruction attend le résultat d'une précédente), les aléas structurels (deux µops veulent le même port) et les aléas de contrôle (branche mal prédite).
+
+L'**exécution hors ordre** (*out-of-order*) utilise le renommage et un **scheduler** pour lancer une µop dès que ses opérandes sont prêtes, même si elle est plus loin dans le programme. Des **MSHR** (*Miss Status Holding Registers*) suivent plusieurs cache misses en vol, ce qui permet de recouvrir leur latence avec d'autres accès indépendants. La **prédiction de branches** devine la direction et la cible grâce au prédicteur directionnel, au **BTB** (*Branch Target Buffer*) et à une pile de retour matérielle. Une **misprediction** (mauvaise prédiction) vide le pipeline et coûte couramment 15 à 25 cycles. Un `if` dont la condition est un tirage aléatoire peut donc coûter plus cher que le calcul qu'il protège ; une version sans branche (`cmov`, sélection des deux résultats) exécute parfois plus de travail à chaque fois mais supprime les pics. Enfin, l'analyse **top-down** classe les cycles en travail utile (*retiring*), mauvaise spéculation, front-end et back-end/mémoire : elle indique où chercher avant de lire le code.
+
+### 1.4 Caches, mémoire virtuelle et TLB en première approche
+
+La **DRAM** (mémoire principale) est grande mais lente : environ 80 à 150 ns pour un accès local, soit 250 à 450 cycles à 3 GHz. Les **caches** sont des mémoires SRAM rapides intercalées entre le cœur et la DRAM : L1 (32 à 64 Kio, 4 à 6 cycles), L2 (0,5 à 2 Mio, 12 à 18 cycles), LLC (16 à 128 Mio, 40 à 80 cycles). Le cache travaille par **ligne de cache** de 64 octets : charger un octet charge toute la ligne. Deux principes guident son efficacité : la **localité temporelle** (une donnée relue reste probablement en cache) et la **localité spatiale** (une donnée voisine est dans la même ligne). Un tableau contigu parcouru séquentiellement est préchargé par le **préfetcheur** matériel ; une liste chaînée ou un accès aléatoire impose des accès dépendants qui s'additionnent.
+
+Quand plusieurs cœurs partagent une ligne, un protocole de **cohérence** comme **MESI** (*Modified, Exclusive, Shared, Invalid*) maintient une vision commune. Une écriture dans une ligne détenue en lecture ailleurs exige une requête **RFO** (*Read For Ownership*) et invalide les copies des autres cœurs. Le **true sharing** est un partage réel de la même donnée ; le **false sharing** se produit quand deux threads écrivent deux variables différentes situées sur la même ligne de 64 octets. Le coût est un ping-pong de cohérence qui peut multiplier le temps par 10 ; on le corrige en alignant ou en espaçant les variables chaudes sur 64 octets (`alignas(64)`).
+
+La mémoire n'est pas adressée directement : un programme utilise des **adresses virtuelles**, traduites en **adresses physiques** par les **tables de pages** via la **MMU** (*Memory Management Unit*). Une **page** standard mesure 4 Kio ; sur x86-64 à quatre niveaux, l'adresse se découpe en PML4, PUD, PMD, PTE (9 bits chacun) et un offset de 12 bits, et le registre `CR3` pointe vers la racine. Le **TLB** (*Translation Lookaside Buffer*) est le cache de ces traductions : quelques dizaines d'entrées en L1 et environ 1 500 à 2 000 entrées en second niveau. Un **TLB miss** déclenche un **page walk** de plusieurs dizaines de cycles si les tables sont en cache, jusqu'à plusieurs centaines si elles sont en DRAM. Un **défaut de page** (*page fault*) survient quand la page n'est pas mappée ou résidente ; il est **mineur** si la page est déjà en mémoire (page cache, zéros, COW) et **majeur** s'il faut lire le stockage. Les **pages géantes** (2 Mio via **THP**, *Transparent Huge Pages*, ou pool **hugetlbfs** ; 1 Gio via `MAP_HUGE_1GB`) couvrent beaucoup plus d'espace par entrée TLB et raccourcissent le page walk. Une modification de mapping partagé (`munmap`, `mprotect`) déclenche des **TLB shootdowns** : des **IPI** (*Inter-Processor Interrupts*) interrompent les autres cœurs pour invalider leurs traductions.
+
+### 1.5 Noyau, interruptions et NUMA
+
+x86 fonctionne par niveaux de privilège : l'application s'exécute en **mode utilisateur** (ring 3), le **noyau** en **mode noyau** (ring 0). Un **appel système** (*syscall*) est la porte d'entrée contrôlée vers le noyau ; il coûte typiquement quelques centaines de nanosecondes, davantage avec certaines mitigations. La **vDSO** accélère certaines opérations comme `clock_gettime(CLOCK_MONOTONIC)`, qui lit une page partagée sans vrai appel système. Un **changement de contexte** (*context switch*) est plus lourd : il sauvegarde et restaure des registres, change éventuellement d'espace d'adressage et pollue caches et TLB.
+
+Une **interruption** est un événement asynchrone qui suspend le code courant pour exécuter un gestionnaire (**ISR**, *Interrupt Service Routine*). On distingue les **IRQ** matérielles (NIC, stockage, timers), les **softirqs** et traitements différés (réseau, block, timers), les **NMI** (*Non-Maskable Interrupts*, événements critiques non masquables), les **IPI** entre cœurs (shootdown TLB, réveil) et le **tick** périodique de l'ordonnanceur. Une IRQ sur le cœur critique coûte non seulement le gestionnaire, mais aussi le froid des caches et du TLB au retour.
+
+Côté mémoire, un serveur mono-socket est **UMA** (*Uniform Memory Access*) ; un serveur multi-sockets est **NUMA** (*Non-Uniform Memory Access*) : chaque socket possède son contrôleur mémoire, et accéder à la DRAM d'un autre nœud traverse l'interconnexion (UPI ou Infinity Fabric) avec une latence souvent multipliée par 1,5 à 2. La règle du **first-touch** attribue une page physique au nœud du cœur qui la touche en premier : un buffer initialisé par le thread principal sur le nœud 0 puis utilisé par un thread du nœud 1 sera distant. `mlock` empêche le swap et le reclaim mais ne choisit pas le nœud ; `mbind` et `set_mempolicy` appliquent une politique avant le premier toucher.
+
+Les trois commandes de lecture à connaître dès maintenant :
+
+```bash
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE   # carte des CPU logiques, cœurs, sockets, nœuds
+numactl -H                             # nœuds, mémoire libre, matrice des distances
+perf stat -e cycles,instructions,cache-misses taskset -c 4 ./bench
+```
+
+Dans `lscpu`, le produit `Socket(s) × Core(s) per socket × Thread(s) per core` doit égaler `CPU(s)` ; les tailles de cache sont souvent données avec un nombre d'instances (`32 MiB (2 instances)` signifie 16 Mio par instance). Dans `numactl -H`, la distance 10 correspond au local et 21 à un accès distant environ deux fois plus coûteux en relatif : ce n'est pas une valeur en nanosecondes. Dans `perf stat`, calculez d'abord les ratios (`instructions / cycles` pour l'IPC, `branch-misses / branches`, `cache-misses / cache-references`) avant de conclure.
+
+Pièges fréquents de ce chapitre : confondre CPU logiques et cœurs physiques ; croire que deux numéros consécutifs sont deux cœurs distincts ; multiplier des cycles par une fréquence mal convertie ; ignorer que `volatile` n'est ni atomique ni une barrière inter-threads ; penser qu'un `malloc` choisit immédiatement un nœud NUMA ; ou lire un compteur `perf` isolé sans regarder la fréquence, le nombre de runs et la définition exacte de l'événement.
+
+## 5. L'application
+
+Reprenez les objectifs ci-dessus sur un cas réel ou un lab, notez les mesures et les pièges rencontrés, puis comparez avec le détail complet du chapitre.
+
+## 6. La vérification
+
+Répondez oralement ou par écrit avant de passer au Module 1 :
+
+1. Pourquoi 64 octets s'écrivent-ils `0x40`, et pourquoi une page de 4 Kio s'écrit-elle `0x1000` ?
+2. Un cœur à 3 GHz exécute une chaîne dépendante de 900 cycles. Combien de temps cela prend-il ? Et à 2,4 GHz ?
+3. Deux CPU logiques `4` et `5` ont le même `CORE` dans `lscpu -e`. Que se passe-t-il si on y place producteur et consommateur ?
+4. Quelle est la différence entre latence et débit d'une instruction ? Donnez l'exemple d'une division et d'une addition.
+5. Pourquoi quatre accumulateurs peuvent-ils accélérer une boucle dont le nombre d'opérations ne change pas ?
+6. Pourquoi un `if` aléatoire coûte-t-il plus cher qu'un `cmov`, et dans quel cas l'inverse est-il vrai ?
+7. Que signifie `false sharing` ? Comment le corriger sans casser la localité ?
+8. Pourquoi une page de 4 Kio ne couvre-t-elle que 4 Kio dans le TLB, et quel est l'intérêt d'une page de 2 Mio ?
+9. Pourquoi un `malloc` suivi d'un `memset` sur le nœud 0 place-t-il les pages sur le nœud 0 ?
+10. Que lisent `Thread(s) per core: 2`, `pdpe1gb`, `Numa_Miss` et `branch-misses` ?
+
+**Réponses synthétiques** : (1) 64 = 0x40, 4 096 = 0x1000, car un chiffre hexadécimal = 4 bits. (2) 900 / 3 GHz = 300 ns ; 900 / 2,4 GHz = 375 ns. (3) Ils partagent L1/L2, TLB et ports : contention et latence imprévisible ; placer sur des cœurs physiques distincts. (4) La latence est le temps d'une opération ; le débit est le nombre d'opérations par cycle. Une division a une latence et un coût de port élevés ; une addition est rapide. (5) Elles cassent la chaîne de dépendances et remplissent les ports d'exécution en parallèle. (6) Une branche imprévisible vide le pipeline (15-25 cycles) alors que le `cmov` fait un calcul constant ; si la condition est rarement vraie et bien prédite, la branche est moins coûteuse. (7) Deux variables différentes sur la même ligne de 64 octets écrites par deux cœurs ; aligner/espacer les variables chaudes sur des lignes distinctes. (8) Le TLB stocke des traductions de pages, pas des octets ; une page géante réduit le nombre d'entrées nécessaires. (9) Le first-touch alloue la page physique sur le nœud du CPU qui écrit le premier. (10) SMT actif ; support des pages de 1 Gio ; accès mémoire ayant manqué le nœud local ; proportion de branches mal prédites.
+
+Vous êtes prêt pour le **Module 1 : Latence, débit et déterminisme**, puis le Module 2 qui réutilise directement le pipeline, les branches, la topologie et les caches de ce préliminaire. Gardez ce chapitre ouvert comme glossaire de poche ; les annexes A (glossaire) et D (formulaire) complètent les définitions et les ordres de grandeur.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 Ce chapitre est une **passerelle pour débutants** vers le reste du cours. Le public visé connaît Linux et un peu de C/C++, mais les termes « cœur logique », « LLC », « TLB », « branche mal prédite », « nœud NUMA », « C-state » ou « IPC » ne sont pas supposés connus. Chaque terme est introduit avant d'être utilisé, avec une analogie, un schéma et un ordre de grandeur.
 
 Lisez-le une première fois sans chercher à tout retenir, puis revenez-y dès qu'un module utilise un mot qui vous échappe. **Durée conseillée : 1 h 30 à 2 h**, plus 30 min de manipulation des commandes de la section P.11. Les chiffres matériels sont des ordres de grandeur : votre CPU, votre noyau et votre charge les déplacent.
@@ -585,3 +695,4 @@ Répondez oralement ou par écrit avant de passer au Module 1 :
 **Réponses synthétiques** : (1) 64 = 0x40, 4 096 = 0x1000, car un chiffre hexadécimal = 4 bits. (2) 900 / 3 GHz = 300 ns ; 900 / 2,4 GHz = 375 ns. (3) Ils partagent L1/L2, TLB et ports : contention et latence imprévisible ; placer sur des cœurs physiques distincts. (4) La latence est le temps d'une opération ; le débit est le nombre d'opérations par cycle. Une division a une latence et un coût de port élevés ; une addition est rapide. (5) Elles cassent la chaîne de dépendances et remplissent les ports d'exécution en parallèle. (6) Une branche imprévisible vide le pipeline (15-25 cycles) alors que le `cmov` fait un calcul constant ; si la condition est rarement vraie et bien prédite, la branche est moins coûteuse. (7) Deux variables différentes sur la même ligne de 64 octets écrites par deux cœurs ; aligner/espacer les variables chaudes sur des lignes distinctes. (8) Le TLB stocke des traductions de pages, pas des octets ; une page géante réduit le nombre d'entrées nécessaires. (9) Le first-touch alloue la page physique sur le nœud du CPU qui écrit le premier. (10) SMT actif ; support des pages de 1 Gio ; accès mémoire ayant manqué le nœud local ; proportion de branches mal prédites.
 
 Vous êtes prêt pour le **Module 1 : Latence, débit et déterminisme**, puis le Module 2 qui réutilise directement le pipeline, les branches, la topologie et les caches de ce préliminaire. Gardez ce chapitre ouvert comme glossaire de poche ; les annexes A (glossaire) et D (formulaire) complètent les définitions et les ordres de grandeur.
+<!-- DETAIL:FIN -->

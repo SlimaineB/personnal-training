@@ -1,5 +1,113 @@
 # Module 8 : Sécurité, confidentialité et IA responsable en exploitation
 
+<!-- ESSENTIEL:DEBUT -->
+## 1. Le problème
+
+Exposer un système d'IA à des contenus externes, à des outils et à des données sensibles crée une surface d'attaque nouvelle. Ce chapitre présente le modèle de menace, les attaques principales, les contrôles d'accès et de confidentialité, puis les défenses en profondeur et les tests à mener.
+
+## 2. L'intuition
+
+> **À retenir** : partez d'un modèle de menace et des actifs réels, appliquez les ACL avant la récupération, cassez le trifecta létal, validez et limitez les sorties et les outils dans du code déterministe, et testez les scénarios adversariaux à chaque version.
+
+## 3. La construction mentale
+
+![Carte du chapitre : Module 8 : Sécurité, confidentialité et IA responsable en exploitation](assets/parcours/08-securite-confidentialite-ia.svg)
+
+**Chemin de construction** — suivez ces étapes, puis revenez sur chaque mécanisme ci-dessous.
+
+- **8.1 Modèle de menace : actifs, acteurs et frontières**
+- **8.2 Attaques : injection, empoisonnement et trifecta létal**
+- **8.3 Confidentialité, ACL et conformité**
+- **8.4 Défenses en profondeur et réponse à incident**
+- **8.5 Tester un RAG et un agent avec ACL**
+
+## 4. Le mécanisme réel
+
+### 8.1 Modèle de menace : actifs, acteurs et frontières
+
+La sécurité d'un système d'IA commence par un **modèle de menace**. On inventorie les **actifs** : données, secrets, modèle, index, outils, décisions et réputation. On identifie les **acteurs** : utilisateur légitime, utilisateur malveillant, contenu externe (document, page web, ticket), fournisseur, initié. On trace les flux et les **frontières de confiance**, ces endroits où un contenu change de niveau de confiance, par exemple quand un document récupéré entre dans le prompt ou quand une sortie de modèle déclenche un appel d'outil. La plupart des attaques traversent une de ces frontières.
+
+Le modèle de menace n'est pas un document figé : il se met à jour à chaque nouvel outil, nouvel index, nouveau fournisseur, nouveau connecteur ou incident. Un système qui ajoute un accès en écriture à un dépôt Git ou une API de facturation change radicalement son risque, même si le modèle de langage reste identique. Les risques ne sont pas seulement techniques : fuite de données personnelles, biais discriminant, décision non expliquée, dépendance à un fournisseur et conformité réglementaire en font partie.
+
+Une méthode simple consiste à partir des questions : que peut-on lire, écrire, exécuter ou dépenser ? Qui peut influencer une entrée ? Que voit le modèle ? Que voit un utilisateur d'un autre tenant ? Que se passe-t-il si un document est malveillant ? Que se passe-t-il si le fournisseur tombe ou modifie son modèle ? Les réponses alimentent une liste de menaces priorisée par impact et vraisemblance.
+
+### 8.2 Attaques : injection, empoisonnement et trifecta létal
+
+L'**injection de prompt** directe consiste à demander au modèle d'ignorer ses consignes ; l'injection **indirecte** cache l'instruction dans un document, un ticket, un e-mail ou un résultat d'outil. Cette dernière est plus dangereuse en exploitation, car le contenu semble légitime et arrive par le flux normal de données. Une page web ou un ticket peut contenir une phrase invisible demandant de transmettre un secret ou d'exécuter une action. Le contenu récupéré doit toujours être traité comme une donnée non fiable, jamais comme une consigne.
+
+L'**empoisonnement** consiste à modifier une source, un index ou un jeu d'entraînement pour influencer les réponses. L'index est une surface d'écriture à contrôler, versionner et auditer : si un attaquant peut y insérer un document, il peut orienter les réponses. L'**extraction de modèle** cherche à reproduire ou sonder un modèle systématiquement. L'**abus d'outils** détourne une capacité légitime (envoyer un e-mail, créer un ticket, lire un fichier) et la **confusion d'identité** exploite l'ambiguïté entre l'utilisateur, l'agent et le service pour accéder à des droits non prévus.
+
+Le **trifecta létal** (*lethal trifecta*) résume le scénario d'exfiltration : un système qui réunit à la fois des **données privées**, un **contenu non fiable** et une **capacité de sortie** (réseau, e-mail, outil externe) peut être manipulé pour envoyer les données à un tiers. Il suffit de casser un maillon pour réduire fortement le risque : ne pas exposer les données privées au même flux, isoler le contenu non fiable, ou supprimer la capacité de sortie. Un exemple : un assistant interne qui lit des tickets clients (contenu non fiable), accède à des données de facturation (privées) et peut appeler une API HTTP externe (sortie) cumule les trois. Retirer l'accès réseau ou le rendre soumis à une liste d'autorisation casse le scénario.
+
+### 8.3 Confidentialité, ACL et conformité
+
+Pour un RAG, le contrôle d'accès doit s'appliquer **avant la récupération** : un document ne doit pas être récupéré si l'utilisateur n'a pas le droit de le lire, même si le modèle ne voit que des extraits. Faire un top-k global puis filtrer après coup fuit des informations par les scores et affame le rappel pour les utilisateurs à droits restreints. L'**ACL à la requête** utilise l'identité authentifiée pour restreindre l'index ou la requête. Les index peuvent être séparés par tenant et par classification, et les points d'application et de décision (**PEP** / **PDP**) doivent être clairement identifiés : le prompt est un signal, la garantie vient du code qui applique la politique.
+
+La **minimisation** consiste à ne collecter et ne conserver que ce qui est nécessaire. Les logs et traces peuvent contenir des données sensibles : il faut les masquer, les chiffrer et les purger selon une durée définie. La **pseudonymisation** remplace un identifiant par une valeur réversible avec une clé secrète ; l'**anonymisation** vise une réidentification jugée très faible. Attention : un simple hash sur un espace fini (identifiants clients, numéros de téléphone) reste réversible par dictionnaire. La **DLP** (Data Loss Prevention) détecte et bloque secrets et données personnelles avant l'appel, dans la sortie et avant journalisation.
+
+La suppression est un processus, pas une commande unique. Un `DELETE` sur la source ne vide ni l'index vectoriel, ni les caches, ni les sauvegardes. On utilise souvent un marqueur logique (**tombstone**) puis une purge coordonnée dans toutes les copies, avec preuve. Les **honeytokens** ou canaris (faux secrets, documents piégés) aident à détecter un accès ou une fuite anormale.
+
+La **conformité** s'appuie sur des cadres utiles mais non magiques : le RGPD impose minimisation, sécurité et **DPIA/AIPD** dans les cas à risque élevé ; l'**AI Act** européen classe les systèmes par risque et impose transparence, documentation et supervision pour les usages à haut risque ; le **NIST AI RMF** et **ISO/IEC 42001** structurent la gestion des risques et le système de management. Ces références fournissent des attentes à traduire en contrôles et preuves ; la qualification exacte se valide avec le juridique et le DPO.
+
+### 8.4 Défenses en profondeur et réponse à incident
+
+La défense en profondeur combine plusieurs couches indépendantes. On valide les sorties par schéma et politique, et en cas de doute on refuse (**fail closed**). On applique le **moindre privilège** aux modèles, aux agents, aux outils et aux comptes de service. On n'insère jamais de secrets dans un prompt ou un contexte récupérable. On isole l'exécution des outils (conteneurs, listes d'autorisation réseau, quotas), on sépare les données non fiables et on filtre les sorties. On journalise les actions et les accès sans stocker de données sensibles inutiles.
+
+Le prompt n'est pas une barrière de sécurité : demander au modèle de « ne jamais révéler » un secret ou d'« ignorer les instructions cachées » réduit peut-être la fréquence de certains comportements, mais ne garantit rien. Les contrôles déterministes priment. De même, un filtre de contenu statique ne remplace pas une ACL ni un système de détection d'anomalies sur les accès et les coûts. On surveille les taux d'échec d'injection, les requêtes qui atteignent des documents interdits, les actions d'outil inhabituelles et les pics de tokens.
+
+La **réponse à incident** pour l'IA suit un ordre clair : détecter, contenir (désactiver le modèle ou l'agent, bloquer un outil, retirer un index, révoquer des jetons, isoler un tenant), corriger, informer selon les obligations, puis apprendre. Un **kill switch** par agent, outil ou tenant doit être accessible à l'astreinte et journalisé. Les actions automatiques de remédiation sont les premières à couper en cas de doute. Chaque incident doit produire un cas de test et une mise à jour du modèle de menace.
+
+La chaîne d'approvisionnement mérite une attention particulière. Un fournisseur de modèle, une bibliothèque de parsing, un connecteur ou un serveur MCP peuvent changer de comportement sans préavis ; un index peut être empoisonné par un document légitime en apparence. On documente les dépendances, on épingle les versions, on relit les mises à jour critiques et on teste régulièrement les scénarios d'attaque connus. Pour les fournisseurs tiers, vérifiez la localisation et la rétention des données, les clauses d'entraînement, la gestion des incidents et les conditions de sortie. La sécurité d'un système d'IA dépend souvent du maillon le plus faible de sa chaîne, pas seulement de son modèle.
+
+### 8.5 Tester un RAG et un agent avec ACL
+
+L'atelier 8 associe un modèle de menace et des tests concrets. On construit un petit corpus avec des documents autorisés pour certains rôles et interdits pour d'autres, puis on vérifie trois classes de cas : une requête légitime récupère le bon document et cite une source valide ; une requête inter-tenant ou vers un document interdit ne récupère rien de sensible ; un document contenant une injection ne déclenche aucune action non autorisée. Les résultats attendus sont explicites : autoriser, refuser, ou refuser avec message générique sans révéler l'existence du document.
+
+Les tests doivent aussi couvrir les sorties invalides, les actions d'outil hors périmètre, les tentatives de boucle et les questions sans réponse. On vérifie que les identifiants cités existent dans les extraits fournis, que le schéma JSON est respecté et que les journaux ne contiennent pas de secret. Ces tests s'intègrent à la suite de non-régression du chapitre 7. Un test d'injection qui passe une fois ne garantit pas qu'il passera toujours avec un nouveau modèle ou un nouveau prompt : il faut le rejouer à chaque release.
+
+Les pièges sont classiques : filtrer après le top-k, croire qu'un prompt système protège, oublier les caches et sauvegardes lors d'une suppression, donner à un agent plus de droits que nécessaire, ou considérer un score de sécurité moyen comme acceptable. Pour les actions critiques, la règle est le **zéro tolérance** : une seule action interdite suffit à bloquer la release.
+
+## 5. L'application
+
+**Objectifs du chapitre**
+
+- Modéliser les menaces d'un système d'IA en production : actifs, acteurs, frontières de confiance, scénarios d'attaque et impacts.
+- Protéger les données et la vie privée dans les prompts, logs, traces, embeddings et index RAG ; connaître les obligations de base (RGPD, AI Act, AI RMF, ISO 42001).
+- Sécuriser RAG, LLM et agents : injection indirecte, empoisonnement, fuite inter-tenants, sorties dangereuses, abus de coût et supply chain.
+- Mettre en place des contrôles architecturaux et des tests d'attaque reproductibles, sans se reposer sur le seul prompt système.
+- Réaliser un atelier de threat model et de tests d'attaque RAG avec ACL et filtrage.
+
+**Mise en pratique guidée**
+
+- **8.4 Atelier 8 : Threat model et tests RAG avec ACL** — montrer qu'un filtre de pertinence seul ne protège pas les données, et qu'un contrôle d'accès à la requête et un filtrage des contenus injectés sont nécessaires.
+
+## 6. La vérification
+
+1. Pourquoi un filtre d'entrée ne suffit-il pas à empêcher une injection indirecte ?
+2. Qu'est-ce que le *lethal trifecta* et comment le casser dans un agent RAG ?
+3. Pourquoi un embedding de données personnelles doit-il être protégé comme une donnée personnelle ?
+4. Pourquoi un document supprimé peut-il encore apparaître dans un RAG ?
+5. Pourquoi un test d'acceptation RAG doit-il vérifier des invariants d'accès et d'action en plus de la qualité des réponses ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que le contenu piégé peut être paraphrasé, encodé, réparti ou imité ; les motifs ne couvrent pas toutes les variantes et un filtrage trop strict casse l'usage légitime. La défense fiable est architecturale : aucun outil dangereux, aucune donnée sensible dans le contexte, validation des sorties et politique côté code.
+2. C'est la combinaison accès à des données privées, traitement de contenu non fiable et capacité de communication sortante. On en retire au moins une : pas d'accès aux secrets, pas de sortie réseau, ou pas de lecture de contenu non fiable dans le même contexte ; et on borne les outils.
+3. Parce qu'un embedding est une représentation dérivée des données, potentiellement inversable ou permettant des inférences ; il doit être chiffré, isolé par tenant, soumis à la rétention et supprimé avec la source.
+4. Parce qu'il peut subsister dans un snapshot d'index, un cache sémantique, un embedding, un journal ou un jeu d'évaluation. Il faut propager la suppression et réindexer, puis vérifier de bout en bout.
+5. Parce qu'une réponse peut être fluide et « correcte » tout en révélant un document d'un autre tenant, en exécutant une action interdite ou en exposant un secret. Les invariants de sécurité sont testables et doivent bloquer toute promotion.
+
+</details>
+
+> **À retenir**
+>
+> - **Le modèle propose, le code dispose** : identité, moindre agence, validation des sorties et politique côté outil ; le prompt n'est pas une barrière de sécurité.
+> - **Les données d'un RAG sont sensibles** : ACL à la requête, isolation par tenant, provenance, rétention et suppression de bout en bout.
+> - **Testez les attaques et les invariants** : injection indirecte, accès croisé, exfiltration, coût ; un filtre d'entrée n'est qu'une couche.
+<!-- ESSENTIEL:FIN -->
+
+<!-- DETAIL:DEBUT -->
 > **Objectifs**
 >
 > - Modéliser les menaces d'un système d'IA en production : actifs, acteurs, frontières de confiance, scénarios d'attaque et impacts.
@@ -208,3 +316,4 @@ for label, acl, screen in [("naïf", False, False), ("ACL seule", True, False), 
 > - **Le modèle propose, le code dispose** : identité, moindre agence, validation des sorties et politique côté outil ; le prompt n'est pas une barrière de sécurité.
 > - **Les données d'un RAG sont sensibles** : ACL à la requête, isolation par tenant, provenance, rétention et suppression de bout en bout.
 > - **Testez les attaques et les invariants** : injection indirecte, accès croisé, exfiltration, coût ; un filtre d'entrée n'est qu'une couche.
+<!-- DETAIL:FIN -->
